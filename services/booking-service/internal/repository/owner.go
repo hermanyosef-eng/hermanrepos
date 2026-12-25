@@ -44,16 +44,20 @@ const paidBookings = `
 
 // Finance menjumlahkan semua transaksi, sedangkan daftarnya dibatasi 200 yang terbaru.
 func (r *Bookings) Finance(ctx context.Context, spaceIDs []string) (f models.Finance, err error) {
-	if err := r.pool.QueryRow(ctx, paidBookings+`
-		SELECT COALESCE(sum(total_price) FILTER (WHERE payout <> 'REFUNDED'), 0)::bigint,
+	totals, err := r.pool.Query(ctx, paidBookings+`
+		SELECT currency, COALESCE(sum(total_price) FILTER (WHERE payout <> 'REFUNDED'), 0)::bigint,
 		       COALESCE(sum(total_price) FILTER (WHERE payout = 'HELD'), 0)::bigint,
-		       COALESCE(sum(total_price) FILTER (WHERE payout = 'REFUNDED'), 0)::bigint FROM paid`, spaceIDs).
-		Scan(&f.TotalRevenue, &f.PendingPayout, &f.TotalRefunded); err != nil {
+		       COALESCE(sum(total_price) FILTER (WHERE payout = 'REFUNDED'), 0)::bigint
+		FROM paid GROUP BY currency ORDER BY currency <> 'IDR', currency`, spaceIDs)
+	if err != nil {
+		return f, err
+	}
+	if f.Totals, err = pgx.CollectRows(totals, pgx.RowToStructByPos[models.Totals]); err != nil {
 		return f, err
 	}
 	rows, err := r.pool.Query(ctx, paidBookings+`
 		SELECT id::text, space_id::text, space_title, renter_id::text, '', start_time, end_time, duration_hours,
-		       total_price, payment_ref_id, payout, cancel_status, created_at
+		       total_price, currency, timezone, payment_ref_id, payout, cancel_status, created_at
 		FROM paid ORDER BY created_at DESC LIMIT 200`, spaceIDs)
 	if err != nil {
 		return f, err

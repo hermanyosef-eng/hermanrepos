@@ -17,6 +17,12 @@ export const AU_STATES = {
 
 export const isState = (s: string): s is keyof typeof AU_STATES => s in AU_STATES;
 
+/** Zona waktu provinsi di Indonesia; aturannya sama dengan backend. */
+export function zoneOfProvince(name: string): string {
+  if (/\b(maluku|papua)\b/i.test(name)) return "Asia/Jayapura";
+  return /\b(bali|nusa tenggara|ntb|ntt|sulawesi|gorontalo|kalimantan (selatan|timur|utara))\b/i.test(name) ? "Asia/Makassar" : "Asia/Jakarta";
+}
+
 type Address = Pick<Space, "country" | "address" | "province_state" | "regency_district" | "subdistrict" | "postal_code" | "po_box">;
 
 /** Alamat dalam urutan yang lazim di negaranya. Space lama hanya punya alamat jalan. */

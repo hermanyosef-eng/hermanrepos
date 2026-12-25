@@ -115,7 +115,7 @@ func joinIDs(ids []string) string {
 
 func (s *Bookings) createCharge(ctx context.Context, b models.Booking) (ref, path string, err error) {
 	body, err := json.Marshal(map[string]any{
-		"booking_id": b.ID, "amount": b.TotalPrice,
+		"booking_id": b.ID, "amount": b.TotalPrice, "currency": b.Currency,
 		"description": fmt.Sprintf("%s, %d jam", b.SpaceTitle, b.DurationHours),
 		"return_url":  s.cfg.PublicAppURL + "/my-bookings",
 	})

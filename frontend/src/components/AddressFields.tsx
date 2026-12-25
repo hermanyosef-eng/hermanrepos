@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
-import { AU_STATES, COUNTRIES, isState, type Country } from "@/lib/address";
+import { AU_STATES, COUNTRIES, isState, zoneOfProvince, type Country } from "@/lib/address";
 import { zonesOf } from "@/lib/hours";
 import type { Space } from "@/lib/types";
 
@@ -70,7 +70,7 @@ export function AddressFields({ space, country, onCountry, onTimezone }: Props) 
             </select>
           </label>
         ) : (
-          field("province_state", t(`address${country}.region`))
+          field("province_state", t(`address${country}.region`), country === "ID" ? { onChange: (e) => onTimezone(zoneOfProvince(e.target.value)) } : {})
         )}
         {field("regency_district", t(`address${country}.city`), saved && !saved.regency_district ? { defaultValue: saved.location_city } : {})}
         {country === "ID" && field("subdistrict", t("subdistrict"))}

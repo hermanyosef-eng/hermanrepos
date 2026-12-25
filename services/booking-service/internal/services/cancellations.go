@@ -95,7 +95,7 @@ func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve 
 	if approve {
 		// Langsung dicoba supaya saldo sudah bertambah saat jawaban ini tampil. Yang gagal diulang RetryRefunds.
 		b := d.Booking
-		refund := models.Refund{CancellationID: d.ID, UserID: b.RenterID, BookingID: b.ID, Amount: b.TotalPrice, SpaceTitle: b.SpaceTitle}
+		refund := models.Refund{CancellationID: d.ID, UserID: b.RenterID, BookingID: b.ID, Amount: b.TotalPrice, Currency: b.Currency, SpaceTitle: b.SpaceTitle}
 		if err := s.creditRefund(context.WithoutCancel(ctx), refund); err != nil {
 			slog.Error("refund belum masuk ke saldo, akan dicoba lagi", "booking_id", b.ID, "err", err)
 		}

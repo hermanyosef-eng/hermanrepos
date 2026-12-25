@@ -22,7 +22,7 @@ export function SpaceTile({ space, title, small = false, className = "" }: Props
   const f = useFormat();
   const categoryName = useCategoryName();
   const style = categoryStyle(space.category_slug);
-  const price = t("common.perHour", { price: f.rupiah(space.price_per_hour) });
+  const price = t("common.perHour", { price: f.money(space.price_per_hour, space.currency) });
   const video = useRef<HTMLVideoElement>(null);
   const image = space.media.find((m) => m.media_type === "IMAGE");
   const tour = space.media.find((m) => m.media_type === "VIDEO");

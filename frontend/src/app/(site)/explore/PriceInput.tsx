@@ -5,6 +5,8 @@ import { MAX_PRICE } from "@/lib/exploreFilters";
 import { useFormat } from "@/lib/format";
 
 interface Props {
+  /** Simbol mata uang di depan angka. */
+  symbol: string;
   label: string;
   /** Nol berarti kosong. */
   value: number;
@@ -17,7 +19,7 @@ interface Props {
 const digitsIn = (text: string) => text.replace(/\D/g, "");
 
 /** Input harga yang menulis pemisah ribuan sendiri saat diketik. */
-export function PriceInput({ label, value, placeholder, warningId, onChange }: Props) {
+export function PriceInput({ symbol, label, value, placeholder, warningId, onChange }: Props) {
   const f = useFormat();
   const input = useRef<HTMLInputElement>(null);
   // Jumlah angka di kanan kursor. Pemisah ribuan bisa bertambah atau hilang, jadi posisi kursor dihitung dari angkanya.
@@ -49,7 +51,7 @@ export function PriceInput({ label, value, placeholder, warningId, onChange }: P
         }`}
       >
         <span aria-hidden className="text-zinc-500 dark:text-zinc-400">
-          Rp
+          {symbol}
         </span>
         <input
           ref={input}

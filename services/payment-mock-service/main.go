@@ -36,17 +36,20 @@ type Charge struct {
 	BookingID   string `json:"booking_id"`
 	Description string `json:"description"`
 	Amount      int64  `json:"amount"`
+	Currency    string `json:"currency"`
 	ReturnURL   string `json:"return_url"`
 	Status      string `json:"status"` // PENDING, PAID, FAILED
 	Method      string `json:"method"`
 }
 
-func (c Charge) AmountIDR() string {
+var symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥"}
+
+func (c Charge) AmountText() string {
 	s := strconv.FormatInt(c.Amount, 10)
 	for i := len(s) - 3; i > 0; i -= 3 {
 		s = s[:i] + "." + s[i:]
 	}
-	return "Rp" + s
+	return symbols[c.Currency] + s
 }
 
 type server struct {
@@ -107,8 +110,8 @@ func (s *server) createCharge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var c Charge
-	if err := json.Unmarshal(body, &c); err != nil || c.BookingID == "" || c.Amount <= 0 {
-		writeError(w, http.StatusBadRequest, "INVALID_BODY", "booking_id dan amount wajib diisi")
+	if err := json.Unmarshal(body, &c); err != nil || c.BookingID == "" || c.Amount <= 0 || symbols[c.Currency] == "" {
+		writeError(w, http.StatusBadRequest, "INVALID_BODY", "booking_id, amount, dan currency wajib diisi")
 		return
 	}
 	c.Ref, c.Status = "PAY-"+rand.Text(), "PENDING"
@@ -165,7 +168,7 @@ func (s *server) complete(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) sendWebhook(ctx context.Context, c Charge, status string) error {
 	body, err := json.Marshal(map[string]any{
-		"payment_ref": c.Ref, "booking_id": c.BookingID, "amount": c.Amount, "status": status,
+		"payment_ref": c.Ref, "booking_id": c.BookingID, "amount": c.Amount, "currency": c.Currency, "status": status,
 	})
 	if err != nil {
 		return err
@@ -187,13 +190,13 @@ func (s *server) sendWebhook(ctx context.Context, c Charge, status string) error
 	return nil
 }
 
-// secure memasang security header. Halaman checkout tidak memakai skrip, dan tidak boleh ditampilkan di dalam iframe situs lain.
+// secure memasang security header. Halaman checkout hanya memuat Tailwind dari CDN, dan tidak boleh ditampilkan di dalam iframe situs lain.
 func secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for k, v := range map[string]string{
 			"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin",
 			"Permissions-Policy":      "geolocation=(self), camera=(self), microphone=()",
-			"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+			"Content-Security-Policy": "default-src 'none'; script-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 		} {
 			w.Header().Set(k, v)
 		}

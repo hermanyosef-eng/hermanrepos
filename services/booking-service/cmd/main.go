@@ -2,6 +2,7 @@
 package main
 
 import (
+	"time"
 	"context"
 	"log/slog"
 	"os"
@@ -20,6 +21,7 @@ import (
 )
 
 func main() {
+	time.Local = time.UTC // Waktu disimpan dan dikirim dalam UTC; zona kota space hanya dipakai saat menghitung jadwal dan tampilan.
 	if err := run(); err != nil {
 		slog.Error("booking-service berhenti", "err", err)
 		os.Exit(1)

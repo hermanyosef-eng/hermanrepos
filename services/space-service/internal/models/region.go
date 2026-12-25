@@ -12,22 +12,29 @@ const DefaultCountry = "ID"
 type country struct {
 	timezones    []string // yang pertama dipakai kalau pengirim tidak memilih
 	postalDigits int
-	states       []string // kosong berarti ditulis bebas
+	currency     string
+	states       map[string]string // state dan zona waktunya; kosong berarti ditulis bebas
 }
 
 var (
 	countries = map[string]country{
-		DefaultCountry: {timezones: []string{DefaultTimezone, "Asia/Makassar", "Asia/Jayapura"}, postalDigits: 5}, // WIB, WITA, WIT
+		DefaultCountry: {timezones: []string{DefaultTimezone, "Asia/Makassar", "Asia/Jayapura"}, postalDigits: 5, currency: "IDR"}, // WIB, WITA, WIT
 		"AU": {
 			timezones: []string{"Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Adelaide",
 				"Australia/Darwin", "Australia/Perth", "Australia/Hobart"},
 			postalDigits: 4,
-			states:       []string{"NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"},
+			currency:     "AUD",
+			states: map[string]string{
+				"NSW": "Australia/Sydney", "ACT": "Australia/Sydney", "VIC": "Australia/Melbourne", "QLD": "Australia/Brisbane",
+				"SA": "Australia/Adelaide", "NT": "Australia/Darwin", "WA": "Australia/Perth", "TAS": "Australia/Hobart",
+			},
 		},
-		"JP": {timezones: []string{"Asia/Tokyo"}, postalDigits: 7},
+		"JP": {timezones: []string{"Asia/Tokyo"}, postalDigits: 7, currency: "JPY"},
 	}
 	postalNoise = strings.NewReplacer(" ", "", "-", "", "〒", "")
 	digitsRe    = regexp.MustCompile(`^[0-9]+$`)
+	witaRe      = regexp.MustCompile(`(?i)\b(bali|nusa tenggara|ntb|ntt|sulawesi|gorontalo|kalimantan (selatan|timur|utara))\b`)
+	witRe       = regexp.MustCompile(`(?i)\b(maluku|papua)\b`)
 )
 
 // Region adalah bagian alamat yang isinya berbeda per negara.
@@ -67,7 +74,7 @@ func (r *Region) Validate() []string {
 	check(r.ProvinceState != "", "Provinsi, state, atau prefecture wajib diisi")
 	check(r.RegencyDistrict != "", "Kota wajib diisi")
 	check(r.Country != DefaultCountry || r.Subdistrict != "", "Kecamatan wajib diisi")
-	check(r.ProvinceState == "" || rules.states == nil || slices.Contains(rules.states, r.ProvinceState), "State harus NSW, VIC, QLD, WA, SA, TAS, ACT, atau NT")
+	check(r.ProvinceState == "" || rules.states == nil || rules.states[r.ProvinceState] != "", "State harus NSW, VIC, QLD, WA, SA, TAS, ACT, atau NT")
 	postal := postalNoise.Replace(r.PostalCode)
 	if len(postal) != rules.postalDigits || !digitsRe.MatchString(postal) {
 		return append(errs, fmt.Sprintf("Kode pos harus %d digit", rules.postalDigits))
@@ -86,6 +93,25 @@ func (r Region) city() string {
 	}
 	return r.RegencyDistrict
 }
+
+// timezone adalah zona waktu setempat menurut negara dan provinsi atau state-nya.
+func (r Region) timezone() string {
+	c, ok := countries[r.Country]
+	switch {
+	case !ok:
+		return ""
+	case c.states[r.ProvinceState] != "":
+		return c.states[r.ProvinceState]
+	case r.Country == DefaultCountry && witaRe.MatchString(r.ProvinceState):
+		return "Asia/Makassar"
+	case r.Country == DefaultCountry && witRe.MatchString(r.ProvinceState):
+		return "Asia/Jayapura"
+	}
+	return c.timezones[0]
+}
+
+// Currency adalah mata uang harga di negara ini. Angkanya dipakai apa adanya, tidak pernah dikonversi.
+func Currency(country string) string { return countries[country].currency }
 
 // ValidTimezone memeriksa zona waktu terhadap negara space.
 func ValidTimezone(country, tz string) bool { return slices.Contains(countries[country].timezones, tz) }

@@ -50,3 +50,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS booking_cancellations_one_pending ON booking_c
 ALTER TABLE booking_cancellations ADD COLUMN IF NOT EXISTS refund_credited_at timestamptz;
 CREATE INDEX IF NOT EXISTS booking_cancellations_unrefunded_idx ON booking_cancellations (updated_at)
     WHERE status = 'APPROVED' AND refund_credited_at IS NULL;
+
+-- Mata uang dan zona waktu space saat dibooking. Tidak ikut berubah kalau space-nya pindah lokasi.
+-- start_time dan end_time tetap UTC; timezone hanya untuk menampilkannya dalam waktu setempat.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS currency text NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'AUD', 'JPY'));
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'Asia/Jakarta';

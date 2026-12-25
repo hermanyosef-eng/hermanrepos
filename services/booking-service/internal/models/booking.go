@@ -26,6 +26,8 @@ type Booking struct {
 	EndTime       time.Time `json:"end_time"`
 	DurationHours int       `json:"duration_hours"`
 	TotalPrice    int64     `json:"total_price"`
+	Currency      string    `json:"currency"`
+	Timezone      string    `json:"timezone"` // zona waktu space, untuk tampilan
 	Status        string    `json:"status"`
 	PaymentRefID  *string   `json:"payment_ref_id"`
 	CreatedAt     time.Time `json:"created_at"`
@@ -43,6 +45,7 @@ type SpaceRules struct {
 	OwnerID           string `json:"provider_id"`
 	Title             string `json:"title"`
 	PricePerHour      int64  `json:"price_per_hour"`
+	Currency          string `json:"currency"`
 	MinDurationHours  int    `json:"min_duration_hours"`
 	DurationStepHours int    `json:"duration_step_hours"`
 	BufferMinutes     int    `json:"buffer_minutes"`

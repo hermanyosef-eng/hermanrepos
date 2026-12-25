@@ -9,12 +9,12 @@ import { zoneLabel } from "@/lib/hours";
 import type { Space } from "@/lib/types";
 import { useBooking } from "@/lib/useBooking";
 
-function Price({ perHour }: { perHour: number }) {
+function Price({ space }: { space: Space }) {
   const t = useTranslations("common");
   const f = useFormat();
   return (
     <p className="text-3xl font-semibold">
-      {t.rich("perHourRich", { price: f.rupiah(perHour), unit: (text) => <span className="text-lg text-zinc-500 dark:text-zinc-400">{text}</span> })}
+      {t.rich("perHourRich", { price: f.money(space.price_per_hour, space.currency), unit: (text) => <span className="text-lg text-zinc-500 dark:text-zinc-400">{text}</span> })}
     </p>
   );
 }
@@ -24,7 +24,7 @@ export function BookingUnavailable({ space }: { space: Space }) {
   const t = useTranslations();
   return (
     <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24">
-      <Price perHour={space.price_per_hour} />
+      <Price space={space} />
       <p>{t("booking.unavailable")}</p>
       <InactiveButton />
     </section>
@@ -42,7 +42,7 @@ export function BookingPicker({ space }: { space: Space }) {
 
   return (
     <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24">
-      <Price perHour={space.price_per_hour} />
+      <Price space={space} />
       <label className="field">
         {t("booking.date")}
         <input
@@ -73,7 +73,7 @@ export function BookingPicker({ space }: { space: Space }) {
           <span>
             {f.clockIn(space.timezone, slot.start_time)} – {f.clockIn(space.timezone, slot.end_time)} {zoneLabel(space.timezone)}
           </span>
-          <span>{f.rupiah(hours * space.price_per_hour)}</span>
+          <span>{f.money(hours * space.price_per_hour, space.currency)}</span>
         </p>
       )}
       {blocked && <p>{blocked}</p>}

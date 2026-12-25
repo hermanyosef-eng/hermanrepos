@@ -79,6 +79,7 @@ func (s *Bookings) Create(ctx context.Context, renterID, spaceID string, start, 
 	b, err := s.repo.Create(ctx, models.Booking{
 		SpaceID: space.ID, SpaceTitle: space.Title, RenterID: renterID, StartTime: start, EndTime: end,
 		DurationHours: hours, TotalPrice: models.TotalPrice(hours, space.PricePerHour),
+		Currency: space.Currency, Timezone: space.Timezone,
 	}, space.Buffer())
 	if err != nil {
 		return Created{}, err
@@ -106,6 +107,7 @@ type PaymentEvent struct {
 	PaymentRef string `json:"payment_ref"`
 	BookingID  string `json:"booking_id"`
 	Amount     int64  `json:"amount"`
+	Currency   string `json:"currency"`
 	Status     string `json:"status"`
 }
 
@@ -114,7 +116,7 @@ func (s *Bookings) ApplyPayment(ctx context.Context, e PaymentEvent) error {
 	if !ok {
 		return RuleError{"Status pembayaran tidak dikenal"}
 	}
-	b, changed, err := s.repo.ApplyPayment(ctx, e.BookingID, e.PaymentRef, e.Amount, status)
+	b, changed, err := s.repo.ApplyPayment(ctx, e.BookingID, e.PaymentRef, e.Amount, e.Currency, status)
 	if err != nil {
 		// PAID yang ditolak berarti uang masuk tanpa booking aktif: perlu refund di gateway sungguhan.
 		slog.Warn("webhook pembayaran ditolak", "ref", e.PaymentRef, "status", e.Status, "err", err)
@@ -171,6 +173,7 @@ type Availability struct {
 	CloseTime     string              `json:"close_time,omitempty"`
 	DurationHours int                 `json:"duration_hours"`
 	TotalPrice    int64               `json:"total_price"`
+	Currency      string              `json:"currency"`
 	Slots         []models.SlotOption `json:"slots"`
 }
 
@@ -192,7 +195,7 @@ func (s *Bookings) Availability(ctx context.Context, spaceID, date string, hours
 	}
 	out := Availability{
 		SpaceID: space.ID, Date: date, Timezone: space.Timezone, IsClosed: true, DurationHours: hours,
-		TotalPrice: models.TotalPrice(hours, space.PricePerHour), Slots: slots[space.ID],
+		TotalPrice: models.TotalPrice(hours, space.PricePerHour), Currency: space.Currency, Slots: slots[space.ID],
 	}
 	day, _ := time.Parse(time.DateOnly, date) // Sudah divalidasi di s.slots.
 	if h := space.HoursOn(day); h != nil {

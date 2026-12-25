@@ -27,12 +27,12 @@ type Bookings struct {
 func NewBookings(pool *pgxpool.Pool, hold time.Duration) *Bookings { return &Bookings{pool, hold} }
 
 const columns = `id::text, space_id::text, space_title, renter_id::text, start_time, end_time,
-	duration_hours, total_price, status, payment_ref_id, created_at`
+	duration_hours, total_price, currency, timezone, status, payment_ref_id, created_at`
 
 func scan(row pgx.Row) (models.Booking, error) {
 	var b models.Booking
 	err := row.Scan(&b.ID, &b.SpaceID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
-		&b.DurationHours, &b.TotalPrice, &b.Status, &b.PaymentRefID, &b.CreatedAt)
+		&b.DurationHours, &b.TotalPrice, &b.Currency, &b.Timezone, &b.Status, &b.PaymentRefID, &b.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return b, ErrNotFound
 	}
@@ -67,9 +67,9 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, buffer time.Dur
 			}
 		}
 		out, err = scan(tx.QueryRow(ctx,
-			`INSERT INTO bookings (space_id, space_title, renter_id, start_time, end_time, duration_hours, total_price)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING `+columns,
-			b.SpaceID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.TotalPrice))
+			`INSERT INTO bookings (space_id, space_title, renter_id, start_time, end_time, duration_hours, total_price, currency, timezone)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+columns,
+			b.SpaceID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.TotalPrice, b.Currency, b.Timezone))
 		return err
 	})
 	var pgErr *pgconn.PgError
@@ -106,19 +106,19 @@ func (r *Bookings) Cancel(ctx context.Context, id string) error {
 
 // ApplyPayment mengubah status dari hasil pembayaran. Idempotent: webhook yang sama boleh datang berulang,
 // dan changed hanya true untuk panggilan yang benar-benar mengubah status.
-func (r *Bookings) ApplyPayment(ctx context.Context, id, ref string, amount int64, status string) (b models.Booking, changed bool, err error) {
+func (r *Bookings) ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error) {
 	err = r.locked(ctx, id, func(tx pgx.Tx) error {
 		b, err = scan(tx.QueryRow(ctx,
 			`UPDATE bookings SET status = $4
-			 WHERE id = $1 AND payment_ref_id = $2 AND total_price = $3 AND status = 'PENDING_PAYMENT'
-			 RETURNING `+columns, id, ref, amount, status))
+			 WHERE id = $1 AND payment_ref_id = $2 AND total_price = $3 AND currency = $5 AND status = 'PENDING_PAYMENT'
+			 RETURNING `+columns, id, ref, amount, status, currency))
 		return err
 	})
 	if !errors.Is(err, ErrNotFound) {
 		return b, err == nil, err
 	}
 	b, err = scan(r.pool.QueryRow(ctx,
-		`SELECT `+columns+` FROM bookings WHERE id = $1 AND payment_ref_id = $2 AND total_price = $3`, id, ref, amount))
+		`SELECT `+columns+` FROM bookings WHERE id = $1 AND payment_ref_id = $2 AND total_price = $3 AND currency = $4`, id, ref, amount, currency))
 	if err == nil && b.Status != status {
 		err = ErrState
 	}

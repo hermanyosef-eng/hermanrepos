@@ -62,10 +62,15 @@ test("semua teks bisa dirangkai menjadi kalimat untuk jumlah berapa pun", () => 
 });
 
 test("harga, jam, dan tanggal mengikuti bahasa dengan angka Latin", () => {
-  expect(formats("id").rupiah(350000)).toBe("Rp350.000");
-  expect(formats("en").rupiah(350000)).toBe("Rp350,000");
-  expect(formats("fr").rupiah(350000)).toBe("Rp350\u00a0000");
-  expect(formats("ar").rupiah(350000)).toBe("Rp350,000");
+  expect(formats("id").money(350000, "IDR")).toBe("Rp350.000");
+  expect(formats("en").money(350000, "IDR")).toBe("Rp350,000");
+  expect(formats("fr").money(350000, "IDR")).toBe("Rp350\u00a0000");
+  expect(formats("ar").money(350000, "IDR")).toBe("Rp350,000");
+  expect(formats("id").money(1500, "AUD")).toBe("A$1.500");
+  expect(formats("ja").money(5000, "JPY")).toBe("¥5,000");
+  // Instan yang sama, dibaca di kota space masing-masing. Sydney sedang daylight saving di bulan Januari.
+  expect(formats("id").localTime("2030-01-07T02:00:00Z", "Asia/Jakarta")).toMatch(/09.00 WIB$/);
+  expect(formats("id").localTime("2030-01-07T02:00:00Z", "Australia/Sydney")).toMatch(/13.00 Sydney$/);
   expect(formats("id").clockIn("Asia/Jakarta", "2030-01-07T02:00:00Z")).toBe("09.00");
   expect(formats("de").clockIn("Asia/Jakarta", "2030-01-07T02:00:00Z")).toBe("09:00");
   expect(formats("fr").dayName(0)).toBe("dimanche");

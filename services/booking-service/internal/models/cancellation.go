@@ -55,6 +55,7 @@ type Refund struct {
 	UserID         string `json:"user_id"`
 	BookingID      string `json:"booking_id"`
 	Amount         int64  `json:"amount"`
+	Currency       string `json:"currency"`
 	SpaceTitle     string `json:"description"`
 }
 

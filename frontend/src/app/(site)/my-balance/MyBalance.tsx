@@ -47,9 +47,11 @@ export function MyBalance() {
             <h2 id="saldo" className="text-base font-semibold text-zinc-600 dark:text-zinc-300">
               {t("current")}
             </h2>
-            <p className="text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-6xl">
-              <bdi dir="ltr">{f.rupiah(data.balance)}</bdi>
-            </p>
+            {(data.balances.length > 0 ? data.balances : [{ currency: "IDR" as const, balance: 0 }]).map((b) => (
+              <p key={b.currency} className="text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-6xl">
+                <bdi dir="ltr">{f.money(b.balance, b.currency)}</bdi>
+              </p>
+            ))}
             <p className="text-pretty text-zinc-600 dark:text-zinc-300">{t("note")}</p>
           </section>
           <section className="glass-panel p-6 sm:p-8" aria-labelledby="mutasi">
@@ -104,10 +106,10 @@ function Row({ item: x }: { item: BalanceTransaction }) {
           <p className={`font-semibold ${incoming ? "text-emerald-700 dark:text-emerald-300" : ""}`}>
             <bdi dir="ltr">
               {incoming ? "+" : "−"}
-              {f.rupiah(x.amount)}
+              {f.money(x.amount, x.currency)}
             </bdi>
           </p>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">{t.rich("after", { amount: f.rupiah(x.balance_after), b: (chunks) => <bdi dir="ltr">{chunks}</bdi> })}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">{t.rich("after", { amount: f.money(x.balance_after, x.currency), b: (chunks) => <bdi dir="ltr">{chunks}</bdi> })}</p>
         </div>
       </div>
     </li>

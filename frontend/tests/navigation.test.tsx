@@ -15,7 +15,7 @@ const INBOX = { "GET /notifications": { unread_count: 0, notifications: [] }, "G
 const OWNER_API = {
   ...INBOX,
   "GET /owner/analytics": { total_views: 0, total_bookings: 0, active_bookings: 0, pending_cancellations: 0, spaces: [] },
-  "GET /owner/finance": { total_revenue: 900000, pending_payout: 0, total_refunded: 160000, transactions: [] },
+  "GET /owner/finance": { totals: [{ currency: "IDR", total_revenue: 900000, pending_payout: 0, total_refunded: 160000 }], transactions: [] },
   "GET /owner/cancellations": [],
 };
 const goTo = (path: string) => window.history.replaceState(null, "", path);
@@ -98,10 +98,10 @@ test("sidebar space owner ada di sisi akhir, sidebar admin di sisi awal", async 
 });
 
 const wallet: Balance = {
-  balance: 1160000,
+  balances: [{ currency: "IDR", balance: 1160000 }, { currency: "AUD", balance: 90 }],
   transactions: [
-    { id: "t2", type: "BOOKING_DEBIT", amount: 40000, booking_id: null, description: "Kotak Hitam", balance_after: 1160000, created_at: "2026-12-02T03:00:00Z" },
-    { id: "t1", type: "REFUND_CREDIT", amount: 1200000, booking_id: "b1", description: "Ruang Gema", balance_after: 1200000, created_at: "2026-12-01T03:00:00Z" },
+    { id: "t2", type: "BOOKING_DEBIT", amount: 40000, currency: "IDR", booking_id: null, description: "Kotak Hitam", balance_after: 1160000, created_at: "2026-12-02T03:00:00Z" },
+    { id: "t1", type: "REFUND_CREDIT", amount: 1200000, currency: "IDR", booking_id: "b1", description: "Ruang Gema", balance_after: 1200000, created_at: "2026-12-01T03:00:00Z" },
   ],
 };
 
@@ -112,6 +112,7 @@ test("saldo saya: angka, mutasi masuk dan keluar, dan link ke booking", async ()
   const card = (await screen.findByRole("heading", { name: "Saldo saat ini" })).closest("section")!;
   expect(card).toHaveClass("glass-panel");
   expect(card).toHaveTextContent("Rp1.160.000");
+  expect(card).toHaveTextContent("A$90");
   const [debit, refund] = screen.getAllByRole("listitem");
   expect(debit).toHaveTextContent("Pembayaran booking");
   expect(debit).toHaveTextContent("−Rp40.000");
@@ -125,7 +126,7 @@ test("saldo saya: angka, mutasi masuk dan keluar, dan link ke booking", async ()
 
 test("saldo saya: riwayat kosong", async () => {
   setSession(customer);
-  stubApi({ "GET /users/me/balance": { balance: 0, transactions: [] } });
+  stubApi({ "GET /users/me/balance": { balances: [], transactions: [] } });
   render(<MyBalance />);
   expect(await screen.findByText(/Belum ada mutasi/)).toBeInTheDocument();
   expect(screen.getByText("Rp0")).toBeInTheDocument();

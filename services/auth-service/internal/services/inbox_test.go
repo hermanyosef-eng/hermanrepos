@@ -339,5 +339,5 @@ func TestNotifikasiRefundMasuk(t *testing.T) {
 	store.On("SaveNotifications", "e1", []models.Notification{{UserID: "cust", Type: events.RefundCredited,
 		Title: "Refund masuk ke saldo", Body: "Rp1.160.000 dari Ruang", LinkURL: "/my-balance"}}).Return(nil)
 	require.NoError(t, s.HandleEvent(t.Context(), events.Event{ID: "e1", Type: events.RefundCredited, Data: data}))
-	assert.Equal(t, "500", rupiah(500))
+	assert.Equal(t, "A$1.500", money(1500, "AUD"))
 }

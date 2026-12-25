@@ -338,3 +338,15 @@ CREATE TABLE IF NOT EXISTS user_bank_accounts (
     UNIQUE (user_id, bank_code, account_number)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS user_bank_accounts_one_primary ON user_bank_accounts (user_id) WHERE is_primary;
+
+-- Saldo per mata uang, karena refund dari space di Sydney berupa dolar dan tidak dikonversi.
+-- users.customer_balance tidak dipakai lagi; isinya disalin ke sini sekali.
+CREATE TABLE IF NOT EXISTS customer_balances (
+    user_id  uuid   NOT NULL REFERENCES users (id),
+    currency text   NOT NULL CHECK (currency IN ('IDR', 'AUD', 'JPY')),
+    balance  bigint NOT NULL CHECK (balance >= 0),
+    PRIMARY KEY (user_id, currency)
+);
+INSERT INTO customer_balances (user_id, currency, balance)
+SELECT id, 'IDR', customer_balance FROM users WHERE customer_balance > 0 ON CONFLICT DO NOTHING;
+ALTER TABLE balance_transactions ADD COLUMN IF NOT EXISTS currency text NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'AUD', 'JPY'));

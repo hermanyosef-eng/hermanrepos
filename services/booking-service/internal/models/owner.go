@@ -69,17 +69,25 @@ type Transaction struct {
 	EndTime            time.Time `json:"end_time"`
 	DurationHours      int       `json:"duration_hours"`
 	Amount             int64     `json:"amount"`
+	Currency           string    `json:"currency"`
+	Timezone           string    `json:"timezone"`
 	PaymentRef         *string   `json:"payment_ref"`
 	PayoutStatus       string    `json:"payout_status"`
 	CancellationStatus *string   `json:"cancellation_status"` // permintaan terakhir, jika ada
 	CreatedAt          time.Time `json:"created_at"`
 }
 
-// Finance: TotalRevenue tidak termasuk refund. PendingPayout adalah bagiannya yang masih ditahan.
+// Totals adalah uang owner dalam satu mata uang. TotalRevenue tidak termasuk refund, dan PendingPayout adalah bagiannya yang masih ditahan.
+type Totals struct {
+	Currency      string `json:"currency"`
+	TotalRevenue  int64  `json:"total_revenue"`
+	PendingPayout int64  `json:"pending_payout"`
+	TotalRefunded int64  `json:"total_refunded"`
+}
+
+// Finance: mata uang berbeda tidak dijumlahkan, jadi totalnya satu baris per mata uang.
 type Finance struct {
-	TotalRevenue  int64         `json:"total_revenue"`
-	PendingPayout int64         `json:"pending_payout"`
-	TotalRefunded int64         `json:"total_refunded"`
-	KYCVerified   bool          `json:"kyc_verified"` // false berarti semua payout ditahan
-	Transactions  []Transaction `json:"transactions"`
+	Totals       []Totals      `json:"totals"`
+	KYCVerified  bool          `json:"kyc_verified"` // false berarti semua payout ditahan
+	Transactions []Transaction `json:"transactions"`
 }

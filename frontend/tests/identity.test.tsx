@@ -216,7 +216,7 @@ describe("wizard space owner", () => {
 
   test("keuangan: payout yang ditahan mengarah ke wizard", async () => {
     setSession(customer);
-    const finance: Finance = { total_revenue: 0, available_payout: 0, pending_payout: 0, total_refunded: 0, kyc_verified: false, transactions: [] } as unknown as Finance;
+    const finance: Finance = { totals: [], kyc_verified: false, transactions: [] };
     render(<FinanceTab data={finance} />);
     expect(await screen.findByRole("link", { name: "Lihat verifikasi" })).toHaveAttribute("href", "/owner/onboarding");
   });

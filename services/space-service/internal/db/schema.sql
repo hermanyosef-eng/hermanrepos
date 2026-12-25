@@ -147,3 +147,4 @@ BEGIN
             (country = 'JP' AND timezone = 'Asia/Tokyo'));
     END IF;
 END $$;
+UPDATE spaces SET country = 'ID' WHERE country IS NULL;

@@ -19,7 +19,7 @@ const (
 	cancelColumns = `c.id::text, c.booking_id::text, c.requested_by::text, c.requester_role, c.reason, c.status,
 	c.owner_approved, c.customer_approved, c.admin_resolved_by::text, c.created_at, c.updated_at`
 	bookingColumns = `b.id::text, b.space_id::text, b.space_title, b.renter_id::text, b.start_time, b.end_time,
-	b.duration_hours, b.total_price, b.status, b.payment_ref_id, b.created_at`
+	b.duration_hours, b.total_price, b.currency, b.timezone, b.status, b.payment_ref_id, b.created_at`
 	isPending = `c.status IN ('PENDING_OWNER', 'PENDING_CUSTOMER', 'PENDING_ADMIN')`
 )
 
@@ -31,7 +31,7 @@ func cancelDest(c *models.Cancellation) []any {
 func scanDetail(row pgx.CollectableRow) (d models.CancellationDetail, err error) {
 	b := &d.Booking
 	err = row.Scan(append(cancelDest(&d.Cancellation), &b.ID, &b.SpaceID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
-		&b.DurationHours, &b.TotalPrice, &b.Status, &b.PaymentRefID, &b.CreatedAt)...)
+		&b.DurationHours, &b.TotalPrice, &b.Currency, &b.Timezone, &b.Status, &b.PaymentRefID, &b.CreatedAt)...)
 	return d, err
 }
 

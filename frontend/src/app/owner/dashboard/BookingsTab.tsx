@@ -45,7 +45,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
                   {c.booking.space_title}, {c.customer_name || t("customer")}
                 </p>
                 <p>
-                  {f.dateTime(c.booking.start_time)}, {common("hours", { count: c.booking.duration_hours })}, {f.rupiah(c.booking.total_price)}
+                  {f.localTime(c.booking.start_time, c.booking.timezone)}, {common("hours", { count: c.booking.duration_hours })}, {f.money(c.booking.total_price, c.booking.currency)}
                 </p>
                 <p className="wrap-anywhere">
                   {c.requester_role === "customer" ? t("reasonCustomer", { reason: c.reason }) : t("reasonOwner", { reason: c.reason })}
@@ -70,7 +70,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
                 <p className="font-semibold">
                   {b.space_title}, {b.customer_name || t("customer")}
                 </p>
-                <p>{f.dateTime(b.start_time)}, {common("hours", { count: b.duration_hours })}</p>
+                <p>{f.localTime(b.start_time, b.timezone)}, {common("hours", { count: b.duration_hours })}</p>
               </div>
               {new Date(b.end_time) < new Date() ? (
                 <p className="badge">{t("finished")}</p>

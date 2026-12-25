@@ -14,7 +14,7 @@ type Store interface {
 	ByRenter(ctx context.Context, renterID string) ([]models.Booking, error)
 	SetPaymentRef(ctx context.Context, id, ref string) error
 	Cancel(ctx context.Context, id string) error
-	ApplyPayment(ctx context.Context, id, ref string, amount int64, status string) (b models.Booking, changed bool, err error)
+	ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error)
 	Busy(ctx context.Context, spaceIDs []string, from, to time.Time) (map[string][]models.Slot, error)
 
 	Cancellation(ctx context.Context, id string) (models.CancellationDetail, error)

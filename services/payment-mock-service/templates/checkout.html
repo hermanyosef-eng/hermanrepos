@@ -12,7 +12,7 @@
     <div class="p-6">
       <h1 class="text-lg font-semibold">MockPay</h1>
       <p class="mt-4 text-slate-600">{{.Charge.Description}}</p>
-      <p class="mt-1 text-4xl font-bold tabular-nums">{{.Charge.AmountIDR}}</p>
+      <p class="mt-1 text-4xl font-bold tabular-nums">{{.Charge.AmountText}}</p>
       <p class="mt-2 text-sm text-slate-500 break-all">Ref: {{.Charge.Ref}}</p>
 
       {{if .Error}}<p role="alert" class="mt-5 bg-red-100 text-red-900 p-3 rounded">{{.Error}}</p>{{end}}

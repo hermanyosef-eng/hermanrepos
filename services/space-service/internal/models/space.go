@@ -51,7 +51,8 @@ type Space struct {
 	Description       string    `json:"description"`
 	AreaSqm           float64   `json:"area_sqm"`
 	MaxCapacity       int       `json:"max_capacity"`
-	PricePerHour      int64     `json:"price_per_hour"`
+	PricePerHour      int64     `json:"price_per_hour"` // dalam Currency
+	Currency          string    `json:"currency"`       // IDR, AUD, atau JPY, menurut negaranya
 	MinDurationHours  int       `json:"min_duration_hours"`
 	DurationStepHours int       `json:"duration_step_hours"`
 	BufferMinutes     int       `json:"buffer_minutes"`
@@ -91,6 +92,12 @@ type SpaceSummary struct {
 	IsActive    bool   `json:"is_active"`
 	IsAvailable bool   `json:"is_available"`
 	Views       int64  `json:"views"`
+}
+
+// City adalah pilihan lokasi di Explore.
+type City struct {
+	Name    string `json:"name"`
+	Country string `json:"country"`
 }
 
 type SpaceInput struct {
@@ -138,8 +145,8 @@ func (in *SpaceInput) Validate() []string {
 		in.DurationStepHours = 1
 	}
 	region := in.Region.Validate()
-	if c, ok := countries[in.Country]; ok && in.Timezone == "" {
-		in.Timezone = c.timezones[0]
+	if in.Timezone == "" {
+		in.Timezone = in.Region.timezone()
 	}
 	if city := in.Region.city(); city != "" {
 		in.LocationCity = city
@@ -150,7 +157,7 @@ func (in *SpaceInput) Validate() []string {
 	check(IsUUID(in.CategoryID), "Kategori wajib dipilih")
 	check(in.AreaSqm > 0 && in.AreaSqm < 1_000_000, "Luas ruangan (m²) harus lebih dari 0")
 	check(in.MaxCapacity > 0 && in.MaxCapacity <= 100_000, "Kapasitas harus 1 sampai 100.000 orang")
-	check(in.PricePerHour > 0 && in.PricePerHour <= 1_000_000_000, "Harga per jam harus lebih dari 0 dan maksimal Rp1 miliar")
+	check(in.PricePerHour > 0 && in.PricePerHour <= 1_000_000_000, "Harga per jam harus lebih dari 0 dan maksimal 1 miliar")
 	check(in.MinDurationHours >= 1 && in.MinDurationHours <= 24, "Durasi minimal harus 1 sampai 24 jam")
 	check(in.DurationStepHours >= 1 && in.DurationStepHours <= 24, "Kelipatan durasi harus 1 sampai 24 jam")
 	check(in.BufferMinutes >= 0 && in.BufferMinutes <= MaxBufferMinutes, "Jeda antar booking harus 0 sampai 240 menit")

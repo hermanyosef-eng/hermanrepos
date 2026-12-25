@@ -1,5 +1,7 @@
 import { useLocale } from "next-intl";
 import type { AppLocale } from "@/i18n/config";
+import { zoneLabel } from "./hours";
+import { SYMBOL, type Currency } from "./money";
 import type { OperatingHours } from "./types";
 
 function create(locale: AppLocale) {
@@ -36,8 +38,10 @@ function create(locale: AppLocale) {
     percent: (n: number) => percent.format(n / 100),
     /** Satuannya mengikuti total, supaya "terkirim / total" mudah dibandingkan. */
     fileSize: (bytes: number, total = bytes) => (total >= 1024 * 1024 ? megabyte.format(bytes / 1024 / 1024) : kilobyte.format(bytes / 1024)),
-    rupiah: (n: number) => `Rp${digitsOf(n)}`,
+    money: (n: number, currency: Currency) => SYMBOL[currency] + digitsOf(n),
     dateTime: (iso: string) => dateTime.format(new Date(iso)),
+    /** Jadwal di kota space, misalnya "Senin, 7 Januari pukul 09.00 WIB". Tidak bergantung pada zona waktu browser. */
+    localTime: (iso: string | number, timeZone: string) => `${date({ weekday: "long", day: "numeric", month: "long", ...time, timeZone }).format(new Date(iso))} ${zoneLabel(timeZone)}`,
     /** Jam saja untuk hari ini, selain itu tanggal dan jam. */
     shortTime: (iso: string) => {
       const d = new Date(iso);

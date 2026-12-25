@@ -52,9 +52,10 @@ func TestAlamatPerNegara(t *testing.T) {
 		city, zone, zip string
 	}{
 		{Region{ProvinceState: "Jawa Barat", RegencyDistrict: "Kota Bandung", Subdistrict: "Coblong", PostalCode: "40132", POBox: "PO Box 1"}, "Bandung", "Asia/Jakarta", "40132"},
-		{Region{Country: "ID", ProvinceState: "Bali", RegencyDistrict: "Kabupaten Badung", Subdistrict: "Kuta", PostalCode: "80361"}, "Kabupaten Badung", "Asia/Jakarta", "80361"},
+		{Region{Country: "ID", ProvinceState: "Bali", RegencyDistrict: "Kabupaten Badung", Subdistrict: "Kuta", PostalCode: "80361"}, "Kabupaten Badung", "Asia/Makassar", "80361"},
 		{Region{Country: "ID", RegencyDistrict: "Jakarta"}, "Jakarta", "Asia/Jakarta", ""}, // space lama
 		{Region{Country: "AU", ProvinceState: "NSW", RegencyDistrict: " Newtown ", Subdistrict: "sisa", PostalCode: "2042"}, "Newtown", "Australia/Sydney", "2042"},
+		{Region{Country: "AU", ProvinceState: "WA", RegencyDistrict: "Perth", PostalCode: "6000"}, "Perth", "Australia/Perth", "6000"},
 		{Region{Country: "JP", ProvinceState: "東京都", RegencyDistrict: "渋谷区", PostalCode: "〒1500001"}, "渋谷区", "Asia/Tokyo", "150-0001"},
 	} {
 		in := validInput()
@@ -64,5 +65,11 @@ func TestAlamatPerNegara(t *testing.T) {
 		assert.Equal(t, tc.zone, in.Timezone)
 		assert.Equal(t, tc.zip, in.PostalCode)
 		assert.False(t, in.Country != DefaultCountry && in.Subdistrict != "", "kecamatan hanya untuk Indonesia")
+	}
+}
+
+func TestMataUangMengikutiNegara(t *testing.T) {
+	for country, want := range map[string]string{"ID": "IDR", "AU": "AUD", "JP": "JPY"} {
+		assert.Equal(t, want, Currency(country))
 	}
 }

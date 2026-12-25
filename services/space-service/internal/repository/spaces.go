@@ -65,6 +65,7 @@ func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 		&s.LocationCity, &s.Address, &s.IsActive, &s.CreatedAt, &s.Media, &s.Timezone, &s.OperatingHours, &s.IsAvailable,
 		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
 		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox)
+	s.Currency = models.Currency(s.Country)
 	return s, err
 }
 
@@ -109,14 +110,18 @@ type Filter struct {
 	Limit, Offset int
 }
 
-const SortNewest = "newest"
+const (
+	SortNewest = "newest"
+	byCountry  = `s.country <> 'ID', s.country, `
+)
 
 // orderBy ditempel langsung ke SQL, jadi isinya hanya boleh dari sini. s.id membuat urutan tetap sama antar halaman.
 var orderBy = map[string]string{
 	// Kata kunci yang cocok di nama space tampil lebih dulu.
 	SortNewest:      `($1 <> '' AND strpos(lower(s.title), lower($1)) > 0) DESC, s.created_at DESC, s.id`,
-	"price_asc":     `s.price_per_hour ASC, s.created_at DESC, s.id`,
-	"price_desc":    `s.price_per_hour DESC, s.created_at DESC, s.id`,
+	// Harga antar mata uang tidak sebanding, jadi diurutkan di dalam negaranya masing-masing, Indonesia lebih dulu.
+	"price_asc":     byCountry + `s.price_per_hour ASC, s.created_at DESC, s.id`,
+	"price_desc":    byCountry + `s.price_per_hour DESC, s.created_at DESC, s.id`,
 	"capacity_asc":  `s.max_capacity ASC, s.created_at DESC, s.id`,
 	"capacity_desc": `s.max_capacity DESC, s.created_at DESC, s.id`,
 }
@@ -129,14 +134,14 @@ func ValidSort(sort string) bool {
 func Sorts() []string { return slices.Sorted(maps.Keys(orderBy)) }
 
 // Cities mengembalikan kota yang punya space tayang. Beda huruf besar-kecil dianggap kota yang sama.
-func (r *Repo) Cities(ctx context.Context) ([]string, error) {
+func (r *Repo) Cities(ctx context.Context) ([]models.City, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT min(s.location_city COLLATE "C") FROM spaces s WHERE `+available+`
-		GROUP BY lower(s.location_city) ORDER BY lower(s.location_city)`)
+		SELECT min(s.location_city COLLATE "C"), s.country FROM spaces s WHERE `+available+`
+		GROUP BY lower(s.location_city), s.country ORDER BY s.country <> 'ID', s.country, lower(s.location_city)`)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, pgx.RowTo[string])
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.City])
 }
 
 func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {

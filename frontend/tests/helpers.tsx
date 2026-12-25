@@ -58,6 +58,7 @@ export const space: Space = {
   area_sqm: 30,
   max_capacity: 8,
   price_per_hour: 175000,
+  currency: "IDR",
   min_duration_hours: 1,
   buffer_minutes: 0,
   duration_step_hours: 1,
@@ -89,6 +90,7 @@ export const availability: Availability = {
   close_time: "12:00",
   duration_hours: 1,
   total_price: 175000,
+  currency: "IDR",
   slots: [
     { start_time: "2030-01-07T02:00:00Z", end_time: "2030-01-07T03:00:00Z", available: true },
     { start_time: "2030-01-07T03:00:00Z", end_time: "2030-01-07T04:00:00Z", available: false, reason: "BOOKED" },
