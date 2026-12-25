@@ -66,12 +66,20 @@ func TestAreaAdminDitutupSampaiPasswordDiganti(t *testing.T) {
 				assert.Contains(t, w.Body.String(), "PASSWORD_CHANGE_REQUIRED")
 			}
 			assert.Equal(t, http.StatusOK, call(superID, models.RoleSuperadmin, http.MethodGet, "/admin/users", "").Code, "superadmin bebas")
+			blocked := call(coID, models.RoleCoAdmin, http.MethodPatch, "/users/me", `{"location":"Bandung"}`)
+			assert.Equal(t, http.StatusForbidden, blocked.Code, "profil juga tertutup")
+			assert.Contains(t, blocked.Body.String(), "PASSWORD_CHANGE_REQUIRED")
+			super := call(superID, models.RoleSuperadmin, http.MethodPatch, "/users/me", `{"location":"Bandung"}`)
+			assert.Equal(t, http.StatusOK, super.Code)
+			assert.Contains(t, super.Body.String(), `"password_expires_at":null`, "hanya co_admin yang punya masa berlaku")
 
 			w := call(coID, models.RoleCoAdmin, http.MethodPatch, "/users/me/password", `{"current_password":"password-undangan","new_password":"password-undangan"}`)
 			assert.Equal(t, http.StatusUnprocessableEntity, w.Code, "password lama tidak boleh dipakai lagi")
 			w = call(coID, models.RoleCoAdmin, http.MethodPatch, "/users/me/password", `{"current_password":"password-undangan","new_password":"password-baru-1"}`)
 			require.Equal(t, http.StatusOK, w.Code, w.Body.String())
 			assert.Equal(t, http.StatusOK, call(coID, models.RoleCoAdmin, http.MethodGet, "/admin/users", "").Code)
+			assert.Equal(t, http.StatusOK, call(coID, models.RoleCoAdmin, http.MethodPatch, "/users/me", `{"location":"Bandung"}`).Code)
+			assert.Contains(t, call(coID, models.RoleCoAdmin, http.MethodGet, "/users/me", "").Body.String(), `"password_expires_at":"2`)
 
 			u = store.byID[coID]
 			u.KYCStatus = nil

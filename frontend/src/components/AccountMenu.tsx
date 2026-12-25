@@ -102,7 +102,7 @@ export function AccountMenu({ user }: { user: User }) {
             )}
           </Group>
           <Group label={t("nav.groupAccount")}>
-            <Link href="/profile" className={ITEM} onClick={close}>
+            <Link href={isAdmin(user.role) ? "/admin/profile" : "/profile"} className={ITEM} onClick={close}>
               {t("meta.profile")}
             </Link>
             <button type="button" className={`${ITEM} disabled:opacity-45`} disabled={busy} onClick={logout}>

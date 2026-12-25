@@ -9,6 +9,7 @@
     "messages": "Messages",
     "tickets": "Help tickets",
     "profile": "Profile & account",
+    "profileSecurity": "Profile & security",
     "adminLogin": "Admin sign-in",
     "invite": "Co-admin invitation",
     "blogEditor": "Blog editor",
@@ -319,7 +320,17 @@
   "profile": {
     "title": "Profile & account",
     "signIn": "Sign in to see your profile",
-    "notForAdmin": "This page is for customer and space owner accounts.",
+    "passwordUntil": "Password valid until",
+    "passwordNoLimit": "No expiry",
+    "daysLeft": "({days, plural, one {# day} other {# days}} left)",
+    "identity": "ID check (KTP)",
+    "identityExempt": "Not required",
+    "identityNone": "Not sent yet",
+    "bank": "Bank account",
+    "bankNone": "Not linked yet",
+    "manageVerification": "Manage ID check and bank account",
+    "viewBalance": "View balance",
+    "notConfirmed": "Not confirmed",
     "loading": "Loading profile…",
     "edit": "Edit profile",
     "usernameIs": "Username: {username}",
@@ -449,7 +460,7 @@
   "roles": {
     "customer": "Customer",
     "spaceowner": "Space owner",
-    "co_admin": "Co-admin",
+    "co_admin": "Co-Admin",
     "superadmin": "Superadmin"
   },
   "owner": {

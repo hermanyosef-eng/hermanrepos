@@ -42,7 +42,7 @@ export const KYC_BADGE: Record<KycStatus, string> = {
 
 export const TICKET_BADGE: Record<TicketStatus, string> = {
   OPEN: "badge-warning",
-  IN_PROGRESS: "badge-brand",
+  IN_PROGRESS: "badge-info",
   RESOLVED: "badge-success",
   CLOSED: "badge",
 };

@@ -219,10 +219,10 @@ lockinspace/
         │   ├── explore/page.tsx         # Interactive Search & Filter
         │   ├── spaces/[slug]/page.tsx   # Detail + Video + Booking Picker
         │   ├── auth/                    # Login & Register (Renter/Provider)
-        │   ├── owner/                   # Layout sidebar kanan (menu di lib/ownerNav.ts); dashboard/: traffic, booking, finance; spaces/: daftar space; spaces/new & spaces/[id]/edit: formulir space
+        │   ├── owner/                   # Layout sidebar kiri, aksen teal/emerald (menu di lib/ownerNav.ts); dashboard/: traffic, booking, finance; spaces/: daftar space; spaces/new & spaces/[id]/edit: formulir space
         │   ├── my-bookings/             # Booking customer & pengajuan refund
         │   ├── my-balance/              # Saldo customer dan riwayat mutasi
-        │   ├── admin/                   # Ringkasan + layout sidebar (menu di lib/adminNav.ts)
+        │   ├── admin/                   # Ringkasan + layout sidebar kiri, aksen indigo/amber (menu di lib/adminNav.ts)
         │   ├── admin/highlights/        # Highlight & tile landing page
         │   ├── admin/banners/           # Header banner halaman utama
         │   ├── admin/spaces/            # Persetujuan & lokasi space
@@ -241,7 +241,7 @@ lockinspace/
         │   └── blog/                    # Artikel & pemberitahuan (PostgreSQL + WordPress)
         ├── components/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
-        │   ├── DashboardShell.tsx       # Kerangka sidebar: admin di kiri (start), space owner di kanan (end)
+        │   ├── DashboardShell.tsx       # Kerangka sidebar kiri (start) untuk admin dan space owner; warna per mode lewat data-mode di globals.css
         │   ├── ThemeToggle.tsx          # Light / Dark Mode Switch
         │   ├── HomeBannerCarousel.tsx   # Banner di atas halaman utama
         │   └── MetroGrid.tsx

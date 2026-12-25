@@ -19,7 +19,7 @@ import { customer, render, router, stubApi, stubXHR } from "./helpers";
 const profile: Profile = {
   id: "u1", name: "Raka", username: "raka", email: "raka@test.local", location: "Bandung", phone: "0812000111", role: "customer",
   is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
-  phone_verified: true, profile_completed: true, has_password: true, kyc_status: null,
+  phone_verified: true, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null,
 };
 const kyc: Kyc = {
   id: "k1", nik: "••••••••••••0001", ktp_image_url: "/kyc/files/ktp.jpg", selfie_ktp_url: "/kyc/files/selfie.jpg",

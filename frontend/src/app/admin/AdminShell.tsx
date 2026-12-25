@@ -27,7 +27,8 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const pathname = usePathname();
   const page = adminPage(pathname);
   const [message, setMessage] = useState<string | null>(null);
-  const title = pathname === "/admin/blog/new" ? "meta.blogNew" : /^\/admin\/blog\/.+\/edit$/.test(pathname) ? "meta.blogEdit" : page.label;
+  const profile = pathname === "/admin/profile"; // Tidak ada di sidebar.
+  const title = profile ? "meta.profileSecurity" : pathname === "/admin/blog/new" ? "meta.blogNew" : /^\/admin\/blog\/.+\/edit$/.test(pathname) ? "meta.blogEdit" : page.label;
   const router = useRouter();
   // Password habis atau KTP ditolak saat halamannya sedang terbuka.
   useEffect(() => {
@@ -39,8 +40,9 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const role = session.user.role;
   return (
     <DashboardShell
-      side="start"
+      mode="admin"
       title={t(title)}
+      menu={{ badge: t("nav.groupAdmin"), profileHref: "/admin/profile" }}
       sidebar={{
         label: t("nav.adminMenu"),
         home: { href: "/admin", label: t("nav.adminPortal") },
@@ -49,7 +51,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
           href,
           label: t(label),
           icon,
-          current: href === page.href,
+          current: !profile && href === page.href,
           count: href === "/admin/cancellations" ? refunds : 0,
         })),
         back: { label: t("nav.viewSite"), icon: Globe },

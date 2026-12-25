@@ -9,6 +9,8 @@ import EditSpacePage from "@/app/owner/spaces/[id]/edit/page";
 import NewSpacePage, { generateMetadata as newSpaceTitle } from "@/app/owner/spaces/new/page";
 import MySpacesPage from "@/app/owner/spaces/page";
 import ProfilePage from "@/app/(site)/profile/page";
+import AdminProfilePage, { generateMetadata as adminProfileTitle } from "@/app/admin/profile/page";
+import OwnerProfilePage from "@/app/owner/profile/page";
 import NewPostPage from "@/app/admin/blog/new/page";
 import EditPostPage from "@/app/admin/blog/[id]/edit/page";
 import TicketsPage from "@/app/(site)/help/tickets/page";
@@ -56,6 +58,10 @@ describe("route guard", () => {
     ["guest membuka /admin/users", guest, UsersPage],
     ["customer membuka /admin/users", plain, UsersPage],
     ["spaceowner membuka /admin/users", owner, UsersPage],
+    ["guest membuka /admin/profile", guest, AdminProfilePage],
+    ["customer membuka /admin/profile", plain, AdminProfilePage],
+    ["spaceowner membuka /admin/profile", owner, AdminProfilePage],
+    ["spaceowner membaca judul /admin/profile", owner, adminProfileTitle],
     ["guest membuka /admin/blog/new", guest, NewPostPage],
     ["spaceowner membuka /admin/blog/p1/edit", owner, () => EditPostPage({ params: Promise.resolve({ id: "p1" }) })],
     ["guest membuka kerangka admin", guest, adminLayout],
@@ -86,6 +92,7 @@ describe("route guard", () => {
     ["/help/tickets", TicketsPage],
     ["/owner/dashboard", OwnerPage],
     ["/owner/spaces/new", NewSpacePage],
+    ["/owner/profile", OwnerProfilePage],
     ["/owner/dashboard", ownerLayout],
   ])("403: guest membuka %s dan ditawari login", async (path, page) => {
     await denied(guest, page, path);
@@ -98,6 +105,7 @@ describe("route guard", () => {
     ["/owner/spaces", MySpacesPage],
     ["/owner/spaces/new", NewSpacePage],
     ["/owner/spaces/s1/edit", EditPage],
+    ["/owner/profile", OwnerProfilePage],
     ["/owner/dashboard", ownerLayout],
   ])("403: customer membuka %s dan ditawari jadi space owner", async (path, page) => {
     setSession(customer);
@@ -116,6 +124,8 @@ describe("route guard", () => {
     ["KYC_REQUIRED", UsersPage, "/admin/verify-identity"],
     ["KYC_REQUIRED", adminPages.password, "/admin"],
     [undefined, adminPages.password, "/admin"],
+    [undefined, ProfilePage, "/admin/profile"],
+    ["KYC_REQUIRED", AdminProfilePage, "/admin/verify-identity"],
   ])("co_admin dengan %s dialihkan (%#)", async (gate, page, to) => {
     visitor(coAdmin, 204, gate);
     await expect(page()).rejects.toThrow(`REDIRECT ${to}`);
@@ -148,6 +158,8 @@ describe("route guard", () => {
     ["co_admin membuka /owner/spaces/new", coAdmin, NewSpacePage],
     ["customer membuka /my-balance", plain, MyBalancePage],
     ["customer membuka /profile", plain, ProfilePage],
+    ["customer dengan is_spaceowner membuka /owner/profile", upgraded, OwnerProfilePage],
+    ["co_admin membuka /admin/profile", coAdmin, AdminProfilePage],
   ])("%s boleh", async (_name, who, page) => {
     visitor(who);
     await expect(page()).resolves.toBeTruthy();

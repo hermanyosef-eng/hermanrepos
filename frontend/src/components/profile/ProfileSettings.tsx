@@ -1,60 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { PasswordForm } from "@/components/PasswordForm";
 import { Success } from "@/components/Success";
 import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
-import { canOwnSpaces, isAdmin } from "@/lib/roles";
+import { canOwnSpaces } from "@/lib/roles";
 import type { Profile, Session } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { AvatarEditor } from "./AvatarEditor";
+import { ModeSummary, type ProfileMode } from "./ModeSummary";
 
-export function ProfileSettings() {
-  const t = useTranslations("profile");
+/** Satu akun, tiga tampilan: form-nya sama, kartu identitasnya mengikuti mode yang sedang dipakai. */
+export function ProfileSettings({ mode }: { mode: ProfileMode }) {
+  const t = useTranslations();
   const session = useSession();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [uploading, setUploading] = useState(false);
-  const admin = isAdmin(session?.user.role);
   const userId = session?.user.id;
 
-  useEffect(() => {
-    if (!userId || admin) return;
-    api<Profile>("/users/me")
-      .then((p) => {
-        setProfile(p);
-        // Foto bisa saja diganti dari perangkat lain.
-        if (getSession()?.user.avatar_url !== p.avatar_url) patchSessionUser({ avatar_url: p.avatar_url });
-      })
-      .catch((err: unknown) => {
-        const apiErr = toApiError(err);
-        if (apiErr.status === 401) setSession(null);
-        setError(apiErr);
-      });
-  }, [userId, admin]);
+  const load = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const p = await api<Profile>("/users/me");
+      setProfile(p);
+      setError(null);
+      // Foto bisa saja diganti dari perangkat lain.
+      if (getSession()?.user.avatar_url !== p.avatar_url) patchSessionUser({ avatar_url: p.avatar_url });
+    } catch (err) {
+      const apiErr = toApiError(err);
+      if (apiErr.status === 401) setSession(null);
+      setError(apiErr);
+    }
+  }, [userId]);
+  useEffect(() => void load(), [load]);
 
   if (session === undefined) return null;
+  const customer = mode === "customer";
+  const badge = { customer: "nav.groupCustomer", owner: "nav.groupOwner", admin: "nav.groupAdmin" } as const;
   return (
-    <div className="mx-auto grid max-w-3xl gap-5">
-      <h1>{t("title")}</h1>
+    <div className={`grid max-w-3xl grid-cols-1 gap-5 ${customer ? "mx-auto" : ""}`}>
+      {/* Di area admin dan space owner judulnya sudah ada di top bar. */}
+      {customer && <h1>{t("profile.title")}</h1>}
       <FormError error={error} />
-      {session === null && (
+      {session === null && customer && (
         <Link href="/auth?next=/profile" className="btn justify-self-start">
-          {t("signIn")}
+          {t("profile.signIn")}
         </Link>
       )}
-      {admin && <p className="glass-panel p-6">{t("notForAdmin")}</p>}
-      {session && admin && <PasswordForm />}
-      {session && !admin && !profile && !error && <p role="status">{t("loading")}</p>}
-      {session && !admin && profile && (
+      {session && !profile && !error && <p role="status">{t("profile.loading")}</p>}
+      {session && profile && (
         <>
-          <AvatarEditor profile={profile} onChanged={(avatar_url) => setProfile((p) => p && { ...p, avatar_url })} onBusy={setUploading} />
-          <OwnerMode session={session} brand={profile.business_name} />
-          <ProfileForm profile={profile} owner={canOwnSpaces(session.user)} uploading={uploading} onSaved={setProfile} />
-          {profile.has_password && <PasswordForm />}
+          <AvatarEditor
+            profile={profile}
+            brand={mode === "owner" ? profile.business_name : null}
+            badge={t(badge[mode])}
+            onChanged={(avatar_url) => setProfile((p) => p && { ...p, avatar_url })}
+            onBusy={setUploading}
+          >
+            <ModeSummary mode={mode} profile={profile} />
+          </AvatarEditor>
+          {customer && <OwnerMode session={session} brand={profile.business_name} />}
+          <ProfileForm profile={profile} owner={mode === "owner"} uploading={uploading} onSaved={setProfile} />
+          {/* Password baru memperpanjang masa berlakunya untuk co_admin. */}
+          {profile.has_password && <PasswordForm onChanged={() => void load()} />}
         </>
       )}
     </div>

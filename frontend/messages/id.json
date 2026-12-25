@@ -9,6 +9,7 @@
     "messages": "Pesan",
     "tickets": "Tiket bantuan",
     "profile": "Profil & akun",
+    "profileSecurity": "Profil & keamanan",
     "adminLogin": "Login admin",
     "invite": "Undangan co-admin",
     "blogEditor": "Editor blog",
@@ -319,7 +320,17 @@
   "profile": {
     "title": "Profil & akun",
     "signIn": "Masuk untuk melihat profil",
-    "notForAdmin": "Halaman ini untuk akun customer dan spaceowner.",
+    "passwordUntil": "Password berlaku sampai",
+    "passwordNoLimit": "Tanpa batas waktu",
+    "daysLeft": "({days} hari lagi)",
+    "identity": "Verifikasi KTP",
+    "identityExempt": "Tidak diperlukan",
+    "identityNone": "Belum dikirim",
+    "bank": "Rekening bank",
+    "bankNone": "Belum dihubungkan",
+    "manageVerification": "Kelola verifikasi & rekening",
+    "viewBalance": "Lihat saldo",
+    "notConfirmed": "Belum diverifikasi",
     "loading": "Memuat profil…",
     "edit": "Edit profil",
     "usernameIs": "Username: {username}",
@@ -449,7 +460,7 @@
   "roles": {
     "customer": "Customer",
     "spaceowner": "Spaceowner",
-    "co_admin": "Co-admin",
+    "co_admin": "Co-Admin",
     "superadmin": "Superadmin"
   },
   "owner": {

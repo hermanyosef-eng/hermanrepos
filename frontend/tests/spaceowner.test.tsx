@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { UserList } from "@/app/admin/users/UserList";
 import { Messages } from "@/app/(site)/messages/Messages";
 import { OwnerDashboard } from "@/app/owner/dashboard/OwnerDashboard";
-import { ProfileSettings } from "@/app/(site)/profile/ProfileSettings";
+import { ProfileSettings } from "@/components/profile/ProfileSettings";
 import { BookingPicker } from "@/app/(site)/spaces/[slug]/BookingPicker";
 import { AccountMenu } from "@/components/AccountMenu";
 import { Avatar, initials } from "@/components/Avatar";
@@ -16,8 +16,9 @@ const owner: Session = { ...customer, user: { ...customer.user, is_spaceowner: t
 const profile: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: null, role: "customer",
   is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
-  phone_verified: false, profile_completed: true, has_password: true, kyc_status: null,
+  phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null,
 };
+const NO_BALANCE = { balances: [], transactions: [] };
 const photo = "http://api/media/avatarx.png";
 
 beforeEach(() => {
@@ -58,18 +59,20 @@ test("menu akun: customer diarahkan ke wizard, space owner ke dashboard", () => 
 
 test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space owner", async () => {
   setSession(customer);
-  stubApi({ "GET /users/me": profile });
-  const { unmount } = render(<ProfileSettings />);
+  stubApi({ "GET /users/me": profile, "GET /users/me/balance": NO_BALANCE });
+  const { unmount } = render(<ProfileSettings mode="customer" />);
   expect(await screen.findByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", "/owner/onboarding");
   expect(screen.getByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
   expect(screen.queryByRole("textbox", { name: /Nama brand/ })).not.toBeInTheDocument();
   unmount();
 
   setSession(owner);
-  stubApi({ "GET /users/me": { ...profile, is_spaceowner: true, business_name: "Studio Raka", has_password: false } });
-  render(<ProfileSettings />);
+  stubApi({ "GET /users/me": { ...profile, is_spaceowner: true, business_name: "Studio Raka", has_password: false }, "GET /users/me/balance": NO_BALANCE });
+  render(<ProfileSettings mode="customer" />);
   expect(await screen.findByRole("link", { name: "Space Owner Dashboard" })).toHaveAttribute("href", "/owner/dashboard");
-  expect(screen.getByRole("textbox", { name: /Nama brand/ })).toHaveValue("Studio Raka");
+  expect(screen.getByRole("heading", { name: "Studio Raka" })).toBeInTheDocument();
+  // Brand diedit di /owner/profile.
+  expect(screen.queryByRole("textbox", { name: /Nama brand/ })).not.toBeInTheDocument();
   // Akun dari Google atau Apple tidak punya password untuk diganti.
   expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
 });
@@ -77,8 +80,8 @@ test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space
 test("profil: foto diunggah dengan preview, ikut berubah di sesi, lalu dihapus", async () => {
   setSession(customer);
   const sent = stubXHR();
-  const api = stubApi({ "GET /users/me": profile, "DELETE /users/me/avatar": { avatar_url: null } });
-  const { container } = render(<ProfileSettings />);
+  const api = stubApi({ "GET /users/me": profile, "GET /users/me/balance": NO_BALANCE, "DELETE /users/me/avatar": { avatar_url: null } });
+  const { container } = render(<ProfileSettings mode="customer" />);
   await screen.findByRole("button", { name: "Tambah Foto Profil" });
   const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
   const pick = (file: File) => fireEvent.change(input, { target: { files: [file] } });
@@ -87,7 +90,7 @@ test("profil: foto diunggah dengan preview, ikut berubah di sesi, lalu dihapus",
   expect(await screen.findByRole("alert")).toHaveTextContent("Foto profil harus JPG, PNG, atau WebP");
   pick(new File([new Uint8Array(5 * 1024 * 1024 + 1)], "a.png", { type: "image/png" }));
   expect(screen.getByRole("alert")).toHaveTextContent("Ukuran foto profil maksimal 5 MB");
-  expect(api).toHaveBeenCalledTimes(1);
+  expect(api).toHaveBeenCalledTimes(2); // Profil dan saldo, tanpa upload.
 
   pick(new File(["x"], "a.png", { type: "image/png" }));
   expect(container.querySelector("img")).toHaveAttribute("src", "blob:preview");

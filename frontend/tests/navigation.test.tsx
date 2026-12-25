@@ -53,14 +53,14 @@ test("dropdown akun dikelompokkan, tanpa Pesan dan Tiket bantuan", () => {
   const owner = groups({ role: "spaceowner", is_spaceowner: true });
   expect(owner.out).toEqual({ "Space Owner": ["/owner/dashboard"], Akun: ["/profile", "Keluar"] });
   const admin = groups({ role: "superadmin", is_spaceowner: true });
-  expect(admin.out).toEqual({ Admin: ["/admin"], "Space Owner": ["/owner/dashboard"], Akun: ["/profile", "Keluar"] });
+  expect(admin.out).toEqual({ Admin: ["/admin"], "Space Owner": ["/owner/dashboard"], Akun: ["/admin/profile", "Keluar"] });
   for (const { links } of [plain, upgraded, owner, admin]) {
     expect(links).not.toContain("/messages");
     expect(links).not.toContain("/help/tickets");
   }
 });
 
-test("sidebar space owner ada di sisi akhir, sidebar admin di sisi awal", async () => {
+test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   goTo("/owner/dashboard?tab=finance");
   setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } });
   stubApi({ ...OWNER_API, "GET /owner/cancellations": [{ id: "c1", status: "PENDING_OWNER" }] });
@@ -75,13 +75,14 @@ test("sidebar space owner ada di sisi akhir, sidebar admin di sisi awal", async 
   expect(await within(nav).findByLabelText("1 perlu dijawab")).toBeInTheDocument();
   const aside = screen.getByRole("complementary");
   expect(aside).toHaveClass("glass-panel", "sticky");
-  expect(aside.parentElement!.lastElementChild).toBe(aside);
+  expect(aside.parentElement!.firstElementChild).toBe(aside);
   expect(within(aside).getByRole("link", { name: "Mode Customer" })).toHaveAttribute("href", "/");
   expect(within(aside).getByRole("button", { name: "Keluar" })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
   const drawer = screen.getByRole("dialog", { name: MESSAGES.id.owner.sections });
-  expect(drawer).toHaveClass("end-0");
+  expect(drawer).toHaveClass("start-0");
+  expect(drawer).not.toHaveClass("end-0");
   expect(within(drawer).getByRole("link", { name: "Mode Customer" })).toHaveAttribute("href", "/");
   fireEvent.click(within(drawer).getByRole("link", { name: "Spaces saya" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
