@@ -200,7 +200,7 @@ func (s *Inbox) notificationsFor(ctx context.Context, e events.Event) ([]models.
 		for _, u := range admins {
 			if u.ID != k.UserID && u.CanManage(applicant) {
 				list = append(list, models.Notification{UserID: u.ID, Title: "Verifikasi identitas baru",
-					Body: k.UserName + " mengirim KTP dan foto.", LinkURL: "/admin/kyc"})
+					Body: k.UserName + " mengirim identitas dan foto.", LinkURL: "/admin/kyc"})
 			}
 		}
 		return list, nil

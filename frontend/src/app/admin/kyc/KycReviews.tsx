@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { PANE_ITEM, SplitPane } from "@/components/SplitPane";
 import { api } from "@/lib/api";
@@ -79,7 +79,10 @@ function Queue({ selected }: { selected: string | null }) {
                       </time>
                     </span>
                     <span className="flex items-center justify-between gap-3 text-sm text-zinc-500 dark:text-zinc-400">
-                      <span>{roles(k.user_role)}</span>
+                      <span className="min-w-0">
+                        <span className="block">{roles(k.user_role)}</span>
+                        <DocumentLabel k={k} />
+                      </span>
                       <span className={KYC_BADGE[k.status]}>{status(`status${k.status}`)}</span>
                     </span>
                   </Link>
@@ -96,11 +99,26 @@ function Queue({ selected }: { selected: string | null }) {
   );
 }
 
+/** Negara dan jenis dokumen yang diperiksa. */
+function DocumentLabel({ k }: { k: KycReview }) {
+  const t = useTranslations("onboarding");
+  const regions = new Intl.DisplayNames([useLocale()], { type: "region" });
+  return (
+    <span className="mt-1 inline-flex items-center gap-2 text-sm">
+      <span className="badge-info px-2 py-0.5 text-xs" title={regions.of(k.country)}>
+        {k.country}
+      </span>
+      {t(`document.${k.document_type}`)}
+    </span>
+  );
+}
+
 function Detail({ k, onDecide }: { k: KycReview; onDecide: (body: { status: KycStatus; reason?: string }) => Promise<void> }) {
   const t = useTranslations("kyc");
   const common = useTranslations("common");
   const labels = useTranslations("onboarding");
   const f = useFormat();
+  const document = labels(`document.${k.document_type}`);
   const [rejecting, setRejecting] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -132,14 +150,17 @@ function Detail({ k, onDecide }: { k: KycReview; onDecide: (body: { status: KycS
         <span className={KYC_BADGE[k.status]}>{labels(`status${k.status}`)}</span>
       </div>
       <p>
-        <span className="field-label block">{labels("nik")}</span>
+        <span className="mb-3 block">
+          <DocumentLabel k={k} />
+        </span>
+        <span className="field-label block">{k.document_type === "KTP" ? labels("nik") : labels("numberOf", { document })}</span>
         <bdi className="text-xl font-semibold tracking-[0.08em]" dir="ltr">
-          {k.nik}
+          {k.id_number}
         </bdi>
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <KycPhoto path={k.ktp_image_url} label={labels("ktpPhoto")} />
-        <KycPhoto path={k.selfie_ktp_url} label={labels("selfie")} />
+        <KycPhoto path={k.id_document_url} label={labels("photoOf", { document })} />
+        <KycPhoto path={k.selfie_with_id_url} label={labels("selfieWith", { document })} />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {(["front", "left", "right"] as const).map((angle, i) => (

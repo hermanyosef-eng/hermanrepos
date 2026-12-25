@@ -22,7 +22,7 @@ const profile: Profile = {
   phone_verified: true, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null,
 };
 const kyc: Kyc = {
-  id: "k1", nik: "••••••••••••0001", ktp_image_url: "/kyc/files/ktp.jpg", selfie_ktp_url: "/kyc/files/selfie.jpg",
+  id: "k1", country: "ID", document_type: "KTP", id_number: "••••••••••••0001", id_document_url: "/kyc/files/ktp.jpg", selfie_with_id_url: "/kyc/files/selfie.jpg",
   photo_360_url: ["/kyc/files/d.jpg", "/kyc/files/l.jpg", "/kyc/files/r.jpg"], status: "PENDING", rejection_reason: null, submitted_at: "2026-01-02T00:00:00Z",
 };
 const account: BankAccount = { id: "b1", bank_name: "Bank Central Asia (BCA)", account_number: "••••••7890", account_holder_name: "RAKA", is_primary: true };
@@ -186,8 +186,50 @@ describe("wizard space owner", () => {
     await waitFor(() => expect(submit).toBeEnabled());
     fireEvent.click(submit);
     expect(await screen.findByText("Sedang diperiksa")).toBeInTheDocument();
-    expect(bodyOf(mock, "/kyc/submit")).toEqual({ nik: "3273010101010001", ktp_image: "u1_0.jpg", selfie_ktp: "u1_1.jpg", photo_360: ["u1_2.jpg", "u1_3.jpg", "u1_4.jpg"] });
+    expect(bodyOf(mock, "/kyc/submit")).toEqual({ country: "ID", document_type: "KTP", id_number: "3273010101010001", id_document: "u1_0.jpg", selfie_with_id: "u1_1.jpg", photo_360: ["u1_2.jpg", "u1_3.jpg", "u1_4.jpg"] });
     expect(within(step()).getByRole("heading")).toHaveTextContent("Hubungkan rekening bank");
+  });
+
+  test("langkah 2: negara menentukan jenis dokumen, nomor, dan label foto", async () => {
+    const sent = stubXHR();
+    start({});
+    const country = await screen.findByRole("combobox", { name: "Negara penerbit dokumen" });
+    const doc = screen.getByRole("combobox", { name: "Jenis dokumen" });
+    const options = () => within(doc).getAllByRole("option").map((o) => o.textContent);
+    const number = () => step().querySelector<HTMLInputElement>('input[name="id_number"]')!;
+    const files = () => [...step().querySelectorAll<HTMLInputElement>('input[type="file"]')];
+    expect(within(country).getAllByRole("option").map((o) => o.getAttribute("value"))).toEqual(["ID", "AU", "JP"]);
+    expect(options()).toEqual(["KTP (NIK 16 digit)", "Paspor"]);
+    expect(screen.getByLabelText(/^Foto KTP/)).toBeInTheDocument();
+    expect(number().pattern).toBe("[0-9]{16}");
+
+    // Nomor dan foto KTP tidak boleh terbawa menjadi milik dokumen lain; foto 360° tetap.
+    fireEvent.change(number(), { target: { value: "3273010101010001" } });
+    for (const i of [0, 2]) {
+      fireEvent.change(files()[i], { target: { files: [new File(["x"], `f${i}.jpg`, { type: "image/jpeg" })] } });
+      await waitFor(() => expect(sent.length).toBeGreaterThan(i / 2));
+      await act(async () => sent[i / 2].reply(201, { name: `u1_${i}.jpg` }));
+    }
+    fireEvent.change(country, { target: { value: "JP" } });
+    expect(options()).toEqual(["My Number Card (マイナンバーカード)", "SIM Jepang (運転免許証)", "Kartu Residen / Zairyu Card (在留カード)", "Paspor"]);
+    expect(doc).toHaveValue("MY_NUMBER");
+    expect(screen.getByLabelText(/^Foto My Number Card/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Selfie bersama My Number Card/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Foto KTP/)).not.toBeInTheDocument();
+    expect(number()).toHaveValue("");
+    expect(number()).toHaveAttribute("placeholder", "123456789012");
+    expect(number().pattern).toBe("[0-9]{12}");
+    expect(screen.queryByText("f0.jpg")).not.toBeInTheDocument();
+    expect(screen.getByText("f2.jpg")).toBeInTheDocument();
+
+    fireEvent.change(doc, { target: { value: "PASSPORT" } });
+    expect(screen.getByRole("textbox", { name: /^Nomor Paspor/ })).toBe(number());
+    expect(number().pattern).toBe("[A-Za-z0-9]{6,9}");
+    expect(screen.getByLabelText(/^Selfie bersama Paspor/)).toBeInTheDocument();
+    fireEvent.change(country, { target: { value: "AU" } });
+    expect(options()).toEqual(["SIM Australia", "Paspor", "Kartu Photo ID"]);
+    expect(doc).toHaveValue("DRIVER_LICENSE");
+    expect(number().pattern).toBe("[A-Za-z0-9]{6,12}");
   });
 
   test("langkah 2: penolakan menampilkan alasannya dan formulir baru", async () => {
@@ -223,7 +265,7 @@ describe("wizard space owner", () => {
 });
 
 describe("admin", () => {
-  const review: KycReview = { ...kyc, nik: "3273010101010001", user_name: "Dewi", user_email: "dewi@test.local", user_role: "customer" };
+  const review: KycReview = { ...kyc, id_number: "3273010101010001", user_name: "Dewi", user_email: "dewi@test.local", user_role: "customer" };
   function stubReviews(rows: KycReview[]) {
     const mock = vi.fn(async (input: string, init?: RequestInit) => {
       if (input.includes("/kyc/files/")) return new Response(new Blob(["x"]));
@@ -253,6 +295,21 @@ describe("admin", () => {
     expect(JSON.parse(String(patch[1]?.body))).toEqual({ status: "VERIFIED" });
     unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
+  });
+
+  test("KYC: negara dan jenis dokumen tampil di antrean dan di rinciannya", async () => {
+    setSession(coAdmin);
+    goTo("/admin/kyc?k=k1");
+    stubReviews([{ ...review, country: "JP", document_type: "RESIDENCE_CARD", id_number: "AB12345678CD" }, { ...review, id: "k2", country: "AU", document_type: "PASSPORT" }]);
+    render(<KycReviews />);
+    const [first, second] = within(await screen.findByRole("list", { name: "Daftar verifikasi identitas" })).getAllByRole("listitem");
+    expect(within(first).getByText("JP")).toHaveClass("badge-info");
+    expect(first).toHaveTextContent("Kartu Residen");
+    expect(within(second).getByText("AU")).toHaveAttribute("title", "Australia");
+    expect(second).toHaveTextContent("Paspor");
+    expect(screen.getByText("Nomor Kartu Residen")).toBeInTheDocument();
+    expect(screen.getByText("AB12345678CD")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Buka Selfie bersama Kartu Residen ukuran penuh" })).toBeInTheDocument();
   });
 
   test("KYC: penolakan wajib memakai alasan", async () => {

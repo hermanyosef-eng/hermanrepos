@@ -35,7 +35,7 @@ export function useNotificationText() {
       case "ticket.replied":
         return { title: t("ticket"), body: n.body };
       case "kyc.submitted": {
-        const applicant = /^(.*) mengirim KTP dan foto\.$/s.exec(n.body);
+        const applicant = /^(.*) mengirim (?:KTP|identitas) dan foto\.$/s.exec(n.body);
         return applicant ? { title: t("kycSubmitted"), body: t("kycSubmittedBody", { name: applicant[1] }) } : n;
       }
       case "kyc.reviewed":

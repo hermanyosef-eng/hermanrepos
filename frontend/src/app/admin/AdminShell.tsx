@@ -30,7 +30,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const profile = pathname === "/admin/profile"; // Tidak ada di sidebar.
   const title = profile ? "meta.profileSecurity" : pathname === "/admin/blog/new" ? "meta.blogNew" : /^\/admin\/blog\/.+\/edit$/.test(pathname) ? "meta.blogEdit" : page.label;
   const router = useRouter();
-  // Password habis atau KTP ditolak saat halamannya sedang terbuka.
+  // Password habis atau identitas ditolak saat halamannya sedang terbuka.
   useEffect(() => {
     const go = (e: Event) => router.replace((e as CustomEvent<string>).detail);
     window.addEventListener(GATE_EVENT, go);

@@ -47,7 +47,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
 /**
  * Area admin menjawab 404 untuk yang tidak berhak, supaya keberadaannya tidak ketahuan.
- * co_admin yang belum ganti password atau belum mengirim KTP dialihkan ke halaman untuk menyelesaikannya.
+ * co_admin yang belum ganti password atau belum mengirim identitas dialihkan ke halaman untuk menyelesaikannya.
  * Halaman customer dan space owner menjawab 403 (app/forbidden.tsx) dengan langkah untuk mendapat akses.
  */
 export async function requireAccess(access: Access): Promise<void> {

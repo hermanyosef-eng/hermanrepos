@@ -149,7 +149,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `POST /auth/otp/send` `{channel}`, `POST /auth/otp/verify` `{channel, code}` | Semua user login. `channel`: `email` atau `whatsapp`. Kode 6 digit berlaku 5 menit, jeda kirim ulang 60 detik, 5 kode per jam, 5 kali salah |
 | `POST /kyc/files` (multipart, field `file`) | Semua user login. JPG, PNG, atau WebP, maksimal 10 MB. Membalas `{name}` |
 | `GET /kyc/files/:name` | Pemilik foto dan admin yang boleh memeriksanya |
-| `POST /kyc/submit` `{nik, ktp_image, selfie_ktp, photo_360: [depan, kiri, kanan]}`, `GET /kyc/me` | Semua user login kecuali `superadmin` |
+| `POST /kyc/submit` `{country, document_type, id_number, id_document, selfie_with_id, photo_360: [depan, kiri, kanan]}`. Data yang tidak sesuai dijawab `400`, `GET /kyc/me` | Semua user login kecuali `superadmin` |
 | `GET /admin/kyc?status=`, `PATCH /admin/kyc/:id/review` `{status, reason}` | Admin. KYC milik `co_admin` hanya untuk `superadmin` |
 | `GET /banks` | Publik |
 | `POST /bank-accounts/link` `{bank_code, account_number}`, `GET /bank-accounts/me`, `DELETE /bank-accounts/:id` | Pemilik rekening. Pengecekan rekening masih simulasi (`PaymentProvider` di auth-service) |
@@ -161,6 +161,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 * **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` tanpa `country` atau `city` berarti Rupiah, dan urutan harga berlaku di dalam satu negara.
 * **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner.
 * **`co_admin`:** wajib ganti password saat pertama masuk dan setiap 30 hari (`PASSWORD_CHANGE_REQUIRED`), lalu mengirim KYC (`KYC_REQUIRED`). Sebelum itu semua `/api/v1/admin/*` dijawab `403`, dan `/admin` mengalihkan ke `/admin/force-password-change` atau `/admin/verify-identity`. `superadmin` dikecualikan.
+* **Dokumen KYC per negara:** `ID` menerima KTP (16 digit) dan paspor; `AU` SIM, Photo ID (6–12 huruf atau angka), dan paspor; `JP` My Number Card dan SIM (12 digit), kartu residen (12 huruf atau angka), dan paspor. Nomor paspor 6–9 huruf atau angka. Aturannya di `models/identity.go` dan `lib/identityDocs.ts`.
 * **Foto KYC** ada di `KYC_DIR` (volume `kyc`, hanya terpasang di `auth-service`), terpisah dari `UPLOAD_DIR` yang publik.
 * **OAuth:** auth-service mengembalikan kode sekali pakai setelah tanda `#`. Kode hanya bisa ditukar dengan `verifier` yang disimpan browser pemulai login. Tanpa `GOOGLE_CLIENT_ID` atau `APPLE_CLIENT_ID`, development memakai halaman simulasi.
 
@@ -256,7 +257,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
 
 * **`auth_db`**:
   * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `business_name`, `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
-  * `kyc_verifications` (`id`, `user_id`, `nik`, `ktp_image_url`, `selfie_ktp_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
+  * `kyc_verifications` (`id`, `user_id`, `country` [`ID`, `AU`, `JP`], `document_type`, `id_number`, `id_document_url`, `selfie_with_id_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
   * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256
   * `banks` dan `user_bank_accounts`: satu rekening utama per user
   * `revoked_tokens` (`token_hash` [SHA-256], `expires_at`): token yang sudah logout

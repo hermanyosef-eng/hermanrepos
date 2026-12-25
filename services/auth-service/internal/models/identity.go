@@ -72,30 +72,73 @@ type OTP struct {
 	VerifiedAt                            *time.Time
 }
 
-var nikRe = regexp.MustCompile(`^[0-9]{16}$`)
+const (
+	DocKTP           = "KTP"
+	DocPassport      = "PASSPORT"
+	DocDriverLicense = "DRIVER_LICENSE"
+	DocPhotoID       = "PHOTO_ID"
+	DocMyNumber      = "MY_NUMBER"
+	DocResidenceCard = "RESIDENCE_CARD"
+)
 
-// ValidNIK: NIK selalu 16 digit.
-func ValidNIK(s string) bool { return nikRe.MatchString(s) }
+// idFormat adalah bentuk nomor satu jenis dokumen, dan kalimat yang menjelaskannya.
+type idFormat struct {
+	re   *regexp.Regexp
+	rule string
+}
+
+var (
+	nikFormat       = idFormat{regexp.MustCompile(`^[0-9]{16}$`), "NIK harus 16 digit angka"}
+	passportFormat  = idFormat{regexp.MustCompile(`^[A-Z0-9]{6,9}$`), "Nomor paspor harus 6 sampai 9 huruf atau angka"}
+	auFormat        = idFormat{regexp.MustCompile(`^[A-Z0-9]{6,12}$`), "Nomor dokumen harus 6 sampai 12 huruf atau angka"}
+	jpFormat        = idFormat{regexp.MustCompile(`^[0-9]{12}$`), "Nomor dokumen harus 12 digit angka"}
+	residenceFormat = idFormat{regexp.MustCompile(`^[A-Z0-9]{12}$`), "Nomor kartu residen harus 12 huruf atau angka"}
+
+	// Dokumen yang diterima per negara. Sama dengan DOCUMENTS di frontend/src/lib/identityDocs.ts.
+	idFormats = map[string]map[string]idFormat{
+		"ID": {DocKTP: nikFormat, DocPassport: passportFormat},
+		"AU": {DocDriverLicense: auFormat, DocPhotoID: auFormat, DocPassport: passportFormat},
+		"JP": {DocMyNumber: jpFormat, DocDriverLicense: jpFormat, DocResidenceCard: residenceFormat, DocPassport: passportFormat},
+	}
+)
+
+// checkIDNumber mengembalikan kalimat masalahnya, atau kosong kalau nomornya cocok dengan negara dan jenis dokumen.
+func checkIDNumber(country, docType, number string) string {
+	docs, ok := idFormats[country]
+	if !ok {
+		return "Negara dokumen harus ID, AU, atau JP"
+	}
+	format, ok := docs[docType]
+	if !ok {
+		return "Jenis dokumen ini tidak diterima untuk negara yang dipilih"
+	}
+	if !format.re.MatchString(number) {
+		return format.rule
+	}
+	return ""
+}
 
 // KYCInput memuat nama file hasil POST /kyc/files. Photo360 berisi foto dari depan, kiri, dan kanan.
 type KYCInput struct {
-	NIK       string   `json:"nik" binding:"max=64"`
-	KTPImage  string   `json:"ktp_image" binding:"max=200"`
-	SelfieKTP string   `json:"selfie_ktp" binding:"max=200"`
-	Photo360  []string `json:"photo_360" binding:"max=10,dive,max=200"`
+	Country      string   `json:"country" binding:"max=8"`
+	DocumentType string   `json:"document_type" binding:"max=32"`
+	IDNumber     string   `json:"id_number" binding:"max=64"`
+	IDDocument   string   `json:"id_document" binding:"max=200"`
+	SelfieWithID string   `json:"selfie_with_id" binding:"max=200"`
+	Photo360     []string `json:"photo_360" binding:"max=10,dive,max=200"`
 }
 
 func (in *KYCInput) Normalize() []string {
 	var errs []string
-	in.NIK = strings.TrimSpace(in.NIK)
-	if !ValidNIK(in.NIK) {
-		errs = append(errs, "NIK harus 16 digit angka")
+	in.IDNumber = strings.ToUpper(strings.TrimSpace(in.IDNumber))
+	if problem := checkIDNumber(in.Country, in.DocumentType, in.IDNumber); problem != "" {
+		errs = append(errs, problem)
 	}
-	if in.KTPImage == "" {
-		errs = append(errs, "Foto KTP wajib diupload")
+	if in.IDDocument == "" {
+		errs = append(errs, "Foto dokumen identitas wajib diupload")
 	}
-	if in.SelfieKTP == "" {
-		errs = append(errs, "Selfie bersama KTP wajib diupload")
+	if in.SelfieWithID == "" {
+		errs = append(errs, "Selfie bersama dokumen identitas wajib diupload")
 	}
 	complete := len(in.Photo360) == 3
 	for _, name := range in.Photo360 {
@@ -108,15 +151,17 @@ func (in *KYCInput) Normalize() []string {
 }
 
 // Files mengembalikan semua nama file yang dirujuk.
-func (in KYCInput) Files() []string { return append([]string{in.KTPImage, in.SelfieKTP}, in.Photo360...) }
+func (in KYCInput) Files() []string { return append([]string{in.IDDocument, in.SelfieWithID}, in.Photo360...) }
 
 // KYC adalah satu pengajuan. Kolom foto berisi path API yang butuh token, bukan alamat publik.
 type KYC struct {
 	ID              string     `json:"id"`
 	UserID          string     `json:"user_id"`
-	NIK             string     `json:"nik"`
-	KTPImageURL     string     `json:"ktp_image_url"`
-	SelfieKTPURL    string     `json:"selfie_ktp_url"`
+	Country         string     `json:"country"`
+	DocumentType    string     `json:"document_type"`
+	IDNumber        string     `json:"id_number"`
+	IDDocumentURL   string     `json:"id_document_url"`
+	SelfieWithIDURL string     `json:"selfie_with_id_url"`
 	Photo360URL     []string   `json:"photo_360_url"`
 	Status          string     `json:"status"`
 	RejectionReason *string    `json:"rejection_reason"`
@@ -125,9 +170,9 @@ type KYC struct {
 	ReviewedAt      *time.Time `json:"reviewed_at"`
 }
 
-// Masked menyembunyikan NIK kecuali empat digit terakhir. Dipakai untuk pemiliknya; hanya admin yang butuh NIK lengkap.
+// Masked menyembunyikan nomor dokumen kecuali empat karakter terakhir. Dipakai untuk pemiliknya; hanya admin yang butuh nomor lengkap.
 func (k KYC) Masked() KYC {
-	k.NIK = maskNumber(k.NIK)
+	k.IDNumber = maskNumber(k.IDNumber)
 	return k
 }
 

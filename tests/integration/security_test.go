@@ -52,7 +52,7 @@ func TestIDORAntarCustomer(t *testing.T) {
 	call(t, http.StatusCreated, http.MethodPost, "/conversations/"+chat+"/messages", b.Token, map[string]string{"body": "rahasia"})
 	ticket := decode[struct{ ID string }](t, call(t, http.StatusCreated, http.MethodPost, "/tickets", b.Token,
 		map[string]string{"subject": "Refund saya", "category": "refund", "body": "rahasia"})).ID
-	ktp := submitKYC(t, b).KTP
+	ktp := submitKYC(t, b).Document
 
 	for _, tc := range []struct {
 		method, path string

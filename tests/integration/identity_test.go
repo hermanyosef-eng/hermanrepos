@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -53,9 +54,11 @@ func verifyOTP(t *testing.T, a account, channel, target string) {
 type kyc struct {
 	ID     string   `json:"id"`
 	UserID string   `json:"user_id"`
-	NIK    string   `json:"nik"`
+	Number string   `json:"id_number"`
 	Status string   `json:"status"`
-	KTP    string   `json:"ktp_image_url"`
+	Document string `json:"id_document_url"`
+	Country  string `json:"country"`
+	Type     string `json:"document_type"`
 	Angles []string `json:"photo_360_url"`
 	Reason *string  `json:"rejection_reason"`
 }
@@ -69,7 +72,8 @@ func kycBody(t *testing.T, a account) map[string]any {
 		require.Equal(t, http.StatusCreated, status, e.Message)
 		names = append(names, decode[struct{ Name string }](t, e).Name)
 	}
-	return map[string]any{"nik": "3201010101900001", "ktp_image": names[0], "selfie_ktp": names[1], "photo_360": names[2:]}
+	return map[string]any{"country": "ID", "document_type": "KTP", "id_number": "3201010101900001",
+		"id_document": names[0], "selfie_with_id": names[1], "photo_360": names[2:]}
 }
 
 func submitKYC(t *testing.T, a account) kyc {
@@ -127,18 +131,30 @@ func TestKYC(t *testing.T) {
 	assert.Equal(t, "null", string(call(t, http.StatusOK, http.MethodGet, "/kyc/me", owner.Token, nil).Data))
 
 	body := kycBody(t, owner)
-	incomplete := map[string]any{"nik": "123", "ktp_image": body["ktp_image"]}
-	call(t, http.StatusUnprocessableEntity, http.MethodPost, "/kyc/submit", owner.Token, incomplete)
+	with := func(country, docType, number string) map[string]any {
+		b := maps.Clone(body)
+		b["country"], b["document_type"], b["id_number"] = country, docType, number
+		return b
+	}
+	for _, bad := range []map[string]any{
+		{"country": "ID", "document_type": "KTP", "id_number": "3201010101900001", "id_document": body["id_document"]},
+		with("ID", "KTP", "320101010190000"),
+		with("JP", "MY_NUMBER", "12345678901"),
+		with("AU", "DRIVER_LICENSE", "12345"),
+		with("ID", "MY_NUMBER", "123456789012"),
+	} {
+		assert.Equal(t, "VALIDATION", call(t, http.StatusBadRequest, http.MethodPost, "/kyc/submit", owner.Token, bad).code())
+	}
 	call(t, http.StatusNotFound, http.MethodPost, "/kyc/submit", other.Token, body) // foto milik user lain
 	k := decode[kyc](t, call(t, http.StatusCreated, http.MethodPost, "/kyc/submit", owner.Token, body))
 	assert.Equal(t, "KYC_ACTIVE", call(t, http.StatusConflict, http.MethodPost, "/kyc/submit", owner.Token, body).code())
 	require.Len(t, k.Angles, 3)
 
-	assert.Equal(t, http.StatusOK, fileStatus(t, k.KTP, owner.Token))
-	assert.Equal(t, http.StatusOK, fileStatus(t, k.KTP, admin.Token))
-	assert.Equal(t, http.StatusNotFound, fileStatus(t, k.KTP, other.Token))
-	assert.Equal(t, http.StatusUnauthorized, fileStatus(t, k.KTP, ""))
-	name := k.KTP[strings.LastIndex(k.KTP, "/")+1:]
+	assert.Equal(t, http.StatusOK, fileStatus(t, k.Document, owner.Token))
+	assert.Equal(t, http.StatusOK, fileStatus(t, k.Document, admin.Token))
+	assert.Equal(t, http.StatusNotFound, fileStatus(t, k.Document, other.Token))
+	assert.Equal(t, http.StatusUnauthorized, fileStatus(t, k.Document, ""))
+	name := k.Document[strings.LastIndex(k.Document, "/")+1:]
 	assert.NotEqual(t, http.StatusOK, fileStatus(t, "/media/"+name, ""), "tidak ikut disajikan sebagai media publik")
 
 	find := func() (found kyc) {
@@ -149,7 +165,7 @@ func TestKYC(t *testing.T) {
 		}
 		return found
 	}
-	assert.Equal(t, "3201010101900001", find().NIK, "admin melihat NIK lengkap")
+	assert.Equal(t, []string{"ID", "KTP", "3201010101900001"}, []string{find().Country, find().Type, find().Number}, "admin melihat nomor lengkap")
 	path := "/admin/kyc/" + k.ID + "/review"
 	call(t, http.StatusUnprocessableEntity, http.MethodPatch, path, admin.Token, map[string]string{"status": "REJECTED"})
 	call(t, http.StatusOK, http.MethodPatch, path, admin.Token, map[string]string{"status": "REJECTED", "reason": "Foto KTP buram"})
@@ -157,11 +173,14 @@ func TestKYC(t *testing.T) {
 	assert.Empty(t, find().ID)
 	mine := get[kyc](t, "/kyc/me", owner.Token)
 	assert.Equal(t, "Foto KTP buram", *mine.Reason)
-	assert.Equal(t, "••••••••••••0001", mine.NIK)
+	assert.Equal(t, "••••••••••••0001", mine.Number)
 
 	// Setelah ditolak boleh mengirim lagi, dan persetujuan membuka payout.
 	assert.False(t, get[finance](t, "/owner/finance", owner.Token).KYCVerified)
-	k = submitKYC(t, owner)
+	japan := kycBody(t, owner)
+	japan["country"], japan["document_type"], japan["id_number"] = "JP", "RESIDENCE_CARD", "ab12345678cd"
+	k = decode[kyc](t, call(t, http.StatusCreated, http.MethodPost, "/kyc/submit", owner.Token, japan))
+	assert.Equal(t, []string{"JP", "RESIDENCE_CARD", "AB12345678CD"}, []string{find().Country, find().Type, find().Number})
 	call(t, http.StatusOK, http.MethodPatch, "/admin/kyc/"+k.ID+"/review", admin.Token, map[string]string{"status": "VERIFIED"})
 	assert.True(t, get[finance](t, "/owner/finance", owner.Token).KYCVerified)
 

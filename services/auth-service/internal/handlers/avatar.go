@@ -33,7 +33,7 @@ func (h *Handler) becomeSpaceowner(c *gin.Context) {
 	case errors.Is(err, services.ErrPhoneUnverified):
 		response.Fail(c, http.StatusForbidden, "PHONE_UNVERIFIED", "Verifikasi nomor WhatsApp dulu sebelum menjadi space owner")
 	case errors.Is(err, services.ErrKYCMissing):
-		response.Fail(c, http.StatusForbidden, "KYC_NOT_SUBMITTED", "Kirim KTP dan foto dulu sebelum menjadi space owner")
+		response.Fail(c, http.StatusForbidden, "KYC_NOT_SUBMITTED", "Kirim identitas dan foto dulu sebelum menjadi space owner")
 	default:
 		failUser(c, err)
 	}

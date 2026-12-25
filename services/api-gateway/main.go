@@ -248,7 +248,7 @@ func gateMessage(gate string) string {
 	if gate == "PASSWORD_CHANGE_REQUIRED" {
 		return "Ganti password dulu sebelum memakai halaman admin"
 	}
-	return "Lengkapi verifikasi KTP dulu sebelum memakai halaman admin"
+	return "Lengkapi verifikasi identitas dulu sebelum memakai halaman admin"
 }
 
 // isNewTicket: membuat tiket boleh tanpa login, tapi token yang dikirim tetap harus berlaku.
