@@ -16,6 +16,24 @@
   --on-brand: #09090b;
 }
 
+/* Warna aksi per mode, dipasang DashboardShell. Area space owner teal/emerald, admin indigo/amber. */
+[data-mode="owner"] {
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+}
+.dark [data-mode="owner"] {
+  --brand: #34d399;
+  --brand-hover: #6ee7b7;
+}
+[data-mode="admin"] {
+  --brand: #4f46e5;
+  --brand-hover: #4338ca;
+}
+.dark [data-mode="admin"] {
+  --brand: #fbbf24;
+  --brand-hover: #fcd34d;
+}
+
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
@@ -121,7 +139,7 @@
 @utility glass-input {
   @apply rounded-2xl backdrop-blur-md
          bg-black/[0.04] dark:bg-white/[0.07]
-         border border-transparent focus:border-violet-500/40 dark:focus:border-lime-300/40
+         border border-transparent focus:border-brand/40
          outline-none transition-all duration-300
          w-full px-4 py-3 text-base font-normal tracking-normal normal-case text-ink dark:text-paper placeholder:text-zinc-500 dark:placeholder:text-zinc-400
          focus-visible:ring-2 focus-visible:ring-brand;
@@ -156,7 +174,7 @@
   @apply badge-shape bg-zinc-900/[0.06] dark:bg-white/10;
 }
 @utility badge-brand {
-  @apply badge-shape bg-violet-500/15 text-violet-700 dark:bg-lime-400/15 dark:text-lime-300;
+  @apply badge-shape bg-brand/15 text-brand;
 }
 @utility badge-success {
   @apply badge-shape bg-emerald-500/15 text-emerald-800 dark:text-emerald-300;

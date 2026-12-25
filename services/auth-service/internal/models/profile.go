@@ -43,6 +43,8 @@ type Profile struct {
 	ProfileCompleted bool    `json:"profile_completed"`
 	HasPassword      bool    `json:"has_password"` // false untuk akun yang dibuat lewat Google atau Apple
 	KYCStatus        *string `json:"kyc_status"`
+	// Hanya co_admin yang password-nya punya masa berlaku.
+	PasswordExpiresAt *time.Time `json:"password_expires_at"`
 }
 
 func (u User) View() UserView {
@@ -50,8 +52,12 @@ func (u User) View() UserView {
 		u.IsSpaceowner, u.BusinessName, u.AvatarURL}
 }
 
-func (u User) Profile() Profile { 
-	return Profile{u.View(), u.IsVerified, u.PhoneVerified, u.ProfileCompleted, u.PasswordHash != "", u.KYCStatus}
+func (u User) Profile() Profile {
+	p := Profile{u.View(), u.IsVerified, u.PhoneVerified, u.ProfileCompleted, u.PasswordHash != "", u.KYCStatus, nil}
+	if u.Role == RoleCoAdmin {
+		p.PasswordExpiresAt = u.PasswordExpiresAt
+	}
+	return p
 }
 
 // ProfileInput: field yang tidak dikirim (nil) tidak diubah. Phone, Location, dan BusinessName kosong berarti dihapus.

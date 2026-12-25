@@ -280,6 +280,8 @@ export interface Profile extends UserView {
   /** false untuk akun yang dibuat lewat Google atau Apple. */
   has_password: boolean;
   kyc_status: KycStatus | null;
+  /** Hanya terisi untuk co_admin. */
+  password_expires_at: string | null;
 }
 
 export interface Kyc {

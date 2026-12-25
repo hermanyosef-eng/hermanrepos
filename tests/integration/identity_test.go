@@ -87,7 +87,14 @@ func unlockCoAdmin(t *testing.T, co account) account {
 	co = decode[account](t, call(t, http.StatusOK, http.MethodPatch, "/users/me/password", co.Token,
 		map[string]string{"current_password": password, "new_password": coAdminPassword}))
 	assert.Equal(t, "KYC_REQUIRED", call(t, http.StatusForbidden, http.MethodGet, "/admin/users", co.Token, nil).code())
+	assert.Equal(t, "KYC_REQUIRED", call(t, http.StatusForbidden, http.MethodPatch, "/users/me", co.Token, map[string]string{"location": "Bandung"}).code())
 	k := submitKYC(t, co)
+	me := decode[struct {
+		Location string    `json:"location"`
+		Expires  time.Time `json:"password_expires_at"`
+	}](t, call(t, http.StatusOK, http.MethodPatch, "/users/me", co.Token, map[string]string{"location": "Bandung"}))
+	assert.Equal(t, "Bandung", me.Location)
+	assert.WithinDuration(t, time.Now().Add(30*24*time.Hour), me.Expires, time.Hour)
 	get[json.RawMessage](t, "/admin/users", co.Token)
 
 	for _, x := range get[[]kyc](t, "/admin/kyc", co.Token) {

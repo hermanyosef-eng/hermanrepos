@@ -23,7 +23,7 @@ interface Owner {
 const OwnerContext = createContext<Owner>({ setWaiting: () => undefined, toast: () => undefined });
 export const useOwner = () => useContext(OwnerContext);
 
-/** Kerangka area space owner, dengan sidebar di sisi yang berlawanan dari admin. */
+/** Kerangka semua halaman space owner. */
 export function OwnerShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
   const session = useSession();
@@ -59,12 +59,17 @@ export function OwnerShell({ children }: { children: ReactNode }) {
   }
 
   const title =
-    pathname === "/owner/spaces/new" ? t("meta.ownerSpaceNew") : pathname.endsWith("/edit") ? t("meta.ownerSpaceEdit") : t(`owner.tab-${current}`);
+    pathname === "/owner/spaces/new"
+      ? t("meta.ownerSpaceNew")
+      : pathname.endsWith("/edit")
+        ? t("meta.ownerSpaceEdit")
+        : t(current ? `owner.tab-${current}` : "meta.profileSecurity");
   return (
     <DashboardShell
-      side="end"
+      mode="owner"
       title={title}
       back={pathname.startsWith("/owner/spaces/") ? { href: "/owner/spaces", label: t("spaces.backToList") } : undefined}
+      menu={{ badge: t("nav.groupOwner"), profileHref: "/owner/profile" }}
       sidebar={{
         label: t("owner.sections"),
         home: { href: "/owner/dashboard", label: t("nav.ownerDashboard") },

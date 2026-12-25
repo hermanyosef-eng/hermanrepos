@@ -5,19 +5,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, type ReactNode } from "react";
 
 interface Props {
-  side: "start" | "end";
   label: string;
   onClose: () => void;
   children: ReactNode;
 }
 
-const SIDE = {
-  start: "start-0 ms-3 me-auto starting:-translate-x-6 rtl:starting:translate-x-6",
-  end: "end-0 ms-auto me-3 starting:translate-x-6 rtl:starting:-translate-x-6",
-};
-
 /** Sidebar untuk layar kecil. <dialog> sudah mengurus fokus, tombol Escape, dan mengunci halaman di belakangnya. */
-export function SidebarDrawer({ side, label, onClose, children }: Props) {
+export function SidebarDrawer({ label, onClose, children }: Props) {
   const t = useTranslations("nav");
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -34,7 +28,7 @@ export function SidebarDrawer({ side, label, onClose, children }: Props) {
         onClose();
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className={`glass-panel fixed top-0 my-3 h-[calc(100dvh-1.5rem)] max-h-none w-72 max-w-[calc(100%-1.5rem)] overflow-visible bg-white/90 p-0 text-ink transition-all duration-300 backdrop:bg-black/40 lg:hidden starting:opacity-0 dark:bg-zinc-900/90 dark:text-paper ${SIDE[side]}`}
+      className="glass-panel fixed start-0 top-0 my-3 ms-3 me-auto h-[calc(100dvh-1.5rem)] max-h-none w-72 max-w-[calc(100%-1.5rem)] overflow-visible bg-white/90 p-0 text-ink transition-all duration-300 backdrop:bg-black/40 lg:hidden starting:opacity-0 dark:bg-zinc-900/90 dark:text-paper starting:-translate-x-6 rtl:starting:translate-x-6"
     >
       <div className="h-full p-4">
         {children}

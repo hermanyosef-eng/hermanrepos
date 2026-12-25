@@ -10,8 +10,9 @@ export const OWNER_NAV = [
 
 export type OwnerNavId = (typeof OWNER_NAV)[number]["id"];
 
-/** Menu yang sedang dibuka. Tiga bagian dashboard dibedakan lewat ?tab=. */
-export function ownerNavId(pathname: string, params: URLSearchParams): OwnerNavId {
+/** Menu yang sedang dibuka, atau null di halaman profil yang tidak ada di sidebar. Tiga bagian dashboard dibedakan lewat ?tab=. */
+export function ownerNavId(pathname: string, params: URLSearchParams): OwnerNavId | null {
+  if (pathname === "/owner/profile") return null;
   if (pathname.startsWith("/owner/spaces")) return "spaces";
   const tab = params.get("tab");
   return tab === "bookings" || tab === "finance" ? tab : "overview";

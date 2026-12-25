@@ -72,7 +72,7 @@ test("co-admin melihat labelnya dan menu undangan, lalu keluar tanpa dialihkan k
   vi.stubGlobal("location", { ...window.location, pathname: "/admin", protocol: "http:", assign });
   render(admin);
   expect(within(await sidebar()).getByRole("link", { name: "Undangan co-admin" })).toBeInTheDocument();
-  expect(screen.getByRole("complementary")).toHaveTextContent("Co-admin");
+  expect(screen.getByRole("complementary")).toHaveTextContent("Co-Admin");
   fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
   await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
   expect(getSession()).toBeNull();

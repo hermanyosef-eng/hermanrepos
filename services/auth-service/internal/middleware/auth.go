@@ -56,7 +56,13 @@ var gateMessages = map[string]string{
 
 // Admin menerima superadmin, dan co_admin yang password serta KYC-nya beres.
 func Admin(secret string, gate Gate) gin.HandlerFunc {
-	auth := Auth(secret, models.RoleSuperadmin, models.RoleCoAdmin)
+	return gated(Auth(secret, models.RoleSuperadmin, models.RoleCoAdmin), gate)
+}
+
+// Member menerima semua role. co_admin tetap harus menyelesaikan kewajibannya dulu, sama seperti di area admin.
+func Member(secret string, gate Gate) gin.HandlerFunc { return gated(Auth(secret), gate) }
+
+func gated(auth gin.HandlerFunc, gate Gate) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if auth(c); c.IsAborted() || Role(c) != models.RoleCoAdmin {
 			return

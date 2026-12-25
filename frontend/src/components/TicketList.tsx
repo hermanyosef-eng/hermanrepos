@@ -8,7 +8,7 @@ import { PANE_ITEM } from "./SplitPane";
 /** Membedakan pengirim tanpa akun dari user terdaftar. */
 export function SenderBadge({ guest }: { guest: boolean }) {
   const t = useTranslations("tickets");
-  return <span className={`shrink-0 ${guest ? "badge-warning" : "badge-brand"}`}>{t(guest ? "guest" : "registered")}</span>;
+  return <span className={`shrink-0 ${guest ? "badge-warning" : "badge-info"}`}>{t(guest ? "guest" : "registered")}</span>;
 }
 
 /** Daftar tiket di panel kiri. showUser menampilkan pengirimnya untuk admin. */

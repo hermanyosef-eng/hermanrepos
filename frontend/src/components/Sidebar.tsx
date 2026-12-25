@@ -38,7 +38,7 @@ export function Sidebar({ label, home, badge, items, back, onNavigate }: Sidebar
         <Link href={home.href} onClick={onNavigate} aria-label={home.label}>
           <LogoLockinSpace className="h-10" withWordmark />
         </Link>
-        <span className="badge-brand py-0.5 text-xs">{badge}</span>
+        <span className="badge-shape bg-brand py-0.5 text-xs text-on-brand">{badge}</span>
       </div>
 
       <nav aria-label={label} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
@@ -68,10 +68,13 @@ export function Sidebar({ label, home, badge, items, back, onNavigate }: Sidebar
           <LogOut className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
           {busy ? t("signingOut") : t("signOut")}
         </button>
-        <div className="mt-2 flex items-center gap-2 px-2">
-          <LanguageSwitcher up />
-          <ThemeToggle />
-        </div>
+        {/* Di layar yang lebih lebar keduanya ada di top bar. */}
+        {onNavigate && (
+          <div className="mt-2 flex items-center gap-2 px-2 sm:hidden">
+            <LanguageSwitcher up />
+            <ThemeToggle />
+          </div>
+        )}
       </div>
     </div>
   );
