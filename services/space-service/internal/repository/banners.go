@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -11,15 +12,15 @@ import (
 
 var ErrBannerLimit = errors.New("kuota banner aktif sudah penuh")
 
-const publicBannerColumns = `id::text, title, category, image_url, image_width, image_height, link_url, open_in_new_tab`
+const publicBannerColumns = `id::text, title, category, image_url, image_width, image_height, link_url, open_in_new_tab, ends_at`
 
-const bannerColumns = publicBannerColumns + `, display_order, is_active, starts_at, ends_at, created_by::text, created_at, updated_at`
+const bannerColumns = publicBannerColumns + `, display_order, is_active, starts_at, created_by::text, created_at, updated_at`
 
 const bannerOrder = ` ORDER BY display_order, created_at DESC, id`
 
 func scanBanner(row pgx.CollectableRow) (b models.Banner, err error) {
-	err = row.Scan(&b.ID, &b.Title, &b.Category, &b.ImageURL, &b.ImageWidth, &b.ImageHeight, &b.LinkURL, &b.OpenInNewTab,
-		&b.DisplayOrder, &b.IsActive, &b.StartsAt, &b.EndsAt, &b.CreatedBy, &b.CreatedAt, &b.UpdatedAt)
+	err = row.Scan(&b.ID, &b.Title, &b.Category, &b.ImageURL, &b.ImageWidth, &b.ImageHeight, &b.LinkURL, &b.OpenInNewTab, &b.EndsAt,
+		&b.DisplayOrder, &b.IsActive, &b.StartsAt, &b.CreatedBy, &b.CreatedAt, &b.UpdatedAt)
 	return b, err
 }
 
@@ -60,10 +61,10 @@ func (r *Repo) changeBanners(ctx context.Context, change func(tx pgx.Tx) error) 
 	})
 }
 
-// checkQuota memastikan masih ada tempat untuk satu banner aktif lagi.
+// checkQuota memastikan masih ada tempat untuk satu banner aktif lagi. Yang sudah kedaluwarsa tidak dihitung, sama seperti UsesQuota.
 func checkQuota(ctx context.Context, tx pgx.Tx) error {
 	var active int
-	if err := tx.QueryRow(ctx, `SELECT count(*) FROM home_banners WHERE is_active`).Scan(&active); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM home_banners WHERE is_active AND (ends_at IS NULL OR ends_at > now())`).Scan(&active); err != nil {
 		return err
 	}
 	if active >= models.MaxActiveBanners {
@@ -74,7 +75,7 @@ func checkQuota(ctx context.Context, tx pgx.Tx) error {
 
 func (r *Repo) CreateBanner(ctx context.Context, userID string, in models.BannerInput, width, height int) (b models.Banner, err error) {
 	err = r.changeBanners(ctx, func(tx pgx.Tx) error {
-		if in.IsActive {
+		if (models.Banner{PublicBanner: models.PublicBanner{EndsAt: in.EndsAt}, IsActive: in.IsActive}).UsesQuota(time.Now()) {
 			if err := checkQuota(ctx, tx); err != nil {
 				return err
 			}
@@ -95,11 +96,12 @@ func (r *Repo) UpdateBanner(ctx context.Context, id string, change func(*models.
 		if b, err = oneBanner(ctx, tx, `SELECT `+bannerColumns+` FROM home_banners WHERE id = $1`, id); err != nil {
 			return err
 		}
-		wasActive := b.IsActive
+		counted := b.UsesQuota(time.Now())
 		if err := change(&b); err != nil {
 			return err
 		}
-		if b.IsActive && !wasActive {
+		// Memperpanjang banner yang sudah kedaluwarsa juga memakai kuota lagi.
+		if !counted && b.UsesQuota(time.Now()) {
 			if err := checkQuota(ctx, tx); err != nil {
 				return err
 			}

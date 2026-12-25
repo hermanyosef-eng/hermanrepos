@@ -29,7 +29,7 @@ type memBanners struct{ list []models.Banner }
 
 func (m *memBanners) ActiveBanners(_ context.Context, limit int) (out []models.PublicBanner, _ error) {
 	for _, b := range m.list {
-		if b.IsActive && len(out) < limit {
+		if b.UsesQuota(time.Now()) && len(out) < limit {
 			out = append(out, b.PublicBanner)
 		}
 	}
@@ -40,6 +40,7 @@ func (m *memBanners) Banners(context.Context) ([]models.Banner, error) { return 
 
 func (m *memBanners) CreateBanner(_ context.Context, userID string, in models.BannerInput, width, height int) (b models.Banner, _ error) {
 	b.ID, b.Title, b.Category, b.LinkURL, b.IsActive, b.CreatedBy = bannerID, in.Title, in.Category, in.LinkURL, in.IsActive, &userID
+	b.StartsAt, b.EndsAt = in.StartsAt, in.EndsAt
 	b.ImageURL, b.ImageWidth, b.ImageHeight = in.ImageURL, width, height
 	m.list = append(m.list, b)
 	return b, nil
@@ -209,7 +210,6 @@ func TestPatchBannerHanyaMengubahYangDikirim(t *testing.T) {
 	assert.False(t, a.store.list[0].IsActive)
 	for body, want := range map[string]int{
 		`{"link_url":"javascript:alert(1)"}`: 422, `{"category":"lain"}`: 422, `{"title":" "}`: 422, `{"display_order":-1}`: 422, `bukan json`: 400,
-		`{"starts_at":"2030-01-02T00:00:00Z","ends_at":"2030-01-01T00:00:00Z"}`: 422,
 	} {
 		assert.Equal(t, want, a.call(http.MethodPatch, path, "co_admin", body).Code, body)
 	}
@@ -241,4 +241,42 @@ func TestAdminBannerTersembunyi(t *testing.T) {
 	for _, role := range []string{"superadmin", "co_admin"} {
 		assert.Contains(t, a.call(http.MethodGet, "/admin/banners", role, "").Body.String(), `"active_count":0`)
 	}
+}
+
+// Penyaringan di database sendiri diuji di tests/integration/banners_test.go.
+func TestBannerKedaluwarsa(t *testing.T) {
+	a := newBannerApp(t)
+	at := func(d time.Duration) *time.Time { v := time.Now().Add(d); return &v }
+	for id, ends := range map[string]*time.Time{"lewat": at(-time.Minute), "nanti": at(time.Hour), "selamanya": nil} {
+		a.store.list = append(a.store.list, models.Banner{PublicBanner: models.PublicBanner{ID: id, EndsAt: ends}, IsActive: true})
+	}
+	body := a.call(http.MethodGet, "/banners/active", "", "").Body.String()
+	assert.NotContains(t, body, `"id":"lewat"`)
+	assert.Contains(t, body, `"id":"nanti"`)
+	assert.Contains(t, body, `"id":"selamanya"`)
+	assert.Contains(t, a.call(http.MethodGet, "/admin/banners", "superadmin", "").Body.String(), `"active_count":2`, "yang kedaluwarsa tidak memakai kuota")
+}
+
+func TestJadwalBanner(t *testing.T) {
+	a := newBannerApp(t)
+	img := a.image()
+	post := func(starts, ends string) *httptest.ResponseRecorder {
+		return a.call(http.MethodPost, "/admin/banners", "superadmin", fmt.Sprintf(`{"title":"A","image_url":%q,"starts_at":%s,"ends_at":%s}`, img, starts, ends))
+	}
+	const early, late = `"2030-01-01T00:00:00Z"`, `"2030-01-02T00:00:00Z"`
+	for _, x := range [][2]string{{late, early}, {early, early}} {
+		w := post(x[0], x[1])
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+		assert.Contains(t, w.Body.String(), "BANNER_SCHEDULE")
+	}
+	assert.Empty(t, a.store.list)
+	assert.Equal(t, http.StatusCreated, post("null", early).Code)
+	assert.Equal(t, http.StatusCreated, post(late, "null").Code)
+	a.store.list = nil
+	require.Equal(t, http.StatusCreated, post(early, late).Code)
+	// Hanya satu sisi yang dikirim, tetapi dibandingkan dengan yang sudah tersimpan.
+	path := "/admin/banners/" + bannerID
+	assert.Equal(t, http.StatusBadRequest, a.call(http.MethodPatch, path, "superadmin", `{"ends_at":`+early+`}`).Code)
+	assert.Equal(t, http.StatusOK, a.call(http.MethodPatch, path, "superadmin", `{"ends_at":null}`).Code)
+	assert.Nil(t, a.store.list[0].EndsAt)
 }

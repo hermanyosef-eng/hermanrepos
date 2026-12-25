@@ -59,7 +59,6 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   coverUrl: "URL gambar sampul tidak valid",
   bannerTitle: "Judul banner harus 1 sampai 160 karakter",
   bannerLink: "Link harus diawali https://, http://, atau /",
-  bannerSchedule: "Waktu selesai tayang harus setelah waktu mulai",
   highlightRequired: "Judul dan isi wajib diisi",
   businessName: "Nama brand atau studio harus 2 sampai 120 karakter",
   locationRequired: "Lokasi wajib diisi",

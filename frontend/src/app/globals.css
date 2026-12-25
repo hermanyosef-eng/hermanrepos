@@ -164,6 +164,9 @@
 @utility badge-warning {
   @apply badge-shape bg-amber-500/15 text-amber-800 dark:text-amber-300;
 }
+@utility badge-info {
+  @apply badge-shape bg-sky-500/15 text-sky-800 dark:text-sky-300;
+}
 @utility badge-danger {
   @apply badge-shape bg-rose-500/15 text-rose-700 dark:text-rose-300;
 }

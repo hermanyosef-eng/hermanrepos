@@ -780,6 +780,7 @@
     "faqs": "FAQ & Hilfe"
   },
   "errors": {
+    "BANNER_SCHEDULE": "Das Ablaufdatum muss nach dem Beginn liegen",
     "BANNER_TOO_SMALL": "Bannerbilder müssen mindestens 1200 × 400 px groß sein",
     "BANNER_TYPE": "Bannerbilder müssen JPG, PNG oder WebP sein",
     "BANNER_IMAGE_REQUIRED": "Lade zuerst das Bannerbild hoch",
@@ -858,7 +859,6 @@
   "rules": {
     "bannerTitle": "Der Bannertitel muss 1 bis 160 Zeichen lang sein",
     "bannerLink": "Der Link muss mit https://, http:// oder / beginnen",
-    "bannerSchedule": "Das Ende muss nach dem Beginn liegen",
     "coAdminLimit": "Co-Admins können andere Admin-Konten nicht verwalten. Bitte einen Superadmin darum.",
     "notYourTurn": "Diese Anfrage wartet auf die Antwort der anderen Seite",
     "nameLength": "Der Name muss 2 bis 100 Zeichen lang sein",
@@ -998,8 +998,10 @@
     "category-other": "Sonstiges",
     "clickable": "Öffnet <link></link>",
     "notClickable": "Nicht anklickbar",
-    "active": "Aktiv",
-    "inactive": "Inaktiv",
+    "status-active": "Aktiv",
+    "status-scheduled": "Geplant",
+    "status-expired": "Abgelaufen",
+    "status-inactive": "Inaktiv",
     "show": "{title} auf der Startseite zeigen",
     "moveUp": "{title} nach oben",
     "moveDown": "{title} nach unten",
@@ -1016,7 +1018,9 @@
     "linkHint": "Leer lassen, wenn das Banner nicht anklickbar sein soll",
     "newTab": "In neuem Tab öffnen",
     "startsAt": "Anzeigen ab (optional)",
-    "endsAt": "Anzeigen bis (optional)",
+    "startsHint": "Leer lassen, um es sofort zu zeigen",
+    "endsAt": "Ablaufdatum (optional)",
+    "endsHint": "Leer lassen, wenn es keine Frist gibt",
     "scheduleHint": "Die Zeiten richten sich nach der Uhr deines Geräts.",
     "activate": "Aktiv"
   },

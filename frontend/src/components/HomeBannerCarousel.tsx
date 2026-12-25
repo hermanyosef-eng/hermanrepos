@@ -5,22 +5,27 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode, type TouchEvent } from "react";
 import { directionOf, type AppLocale } from "@/i18n/config";
+import { isExpired } from "@/lib/banners";
 import type { Banner } from "@/lib/types";
 
 const INTERVAL = 5000;
 /** Geseran jari sependek ini masih dianggap ketukan. */
 const SWIPE = 40;
+/** setTimeout tidak bisa menunggu lebih dari sekitar 24 hari. */
+const MAX_DELAY = 2 ** 31 - 1;
 
 /** Banner promo di atas halaman utama. Bergeser sendiri kecuali kursor atau fokus sedang di dalamnya, atau tab tidak dilihat. */
-export function HomeBannerCarousel({ banners }: { banners: Banner[] }) {
+export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
   const t = useTranslations("banners");
   const rtl = directionOf(useLocale() as AppLocale) === "rtl";
-  const [current, setCurrent] = useState(0);
+  const banners = useUnexpired(all);
+  const [index, setCurrent] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const still = useStill();
   const touchX = useRef<number | null>(null);
   const count = banners.length;
+  const current = Math.min(index, count - 1); // Banner terakhir bisa kedaluwarsa saat sedang tampil.
   const paused = hovered || focused || still;
 
   useEffect(() => {
@@ -133,6 +138,20 @@ function Arrow({ label, side, icon, onClick }: { label: string; side: string; ic
       {icon}
     </button>
   );
+}
+
+/** Membuang banner yang kedaluwarsa saat komponen dipasang, lalu lagi tepat ketika banner berikutnya berakhir. */
+function useUnexpired(banners: Banner[]) {
+  const [now, setNow] = useState(0); // Render pertama harus sama dengan hasil server.
+  useEffect(() => {
+    const time = Date.now();
+    setNow(time);
+    const ends = banners.flatMap((b) => (b.ends_at ? [Date.parse(b.ends_at)] : [])).filter((end) => end > time);
+    if (ends.length === 0) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(...ends, time + MAX_DELAY) - time);
+    return () => clearTimeout(timer);
+  }, [banners, now]);
+  return banners.filter((b) => !isExpired(b, now));
 }
 
 /** true kalau tab sedang tidak dilihat, atau pengunjung meminta animasi dikurangi di sistemnya. */

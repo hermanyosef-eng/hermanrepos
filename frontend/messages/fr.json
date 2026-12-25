@@ -780,6 +780,7 @@
     "faqs": "FAQ et aide"
   },
   "errors": {
+    "BANNER_SCHEDULE": "La date d’expiration doit être après le début d’affichage",
     "BANNER_TOO_SMALL": "L’image de la bannière doit faire au moins 1200 × 400 px",
     "BANNER_TYPE": "L’image de la bannière doit être au format JPG, PNG ou WebP",
     "BANNER_IMAGE_REQUIRED": "Ajoute d’abord l’image de la bannière",
@@ -858,7 +859,6 @@
   "rules": {
     "bannerTitle": "Le titre de la bannière doit contenir 1 à 160 caractères",
     "bannerLink": "Le lien doit commencer par https://, http:// ou /",
-    "bannerSchedule": "La fin d’affichage doit être après le début",
     "coAdminLimit": "Un co-admin ne peut pas gérer les autres comptes admin. Demande à un superadmin.",
     "notYourTurn": "Cette demande attend la réponse de l’autre partie",
     "nameLength": "Le nom doit contenir de 2 à 100 caractères",
@@ -998,8 +998,10 @@
     "category-other": "Autre",
     "clickable": "Ouvre <link></link>",
     "notClickable": "Non cliquable",
-    "active": "Active",
-    "inactive": "Inactive",
+    "status-active": "Active",
+    "status-scheduled": "Programmée",
+    "status-expired": "Expirée",
+    "status-inactive": "Inactive",
     "show": "Afficher {title} sur l’accueil",
     "moveUp": "Monter {title}",
     "moveDown": "Descendre {title}",
@@ -1016,7 +1018,9 @@
     "linkHint": "Laisse vide si la bannière n’a pas besoin d’être cliquable",
     "newTab": "Ouvrir dans un nouvel onglet",
     "startsAt": "Début d’affichage (facultatif)",
-    "endsAt": "Fin d’affichage (facultatif)",
+    "startsHint": "Laisse vide pour l’afficher tout de suite",
+    "endsAt": "Date d’expiration (facultatif)",
+    "endsHint": "Laisse vide s’il n’y a pas de limite",
     "scheduleHint": "Les heures suivent l’horloge de ton appareil.",
     "activate": "Active"
   },

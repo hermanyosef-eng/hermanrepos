@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -53,9 +54,9 @@ func (h *bannerHandler) active(c *gin.Context) {
 
 func (h *bannerHandler) all(c *gin.Context) {
 	list, err := h.store.Banners(c)
-	active := 0
+	active, now := 0, time.Now()
 	for _, b := range list {
-		if b.IsActive {
+		if b.UsesQuota(now) {
 			active++
 		}
 	}
@@ -65,6 +66,10 @@ func (h *bannerHandler) all(c *gin.Context) {
 func (h *bannerHandler) create(c *gin.Context) {
 	in := models.BannerInput{Category: "promo", IsActive: true}
 	if !bind(c, &in) || invalid(c, in.Validate()) {
+		return
+	}
+	if !in.ValidSchedule() {
+		bannerReply(c, 0, "", nil, errBannerSchedule)
 		return
 	}
 	width, height, err := h.uploads.BannerSize(in.ImageURL)
@@ -81,7 +86,10 @@ type invalidInput []string
 
 func (invalidInput) Error() string { return "data banner tidak valid" }
 
-var errBannerJSON = errors.New("JSON banner tidak valid")
+var (
+	errBannerJSON     = errors.New("JSON banner tidak valid")
+	errBannerSchedule = errors.New("jadwal banner tidak valid")
+)
 
 func (h *bannerHandler) update(c *gin.Context) {
 	// Dibaca sebelum transaksi, supaya koneksi yang lambat tidak menahan admin lain.
@@ -97,6 +105,9 @@ func (h *bannerHandler) update(c *gin.Context) {
 		}
 		if errs := in.Validate(); len(errs) > 0 {
 			return invalidInput(errs)
+		}
+		if !in.ValidSchedule() {
+			return errBannerSchedule
 		}
 		if in.ImageURL != b.ImageURL {
 			width, height, err := h.uploads.BannerSize(in.ImageURL)
@@ -136,6 +147,8 @@ func bannerReply(c *gin.Context, status int, msg string, data any, err error) {
 		invalid(c, errs)
 	case errors.Is(err, errBannerJSON):
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
+	case errors.Is(err, errBannerSchedule):
+		response.Fail(c, http.StatusBadRequest, "BANNER_SCHEDULE", "Tanggal kedaluwarsa harus setelah waktu mulai tampil")
 	case errors.Is(err, services.ErrImageSize):
 		response.Fail(c, http.StatusBadRequest, "BANNER_TOO_SMALL", "Ukuran gambar banner minimal 1200 × 400 px")
 	case errors.Is(err, services.ErrFileType):

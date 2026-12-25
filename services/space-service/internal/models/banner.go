@@ -17,14 +17,15 @@ var bannerCategories = []string{"seasonal", "promo", "announcement", "other"}
 
 // PublicBanner adalah bagian banner yang dikirim ke pengunjung.
 type PublicBanner struct {
-	ID           string  `json:"id"`
-	Title        string  `json:"title"`
-	Category     string  `json:"category"`
-	ImageURL     string  `json:"image_url"`
-	ImageWidth   int     `json:"image_width"`
-	ImageHeight  int     `json:"image_height"`
-	LinkURL      *string `json:"link_url"` // nil berarti tidak bisa diklik
-	OpenInNewTab bool    `json:"open_in_new_tab"`
+	ID           string     `json:"id"`
+	Title        string     `json:"title"`
+	Category     string     `json:"category"`
+	ImageURL     string     `json:"image_url"`
+	ImageWidth   int        `json:"image_width"`
+	ImageHeight  int        `json:"image_height"`
+	LinkURL      *string    `json:"link_url"` // nil berarti tidak bisa diklik
+	OpenInNewTab bool       `json:"open_in_new_tab"`
+	EndsAt       *time.Time `json:"ends_at"` // dipakai browser untuk menyembunyikan banner yang baru saja kedaluwarsa
 }
 
 type Banner struct {
@@ -32,10 +33,14 @@ type Banner struct {
 	DisplayOrder int        `json:"display_order"`
 	IsActive     bool       `json:"is_active"`
 	StartsAt     *time.Time `json:"starts_at"`
-	EndsAt       *time.Time `json:"ends_at"`
 	CreatedBy    *string    `json:"created_by"`
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at"`
+}
+
+// UsesQuota: banner aktif yang belum kedaluwarsa, termasuk yang jadwalnya belum mulai.
+func (b Banner) UsesQuota(now time.Time) bool {
+	return b.IsActive && (b.EndsAt == nil || b.EndsAt.After(now))
 }
 
 // BannerInput tidak memuat ukuran gambar, karena ukurannya dibaca server dari filenya.
@@ -54,6 +59,11 @@ type BannerInput struct {
 // Input dipakai sebagai isi awal PATCH, supaya kolom yang tidak dikirim tetap seperti semula.
 func (b Banner) Input() BannerInput {
 	return BannerInput{b.Title, b.Category, b.ImageURL, b.LinkURL, b.OpenInNewTab, &b.DisplayOrder, b.IsActive, b.StartsAt, b.EndsAt}
+}
+
+// ValidSchedule: waktu kedaluwarsa harus setelah waktu mulai, kalau keduanya diisi.
+func (in BannerInput) ValidSchedule() bool {
+	return in.StartsAt == nil || in.EndsAt == nil || in.EndsAt.After(*in.StartsAt)
 }
 
 func (in *BannerInput) Validate() []string {
@@ -76,9 +86,6 @@ func (in *BannerInput) Validate() []string {
 	}
 	if in.DisplayOrder != nil && (*in.DisplayOrder < 0 || *in.DisplayOrder > 9999) {
 		errs = append(errs, "Urutan harus 0 sampai 9999")
-	}
-	if in.StartsAt != nil && in.EndsAt != nil && !in.EndsAt.After(*in.StartsAt) {
-		errs = append(errs, "Waktu selesai tayang harus setelah waktu mulai")
 	}
 	return errs
 }

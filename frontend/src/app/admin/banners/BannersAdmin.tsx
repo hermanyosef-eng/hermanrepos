@@ -7,6 +7,7 @@ import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
+import { BANNER_BADGE, bannerStatus, isExpired } from "@/lib/banners";
 import type { AdminBanner, BannerList } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
@@ -27,6 +28,7 @@ function Content() {
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => setData(await api<BannerList>(PATH)), []);
   const { error, run } = useAdminActions(load);
+  const now = Date.now();
 
   async function act(action: () => Promise<unknown>) {
     setBusy(true);
@@ -62,13 +64,15 @@ function Content() {
           </div>
           {data.banners.length === 0 && <p className="glass-panel p-6 sm:p-8">{t("banners.empty")}</p>}
           <ul className="grid gap-4">
-            {data.banners.map((b, i) => (
+            {data.banners.map((b, i) => {
+              const status = bannerStatus(b, now);
+              return (
               <li key={b.id} className="glass-panel grid gap-4 p-4 md:grid-cols-[15rem_1fr] md:items-center">
                 <img
                   src={b.image_url}
                   alt=""
                   loading="lazy"
-                  className={`aspect-[3/1] w-full rounded-2xl object-cover transition-opacity duration-300 ${b.is_active ? "" : "opacity-45"}`}
+                  className={`aspect-[3/1] w-full rounded-2xl object-cover transition-opacity duration-300 ${status === "active" || status === "scheduled" ? "" : "opacity-45"}`}
                 />
                 <div className="grid min-w-0 gap-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -81,10 +85,10 @@ function Content() {
                         {b.link_url ? t.rich("banners.clickable", { link: () => <bdi dir="ltr">{b.link_url}</bdi> }) : t("banners.notClickable")}
                       </p>
                       <Schedule banner={b} />
+                      <span className={`mt-2 ${BANNER_BADGE[status]}`}>{t(`banners.status-${status}`)}</span>
                     </div>
                     <Toggle
                       label={t("banners.show", { title: b.title })}
-                      text={t(b.is_active ? "banners.active" : "banners.inactive")}
                       on={b.is_active}
                       disabled={busy}
                       onClick={() => void act(() => api(`${PATH}/${b.id}`, { method: "PATCH", body: { is_active: !b.is_active } }))}
@@ -117,7 +121,8 @@ function Content() {
                   </div>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
           {editing && (
             <BannerForm
@@ -156,12 +161,12 @@ function Content() {
   );
 }
 
-/** Jadwal tayang. Banner yang jadwalnya sudah lewat tetap memakai kuota sampai dinonaktifkan. */
+/** Jadwal tayang, menurut jam di perangkat admin. */
 function Schedule({ banner }: { banner: AdminBanner }) {
   const t = useTranslations("banners");
   const f = useFormat();
   if (!banner.starts_at && !banner.ends_at) return null;
-  const ended = banner.ends_at && Date.parse(banner.ends_at) <= Date.now();
+  const ended = isExpired(banner, Date.now());
   return (
     <p className={`text-sm ${ended ? "text-rose-700 dark:text-rose-300" : "text-zinc-600 dark:text-zinc-300"}`}>
       {ended && banner.ends_at ? (
@@ -178,16 +183,14 @@ function Schedule({ banner }: { banner: AdminBanner }) {
 
 interface ToggleProps {
   label: string;
-  text: string;
   on: boolean;
   disabled: boolean;
   onClick: () => void;
 }
 
-function Toggle({ label, text, on, disabled, onClick }: ToggleProps) {
+function Toggle({ label, on, disabled, onClick }: ToggleProps) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-      {text}
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className="flex min-h-11 items-center">
       <span aria-hidden className={`flex h-7 w-12 rounded-full p-1 transition-colors duration-300 ${on ? "bg-emerald-600 dark:bg-emerald-400" : "bg-zinc-500/50"}`}>
         <span className={`size-5 rounded-full bg-white shadow-sm transition-transform duration-300 dark:bg-ink ${on ? "translate-x-5 rtl:-translate-x-5" : ""}`} />
       </span>

@@ -780,6 +780,7 @@
     "faqs": "FAQ & Help"
   },
   "errors": {
+    "BANNER_SCHEDULE": "The expiration date must be after the start time",
     "BANNER_TOO_SMALL": "Banner images must be at least 1200 × 400 px",
     "BANNER_TYPE": "Banner images must be JPG, PNG or WebP",
     "BANNER_IMAGE_REQUIRED": "Upload the banner image first",
@@ -858,7 +859,6 @@
   "rules": {
     "bannerTitle": "Banner title must be 1 to 160 characters",
     "bannerLink": "The link must start with https://, http:// or /",
-    "bannerSchedule": "The end time must be after the start time",
     "coAdminLimit": "Co-admins can’t manage other admin accounts. Ask a superadmin to do it.",
     "notYourTurn": "This request is waiting for the other party’s answer",
     "nameLength": "Name must be 2 to 100 characters",
@@ -998,8 +998,10 @@
     "category-other": "Other",
     "clickable": "Opens <link></link>",
     "notClickable": "Not clickable",
-    "active": "Active",
-    "inactive": "Inactive",
+    "status-active": "Active",
+    "status-scheduled": "Scheduled",
+    "status-expired": "Expired",
+    "status-inactive": "Inactive",
     "show": "Show {title} on the homepage",
     "moveUp": "Move {title} up",
     "moveDown": "Move {title} down",
@@ -1016,7 +1018,9 @@
     "linkHint": "Leave empty if the banner doesn’t need to be clicked",
     "newTab": "Open in a new tab",
     "startsAt": "Show from (optional)",
-    "endsAt": "Show until (optional)",
+    "startsHint": "Leave empty to show it right away",
+    "endsAt": "Expiration date (optional)",
+    "endsHint": "Leave empty if there’s no time limit",
     "scheduleHint": "Times follow the clock on your device.",
     "activate": "Active"
   },
