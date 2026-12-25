@@ -21,6 +21,29 @@ type Handler struct {
 	appURL string
 }
 
+// tokenCookie dibaca api-gateway dan server Next.js. Namanya sama dengan di api-gateway/security.go dan frontend/src/lib/guard.ts.
+const tokenCookie = "lockinspace.token"
+
+// session mengirim sesi baru. Browser (selalu mengirim Origin) hanya menerima token lewat cookie HttpOnly, sehingga skrip
+// yang berhasil disisipkan ke halaman tidak bisa mencurinya. Klien lain menerima token di body.
+func (h *Handler) session(c *gin.Context, status int, msg string, s services.Session) {
+	h.setCookie(c, s.AccessToken, s.ExpiresIn)
+	if c.GetHeader("Origin") != "" {
+		s.AccessToken, s.RefreshToken = "", ""
+	}
+	c.Header("Cache-Control", "no-store")
+	response.OK(c, status, msg, s)
+}
+
+// setCookie menghapus cookie kalau maxAge negatif.
+func (h *Handler) setCookie(c *gin.Context, token string, maxAge int) {
+	domain, secure := h.auth.Cookie()
+	http.SetCookie(c.Writer, &http.Cookie{
+		Name: tokenCookie, Value: token, Path: "/", Domain: domain, MaxAge: maxAge,
+		HttpOnly: true, Secure: secure, SameSite: http.SameSiteLaxMode,
+	})
+}
+
 func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	h := &Handler{auth, appURL}
 	r.GET("/health", func(c *gin.Context) {
@@ -37,8 +60,9 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	g.GET("/me", middleware.Auth(jwtSecret), h.me)
 
 	// Rute /internal/* hanya untuk service lain; tidak diteruskan api-gateway.
+	// checkSession dan creditRefund memeriksa token dan tanda tangannya sendiri.
 	r.GET("/internal/session", h.checkSession)
-	r.GET("/internal/users", h.lookupUsers)
+	r.GET("/internal/users", middleware.Internal(jwtSecret), h.lookupUsers)
 	r.POST("/internal/refunds", h.creditRefund)
 	adminOnly := middleware.Admin(jwtSecret, auth.AdminGate)
 	admin := r.Group("/api/v1/admin/users", adminOnly)
@@ -87,15 +111,15 @@ func (h *Handler) register(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
-	response.OK(c, http.StatusCreated, "Akun dibuat. Cek email untuk konfirmasi.", s)
+	h.session(c, http.StatusCreated, "Akun dibuat. Cek email untuk konfirmasi.", s)
 }
 
 func (h *Handler) login(admin bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var in struct {
-			Identifier string `json:"identifier"` // username atau email
-			Email      string `json:"email"`      // nama lama, masih diterima
-			Password   string `json:"password"`
+			Identifier string `json:"identifier" binding:"max=254"` // username atau email
+			Email      string `json:"email" binding:"max=254"`      // nama lama, masih diterima
+			Password   string `json:"password" binding:"max=1024"`
 		}
 		err := c.ShouldBindJSON(&in)
 		login := cmp.Or(in.Identifier, in.Email)
@@ -108,6 +132,10 @@ func (h *Handler) login(admin bool) gin.HandlerFunc {
 			response.Fail(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Username/email atau password salah")
 			return
 		}
+		if errors.Is(err, services.ErrThrottled) {
+			response.Fail(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak percobaan login untuk akun ini. Tunggu sekitar satu menit.")
+			return
+		}
 		if errors.Is(err, services.ErrInactive) {
 			response.Fail(c, http.StatusForbidden, "ACCOUNT_INACTIVE", "Akun ini dinonaktifkan. Hubungi admin LockinSpace.")
 			return
@@ -116,13 +144,13 @@ func (h *Handler) login(admin bool) gin.HandlerFunc {
 			response.Internal(c, err)
 			return
 		}
-		response.OK(c, http.StatusOK, "Login berhasil", s)
+		h.session(c, http.StatusOK, "Login berhasil", s)
 	}
 }
 
 func (h *Handler) refresh(c *gin.Context) {
 	var in struct {
-		RefreshToken string `json:"refresh_token" binding:"required"`
+		RefreshToken string `json:"refresh_token" binding:"required,max=4096"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "refresh_token wajib diisi")
@@ -137,13 +165,13 @@ func (h *Handler) refresh(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
-	response.OK(c, http.StatusOK, "Token diperbarui", s)
+	h.session(c, http.StatusOK, "Token diperbarui", s)
 }
 
 // logout mencabut token di header, dan refresh_token di body kalau dikirim.
 func (h *Handler) logout(c *gin.Context) {
 	var in struct {
-		RefreshToken string `json:"refresh_token"`
+		RefreshToken string `json:"refresh_token" binding:"max=4096"`
 	}
 	_ = c.ShouldBindJSON(&in) // Body boleh kosong.
 	access := strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer ")
@@ -151,6 +179,7 @@ func (h *Handler) logout(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
+	h.setCookie(c, "", -1)
 	response.OK(c, http.StatusOK, "Kamu sudah keluar", nil)
 }
 

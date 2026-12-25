@@ -150,7 +150,7 @@ func (h *Handler) updateLocation(admin bool) gin.HandlerFunc {
 func (h *Handler) updateMedia(admin bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var in struct {
-			Media []models.Media `json:"media"`
+			Media []models.Media `json:"media" binding:"max=100,dive"`
 		}
 		if !bind(c, &in) || invalid(c, models.ValidateMedia(in.Media)) {
 			return
@@ -165,8 +165,8 @@ func (h *Handler) updateMedia(admin bool) gin.HandlerFunc {
 
 func (h *Handler) updateHours(c *gin.Context) {
 	var in struct {
-		Timezone       string                  `json:"timezone"`
-		OperatingHours []models.OperatingHours `json:"operating_hours"`
+		Timezone       string                  `json:"timezone" binding:"max=40"`
+		OperatingHours []models.OperatingHours `json:"operating_hours" binding:"max=50,dive"`
 	}
 	if !bind(c, &in) {
 		return

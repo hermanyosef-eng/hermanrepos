@@ -1,3 +1,5 @@
+import { SafeHtml } from "./SafeHtml";
+
 interface Props {
   title: string;
   /** HTML yang sudah aman: dirender backend dari Markdown, atau disanitasi di lib/wordpress. */
@@ -15,7 +17,7 @@ export function InfoArticle({ title, html, lang, heading: Heading = "h1" }: Prop
         {title}
       </Heading>
       <div className="glass-panel mt-6 p-6 sm:p-8">
-        <div dir="auto" className="rich-text" dangerouslySetInnerHTML={{ __html: html }} />
+        <SafeHtml html={html} />
       </div>
     </div>
   );

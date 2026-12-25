@@ -18,7 +18,7 @@ func TestOwners(t *testing.T) {
 		_, _ = io.WriteString(w, body)
 	}))
 	defer srv.Close()
-	owners := NewOwners(srv.URL)
+	owners := NewOwners(srv.URL, "")
 
 	body = `{"data":[{"id":"u1","name":"Raka","business_name":"Studio Raka","avatar_url":"http://api/media/avatarx.jpg"}]}`
 	got := owners.Get(t.Context(), "u1")

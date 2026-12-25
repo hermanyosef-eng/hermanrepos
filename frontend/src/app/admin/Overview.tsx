@@ -24,21 +24,21 @@ interface Numbers {
 
 export function Overview() {
   const session = useAdminSession();
-  return session && <Content token={session.access_token} />;
+  return session && <Content />;
 }
 
-function Content({ token }: { token: string }) {
+function Content() {
   const t = useTranslations("admin");
   const f = useFormat();
   const [n, setN] = useState<Numbers | null>(null);
   const load = useCallback(async () => {
     const [refunds, spaces, tickets, kyc, users, posts] = await Promise.all([
-      api<AdminNotifications>("/admin/notifications", { token }),
-      api<Space[]>("/admin/spaces", { token }),
-      api<Ticket[]>("/admin/tickets?status=OPEN", { token }),
-      api<KycReview[]>("/admin/kyc?status=PENDING", { token }),
-      api<UserView[]>("/admin/users", { token }),
-      api<BlogPost[]>("/admin/blog/posts", { token }),
+      api<AdminNotifications>("/admin/notifications"),
+      api<Space[]>("/admin/spaces"),
+      api<Ticket[]>("/admin/tickets?status=OPEN"),
+      api<KycReview[]>("/admin/kyc?status=PENDING"),
+      api<UserView[]>("/admin/users"),
+      api<BlogPost[]>("/admin/blog/posts"),
     ]);
     setN({
       refunds: refunds.count,
@@ -49,8 +49,8 @@ function Content({ token }: { token: string }) {
       liveSpaces: spaces.filter((s) => s.is_available).length,
       posts: posts.filter((p) => p.status === "PUBLISHED").length,
     });
-  }, [token]);
-  const { error } = useAdminActions(token, load);
+  }, []);
+  const { error } = useAdminActions(load);
 
   if (!n) return error ? <FormError error={error} /> : <p role="status">{t("loading")}</p>;
   const todo = [

@@ -75,7 +75,7 @@ test("edit media: simpan terkunci selama upload, lalu mengirim media lama dan ba
   const sent = stubXHR();
   const api = stubApi({ "PUT /provider/spaces/s1/media": null });
   const onSaved = vi.fn(async () => {});
-  render(<MediaForm space={{ ...space, media }} path="/provider/spaces/s1/media" token="token" onSaved={onSaved} />);
+  render(<MediaForm space={{ ...space, media }} path="/provider/spaces/s1/media" onSaved={onSaved} />);
   fireEvent.click(screen.getByRole("button", { name: "Hapus Foto 2" }));
 
   fireEvent.click(screen.getByRole("button", { name: "Simpan foto & video" }));
@@ -84,7 +84,7 @@ test("edit media: simpan terkunci selama upload, lalu mengirim media lama dan ba
   fireEvent.change(screen.getByLabelText(/Pilih foto ruangan/), { target: { files: [sized("baru.jpg", "image/jpeg", 1000), sized("besar.jpg", "image/jpeg", 11 * MB)] } });
   await waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0].url).toBe("http://api.test/api/v1/provider/media");
-  expect(sent[0].headers.Authorization).toBe("Bearer token");
+  expect(sent[0].withCredentials).toBe(true);
   expect(screen.getByRole("button", { name: "Menunggu upload selesai…" })).toBeDisabled();
   act(() => sent[0].progress(600, 1200)); // total termasuk pembungkus multipart
   expect(screen.getByRole("progressbar", { name: "baru.jpg" })).toHaveAttribute("aria-valuenow", "50");

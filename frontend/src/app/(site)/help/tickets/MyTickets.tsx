@@ -44,20 +44,19 @@ export function MyTickets() {
 
 function Tickets({ session, selected }: { session: Session; selected: string | null }) {
   const t = useTranslations("tickets");
-  const token = session.access_token;
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setTickets(await api<Ticket[]>("/tickets/me", { token }));
+      setTickets(await api<Ticket[]>("/tickets/me"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, []);
   usePoll(load, 15_000);
 
   return (

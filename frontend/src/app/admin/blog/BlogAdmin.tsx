@@ -16,13 +16,13 @@ import { useAdminToast } from "../AdminShell";
 
 export function BlogAdmin() {
   const session = useAdminSession();
-  return session && <Posts token={session.access_token} />;
+  return session && <Posts />;
 }
 
 // Kolomnya sama untuk judul tabel dan setiap baris.
 const COLUMNS = "min-[90rem]:grid-cols-[7rem_minmax(0,1fr)_9rem_7rem_9rem_12rem]";
 
-function Posts({ token }: { token: string }) {
+function Posts() {
   const t = useTranslations("editor");
   const common = useTranslations("common");
   const toast = useAdminToast();
@@ -32,14 +32,14 @@ function Posts({ token }: { token: string }) {
 
   const load = useCallback(async () => {
     try {
-      setPosts(await api<BlogPostSummary[]>("/admin/blog/posts", { token }));
+      setPosts(await api<BlogPostSummary[]>("/admin/blog/posts"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, []);
   useEffect(() => void load(), [load]);
 
   return (
@@ -72,7 +72,6 @@ function Posts({ token }: { token: string }) {
       {deleting && (
         <DeleteModal
           post={deleting}
-          token={token}
           onClose={() => setDeleting(null)}
           onDone={(message) => {
             setDeleting(null);
@@ -130,7 +129,7 @@ function Row({ post: p, onDelete }: { post: BlogPostSummary; onDelete: () => voi
   );
 }
 
-function DeleteModal({ post, token, onClose, onDone }: { post: BlogPostSummary; token: string; onClose: () => void; onDone: (m: string) => void }) {
+function DeleteModal({ post, onClose, onDone }: { post: BlogPostSummary; onClose: () => void; onDone: (m: string) => void }) {
   const t = useTranslations("editor");
   const common = useTranslations("common");
   const { error, busy, run } = useSubmit(onDone);
@@ -148,7 +147,7 @@ function DeleteModal({ post, token, onClose, onDone }: { post: BlogPostSummary; 
           className="btn-danger"
           onClick={() =>
             void run(async () => {
-              const { synced } = await api<{ synced: boolean }>(`/admin/blog/posts/${post.id}`, { method: "DELETE", token });
+              const { synced } = await api<{ synced: boolean }>(`/admin/blog/posts/${post.id}`, { method: "DELETE" });
               return synced ? t("deleted") : `${t("deleted")} ${t("notDeleted")}`;
             })
           }

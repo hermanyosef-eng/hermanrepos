@@ -16,10 +16,11 @@ export interface User {
   profile_completed?: boolean;
 }
 
+/** Token-nya tidak ada di sini: backend menyimpannya di cookie HttpOnly yang tidak bisa dibaca skrip. */
 export interface Session {
-  access_token: string;
-  refresh_token: string;
   expires_in: number;
+  /** Diisi setSession, dalam milidetik. */
+  expires_at?: number;
   user: User;
 }
 
@@ -232,7 +233,7 @@ export interface Kyc {
   id: string;
   /** Untuk pemiliknya hanya empat digit terakhir yang terbaca. */
   nik: string;
-  /** Path API yang butuh token, bukan alamat gambar publik. */
+  /** Path API yang butuh login, bukan alamat gambar publik. */
   ktp_image_url: string;
   selfie_ktp_url: string;
   /** Urutannya depan, kiri, kanan. */

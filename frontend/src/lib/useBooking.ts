@@ -52,7 +52,6 @@ export function useBooking(space: Space, returnTo: string) {
     try {
       const res = await api<{ payment_url: string }>("/bookings", {
         method: "POST",
-        token: session.access_token,
         body: { space_id: space.id, start_time: slot.start_time, end_time: slot.end_time },
       });
       window.location.assign(res.payment_url);

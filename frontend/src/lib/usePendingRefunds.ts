@@ -13,7 +13,7 @@ export function usePendingRefunds(admin: boolean, key: unknown): number {
   useEffect(() => {
     if (!admin) return setCount(0);
     const load = () =>
-      api<AdminNotifications>("/admin/notifications", { token: getSession()?.access_token })
+      api<AdminNotifications>("/admin/notifications")
         .then((n) => setCount(n.count))
         .catch(() => undefined); // Badge hanya pelengkap; halaman admin menampilkan error-nya sendiri.
     void load();

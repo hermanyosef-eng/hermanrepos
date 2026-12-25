@@ -15,10 +15,10 @@ import { ROW } from "../row";
 /** Pembatalan yang harus diputuskan admin karena salah satu pihak nonaktif. */
 export function PendingRefunds() {
   const session = useAdminSession();
-  return session && <Content token={session.access_token} />;
+  return session && <Content />;
 }
 
-function Content({ token }: { token: string }) {
+function Content() {
   const t = useTranslations();
   const f = useFormat();
   const [data, setData] = useState<AdminNotifications | null>(null);
@@ -27,14 +27,14 @@ function Content({ token }: { token: string }) {
 
   const load = useCallback(async () => {
     try {
-      setData(await api<AdminNotifications>("/admin/notifications", { token }));
+      setData(await api<AdminNotifications>("/admin/notifications"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, []);
   useEffect(() => void load(), [load]);
 
   function finished(message: string) {
@@ -67,7 +67,7 @@ function Content({ token }: { token: string }) {
                 {c.requester_role === "customer" ? t("admin.requestedCustomer", { reason: c.reason }) : t("admin.requestedOwner", { reason: c.reason })}
               </p>
             </div>
-            <CancelResponse id={c.id} label={c.booking.space_title} token={token} onDone={finished} />
+            <CancelResponse id={c.id} label={c.booking.space_title} onDone={finished} />
           </li>
         ))}
       </ul>

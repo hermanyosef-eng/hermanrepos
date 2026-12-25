@@ -32,7 +32,6 @@ globalThis.ResizeObserver ??= class {
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  document.cookie = "lockinspace.token=; path=/; max-age=0";
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   router.push.mockClear();

@@ -21,13 +21,12 @@ function checkPhoto(file: File): ApiError | null {
 }
 
 interface Props {
-  token: string;
   kyc: Kyc | null;
   onSubmitted: (kyc: Kyc) => void;
 }
 
 /** Status verifikasi identitas, atau formulirnya kalau belum dikirim atau ditolak. */
-export function IdentityForm({ token, kyc, onSubmitted }: Props) {
+export function IdentityForm({ kyc, onSubmitted }: Props) {
   const t = useTranslations("onboarding");
   if (kyc && kyc.status !== "REJECTED") {
     return (
@@ -40,14 +39,14 @@ export function IdentityForm({ token, kyc, onSubmitted }: Props) {
   return (
     <div className="grid gap-5">
       {kyc && <p className="rounded-2xl bg-danger/10 p-4 text-rose-800 dark:bg-danger-soft/15 dark:text-rose-200">{t("rejectedNote", { reason: kyc.rejection_reason ?? "" })}</p>}
-      <Form token={token} onSubmitted={onSubmitted} />
+      <Form onSubmitted={onSubmitted} />
     </div>
   );
 }
 
 type Slot = "ktp" | "selfie" | (typeof ANGLES)[number];
 
-function Form({ token, onSubmitted }: { token: string; onSubmitted: (kyc: Kyc) => void }) {
+function Form({ onSubmitted }: { onSubmitted: (kyc: Kyc) => void }) {
   const t = useTranslations("onboarding");
   // Nama file di server untuk tiap foto yang selesai diupload.
   const [names, setNames] = useState<Partial<Record<Slot, string>>>({});
@@ -63,7 +62,7 @@ function Form({ token, onSubmitted }: { token: string; onSubmitted: (kyc: Kyc) =
       photo_360: ANGLES.map((a) => names[a]),
     };
     void run(async () => {
-      onSubmitted(await api<Kyc>("/kyc/submit", { method: "POST", token, body }));
+      onSubmitted(await api<Kyc>("/kyc/submit", { method: "POST", body }));
       return "";
     });
   }
@@ -76,15 +75,15 @@ function Form({ token, onSubmitted }: { token: string; onSubmitted: (kyc: Kyc) =
         <span className="field-hint">{t("nikHint")}</span>
       </label>
       <div className="grid items-start gap-4 md:grid-cols-2">
-        <PhotoSlot slot="ktp" label={t("ktpPhoto")} hint={t("ktpHint")} token={token} onName={setNames} />
-        <PhotoSlot slot="selfie" label={t("selfie")} hint={t("selfieHint")} token={token} onName={setNames} />
+        <PhotoSlot slot="ktp" label={t("ktpPhoto")} hint={t("ktpHint")} onName={setNames} />
+        <PhotoSlot slot="selfie" label={t("selfie")} hint={t("selfieHint")} onName={setNames} />
       </div>
       <fieldset>
         <legend className="font-semibold">{t("angles")}</legend>
         <p className="mb-3 text-sm">{t("anglesHint")}</p>
         <div className="grid items-start gap-4 md:grid-cols-3">
           {ANGLES.map((a) => (
-            <PhotoSlot key={a} slot={a} label={t(a)} hint={t("photoRule")} token={token} onName={setNames} />
+            <PhotoSlot key={a} slot={a} label={t(a)} hint={t("photoRule")} onName={setNames} />
           ))}
         </div>
       </fieldset>
@@ -101,12 +100,11 @@ interface SlotProps {
   slot: Slot;
   label: string;
   hint: string;
-  token: string;
   onName: (update: (names: Partial<Record<Slot, string>>) => Partial<Record<Slot, string>>) => void;
 }
 
-function PhotoSlot({ slot, label, hint, token, onName }: SlotProps) {
-  const uploads = useUploads<{ name: string }>("/kyc/files", token, { check: checkPhoto });
+function PhotoSlot({ slot, label, hint, onName }: SlotProps) {
+  const uploads = useUploads<{ name: string }>("/kyc/files", { check: checkPhoto });
   const name = uploads.results[0]?.name;
   useEffect(() => onName((all) => ({ ...all, [slot]: name })), [slot, name, onName]);
   return <MediaPicker label={label} hint={hint} accept={TYPES.join(",")} uploads={uploads} />;

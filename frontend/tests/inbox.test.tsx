@@ -22,7 +22,7 @@ const notifications: NotificationList = {
 
 test("lonceng menampilkan jumlah, membuka daftar, dan menandai dibaca", async () => {
   const api = stubApi({ "GET /notifications": notifications, "PATCH /notifications/n1/read": null, "PATCH /notifications/read-all": null });
-  render(<NotificationBell token="token" />);
+  render(<NotificationBell />);
   fireEvent.click(await screen.findByRole("button", { name: "Notifikasi, 1 belum dibaca" }));
   const panel = screen.getByRole("region", { name: "Notifikasi" });
   expect(panel).toHaveClass("glass-panel");
@@ -38,7 +38,7 @@ test("lonceng menampilkan jumlah, membuka daftar, dan menandai dibaca", async ()
 
 test("lonceng tertutup dengan Escape", async () => {
   stubApi({ "GET /notifications": { unread_count: 0, notifications: [] } });
-  render(<NotificationBell token="token" />);
+  render(<NotificationBell />);
   fireEvent.click(screen.getByRole("button", { name: "Notifikasi" }));
   expect(await screen.findByText("Belum ada notifikasi.")).toBeInTheDocument();
   fireEvent.keyDown(document, { key: "Escape" });
@@ -142,7 +142,7 @@ test("tiket admin: badge Guest dengan kontaknya, dan Registered", async () => {
 
 const fill = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-test("/help untuk guest: kontak wajib diisi dan tiket dikirim tanpa token", async () => {
+test("/help untuk guest: kontak wajib diisi dan tiket dikirim tanpa login", async () => {
   const api = stubApi({ "POST /tickets": guestTicket });
   render(<HelpCenter />);
   expect(screen.getByRole("link", { name: /Baca FAQ & Help/ })).toHaveAttribute("href", "/info/faqs");
@@ -176,7 +176,7 @@ test("/help untuk user login: formulir singkat dan riwayat tiket", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Kirim tiket" }));
   expect(await screen.findByText(/^Tiket terkirim/)).toBeInTheDocument();
   const post = api.mock.calls.find(([, init]) => init?.method === "POST");
-  expect(post?.[1]?.headers).toMatchObject({ Authorization: "Bearer token" });
+  expect(post?.[1]?.credentials).toBe("include");
   expect(JSON.parse(String(post?.[1]?.body))).toEqual({ subject: "Refund belum masuk", category: "booking", body: "Sudah tiga hari" });
 });
 

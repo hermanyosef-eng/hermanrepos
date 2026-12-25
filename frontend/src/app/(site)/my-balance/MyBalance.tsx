@@ -14,21 +14,21 @@ export function MyBalance() {
   const t = useTranslations("balance");
   const f = useFormat();
   const session = useSession();
-  const token = session?.access_token;
+  const signedIn = !!session;
   const [data, setData] = useState<Balance | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   const load = useCallback(async () => {
-    if (!token) return;
+    if (!signedIn) return;
     try {
-      setData(await api<Balance>("/users/me/balance", { token }));
+      setData(await api<Balance>("/users/me/balance"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, [signedIn]);
   useEffect(() => void load(), [load]);
 
   return (
@@ -40,8 +40,8 @@ export function MyBalance() {
           {t("signIn")}
         </Link>
       )}
-      {token && !data && !error && <p role="status">{t("loading")}</p>}
-      {token && data && (
+      {signedIn && !data && !error && <p role="status">{t("loading")}</p>}
+      {signedIn && data && (
         <>
           <section className="glass-panel grid gap-2 p-6 sm:p-8" aria-labelledby="saldo">
             <h2 id="saldo" className="text-base font-semibold text-zinc-600 dark:text-zinc-300">

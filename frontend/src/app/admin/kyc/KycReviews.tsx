@@ -21,10 +21,10 @@ const FILTERS = ["PENDING", "VERIFIED", "REJECTED", ""] as const;
 export function KycReviews() {
   const session = useAdminSession();
   const selected = useSearchParams().get("k");
-  return session && <Queue token={session.access_token} selected={selected} />;
+  return session && <Queue selected={selected} />;
 }
 
-function Queue({ token, selected }: { token: string; selected: string | null }) {
+function Queue({ selected }: { selected: string | null }) {
   const t = useTranslations("kyc");
   const common = useTranslations("common");
   const status = useTranslations("onboarding");
@@ -34,8 +34,8 @@ function Queue({ token, selected }: { token: string; selected: string | null }) 
   const [filter, setFilter] = useState<KycStatus | "">("PENDING");
   // Semua status dimuat sekaligus, jadi pengajuan yang baru diputuskan tetap terbuka walaupun filternya berbeda.
   const [list, setList] = useState<KycReview[] | null>(null);
-  const load = useCallback(async () => setList(await api<KycReview[]>("/admin/kyc", { token })), [token]);
-  const { error, send } = useAdminActions(token, load);
+  const load = useCallback(async () => setList(await api<KycReview[]>("/admin/kyc")), []);
+  const { error, send } = useAdminActions(load);
   const shown = list?.filter((k) => !filter || k.status === filter);
   const open = list?.find((k) => k.id === selected);
 
@@ -89,14 +89,14 @@ function Queue({ token, selected }: { token: string; selected: string | null }) 
           </>
         }
         detail={
-          open ? <Detail key={open.id + open.status} k={open} token={token} onDecide={(body) => decide(open, body)} /> : <p className="m-auto p-6 text-zinc-500 dark:text-zinc-400">{t("pick")}</p>
+          open ? <Detail key={open.id + open.status} k={open} onDecide={(body) => decide(open, body)} /> : <p className="m-auto p-6 text-zinc-500 dark:text-zinc-400">{t("pick")}</p>
         }
       />
     </div>
   );
 }
 
-function Detail({ k, token, onDecide }: { k: KycReview; token: string; onDecide: (body: { status: KycStatus; reason?: string }) => Promise<void> }) {
+function Detail({ k, onDecide }: { k: KycReview; onDecide: (body: { status: KycStatus; reason?: string }) => Promise<void> }) {
   const t = useTranslations("kyc");
   const common = useTranslations("common");
   const labels = useTranslations("onboarding");
@@ -138,12 +138,12 @@ function Detail({ k, token, onDecide }: { k: KycReview; token: string; onDecide:
         </bdi>
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <KycPhoto path={k.ktp_image_url} token={token} label={labels("ktpPhoto")} />
-        <KycPhoto path={k.selfie_ktp_url} token={token} label={labels("selfie")} />
+        <KycPhoto path={k.ktp_image_url} label={labels("ktpPhoto")} />
+        <KycPhoto path={k.selfie_ktp_url} label={labels("selfie")} />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {(["front", "left", "right"] as const).map((angle, i) => (
-          <KycPhoto key={angle} path={k.photo_360_url[i]} token={token} label={labels(angle)} />
+          <KycPhoto key={angle} path={k.photo_360_url[i]} label={labels(angle)} />
         ))}
       </div>
       {k.rejection_reason && (

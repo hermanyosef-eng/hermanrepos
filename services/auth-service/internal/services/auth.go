@@ -2,6 +2,7 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"errors"
@@ -45,8 +46,8 @@ type Claims struct {
 }
 
 type Session struct {
-	AccessToken  string      `json:"access_token"`
-	RefreshToken string      `json:"refresh_token"`
+	AccessToken  string      `json:"access_token,omitempty"` // kosong untuk browser, yang memakai cookie HttpOnly
+	RefreshToken string      `json:"refresh_token,omitempty"`
 	ExpiresIn    int         `json:"expires_in"`
 	User         models.User `json:"user"`
 }
@@ -58,11 +59,17 @@ type Auth struct {
 	oauth map[string]*oauthProvider
 	// Dibandingkan saat akun tidak ditemukan supaya waktu respons tidak membocorkan akun terdaftar.
 	dummyHash []byte
+	failures  *throttle // login gagal per akun
+}
+
+// Cookie mengembalikan atribut cookie login yang berbeda per environment.
+func (a *Auth) Cookie() (domain string, secure bool) {
+	return a.cfg.CookieDomain, a.cfg.Env == "production"
 }
 
 func NewAuth(cfg config.Config, users Store, sender Mailer) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
-	return &Auth{cfg, users, sender, oauthProviders(cfg), dummy}, err
+	return &Auth{cfg, users, sender, oauthProviders(cfg), dummy, newThrottle(maxLoginFailures, time.Minute)}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {
@@ -112,12 +119,18 @@ func (a *Auth) Login(ctx context.Context, login, password string, admin bool) (S
 	if err != nil && !errors.Is(err, repository.ErrNotFound) {
 		return Session{}, err
 	}
+	// Username dan email milik akun yang sama berbagi satu batas. Akun yang tidak ada juga dibatasi, supaya jawabannya sama.
+	account := cmp.Or(u.ID, "?"+models.NormalizeLogin(login))
+	if a.failures.blocked(account) {
+		return Session{}, ErrThrottled
+	}
 	hash := []byte(u.PasswordHash)
 	if err != nil || len(hash) == 0 { // Akun Google/Apple tidak punya password.
 		hash = a.dummyHash
 	}
 	match := bcrypt.CompareHashAndPassword(hash, []byte(password)) == nil
 	if err != nil || !match || models.IsAdmin(u.Role) != admin {
+		a.failures.add(account)
 		return Session{}, ErrInvalidCredentials
 	}
 	if !u.IsActive { // Diperiksa setelah password cocok, supaya status akun tidak bocor ke orang lain.

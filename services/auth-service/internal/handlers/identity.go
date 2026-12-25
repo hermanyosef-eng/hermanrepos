@@ -62,7 +62,7 @@ func (h *identityHandler) sendOTP(c *gin.Context) {
 func (h *identityHandler) verifyOTP(c *gin.Context) {
 	var in struct {
 		Channel string `json:"channel"`
-		Code    string `json:"code"`
+		Code    string `json:"code" binding:"max=20"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil || !validChannel(in.Channel) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "channel harus email atau whatsapp")
@@ -143,8 +143,8 @@ func (h *identityHandler) banks(c *gin.Context) {
 
 func (h *identityHandler) linkBank(c *gin.Context) {
 	var in struct {
-		BankCode      string `json:"bank_code" binding:"required"`
-		AccountNumber string `json:"account_number" binding:"required"`
+		BankCode      string `json:"bank_code" binding:"required,max=20"`
+		AccountNumber string `json:"account_number" binding:"required,max=64"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "bank_code dan account_number wajib diisi")

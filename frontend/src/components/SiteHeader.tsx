@@ -45,8 +45,8 @@ export function SiteHeader() {
             <span className="max-[359px]:hidden">{t("common.signIn")}</span>
           </Link>
         )}
-        {session && <MessageBox token={session.access_token} />}
-        {session && <NotificationBell token={session.access_token} />}
+        {session && <MessageBox key={`pesan-${session.user.id}`} />}
+        {session && <NotificationBell key={session.user.id} />}
         <LanguageSwitcher />
         <span className="ms-1">
           <ThemeToggle />

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"lockinspace/auth-service/internal/events"
+	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
 )
@@ -321,9 +322,9 @@ func (s *Inbox) SendMessage(ctx context.Context, userID, id, body string) (model
 }
 
 // SpaceClient mengambil data space dari space-service.
-type SpaceClient struct{ baseURL string }
+type SpaceClient struct{ baseURL, token string }
 
-func NewSpaceClient(baseURL string) *SpaceClient { return &SpaceClient{baseURL} }
+func NewSpaceClient(baseURL, token string) *SpaceClient { return &SpaceClient{baseURL, token} }
 
 func (c *SpaceClient) Space(ctx context.Context, id string) (Space, error) {
 	var out struct {
@@ -333,6 +334,7 @@ func (c *SpaceClient) Space(ctx context.Context, id string) (Space, error) {
 	if err != nil {
 		return out.Data, err
 	}
+	req.Header.Set(middleware.InternalHeader, c.token)
 	res, err := syncClient.Do(req)
 	if err != nil {
 		return out.Data, err

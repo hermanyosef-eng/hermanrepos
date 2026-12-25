@@ -22,9 +22,8 @@ export function ProfileSettings() {
   const userId = session?.user.id;
 
   useEffect(() => {
-    const token = getSession()?.access_token;
-    if (!userId || admin || !token) return;
-    api<Profile>("/users/me", { token })
+    if (!userId || admin) return;
+    api<Profile>("/users/me")
       .then((p) => {
         setProfile(p);
         // Foto bisa saja diganti dari perangkat lain.
@@ -48,14 +47,14 @@ export function ProfileSettings() {
         </Link>
       )}
       {admin && <p className="glass-panel p-6">{t("notForAdmin")}</p>}
-      {session && admin && <PasswordForm token={session.access_token} />}
+      {session && admin && <PasswordForm />}
       {session && !admin && !profile && !error && <p role="status">{t("loading")}</p>}
       {session && !admin && profile && (
         <>
-          <AvatarEditor profile={profile} token={session.access_token} onChanged={(avatar_url) => setProfile((p) => p && { ...p, avatar_url })} onBusy={setUploading} />
+          <AvatarEditor profile={profile} onChanged={(avatar_url) => setProfile((p) => p && { ...p, avatar_url })} onBusy={setUploading} />
           <OwnerMode session={session} brand={profile.business_name} />
-          <ProfileForm profile={profile} owner={canOwnSpaces(session.user)} token={session.access_token} uploading={uploading} onSaved={setProfile} />
-          {profile.has_password && <PasswordForm token={session.access_token} />}
+          <ProfileForm profile={profile} owner={canOwnSpaces(session.user)} uploading={uploading} onSaved={setProfile} />
+          {profile.has_password && <PasswordForm />}
         </>
       )}
     </div>
@@ -85,7 +84,7 @@ function OwnerMode({ session, brand }: { session: Session; brand: string | null 
   );
 }
 
-function ProfileForm({ profile, owner, token, uploading, onSaved }: { profile: Profile; owner: boolean; token: string; uploading: boolean; onSaved: (p: Profile) => void }) {
+function ProfileForm({ profile, owner, uploading, onSaved }: { profile: Profile; owner: boolean; uploading: boolean; onSaved: (p: Profile) => void }) {
   const t = useTranslations();
   const [error, setError] = useState<ApiError | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -98,7 +97,7 @@ function ProfileForm({ profile, owner, token, uploading, onSaved }: { profile: P
     setError(null);
     setDone(null);
     try {
-      const saved = await api<Profile>("/users/me", { method: "PATCH", token, body });
+      const saved = await api<Profile>("/users/me", { method: "PATCH", body });
       setDone(saved.email === profile.email ? t("profile.saved") : t("profile.savedEmail"));
       onSaved(saved);
       patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, phone_verified: saved.phone_verified, business_name: saved.business_name });

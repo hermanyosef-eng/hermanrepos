@@ -227,7 +227,7 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 		},
 		"space-service":   {"DATABASE_URL": dbURL("space"), "UPLOAD_DIR": dir},
 		"booking-service": {"DATABASE_URL": dbURL("booking"), "BOOKING_HOLD_MINUTES": "15"},
-		"api-gateway":     {"CORS_ALLOWED_ORIGINS": "http://app.test", "RATE_LIMIT_PER_MINUTE": "100000"},
+		"api-gateway":     {"ALLOWED_ORIGINS": "http://app.test", "RATE_LIMIT_PER_MINUTE": "100000"},
 	}
 
 	// Data zona waktu diambil dari instalasi Go, karena Windows tidak menyediakannya untuk binary.

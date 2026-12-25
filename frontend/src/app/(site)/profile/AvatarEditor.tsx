@@ -17,20 +17,19 @@ const MAX_BYTES = 5 * MB; // Sama dengan MaxAvatarBytes di auth-service.
 
 interface Props {
   profile: Profile;
-  token: string;
   onChanged: (url: string | null) => void;
   /** Harus stabil. Dipakai untuk menahan tombol Simpan profil selama foto diupload. */
   onBusy: (busy: boolean) => void;
 }
 
 /** Foto profil langsung diupload begitu dipilih; preview-nya tampil selama menunggu. */
-export function AvatarEditor({ profile, token, onChanged, onBusy }: Props) {
+export function AvatarEditor({ profile, onChanged, onBusy }: Props) {
   const t = useTranslations("profile");
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
-  const uploads = useUploads<{ avatar_url: string }>("/users/me/avatar", token, {
+  const uploads = useUploads<{ avatar_url: string }>("/users/me/avatar", {
     onDone: ({ avatar_url }) => {
       saved(avatar_url, t("photoSaved"));
       uploads.clear();
@@ -56,7 +55,7 @@ export function AvatarEditor({ profile, token, onChanged, onBusy }: Props) {
     setError(null);
     setDone(null);
     try {
-      await api("/users/me/avatar", { method: "DELETE", token });
+      await api("/users/me/avatar", { method: "DELETE" });
       saved(null, t("photoRemoved"));
     } catch (err) {
       const apiErr = toApiError(err);

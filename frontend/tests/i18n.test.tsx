@@ -94,7 +94,7 @@ test("notifikasi dan kategori diterjemahkan, tulisan orang tetap", async () => {
       ],
     },
   });
-  renderPlain(inLocale("de", <NotificationBell token="t" />));
+  renderPlain(inLocale("de", <NotificationBell />));
   screen.getByRole("button").click();
   expect(await screen.findByText("Buchung erstellt")).toBeInTheDocument();
   expect(screen.getByText(/^Ruang Gema wartet auf deine Zahlung/)).toBeInTheDocument();

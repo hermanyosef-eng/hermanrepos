@@ -34,7 +34,7 @@ export function ContactOwnerButton({ spaceId, spaceTitle, ownerId, returnTo, cla
     setBusy(true);
     setError(null);
     try {
-      const c = await api<Conversation>("/conversations", { method: "POST", token: session.access_token, body: { space_id: spaceId } });
+      const c = await api<Conversation>("/conversations", { method: "POST", body: { space_id: spaceId } });
       router.push(`/messages?c=${c.id}`);
     } catch (err) {
       const apiErr = toApiError(err);

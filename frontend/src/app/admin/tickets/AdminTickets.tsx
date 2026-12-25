@@ -22,7 +22,6 @@ export function AdminTickets() {
 function Tickets({ session, selected }: { session: Session; selected: string | null }) {
   const t = useTranslations("tickets");
   const common = useTranslations("common");
-  const token = session.access_token;
   const [status, setStatus] = useState<TicketStatus | "">("");
   const [category, setCategory] = useState<TicketCategory | "">("");
   // Hasil disimpan bersama filternya, supaya jawaban yang terlambat dari filter lama tidak tampil.
@@ -33,7 +32,7 @@ function Tickets({ session, selected }: { session: Session; selected: string | n
 
   const load = useCallback(async () => {
     try {
-      const list = await api<Ticket[]>(`/admin/tickets?${query}`, { token });
+      const list = await api<Ticket[]>(`/admin/tickets?${query}`);
       setResult({ query, tickets: list });
       setError(null);
     } catch (err) {
@@ -41,7 +40,7 @@ function Tickets({ session, selected }: { session: Session; selected: string | n
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token, query]);
+  }, [query]);
   usePoll(load, 15_000);
 
   return (

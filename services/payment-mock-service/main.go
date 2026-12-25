@@ -59,6 +59,11 @@ type server struct {
 }
 
 func main() {
+	// Siapa pun yang membuka halaman ini bisa menandai tagihan lunas, jadi tidak boleh hidup di production.
+	if mustEnv("APP_ENV") == "production" {
+		slog.Error("payment-mock-service hanya untuk development; sambungkan payment gateway sungguhan untuk production")
+		os.Exit(1)
+	}
 	s := &server{
 		charges:    map[string]*Charge{},
 		secret:     []byte(mustEnv("PAYMENT_WEBHOOK_SECRET")),
@@ -74,7 +79,7 @@ func main() {
 	mux.HandleFunc("GET /checkout/{ref}", s.checkout)
 	mux.HandleFunc("POST /checkout/{ref}", s.complete)
 
-	srv := &http.Server{Addr: os.Getenv("HOST") + ":" + mustEnv("PORT"), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: os.Getenv("HOST") + ":" + mustEnv("PORT"), Handler: secure(mux), ReadHeaderTimeout: 5 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
@@ -133,6 +138,7 @@ func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 
 // complete memproses tombol simulasi. Status baru dianggap final setelah booking-service menerima webhook.
 func (s *server) complete(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 	status := map[string]string{"success": "PAID", "failure": "FAILED"}[r.FormValue("result")]
 	if status == "" {
 		http.Error(w, "result harus success atau failure", http.StatusBadRequest)
@@ -179,6 +185,20 @@ func (s *server) sendWebhook(ctx context.Context, c Charge, status string) error
 		return fmt.Errorf("booking-service membalas %s", res.Status)
 	}
 	return nil
+}
+
+// secure memasang security header. Halaman checkout tidak memakai skrip, dan tidak boleh ditampilkan di dalam iframe situs lain.
+func secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for k, v := range map[string]string{
+			"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin",
+			"Permissions-Policy":      "geolocation=(self), camera=(self), microphone=()",
+			"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+		} {
+			w.Header().Set(k, v)
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (s *server) sign(body []byte) string {

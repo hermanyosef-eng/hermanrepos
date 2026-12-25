@@ -56,12 +56,12 @@ func (u User) Profile() Profile {
 
 // ProfileInput: field yang tidak dikirim (nil) tidak diubah. Phone, Location, dan BusinessName kosong berarti dihapus.
 type ProfileInput struct {
-	Name     *string `json:"name"`
-	Email    *string `json:"email"`
-	Phone    *string `json:"phone"`
-	Location *string `json:"location"`
+	Name     *string `json:"name" binding:"omitempty,max=500"`
+	Email    *string `json:"email" binding:"omitempty,max=254"`
+	Phone    *string `json:"phone" binding:"omitempty,max=100"`
+	Location *string `json:"location" binding:"omitempty,max=1000"`
 	// Nama yang tampil di detail space. Kalau kosong, yang tampil nama user.
-	BusinessName *string `json:"business_name"`
+	BusinessName *string `json:"business_name" binding:"omitempty,max=1000"`
 }
 
 var phoneRe = regexp.MustCompile(`^\+?[0-9][0-9 ()-]{6,18}$`)
@@ -108,9 +108,9 @@ func validBusinessName(s string) bool {
 
 // SpaceownerInput mengaktifkan mode space owner. Lokasi dan telepon boleh kosong kalau sudah ada di profil.
 type SpaceownerInput struct {
-	BusinessName string `json:"business_name"`
-	Location     string `json:"location"`
-	Phone        string `json:"phone"`
+	BusinessName string `json:"business_name" binding:"max=1000"`
+	Location     string `json:"location" binding:"max=1000"`
+	Phone        string `json:"phone" binding:"max=100"`
 }
 
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
@@ -144,8 +144,8 @@ func ValidPassword(s string) bool { return len(s) >= 8 && len(s) <= 72 }
 // AdminUserInput menambah field yang hanya boleh diubah admin. Username kosong berarti dihapus.
 type AdminUserInput struct {
 	ProfileInput
-	Username *string `json:"username"`
-	Role     *string `json:"role"`
+	Username *string `json:"username" binding:"omitempty,max=254"`
+	Role     *string `json:"role" binding:"omitempty,max=20"`
 }
 
 func (in *AdminUserInput) Normalize() []string {
@@ -164,10 +164,10 @@ func (in *AdminUserInput) Normalize() []string {
 
 // AcceptInvitationInput membuat akun co_admin dari undangan. Email-nya diambil dari undangan, bukan dari input.
 type AcceptInvitationInput struct {
-	Token    string `json:"token"`
-	FullName string `json:"full_name"`
-	Username string `json:"username"` // opsional
-	Password string `json:"password"`
+	Token    string `json:"token" binding:"max=128"`
+	FullName string `json:"full_name" binding:"max=500"`
+	Username string `json:"username" binding:"max=254"` // opsional
+	Password string `json:"password" binding:"max=1024"`
 }
 
 func (in *AcceptInvitationInput) Normalize() []string {

@@ -24,7 +24,7 @@ export function CompleteProfileForm({ next }: { next: string }) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     void run(async () => {
-      setSession(await api<Session>("/users/me/complete-profile", { method: "POST", token: session?.access_token, body }));
+      setSession(await api<Session>("/users/me/complete-profile", { method: "POST", body }));
       return "";
     });
   }

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"lockinspace/booking-service/internal/middleware"
 	"lockinspace/booking-service/internal/models"
 )
 
@@ -53,7 +54,7 @@ func call(req *http.Request, out any) (int, error) {
 
 func (s *Bookings) fetchSpace(ctx context.Context, id string) (models.SpaceRules, error) {
 	var rules models.SpaceRules
-	status, err := get(ctx, s.cfg.SpaceServiceURL+"/internal/spaces/"+id, &rules)
+	status, err := s.get(ctx, s.cfg.SpaceServiceURL+"/internal/spaces/"+id, &rules)
 	if status == http.StatusNotFound {
 		return rules, ErrSpaceNotFound
 	}
@@ -63,17 +64,18 @@ func (s *Bookings) fetchSpace(ctx context.Context, id string) (models.SpaceRules
 	return rules, err
 }
 
-func get(ctx context.Context, url string, out any) (int, error) {
+func (s *Bookings) get(ctx context.Context, url string, out any) (int, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return 0, err
 	}
+	req.Header.Set(middleware.InternalHeader, middleware.InternalToken(s.cfg.JWTSecret))
 	return call(req, out)
 }
 
 func (s *Bookings) spacesByOwner(ctx context.Context, ownerID string) ([]models.SpaceSummary, error) {
 	var list []models.SpaceSummary
-	_, err := get(ctx, s.cfg.SpaceServiceURL+"/internal/space-summaries?owner_id="+ownerID, &list)
+	_, err := s.get(ctx, s.cfg.SpaceServiceURL+"/internal/space-summaries?owner_id="+ownerID, &list)
 	return list, err
 }
 
@@ -83,7 +85,7 @@ func (s *Bookings) spacesByID(ctx context.Context, ids []string) (map[string]mod
 		return out, nil
 	}
 	var list []models.SpaceSummary
-	_, err := get(ctx, s.cfg.SpaceServiceURL+"/internal/space-summaries?ids="+joinIDs(ids), &list)
+	_, err := s.get(ctx, s.cfg.SpaceServiceURL+"/internal/space-summaries?ids="+joinIDs(ids), &list)
 	for _, sp := range list {
 		out[sp.ID] = sp
 	}
@@ -98,7 +100,7 @@ func (s *Bookings) users(ctx context.Context, ids ...string) (map[string]models.
 		return out, nil
 	}
 	var list []models.UserInfo
-	_, err := get(ctx, s.cfg.AuthServiceURL+"/internal/users?ids="+joined, &list)
+	_, err := s.get(ctx, s.cfg.AuthServiceURL+"/internal/users?ids="+joined, &list)
 	for _, u := range list {
 		out[u.ID] = u
 	}

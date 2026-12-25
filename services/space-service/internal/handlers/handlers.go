@@ -29,9 +29,10 @@ func Routes(r *gin.Engine, repo *repository.Repo, avail *services.Availability, 
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "space-service"})
 	})
 	// Dipakai service lain; tidak diteruskan api-gateway.
-	r.GET("/internal/spaces/:id", validID, h.internalSpace)
-	r.GET("/internal/space-summaries", h.summaries)
-	r.PUT("/internal/users/:id/status", validID, h.setUserStatus)
+	internal := r.Group("/internal", middleware.Internal(jwtSecret))
+	internal.GET("/spaces/:id", validID, h.internalSpace)
+	internal.GET("/space-summaries", h.summaries)
+	internal.PUT("/users/:id/status", validID, h.setUserStatus)
 
 	v1 := r.Group("/api/v1")
 	v1.GET("/categories", h.categories)

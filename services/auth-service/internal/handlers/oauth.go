@@ -63,6 +63,7 @@ func (h *Handler) oauthMock(c *gin.Context) {
 	}
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.Header("Cache-Control", "no-store")
+	c.Header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
 	_ = oauthMockPage.Execute(c.Writer, gin.H{"Provider": map[string]string{"google": "Google", "apple": "Apple"}[provider], "State": c.Query("state")})
 }
 
@@ -94,8 +95,8 @@ func (h *Handler) oauthCallback(c *gin.Context) {
 
 func (h *Handler) oauthExchange(c *gin.Context) {
 	var in struct {
-		Code     string `json:"code" binding:"required"`
-		Verifier string `json:"verifier" binding:"required"`
+		Code     string `json:"code" binding:"required,max=2048"`
+		Verifier string `json:"verifier" binding:"required,max=512"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "code dan verifier wajib diisi")
@@ -110,7 +111,7 @@ func (h *Handler) oauthExchange(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
-	response.OK(c, http.StatusOK, "Login berhasil", s)
+	h.session(c, http.StatusOK, "Login berhasil", s)
 }
 
 func (h *Handler) completeProfile(c *gin.Context) {
@@ -123,7 +124,7 @@ func (h *Handler) completeProfile(c *gin.Context) {
 	var invalid services.InvalidError
 	switch {
 	case err == nil:
-		response.OK(c, http.StatusOK, "Profil lengkap", s)
+		h.session(c, http.StatusOK, "Profil lengkap", s)
 	case errors.As(err, &invalid):
 		response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Profil belum bisa disimpan", invalid...)
 	case errors.Is(err, services.ErrProfileCompleted):

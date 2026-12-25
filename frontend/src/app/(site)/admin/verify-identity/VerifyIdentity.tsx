@@ -11,18 +11,18 @@ import { useAdminSession } from "@/lib/useAdminSession";
 
 export function VerifyIdentity() {
   const t = useTranslations();
-  const token = useAdminSession()?.access_token;
+  const signedIn = !!useAdminSession();
   const [kyc, setKyc] = useState<Kyc | null>();
   const [error, setError] = useState<ApiError | null>(null);
   useEffect(() => {
-    if (!token) return;
-    api<Kyc | null>("/kyc/me", { token })
+    if (!signedIn) return;
+    api<Kyc | null>("/kyc/me")
       .then(setKyc)
       .catch((err: unknown) => setError(toApiError(err)));
-  }, [token]);
+  }, [signedIn]);
   const sent = kyc && kyc.status !== "REJECTED";
 
-  if (!token) return null;
+  if (!signedIn) return null;
   return (
     <div className="glass-panel mx-auto mt-6 grid max-w-3xl gap-5 p-5 sm:p-8">
       <div>
@@ -32,7 +32,7 @@ export function VerifyIdentity() {
       <FormError error={error} />
       {kyc === undefined && !error && <p role="status">{t("onboarding.loading")}</p>}
       {sent && <p className="font-semibold">{t(`onboarding.status${kyc.status}`)}</p>}
-      {kyc !== undefined && !sent && <IdentityForm token={token} kyc={kyc} onSubmitted={setKyc} />}
+      {kyc !== undefined && !sent && <IdentityForm kyc={kyc} onSubmitted={setKyc} />}
       {sent && (
         <Link href="/admin" className="btn justify-self-start">
           {t("admin.openPortal")}

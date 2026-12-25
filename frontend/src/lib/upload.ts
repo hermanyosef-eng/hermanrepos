@@ -4,18 +4,17 @@ export const MB = 1024 * 1024;
 
 interface Options {
   file: File;
-  token: string;
   /** Byte file yang sudah terkirim, tanpa pembungkus multipart. */
   onProgress: (loaded: number) => void;
   signal?: AbortSignal;
 }
 
 /** Mengirim satu file lewat XMLHttpRequest, karena fetch tidak melaporkan progress upload. */
-export function upload<T>(path: string, { file, token, onProgress, signal }: Options): Promise<T> {
+export function upload<T>(path: string, { file, onProgress, signal }: Options): Promise<T> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", baseURL + path);
-    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.withCredentials = true; // Cookie login HttpOnly
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * file.size));
     };

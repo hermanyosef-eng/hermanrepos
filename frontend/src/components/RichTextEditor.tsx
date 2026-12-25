@@ -84,11 +84,10 @@ interface Props {
   /** HTML awal. Setelah itu editor menyimpan isinya sendiri dan melaporkan perubahannya. */
   content: string;
   onChange: (html: string) => void;
-  token: string;
 }
 
 /** Editor artikel WYSIWYG. Hasilnya HTML, yang disanitasi backend saat disimpan. */
-export function RichTextEditor({ content, onChange, token }: Props) {
+export function RichTextEditor({ content, onChange }: Props) {
   const t = useTranslations("editor");
   const editor = useEditor({
     immediatelyRender: false, // Halamannya juga dirender di server.
@@ -111,13 +110,13 @@ export function RichTextEditor({ content, onChange, token }: Props) {
   });
   return (
     <div className="rounded-[24px] bg-black/[0.03] ring-brand focus-within:ring-2 dark:bg-white/[0.05]">
-      {editor ? <Toolbar editor={editor} token={token} /> : <div className="h-15" />}
+      {editor ? <Toolbar editor={editor} /> : <div className="h-15" />}
       <EditorContent editor={editor} />
     </div>
   );
 }
 
-function Toolbar({ editor, token }: { editor: Editor; token: string }) {
+function Toolbar({ editor }: { editor: Editor }) {
   const t = useTranslations("editor");
   const [panel, setPanel] = useState<Panel | null>(null);
   const state = useEditorState({
@@ -209,7 +208,7 @@ function Toolbar({ editor, token }: { editor: Editor; token: string }) {
         />
       )}
       {panel === "link" && <LinkPanel editor={editor} onDone={() => setPanel(null)} />}
-      {panel === "image" && <ImagePanel editor={editor} token={token} onDone={() => setPanel(null)} />}
+      {panel === "image" && <ImagePanel editor={editor} onDone={() => setPanel(null)} />}
     </div>
   );
 }
@@ -352,11 +351,11 @@ function LinkPanel({ editor, onDone }: { editor: Editor; onDone: () => void }) {
   );
 }
 
-function ImagePanel({ editor, token, onDone }: { editor: Editor; token: string; onDone: () => void }) {
+function ImagePanel({ editor, onDone }: { editor: Editor; onDone: () => void }) {
   const t = useTranslations("editor");
   const [src, setSrc] = useState("");
   const [alt, setAlt] = useState("");
-  const uploads = useUploads<Media>("/provider/media", token, { check: (f) => checkMedia(f, "image"), onDone: (m) => setSrc(m.url) });
+  const uploads = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "image"), onDone: (m) => setSrc(m.url) });
   function insert() {
     if (!src.trim()) return;
     editor.chain().focus().setImage({ src: src.trim(), alt: alt.trim() }).run();

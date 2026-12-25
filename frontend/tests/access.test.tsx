@@ -24,6 +24,7 @@ import { AccountMenu } from "@/components/AccountMenu";
 import { Providers } from "@/components/Providers";
 import { getSession, setSession } from "@/lib/api";
 import { logout } from "@/lib/logout";
+import type { Session } from "@/lib/types";
 import { onUnread } from "@/lib/unread";
 import { customer, inLocale, jwt, render, router, stubApi } from "./helpers";
 
@@ -187,27 +188,26 @@ describe("logout()", () => {
     setSession(null);
   });
 
-  test("mencabut token, menghapus sesi dan cookie, mereset pesan, lalu ke /", async () => {
-    const token = jwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
-    setSession({ ...customer, access_token: token });
-    expect(document.cookie).toContain(`lockinspace.token=${token}`);
+  test("mencabut token, menghapus sesi, mereset pesan, lalu ke /", async () => {
+    setSession(customer);
     const api = stubApi({ "POST /auth/logout": null });
     const unread = vi.fn();
     const off = onUnread(unread);
     await Promise.all([logout(), logout()]); // klik ganda
     off();
     expect(api).toHaveBeenCalledOnce();
-    expect(JSON.parse(String(api.mock.calls[0][1]?.body))).toEqual({ refresh_token: "refresh" });
+    expect(api.mock.calls[0][1]).toMatchObject({ method: "POST", credentials: "include" }); // tokennya ada di cookie
     expect(getSession()).toBeNull();
-    expect(document.cookie).not.toContain("lockinspace.token");
     expect(unread).toHaveBeenCalledWith(0);
     expect(assign).toHaveBeenCalledExactlyOnceWith("/");
   });
 
-  test("tetap keluar walau backend mati", async () => {
+  test("tetap keluar walau backend mati: cookie HttpOnly dihapus server Next.js", async () => {
     setSession(customer);
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+    const down = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    vi.stubGlobal("fetch", down);
     await logout();
+    expect(down).toHaveBeenLastCalledWith("/api/session", { method: "DELETE" });
     expect(getSession()).toBeNull();
     expect(assign).toHaveBeenCalledWith("/");
   });
@@ -225,22 +225,41 @@ describe("logout()", () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
-  test("404 memuat ulang sekali kalau cookie sesi hilang, dan tidak berputar kalau 404-nya memang benar", () => {
+  test.each([
+    [401, null],
+    [200, "u1"],
+  ])("404 membuang data sesi hanya kalau backend menolak cookie-nya (%i)", async (status, left) => {
     vi.stubGlobal("matchMedia", () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
-    stubApi({ "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [] });
-    setSession({ ...customer, access_token: jwt({}) });
-    document.cookie = "lockinspace.token=; path=/; max-age=0";
-    const page = inLocale("id", <Providers><NotFound /></Providers>);
-    const { unmount } = renderPlain(page);
-    expect(reload).toHaveBeenCalledOnce();
-    unmount();
-    renderPlain(page);
-    expect(reload).toHaveBeenCalledOnce();
+    const fetchMock = vi.fn(async (url: string) =>
+      url.endsWith("/users/me") ? Response.json({ success: status === 200, data: {}, error: null }, { status }) : Response.json({ success: true, data: url.endsWith("/conversations") ? [] : { unread_count: 0, notifications: [] } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    setSession(customer);
+    render(<Providers><NotFound /></Providers>);
     expect(screen.getByRole("link", { name: "Kembali ke halaman utama" })).toHaveAttribute("href", "/");
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.endsWith("/users/me"))).toBe(true));
+    await waitFor(() => expect(getSession()?.user.id ?? null).toBe(left));
   });
 });
 
-test("sesi dengan token kedaluwarsa dianggap belum login", () => {
-  setSession({ ...customer, access_token: jwt({ exp: 1 }) });
-  expect(getSession()).toBeNull();
+describe("data sesi di browser", () => {
+  test("yang kedaluwarsa dianggap belum login", () => {
+    setSession({ ...customer, expires_at: Date.now() - 1 });
+    expect(getSession()).toBeNull();
+  });
+
+  test("token tidak pernah disimpan, walau backend mengirimnya", () => {
+    setSession({ ...customer, access_token: "rahasia", refresh_token: "rahasia" } as Session);
+    expect(JSON.stringify({ ...localStorage })).not.toContain("rahasia");
+    expect(document.cookie).not.toContain("rahasia");
+    expect(getSession()?.user.id).toBe("u1");
+  });
+
+  test("sesi versi lama yang memuat token dibuang", () => {
+    localStorage.setItem("lockinspace.session", JSON.stringify({ ...customer, access_token: "lama" }));
+    document.cookie = "lockinspace.token=lama; path=/";
+    expect(getSession()).toBeNull();
+    expect(localStorage).toHaveLength(0);
+    expect(document.cookie).not.toContain("lama");
+  });
 });

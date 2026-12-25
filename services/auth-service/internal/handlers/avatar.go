@@ -23,7 +23,7 @@ func (h *Handler) becomeSpaceowner(c *gin.Context) {
 	var invalid services.InvalidError
 	switch {
 	case err == nil:
-		response.OK(c, http.StatusOK, "Mode space owner aktif", s)
+		h.session(c, http.StatusOK, "Mode space owner aktif", s)
 	case errors.As(err, &invalid):
 		response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Data space owner belum lengkap", invalid...)
 	case errors.Is(err, services.ErrInactive):

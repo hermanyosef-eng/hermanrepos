@@ -23,7 +23,7 @@ export function UserList() {
   const t = useTranslations();
   const f = useFormat();
   const session = useAdminSession();
-  const token = session?.access_token;
+  const signedIn = !!session;
   const [search, setSearch] = useState("");
   const [role, setRole] = useState<Role | "">("");
   const [users, setUsers] = useState<UserView[] | null>(null);
@@ -33,13 +33,13 @@ export function UserList() {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    if (!token) return;
+    if (!signedIn) return;
     const ctrl = new AbortController();
     // Tunggu ketikan berhenti sebentar supaya tidak ada request di setiap huruf.
     const timer = setTimeout(async () => {
       try {
         const query = new URLSearchParams({ search, role });
-        setUsers(await api<UserView[]>(`/admin/users?${query}`, { token, signal: ctrl.signal }));
+        setUsers(await api<UserView[]>(`/admin/users?${query}`, { signal: ctrl.signal }));
         setError(null);
       } catch (err) {
         if (ctrl.signal.aborted) return;
@@ -52,7 +52,7 @@ export function UserList() {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [token, search, role, version]);
+  }, [signedIn, search, role, version]);
 
   function saved(message: string) {
     setModal(null);
@@ -65,7 +65,7 @@ export function UserList() {
     setModal({ kind, user });
   }
 
-  if (!session || !token) return null;
+  if (!session) return null;
   const me = session.user.id;
   // Customer yang mengaktifkan mode space owner punya dua peran.
   const roleText = (u: UserView) => t(`roles.${u.role}`) + (u.role === "customer" && u.is_spaceowner ? ` + ${t("roles.spaceowner")}` : "");
@@ -202,9 +202,9 @@ export function UserList() {
       )}
 
       {modal?.kind === "edit" && (
-        <EditUserModal user={modal.user} isSelf={modal.user.id === me} token={token} onClose={() => setModal(null)} onSaved={saved} />
+        <EditUserModal user={modal.user} isSelf={modal.user.id === me} onClose={() => setModal(null)} onSaved={saved} />
       )}
-      {modal?.kind === "status" && <StatusModal user={modal.user} token={token} onClose={() => setModal(null)} onSaved={saved} />}
+      {modal?.kind === "status" && <StatusModal user={modal.user} onClose={() => setModal(null)} onSaved={saved} />}
     </div>
   );
 }

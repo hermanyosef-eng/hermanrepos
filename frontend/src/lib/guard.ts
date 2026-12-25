@@ -5,8 +5,10 @@ import { cache } from "react";
 import { GATE_PAGES, isGate, type AdminGate } from "./adminGate";
 import { PRIVATE, titled } from "./meta";
 import { canOwnSpaces, isAdmin } from "./roles";
-import { TOKEN_COOKIE } from "./sessionCookie";
 import type { User } from "./types";
+
+/** Cookie HttpOnly buatan auth-service. Namanya sama dengan di handlers/auth.go dan api-gateway/security.go. */
+export const TOKEN_COOKIE = "lockinspace.token";
 
 // Khusus server. member = sudah login, owner = boleh menyewakan space (admin termasuk), admin = superadmin dan co_admin.
 export type Access = "member" | "owner" | "admin";

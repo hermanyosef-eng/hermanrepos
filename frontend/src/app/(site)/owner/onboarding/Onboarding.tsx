@@ -22,11 +22,11 @@ interface Progress {
 
 export function Onboarding({ next }: { next: string }) {
   const session = useSession();
-  return session ? <Wizard token={session.access_token} next={next} /> : null;
+  return session ? <Wizard next={next} /> : null;
 }
 
 /** Empat langkah menjadi space owner. Progresnya dibaca dari backend, jadi bisa dilanjutkan kapan saja. */
-function Wizard({ token, next }: { token: string; next: string }) {
+function Wizard({ next }: { next: string }) {
   const t = useTranslations();
   const router = useRouter();
   const [data, setData] = useState<Progress | null>(null);
@@ -35,9 +35,9 @@ function Wizard({ token, next }: { token: string; next: string }) {
   const load = useCallback(async () => {
     try {
       const [profile, kyc, accounts] = await Promise.all([
-        api<Profile>("/users/me", { token }),
-        api<Kyc | null>("/kyc/me", { token }),
-        api<BankAccount[]>("/bank-accounts/me", { token }),
+        api<Profile>("/users/me"),
+        api<Kyc | null>("/kyc/me"),
+        api<BankAccount[]>("/bank-accounts/me"),
       ]);
       setData({ profile, kyc, accounts });
       setError(null);
@@ -46,7 +46,7 @@ function Wizard({ token, next }: { token: string; next: string }) {
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, []);
   useEffect(() => void load(), [load]);
 
   if (!data) {
@@ -62,14 +62,14 @@ function Wizard({ token, next }: { token: string; next: string }) {
     {
       key: "contact",
       done: profile.is_verified && profile.phone_verified,
-      body: <ContactVerification profile={profile} token={token} onChanged={(p) => setData({ ...data, profile: p })} />,
+      body: <ContactVerification profile={profile} onChanged={(p) => setData({ ...data, profile: p })} />,
     },
     {
       key: "identity",
       done: !!kyc && kyc.status !== "REJECTED",
-      body: <IdentityForm token={token} kyc={kyc} onSubmitted={(k) => setData({ ...data, kyc: k })} />,
+      body: <IdentityForm kyc={kyc} onSubmitted={(k) => setData({ ...data, kyc: k })} />,
     },
-    { key: "bank", done: accounts.length > 0, body: <BankAccounts token={token} accounts={accounts} onChanged={load} /> },
+    { key: "bank", done: accounts.length > 0, body: <BankAccounts accounts={accounts} onChanged={load} /> },
     {
       key: "business",
       done: profile.is_spaceowner,
@@ -81,7 +81,7 @@ function Wizard({ token, next }: { token: string; next: string }) {
           </Link>
         </div>
       ) : (
-        <BusinessForm profile={profile} token={token} onActivated={() => router.push(next)} />
+        <BusinessForm profile={profile} onActivated={() => router.push(next)} />
       ),
     },
   ];
@@ -119,14 +119,14 @@ function Wizard({ token, next }: { token: string; next: string }) {
 }
 
 /** Mengaktifkan mode space owner. Token barunya membawa hak akses itu. */
-function BusinessForm({ profile, token, onActivated }: { profile: Profile; token: string; onActivated: () => void }) {
+function BusinessForm({ profile, onActivated }: { profile: Profile; onActivated: () => void }) {
   const t = useTranslations();
   const { error, busy, run } = useSubmit(onActivated);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     void run(async () => {
-      setSession(await api<Session>("/users/me/become-spaceowner", { method: "POST", token, body }));
+      setSession(await api<Session>("/users/me/become-spaceowner", { method: "POST", body }));
       return "";
     });
   }

@@ -13,7 +13,6 @@ export function ForcePasswordChange() {
     session && (
       <div className="mx-auto mt-6 max-w-xl">
         <PasswordForm
-          token={session.access_token}
           onChanged={() => router.replace("/admin")}
           heading={
             <>

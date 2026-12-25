@@ -35,9 +35,9 @@ type PublicPage struct {
 }
 
 type PageInput struct {
-	Locale  string `json:"locale"`
-	Title   string `json:"title"`
-	Content string `json:"content"`
+	Locale  string `json:"locale" binding:"max=5"`
+	Title   string `json:"title" binding:"max=1000"`
+	Content string `json:"content" binding:"max=900000"`
 }
 
 func (in *PageInput) Validate() []string {

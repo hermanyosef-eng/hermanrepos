@@ -45,9 +45,9 @@ func (u User) AdminGate(now time.Time) string {
 
 // ProfileCompletion melengkapi akun yang dibuat lewat Google atau Apple.
 type ProfileCompletion struct {
-	Username string `json:"username"`
-	Phone    string `json:"phone"`
-	Location string `json:"location"`
+	Username string `json:"username" binding:"max=254"`
+	Phone    string `json:"phone" binding:"max=100"`
+	Location string `json:"location" binding:"max=1000"`
 }
 
 func (in *ProfileCompletion) Normalize() []string {
@@ -79,10 +79,10 @@ func ValidNIK(s string) bool { return nikRe.MatchString(s) }
 
 // KYCInput memuat nama file hasil POST /kyc/files. Photo360 berisi foto dari depan, kiri, dan kanan.
 type KYCInput struct {
-	NIK       string   `json:"nik"`
-	KTPImage  string   `json:"ktp_image"`
-	SelfieKTP string   `json:"selfie_ktp"`
-	Photo360  []string `json:"photo_360"`
+	NIK       string   `json:"nik" binding:"max=64"`
+	KTPImage  string   `json:"ktp_image" binding:"max=200"`
+	SelfieKTP string   `json:"selfie_ktp" binding:"max=200"`
+	Photo360  []string `json:"photo_360" binding:"max=10,dive,max=200"`
 }
 
 func (in *KYCInput) Normalize() []string {
@@ -141,8 +141,8 @@ type KYCReview struct {
 
 // KYCDecision adalah keputusan admin. Alasan hanya disimpan untuk penolakan.
 type KYCDecision struct {
-	Status string `json:"status"`
-	Reason string `json:"reason"`
+	Status string `json:"status" binding:"max=20"`
+	Reason string `json:"reason" binding:"max=5000"`
 }
 
 func (d *KYCDecision) Normalize() []string {

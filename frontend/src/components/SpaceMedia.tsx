@@ -14,11 +14,11 @@ import { MediaPicker } from "./MediaPicker";
 const MIN_IMAGES = 5;
 
 /** Upload video dan foto untuk satu space. kept adalah media lama yang tetap dipakai. */
-export function useSpaceMedia(token: string, kept: Media[] = []) {
+export function useSpaceMedia(kept: Media[] = []) {
   const t = useTranslations("spaces");
   const upload = useTranslations("upload");
-  const video = useUploads<Media>("/provider/media", token, { check: (f) => checkMedia(f, "video") });
-  const photos = useUploads<Media>("/provider/media", token, { check: (f) => checkMedia(f, "image") });
+  const video = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "video") });
+  const photos = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "image") });
   const all = [...kept, ...video.results, ...photos.results];
   const media = [...all.filter((m) => m.media_type === "VIDEO"), ...all.filter((m) => m.media_type === "IMAGE")];
 
@@ -92,16 +92,15 @@ export function SpaceMediaFields({ value, kept, onKept }: FieldsProps) {
 interface FormProps {
   space: Space;
   path: string;
-  token: string;
   onSaved: () => Promise<void>;
 }
 
 /** Formulir foto dan video untuk space yang sudah ada, dipakai pemilik dan admin. */
-export function MediaForm({ space, path, token, onSaved }: FormProps) {
+export function MediaForm({ space, path, onSaved }: FormProps) {
   const t = useTranslations("spaces");
   const upload = useTranslations("upload");
   const [kept, setKept] = useState(space.media);
-  const value = useSpaceMedia(token, kept);
+  const value = useSpaceMedia(kept);
   const { error, busy, run } = useSubmit(() => undefined);
 
   function submit(e: FormEvent) {
@@ -109,7 +108,7 @@ export function MediaForm({ space, path, token, onSaved }: FormProps) {
     void run(async () => {
       const problem = value.problem();
       if (problem) throw problem;
-      await api(path, { method: "PUT", token, body: { media: value.media.map(({ media_type, url }) => ({ media_type, url })) } });
+      await api(path, { method: "PUT", body: { media: value.media.map(({ media_type, url }) => ({ media_type, url })) } });
       await onSaved();
       return "";
     });

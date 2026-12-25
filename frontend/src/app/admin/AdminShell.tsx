@@ -41,7 +41,6 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
     <DashboardShell
       side="start"
       title={t(title)}
-      token={session.access_token}
       sidebar={{
         label: t("nav.adminMenu"),
         home: { href: "/admin", label: t("nav.adminPortal") },
