@@ -30,7 +30,7 @@ beforeEach(() => {
 /** Isi dropdown per grup: { "Customer": ["Booking saya", ...] }. */
 function groups(user: Partial<User>) {
   stubApi({ "GET /admin/notifications": { count: 0, cancellations: [] } });
-  const { container, unmount } = render(<AccountMenu user={{ ...customer.user, ...user }} token="token" />);
+  const { container, unmount } = render(<AccountMenu user={{ ...customer.user, ...user }} />);
   fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
   const out = Object.fromEntries(
     screen.getAllByRole("group").map((g) => [
@@ -46,7 +46,7 @@ function groups(user: Partial<User>) {
 
 test("dropdown akun dikelompokkan, tanpa Pesan dan Tiket bantuan", () => {
   const plain = groups({ role: "customer" });
-  expect(plain.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], "Space Owner": ["Jadi Space Owner"], Akun: ["/profile", "Keluar"] });
+  expect(plain.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], "Space Owner": ["/owner/onboarding"], Akun: ["/profile", "Keluar"] });
   expect(plain.heading).toHaveClass("text-[11px]", "uppercase", "tracking-wider", "text-zinc-400");
   const upgraded = groups({ role: "customer", is_spaceowner: true });
   expect(upgraded.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], "Space Owner": ["/owner/dashboard"], Akun: ["/profile", "Keluar"] });

@@ -1,11 +1,12 @@
 "use client";
 
 import { Globe } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Toast } from "@/components/Toast";
+import { GATE_EVENT } from "@/lib/adminGate";
 import { adminNavFor, adminPage } from "@/lib/adminNav";
 import type { Session } from "@/lib/types";
 import { useAdminSession } from "@/lib/useAdminSession";
@@ -27,6 +28,13 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const page = adminPage(pathname);
   const [message, setMessage] = useState<string | null>(null);
   const title = pathname === "/admin/blog/new" ? "meta.blogNew" : /^\/admin\/blog\/.+\/edit$/.test(pathname) ? "meta.blogEdit" : page.label;
+  const router = useRouter();
+  // Password habis atau KTP ditolak saat halamannya sedang terbuka.
+  useEffect(() => {
+    const go = (e: Event) => router.replace((e as CustomEvent<string>).detail);
+    window.addEventListener(GATE_EVENT, go);
+    return () => window.removeEventListener(GATE_EVENT, go);
+  }, [router]);
   const refunds = usePendingRefunds(true, page.href);
   const role = session.user.role;
   return (

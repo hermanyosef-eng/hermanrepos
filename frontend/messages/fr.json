@@ -29,7 +29,12 @@
     "ownerSpaceEdit": "Modifier l’espace",
     "help": "Obtenir de l’aide",
     "blogNew": "Nouvel article",
-    "blogEdit": "Modifier l’article"
+    "blogEdit": "Modifier l’article",
+    "completeProfile": "Complète ton profil",
+    "ownerOnboarding": "Devenir propriétaire",
+    "adminKyc": "Vérifications d’identité",
+    "forcePassword": "Change ton mot de passe",
+    "verifyIdentity": "Vérifie ton identité"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -61,7 +66,8 @@
     "status": "Statut",
     "category": "Catégorie",
     "title": "Titre",
-    "close": "Fermer"
+    "close": "Fermer",
+    "whatsapp": "Numéro WhatsApp"
   },
   "nav": {
     "home": "LockinSpace, aller à l’accueil",
@@ -113,7 +119,13 @@
     "ticket": "Réponse à ton ticket d’aide",
     "refundCredited": "Remboursement ajouté à ton solde",
     "refundCreditedBody": "{amount} de {space}",
-    "ticketCreated": "Nouveau ticket d’aide"
+    "ticketCreated": "Nouveau ticket d’aide",
+    "kycSubmitted": "Nouvelle vérification d’identité",
+    "kycSubmittedBody": "{name} a envoyé sa pièce d’identité et ses photos.",
+    "kycVerified": "Ton identité est vérifiée",
+    "kycVerifiedOwner": "Tu peux maintenant recevoir tes versements.",
+    "kycVerifiedAdmin": "Ton accès admin ne change pas.",
+    "kycRejected": "Ta vérification d’identité a été refusée"
   },
   "categories": {
     "label": "Catégories",
@@ -293,7 +305,14 @@
     "toSignIn": "Déjà un compte ? Se connecter",
     "toSignUp": "Pas encore de compte ? En créer un",
     "verified": "Ton e-mail est confirmé.",
-    "notVerified": "Ce lien de confirmation a expiré ou n’est pas valide."
+    "notVerified": "Ce lien de confirmation a expiré ou n’est pas valide.",
+    "withGoogle": "Continuer avec Google",
+    "withApple": "Continuer avec Apple",
+    "or": "ou",
+    "finishing": "Connexion en cours…",
+    "retry": "Retour à la connexion",
+    "completeNote": "Les propriétaires s’en servent pour te reconnaître et te joindre au sujet de ta réservation.",
+    "completeSave": "Enregistrer et continuer"
   },
   "profile": {
     "title": "Profil et compte",
@@ -323,7 +342,6 @@
     "ownerInvite": "Tu as un studio ou une salle à louer ?",
     "ownerInviteText": "Loue-le depuis ce même compte. Tu peux toujours réserver les espaces des autres.",
     "ownerActive": "Gère tes espaces, les réservations reçues et tes revenus.",
-    "ownerForm": "Le nom de ta marque apparaît sur chaque espace publié. Un nouvel espace est mis en ligne après validation par un admin.",
     "ownerActivate": "Activer le mode propriétaire"
   },
   "messages": {
@@ -482,7 +500,9 @@
     "finished": "Terminée",
     "cancelProcessing": "Annulation en cours",
     "cancelNote": "La réservation est annulée une fois que le client accepte, et le paiement est enregistré comme remboursement.",
-    "switchToCustomer": "Mode client"
+    "switchToCustomer": "Mode client",
+    "kycHold": "Les versements sont suspendus jusqu’à la vérification de ton identité.",
+    "kycAction": "Voir ta vérification"
   },
   "spaces": {
     "register": "Ajouter un espace",
@@ -583,7 +603,11 @@
     "noSpaces": "Aucun espace pour l’instant.",
     "tilesNote": "Ajoute un espace depuis la <link>page Espaces</link>.",
     "mediaOf": "Photos et vidéo de {title}",
-    "editMediaOf": "Modifier photos et vidéo de {title}"
+    "editMediaOf": "Modifier photos et vidéo de {title}",
+    "passwordNote": "Le mot de passe d’un co-admin change à la première connexion, puis tous les 30 jours. L’espace admin s’ouvre dès que le nouveau est enregistré.",
+    "identityNote": "Chaque co-admin vérifie son identité. Un superadmin contrôle les photos ; tu peux travailler dès leur envoi.",
+    "openPortal": "Ouvrir le portail admin",
+    "todoKyc": "Vérifications d’identité en attente"
   },
   "users": {
     "search": "Rechercher un utilisateur",
@@ -773,7 +797,35 @@
     "USER_NOT_FOUND": "Utilisateur introuvable",
     "WRONG_PASSWORD": "Le mot de passe actuel est incorrect",
     "AVATAR_TOO_LARGE": "La photo de profil ne doit pas dépasser 5 Mo",
-    "AVATAR_TYPE": "La photo de profil doit être en JPG, PNG ou WebP"
+    "AVATAR_TYPE": "La photo de profil doit être en JPG, PNG ou WebP",
+    "ALREADY_VERIFIED": "C’est déjà confirmé",
+    "BANK_LINKED": "Ce compte est déjà relié",
+    "BANK_UNKNOWN": "Choisis une banque dans la liste",
+    "EMAIL_UNVERIFIED": "Confirme ton e-mail avant de devenir propriétaire",
+    "PHONE_UNVERIFIED": "Confirme ton numéro WhatsApp avant de devenir propriétaire",
+    "PHONE_MISSING": "Ajoute d’abord ton numéro WhatsApp",
+    "KYC_NOT_SUBMITTED": "Envoie ton KTP et tes photos avant de devenir propriétaire",
+    "KYC_REQUIRED": "Vérifie ton identité avant d’utiliser l’espace admin",
+    "PASSWORD_CHANGE_REQUIRED": "Change ton mot de passe avant d’utiliser l’espace admin",
+    "KYC_ACTIVE": "Tes informations d’identité ont déjà été envoyées",
+    "KYC_FILE_NOT_FOUND": "Une photo est introuvable. Envoie-la à nouveau.",
+    "KYC_FILE_TOO_LARGE": "Les photos ne doivent pas dépasser 10 Mo",
+    "KYC_FILE_TYPE": "Les photos doivent être en JPG, PNG ou WebP",
+    "KYC_NOT_ALLOWED": "Un autre superadmin doit prendre cette décision",
+    "KYC_NOT_REQUIRED": "Les superadmins n’ont pas besoin de vérification",
+    "KYC_REVIEWED": "Cette demande a déjà été traitée. Recharge la page.",
+    "KYC_TOO_MANY_FILES": "Trop de photos envoyées. Réessaie demain.",
+    "OAUTH_CODE_INVALID": "La connexion n’a pas abouti. Réessaie depuis la page de connexion.",
+    "OAUTH_FAILED": "La connexion avec ce compte a échoué. Réessaie ou utilise ton mot de passe.",
+    "OAUTH_TAKEN": "Cet e-mail a déjà un compte ici. Connecte-toi avec ton mot de passe ou confirme d’abord l’e-mail.",
+    "OAUTH_UNAVAILABLE": "Cette option n’est pas encore disponible. Utilise ton e-mail et ton mot de passe.",
+    "OTP_CHANNEL_UNAVAILABLE": "La vérification WhatsApp n’est pas encore disponible",
+    "OTP_DELIVERY": "Le code n’a pas pu être envoyé. Réessaie.",
+    "OTP_EXPIRED": "Ce code n’est plus valable. Demandes-en un nouveau.",
+    "OTP_INVALID": "Ce code est incorrect. Vérifie-le.",
+    "OTP_LOCKED": "Trop de codes incorrects. Demandes-en un nouveau.",
+    "OTP_TOO_SOON": "Un code vient d’être envoyé. Patiente avant d’en redemander un.",
+    "PROFILE_COMPLETED": "Ce profil est déjà complet"
   },
   "rules": {
     "coAdminLimit": "Un co-admin ne peut pas gérer les autres comptes admin. Demande à un superadmin.",
@@ -825,7 +877,77 @@
     "phoneRequired": "Indique ton numéro de téléphone",
     "pageTitleLength": "Le titre doit contenir de 1 à 200 caractères",
     "pageContent": "Rédige le contenu de la page, 100 000 caractères maximum",
-    "subjectLength": "L’objet doit contenir de 5 à 120 caractères"
+    "subjectLength": "L’objet doit contenir de 5 à 120 caractères",
+    "nik": "Le NIK doit comporter 16 chiffres",
+    "ktpPhoto": "Envoie une photo de ton KTP",
+    "selfiePhoto": "Envoie un selfie avec ton KTP",
+    "anglePhotos": "La photo à 360° doit montrer la face, la gauche et la droite",
+    "accountDigits": "Dans cette banque, le numéro de compte a {a} chiffres",
+    "accountLength": "Le numéro de compte doit avoir 8 à 16 chiffres",
+    "accountOnlyDigits": "Le numéro de compte ne contient que des chiffres"
+  },
+  "onboarding": {
+    "intro": "Quatre étapes avant de louer ton espace. Tu peux partir et revenir : les étapes terminées restent enregistrées.",
+    "introOwner": "Termine ces étapes pour recevoir les versements de tes réservations.",
+    "loading": "Chargement de ta progression…",
+    "steps": "Étapes",
+    "stepDone": "Terminé",
+    "contact": "Confirme ton e-mail et ton WhatsApp",
+    "identity": "Vérifie ton identité",
+    "bank": "Relie ton compte bancaire",
+    "business": "Nomme ton activité",
+    "confirmed": "Confirmé",
+    "sendCode": "Envoyer le code",
+    "savePhone": "Enregistrer le numéro",
+    "changePhone": "Changer de numéro",
+    "code": "Code à 6 chiffres",
+    "codeSent": "Code envoyé à <target></target>. Il est valable 5 minutes.",
+    "verify": "Confirmer",
+    "resend": "Renvoyer",
+    "resendIn": "Renvoyer dans {seconds} s",
+    "nik": "Numéro d’identité (NIK)",
+    "nikHint": "16 chiffres, comme sur ton KTP",
+    "ktpPhoto": "Photo de ton KTP",
+    "ktpHint": "Les quatre coins visibles, texte lisible",
+    "selfie": "Selfie avec ton KTP",
+    "selfieHint": "Ton visage et la carte bien nets",
+    "angles": "Photo de toi à 360°",
+    "anglesHint": "Trois photos à partir des épaules, sans masque ni lunettes de soleil.",
+    "front": "De face",
+    "left": "Côté gauche",
+    "right": "Côté droit",
+    "photoRule": "JPG, PNG ou WebP, 10 Mo maximum",
+    "privacy": "Seuls toi et l’admin qui vérifie ton identité pouvez ouvrir ces photos.",
+    "submitKyc": "Envoyer pour vérification",
+    "statusPENDING": "En cours de vérification",
+    "statusVERIFIED": "Vérifiée",
+    "statusREJECTED": "Refusée",
+    "pendingNote": "Tu peux passer à l’étape suivante. Les versements s’ouvrent dès qu’un admin approuve ton identité.",
+    "rejectedNote": "Motif : {reason}. Corrige puis renvoie tes photos.",
+    "bankName": "Banque",
+    "pickBank": "Choisis une banque",
+    "accountNumber": "Numéro de compte",
+    "linkBank": "Vérifier et relier le compte",
+    "addBank": "Relier un autre compte",
+    "primary": "Reçoit les versements",
+    "unlink": "Dissocier {account}",
+    "activated": "Ton compte propriétaire est prêt."
+  },
+  "kyc": {
+    "filter": "Filtrer par statut",
+    "list": "Vérifications d’identité",
+    "empty": "Aucune vérification en attente.",
+    "emptyFilter": "Rien avec ce statut.",
+    "pick": "Choisis un nom pour vérifier les photos.",
+    "submitted": "Envoyé le {time}",
+    "openPhoto": "Ouvrir {name} en grand",
+    "photoFailed": "Cette photo ne peut pas être chargée.",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "reason": "Motif",
+    "reasonHint": "Le demandeur lira ce texte : dis ce qu’il faut corriger.",
+    "approved": "Identité approuvée.",
+    "rejected": "Vérification refusée."
   },
   "info": {
     "career": {

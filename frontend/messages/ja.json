@@ -29,7 +29,12 @@
     "ownerSpaceEdit": "スペースを編集",
     "help": "お問い合わせ",
     "blogNew": "新しい記事",
-    "blogEdit": "記事を編集"
+    "blogEdit": "記事を編集",
+    "completeProfile": "プロフィールを完成させる",
+    "ownerOnboarding": "スペースオーナーになる",
+    "adminKyc": "本人確認",
+    "forcePassword": "パスワードの変更",
+    "verifyIdentity": "本人確認の提出"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -61,7 +66,8 @@
     "status": "ステータス",
     "category": "カテゴリ",
     "title": "タイトル",
-    "close": "閉じる"
+    "close": "閉じる",
+    "whatsapp": "WhatsApp番号"
   },
   "nav": {
     "home": "LockinSpace、トップページへ",
@@ -113,7 +119,13 @@
     "ticket": "お問い合わせに返信がありました",
     "refundCredited": "返金が残高に追加されました",
     "refundCreditedBody": "{space}から{amount}",
-    "ticketCreated": "新しい問い合わせ"
+    "ticketCreated": "新しい問い合わせ",
+    "kycSubmitted": "新しい本人確認",
+    "kycSubmittedBody": "{name}さんが身分証と写真を送信しました。",
+    "kycVerified": "本人確認が完了しました",
+    "kycVerifiedOwner": "売上を受け取れるようになりました。",
+    "kycVerifiedAdmin": "管理者権限に変更はありません。",
+    "kycRejected": "本人確認が承認されませんでした"
   },
   "categories": {
     "label": "カテゴリ",
@@ -293,7 +305,14 @@
     "toSignIn": "アカウントをお持ちの方はログイン",
     "toSignUp": "アカウントをお持ちでない方は新規登録",
     "verified": "メールアドレスを確認しました。",
-    "notVerified": "確認リンクの期限が切れているか、無効です。"
+    "notVerified": "確認リンクの期限が切れているか、無効です。",
+    "withGoogle": "Googleで続ける",
+    "withApple": "Appleで続ける",
+    "or": "または",
+    "finishing": "ログインしています…",
+    "retry": "ログインに戻る",
+    "completeNote": "オーナーが予約のご連絡に使う情報です。",
+    "completeSave": "保存して続ける"
   },
   "profile": {
     "title": "プロフィールとアカウント",
@@ -323,7 +342,6 @@
     "ownerInvite": "貸し出せるスタジオや部屋をお持ちですか？",
     "ownerInviteText": "このアカウントのまま貸し出せます。ほかの人のスペースもこれまで通り予約できます。",
     "ownerActive": "スペース、予約、売上を管理できます。",
-    "ownerForm": "ブランド名は掲載するすべてのスペースに表示されます。新しいスペースは管理者の承認後に公開されます。",
     "ownerActivate": "オーナー機能を有効にする"
   },
   "messages": {
@@ -482,7 +500,9 @@
     "finished": "終了",
     "cancelProcessing": "キャンセル手続き中",
     "cancelNote": "利用者が承認するとキャンセルが成立し、支払いは返金として記録されます。",
-    "switchToCustomer": "利用者モード"
+    "switchToCustomer": "利用者モード",
+    "kycHold": "本人確認が完了するまで、売上の支払いは保留されます。",
+    "kycAction": "確認状況を見る"
   },
   "spaces": {
     "register": "スペースを登録",
@@ -583,7 +603,11 @@
     "noSpaces": "スペースはまだありません。",
     "tilesNote": "スペースは<link>スペース画面</link>から追加できます。",
     "mediaOf": "{title}の写真と動画",
-    "editMediaOf": "{title}の写真と動画を変更"
+    "editMediaOf": "{title}の写真と動画を変更",
+    "passwordNote": "共同管理者のパスワードは初回ログイン時と、その後30日ごとに変更します。保存すると管理画面に戻れます。",
+    "identityNote": "共同管理者は全員、本人確認が必要です。写真はスーパー管理者が確認します。送信後すぐに作業を始められます。",
+    "openPortal": "管理画面を開く",
+    "todoKyc": "審査待ちの本人確認"
   },
   "users": {
     "search": "ユーザーを検索",
@@ -773,7 +797,35 @@
     "USER_NOT_FOUND": "ユーザーが見つかりません",
     "WRONG_PASSWORD": "現在のパスワードが違います",
     "AVATAR_TOO_LARGE": "プロフィール写真は5MBまでです",
-    "AVATAR_TYPE": "プロフィール写真の形式はJPG、PNG、WebPのみです"
+    "AVATAR_TYPE": "プロフィール写真の形式はJPG、PNG、WebPのみです",
+    "ALREADY_VERIFIED": "すでに確認済みです",
+    "BANK_LINKED": "この口座は登録済みです",
+    "BANK_UNKNOWN": "一覧から銀行を選んでください",
+    "EMAIL_UNVERIFIED": "スペースオーナーになる前にメールを確認してください",
+    "PHONE_UNVERIFIED": "スペースオーナーになる前にWhatsApp番号を確認してください",
+    "PHONE_MISSING": "先にWhatsApp番号を入力してください",
+    "KYC_NOT_SUBMITTED": "スペースオーナーになる前にKTPと写真を送ってください",
+    "KYC_REQUIRED": "管理画面を使う前に本人確認を済ませてください",
+    "PASSWORD_CHANGE_REQUIRED": "管理画面を使う前にパスワードを変更してください",
+    "KYC_ACTIVE": "本人確認書類はすでに送信済みです",
+    "KYC_FILE_NOT_FOUND": "写真が見つかりません。もう一度アップロードしてください。",
+    "KYC_FILE_TOO_LARGE": "写真は10 MBまでです",
+    "KYC_FILE_TYPE": "写真はJPG、PNG、WebPのみです",
+    "KYC_NOT_ALLOWED": "この申請は別のスーパー管理者が判断する必要があります",
+    "KYC_NOT_REQUIRED": "スーパー管理者に本人確認は不要です",
+    "KYC_REVIEWED": "この申請はすでに処理済みです。ページを再読み込みしてください。",
+    "KYC_TOO_MANY_FILES": "アップロードが多すぎます。明日もう一度お試しください。",
+    "OAUTH_CODE_INVALID": "ログインを完了できませんでした。ログイン画面からやり直してください。",
+    "OAUTH_FAILED": "そのアカウントでログインできませんでした。もう一度試すか、パスワードをお使いください。",
+    "OAUTH_TAKEN": "このメールアドレスのアカウントはすでにあります。パスワードでログインするか、先にメールを確認してください。",
+    "OAUTH_UNAVAILABLE": "このログイン方法はまだ使えません。メールとパスワードをお使いください。",
+    "OTP_CHANNEL_UNAVAILABLE": "WhatsAppでの確認はまだ利用できません",
+    "OTP_DELIVERY": "コードを送信できませんでした。もう一度お試しください。",
+    "OTP_EXPIRED": "このコードは無効です。新しいコードを送信してください。",
+    "OTP_INVALID": "コードが違います。もう一度確認してください。",
+    "OTP_LOCKED": "間違いが多すぎます。新しいコードを送信してください。",
+    "OTP_TOO_SOON": "コードを送信したばかりです。少し待ってから再送信してください。",
+    "PROFILE_COMPLETED": "プロフィールはすでに完成しています"
   },
   "rules": {
     "coAdminLimit": "共同管理者は他の管理者アカウントを管理できません。最高管理者に依頼してください。",
@@ -825,7 +877,77 @@
     "phoneRequired": "電話番号を入力してください",
     "pageTitleLength": "タイトルは1〜200文字で入力してください",
     "pageContent": "ページの本文を入力してください（最大100,000文字）",
-    "subjectLength": "件名は5〜120文字で入力してください"
+    "subjectLength": "件名は5〜120文字で入力してください",
+    "nik": "NIKは16桁の数字です",
+    "ktpPhoto": "KTPの写真をアップロードしてください",
+    "selfiePhoto": "KTPを持った自撮りをアップロードしてください",
+    "anglePhotos": "360°写真は正面・左・右の3枚が必要です",
+    "accountDigits": "この銀行の口座番号は{a}桁です",
+    "accountLength": "口座番号は8〜16桁です",
+    "accountOnlyDigits": "口座番号は数字のみです"
+  },
+  "onboarding": {
+    "intro": "スペースを貸し出すまでの4ステップです。途中で離れても、完了したステップは保存されます。",
+    "introOwner": "予約の売上を受け取るには、次のステップを完了してください。",
+    "loading": "進み具合を読み込んでいます…",
+    "steps": "ステップ",
+    "stepDone": "完了",
+    "contact": "メールとWhatsAppを確認",
+    "identity": "本人確認",
+    "bank": "銀行口座を登録",
+    "business": "事業名を決める",
+    "confirmed": "確認済み",
+    "sendCode": "コードを送信",
+    "savePhone": "番号を保存",
+    "changePhone": "番号を変更",
+    "code": "6桁のコード",
+    "codeSent": "<target></target>にコードを送りました。有効期限は5分です。",
+    "verify": "確認する",
+    "resend": "再送信",
+    "resendIn": "{seconds}秒後に再送信",
+    "nik": "身分証番号（NIK）",
+    "nikHint": "KTPに記載の16桁",
+    "ktpPhoto": "KTPの写真",
+    "ktpHint": "四隅が写り、文字が読めること",
+    "selfie": "KTPを持った自撮り",
+    "selfieHint": "顔とカードがはっきり写ること",
+    "angles": "360°の顔写真",
+    "anglesHint": "肩から上を3枚。マスクやサングラスは外してください。",
+    "front": "正面",
+    "left": "左側",
+    "right": "右側",
+    "photoRule": "JPG、PNG、WebP、10 MBまで",
+    "privacy": "これらの写真を見られるのは、あなたと審査担当の管理者だけです。",
+    "submitKyc": "審査に送る",
+    "statusPENDING": "審査中",
+    "statusVERIFIED": "確認済み",
+    "statusREJECTED": "承認されませんでした",
+    "pendingNote": "次のステップに進めます。売上の受け取りは、管理者の承認後に始まります。",
+    "rejectedNote": "理由：{reason}。修正してもう一度送ってください。",
+    "bankName": "銀行",
+    "pickBank": "銀行を選択",
+    "accountNumber": "口座番号",
+    "linkBank": "確認して口座を登録",
+    "addBank": "別の口座を登録",
+    "primary": "売上の受取口座",
+    "unlink": "{account}の登録を解除",
+    "activated": "スペースオーナーの準備ができました。"
+  },
+  "kyc": {
+    "filter": "ステータスで絞り込む",
+    "list": "本人確認の一覧",
+    "empty": "審査待ちはありません。",
+    "emptyFilter": "このステータスの申請はありません。",
+    "pick": "名前を選ぶと写真を確認できます。",
+    "submitted": "{time}に送信",
+    "openPhoto": "{name}を原寸で開く",
+    "photoFailed": "この写真を読み込めません。",
+    "approve": "承認",
+    "reject": "却下",
+    "reason": "理由",
+    "reasonHint": "申請者に表示されます。直すべき点を書いてください。",
+    "approved": "承認しました。",
+    "rejected": "却下しました。"
   },
   "info": {
     "career": {

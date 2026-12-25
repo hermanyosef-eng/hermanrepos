@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/format";
 import { PAYOUT_BADGE } from "@/lib/status";
@@ -17,6 +18,14 @@ export function FinanceTab({ data }: { data: Finance }) {
           { label: t("refunds"), value: f.rupiah(data.total_refunded) },
         ]}
       />
+      {!data.kyc_verified && (
+        <p className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-500/15 p-4 text-amber-900 dark:text-amber-200">
+          {t("kycHold")}
+          <Link href="/owner/onboarding" className="font-semibold underline underline-offset-4">
+            {t("kycAction")}
+          </Link>
+        </p>
+      )}
       {data.transactions.length === 0 ? (
         <p className="glass-panel p-6">{t("noTransactions")}</p>
       ) : (

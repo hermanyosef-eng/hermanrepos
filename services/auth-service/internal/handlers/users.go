@@ -194,7 +194,7 @@ func (h *Handler) lookupUsers(c *gin.Context) {
 
 // checkSession dipanggil api-gateway, tidak diteruskan ke publik.
 func (h *Handler) checkSession(c *gin.Context) {
-	err := h.auth.CheckAccess(c, strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer "))
+	gate, err := h.auth.CheckAccess(c, strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer "))
 	if errors.Is(err, services.ErrInvalidToken) {
 		response.Fail(c, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi tidak berlaku lagi, silakan login lagi")
 		return
@@ -202,6 +202,9 @@ func (h *Handler) checkSession(c *gin.Context) {
 	if err != nil {
 		response.Internal(c, err)
 		return
+	}
+	if gate != "" { // Dibaca api-gateway dan frontend untuk menutup /admin/*.
+		c.Header("X-Admin-Gate", gate)
 	}
 	c.Status(http.StatusNoContent)
 }

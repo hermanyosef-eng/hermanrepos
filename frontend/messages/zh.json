@@ -29,7 +29,12 @@
     "ownerSpaceEdit": "编辑空间",
     "help": "获取帮助",
     "blogNew": "新文章",
-    "blogEdit": "编辑文章"
+    "blogEdit": "编辑文章",
+    "completeProfile": "完善个人资料",
+    "ownerOnboarding": "成为场地主",
+    "adminKyc": "身份审核",
+    "forcePassword": "更改密码",
+    "verifyIdentity": "验证身份"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -61,7 +66,8 @@
     "status": "状态",
     "category": "类别",
     "title": "标题",
-    "close": "关闭"
+    "close": "关闭",
+    "whatsapp": "WhatsApp 号码"
   },
   "nav": {
     "home": "LockinSpace，前往首页",
@@ -113,7 +119,13 @@
     "ticket": "你的工单有新回复",
     "refundCredited": "退款已存入你的余额",
     "refundCreditedBody": "来自 {space} 的 {amount}",
-    "ticketCreated": "新的帮助工单"
+    "ticketCreated": "新的帮助工单",
+    "kycSubmitted": "新的身份审核",
+    "kycSubmittedBody": "{name} 提交了身份证和照片。",
+    "kycVerified": "你的身份已通过验证",
+    "kycVerifiedOwner": "你现在可以接收付款。",
+    "kycVerifiedAdmin": "你的管理员权限不变。",
+    "kycRejected": "身份审核未通过"
   },
   "categories": {
     "label": "类别",
@@ -293,7 +305,14 @@
     "toSignIn": "已有账号？去登录",
     "toSignUp": "还没有账号？去创建",
     "verified": "你的邮箱已确认。",
-    "notVerified": "确认链接已过期或无效。"
+    "notVerified": "确认链接已过期或无效。",
+    "withGoogle": "使用 Google 继续",
+    "withApple": "使用 Apple 继续",
+    "or": "或",
+    "finishing": "正在登录…",
+    "retry": "返回登录页",
+    "completeNote": "场地主会用这些信息识别你并就预订联系你。",
+    "completeSave": "保存并继续"
   },
   "profile": {
     "title": "个人资料与账号",
@@ -323,7 +342,6 @@
     "ownerInvite": "有工作室或房间想出租吗？",
     "ownerInviteText": "用同一个账号就能出租，你仍然可以照常预订别人的空间。",
     "ownerActive": "管理你的空间、收到的预订和收入。",
-    "ownerForm": "品牌名称会显示在你发布的每个空间上。新空间经管理员审核后上线。",
     "ownerActivate": "启用场地主功能"
   },
   "messages": {
@@ -482,7 +500,9 @@
     "finished": "已结束",
     "cancelProcessing": "取消处理中",
     "cancelNote": "租客同意后预订即取消，付款将登记为退款。",
-    "switchToCustomer": "租客模式"
+    "switchToCustomer": "租客模式",
+    "kycHold": "身份通过验证前，付款将暂时保留。",
+    "kycAction": "查看验证状态"
   },
   "spaces": {
     "register": "登记空间",
@@ -583,7 +603,11 @@
     "noSpaces": "还没有空间。",
     "tilesNote": "在<link>空间页面</link>添加空间。",
     "mediaOf": "{title} 的照片和视频",
-    "editMediaOf": "修改 {title} 的照片和视频"
+    "editMediaOf": "修改 {title} 的照片和视频",
+    "passwordNote": "协管理员需在首次登录时更改密码，之后每 30 天更改一次。保存新密码后即可进入管理后台。",
+    "identityNote": "每位协管理员都需验证身份。照片由超级管理员审核，提交后即可开始工作。",
+    "openPortal": "打开管理后台",
+    "todoKyc": "待处理的身份审核"
   },
   "users": {
     "search": "搜索用户",
@@ -773,7 +797,35 @@
     "USER_NOT_FOUND": "未找到用户",
     "WRONG_PASSWORD": "当前密码错误",
     "AVATAR_TOO_LARGE": "头像最大 5 MB",
-    "AVATAR_TYPE": "头像必须是 JPG、PNG 或 WebP"
+    "AVATAR_TYPE": "头像必须是 JPG、PNG 或 WebP",
+    "ALREADY_VERIFIED": "已完成验证",
+    "BANK_LINKED": "该账户已绑定",
+    "BANK_UNKNOWN": "请从列表中选择银行",
+    "EMAIL_UNVERIFIED": "成为场地主前请先验证邮箱",
+    "PHONE_UNVERIFIED": "成为场地主前请先验证 WhatsApp 号码",
+    "PHONE_MISSING": "请先填写 WhatsApp 号码",
+    "KYC_NOT_SUBMITTED": "成为场地主前请先提交 KTP 和照片",
+    "KYC_REQUIRED": "使用管理后台前请先完成身份验证",
+    "PASSWORD_CHANGE_REQUIRED": "使用管理后台前请先更改密码",
+    "KYC_ACTIVE": "你的身份资料已提交",
+    "KYC_FILE_NOT_FOUND": "找不到照片，请重新上传。",
+    "KYC_FILE_TOO_LARGE": "照片最大 10 MB",
+    "KYC_FILE_TYPE": "照片必须为 JPG、PNG 或 WebP",
+    "KYC_NOT_ALLOWED": "此申请需由其他超级管理员处理",
+    "KYC_NOT_REQUIRED": "超级管理员无需身份验证",
+    "KYC_REVIEWED": "该申请已处理，请刷新页面。",
+    "KYC_TOO_MANY_FILES": "上传照片过多，请明天再试。",
+    "OAUTH_CODE_INVALID": "登录未能完成，请从登录页重试。",
+    "OAUTH_FAILED": "使用该账号登录失败，请重试或使用密码。",
+    "OAUTH_TAKEN": "该邮箱已有账号。请使用密码登录，或先验证邮箱。",
+    "OAUTH_UNAVAILABLE": "此登录方式暂不可用，请使用邮箱和密码。",
+    "OTP_CHANNEL_UNAVAILABLE": "WhatsApp 验证暂不可用",
+    "OTP_DELIVERY": "验证码发送失败，请重试。",
+    "OTP_EXPIRED": "验证码已失效，请重新获取。",
+    "OTP_INVALID": "验证码错误，请检查。",
+    "OTP_LOCKED": "错误次数过多，请重新获取验证码。",
+    "OTP_TOO_SOON": "验证码刚刚发送，请稍后再试。",
+    "PROFILE_COMPLETED": "个人资料已完善"
   },
   "rules": {
     "coAdminLimit": "协管理员不能管理其他管理员账号，请联系超级管理员。",
@@ -825,7 +877,77 @@
     "phoneRequired": "请填写电话号码",
     "pageTitleLength": "标题须为 1 到 200 个字符",
     "pageContent": "请填写页面内容，最多 100,000 个字符",
-    "subjectLength": "主题须为 5 到 120 个字符"
+    "subjectLength": "主题须为 5 到 120 个字符",
+    "nik": "NIK 必须为 16 位数字",
+    "ktpPhoto": "请上传 KTP 照片",
+    "selfiePhoto": "请上传手持 KTP 自拍",
+    "anglePhotos": "360° 照片需包含正面、左侧和右侧",
+    "accountDigits": "该银行账号应为 {a} 位",
+    "accountLength": "账号须为 8 至 16 位",
+    "accountOnlyDigits": "账号只能包含数字"
+  },
+  "onboarding": {
+    "intro": "出租场地前需要完成四步。可以随时离开，已完成的步骤会保留。",
+    "introOwner": "完成以下步骤即可接收预订收入。",
+    "loading": "正在加载进度…",
+    "steps": "步骤",
+    "stepDone": "已完成",
+    "contact": "验证邮箱和 WhatsApp",
+    "identity": "验证身份",
+    "bank": "绑定银行账户",
+    "business": "填写商家名称",
+    "confirmed": "已验证",
+    "sendCode": "发送验证码",
+    "savePhone": "保存号码",
+    "changePhone": "更改号码",
+    "code": "6 位验证码",
+    "codeSent": "验证码已发送至 <target></target>，5 分钟内有效。",
+    "verify": "验证",
+    "resend": "重新发送",
+    "resendIn": "{seconds} 秒后可重新发送",
+    "nik": "身份证号 (NIK)",
+    "nikHint": "KTP 上的 16 位数字",
+    "ktpPhoto": "KTP 照片",
+    "ktpHint": "四角完整，文字清晰",
+    "selfie": "手持 KTP 自拍",
+    "selfieHint": "面部和证件都清晰",
+    "angles": "360° 本人照片",
+    "anglesHint": "三张肩部以上照片，不戴口罩或墨镜。",
+    "front": "正面",
+    "left": "左侧",
+    "right": "右侧",
+    "photoRule": "JPG、PNG 或 WebP，最大 10 MB",
+    "privacy": "只有你和负责审核的管理员可以查看这些照片。",
+    "submitKyc": "提交审核",
+    "statusPENDING": "审核中",
+    "statusVERIFIED": "已验证",
+    "statusREJECTED": "未通过",
+    "pendingNote": "你可以继续下一步。管理员批准后即可接收付款。",
+    "rejectedNote": "原因：{reason}。请修改后重新提交。",
+    "bankName": "银行",
+    "pickBank": "选择银行",
+    "accountNumber": "账号",
+    "linkBank": "验证并绑定账户",
+    "addBank": "绑定其他账户",
+    "primary": "收款账户",
+    "unlink": "解绑 {account}",
+    "activated": "你的场地主账号已就绪。"
+  },
+  "kyc": {
+    "filter": "按状态筛选",
+    "list": "身份审核列表",
+    "empty": "没有待审核的申请。",
+    "emptyFilter": "没有该状态的申请。",
+    "pick": "选择姓名以查看照片。",
+    "submitted": "提交于 {time}",
+    "openPhoto": "查看 {name} 原图",
+    "photoFailed": "无法加载此照片。",
+    "approve": "批准",
+    "reject": "拒绝",
+    "reason": "原因",
+    "reasonHint": "申请人会看到，请说明需要修改的内容。",
+    "approved": "已批准身份。",
+    "rejected": "已拒绝申请。"
   },
   "info": {
     "career": {

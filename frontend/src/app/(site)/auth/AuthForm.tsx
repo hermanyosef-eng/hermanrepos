@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
+import { OAuthButtons } from "@/components/OAuthButtons";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
 import type { Session } from "@/lib/types";
 
@@ -31,7 +32,7 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
     try {
       const session = await api<Session>(register ? "/auth/register" : "/auth/login", { method: "POST", body });
       setSession(session);
-      router.push(next ?? (session.user.role === "spaceowner" ? "/owner/dashboard" : "/explore"));
+      router.push(next ?? (session.user.role === "spaceowner" ? (register ? "/owner/onboarding" : "/owner/dashboard") : "/explore"));
     } catch (err) {
       setError(toApiError(err));
       setBusy(false);
@@ -103,6 +104,7 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
       <button className="btn" disabled={busy}>
         {register ? t("auth.signUp") : t("auth.signIn")}
       </button>
+      <OAuthButtons next={next} />
       <button
         type="button"
         className="justify-self-start text-start underline underline-offset-4"

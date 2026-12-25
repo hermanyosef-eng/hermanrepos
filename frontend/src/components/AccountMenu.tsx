@@ -10,7 +10,6 @@ import type { User } from "@/lib/types";
 import { useDismiss } from "@/lib/useDismiss";
 import { usePendingRefunds } from "@/lib/usePendingRefunds";
 import { Avatar } from "./Avatar";
-import { BecomeOwnerModal } from "./BecomeOwner";
 
 const ITEM =
   "block w-full rounded-2xl px-4 py-2.5 text-start font-semibold transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] dark:hover:bg-white/10";
@@ -27,11 +26,10 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function AccountMenu({ user, token }: { user: User; token: string }) {
+export function AccountMenu({ user }: { user: User }) {
   const t = useTranslations();
   const { busy, logout } = useLogout();
   const [open, setOpen] = useState(false);
-  const [joining, setJoining] = useState(false);
   const pending = usePendingRefunds(isAdmin(user.role), open);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -98,16 +96,9 @@ export function AccountMenu({ user, token }: { user: User; token: string }) {
                 {t("nav.ownerDashboard")}
               </Link>
             ) : (
-              <button
-                type="button"
-                className={ITEM}
-                onClick={() => {
-                  close();
-                  setJoining(true);
-                }}
-              >
+              <Link href="/owner/onboarding" className={ITEM} onClick={close}>
                 {t("nav.becomeOwner")}
-              </button>
+              </Link>
             )}
           </Group>
           <Group label={t("nav.groupAccount")}>
@@ -120,7 +111,6 @@ export function AccountMenu({ user, token }: { user: User; token: string }) {
           </Group>
         </div>
       )}
-      {joining && <BecomeOwnerModal token={token} onClose={() => setJoining(false)} />}
     </div>
   );
 }

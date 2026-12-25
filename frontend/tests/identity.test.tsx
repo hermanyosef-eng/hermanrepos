@@ -1,0 +1,299 @@
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { AuthForm } from "@/app/(site)/auth/AuthForm";
+import AuthPage from "@/app/(site)/auth/page";
+import { OAuthCallback } from "@/app/(site)/auth/callback/OAuthCallback";
+import { CompleteProfileForm } from "@/app/(site)/complete-profile/CompleteProfileForm";
+import { Onboarding } from "@/app/(site)/owner/onboarding/Onboarding";
+import { ForcePasswordChange } from "@/app/(site)/admin/force-password-change/ForcePasswordChange";
+import { VerifyIdentity } from "@/app/(site)/admin/verify-identity/VerifyIdentity";
+import { AdminShell } from "@/app/admin/AdminShell";
+import { KycReviews } from "@/app/admin/kyc/KycReviews";
+import { FinanceTab } from "@/app/owner/dashboard/FinanceTab";
+import { ProfileGate } from "@/components/ProfileGate";
+import { Providers } from "@/components/Providers";
+import { api, getSession, setSession } from "@/lib/api";
+import type { BankAccount, Finance, Kyc, KycReview, Profile, Session } from "@/lib/types";
+import { customer, render, router, stubApi, stubXHR } from "./helpers";
+
+const profile: Profile = {
+  id: "u1", name: "Raka", username: "raka", email: "raka@test.local", location: "Bandung", phone: "0812000111", role: "customer",
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
+  phone_verified: true, profile_completed: true, has_password: true, kyc_status: null,
+};
+const kyc: Kyc = {
+  id: "k1", nik: "••••••••••••0001", ktp_image_url: "/kyc/files/ktp.jpg", selfie_ktp_url: "/kyc/files/selfie.jpg",
+  photo_360_url: ["/kyc/files/d.jpg", "/kyc/files/l.jpg", "/kyc/files/r.jpg"], status: "PENDING", rejection_reason: null, submitted_at: "2026-01-02T00:00:00Z",
+};
+const account: BankAccount = { id: "b1", bank_name: "Bank Central Asia (BCA)", account_number: "••••••7890", account_holder_name: "RAKA", is_primary: true };
+const incomplete: Session = { ...customer, user: { ...customer.user, profile_completed: false } };
+const coAdmin: Session = { ...customer, user: { ...customer.user, role: "co_admin" } };
+const goTo = (path: string) => window.history.replaceState(null, "", path);
+const bodyOf = (mock: ReturnType<typeof stubApi>, path: string) => JSON.parse(String(mock.mock.calls.find(([url]) => url.endsWith(path))?.[1]?.body));
+const type = (name: string | RegExp, value: string) => fireEvent.change(screen.getByRole("textbox", { name }), { target: { value } });
+
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+  URL.createObjectURL = vi.fn(() => "blob:foto");
+  URL.revokeObjectURL = vi.fn();
+  sessionStorage.clear();
+});
+afterEach(() => vi.useRealTimers());
+
+describe("login Google dan Apple", () => {
+  test("tombolnya mengirim hash dari rahasia yang tetap di browser", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, protocol: "http:", assign });
+    render(<AuthForm initialMode="login" initialRole="RENTER" next="/messages" />);
+    expect(screen.getByRole("button", { name: "Lanjutkan dengan Google" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Lanjutkan dengan Apple" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledOnce());
+    const url = new URL(assign.mock.calls[0][0]);
+    expect(url.pathname).toBe("/api/v1/auth/oauth/apple");
+    const pending = JSON.parse(sessionStorage.getItem("lockinspace.oauth")!);
+    expect(pending.next).toBe("/messages");
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pending.verifier)));
+    expect(url.searchParams.get("challenge")).toBe([...digest].map((b) => b.toString(16).padStart(2, "0")).join(""));
+    expect(assign.mock.calls[0][0]).not.toContain(pending.verifier);
+  });
+
+  test("kegagalan dari auth-service dijelaskan, nilai asing diabaikan", async () => {
+    const { unmount } = render(await AuthPage({ searchParams: Promise.resolve({ oauth: "taken" }) }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Email ini sudah punya akun di sini");
+    unmount();
+    render(await AuthPage({ searchParams: Promise.resolve({ oauth: "<b>x</b>" }) }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test.each([
+    ["akun lama", customer, "/messages"],
+    ["akun baru", incomplete, "/complete-profile?next=%2Fmessages"],
+  ])("callback menukar kode sekali lalu membuka halaman (%s)", async (_name, session, to) => {
+    sessionStorage.setItem("lockinspace.oauth", JSON.stringify({ verifier: "v1", next: "/messages" }));
+    goTo("/auth/callback#code=abc");
+    const mock = stubApi({ "POST /auth/oauth/exchange": session });
+    render(<OAuthCallback />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(to));
+    expect(bodyOf(mock, "/exchange")).toEqual({ code: "abc", verifier: "v1" });
+    expect(getSession()?.access_token).toBe("token");
+    expect(window.location.hash).toBe("");
+    expect(sessionStorage.getItem("lockinspace.oauth")).toBeNull();
+  });
+
+  test("callback tanpa login yang dimulai di tab ini ditolak", async () => {
+    goTo("/auth/callback#code=milik-orang-lain");
+    const mock = stubApi({});
+    render(<OAuthCallback />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Login tidak bisa diselesaikan");
+    expect(screen.getByRole("link", { name: "Kembali ke halaman masuk" })).toHaveAttribute("href", "/auth");
+    expect(mock).not.toHaveBeenCalled();
+  });
+});
+
+describe("melengkapi profil", () => {
+  test("akun baru dialihkan dari halaman mana pun, akun lama tidak", async () => {
+    goTo("/explore");
+    setSession(customer);
+    const { unmount } = render(<ProfileGate />);
+    await act(async () => {});
+    expect(router.replace).not.toHaveBeenCalled();
+    unmount();
+    setSession(incomplete);
+    const gate = render(<ProfileGate />);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/complete-profile?next=%2Fexplore"));
+    gate.unmount();
+    router.replace.mockClear();
+    goTo("/complete-profile");
+    render(<ProfileGate />);
+    await act(async () => {});
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  test("username, WhatsApp, dan lokasi disimpan lalu kembali ke tujuan", async () => {
+    setSession(incomplete);
+    const mock = stubApi({ "POST /users/me/complete-profile": { ...customer, user: { ...customer.user, profile_completed: true } } });
+    render(<CompleteProfileForm next="/messages" />);
+    type(/^Username/, "raka.p");
+    type("Nomor WhatsApp", "081234567890");
+    type("Lokasi", "Bandung");
+    fireEvent.click(screen.getByRole("button", { name: "Simpan dan lanjutkan" }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/messages"));
+    expect(bodyOf(mock, "/complete-profile")).toEqual({ username: "raka.p", phone: "081234567890", location: "Bandung" });
+  });
+});
+
+describe("wizard space owner", () => {
+  const start = (data: { profile?: Partial<Profile>; kyc?: Kyc | null; accounts?: BankAccount[]; more?: Record<string, unknown> }) => {
+    setSession(customer);
+    const mock = stubApi({ "GET /users/me": { ...profile, ...data.profile }, "GET /kyc/me": data.kyc ?? null, "GET /bank-accounts/me": data.accounts ?? [], "GET /banks": [{ code: "BCA", name: "Bank Central Asia (BCA)" }], ...data.more });
+    render(<Onboarding next="/owner/dashboard" />);
+    return mock;
+  };
+  const step = () => screen.getAllByRole("listitem").find((li) => li.getAttribute("aria-current") === "step")!;
+
+  test("langkah 1: OTP dikirim, kirim ulang dihitung mundur, lalu diverifikasi", async () => {
+    const mock = start({ profile: { is_verified: false, phone_verified: false }, more: { "POST /auth/otp/send": { channel: "email", expires_in: 300, resend_in: 60 }, "POST /auth/otp/verify": { ...profile, phone_verified: false } } });
+    await screen.findByRole("heading", { name: "Verifikasi email & WhatsApp" });
+    expect(screen.queryByRole("textbox", { name: /^NIK/ })).not.toBeInTheDocument();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getAllByRole("button", { name: "Kirim kode" })[0]);
+    await act(async () => vi.advanceTimersByTime(0));
+    await act(async () => {});
+    expect(screen.getByText(/Kode dikirim ke/)).toHaveTextContent("raka@test.local");
+    expect(screen.getByRole("button", { name: "Kirim ulang dalam 60 dtk" })).toBeDisabled();
+    act(() => void vi.advanceTimersByTime(20_000));
+    expect(screen.getByRole("button", { name: "Kirim ulang dalam 40 dtk" })).toBeDisabled();
+    act(() => void vi.advanceTimersByTime(41_000));
+    expect(screen.getByRole("button", { name: "Kirim ulang" })).toBeEnabled();
+    vi.useRealTimers();
+    const code = screen.getByRole("textbox", { name: "Kode 6 digit" });
+    expect(code).toHaveAttribute("autocomplete", "one-time-code");
+    fireEvent.change(code, { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verifikasi" }));
+    expect(await screen.findByText("Terverifikasi")).toBeInTheDocument();
+    expect(bodyOf(mock, "/otp/verify")).toEqual({ channel: "email", code: "123456" });
+    expect(getSession()?.user.is_verified).toBe(true);
+    // WhatsApp belum, jadi langkahnya belum pindah.
+    expect(within(step()).getByRole("heading")).toHaveTextContent("Verifikasi email & WhatsApp");
+  });
+
+  test("langkah 1: nomor yang kosong diisi dulu", async () => {
+    const mock = start({ profile: { phone: null, phone_verified: false }, more: { "PATCH /users/me": { ...profile, phone_verified: false } } });
+    fireEvent.change(await screen.findByRole("textbox", { name: "Nomor WhatsApp" }), { target: { value: "0812000111" } });
+    fireEvent.click(screen.getByRole("button", { name: "Simpan nomor" }));
+    expect(await screen.findByRole("button", { name: "Kirim kode" })).toBeInTheDocument();
+    expect(mock.mock.calls.some(([, init]) => init?.method === "PATCH" && init.body === JSON.stringify({ phone: "0812000111" }))).toBe(true);
+  });
+
+  test("langkah 2: kelima foto wajib selesai diupload sebelum bisa dikirim", async () => {
+    const sent = stubXHR();
+    const mock = start({ more: { "POST /kyc/submit": kyc } });
+    fireEvent.change(await screen.findByRole("textbox", { name: /^NIK/ }), { target: { value: "3273010101010001" } });
+    const submit = screen.getByRole("button", { name: "Kirim untuk diperiksa" });
+    const inputs = [...step().querySelectorAll<HTMLInputElement>('input[type="file"]')];
+    expect(inputs).toHaveLength(5);
+    fireEvent.change(inputs[0], { target: { files: [new File(["x"], "ktp.pdf", { type: "application/pdf" })] } });
+    expect(await screen.findByText(/Foto harus JPG, PNG, atau WebP/)).toBeInTheDocument();
+    for (const [i, input] of inputs.entries()) {
+      expect(submit).toBeDisabled();
+      fireEvent.change(input, { target: { files: [new File(["x"], `f${i}.jpg`, { type: "image/jpeg" })] } });
+      await waitFor(() => expect(sent).toHaveLength(i + 1));
+      expect(sent[i].url).toContain("/kyc/files");
+      act(() => sent[i].progress(1, 2));
+      expect(screen.getByRole("progressbar", { name: `f${i}.jpg` })).toBeInTheDocument();
+      await act(async () => sent[i].reply(201, { name: `u1_${i}.jpg` }));
+    }
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    expect(await screen.findByText("Sedang diperiksa")).toBeInTheDocument();
+    expect(bodyOf(mock, "/kyc/submit")).toEqual({ nik: "3273010101010001", ktp_image: "u1_0.jpg", selfie_ktp: "u1_1.jpg", photo_360: ["u1_2.jpg", "u1_3.jpg", "u1_4.jpg"] });
+    expect(within(step()).getByRole("heading")).toHaveTextContent("Hubungkan rekening bank");
+  });
+
+  test("langkah 2: penolakan menampilkan alasannya dan formulir baru", async () => {
+    start({ kyc: { ...kyc, status: "REJECTED", rejection_reason: "Foto KTP buram" } });
+    expect(await screen.findByText(/Foto KTP buram/)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /^NIK/ })).toBeInTheDocument();
+  });
+
+  test("langkah 3 dan 4: rekening dihubungkan, lalu mode owner aktif dengan token baru", async () => {
+    const accounts: BankAccount[] = [];
+    const mock = start({ kyc, accounts, more: { "POST /bank-accounts/link": account, "POST /users/me/become-spaceowner": { ...customer, access_token: "token-baru", user: { ...customer.user, is_spaceowner: true } } } });
+    await screen.findByRole("option", { name: "Bank Central Asia (BCA)" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Bank" }), { target: { value: "BCA" } });
+    type("Nomor rekening", "1234567890");
+    accounts.push(account);
+    fireEvent.click(screen.getByRole("button", { name: "Verifikasi & Hubungkan Rekening" }));
+    expect(await screen.findByText("••••••7890")).toBeInTheDocument();
+    expect(bodyOf(mock, "/link")).toEqual({ bank_code: "BCA", account_number: "1234567890" });
+
+    type(/^Nama brand atau studio/, "Studio Raka");
+    fireEvent.click(screen.getByRole("button", { name: "Aktifkan Space Owner" }));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/dashboard"));
+    expect(bodyOf(mock, "/become-spaceowner")).toEqual({ business_name: "Studio Raka", location: "Bandung" });
+    expect(getSession()?.access_token).toBe("token-baru");
+  });
+
+  test("keuangan: payout yang ditahan mengarah ke wizard", async () => {
+    setSession(customer);
+    const finance: Finance = { total_revenue: 0, available_payout: 0, pending_payout: 0, total_refunded: 0, kyc_verified: false, transactions: [] } as unknown as Finance;
+    render(<FinanceTab data={finance} />);
+    expect(await screen.findByRole("link", { name: "Lihat verifikasi" })).toHaveAttribute("href", "/owner/onboarding");
+  });
+});
+
+describe("admin", () => {
+  const review: KycReview = { ...kyc, nik: "3273010101010001", user_name: "Dewi", user_email: "dewi@test.local", user_role: "customer" };
+  function stubReviews(rows: KycReview[]) {
+    const mock = vi.fn(async (input: string, init?: RequestInit) => {
+      if (input.includes("/kyc/files/")) return new Response(new Blob(["x"]));
+      if (init?.method === "PATCH") rows[0] = { ...rows[0], ...JSON.parse(String(init.body)) };
+      return Response.json({ success: true, message: "OK", data: [...rows], error: null });
+    });
+    vi.stubGlobal("fetch", mock);
+    return mock;
+  }
+
+  test("KYC: foto diambil dengan token, lalu disetujui", async () => {
+    setSession(coAdmin);
+    goTo("/admin/kyc?k=k1");
+    const mock = stubReviews([{ ...review }]);
+    const { unmount } = render(<KycReviews />);
+    expect(await screen.findByText("3273010101010001")).toBeInTheDocument();
+    for (const name of ["Foto KTP", "Selfie bersama KTP", "Menghadap depan", "Sisi kiri", "Sisi kanan"]) {
+      expect(await screen.findByRole("link", { name: `Buka ${name} ukuran penuh` })).toHaveAttribute("href", "blob:foto");
+    }
+    const photos = mock.mock.calls.filter(([url]) => url.includes("/kyc/files/"));
+    expect(photos).toHaveLength(5);
+    expect(photos.every(([url, init]) => new Headers(init?.headers).get("Authorization") === "Bearer token" && !url.includes("token"))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Setujui" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Setujui" })).not.toBeInTheDocument());
+    const patch = mock.mock.calls.find(([, init]) => init?.method === "PATCH")!;
+    expect(patch[0]).toContain("/admin/kyc/k1/review");
+    expect(JSON.parse(String(patch[1]?.body))).toEqual({ status: "VERIFIED" });
+    unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
+  });
+
+  test("KYC: penolakan wajib memakai alasan", async () => {
+    setSession(coAdmin);
+    goTo("/admin/kyc?k=k1");
+    const mock = stubReviews([{ ...review }]);
+    render(<KycReviews />);
+    fireEvent.click(await screen.findByRole("button", { name: "Tolak" }));
+    const reason = screen.getByRole("textbox", { name: /^Alasan/ });
+    expect(reason).toBeRequired();
+    fireEvent.change(reason, { target: { value: "Foto KTP buram" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tolak" }));
+    await waitFor(() => expect(mock.mock.calls.some(([, init]) => init?.method === "PATCH" && init.body === JSON.stringify({ status: "REJECTED", reason: "Foto KTP buram" }))).toBe(true));
+  });
+
+  test("wajib ganti password: sesi baru dipakai lalu area admin terbuka", async () => {
+    setSession(coAdmin);
+    stubApi({ "PATCH /users/me/password": { ...coAdmin, access_token: "token-baru" } });
+    render(<ForcePasswordChange />);
+    expect(await screen.findByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
+    for (const [label, value] of [["Password saat ini", "lama12345"], ["Password baru (minimal 8 karakter)", "baru12345"], ["Konfirmasi password baru", "baru12345"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.click(screen.getByRole("button", { name: "Ganti password" }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin"));
+    expect(getSession()?.access_token).toBe("token-baru");
+  });
+
+  test("verifikasi identitas co_admin membuka portal setelah terkirim", async () => {
+    setSession(coAdmin);
+    stubApi({ "GET /kyc/me": kyc });
+    render(<VerifyIdentity />);
+    expect(await screen.findByRole("link", { name: "Buka portal admin" })).toHaveAttribute("href", "/admin");
+  });
+
+  test("password yang habis saat halaman terbuka mengalihkan admin", async () => {
+    setSession(coAdmin);
+    goTo("/admin/users");
+    stubApi({ "GET /conversations": [], "GET /notifications": { unread_count: 0, notifications: [] }, "GET /admin/notifications": { count: 0, cancellations: [] } });
+    render(<Providers><AdminShell>isi</AdminShell></Providers>);
+    await screen.findByText("isi");
+    vi.stubGlobal("fetch", async () => Response.json({ success: false, message: "x", data: null, error: { code: "PASSWORD_CHANGE_REQUIRED" } }, { status: 403 }));
+    await act(async () => void (await api("/admin/users", { token: "token" }).catch(() => undefined)));
+    expect(router.replace).toHaveBeenCalledWith("/admin/force-password-change");
+  });
+});

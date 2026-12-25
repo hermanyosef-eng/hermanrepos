@@ -94,7 +94,8 @@ func (s *Inbox) publish(eventType string, data any) {
 }
 
 // InboxEvents adalah event yang menghasilkan notifikasi di aplikasi.
-var InboxEvents = []string{events.BookingCreated, events.CancellationRequiresAdmin, events.MessageReceived, events.TicketCreated, events.TicketReplied, events.RefundCredited}
+var InboxEvents = []string{events.BookingCreated, events.CancellationRequiresAdmin, events.MessageReceived, events.TicketCreated, events.TicketReplied, events.RefundCredited,
+	events.KYCSubmitted, events.KYCReviewed}
 
 func conversationLink(id string) string { return "/messages?c=" + id }
 func ticketLink(id string) string       { return "/help/tickets?t=" + id }
@@ -182,6 +183,42 @@ func (s *Inbox) notificationsFor(ctx context.Context, e events.Event) ([]models.
 		}
 		return []models.Notification{{UserID: r.UserID, Title: "Refund masuk ke saldo",
 			Body: "Rp" + rupiah(r.Amount) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}}, nil
+
+	case events.KYCSubmitted:
+		var k events.KYC
+		if err := json.Unmarshal(e.Data, &k); err != nil {
+			return nil, err
+		}
+		admins, err := s.users.ActiveAdmins(ctx)
+		if err != nil {
+			return nil, err
+		}
+		applicant := models.User{ID: k.UserID, Role: k.UserRole}
+		var list []models.Notification
+		for _, u := range admins {
+			if u.ID != k.UserID && u.CanManage(applicant) {
+				list = append(list, models.Notification{UserID: u.ID, Title: "Verifikasi identitas baru",
+					Body: k.UserName + " mengirim KTP dan foto.", LinkURL: "/admin/kyc"})
+			}
+		}
+		return list, nil
+
+	case events.KYCReviewed:
+		var k events.KYC
+		if err := json.Unmarshal(e.Data, &k); err != nil {
+			return nil, err
+		}
+		n := models.Notification{UserID: k.UserID, Title: "Identitasmu terverifikasi", Body: "Payout sekarang bisa diterima.", LinkURL: "/owner/onboarding"}
+		if k.Status == models.KYCRejected {
+			n.Title, n.Body = "Verifikasi identitas ditolak", shorten(k.Reason)
+		}
+		if models.IsAdmin(k.UserRole) {
+			n.LinkURL = "/admin/verify-identity"
+			if k.Status == models.KYCVerified {
+				n.Body = "Akses admin kamu tidak berubah."
+			}
+		}
+		return []models.Notification{n}, nil
 	}
 	return nil, fmt.Errorf("event %q tidak dikenal", e.Type)
 }

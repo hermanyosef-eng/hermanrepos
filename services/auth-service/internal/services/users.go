@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"time"
 
 	"golang.org/x/crypto/bcrypt"
 
@@ -99,15 +100,22 @@ func (a *Auth) Lookup(ctx context.Context, ids []string) ([]models.UserSummary, 
 
 // CheckAccess memastikan access token belum dicabut dan masih sesuai dengan akunnya: masih aktif, role belum berubah,
 // mode space owner belum dicabut, dan password belum diganti sejak token terbit. JWT sendiri tidak tahu perubahan ini sampai kedaluwarsa.
-func (a *Auth) CheckAccess(ctx context.Context, token string) error {
+// gate berisi alasan area admin masih tertutup untuk akun ini.
+func (a *Auth) CheckAccess(ctx context.Context, token string) (gate string, err error) {
 	u, cl, err := a.userFromToken(ctx, token, typeAccess)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if cl.Role != u.Role || (cl.IsSpaceowner && !u.IsSpaceowner) || issuedBeforePasswordChange(cl, u) {
-		return ErrInvalidToken
+		return "", ErrInvalidToken
 	}
-	return nil
+	return u.AdminGate(time.Now()), nil
+}
+
+// AdminGate mengembalikan kode alasan admin ini belum boleh memakai area admin, atau kosong.
+func (a *Auth) AdminGate(ctx context.Context, id string) (string, error) {
+	u, err := a.users.ByID(ctx, id)
+	return u.AdminGate(time.Now()), err
 }
 
 // ChangePassword mengembalikan sesi baru, karena refresh token yang lama langsung tidak berlaku.

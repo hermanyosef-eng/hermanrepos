@@ -29,6 +29,8 @@ const (
 	maxAvatarBytes = 6 << 20   // Foto profil 5 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
 	uploadPath     = "/api/v1/provider/media"
 	avatarPath     = "/api/v1/users/me/avatar"
+	maxKYCBytes    = 11 << 20  // Foto KYC 10 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
+	kycPath        = "/api/v1/kyc/files"
 	logoutPath     = "/api/v1/auth/logout"
 
 	// Batas per IP.
@@ -64,9 +66,10 @@ func main() {
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Use(limiter(limit), limitBody, checkJWT(secret, newSessions(authURL)))
 
-		// /admin/users, /admin/invitations, /admin/tickets, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
+		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/admin/users", "/admin/invitations",
-			"/notifications", "/conversations", "/tickets", "/admin/tickets")
+			"/notifications", "/conversations", "/tickets", "/admin/tickets",
+			"/kyc", "/admin/kyc", "/banks", "/bank-accounts")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		mount(r, space, "/categories", "/cities", "/spaces", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/admin")
@@ -135,6 +138,8 @@ func limitBody(next http.Handler) http.Handler {
 			limit = maxUploadBytes
 		case avatarPath:
 			limit = maxAvatarBytes
+		case kycPath:
+			limit = maxKYCBytes
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		next.ServeHTTP(w, r)
@@ -163,7 +168,7 @@ func checkJWT(secret string, live *sessions) func(http.Handler) http.Handler {
 				return
 			}
 			if isPrivate(r) || isNewTicket(r) {
-				active, err := live.active(r.Context(), raw)
+				active, gate, err := live.check(r.Context(), raw)
 				if err != nil {
 					slog.Error("cek sesi gagal", "err", err)
 					writeError(w, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Layanan sedang tidak tersedia, coba lagi sebentar lagi")
@@ -171,6 +176,11 @@ func checkJWT(secret string, live *sessions) func(http.Handler) http.Handler {
 				}
 				if !active {
 					writeError(w, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi tidak berlaku lagi, silakan login lagi")
+					return
+				}
+				// Area admin tersebar di tiga service, jadi co_admin yang tertahan ditolak di sini untuk semuanya.
+				if gate != "" && strings.HasPrefix(r.URL.Path, "/api/v1/admin") {
+					writeError(w, http.StatusForbidden, gate, gateMessage(gate))
 					return
 				}
 			}
@@ -182,6 +192,13 @@ func checkJWT(secret string, live *sessions) func(http.Handler) http.Handler {
 	}
 }
 
+func gateMessage(gate string) string {
+	if gate == "PASSWORD_CHANGE_REQUIRED" {
+		return "Ganti password dulu sebelum memakai halaman admin"
+	}
+	return "Lengkapi verifikasi KTP dulu sebelum memakai halaman admin"
+}
+
 // isNewTicket: membuat tiket boleh tanpa login, tapi token yang dikirim tetap harus berlaku.
 func isNewTicket(r *http.Request) bool {
 	return r.Method == http.MethodPost && r.URL.Path == "/api/v1/tickets"
@@ -190,7 +207,7 @@ func isNewTicket(r *http.Request) bool {
 func isPrivate(r *http.Request) bool {
 	p := strings.TrimPrefix(r.URL.Path, "/api/v1")
 	for _, prefix := range []string{"/bookings", "/cancellations", "/users", "/provider", "/owner", "/admin",
-		"/notifications", "/conversations", "/tickets"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

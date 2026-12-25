@@ -1,4 +1,4 @@
-import type { Cancellation, MyBooking, Space, TicketStatus, Transaction } from "./types";
+import type { Cancellation, KycStatus, MyBooking, Space, TicketStatus, Transaction } from "./types";
 
 // Hijau = beres, amber = menunggu seseorang, rose = batal. Selain itu netral.
 export const BOOKING_BADGE: Record<MyBooking["status"], string> = {
@@ -32,6 +32,12 @@ export const PAYOUT_BADGE: Record<Transaction["payout_status"], string> = {
   HELD: "badge-warning",
   READY: "badge-success",
   REFUNDED: "badge-danger",
+};
+
+export const KYC_BADGE: Record<KycStatus, string> = {
+  PENDING: "badge-warning",
+  VERIFIED: "badge-success",
+  REJECTED: "badge-danger",
 };
 
 export const TICKET_BADGE: Record<TicketStatus, string> = {

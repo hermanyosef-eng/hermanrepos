@@ -30,6 +30,13 @@ export function useNotificationText() {
         return { title: t("ticketCreated"), body: n.body };
       case "ticket.replied":
         return { title: t("ticket"), body: n.body };
+      case "kyc.submitted": {
+        const applicant = /^(.*) mengirim KTP dan foto\.$/s.exec(n.body);
+        return applicant ? { title: t("kycSubmitted"), body: t("kycSubmittedBody", { name: applicant[1] }) } : n;
+      }
+      case "kyc.reviewed":
+        if (n.title === "Verifikasi identitas ditolak") return { title: t("kycRejected"), body: n.body };
+        return { title: t("kycVerified"), body: t(n.link_url.startsWith("/admin") ? "kycVerifiedAdmin" : "kycVerifiedOwner") };
       default:
         return n;
     }

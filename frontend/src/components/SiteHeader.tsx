@@ -38,7 +38,7 @@ export function SiteHeader() {
           <span className="max-sm:hidden">{t("meta.blog")}</span>
         </Link>
         {session ? (
-          <AccountMenu user={session.user} token={session.access_token} />
+          <AccountMenu user={session.user} />
         ) : (
           <Link href="/auth" aria-label={t("common.signIn")} className={`inline-flex ${link}`}>
             <LogIn className="size-6 min-[360px]:hidden rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />

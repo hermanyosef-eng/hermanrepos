@@ -38,6 +38,7 @@ func TestAuthDanSeed(t *testing.T) {
 	assert.Equal(t, invited, co.User.Email)
 	call(t, http.StatusGone, http.MethodPost, "/auth/admin/invitations/accept", "", accept) // token hanya sekali pakai
 
+	co = unlockCoAdmin(t, co)
 	off := map[string]bool{"is_active": false}
 	e := call(t, http.StatusForbidden, http.MethodPatch, "/admin/users/"+admin.User.ID+"/status", co.Token, off)
 	assert.Equal(t, "FORBIDDEN", e.code())
@@ -47,7 +48,7 @@ func TestAuthDanSeed(t *testing.T) {
 	assert.True(t, listed(t, newSpace(t, co, 0)))
 
 	setActive(t, co.User.ID, false)
-	creds := map[string]string{"identifier": invited, "password": password}
+	creds := map[string]string{"identifier": invited, "password": coAdminPassword}
 	assert.Equal(t, "ACCOUNT_INACTIVE", call(t, http.StatusForbidden, http.MethodPost, "/auth/admin/login", "", creds).code())
 	setActive(t, co.User.ID, true)
 	call(t, http.StatusOK, http.MethodPost, "/auth/admin/login", "", creds)
@@ -239,6 +240,7 @@ type finance struct {
 		Amount       int64  `json:"amount"`
 		PayoutStatus string `json:"payout_status"`
 	} `json:"transactions"`
+	KYCVerified bool `json:"kyc_verified"`
 }
 
 func TestAnalyticsDanFinance(t *testing.T) {
@@ -250,6 +252,7 @@ func TestAnalyticsDanFinance(t *testing.T) {
 		call(t, http.StatusOK, http.MethodPost, "/spaces/"+s.Slug+"/views", viewer, nil)
 	}
 	first := confirmedBooking(t, customer, s, 10, 12)
+	assert.False(t, get[finance](t, "/owner/finance", owner.Token).KYCVerified)
 	second := confirmedBooking(t, customer, s, 13, 16)
 	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 18, 19)) // belum dibayar, tidak dihitung
 

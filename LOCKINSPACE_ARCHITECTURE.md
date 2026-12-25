@@ -79,6 +79,10 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 | `booking.created` | `booking-service` | `auth-service`, menyimpan notifikasi untuk customer dan pemilik space |
 | `payment.succeeded` | `booking-service`, setelah webhook pembayaran tervalidasi | Belum ada |
 | `notification.send` | `booking-service` | `auth-service`, mengirim email ke user |
+| `otp.email.send` | `auth-service` | `auth-service`, mengirim kode OTP lewat email |
+| `otp.whatsapp.send` | `auth-service` | `auth-service`, mencatat kode di log. Hanya di development, belum ada penyedia WhatsApp |
+| `kyc.submitted` | `auth-service` | `auth-service`, menyimpan notifikasi untuk admin yang boleh memeriksa |
+| `kyc.reviewed` | `auth-service` | `auth-service`, menyimpan notifikasi untuk pengirim KYC |
 | `cancellation.requires_admin` | `booking-service` | `auth-service`, mengirim email dan menyimpan notifikasi untuk semua admin aktif |
 | `message.received` | `auth-service` | `auth-service`, menyimpan notifikasi untuk penerima pesan |
 | `ticket.created` | `auth-service`, saat tiket baru masuk | `auth-service`, menyimpan notifikasi untuk semua admin aktif |
@@ -131,6 +135,26 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `POST /users/me/become-spaceowner` `{business_name, location, phone}` | Customer aktif. `location` dan `phone` boleh kosong kalau sudah ada di profil |
 | `POST /users/me/avatar` (multipart, field `file`) | Semua akun. JPG, PNG, atau WebP, maksimal 5 MB, diperiksa dari ekstensi dan isinya |
 | `DELETE /users/me/avatar` | Semua akun |
+
+**Endpoint identitas, rekening, dan OAuth** (awalan `/api/v1`):
+
+| Endpoint | Akses |
+| :--- | :--- |
+| `POST /auth/otp/send` `{channel}`, `POST /auth/otp/verify` `{channel, code}` | Semua user login. `channel`: `email` atau `whatsapp`. Kode 6 digit berlaku 5 menit, jeda kirim ulang 60 detik, 5 kode per jam, 5 kali salah |
+| `POST /kyc/files` (multipart, field `file`) | Semua user login. JPG, PNG, atau WebP, maksimal 10 MB. Membalas `{name}` |
+| `GET /kyc/files/:name` | Pemilik foto dan admin yang boleh memeriksanya |
+| `POST /kyc/submit` `{nik, ktp_image, selfie_ktp, photo_360: [depan, kiri, kanan]}`, `GET /kyc/me` | Semua user login kecuali `superadmin` |
+| `GET /admin/kyc?status=`, `PATCH /admin/kyc/:id/review` `{status, reason}` | Admin. KYC milik `co_admin` hanya untuk `superadmin` |
+| `GET /banks` | Publik |
+| `POST /bank-accounts/link` `{bank_code, account_number}`, `GET /bank-accounts/me`, `DELETE /bank-accounts/:id` | Pemilik rekening. Pengecekan rekening masih simulasi (`PaymentProvider` di auth-service) |
+| `GET /auth/oauth/:provider?challenge=`, `GET` atau `POST /auth/oauth/:provider/callback`, `POST /auth/oauth/exchange` `{code, verifier}` | Publik. `provider`: `google` atau `apple` |
+| `POST /users/me/complete-profile` `{username, phone, location}` | Akun baru dari Google atau Apple |
+
+* **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/owner/onboarding`.
+* **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner.
+* **`co_admin`:** wajib ganti password saat pertama masuk dan setiap 30 hari (`PASSWORD_CHANGE_REQUIRED`), lalu mengirim KYC (`KYC_REQUIRED`). Sebelum itu semua `/api/v1/admin/*` dijawab `403`, dan `/admin` mengalihkan ke `/admin/force-password-change` atau `/admin/verify-identity`. `superadmin` dikecualikan.
+* **Foto KYC** ada di `KYC_DIR` (volume `kyc`, hanya terpasang di `auth-service`), terpisah dari `UPLOAD_DIR` yang publik.
+* **OAuth:** auth-service mengembalikan kode sekali pakai setelah tanda `#`. Kode hanya bisa ditukar dengan `verifier` yang disimpan browser pemulai login. Tanpa `GOOGLE_CLIENT_ID` atau `APPLE_CLIENT_ID`, development memakai halaman simulasi.
 
 Foto profil ditulis `auth-service` ke `UPLOAD_DIR` (volume `uploads`, dipakai bersama `space-service`) dan disajikan lewat `GET /media/:name`. Nama dan foto pemilik di `GET /spaces/:slug` diambil `space-service` dari `auth-service`; kalau tidak terjawab, `owner` tidak dikirim.
 
@@ -221,7 +245,10 @@ lockinspace/
 Setiap service idealnya memiliki schema/database terpisah di dalam instance PostgreSQL (atau multi-database dalam satu container saat development).
 
 * **`auth_db`**:
-  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `business_name`, `avatar_url`)
+  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `business_name`, `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
+  * `kyc_verifications` (`id`, `user_id`, `nik`, `ktp_image_url`, `selfie_ktp_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
+  * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256
+  * `banks` dan `user_bank_accounts`: satu rekening utama per user
   * `revoked_tokens` (`token_hash` [SHA-256], `expires_at`): token yang sudah logout
   * `users.customer_balance` dan `balance_transactions` (`user_id`, `type`, `amount`, `booking_id`, `description`, `balance_after`): saldo customer dari refund, terpisah dari finance space owner yang dihitung dari `bookings`
   * Refund: pembatalan `APPROVED` di `booking_db` memanggil `POST /internal/refunds` di auth-service (HMAC `JWT_SECRET`, satu kali per booking), lalu mengisi `booking_cancellations.refund_credited_at` dan mengirim event `refund.credited`. Yang belum masuk diulang tiap menit.
@@ -300,6 +327,15 @@ SPACEOWNER_USERNAME=spaceowner
 SPACEOWNER_PASSWORD=spaceowner123
 CUSTOMER_USERNAME=customer
 CUSTOMER_PASSWORD=customer123
+
+# ================================
+# LOGIN GOOGLE & APPLE (opsional)
+# ================================
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Services ID, dan JWT dari private key Apple (berlaku paling lama 6 bulan)
+APPLE_CLIENT_ID=
+APPLE_CLIENT_SECRET=
 
 # ================================
 # MAIL ENVIRONMENT (SMTP / Mailhog for Dev)

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { forbidden, notFound } from "next/navigation";
+import { forbidden, notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { GATE_PAGES, isGate, type AdminGate } from "./adminGate";
 import { PRIVATE, titled } from "./meta";
 import { canOwnSpaces, isAdmin } from "./roles";
 import { TOKEN_COOKIE } from "./sessionCookie";
@@ -10,7 +11,10 @@ import type { User } from "./types";
 // Khusus server. member = sudah login, owner = boleh menyewakan space (admin termasuk), admin = superadmin dan co_admin.
 export type Access = "member" | "owner" | "admin";
 
-type Viewer = Pick<User, "role" | "is_spaceowner">;
+type Viewer = Pick<User, "role" | "is_spaceowner"> & {
+  /** Alasan co_admin belum boleh memakai area admin. */
+  gate: AdminGate | null;
+};
 
 const ALLOWED: Record<Access, (viewer: Viewer) => boolean> = {
   member: () => true,
@@ -33,20 +37,32 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   });
   if (res.status === 401) return null;
   if (!res.ok) throw new Error(`auth-service membalas ${res.status}`);
+  const gate = res.headers.get("X-Admin-Gate");
   // Aman dibaca langsung: isinya baru saja dicocokkan auth-service dengan database.
   const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()) as Partial<Viewer>;
-  return { role: claims.role ?? "customer", is_spaceowner: claims.is_spaceowner ?? false };
+  return { role: claims.role ?? "customer", is_spaceowner: claims.is_spaceowner ?? false, gate: isGate(gate) ? gate : null };
 });
 
 /**
  * Area admin menjawab 404 untuk yang tidak berhak, supaya keberadaannya tidak ketahuan.
+ * co_admin yang belum ganti password atau belum mengirim KTP dialihkan ke halaman untuk menyelesaikannya.
  * Halaman customer dan space owner menjawab 403 (app/forbidden.tsx) dengan langkah untuk mendapat akses.
  */
 export async function requireAccess(access: Access): Promise<void> {
   const viewer = await getViewer();
-  if (viewer && ALLOWED[access](viewer)) return;
+  if (viewer && ALLOWED[access](viewer)) {
+    if (access === "admin" && viewer.gate) redirect(GATE_PAGES[viewer.gate]);
+    return;
+  }
   if (access === "admin") notFound();
   forbidden();
+}
+
+/** Untuk halaman yang menyelesaikan kewajiban co_admin: 404 untuk selain admin, tanpa pengalihan. */
+export async function requireAdminStep(): Promise<Viewer> {
+  const viewer = await getViewer();
+  if (!viewer || !isAdmin(viewer.role)) notFound();
+  return viewer;
 }
 
 /** generateMetadata untuk halaman private. Judulnya pun hanya dikirim ke yang berhak. */

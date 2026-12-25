@@ -18,12 +18,12 @@ import (
 type inboxHandler struct{ inbox *services.Inbox }
 
 // InboxRoutes memasang endpoint notifikasi, chat, dan tiket bantuan.
-func InboxRoutes(r *gin.Engine, inbox *services.Inbox, jwtSecret string) {
+func InboxRoutes(r *gin.Engine, inbox *services.Inbox, jwtSecret string, gate middleware.Gate) {
 	h := &inboxHandler{inbox}
 	login := middleware.Auth(jwtSecret)
 	customer := middleware.Auth(jwtSecret, models.RoleCustomer)
 	member := middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner)
-	admin := middleware.Auth(jwtSecret, models.RoleSuperadmin, models.RoleCoAdmin)
+	admin := middleware.Admin(jwtSecret, gate)
 	v1 := r.Group("/api/v1")
 
 	v1.GET("/notifications", login, h.notifications)

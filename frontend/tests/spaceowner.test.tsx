@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { UserList } from "@/app/admin/users/UserList";
 import { Messages } from "@/app/(site)/messages/Messages";
@@ -16,6 +16,7 @@ const owner: Session = { ...customer, access_token: "token-baru", user: { ...cus
 const profile: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: null, role: "customer",
   is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
+  phone_verified: false, profile_completed: true, has_password: true, kyc_status: null,
 };
 const photo = "http://api/media/avatarx.png";
 
@@ -41,46 +42,36 @@ test("avatar: foto, inisial saat kosong, dan inisial saat fotonya rusak", () => 
   expect(container).toHaveTextContent("RP");
 });
 
-test("menu akun: customer mengaktifkan space owner lalu masuk ke dashboard dengan token baru", async () => {
-  setSession(customer);
-  const api = stubApi({ "GET /users/me": profile, "POST /users/me/become-spaceowner": owner });
-  const { unmount } = render(<AccountMenu user={customer.user} token="token" />);
+test("menu akun: customer diarahkan ke wizard, space owner ke dashboard", () => {
+  const { unmount } = render(<AccountMenu user={customer.user} />);
   fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
   expect(screen.queryByRole("link", { name: "Space Owner Dashboard" })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Jadi Space Owner" }));
-
-  const dialog = screen.getByRole("dialog", { name: "Jadi Space Owner" });
-  expect(dialog).toHaveClass("glass-panel");
-  fireEvent.change(await within(dialog).findByRole("textbox", { name: "Nama brand atau studio" }), { target: { value: "Studio Raka" } });
-  expect(within(dialog).getByRole("textbox", { name: "Lokasi" })).toHaveValue("Bandung");
-  fireEvent.change(within(dialog).getByRole("textbox", { name: "No. telepon" }), { target: { value: "081234567890" } });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Aktifkan Space Owner" }));
-
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/dashboard"));
-  expect(JSON.parse(String(api.mock.calls.at(-1)?.[1]?.body))).toEqual({ business_name: "Studio Raka", location: "Bandung", phone: "081234567890" });
-  expect(getSession()?.access_token).toBe("token-baru");
+  expect(screen.getByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", "/owner/onboarding");
   unmount();
 
-  render(<AccountMenu user={owner.user} token="token-baru" />);
+  render(<AccountMenu user={owner.user} />);
   fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
   expect(screen.getByRole("link", { name: "Space Owner Dashboard" })).toHaveAttribute("href", "/owner/dashboard");
   expect(screen.getByRole("link", { name: "Booking saya" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
 });
 
 test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space owner", async () => {
   setSession(customer);
   stubApi({ "GET /users/me": profile });
   const { unmount } = render(<ProfileSettings />);
-  expect(await screen.findByRole("button", { name: "Jadi Space Owner" })).toBeInTheDocument();
+  expect(await screen.findByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", "/owner/onboarding");
+  expect(screen.getByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
   expect(screen.queryByRole("textbox", { name: /Nama brand/ })).not.toBeInTheDocument();
   unmount();
 
   setSession(owner);
-  stubApi({ "GET /users/me": { ...profile, is_spaceowner: true, business_name: "Studio Raka" } });
+  stubApi({ "GET /users/me": { ...profile, is_spaceowner: true, business_name: "Studio Raka", has_password: false } });
   render(<ProfileSettings />);
   expect(await screen.findByRole("link", { name: "Space Owner Dashboard" })).toHaveAttribute("href", "/owner/dashboard");
   expect(screen.getByRole("textbox", { name: /Nama brand/ })).toHaveValue("Studio Raka");
+  // Akun dari Google atau Apple tidak punya password untuk diganti.
+  expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
 });
 
 test("profil: foto diunggah dengan preview, ikut berubah di sesi, lalu dihapus", async () => {

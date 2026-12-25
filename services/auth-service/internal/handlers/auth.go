@@ -40,11 +40,12 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	r.GET("/internal/session", h.checkSession)
 	r.GET("/internal/users", h.lookupUsers)
 	r.POST("/internal/refunds", h.creditRefund)
-	admin := r.Group("/api/v1/admin/users", middleware.Auth(jwtSecret, models.RoleSuperadmin, models.RoleCoAdmin))
+	adminOnly := middleware.Admin(jwtSecret, auth.AdminGate)
+	admin := r.Group("/api/v1/admin/users", adminOnly)
 	admin.GET("", h.listUsers)
 	admin.PATCH("/:id", h.adminUpdateUser)
 	admin.PATCH("/:id/status", h.setUserStatus)
-	r.POST("/api/v1/admin/invitations", middleware.Auth(jwtSecret, models.RoleSuperadmin, models.RoleCoAdmin), h.inviteAdmin)
+	r.POST("/api/v1/admin/invitations", adminOnly, h.inviteAdmin)
 	member := middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner)
 	r.GET("/api/v1/users/me", middleware.Auth(jwtSecret), h.profile)
 	r.GET("/api/v1/users/me/balance", middleware.Auth(jwtSecret), h.balance)
@@ -52,7 +53,15 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	r.POST("/api/v1/users/me/become-spaceowner", middleware.Auth(jwtSecret, models.RoleCustomer), h.becomeSpaceowner)
 	r.POST("/api/v1/users/me/avatar", middleware.Auth(jwtSecret), h.uploadAvatar)
 	r.DELETE("/api/v1/users/me/avatar", middleware.Auth(jwtSecret), h.deleteAvatar)
-	r.PATCH("/api/v1/users/me/password", member, h.changePassword)
+	// Terbuka untuk semua role: co_admin yang password-nya kedaluwarsa menggantinya di sini.
+	r.PATCH("/api/v1/users/me/password", middleware.Auth(jwtSecret), h.changePassword)
+	r.POST("/api/v1/users/me/complete-profile", middleware.Auth(jwtSecret, models.RoleCustomer), h.completeProfile)
+
+	g.GET("/oauth/:provider", h.oauthStart)
+	g.GET("/oauth/:provider/mock", h.oauthMock)
+	g.GET("/oauth/:provider/callback", h.oauthCallback)
+	g.POST("/oauth/:provider/callback", h.oauthCallback) // Apple, dan halaman simulasi
+	g.POST("/oauth/exchange", h.oauthExchange)
 }
 
 func (h *Handler) register(c *gin.Context) {

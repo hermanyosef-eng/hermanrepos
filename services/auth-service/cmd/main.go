@@ -43,7 +43,8 @@ func run() error {
 	defer pool.Close()
 
 	users := repository.NewUsers(pool)
-	auth, err := services.NewAuth(cfg, users, mail.NewSender(cfg.Mail))
+	mailer := mail.NewSender(cfg.Mail)
+	auth, err := services.NewAuth(cfg, users, mailer)
 	if err != nil {
 		return err
 	}
@@ -78,7 +79,15 @@ func run() error {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
+	if err := os.MkdirAll(cfg.KYCDir, 0o700); err != nil {
+		return err
+	}
+	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, KYCDir: cfg.KYCDir, Dev: cfg.Env == "development"},
+		users, bus, mailer, services.DummyPaymentProvider{})
+	go bus.Consume(ctx, "auth-service.otp", services.OTPEvents, identity.HandleOTP)
+
 	handlers.Routes(r, auth, cfg.JWTSecret, cfg.PublicAppURL)
-	handlers.InboxRoutes(r, inbox, cfg.JWTSecret)
+	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
+	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	return serve(ctx, cfg.Port, r)
 }

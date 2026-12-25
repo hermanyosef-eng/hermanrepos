@@ -20,18 +20,18 @@ import (
 const MaxAvatarBytes = 5 << 20
 
 var (
-	ErrAvatarType = errors.New("foto profil bukan gambar yang didukung")
-	ErrAvatarSize = errors.New("foto profil terlalu besar")
+	ErrImageType = errors.New("file bukan gambar yang didukung")
+	ErrImageSize = errors.New("gambar terlalu besar")
 
-	avatarExts  = []string{".jpg", ".jpeg", ".png", ".webp"}
-	avatarTypes = map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+	imageExts  = []string{".jpg", ".jpeg", ".png", ".webp"}
+	imageTypes = map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 	// Awalan "avatar" membedakannya dari foto space di folder yang sama. Pola namanya diterima GET /media/:name.
 	avatarNameRe = regexp.MustCompile(`^avatar[a-z0-9]+\.(jpg|png|webp)$`)
 )
 
 // SetAvatar menyimpan foto profil baru lalu menghapus file yang lama.
 func (a *Auth) SetAvatar(ctx context.Context, id, fileName string, r io.Reader) (string, error) {
-	name, err := saveAvatar(a.cfg.UploadDir, fileName, r)
+	name, err := saveImage(a.cfg.UploadDir, "avatar", fileName, r, MaxAvatarBytes)
 	if err != nil {
 		return "", err
 	}
@@ -53,21 +53,21 @@ func (a *Auth) RemoveAvatar(ctx context.Context, id string) error {
 	return err
 }
 
-// saveAvatar memeriksa ekstensi dan isi file. Ekstensi yang disimpan mengikuti isinya, bukan nama dari client.
-func saveAvatar(dir, fileName string, r io.Reader) (name string, err error) {
-	if !slices.Contains(avatarExts, strings.ToLower(filepath.Ext(fileName))) {
-		return "", ErrAvatarType
+// saveImage memeriksa ekstensi dan isi file. Ekstensi yang disimpan mengikuti isinya, bukan nama dari client.
+func saveImage(dir, prefix, fileName string, r io.Reader, maxBytes int64) (name string, err error) {
+	if !slices.Contains(imageExts, strings.ToLower(filepath.Ext(fileName))) {
+		return "", ErrImageType
 	}
-	raw, err := io.ReadAll(io.LimitReader(r, MaxAvatarBytes+1))
+	raw, err := io.ReadAll(io.LimitReader(r, maxBytes+1))
 	if err != nil {
 		return "", err
 	}
-	ext, ok := avatarTypes[http.DetectContentType(raw)]
+	ext, ok := imageTypes[http.DetectContentType(raw)]
 	if !ok {
-		return "", ErrAvatarType
+		return "", ErrImageType
 	}
-	if len(raw) > MaxAvatarBytes {
-		return "", ErrAvatarSize
+	if int64(len(raw)) > maxBytes {
+		return "", ErrImageSize
 	}
 	tmp, err := os.CreateTemp(dir, ".upload-*")
 	if err != nil {
@@ -78,11 +78,11 @@ func saveAvatar(dir, fileName string, r io.Reader) (name string, err error) {
 	if err = errors.Join(err, tmp.Close()); err != nil {
 		return "", err
 	}
-	name = "avatar" + strings.ToLower(rand.Text()) + ext
+	name = prefix + strings.ToLower(rand.Text()) + ext
 	return name, os.Rename(tmp.Name(), filepath.Join(dir, name))
 }
 
-// deleteAvatarFile hanya menghapus file buatan saveAvatar. File yang gagal dihapus tidak menggagalkan request.
+// deleteAvatarFile hanya menghapus foto profil buatan SetAvatar. File yang gagal dihapus tidak menggagalkan request.
 func (a *Auth) deleteAvatarFile(url *string) {
 	if url == nil || !avatarNameRe.MatchString(path.Base(*url)) {
 		return

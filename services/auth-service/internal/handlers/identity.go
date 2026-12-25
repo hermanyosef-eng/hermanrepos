@@ -1,0 +1,219 @@
+package handlers
+
+import (
+	"errors"
+	"log/slog"
+	"net/http"
+	"regexp"
+
+	"github.com/gin-gonic/gin"
+
+	"lockinspace/auth-service/internal/middleware"
+	"lockinspace/auth-service/internal/models"
+	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/response"
+	"lockinspace/auth-service/internal/services"
+)
+
+type identityHandler struct{ identity *services.Identity }
+
+// IdentityRoutes memasang endpoint OTP, KYC, dan rekening bank.
+func IdentityRoutes(r *gin.Engine, identity *services.Identity, jwtSecret string, gate middleware.Gate) {
+	h := &identityHandler{identity}
+	login := middleware.Auth(jwtSecret)
+	member := middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner)
+	// Superadmin tidak perlu KYC.
+	applicant := middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner, models.RoleCoAdmin)
+	admin := middleware.Admin(jwtSecret, gate)
+	v1 := r.Group("/api/v1")
+
+	v1.POST("/auth/otp/send", login, h.sendOTP)
+	v1.POST("/auth/otp/verify", login, h.verifyOTP)
+
+	v1.POST("/kyc/files", applicant, h.uploadKYCFile)
+	v1.GET("/kyc/files/:name", login, h.kycFile)
+	v1.POST("/kyc/submit", applicant, h.submitKYC)
+	v1.GET("/kyc/me", login, h.myKYC)
+	v1.GET("/admin/kyc", admin, h.kycQueue)
+	v1.PATCH("/admin/kyc/:id/review", admin, pathID, h.reviewKYC)
+
+	v1.GET("/banks", h.banks)
+	v1.POST("/bank-accounts/link", member, h.linkBank)
+	v1.GET("/bank-accounts/me", member, h.bankAccounts)
+	v1.DELETE("/bank-accounts/:id", member, pathID, h.deleteBank)
+}
+
+var otpCodeRe = regexp.MustCompile(`^[0-9]{6}$`)
+
+func validChannel(s string) bool { return s == models.ChannelEmail || s == models.ChannelWhatsApp }
+
+func (h *identityHandler) sendOTP(c *gin.Context) {
+	var in struct {
+		Channel string `json:"channel"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil || !validChannel(in.Channel) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "channel harus email atau whatsapp")
+		return
+	}
+	sent, err := h.identity.SendOTP(c, middleware.UserID(c), in.Channel)
+	replyIdentity(c, http.StatusOK, "Kode dikirim", sent, err)
+}
+
+func (h *identityHandler) verifyOTP(c *gin.Context) {
+	var in struct {
+		Channel string `json:"channel"`
+		Code    string `json:"code"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil || !validChannel(in.Channel) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "channel harus email atau whatsapp")
+		return
+	}
+	if !otpCodeRe.MatchString(in.Code) {
+		replyIdentity(c, 0, "", nil, services.ErrOTPInvalid)
+		return
+	}
+	u, err := h.identity.VerifyOTP(c, middleware.UserID(c), in.Channel, in.Code)
+	replyIdentity(c, http.StatusOK, "Verifikasi berhasil", u.Profile(), err)
+}
+
+// uploadKYCFile menerima satu foto. Nama yang dikembalikan dipakai di POST /kyc/submit.
+func (h *identityHandler) uploadKYCFile(c *gin.Context) {
+	part := imagePart(c, services.MaxKYCBytes)
+	if part == nil {
+		return
+	}
+	name, err := h.identity.SaveKYCFile(c, middleware.UserID(c), part.FileName(), part)
+	replyIdentity(c, http.StatusCreated, "Foto tersimpan", gin.H{"name": name}, err)
+}
+
+func (h *identityHandler) kycFile(c *gin.Context) {
+	file, err := h.identity.KYCFile(c, middleware.UserID(c), c.Param("name"))
+	if err != nil {
+		replyIdentity(c, 0, "", nil, err)
+		return
+	}
+	c.Header("Cache-Control", "private, no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
+	c.File(file)
+}
+
+func (h *identityHandler) submitKYC(c *gin.Context) {
+	var in models.KYCInput
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
+		return
+	}
+	k, err := h.identity.SubmitKYC(c, middleware.UserID(c), in)
+	replyIdentity(c, http.StatusCreated, "Data identitas dikirim", k, err)
+}
+
+func (h *identityHandler) myKYC(c *gin.Context) {
+	k, err := h.identity.MyKYC(c, middleware.UserID(c))
+	replyIdentity(c, http.StatusOK, "OK", k, err)
+}
+
+func (h *identityHandler) kycQueue(c *gin.Context) {
+	status := c.Query("status")
+	if !services.ValidKYCStatus(status) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "status harus PENDING, VERIFIED, atau REJECTED")
+		return
+	}
+	list, err := h.identity.KYCQueue(c, middleware.Role(c), status)
+	replyIdentity(c, http.StatusOK, "OK", list, err)
+}
+
+func (h *identityHandler) reviewKYC(c *gin.Context) {
+	var in models.KYCDecision
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
+		return
+	}
+	k, err := h.identity.ReviewKYC(c, middleware.UserID(c), c.Param("id"), in)
+	msg := "Identitas disetujui"
+	if in.Status == models.KYCRejected {
+		msg = "Pengajuan ditolak"
+	}
+	replyIdentity(c, http.StatusOK, msg, k, err)
+}
+
+func (h *identityHandler) banks(c *gin.Context) {
+	list, err := h.identity.Banks(c)
+	replyIdentity(c, http.StatusOK, "OK", list, err)
+}
+
+func (h *identityHandler) linkBank(c *gin.Context) {
+	var in struct {
+		BankCode      string `json:"bank_code" binding:"required"`
+		AccountNumber string `json:"account_number" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "bank_code dan account_number wajib diisi")
+		return
+	}
+	b, err := h.identity.LinkBankAccount(c, middleware.UserID(c), in.BankCode, in.AccountNumber)
+	replyIdentity(c, http.StatusCreated, "Rekening terhubung", b, err)
+}
+
+func (h *identityHandler) bankAccounts(c *gin.Context) {
+	list, err := h.identity.BankAccounts(c, middleware.UserID(c))
+	replyIdentity(c, http.StatusOK, "OK", list, err)
+}
+
+func (h *identityHandler) deleteBank(c *gin.Context) {
+	err := h.identity.DeleteBankAccount(c, middleware.UserID(c), c.Param("id"))
+	replyIdentity(c, http.StatusOK, "Rekening diputus", nil, err)
+}
+
+// replyIdentity mengirim data, atau menerjemahkan error ke status HTTP.
+func replyIdentity(c *gin.Context, status int, msg string, data any, err error) {
+	var invalid services.InvalidError
+	var tooLarge *http.MaxBytesError
+	fail := func(status int, code, msg string) { response.Fail(c, status, code, msg) }
+	switch {
+	case err == nil:
+		response.OK(c, status, msg, data)
+	case errors.As(err, &invalid):
+		response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Data belum memenuhi syarat", invalid...)
+	case errors.Is(err, services.ErrDelivery):
+		slog.Error("kode OTP gagal dikirim", "err", err)
+		fail(http.StatusBadGateway, "OTP_DELIVERY", "Kode gagal dikirim. Coba lagi.")
+	case errors.Is(err, services.ErrOTPInvalid):
+		fail(http.StatusUnprocessableEntity, "OTP_INVALID", "Kode salah. Periksa lagi.")
+	case errors.Is(err, services.ErrOTPExpired):
+		fail(http.StatusGone, "OTP_EXPIRED", "Kode sudah tidak berlaku. Minta kode baru.")
+	case errors.Is(err, services.ErrOTPLocked):
+		fail(http.StatusTooManyRequests, "OTP_LOCKED", "Terlalu banyak kode salah. Minta kode baru.")
+	case errors.Is(err, repository.ErrOTPTooSoon):
+		fail(http.StatusTooManyRequests, "OTP_TOO_SOON", "Kode baru saja dikirim. Tunggu sebentar sebelum meminta lagi.")
+	case errors.Is(err, services.ErrAlreadyVerified):
+		fail(http.StatusConflict, "ALREADY_VERIFIED", "Ini sudah terverifikasi")
+	case errors.Is(err, services.ErrPhoneMissing):
+		fail(http.StatusConflict, "PHONE_MISSING", "Isi nomor WhatsApp dulu")
+	case errors.Is(err, services.ErrChannelInactive):
+		fail(http.StatusServiceUnavailable, "OTP_CHANNEL_UNAVAILABLE", "Verifikasi WhatsApp belum tersedia")
+	case errors.Is(err, services.ErrKYCNotRequired):
+		fail(http.StatusForbidden, "KYC_NOT_REQUIRED", "Superadmin tidak perlu verifikasi KTP")
+	case errors.Is(err, services.ErrKYCFile):
+		fail(http.StatusNotFound, "KYC_FILE_NOT_FOUND", "Foto tidak ditemukan. Upload lagi.")
+	case errors.Is(err, services.ErrKYCTooManyFiles):
+		fail(http.StatusTooManyRequests, "KYC_TOO_MANY_FILES", "Terlalu banyak foto diupload. Coba lagi besok.")
+	case errors.Is(err, services.ErrImageType):
+		fail(http.StatusUnsupportedMediaType, "KYC_FILE_TYPE", "Foto harus JPG, PNG, atau WebP")
+	case errors.Is(err, services.ErrImageSize), errors.As(err, &tooLarge):
+		fail(http.StatusRequestEntityTooLarge, "KYC_FILE_TOO_LARGE", "Ukuran foto maksimal 10 MB")
+	case errors.Is(err, repository.ErrKYCActive):
+		fail(http.StatusConflict, "KYC_ACTIVE", "Data identitasmu sudah dikirim")
+	case errors.Is(err, repository.ErrKYCReviewed):
+		fail(http.StatusConflict, "KYC_REVIEWED", "Pengajuan ini sudah diputuskan. Muat ulang halaman.")
+	case errors.Is(err, services.ErrNotAllowed):
+		fail(http.StatusForbidden, "KYC_NOT_ALLOWED", "Pengajuan ini harus diputuskan superadmin lain")
+	case errors.Is(err, services.ErrBankUnknown):
+		fail(http.StatusUnprocessableEntity, "BANK_UNKNOWN", "Bank tidak dikenal")
+	case errors.Is(err, repository.ErrBankLinked):
+		fail(http.StatusConflict, "BANK_LINKED", "Rekening ini sudah terhubung")
+	case errors.Is(err, repository.ErrNotFound):
+		fail(http.StatusNotFound, "NOT_FOUND", "Data tidak ditemukan")
+	default:
+		response.Internal(c, err)
+	}
+}

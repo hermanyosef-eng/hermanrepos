@@ -1,16 +1,25 @@
 import { getTranslations } from "next-intl/server";
 import { titled } from "@/lib/meta";
+import { safeNext } from "@/lib/safeNext";
 import { AuthForm } from "./AuthForm";
 
 export const generateMetadata = titled("auth");
 
+// Alasan yang dikirim auth-service saat login provider gagal.
+const OAUTH_ERRORS: Record<string, "OAUTH_FAILED" | "OAUTH_UNAVAILABLE" | "OAUTH_TAKEN" | "ACCOUNT_INACTIVE" | undefined> = {
+  failed: "OAUTH_FAILED",
+  unavailable: "OAUTH_UNAVAILABLE",
+  taken: "OAUTH_TAKEN",
+  inactive: "ACCOUNT_INACTIVE",
+};
+
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function AuthPage({ searchParams }: { searchParams: Search }) {
-  const { mode, role, next, verified } = await searchParams;
+  const { mode, role, next, verified, oauth } = await searchParams;
   const t = await getTranslations("auth");
-  // Hanya path internal: cegah open redirect lewat ?next=//situs-lain.com
-  const safeNext = typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : undefined;
+  const errors = await getTranslations("errors");
+  const oauthError = typeof oauth === "string" ? OAUTH_ERRORS[oauth] : undefined;
   return (
     <div className="mx-auto max-w-lg py-6">
       {verified === "1" && (
@@ -23,10 +32,15 @@ export default async function AuthPage({ searchParams }: { searchParams: Search 
           {t("notVerified")}
         </p>
       )}
+      {oauthError && (
+        <p role="alert" className="mb-4 rounded-2xl bg-danger/10 p-4 text-rose-800 dark:bg-danger-soft/15 dark:text-rose-200 font-semibold">
+          {errors(oauthError)}
+        </p>
+      )}
       <AuthForm
         initialMode={mode === "register" ? "register" : "login"}
         initialRole={role === "PROVIDER" ? "PROVIDER" : "RENTER"}
-        next={safeNext}
+        next={safeNext(next)}
       />
     </div>
   );

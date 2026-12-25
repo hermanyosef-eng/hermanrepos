@@ -2,9 +2,16 @@ package services
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"lockinspace/auth-service/internal/models"
+)
+
+var (
+	ErrEmailUnverified = errors.New("email belum diverifikasi")
+	ErrPhoneUnverified = errors.New("nomor telepon belum diverifikasi")
+	ErrKYCMissing      = errors.New("KYC belum diajukan")
 )
 
 // InvalidError berisi semua isian yang perlu diperbaiki.
@@ -13,6 +20,7 @@ type InvalidError []string
 func (e InvalidError) Error() string { return strings.Join(e, "; ") }
 
 // BecomeSpaceowner mengaktifkan mode space owner tanpa mengganti role, lalu mengembalikan sesi dengan claim barunya.
+// Email dan telepon harus sudah terverifikasi, dan KYC sudah diajukan walaupun belum diputuskan admin.
 // Aman diulang: user yang sudah aktif hanya memperbarui datanya, misalnya karena jawaban sebelumnya tidak sampai.
 func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (Session, error) {
 	u, err := a.users.ByID(ctx, id)
@@ -24,6 +32,16 @@ func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.Spaceo
 	}
 	if errs := in.Normalize(u); len(errs) > 0 {
 		return Session{}, InvalidError(errs)
+	}
+	if !u.IsSpaceowner {
+		switch {
+		case !u.IsVerified:
+			return Session{}, ErrEmailUnverified
+		case !u.PhoneVerified || (in.Phone != "" && *u.Phone != in.Phone): // Nomor baru harus diverifikasi dulu.
+			return Session{}, ErrPhoneUnverified
+		case !u.KYCSubmitted():
+			return Session{}, ErrKYCMissing
+		}
 	}
 	if u, err = a.users.BecomeSpaceowner(ctx, id, in); err != nil {
 		return Session{}, err

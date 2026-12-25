@@ -4,16 +4,16 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useSession } from "@/lib/useSession";
-import { BecomeOwnerButton } from "./BecomeOwner";
 
 /** guest = belum login, owner = sudah login tetapi belum mengaktifkan mode space owner. */
 export function ForbiddenState({ reason }: { reason: "guest" | "owner" }) {
   const t = useTranslations("forbidden");
+  const nav = useTranslations("nav");
   const session = useSession();
   const pathname = usePathname();
   const query = useSearchParams().toString();
   const here = query ? `${pathname}?${query}` : pathname;
-  // Aktivasi butuh token di browser. Kalau sesinya hilang di sini, user perlu masuk lagi.
+  // Wizard-nya butuh token di browser. Kalau sesinya hilang di sini, user perlu masuk lagi.
   const guest = reason === "guest" || session === null;
   return (
     <div className="glass-panel mx-auto mt-6 grid max-w-xl justify-items-center gap-3 px-6 py-14 text-center sm:px-12">
@@ -28,8 +28,9 @@ export function ForbiddenState({ reason }: { reason: "guest" | "owner" }) {
             {t("login")}
           </Link>
         ) : (
-          // Dimuat ulang supaya server memeriksa token baru dan membuka halaman yang tadi dituju.
-          session && <BecomeOwnerButton token={session.access_token} onDone={() => window.location.reload()} />
+          <Link href={`/owner/onboarding?next=${encodeURIComponent(here)}`} className="btn">
+            {nav("becomeOwner")}
+          </Link>
         )}
         <Link href="/" className="btn-quiet px-6">
           {t("home")}

@@ -4,8 +4,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 func TestRuteRawanDibatasi(t *testing.T) {
@@ -60,5 +62,39 @@ func TestTiketTanpaLogin(t *testing.T) {
 		if w.Code != tc.want {
 			t.Errorf("%s %s (%q): %d, seharusnya %d", tc.method, tc.path, tc.auth, w.Code, tc.want)
 		}
+	}
+}
+
+// Area admin ada di tiga service, jadi co_admin yang tertahan harus sudah ditolak di gateway.
+func TestCoAdminTertahanDiGateway(t *testing.T) {
+	const secret = "rahasia"
+	gate := "PASSWORD_CHANGE_REQUIRED"
+	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if gate != "" {
+			w.Header().Set("X-Admin-Gate", gate)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer auth.Close()
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"exp": time.Now().Add(time.Hour).Unix()}).SignedString([]byte(secret))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := checkJWT(secret, newSessions(auth.URL))(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
+	status := func(path string) int {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1"+path, nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		return w.Code
+	}
+	for path, want := range map[string]int{"/admin/spaces": 403, "/admin/notifications": 403, "/admin/users": 403, "/users/me/password": 200, "/kyc/me": 200} {
+		if got := status(path); got != want {
+			t.Errorf("%s: %d, seharusnya %d", path, got, want)
+		}
+	}
+	gate = ""
+	if got := status("/admin/spaces"); got != http.StatusOK {
+		t.Errorf("setelah password diganti: %d, seharusnya langsung 200", got)
 	}
 }

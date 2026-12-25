@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"mime/multipart"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -27,6 +28,12 @@ func (h *Handler) becomeSpaceowner(c *gin.Context) {
 		response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Data space owner belum lengkap", invalid...)
 	case errors.Is(err, services.ErrInactive):
 		response.Fail(c, http.StatusForbidden, "ACCOUNT_INACTIVE", "Akun ini dinonaktifkan. Hubungi admin LockinSpace.")
+	case errors.Is(err, services.ErrEmailUnverified):
+		response.Fail(c, http.StatusForbidden, "EMAIL_UNVERIFIED", "Verifikasi email dulu sebelum menjadi space owner")
+	case errors.Is(err, services.ErrPhoneUnverified):
+		response.Fail(c, http.StatusForbidden, "PHONE_UNVERIFIED", "Verifikasi nomor WhatsApp dulu sebelum menjadi space owner")
+	case errors.Is(err, services.ErrKYCMissing):
+		response.Fail(c, http.StatusForbidden, "KYC_NOT_SUBMITTED", "Kirim KTP dan foto dulu sebelum menjadi space owner")
 	default:
 		failUser(c, err)
 	}
@@ -36,17 +43,25 @@ type avatarView struct {
 	AvatarURL *string `json:"avatar_url"`
 }
 
-// uploadAvatar menerima satu gambar (multipart, field "file").
-func (h *Handler) uploadAvatar(c *gin.Context) {
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, services.MaxAvatarBytes+(1<<20))
+// imagePart membaca satu gambar (multipart, field "file"). nil berarti error sudah dikirim.
+func imagePart(c *gin.Context, maxBytes int64) *multipart.Part {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBytes+(1<<20))
 	reader, err := c.Request.MultipartReader()
 	if err != nil {
 		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Kirim foto sebagai multipart/form-data")
-		return
+		return nil
 	}
 	part, err := reader.NextPart()
 	if err != nil || part.FormName() != "file" {
 		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Field file wajib diisi")
+		return nil
+	}
+	return part
+}
+
+func (h *Handler) uploadAvatar(c *gin.Context) {
+	part := imagePart(c, services.MaxAvatarBytes)
+	if part == nil {
 		return
 	}
 	url, err := h.auth.SetAvatar(c, middleware.UserID(c), part.FileName(), part)
@@ -54,9 +69,9 @@ func (h *Handler) uploadAvatar(c *gin.Context) {
 	switch {
 	case err == nil:
 		response.OK(c, http.StatusOK, "Foto profil disimpan", avatarView{&url})
-	case errors.Is(err, services.ErrAvatarType):
+	case errors.Is(err, services.ErrImageType):
 		response.Fail(c, http.StatusUnsupportedMediaType, "AVATAR_TYPE", "Foto profil harus JPG, PNG, atau WebP")
-	case errors.Is(err, services.ErrAvatarSize), errors.As(err, &tooLarge):
+	case errors.Is(err, services.ErrImageSize), errors.As(err, &tooLarge):
 		response.Fail(c, http.StatusRequestEntityTooLarge, "AVATAR_TOO_LARGE", "Ukuran foto profil maksimal 5 MB")
 	default:
 		failUser(c, err)
