@@ -41,6 +41,19 @@ func Owner(secret string) gin.HandlerFunc {
 	return guard(secret, func(cl claims) bool { return cl.IsSpaceowner || slices.Contains(owners, cl.Role) })
 }
 
+// HiddenAdmin menjawab 404 untuk siapa pun selain superadmin dan co_admin, supaya fiturnya tidak ketahuan ada.
+func HiddenAdmin(secret string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		cl, ok := parse(secret, c.GetHeader("Authorization"))
+		if !ok || !slices.Contains(Admins, cl.Role) {
+			response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
+			return
+		}
+		c.Set(userIDKey, cl.Subject)
+		c.Set(roleKey, cl.Role)
+	}
+}
+
 func guard(secret string, allowed func(claims) bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		cl, ok := parse(secret, c.GetHeader("Authorization"))

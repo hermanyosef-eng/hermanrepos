@@ -13,7 +13,7 @@ import (
 func TestRuteRawanDibatasi(t *testing.T) {
 	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	r := chi.NewRouter()
-	mount(r, ok, "/auth", "/users", "/tickets", "/kyc", "/provider")
+	mount(r, ok, "/auth", "/users", "/tickets", "/kyc", "/provider", "/admin")
 	limited(r, ok, ok)
 	for _, tc := range []struct {
 		method, path string
@@ -28,6 +28,7 @@ func TestRuteRawanDibatasi(t *testing.T) {
 		{http.MethodPost, "/tickets", ticketsPerMinute},
 		{http.MethodPost, "/users/me/avatar", photosPerMinute},
 		{http.MethodPost, "/kyc/files", 0},
+		{http.MethodPost, "/admin/banners/image", bannersPerMinute},
 		{http.MethodPost, "/provider/media", mediaPerMinute},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
@@ -59,6 +60,9 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodGet, "/api/v1/tickets/me", "", http.StatusUnauthorized},
 		{http.MethodPost, "/api/v1/tickets/x/messages", "", http.StatusUnauthorized},
 		{http.MethodGet, "/api/v1/admin/tickets", "", http.StatusUnauthorized},
+		{http.MethodGet, "/api/v1/admin/banners", "", http.StatusNotFound},
+		{http.MethodDelete, "/api/v1/admin/banners/x", "", http.StatusNotFound},
+		{http.MethodGet, "/api/v1/banners/active", "", http.StatusOK},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, nil)
 		if tc.auth != "" {

@@ -47,6 +47,7 @@
    * Boleh memiliki space sendiri di `/owner/dashboard`; space milik admin langsung tayang.
    * Di `/admin/highlights`: mengatur **Landing Page Tiles** (memilih *space* atau foto mana yang tampil di grid Metro UI depan).
    * Di `/admin/highlights`: mengatur **Highlight & Info Page** (promo, artikel, pengumuman kategori baru).
+   * Di `/admin/banners`: mengatur **Header Banner** di atas halaman utama (maksimal 5 aktif, bisa dijadwalkan, link opsional).
    * Di `/admin/spaces`: moderasi/approval *space* baru sebelum tayang.
 
 **Pembatalan & refund:** customer atau pemilik space mengajukan, pihak lawan menyetujui atau menolak (`PENDING_OWNER` / `PENDING_CUSTOMER`). Jika pihak lawan nonaktif, admin yang memutuskan (`PENDING_ADMIN`). Persetujuan membatalkan booking dan melepas slotnya; pengembalian uang di payment gateway belum diotomatiskan.
@@ -123,6 +124,9 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `GET` dan `POST /admin/blog/posts`, `GET`, `PUT`, dan `DELETE /admin/blog/posts/:id`, `POST /admin/blog/preview` | Admin. `content` berupa HTML dan disanitasi backend. |
 | `GET /pages/:slug?locale=` | Publik. Slug: `faqs` (FAQ & Help), `about-us`, `privacy`. Bahasa yang belum ada memakai `en`, lalu `id`. |
 | `GET /admin/pages`, `PUT /admin/pages/:slug` | `superadmin` dan `co_admin` |
+| `GET /banners/active` | Publik. Maksimal 5 banner aktif yang sedang dalam jadwal tayang, urut `display_order` lalu yang terbaru. |
+| `GET` dan `POST /admin/banners`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/banners/:id` | `superadmin` dan `co_admin`; selain itu `404`. Banner aktif keenam dijawab `409`. |
+| `POST /admin/banners/image` (multipart `file`) | Sama. JPG/PNG/WebP, minimal 1200 x 400 px (`400` jika kurang), maksimal 10 MB. `image_url` di `POST` dan `PATCH` harus hasil upload ini; ukurannya diukur ulang server. |
 | `PUT /provider/spaces/:id` (mengganti seluruh isi; aturannya sama dengan pendaftaran, status persetujuan dan slug tetap) | Pemilik space |
 | `PATCH /spaces/:id` (hanya kolom yang dikirim; `media` dan `operating_hours` diganti utuh) | Pemilik space |
 | `PUT /provider/spaces/:id/location`, `PUT /admin/spaces/:id/location` | Pemilik space, admin |
@@ -220,6 +224,7 @@ lockinspace/
         │   ├── my-balance/              # Saldo customer dan riwayat mutasi
         │   ├── admin/                   # Ringkasan + layout sidebar (menu di lib/adminNav.ts)
         │   ├── admin/highlights/        # Highlight & tile landing page
+        │   ├── admin/banners/           # Header banner halaman utama
         │   ├── admin/spaces/            # Persetujuan & lokasi space
         │   ├── admin/invitations/       # Mengundang co-admin
         │   ├── admin/cancellations/     # Keputusan refund
@@ -238,6 +243,7 @@ lockinspace/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
         │   ├── DashboardShell.tsx       # Kerangka sidebar: admin di kiri (start), space owner di kanan (end)
         │   ├── ThemeToggle.tsx          # Light / Dark Mode Switch
+        │   ├── HomeBannerCarousel.tsx   # Banner di atas halaman utama
         │   └── MetroGrid.tsx
         └── lib/                         # api.ts, guard.ts (akses halaman), logout.ts, upload.ts + useUploads.ts (upload XHR dengan progress)
 ```
@@ -270,6 +276,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `highlights` (`id`, `title`, `content`, `banner_url`, `is_published`, `created_at`) — *Diatur Admin.*
   * `space_views` (`id`, `space_id`, `viewer_id` [NULL jika belum login], `ip_hash`, `viewed_at`)
   * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `WORDPRESS_APP_*` diisi.*
+  * `home_banners` (`id`, `title`, `category` [`seasonal`, `promo`, `announcement`, `other`], `image_url`, `image_width`, `image_height`, `link_url` [NULL berarti tidak bisa diklik], `open_in_new_tab`, `display_order`, `is_active`, `starts_at`, `ends_at`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diatur Admin.*
   * `site_pages` (`id`, `slug` [`faqs`, `about-us`, `privacy`], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
 * **`booking_db`**:

@@ -44,7 +44,12 @@ type Uploads struct{ dir, publicAPIURL string }
 func NewUploads(dir, publicAPIURL string) *Uploads { return &Uploads{dir, publicAPIURL} }
 
 // Save menentukan tipe dari isi file. Nama dan Content-Type dari client tidak pernah dipakai.
-func (u *Uploads) Save(r io.Reader) (m models.Media, err error) {
+func (u *Uploads) Save(r io.Reader) (models.Media, error) {
+	return u.save(r, func(fileType, *os.File) error { return nil })
+}
+
+// save memanggil inspect setelah isinya tertulis dan sebelum file bisa diakses publik. File yang ditolak inspect langsung dihapus.
+func (u *Uploads) save(r io.Reader, inspect func(fileType, *os.File) error) (m models.Media, err error) {
 	head := make([]byte, 512)
 	n, err := io.ReadFull(r, head)
 	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
@@ -68,6 +73,9 @@ func (u *Uploads) Save(r io.Reader) (m models.Media, err error) {
 	}
 	if size > t.limit {
 		return m, ErrFileSize
+	}
+	if err := inspect(t, tmp); err != nil {
+		return m, err
 	}
 	if err := tmp.Close(); err != nil {
 		return m, err

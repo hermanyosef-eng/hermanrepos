@@ -125,7 +125,7 @@ describe("selaras dengan teks di services/", () => {
 
   test("setiap aturan formulir di backend punya terjemahan", () => {
     // Hanya bisa muncul kalau API dipanggil langsung, karena formulirnya memakai pilihan tetap.
-    const notInForms = /^(Role|Bahasa harus|Kategori harus|Status|Zona waktu|Negara harus|State harus|Hari operasional|Media ke-|space_id|col_span|URL banner|Status pembayaran)/;
+    const notInForms = /^(Role|Bahasa harus|Kategori harus|Urutan harus|Status|Zona waktu|Negara harus|State harus|Hari operasional|Media ke-|space_id|col_span|URL banner|Status pembayaran)/;
     const rules = [...go.matchAll(/(?:append\(errs, (?:fmt\.Sprintf\()?|check\([^\n]*, )"([^"]+)"/g)].map((m) => m[1].replace(/%d/g, "3"));
     expect(rules.length).toBeGreaterThan(30);
     expect(rules.filter((r) => !notInForms.test(r) && !matchRule(r))).toEqual([]);

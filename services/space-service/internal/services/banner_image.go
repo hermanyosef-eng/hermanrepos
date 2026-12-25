@@ -1,0 +1,72 @@
+package services
+
+import (
+	"errors"
+	"image"
+	_ "image/jpeg"
+	_ "image/png"
+	"io"
+	"os"
+	"strings"
+
+	_ "golang.org/x/image/webp"
+
+	"lockinspace/space-service/internal/models"
+)
+
+var (
+	ErrImageSize   = errors.New("dimensi gambar di bawah batas minimum")
+	ErrNotUploaded = errors.New("gambar bukan hasil upload")
+)
+
+type BannerImage struct {
+	ImageURL    string `json:"image_url"`
+	ImageWidth  int    `json:"image_width"`
+	ImageHeight int    `json:"image_height"`
+}
+
+// SaveBanner menyimpan gambar banner. Tipe dan dimensinya dibaca dari isi file; SVG dan video ditolak.
+func (u *Uploads) SaveBanner(r io.Reader) (img BannerImage, err error) {
+	m, err := u.save(r, func(t fileType, f *os.File) error {
+		if t.media != models.MediaImage {
+			return ErrFileType
+		}
+		img.ImageWidth, img.ImageHeight, err = bannerSize(f)
+		return err
+	})
+	img.ImageURL = m.URL
+	return img, err
+}
+
+// BannerSize mengukur ulang gambar yang sudah diupload, jadi image_url dari client tidak bisa melewati pemeriksaan ukuran.
+func (u *Uploads) BannerSize(url string) (width, height int, err error) {
+	name, ours := strings.CutPrefix(url, u.publicAPIURL+"/media/")
+	path, valid := u.Path(name)
+	if !ours || !valid {
+		return 0, 0, ErrNotUploaded
+	}
+	f, err := os.Open(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, 0, ErrNotUploaded
+	}
+	if err != nil {
+		return 0, 0, err
+	}
+	defer f.Close()
+	return bannerSize(f)
+}
+
+// bannerSize hanya membaca header gambar, tidak membongkar pikselnya.
+func bannerSize(f *os.File) (width, height int, err error) {
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return 0, 0, err
+	}
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil {
+		return 0, 0, ErrFileType
+	}
+	if cfg.Width < models.MinBannerWidth || cfg.Height < models.MinBannerHeight {
+		return 0, 0, ErrImageSize
+	}
+	return cfg.Width, cfg.Height, nil
+}
