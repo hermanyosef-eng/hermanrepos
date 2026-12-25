@@ -54,14 +54,17 @@ const selectSpace = `
 	       COALESCE((SELECT json_agg(json_build_object('day_of_week', h.day_of_week, 'open_time', left(h.open_time::text, 5),
 	                 'close_time', left(h.close_time::text, 5)) ORDER BY h.day_of_week)
 	                 FROM space_operating_hours h WHERE h.space_id = s.id), '[]'),
-	       ` + available + `, s.latitude, s.longitude, s.google_maps_url, s.approved_at
+	       ` + available + `, s.latitude, s.longitude, s.google_maps_url, s.approved_at,
+	       COALESCE(s.country, 'ID'), COALESCE(s.province_state, ''), COALESCE(s.regency_district, ''), COALESCE(s.subdistrict, ''),
+	       COALESCE(s.postal_code, ''), COALESCE(s.po_box, '')
 	FROM spaces s JOIN categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 	err = row.Scan(&s.ID, &s.ProviderID, &s.CategoryID, &s.CategoryName, &s.CategorySlug, &s.Title, &s.Slug,
 		&s.Description, &s.AreaSqm, &s.MaxCapacity, &s.PricePerHour, &s.MinDurationHours, &s.DurationStepHours, &s.BufferMinutes,
 		&s.LocationCity, &s.Address, &s.IsActive, &s.CreatedAt, &s.Media, &s.Timezone, &s.OperatingHours, &s.IsAvailable,
-		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt)
+		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
+		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox)
 	return s, err
 }
 
@@ -95,6 +98,7 @@ func (r *Repo) Categories(ctx context.Context) ([]models.Category, error) {
 // Filter: nilai nol berarti tidak difilter.
 type Filter struct {
 	Query, Category, City string
+	Country               string // ID, AU, atau JP
 	MinPrice, MaxPrice    int
 	// MinDuration: lama sewa paling sedikit yang diinginkan customer. Space dengan sewa minimum di atasnya tidak ikut.
 	MinDuration int
@@ -138,7 +142,8 @@ func (r *Repo) Cities(ctx context.Context) ([]string, error) {
 func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
 	return r.spaces(ctx, `
 		WHERE `+available+`
-		  AND ($1 = '' OR strpos(lower(concat_ws(' ', s.title, s.description, s.location_city, s.address, c.name)), lower($1)) > 0)
+		  AND ($1 = '' OR strpos(lower(concat_ws(' ', s.title, s.description, s.location_city, s.address,
+		                                              s.province_state, s.regency_district, s.subdistrict, c.name)), lower($1)) > 0)
 		  AND ($2 = '' OR c.slug = $2)
 		  AND s.max_capacity >= $3
 		  AND ($4 = 0 OR ($4 >= s.min_duration_hours AND ($4 - s.min_duration_hours) % s.duration_step_hours = 0))
@@ -146,8 +151,9 @@ func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
 		  AND s.price_per_hour >= $6
 		  AND ($7::bigint = 0 OR s.price_per_hour <= $7)
 		  AND ($8 = 0 OR s.min_duration_hours <= $8)
+		  AND ($11 = '' OR s.country = $11)
 		ORDER BY `+cmp.Or(orderBy[f.Sort], orderBy[SortNewest])+` LIMIT $9 OFFSET $10`,
-		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset)
+		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset, f.Country)
 }
 
 // ActiveBySlug juga mengembalikan space milik akun nonaktif (is_available false), supaya customer yang
@@ -175,12 +181,14 @@ func (r *Repo) CreateSpace(ctx context.Context, providerID, slug string, active 
 		if err := tx.QueryRow(ctx, `
 			INSERT INTO spaces (provider_id, category_id, title, slug, description, area_sqm, max_capacity, price_per_hour,
 			                    min_duration_hours, duration_step_hours, location_city, address, is_active, timezone, buffer_minutes,
-			                    latitude, longitude, google_maps_url, approved_at)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
-			        CASE WHEN $13 THEN now() END) RETURNING id::text`,
+			                    latitude, longitude, google_maps_url, country, province_state, regency_district, subdistrict,
+			                    postal_code, po_box, approved_at)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, NULLIF($20, ''),
+			        NULLIF($21, ''), NULLIF($22, ''), NULLIF($23, ''), NULLIF($24, ''), CASE WHEN $13 THEN now() END) RETURNING id::text`,
 			providerID, in.CategoryID, in.Title, slug, in.Description, in.AreaSqm, in.MaxCapacity, in.PricePerHour,
 			in.MinDurationHours, in.DurationStepHours, in.LocationCity, in.Address, active, in.Timezone, in.BufferMinutes,
-			in.Latitude, in.Longitude, in.GoogleMapsURL).Scan(&id); err != nil {
+			in.Latitude, in.Longitude, in.GoogleMapsURL, in.Country, in.ProvinceState, in.RegencyDistrict, in.Subdistrict,
+			in.PostalCode, in.POBox).Scan(&id); err != nil {
 			return err
 		}
 		batch := &pgx.Batch{}
@@ -201,11 +209,14 @@ func (r *Repo) UpdateSpace(ctx context.Context, id, providerID string, in models
 		tag, err := tx.Exec(ctx, `
 			UPDATE spaces SET category_id = $3, title = $4, description = $5, area_sqm = $6, max_capacity = $7, price_per_hour = $8,
 			                  min_duration_hours = $9, duration_step_hours = $10, location_city = $11, address = $12, timezone = $13,
-			                  buffer_minutes = $14, latitude = $15, longitude = $16, google_maps_url = $17
+			                  buffer_minutes = $14, latitude = $15, longitude = $16, google_maps_url = $17, country = $18,
+			                  province_state = NULLIF($19, ''), regency_district = NULLIF($20, ''), subdistrict = NULLIF($21, ''),
+			                  postal_code = NULLIF($22, ''), po_box = NULLIF($23, '')
 			WHERE id = $1 AND provider_id = $2`,
 			id, providerID, in.CategoryID, in.Title, in.Description, in.AreaSqm, in.MaxCapacity, in.PricePerHour,
 			in.MinDurationHours, in.DurationStepHours, in.LocationCity, in.Address, in.Timezone, in.BufferMinutes,
-			in.Latitude, in.Longitude, in.GoogleMapsURL)
+			in.Latitude, in.Longitude, in.GoogleMapsURL, in.Country, in.ProvinceState, in.RegencyDistrict, in.Subdistrict,
+			in.PostalCode, in.POBox)
 		if err != nil {
 			return err
 		}

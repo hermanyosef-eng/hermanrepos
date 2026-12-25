@@ -57,6 +57,7 @@ type Space struct {
 	BufferMinutes     int       `json:"buffer_minutes"`
 	LocationCity      string    `json:"location_city"`
 	Address           string    `json:"address"`
+	Region
 	Location
 	IsActive          bool      `json:"is_active"`
 	CreatedAt         time.Time `json:"created_at"`
@@ -103,12 +104,23 @@ type SpaceInput struct {
 	DurationStepHours int     `json:"duration_step_hours"`
 	BufferMinutes     int     `json:"buffer_minutes"` // opsional, jeda antar booking
 	LocationCity      string  `json:"location_city" binding:"max=120"`
-	Address           string  `json:"address" binding:"max=500"`
+	Address           string  `json:"address" binding:"max=500"` // jalan dan nomor
+	Region
 	Location
 	Media             []Media `json:"media" binding:"max=100,dive"`
 
 	Timezone       string           `json:"timezone" binding:"max=40"`
 	OperatingHours []OperatingHours `json:"operating_hours" binding:"max=50,dive"`
+}
+
+// Input adalah isi space sekarang dalam bentuk formulir, dasar untuk perubahan sebagian.
+func (s Space) Input() SpaceInput {
+	return SpaceInput{
+		CategoryID: s.CategoryID, Title: s.Title, Description: s.Description, AreaSqm: s.AreaSqm, MaxCapacity: s.MaxCapacity,
+		PricePerHour: s.PricePerHour, MinDurationHours: s.MinDurationHours, DurationStepHours: s.DurationStepHours,
+		BufferMinutes: s.BufferMinutes, LocationCity: s.LocationCity, Address: s.Address, Region: s.Region, Location: s.Location,
+		Media: s.Media, Timezone: s.Timezone, OperatingHours: s.OperatingHours,
+	}
 }
 
 // Validate mengembalikan semua masalah sekaligus supaya provider bisa memperbaikinya dalam satu kali jalan.
@@ -125,8 +137,12 @@ func (in *SpaceInput) Validate() []string {
 	if in.DurationStepHours == 0 {
 		in.DurationStepHours = 1
 	}
-	if in.Timezone == "" {
-		in.Timezone = DefaultTimezone
+	region := in.Region.Validate()
+	if c, ok := countries[in.Country]; ok && in.Timezone == "" {
+		in.Timezone = c.timezones[0]
+	}
+	if city := in.Region.city(); city != "" {
+		in.LocationCity = city
 	}
 	n := utf8.RuneCountInString(in.Title)
 	check(n >= 3 && n <= 100, "Judul harus 3 sampai 100 karakter")
@@ -138,10 +154,11 @@ func (in *SpaceInput) Validate() []string {
 	check(in.MinDurationHours >= 1 && in.MinDurationHours <= 24, "Durasi minimal harus 1 sampai 24 jam")
 	check(in.DurationStepHours >= 1 && in.DurationStepHours <= 24, "Kelipatan durasi harus 1 sampai 24 jam")
 	check(in.BufferMinutes >= 0 && in.BufferMinutes <= MaxBufferMinutes, "Jeda antar booking harus 0 sampai 240 menit")
-	check(in.LocationCity != "", "Kota wajib diisi")
+	errs = append(errs, region...)
+	check(in.LocationCity != "" || len(region) > 0, "Kota wajib diisi")
 	check(in.Address != "", "Alamat wajib diisi")
 	errs = append(errs, in.Location.Validate()...)
-	check(ValidTimezone(in.Timezone), "Zona waktu harus Asia/Jakarta, Asia/Makassar, atau Asia/Jayapura")
+	check(ValidTimezone(in.Country, in.Timezone), "Zona waktu tidak sesuai dengan negara space")
 	errs = append(errs, ValidateHours(in.OperatingHours, in.MinDurationHours)...)
 	return append(errs, ValidateMedia(in.Media)...)
 }

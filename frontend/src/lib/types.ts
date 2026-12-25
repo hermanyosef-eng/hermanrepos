@@ -78,8 +78,16 @@ export interface Space {
   /** Jeda antar booking. */
   buffer_minutes: number;
   duration_step_hours: number;
+  /** Nama kota untuk kartu dan filter; diisi backend dari regency_district. */
   location_city: string;
+  /** Jalan dan nomor. Alamat utuh dirangkai fullAddress(). */
   address: string;
+  country: "ID" | "AU" | "JP";
+  province_state: string;
+  regency_district: string;
+  subdistrict: string;
+  postal_code: string;
+  po_box: string;
   is_active: boolean;
   /** null berarti belum pernah disetujui admin. */
   approved_at: string | null;

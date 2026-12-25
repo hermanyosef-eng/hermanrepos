@@ -3,15 +3,11 @@ package models
 import (
 	"fmt"
 	"regexp"
-	"slices"
 )
 
 const DefaultTimezone = "Asia/Jakarta"
 
-var (
-	timezones = []string{DefaultTimezone, "Asia/Makassar", "Asia/Jayapura"} // WIB, WITA, WIT
-	clockRe   = regexp.MustCompile(`^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$`)
-)
+var clockRe = regexp.MustCompile(`^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$`)
 
 // OperatingHours adalah jam buka satu hari. Hari yang tidak terdaftar berarti tutup.
 type OperatingHours struct {
@@ -49,8 +45,6 @@ func ValidateHours(hours []OperatingHours, minDuration int) []string {
 	}
 	return errs
 }
-
-func ValidTimezone(tz string) bool { return slices.Contains(timezones, tz) }
 
 func minutes(clock string) int {
 	var h, m int

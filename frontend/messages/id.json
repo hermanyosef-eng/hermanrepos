@@ -508,8 +508,6 @@
     "register": "Daftarkan space",
     "name": "Nama space",
     "description": "Deskripsi",
-    "city": "Kota",
-    "address": "Alamat",
     "area": "Luas (m²)",
     "capacity": "Kapasitas (orang)",
     "price": "Harga per jam (Rp)",
@@ -557,11 +555,34 @@
     "status-inactive": "Tidak aktif",
     "backToList": "Kembali ke Spaces saya",
     "cardBasic": "Informasi dasar",
-    "cardPlace": "Lokasi & kapasitas",
-    "cardRules": "Harga & aturan sesi",
-    "cardMedia": "Media & jam operasional",
     "saveChanges": "Simpan perubahan",
-    "updated": "{title} disimpan."
+    "updated": "{title} disimpan.",
+    "cardPlace": "Lokasi & alamat",
+    "cardRules": "Kapasitas, harga & aturan",
+    "cardMedia": "Jam operasional & media",
+    "country": "Negara",
+    "addressID": {
+      "region": "Provinsi",
+      "city": "Kabupaten / Kota",
+      "street": "Alamat lengkap",
+      "postal": "Kode pos"
+    },
+    "subdistrict": "Kecamatan",
+    "addressAU": {
+      "region": "State / Territory",
+      "city": "Suburb / Kota",
+      "street": "Alamat jalan",
+      "postal": "Postcode"
+    },
+    "addressJP": {
+      "region": "Prefektur (都道府県)",
+      "city": "Kota / Distrik (市区町村)",
+      "street": "Jalan / Gedung",
+      "postal": "Kode pos (〒)"
+    },
+    "chooseState": "Pilih state",
+    "poBox": "PO Box (opsional)",
+    "postalHint": "Angka saja, misalnya {example}"
   },
   "admin": {
     "login": "Login admin",
@@ -859,6 +880,9 @@
     "stepRange": "Kelipatan durasi harus 1 sampai 24 jam",
     "bufferRange": "Jeda antar booking harus 0 sampai 240 menit",
     "city": "Kota wajib diisi",
+    "province": "Provinsi, state, atau prefecture wajib diisi",
+    "subdistrict": "Kecamatan wajib diisi",
+    "postalCode": "Kode pos harus {a} digit",
     "address": "Alamat wajib diisi",
     "closeAfterOpen": "Jam tutup harus setelah jam buka, format HH:MM, paling akhir 24:00",
     "noLongDay": "Tidak ada hari yang buka cukup lama untuk durasi minimal {a} jam",

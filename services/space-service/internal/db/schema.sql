@@ -126,3 +126,24 @@ ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS content_format text NOT NULL DEF
 -- sedangkan approved_at NULL berarti masih menunggu persetujuan.
 ALTER TABLE spaces ADD COLUMN IF NOT EXISTS approved_at timestamptz;
 UPDATE spaces SET approved_at = created_at WHERE is_active AND approved_at IS NULL;
+
+-- Alamat per negara. Kolomnya boleh kosong karena space lama hanya punya location_city dan address.
+-- province_state: provinsi, state, atau prefecture. regency_district: kabupaten/kota, suburb, atau city/ward.
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS country varchar(8) DEFAULT 'ID' CHECK (country IN ('ID', 'AU', 'JP'));
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS province_state varchar(120);
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS regency_district varchar(120);
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS subdistrict varchar(120); -- kecamatan, hanya Indonesia
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS postal_code varchar(32);
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS po_box varchar(64);
+-- Zona waktu Australia dan Jepang, supaya jam operasional dan slot booking mengikuti waktu setempat.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'spaces'::regclass AND conname = 'spaces_timezone_country_check') THEN
+        ALTER TABLE spaces DROP CONSTRAINT IF EXISTS spaces_timezone_check;
+        ALTER TABLE spaces ADD CONSTRAINT spaces_timezone_country_check CHECK (
+            (country = 'ID' AND timezone IN ('Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura')) OR
+            (country = 'AU' AND timezone IN ('Australia/Sydney', 'Australia/Melbourne', 'Australia/Brisbane', 'Australia/Adelaide',
+                                             'Australia/Darwin', 'Australia/Perth', 'Australia/Hobart')) OR
+            (country = 'JP' AND timezone = 'Asia/Tokyo'));
+    END IF;
+END $$;

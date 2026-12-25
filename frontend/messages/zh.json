@@ -508,8 +508,6 @@
     "register": "登记空间",
     "name": "空间名称",
     "description": "描述",
-    "city": "城市",
-    "address": "地址",
     "area": "面积（m²）",
     "capacity": "容纳人数",
     "price": "每小时价格（Rp）",
@@ -557,11 +555,34 @@
     "status-inactive": "未启用",
     "backToList": "返回我的空间",
     "cardBasic": "基本信息",
-    "cardPlace": "位置与容量",
-    "cardRules": "价格与时段规则",
-    "cardMedia": "媒体与营业时间",
     "saveChanges": "保存更改",
-    "updated": "{title}已保存。"
+    "updated": "{title}已保存。",
+    "cardPlace": "位置与地址",
+    "cardRules": "容量、价格与规则",
+    "cardMedia": "营业时间与媒体",
+    "country": "国家",
+    "addressID": {
+      "region": "省",
+      "city": "县 / 市",
+      "street": "详细地址",
+      "postal": "邮政编码"
+    },
+    "subdistrict": "区（Kecamatan）",
+    "addressAU": {
+      "region": "州 / 领地",
+      "city": "城区 / 城市",
+      "street": "街道地址",
+      "postal": "邮政编码"
+    },
+    "addressJP": {
+      "region": "都道府县（都道府県）",
+      "city": "市区町村",
+      "street": "街道 / 楼宇",
+      "postal": "邮政编码（〒）"
+    },
+    "chooseState": "选择州",
+    "poBox": "邮政信箱（选填）",
+    "postalHint": "仅限数字，例如 {example}"
   },
   "admin": {
     "login": "管理员登录",
@@ -859,6 +880,9 @@
     "stepRange": "时长递增单位须为 1 到 24 小时",
     "bufferRange": "预订间隔须为 0 到 240 分钟",
     "city": "请填写城市",
+    "province": "请填写省、州或都道府县",
+    "subdistrict": "请填写区（Kecamatan）",
+    "postalCode": "邮政编码须为 {a} 位数字",
     "address": "请填写地址",
     "closeAfterOpen": "关门时间必须晚于开门时间，最晚 24:00",
     "noLongDay": "没有任何一天的营业时间能满足最短 {a} 小时",

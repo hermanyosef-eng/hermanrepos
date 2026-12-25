@@ -508,8 +508,6 @@
     "register": "Ajouter un espace",
     "name": "Nom de l’espace",
     "description": "Description",
-    "city": "Ville",
-    "address": "Adresse",
     "area": "Surface (m²)",
     "capacity": "Capacité (personnes)",
     "price": "Prix par heure (Rp)",
@@ -557,11 +555,34 @@
     "status-inactive": "Inactif",
     "backToList": "Retour à Mes espaces",
     "cardBasic": "Informations de base",
-    "cardPlace": "Lieu et capacité",
-    "cardRules": "Prix et règles de session",
-    "cardMedia": "Médias et horaires",
     "saveChanges": "Enregistrer",
-    "updated": "{title} est enregistré."
+    "updated": "{title} est enregistré.",
+    "cardPlace": "Lieu et adresse",
+    "cardRules": "Capacité, prix et règles",
+    "cardMedia": "Horaires et médias",
+    "country": "Pays",
+    "addressID": {
+      "region": "Province",
+      "city": "Kabupaten / Ville",
+      "street": "Adresse complète",
+      "postal": "Code postal"
+    },
+    "subdistrict": "District (Kecamatan)",
+    "addressAU": {
+      "region": "État / Territoire",
+      "city": "Quartier / Ville",
+      "street": "Numéro et rue",
+      "postal": "Code postal"
+    },
+    "addressJP": {
+      "region": "Préfecture (都道府県)",
+      "city": "Ville / Arrondissement (市区町村)",
+      "street": "Rue / Bâtiment",
+      "postal": "Code postal (〒)"
+    },
+    "chooseState": "Choisis un État",
+    "poBox": "Boîte postale (facultatif)",
+    "postalHint": "Chiffres uniquement, par exemple {example}"
   },
   "admin": {
     "login": "Connexion admin",
@@ -859,6 +880,9 @@
     "stepRange": "Le palier de durée doit être de 1 à 24 heures",
     "bufferRange": "La pause entre réservations doit être de 0 à 240 minutes",
     "city": "Indique la ville",
+    "province": "Indique la province, l’État ou la préfecture",
+    "subdistrict": "Indique le district (Kecamatan)",
+    "postalCode": "Le code postal doit contenir {a} chiffres",
     "address": "Indique l’adresse",
     "closeAfterOpen": "La fermeture doit être après l’ouverture, 24:00 au plus tard",
     "noLongDay": "Aucun jour n’est ouvert assez longtemps pour la durée minimale de {a} h",

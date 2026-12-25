@@ -41,6 +41,7 @@ func Routes(r *gin.Engine, repo *repository.Repo, avail *services.Availability, 
 	v1.GET("/spaces/:slug", h.detail)
 	v1.POST("/spaces/:slug/views", middleware.OptionalAuth(jwtSecret), h.addView)
 	v1.POST("/spaces", middleware.Owner(jwtSecret), h.createSpace)
+	v1.PATCH("/spaces/:id", middleware.Owner(jwtSecret), validID, h.patchSpace)
 	v1.GET("/landing/tiles", h.tiles(false))
 	v1.GET("/highlights", h.highlights(false))
 	v1.GET("/media/:name", h.serveMedia)

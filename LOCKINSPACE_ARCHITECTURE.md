@@ -101,6 +101,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | :--- | :--- |
 | `q` | Dicari di nama, deskripsi, kota, alamat, dan kategori |
 | `category`, `city` | Slug kategori, nama kota (huruf besar-kecil diabaikan) |
+| `country` | `ID`, `AU`, atau `JP` |
 | `min_price`, `max_price` | Rentang harga per jam, termasuk batasnya |
 | `min_duration` | Customer menyewa minimal N jam; space dengan sewa minimum di atas N disaring |
 | `min_capacity` | Space muat minimal N orang |
@@ -123,6 +124,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `GET /pages/:slug?locale=` | Publik. Slug: `faqs` (FAQ & Help), `about-us`, `privacy`. Bahasa yang belum ada memakai `en`, lalu `id`. |
 | `GET /admin/pages`, `PUT /admin/pages/:slug` | `superadmin` dan `co_admin` |
 | `PUT /provider/spaces/:id` (mengganti seluruh isi; aturannya sama dengan pendaftaran, status persetujuan dan slug tetap) | Pemilik space |
+| `PATCH /spaces/:id` (hanya kolom yang dikirim; `media` dan `operating_hours` diganti utuh) | Pemilik space |
 | `PUT /provider/spaces/:id/location`, `PUT /admin/spaces/:id/location` | Pemilik space, admin |
 | `PUT /provider/spaces/:id/media`, `PUT /admin/spaces/:id/media` (mengganti seluruh media; minimal 1 video dan 5 foto) | Pemilik space, admin |
 | `POST /auth/logout` (mencabut access token, dan refresh token jika dikirim) | Semua user login |
@@ -260,7 +262,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `ticket_messages` (`id`, `ticket_id`, `sender_id` [NULL untuk tamu], `sender_role`, `body`, `created_at`)
 * **`space_db`**:
   * `categories` (`id`, `name`, `slug`, `icon`)
-  * `spaces` (`id`, `provider_id`, `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `location_city`, `address`, `latitude`, `longitude`, `google_maps_url`, `is_active`, `created_at`)
+  * `spaces` (`id`, `provider_id`, `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `is_active`, `created_at`)
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*
   * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*
   * `highlights` (`id`, `title`, `content`, `banner_url`, `is_published`, `created_at`) — *Diatur Admin.*

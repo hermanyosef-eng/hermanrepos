@@ -64,6 +64,7 @@ export function OwnerShell({ children }: { children: ReactNode }) {
     <DashboardShell
       side="end"
       title={title}
+      back={pathname.startsWith("/owner/spaces/") ? { href: "/owner/spaces", label: t("spaces.backToList") } : undefined}
       sidebar={{
         label: t("owner.sections"),
         home: { href: "/owner/dashboard", label: t("nav.ownerDashboard") },

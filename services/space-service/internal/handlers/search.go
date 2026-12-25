@@ -19,6 +19,7 @@ func searchFilter(q url.Values) (f repository.Filter, ok bool) {
 		Query:       strings.TrimSpace(q.Get("q")),
 		Category:    q.Get("category"),
 		City:        strings.TrimSpace(q.Get("city")),
+		Country:     strings.ToUpper(strings.TrimSpace(q.Get("country"))),
 		MinPrice:    number(q, "min_price", maxPrice),
 		MaxPrice:    number(q, "max_price", maxPrice),
 		MinDuration: number(q, "min_duration", maxCount),

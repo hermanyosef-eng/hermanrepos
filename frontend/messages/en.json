@@ -508,8 +508,6 @@
     "register": "List a space",
     "name": "Space name",
     "description": "Description",
-    "city": "City",
-    "address": "Address",
     "area": "Area (m²)",
     "capacity": "Capacity (people)",
     "price": "Price per hour (Rp)",
@@ -557,11 +555,34 @@
     "status-inactive": "Inactive",
     "backToList": "Back to My spaces",
     "cardBasic": "Basic information",
-    "cardPlace": "Location & capacity",
-    "cardRules": "Price & session rules",
-    "cardMedia": "Media & opening hours",
     "saveChanges": "Save changes",
-    "updated": "{title} is saved."
+    "updated": "{title} is saved.",
+    "cardPlace": "Location & address",
+    "cardRules": "Capacity, price & rules",
+    "cardMedia": "Opening hours & media",
+    "country": "Country",
+    "addressID": {
+      "region": "Province",
+      "city": "Regency / City",
+      "street": "Full address",
+      "postal": "Postal code"
+    },
+    "subdistrict": "District (Kecamatan)",
+    "addressAU": {
+      "region": "State / Territory",
+      "city": "Suburb / City",
+      "street": "Street address",
+      "postal": "Postcode"
+    },
+    "addressJP": {
+      "region": "Prefecture (都道府県)",
+      "city": "City / Ward / District (市区町村)",
+      "street": "Street / Building",
+      "postal": "Postal code (〒)"
+    },
+    "chooseState": "Choose a state",
+    "poBox": "PO Box (optional)",
+    "postalHint": "Digits only, for example {example}"
   },
   "admin": {
     "login": "Admin sign-in",
@@ -859,6 +880,9 @@
     "stepRange": "Duration step must be 1 to 24 hours",
     "bufferRange": "Gap between bookings must be 0 to 240 minutes",
     "city": "Add the city",
+    "province": "Add the province, state or prefecture",
+    "subdistrict": "Add the district (Kecamatan)",
+    "postalCode": "Postal code must be {a} digits",
     "address": "Add the address",
     "closeAfterOpen": "Closing time must be after opening time, 24:00 at the latest",
     "noLongDay": "No day is open long enough for the {a}-hour minimum",
