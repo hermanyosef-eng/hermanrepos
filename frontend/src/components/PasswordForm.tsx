@@ -8,13 +8,12 @@ import { FormError } from "./FormError";
 import { Success } from "./Success";
 
 interface Props {
-  token: string;
   /** Pengganti judul bawaan. */
   heading?: ReactNode;
   onChanged?: () => void;
 }
 
-export function PasswordForm({ token, heading, onChanged }: Props) {
+export function PasswordForm({ heading, onChanged }: Props) {
   const t = useTranslations("profile");
   const [error, setError] = useState<ApiError | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -33,7 +32,7 @@ export function PasswordForm({ token, heading, onChanged }: Props) {
     setBusy(true);
     try {
       // Sesi lama tidak bisa diperpanjang lagi, jadi browser ini langsung memakai sesi yang baru.
-      setSession(await api<Session>("/users/me/password", { method: "PATCH", token, body }));
+      setSession(await api<Session>("/users/me/password", { method: "PATCH", body }));
       form.reset();
       setDone(t("passwordChanged"));
       onChanged?.();

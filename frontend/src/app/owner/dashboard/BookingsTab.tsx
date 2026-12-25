@@ -12,11 +12,10 @@ import type { CancellationDetail, Transaction } from "@/lib/types";
 interface Props {
   transactions: Transaction[];
   cancellations: CancellationDetail[];
-  token: string;
   onChanged: () => Promise<void>;
 }
 
-export function BookingsTab({ transactions, cancellations, token, onChanged }: Props) {
+export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
   const t = useTranslations("owner");
   const common = useTranslations("common");
   const cancellation = useTranslations("cancellation");
@@ -53,7 +52,7 @@ export function BookingsTab({ transactions, cancellations, token, onChanged }: P
                 </p>
               </div>
               {c.status === "PENDING_OWNER" ? (
-                <CancelResponse id={c.id} label={c.booking.space_title} token={token} onDone={finished} />
+                <CancelResponse id={c.id} label={c.booking.space_title} onDone={finished} />
               ) : (
                 <p className={CANCELLATION_BADGE[c.status]}>{t(`status${c.status}`)}</p>
               )}
@@ -90,7 +89,6 @@ export function BookingsTab({ transactions, cancellations, token, onChanged }: P
         <CancelRequestModal
           bookingId={cancelling.booking_id}
           spaceTitle={cancelling.space_title}
-          token={token}
           onClose={() => setCancelling(null)}
           onDone={finished}
         >

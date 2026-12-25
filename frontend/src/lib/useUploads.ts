@@ -22,7 +22,7 @@ interface Options<T> {
 }
 
 /** Antrean upload: file langsung dikirim begitu dipilih, satu per satu. */
-export function useUploads<T>(path: string, token: string, { check, onDone }: Options<T> = {}) {
+export function useUploads<T>(path: string, { check, onDone }: Options<T> = {}) {
   const [items, setItems] = useState<UploadItem<T>[]>([]);
   const jobs = useRef(new Map<number, AbortController>());
   const queue = useRef(Promise.resolve());
@@ -47,7 +47,6 @@ export function useUploads<T>(path: string, token: string, { check, onDone }: Op
       try {
         const result = await upload<T>(path, {
           file,
-          token,
           signal: job.signal,
           onProgress: (loaded) => patch(id, { loaded, status: loaded >= file.size ? "processing" : "uploading" }),
         });

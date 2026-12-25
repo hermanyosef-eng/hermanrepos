@@ -21,16 +21,10 @@ export async function logout(): Promise<void> {
   window.addEventListener("pageshow", () => (leaving = false), { once: true });
   const session = getSession();
   try {
-    if (session) {
-      await api("/auth/logout", {
-        method: "POST",
-        token: session.access_token,
-        body: { refresh_token: session.refresh_token },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-    }
+    if (session) await api("/auth/logout", { method: "POST", signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch {
-    // Backend mati atau lambat tidak boleh menahan user. Sesi di browser tetap dihapus.
+    // Backend mati atau lambat tidak boleh menahan user. Cookie HttpOnly hanya bisa dihapus server, jadi server Next.js yang melakukannya.
+    await fetch("/api/session", { method: "DELETE" }).catch(() => undefined);
   } finally {
     setSession(null);
     announceUnread(0);

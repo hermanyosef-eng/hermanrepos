@@ -35,8 +35,8 @@ type Category struct {
 }
 
 type Media struct {
-	MediaType string `json:"media_type"`
-	URL       string `json:"url"`
+	MediaType string `json:"media_type" binding:"max=10"`
+	URL       string `json:"url" binding:"max=2048"`
 	SortOrder int    `json:"sort_order"`
 }
 
@@ -93,22 +93,22 @@ type SpaceSummary struct {
 }
 
 type SpaceInput struct {
-	CategoryID        string  `json:"category_id"`
-	Title             string  `json:"title"`
-	Description       string  `json:"description"`
+	CategoryID        string  `json:"category_id" binding:"max=36"`
+	Title             string  `json:"title" binding:"max=1000"`
+	Description       string  `json:"description" binding:"max=10000"`
 	AreaSqm           float64 `json:"area_sqm"`
 	MaxCapacity       int     `json:"max_capacity"`
 	PricePerHour      int64   `json:"price_per_hour"`
 	MinDurationHours  int     `json:"min_duration_hours"`
 	DurationStepHours int     `json:"duration_step_hours"`
 	BufferMinutes     int     `json:"buffer_minutes"` // opsional, jeda antar booking
-	LocationCity      string  `json:"location_city"`
-	Address           string  `json:"address"`
+	LocationCity      string  `json:"location_city" binding:"max=120"`
+	Address           string  `json:"address" binding:"max=500"`
 	Location
-	Media             []Media `json:"media"`
+	Media             []Media `json:"media" binding:"max=100,dive"`
 
-	Timezone       string           `json:"timezone"`
-	OperatingHours []OperatingHours `json:"operating_hours"`
+	Timezone       string           `json:"timezone" binding:"max=40"`
+	OperatingHours []OperatingHours `json:"operating_hours" binding:"max=50,dive"`
 }
 
 // Validate mengembalikan semua masalah sekaligus supaya provider bisa memperbaikinya dalam satu kali jalan.

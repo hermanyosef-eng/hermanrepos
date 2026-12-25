@@ -47,14 +47,15 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner.GET("/cancellations", h.ownerCancellations)
 	r.GET("/api/v1/admin/notifications", middleware.Auth(cfg.JWTSecret, models.Admins...), h.adminNotifications)
 	// Tidak diteruskan api-gateway; hanya bisa dipanggil dari network internal.
-	r.POST("/internal/available-spaces", h.availableSpaces)
-	r.POST("/internal/webhooks/payment", h.webhook)
-	r.PUT("/internal/users/:id/status", validID, h.userStatus)
+	r.POST("/internal/webhooks/payment", h.webhook) // tanda tangannya diperiksa di dalam
+	internal := r.Group("/internal", middleware.Internal(cfg.JWTSecret))
+	internal.POST("/available-spaces", h.availableSpaces)
+	internal.PUT("/users/:id/status", validID, h.userStatus)
 }
 
 func (h *Handler) create(c *gin.Context) {
 	var in struct {
-		SpaceID   string    `json:"space_id"`
+		SpaceID   string    `json:"space_id" binding:"required,max=36"`
 		StartTime time.Time `json:"start_time"`
 		EndTime   time.Time `json:"end_time"`
 	}

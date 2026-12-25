@@ -8,17 +8,18 @@ import (
 	"net/http"
 	"time"
 
+	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/models"
 )
 
 // Availability menanyakan slot kosong ke booking-service, pemilik data booking dan aturan slot.
 type Availability struct {
-	baseURL string
-	client  *http.Client
+	baseURL, token string
+	client         *http.Client
 }
 
-func NewAvailability(baseURL string) *Availability {
-	return &Availability{baseURL, &http.Client{Timeout: 5 * time.Second}}
+func NewAvailability(baseURL, token string) *Availability {
+	return &Availability{baseURL, token, &http.Client{Timeout: 5 * time.Second}}
 }
 
 // Filter menyisakan space yang masih punya slot kosong pada date (YYYY-MM-DD, waktu lokal tiap space).
@@ -49,6 +50,7 @@ func (a *Availability) Filter(ctx context.Context, spaces []models.Space, date s
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(middleware.InternalHeader, a.token)
 	res, err := a.client.Do(req)
 	if err != nil {
 		return nil, err

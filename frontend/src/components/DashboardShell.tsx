@@ -12,13 +12,12 @@ interface Props {
   /** Admin memakai start, space owner memakai end, supaya kedua area langsung bisa dibedakan. */
   side: "start" | "end";
   title: string;
-  token: string;
   sidebar: Omit<SidebarProps, "onNavigate">;
   children: ReactNode;
 }
 
 /** Kerangka area kerja: sidebar di satu sisi, top bar, lalu isi. Di layar kecil sidebar menjadi drawer dari sisi yang sama. */
-export function DashboardShell({ side, title, token, sidebar, children }: Props) {
+export function DashboardShell({ side, title, sidebar, children }: Props) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const aside = (
@@ -49,8 +48,8 @@ export function DashboardShell({ side, title, token, sidebar, children }: Props)
         <header className={`glass-pill sticky top-3 z-40 flex min-h-15 items-center gap-1 px-2 sm:top-6 lg:ps-6 ${side === "end" ? "ps-5" : ""}`}>
           {side === "start" && menu}
           <h1 className="min-w-0 flex-1 truncate text-lg md:text-xl">{title}</h1>
-          <MessageBox token={token} />
-          <NotificationBell token={token} />
+          <MessageBox />
+          <NotificationBell />
           {side === "end" && menu}
         </header>
         <main className="min-w-0 pb-6">{children}</main>

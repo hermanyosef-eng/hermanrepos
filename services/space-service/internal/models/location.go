@@ -10,7 +10,7 @@ import (
 type Location struct {
 	Latitude      *float64 `json:"latitude"`
 	Longitude     *float64 `json:"longitude"`
-	GoogleMapsURL string   `json:"google_maps_url"`
+	GoogleMapsURL string   `json:"google_maps_url" binding:"max=2048"`
 }
 
 func (l *Location) Validate() []string {

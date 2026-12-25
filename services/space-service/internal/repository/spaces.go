@@ -2,6 +2,7 @@
 package repository
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"maps"
@@ -145,7 +146,7 @@ func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
 		  AND s.price_per_hour >= $6
 		  AND ($7::bigint = 0 OR s.price_per_hour <= $7)
 		  AND ($8 = 0 OR s.min_duration_hours <= $8)
-		ORDER BY `+orderBy[f.Sort]+` LIMIT $9 OFFSET $10`,
+		ORDER BY `+cmp.Or(orderBy[f.Sort], orderBy[SortNewest])+` LIMIT $9 OFFSET $10`,
 		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset)
 }
 

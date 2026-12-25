@@ -65,11 +65,11 @@ type User struct {
 }
 
 type RegisterInput struct {
-	FullName string `json:"full_name"`
-	Username string `json:"username"` // opsional
-	Email    string `json:"email"`
-	Password string `json:"password"`
-	Role     string `json:"role"`
+	FullName string `json:"full_name" binding:"max=500"`
+	Username string `json:"username" binding:"max=254"` // opsional
+	Email    string `json:"email" binding:"max=254"`
+	Password string `json:"password" binding:"max=1024"`
+	Role     string `json:"role" binding:"max=20"`
 }
 
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).

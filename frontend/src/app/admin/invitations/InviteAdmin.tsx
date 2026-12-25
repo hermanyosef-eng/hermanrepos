@@ -11,10 +11,10 @@ import { useSubmit } from "@/lib/useSubmit";
 
 export function InviteAdmin() {
   const session = useAdminSession();
-  return session && canInviteAdmin(session.user.role) ? <InviteAdminForm token={session.access_token} /> : null;
+  return session && canInviteAdmin(session.user.role) ? <InviteAdminForm /> : null;
 }
 
-function InviteAdminForm({ token }: { token: string }) {
+function InviteAdminForm() {
   const t = useTranslations();
   const form = useRef<HTMLFormElement>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -28,7 +28,7 @@ function InviteAdminForm({ token }: { token: string }) {
     const email = String(new FormData(e.currentTarget).get("email"));
     setDone(null);
     void run(async () => {
-      await api("/admin/invitations", { method: "POST", token, body: { email } });
+      await api("/admin/invitations", { method: "POST", body: { email } });
       return t("users.invited", { email });
     });
   }

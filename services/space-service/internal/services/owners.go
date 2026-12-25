@@ -11,17 +11,18 @@ import (
 	"strings"
 	"time"
 
+	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/models"
 )
 
 // Owners mengambil nama dan foto user dari auth-service.
 type Owners struct {
-	baseURL string
-	client  *http.Client
+	baseURL, token string
+	client         *http.Client
 }
 
-func NewOwners(baseURL string) *Owners {
-	return &Owners{baseURL, &http.Client{Timeout: 2 * time.Second}}
+func NewOwners(baseURL, token string) *Owners {
+	return &Owners{baseURL, token, &http.Client{Timeout: 2 * time.Second}}
 }
 
 type userInfo struct {
@@ -65,6 +66,7 @@ func (o *Owners) fetch(ctx context.Context, ids ...string) ([]userInfo, error) {
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set(middleware.InternalHeader, o.token)
 	res, err := o.client.Do(req)
 	if err != nil {
 		return nil, err

@@ -12,7 +12,7 @@ import { getSession, setSession } from "@/lib/api";
 import type { Profile, Session } from "@/lib/types";
 import { availability, customer, render, router, space, stubApi, stubXHR } from "./helpers";
 
-const owner: Session = { ...customer, access_token: "token-baru", user: { ...customer.user, is_spaceowner: true, business_name: "Studio Raka" } };
+const owner: Session = { ...customer, user: { ...customer.user, is_spaceowner: true, business_name: "Studio Raka" } };
 const profile: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: null, role: "customer",
   is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,

@@ -1,6 +1,5 @@
 import { GATE_EVENT, GATE_PAGES, isGate } from "./adminGate";
 import { ROLES } from "./roles";
-import { tokenExpiry, writeTokenCookie } from "./sessionCookie";
 import type { Session, User } from "./types";
 
 interface Envelope<T> {
@@ -29,21 +28,18 @@ export const baseURL =
 interface Options {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
-  token?: string;
   signal?: AbortSignal;
 }
 
-export async function api<T>(path: string, { method = "GET", body, token, signal }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { method = "GET", body, signal }: Options = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(baseURL + path, {
       method,
       signal,
       cache: "no-store",
-      headers: {
-        ...(body !== undefined && !(body instanceof FormData) && { "Content-Type": "application/json" }),
-        ...(token && { Authorization: `Bearer ${token}` }),
-      },
+      credentials: "include", // Cookie login HttpOnly dikirim browser, bukan dipasang dari sini.
+      headers: body !== undefined && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {},
       body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (err) {
@@ -70,7 +66,7 @@ export function toApiError(err: unknown): ApiError {
   return err instanceof ApiError ? err : new ApiError("Terjadi kesalahan.", 0, [], "UNKNOWN");
 }
 
-// Sesi disimpan di localStorage selama tahap scaffolding. Sebelum production, pindahkan ke cookie httpOnly.
+// Yang disimpan hanya data untuk tampilan (nama, role). Hak akses ditentukan backend dari cookie login.
 const SESSION_KEY = "lockinspace.session";
 
 export function getSession(): Session | null {
@@ -78,13 +74,19 @@ export function getSession(): Session | null {
     const raw = localStorage.getItem(SESSION_KEY);
     const session = raw ? (JSON.parse(raw) as Session) : null;
     if (!session) return null;
-    const exp = tokenExpiry(session.access_token);
+    if ("access_token" in session) return dropLegacySession();
     // Sesi dari versi lama memakai nama role yang sudah tidak berlaku di backend.
-    const valid = ROLES.includes(session.user.role) && (exp === null || exp * 1000 > Date.now());
-    return valid ? session : null;
+    return ROLES.includes(session.user.role) && (session.expires_at ?? 0) > Date.now() ? session : null;
   } catch {
     return null;
   }
+}
+
+/** Versi lama menyimpan token di localStorage dan cookie biasa. Keduanya dibuang, dan user masuk sekali lagi. */
+function dropLegacySession(): null {
+  localStorage.removeItem(SESSION_KEY);
+  document.cookie = "lockinspace.token=; path=/; max-age=0";
+  return null;
 }
 
 /** Menyamakan data user di navbar setelah profilnya berubah. */
@@ -94,8 +96,9 @@ export function patchSessionUser(changes: Partial<User>) {
 }
 
 export function setSession(session: Session | null) {
-  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  else localStorage.removeItem(SESSION_KEY);
-  writeTokenCookie(session?.access_token ?? null);
+  if (session) {
+    const { user, expires_in, expires_at = Date.now() + expires_in * 1000 } = session;
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ user, expires_in, expires_at }));
+  } else localStorage.removeItem(SESSION_KEY);
   window.dispatchEvent(new Event("lockinspace:session"));
 }

@@ -19,6 +19,7 @@ type Config struct {
 
 func Load() (Config, error) {
 	var l loader
+	env := l.must("APP_ENV")
 	c := Config{
 		Port: l.must("PORT"), DatabaseURL: l.must("DATABASE_URL"), JWTSecret: l.must("JWT_SECRET"),
 		SeedDemo: os.Getenv("SEED_DEMO_DATA") == "true", SeedFile: os.Getenv("SEED_FILE"),
@@ -28,5 +29,8 @@ func Load() (Config, error) {
 		WordPressURL:  strings.TrimRight(os.Getenv("WORDPRESS_API_URL"), "/"),
 		WordPressUser: os.Getenv("WORDPRESS_APP_USER"), WordPressAppPassword: os.Getenv("WORDPRESS_APP_PASSWORD"),
 	}
-	return c, l.err()
+	if err := l.err(); err != nil {
+		return c, err
+	}
+	return c, checkSecrets(env, c.DatabaseURL, map[string]string{"JWT_SECRET": c.JWTSecret})
 }

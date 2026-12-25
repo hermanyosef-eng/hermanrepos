@@ -49,12 +49,12 @@ type PublicPost struct {
 }
 
 type BlogInput struct {
-	Title    string `json:"title"`
-	Slug     string `json:"slug"` // kosong berarti dibuat dari judul
-	Category string `json:"category"`
-	Content  string `json:"content"` // HTML dari editor
-	CoverURL string `json:"cover_url"`
-	Status   string `json:"status"`
+	Title    string `json:"title" binding:"max=1000"`
+	Slug     string `json:"slug" binding:"max=200"` // kosong berarti dibuat dari judul
+	Category string `json:"category" binding:"max=20"`
+	Content  string `json:"content" binding:"max=900000"` // HTML dari editor
+	CoverURL string `json:"cover_url" binding:"max=2048"`
+	Status   string `json:"status" binding:"max=20"`
 }
 
 const maxSlug = 100

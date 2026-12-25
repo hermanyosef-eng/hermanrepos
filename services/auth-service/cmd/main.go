@@ -16,6 +16,7 @@ import (
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/handlers"
 	"lockinspace/auth-service/internal/mail"
+	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/repository"
 	"lockinspace/auth-service/internal/services"
 )
@@ -72,13 +73,13 @@ func run() error {
 	}
 	go bus.Consume(ctx, "auth-service.notifications", []string{events.NotificationSend, events.CancellationRequiresAdmin}, auth.HandleEvent)
 
-	inbox := services.NewInbox(repository.NewInbox(pool), users, bus, services.NewSpaceClient(cfg.SpaceServiceURL))
+	inbox := services.NewInbox(repository.NewInbox(pool), users, bus, services.NewSpaceClient(cfg.SpaceServiceURL, middleware.InternalToken(cfg.JWTSecret)))
 	// Queue terpisah dari email: email yang gagal lalu diulang tidak ikut mengulang notifikasi, dan sebaliknya.
 	go bus.Consume(ctx, "auth-service.inbox", services.InboxEvents, inbox.HandleEvent)
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery())
+	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
 	if err := os.MkdirAll(cfg.KYCDir, 0o700); err != nil {
 		return err
 	}

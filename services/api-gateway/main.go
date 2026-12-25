@@ -34,12 +34,24 @@ const (
 	logoutPath     = "/api/v1/auth/logout"
 
 	// Batas per IP.
-	authPerMinute    = 20
+	loginPerMinute   = 10 // login dan register
+	otpPerMinute     = 10
+	authPerMinute    = 20 // endpoint auth lainnya
 	ticketsPerMinute = 10
+	photosPerMinute  = 30 // foto profil dan foto KYC
+	mediaPerMinute   = 60 // satu listing bisa berisi puluhan foto
 )
 
 func main() {
 	secret := mustEnv("JWT_SECRET")
+	production := mustEnv("APP_ENV") == "production"
+	if len(secret) < 32 || production && strings.Contains(secret, "change_this") {
+		fatal("JWT_SECRET harus nilai acak minimal 32 karakter, bukan contoh dari .env.example")
+	}
+	origins, err := parseOrigins(os.Getenv("ALLOWED_ORIGINS"), production)
+	if err != nil {
+		fatal(err.Error())
+	}
 	authURL := mustEnv("AUTH_SERVICE_URL")
 	auth := newProxy(authURL)
 	space := newProxy(mustEnv("SPACE_SERVICE_URL"))
@@ -51,12 +63,14 @@ func main() {
 	}
 
 	r := chi.NewRouter()
-	r.Use(middleware.RequestID, middleware.Logger, middleware.Recoverer)
+	r.Use(middleware.RequestID, logRequests, middleware.Recoverer)
+	r.Use(securityHeaders(production))
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins: strings.Split(mustEnv("CORS_ALLOWED_ORIGINS"), ","),
-		AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowedHeaders: []string{"Authorization", "Content-Type"},
-		MaxAge:         300,
+		AllowedOrigins:   origins,
+		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type"},
+		AllowCredentials: true, // Sesi browser ada di cookie HttpOnly.
+		MaxAge:           300,
 	}))
 	r.Get("/health", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": "api-gateway"})
@@ -64,7 +78,8 @@ func main() {
 
 	// Hanya prefix di bawah ini yang diteruskan. Rute /internal/* milik service tidak pernah terekspos.
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Use(limiter(limit), limitBody, checkJWT(secret, newSessions(authURL)))
+		r.Use(limiter(limit), limitBody, checkOrigin(origins),
+			checkJWT(secret, newSessions(authURL), cookies{os.Getenv("COOKIE_DOMAIN"), production}))
 
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/admin/users", "/admin/invitations",
@@ -74,7 +89,7 @@ func main() {
 		r.Handle("/spaces/{id}/availability", booking)
 		mount(r, space, "/categories", "/cities", "/spaces", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/admin/notifications")
-		limited(r, auth)
+		limited(r, auth, space)
 	})
 	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
@@ -85,12 +100,21 @@ func main() {
 
 // limited membatasi rute yang rawan disalahgunakan. Harus dipasang setelah mount, karena Handle untuk path yang sama
 // menimpa handler per method yang sudah ada.
-func limited(r chi.Router, auth http.Handler) {
-	// Login, register, dan ganti password dibatasi untuk menahan brute force.
+func limited(r chi.Router, auth, space http.Handler) {
+	// Login, register, OTP, dan ganti password dibatasi untuk menahan brute force. auth-service juga membatasi per akun.
+	login := r.With(limiter(loginPerMinute))
+	login.Post("/auth/login", auth.ServeHTTP)
+	login.Post("/auth/admin/login", auth.ServeHTTP)
+	login.Post("/auth/register", auth.ServeHTTP)
+	r.With(limiter(otpPerMinute)).Post("/auth/otp/*", auth.ServeHTTP)
 	r.With(limiter(authPerMinute)).Post("/auth/*", auth.ServeHTTP)
 	r.With(limiter(authPerMinute)).Patch("/users/me/password", auth.ServeHTTP)
 	// Tiket bisa dikirim tanpa login, jadi dibatasi supaya tidak dipakai mengirim spam.
 	r.With(limiter(ticketsPerMinute)).Post("/tickets", auth.ServeHTTP)
+	photos := r.With(limiter(photosPerMinute))
+	photos.Post("/users/me/avatar", auth.ServeHTTP)
+	photos.Post("/kyc/files", auth.ServeHTTP)
+	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
 }
 
 func mount(r chi.Router, h http.Handler, prefixes ...string) {
@@ -146,12 +170,23 @@ func limitBody(next http.Handler) http.Handler {
 	})
 }
 
-// checkJWT menolak token yang rusak/kedaluwarsa dan mewajibkan token di area privat.
+// checkJWT menolak token yang rusak/kedaluwarsa dan mewajibkan token di area privat. Token dibaca dari header Authorization,
+// atau dari cookie login lalu diteruskan ke service sebagai header Authorization.
 // Otorisasi per role tetap menjadi tugas masing-masing service.
-func checkJWT(secret string, live *sessions) func(http.Handler) http.Handler {
+func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			header := r.Header.Get("Authorization")
+			header, fromCookie := r.Header.Get("Authorization"), false
+			if c, err := r.Cookie(tokenCookie); err == nil && header == "" && c.Value != "" {
+				header, fromCookie = "Bearer "+c.Value, true
+			}
+			r.Header.Del("Cookie") // Service tidak memerlukannya.
+			reject := func(msg string) {
+				if fromCookie {
+					cookie.clear(w)
+				}
+				writeError(w, http.StatusUnauthorized, "INVALID_TOKEN", msg)
+			}
 			if header == "" {
 				if isPrivate(r) && !isNewTicket(r) {
 					writeError(w, http.StatusUnauthorized, "UNAUTHORIZED", "Silakan login terlebih dahulu")
@@ -164,9 +199,16 @@ func checkJWT(secret string, live *sessions) func(http.Handler) http.Handler {
 			_, err := jwt.Parse(raw, func(*jwt.Token) (any, error) { return []byte(secret), nil },
 				jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
 			if !ok || err != nil {
-				writeError(w, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi tidak valid atau sudah berakhir, silakan login lagi")
+				// Cookie terkirim otomatis, jadi cookie basi tidak boleh menutup halaman publik.
+				if fromCookie && !isPrivate(r) {
+					cookie.clear(w)
+					next.ServeHTTP(w, r)
+					return
+				}
+				reject("Sesi tidak valid atau sudah berakhir, silakan login lagi")
 				return
 			}
+			r.Header.Set("Authorization", header)
 			if isPrivate(r) || isNewTicket(r) {
 				active, gate, err := live.check(r.Context(), raw)
 				if err != nil {
@@ -175,7 +217,7 @@ func checkJWT(secret string, live *sessions) func(http.Handler) http.Handler {
 					return
 				}
 				if !active {
-					writeError(w, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi tidak berlaku lagi, silakan login lagi")
+					reject("Sesi tidak berlaku lagi, silakan login lagi")
 					return
 				}
 				// Area admin tersebar di tiga service, jadi co_admin yang tertahan ditolak di sini untuk semuanya.

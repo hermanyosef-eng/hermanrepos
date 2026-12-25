@@ -2,10 +2,12 @@
 package response
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type Error struct {
@@ -30,6 +32,12 @@ func Fail(c *gin.Context, status int, code, msg string, details ...string) {
 
 // Internal mencatat error asli di log dan hanya mengirim pesan umum ke client.
 func Internal(c *gin.Context, err error) {
+	// Teks dengan byte nol atau UTF-8 rusak ditolak PostgreSQL. Itu kesalahan input, bukan kerusakan server.
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) && pg.Code == "22021" {
+		Fail(c, http.StatusBadRequest, "INVALID_JSON", "Teks memuat karakter yang tidak didukung")
+		return
+	}
 	slog.Error("internal error", "path", c.FullPath(), "err", err)
 	Fail(c, http.StatusInternalServerError, "INTERNAL", "Terjadi kesalahan di server, coba lagi")
 }

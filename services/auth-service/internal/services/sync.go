@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"lockinspace/auth-service/internal/middleware"
 )
 
 var (
@@ -28,6 +30,7 @@ func (a *Auth) syncStatus(ctx context.Context, userID string, active bool) error
 			return err
 		}
 		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set(middleware.InternalHeader, middleware.InternalToken(a.cfg.JWTSecret))
 		res, err := syncClient.Do(req)
 		if err != nil {
 			return fmt.Errorf("%w: %w", ErrSync, err)

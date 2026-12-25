@@ -16,8 +16,8 @@ var (
 // OperatingHours adalah jam buka satu hari. Hari yang tidak terdaftar berarti tutup.
 type OperatingHours struct {
 	DayOfWeek int    `json:"day_of_week"` // 0 = Minggu ... 6 = Sabtu
-	OpenTime  string `json:"open_time"`   // HH:MM
-	CloseTime string `json:"close_time"`  // HH:MM, 24:00 = tengah malam
+	OpenTime  string `json:"open_time" binding:"max=8"`   // HH:MM
+	CloseTime string `json:"close_time" binding:"max=8"`  // HH:MM, 24:00 = tengah malam
 }
 
 // ValidateHours juga menolak jadwal yang tidak pernah cukup untuk durasi minimal booking.

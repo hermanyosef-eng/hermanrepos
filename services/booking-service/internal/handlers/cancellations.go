@@ -43,7 +43,7 @@ func failCancellation(c *gin.Context, err error) {
 
 func (h *Handler) requestCancel(c *gin.Context) {
 	var in struct {
-		Reason string `json:"reason"`
+		Reason string `json:"reason" binding:"max=5000"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
@@ -69,7 +69,7 @@ func (h *Handler) requestCancel(c *gin.Context) {
 
 func (h *Handler) respondCancel(c *gin.Context) {
 	var in struct {
-		Action string `json:"action"`
+		Action string `json:"action" binding:"max=20"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil || (in.Action != "approve" && in.Action != "reject") {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "action harus approve atau reject")

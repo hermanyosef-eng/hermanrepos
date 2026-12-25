@@ -14,7 +14,7 @@ import { CountBadge } from "./CountBadge";
 const POLL_MS = 15_000;
 
 /** Pintasan ke /messages dengan jumlah pesan yang belum dibaca. */
-export function MessageBox({ token }: { token: string }) {
+export function MessageBox() {
   const t = useTranslations("nav");
   const [unread, setUnread] = useState(0);
   const pathname = usePathname();
@@ -23,11 +23,11 @@ export function MessageBox({ token }: { token: string }) {
   const load = useCallback(async () => {
     if (reading) return; // Angkanya dikirim halaman Pesan.
     try {
-      setUnread(countUnread(await api<ConversationView[]>("/conversations", { token })));
+      setUnread(countUnread(await api<ConversationView[]>("/conversations")));
     } catch {
       // Angka terakhir tetap ditampilkan; polling berikutnya mencoba lagi.
     }
-  }, [token, reading]);
+  }, [reading]);
   usePoll(load, POLL_MS, pathname);
   useEffect(() => onUnread(setUnread), []);
 

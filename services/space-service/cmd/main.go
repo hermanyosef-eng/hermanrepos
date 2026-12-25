@@ -14,6 +14,7 @@ import (
 	"lockinspace/space-service/internal/config"
 	"lockinspace/space-service/internal/db"
 	"lockinspace/space-service/internal/handlers"
+	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/repository"
 	"lockinspace/space-service/internal/services"
 )
@@ -56,9 +57,10 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery())
-	owners := services.NewOwners(cfg.AuthServiceURL)
-	handlers.Routes(r, repo, services.NewAvailability(cfg.BookingServiceURL),
+	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media"))
+	internal := middleware.InternalToken(cfg.JWTSecret)
+	owners := services.NewOwners(cfg.AuthServiceURL, internal)
+	handlers.Routes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal),
 		services.NewUploads(cfg.UploadDir, cfg.PublicAPIURL), owners, cfg.JWTSecret)
 	handlers.BlogRoutes(r, services.NewBlog(repo, services.NewWordPress(cfg.WordPressURL, cfg.WordPressUser, cfg.WordPressAppPassword)), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)

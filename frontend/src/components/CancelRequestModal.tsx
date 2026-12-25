@@ -13,7 +13,6 @@ const WAITING = ["PENDING_OWNER", "PENDING_CUSTOMER", "PENDING_ADMIN"] as const;
 interface Props {
   bookingId: string;
   spaceTitle: string;
-  token: string;
   /** Penjelasan siapa yang harus menyetujui. */
   children: string;
   onClose: () => void;
@@ -21,7 +20,7 @@ interface Props {
 }
 
 /** Formulir pengajuan pembatalan, dipakai customer dan pemilik space. */
-export function CancelRequestModal({ bookingId, spaceTitle, token, children, onClose, onDone }: Props) {
+export function CancelRequestModal({ bookingId, spaceTitle, children, onClose, onDone }: Props) {
   const t = useTranslations();
   const { error, busy, run } = useSubmit(onDone);
 
@@ -29,7 +28,7 @@ export function CancelRequestModal({ bookingId, spaceTitle, token, children, onC
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     void run(async () => {
-      const c = await api<Cancellation>(`/bookings/${bookingId}/cancel-request`, { method: "POST", token, body });
+      const c = await api<Cancellation>(`/bookings/${bookingId}/cancel-request`, { method: "POST", body });
       const waiting = WAITING.find((s) => s === c.status);
       return waiting ? t(`cancellation.sent${waiting}`) : t("cancellation.sent");
     });

@@ -75,7 +75,7 @@ describe("login Google dan Apple", () => {
     render(<OAuthCallback />);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith(to));
     expect(bodyOf(mock, "/exchange")).toEqual({ code: "abc", verifier: "v1" });
-    expect(getSession()?.access_token).toBe("token");
+    expect(getSession()?.user.id).toBe("u1");
     expect(window.location.hash).toBe("");
     expect(sessionStorage.getItem("lockinspace.oauth")).toBeNull();
   });
@@ -196,9 +196,9 @@ describe("wizard space owner", () => {
     expect(screen.getByRole("textbox", { name: /^NIK/ })).toBeInTheDocument();
   });
 
-  test("langkah 3 dan 4: rekening dihubungkan, lalu mode owner aktif dengan token baru", async () => {
+  test("langkah 3 dan 4: rekening dihubungkan, lalu mode owner aktif", async () => {
     const accounts: BankAccount[] = [];
-    const mock = start({ kyc, accounts, more: { "POST /bank-accounts/link": account, "POST /users/me/become-spaceowner": { ...customer, access_token: "token-baru", user: { ...customer.user, is_spaceowner: true } } } });
+    const mock = start({ kyc, accounts, more: { "POST /bank-accounts/link": account, "POST /users/me/become-spaceowner": { ...customer, user: { ...customer.user, is_spaceowner: true } } } });
     await screen.findByRole("option", { name: "Bank Central Asia (BCA)" });
     fireEvent.change(screen.getByRole("combobox", { name: "Bank" }), { target: { value: "BCA" } });
     type("Nomor rekening", "1234567890");
@@ -211,7 +211,7 @@ describe("wizard space owner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Aktifkan Space Owner" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/dashboard"));
     expect(bodyOf(mock, "/become-spaceowner")).toEqual({ business_name: "Studio Raka", location: "Bandung" });
-    expect(getSession()?.access_token).toBe("token-baru");
+    expect(getSession()?.user.is_spaceowner).toBe(true);
   });
 
   test("keuangan: payout yang ditahan mengarah ke wizard", async () => {
@@ -234,7 +234,7 @@ describe("admin", () => {
     return mock;
   }
 
-  test("KYC: foto diambil dengan token, lalu disetujui", async () => {
+  test("KYC: foto diambil dengan cookie login, lalu disetujui", async () => {
     setSession(coAdmin);
     goTo("/admin/kyc?k=k1");
     const mock = stubReviews([{ ...review }]);
@@ -245,7 +245,7 @@ describe("admin", () => {
     }
     const photos = mock.mock.calls.filter(([url]) => url.includes("/kyc/files/"));
     expect(photos).toHaveLength(5);
-    expect(photos.every(([url, init]) => new Headers(init?.headers).get("Authorization") === "Bearer token" && !url.includes("token"))).toBe(true);
+    expect(photos.every(([url, init]) => init?.credentials === "include" && !url.includes("?"))).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Setujui" }));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Setujui" })).not.toBeInTheDocument());
     const patch = mock.mock.calls.find(([, init]) => init?.method === "PATCH")!;
@@ -270,13 +270,13 @@ describe("admin", () => {
 
   test("wajib ganti password: sesi baru dipakai lalu area admin terbuka", async () => {
     setSession(coAdmin);
-    stubApi({ "PATCH /users/me/password": { ...coAdmin, access_token: "token-baru" } });
+    stubApi({ "PATCH /users/me/password": { ...coAdmin, user: { ...coAdmin.user, full_name: "Sesi Baru" } } });
     render(<ForcePasswordChange />);
     expect(await screen.findByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
     for (const [label, value] of [["Password saat ini", "lama12345"], ["Password baru (minimal 8 karakter)", "baru12345"], ["Konfirmasi password baru", "baru12345"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
     fireEvent.click(screen.getByRole("button", { name: "Ganti password" }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin"));
-    expect(getSession()?.access_token).toBe("token-baru");
+    expect(getSession()?.user.full_name).toBe("Sesi Baru");
   });
 
   test("verifikasi identitas co_admin membuka portal setelah terkirim", async () => {
@@ -293,7 +293,7 @@ describe("admin", () => {
     render(<Providers><AdminShell>isi</AdminShell></Providers>);
     await screen.findByText("isi");
     vi.stubGlobal("fetch", async () => Response.json({ success: false, message: "x", data: null, error: { code: "PASSWORD_CHANGE_REQUIRED" } }, { status: 403 }));
-    await act(async () => void (await api("/admin/users", { token: "token" }).catch(() => undefined)));
+    await act(async () => void (await api("/admin/users").catch(() => undefined)));
     expect(router.replace).toHaveBeenCalledWith("/admin/force-password-change");
   });
 });

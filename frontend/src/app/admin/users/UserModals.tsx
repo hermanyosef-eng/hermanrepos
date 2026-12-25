@@ -11,14 +11,13 @@ import { useSubmit } from "@/lib/useSubmit";
 
 interface Props {
   user: UserView;
-  token: string;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
 
 const strong = (text: ReactNode) => <span className="font-semibold wrap-anywhere">{text}</span>;
 
-export function EditUserModal({ user, isSelf, token, onClose, onSaved }: Props & { isSelf: boolean }) {
+export function EditUserModal({ user, isSelf, onClose, onSaved }: Props & { isSelf: boolean }) {
   const t = useTranslations();
   const { error, busy, run } = useSubmit(onSaved);
 
@@ -26,7 +25,7 @@ export function EditUserModal({ user, isSelf, token, onClose, onSaved }: Props &
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     void run(async () => {
-      const saved = await api<UserView>(`/admin/users/${user.id}`, { method: "PATCH", token, body });
+      const saved = await api<UserView>(`/admin/users/${user.id}`, { method: "PATCH", body });
       const s = getSession();
       if (isSelf && s) setSession({ ...s, user: { ...s.user, full_name: saved.name, username: saved.username, email: saved.email } });
       return saved.email === user.email
@@ -96,7 +95,7 @@ export function EditUserModal({ user, isSelf, token, onClose, onSaved }: Props &
   );
 }
 
-export function StatusModal({ user, token, onClose, onSaved }: Props) {
+export function StatusModal({ user, onClose, onSaved }: Props) {
   const t = useTranslations();
   const { error, busy, run } = useSubmit(onSaved);
   const next = !user.is_active;
@@ -126,7 +125,7 @@ export function StatusModal({ user, token, onClose, onSaved }: Props) {
           className={next ? "btn" : "btn-danger"}
           onClick={() =>
             void run(async () => {
-              await api(`/admin/users/${user.id}/status`, { method: "PATCH", token, body: { is_active: next } });
+              await api(`/admin/users/${user.id}/status`, { method: "PATCH", body: { is_active: next } });
               return t(next ? "users.activated" : "users.deactivated", { name: user.name });
             })
           }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PostMeta } from "@/components/PostMeta";
+import { SafeHtml } from "@/components/SafeHtml";
 import { getPostBySlug } from "@/lib/wordpress";
 
 interface Props {
@@ -27,7 +28,7 @@ export default async function PostPage({ params }: Props) {
       <h1 className="mt-3 wrap-anywhere">{post.title}</h1>
       {post.image && <img src={post.image.url} alt={post.image.alt} className="mt-6 aspect-video w-full rounded-[24px] object-cover" />}
       <div className="glass-panel mt-6 p-6 sm:p-8">
-        <div dir="auto" className="rich-text" dangerouslySetInnerHTML={{ __html: post.html }} />
+        <SafeHtml html={post.html} />
       </div>
     </article>
   );

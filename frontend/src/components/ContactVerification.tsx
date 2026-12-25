@@ -10,12 +10,11 @@ import { FormError } from "./FormError";
 
 interface Props {
   profile: Profile;
-  token: string;
   onChanged: (p: Profile) => void;
 }
 
 /** Verifikasi email dan nomor WhatsApp dengan kode 6 digit. */
-export function ContactVerification({ profile, token, onChanged }: Props) {
+export function ContactVerification({ profile, onChanged }: Props) {
   const t = useTranslations();
   const [editing, setEditing] = useState(false);
   const { error, busy, run } = useSubmit(() => setEditing(false));
@@ -29,7 +28,7 @@ export function ContactVerification({ profile, token, onChanged }: Props) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     void run(async () => {
-      onChanged(await api<Profile>("/users/me", { method: "PATCH", token, body }));
+      onChanged(await api<Profile>("/users/me", { method: "PATCH", body }));
       return "";
     });
   }
@@ -37,7 +36,7 @@ export function ContactVerification({ profile, token, onChanged }: Props) {
   return (
     <div className="grid gap-6">
       <Contact label={t("common.email")} value={profile.email} verified={profile.is_verified}>
-        <OtpForm channel="email" target={profile.email} token={token} onVerified={verified} />
+        <OtpForm channel="email" target={profile.email} onVerified={verified} />
       </Contact>
       {profile.phone && !editing ? (
         <Contact
@@ -52,7 +51,7 @@ export function ContactVerification({ profile, token, onChanged }: Props) {
             )
           }
         >
-          <OtpForm key={profile.phone} channel="whatsapp" target={profile.phone} token={token} onVerified={verified} />
+          <OtpForm key={profile.phone} channel="whatsapp" target={profile.phone} onVerified={verified} />
         </Contact>
       ) : (
         <form onSubmit={savePhone} className="grid gap-3">
@@ -124,11 +123,10 @@ const RESEND_SECONDS = 60; // Sama dengan OTPCooldown di auth-service.
 interface OtpProps {
   channel: "email" | "whatsapp";
   target: string;
-  token: string;
   onVerified: (p: Profile) => void;
 }
 
-function OtpForm({ channel, target, token, onVerified }: OtpProps) {
+function OtpForm({ channel, target, onVerified }: OtpProps) {
   const t = useTranslations("onboarding");
   const [sent, setSent] = useState(false);
   const [until, setUntil] = useState(0);
@@ -139,7 +137,7 @@ function OtpForm({ channel, target, token, onVerified }: OtpProps) {
     void run(async () => {
       let wait = RESEND_SECONDS;
       try {
-        wait = (await api<{ resend_in: number }>("/auth/otp/send", { method: "POST", token, body: { channel } })).resend_in;
+        wait = (await api<{ resend_in: number }>("/auth/otp/send", { method: "POST", body: { channel } })).resend_in;
       } catch (err) {
         // Kode yang dikirim sebelum halaman dimuat ulang masih berlaku, jadi isiannya tetap dibuka.
         if (!(err instanceof ApiError) || err.code !== "OTP_TOO_SOON") throw err;
@@ -157,7 +155,7 @@ function OtpForm({ channel, target, token, onVerified }: OtpProps) {
     e.preventDefault();
     const code = String(new FormData(e.currentTarget).get("code"));
     void run(async () => {
-      onVerified(await api<Profile>("/auth/otp/verify", { method: "POST", token, body: { channel, code } }));
+      onVerified(await api<Profile>("/auth/otp/verify", { method: "POST", body: { channel, code } }));
       return "";
     });
   }

@@ -37,18 +37,17 @@ export function OwnerShell({ children }: { children: ReactNode }) {
   }));
 
   const allowed = canOwnSpaces(session?.user);
-  const token = allowed ? session?.access_token : undefined;
-  const loads = !!token && !pathname.startsWith("/owner/dashboard");
+  const loads = allowed && !pathname.startsWith("/owner/dashboard");
   useEffect(() => {
     if (!loads) return;
-    api<CancellationDetail[]>("/owner/cancellations", { token })
+    api<CancellationDetail[]>("/owner/cancellations")
       .then(owner.setWaiting)
       .catch(() => undefined); // Angka di menu hanya pelengkap; dashboard menampilkan error-nya sendiri.
-  }, [loads, token, pathname, owner]);
+  }, [loads, pathname, owner]);
 
   if (session === undefined) return null;
   // Hanya terjadi kalau sesinya berakhir saat halaman ini terbuka; selain itu server sudah membalas 403.
-  if (!token) {
+  if (!allowed) {
     return (
       <main className="mx-auto grid w-full max-w-6xl flex-1 content-start justify-items-start gap-4 p-6">
         <h1>{t("owner.title")}</h1>
@@ -65,7 +64,6 @@ export function OwnerShell({ children }: { children: ReactNode }) {
     <DashboardShell
       side="end"
       title={title}
-      token={token}
       sidebar={{
         label: t("owner.sections"),
         home: { href: "/owner/dashboard", label: t("nav.ownerDashboard") },

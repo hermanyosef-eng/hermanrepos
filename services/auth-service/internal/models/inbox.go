@@ -137,12 +137,12 @@ type TicketDetail struct {
 }
 
 type TicketInput struct {
-	Subject    string `json:"subject"`
-	Category   string `json:"category"`
-	Body       string `json:"body"`
-	GuestName  string `json:"guest_name"`
-	GuestEmail string `json:"guest_email"`
-	GuestPhone string `json:"guest_phone"`
+	Subject    string `json:"subject" binding:"max=1000"`
+	Category   string `json:"category" binding:"max=20"`
+	Body       string `json:"body" binding:"max=20000"`
+	GuestName  string `json:"guest_name" binding:"max=500"`
+	GuestEmail string `json:"guest_email" binding:"max=254"`
+	GuestPhone string `json:"guest_phone" binding:"max=100"`
 }
 
 // NormalizeGuest memeriksa kontak tamu. Untuk user yang login, field ini dikosongkan pemanggil.

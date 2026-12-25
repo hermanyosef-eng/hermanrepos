@@ -42,8 +42,6 @@ export function stubApi(routes: Record<string, unknown>) {
 }
 
 export const customer: Session = {
-  access_token: "token",
-  refresh_token: "refresh",
   expires_in: 3600,
   user: { id: "u1", full_name: "Raka", username: null, email: "raka@test.local", role: "customer", is_verified: true, is_spaceowner: false, business_name: null, avatar_url: null, created_at: "2026-01-01T00:00:00Z" },
 } as Session;
@@ -102,6 +100,7 @@ export class FakeXHR {
   status = 0;
   responseText = "";
   url = "";
+  withCredentials = false;
   headers: Record<string, string> = {};
   open(_method: string, url: string) {
     this.url = url;

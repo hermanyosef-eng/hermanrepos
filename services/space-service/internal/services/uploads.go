@@ -2,14 +2,13 @@ package services
 
 import (
 	"bytes"
-	"crypto/rand"
 	"errors"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strings"
+	"uuid"
 
 	"lockinspace/space-service/internal/models"
 )
@@ -23,7 +22,7 @@ var (
 	ErrFileType = errors.New("tipe file tidak didukung")
 	ErrFileSize = errors.New("ukuran file melebihi batas")
 
-	fileNameRe = regexp.MustCompile(`^[a-z0-9]+\.(jpg|png|webp|mp4|webm)$`)
+	fileNameRe = regexp.MustCompile(`^[a-z0-9-]+\.(jpg|png|webp|mp4|webm)$`)
 )
 
 type fileType struct {
@@ -73,7 +72,7 @@ func (u *Uploads) Save(r io.Reader) (m models.Media, err error) {
 	if err := tmp.Close(); err != nil {
 		return m, err
 	}
-	name := strings.ToLower(rand.Text()) + t.ext
+	name := uuid.NewV4().String() + t.ext
 	if err := os.Rename(tmp.Name(), filepath.Join(u.dir, name)); err != nil {
 		return m, err
 	}

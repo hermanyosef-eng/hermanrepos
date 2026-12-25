@@ -63,27 +63,26 @@ function Guest() {
 
 function Member({ session }: { session: Session }) {
   const t = useTranslations("tickets");
-  const token = session.access_token;
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
-      setTickets(await api<Ticket[]>("/tickets/me", { token }));
+      setTickets(await api<Ticket[]>("/tickets/me"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, []);
   useEffect(() => void load(), [load]);
 
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="grid grid-cols-1 gap-5">
         <TicketForm
-          token={token}
+          member
           onCreated={() => {
             setDone(`${t("sent")} ${t("memberSent")}`);
             void load();
@@ -109,8 +108,8 @@ function Member({ session }: { session: Session }) {
   );
 }
 
-/** Tanpa token, formulir ini juga meminta kontak tamu. */
-function TicketForm({ token, onCreated, onEdit }: { token?: string; onCreated: (ticket: Ticket) => void; onEdit?: () => void }) {
+/** Tanpa member, formulir ini juga meminta kontak tamu. */
+function TicketForm({ member, onCreated, onEdit }: { member?: boolean; onCreated: (ticket: Ticket) => void; onEdit?: () => void }) {
   const t = useTranslations("tickets");
   const common = useTranslations("common");
   const [error, setError] = useState<ApiError | null>(null);
@@ -121,13 +120,13 @@ function TicketForm({ token, onCreated, onEdit }: { token?: string; onCreated: (
     const form = e.currentTarget;
     setBusy(true);
     try {
-      const ticket = await api<Ticket>("/tickets", { method: "POST", token, body: Object.fromEntries(new FormData(form)) });
+      const ticket = await api<Ticket>("/tickets", { method: "POST", body: Object.fromEntries(new FormData(form)) });
       setError(null);
       form.reset();
       onCreated(ticket);
     } catch (err) {
       const apiErr = toApiError(err);
-      if (token && apiErr.status === 401) setSession(null);
+      if (member && apiErr.status === 401) setSession(null);
       setError(apiErr);
     } finally {
       setBusy(false);
@@ -139,7 +138,7 @@ function TicketForm({ token, onCreated, onEdit }: { token?: string; onCreated: (
       <h2 id="judul-tiket" className="sm:col-span-2">
         {t("newTitle")}
       </h2>
-      {!token && (
+      {!member && (
         <>
           <label className="field sm:col-span-2">
             {common("fullName")}

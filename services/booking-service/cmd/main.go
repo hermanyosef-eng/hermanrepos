@@ -14,6 +14,7 @@ import (
 	"lockinspace/booking-service/internal/db"
 	"lockinspace/booking-service/internal/events"
 	"lockinspace/booking-service/internal/handlers"
+	"lockinspace/booking-service/internal/middleware"
 	"lockinspace/booking-service/internal/repository"
 	"lockinspace/booking-service/internal/services"
 )
@@ -51,7 +52,7 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery())
+	r.Use(gin.Recovery(), middleware.LimitBody())
 	handlers.Routes(r, bookings, cfg)
 	return serve(ctx, cfg.Port, r)
 }

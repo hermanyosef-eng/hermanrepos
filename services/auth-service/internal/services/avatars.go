@@ -3,7 +3,6 @@ package services
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"errors"
 	"io"
 	"log/slog"
@@ -14,6 +13,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"uuid"
 )
 
 // MaxAvatarBytes adalah ukuran foto profil terbesar.
@@ -26,12 +26,12 @@ var (
 	imageExts  = []string{".jpg", ".jpeg", ".png", ".webp"}
 	imageTypes = map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 	// Awalan "avatar" membedakannya dari foto space di folder yang sama. Pola namanya diterima GET /media/:name.
-	avatarNameRe = regexp.MustCompile(`^avatar[a-z0-9]+\.(jpg|png|webp)$`)
+	avatarNameRe = regexp.MustCompile(`^avatar[a-z0-9-]+\.(jpg|png|webp)$`)
 )
 
 // SetAvatar menyimpan foto profil baru lalu menghapus file yang lama.
 func (a *Auth) SetAvatar(ctx context.Context, id, fileName string, r io.Reader) (string, error) {
-	name, err := saveImage(a.cfg.UploadDir, "avatar", fileName, r, MaxAvatarBytes)
+	name, err := saveImage(a.cfg.UploadDir, "avatar-", fileName, r, MaxAvatarBytes)
 	if err != nil {
 		return "", err
 	}
@@ -78,7 +78,7 @@ func saveImage(dir, prefix, fileName string, r io.Reader, maxBytes int64) (name 
 	if err = errors.Join(err, tmp.Close()); err != nil {
 		return "", err
 	}
-	name = prefix + strings.ToLower(rand.Text()) + ext
+	name = prefix + uuid.NewV4().String() + ext
 	return name, os.Rename(tmp.Name(), filepath.Join(dir, name))
 }
 

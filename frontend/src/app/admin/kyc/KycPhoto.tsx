@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { baseURL } from "@/lib/api";
 
-/** Foto KYC tidak punya alamat publik, jadi diambil dengan token lalu ditampilkan dari memori browser. */
-export function KycPhoto({ path, token, label }: { path: string; token: string; label: string }) {
+/** Foto KYC tidak punya alamat publik, jadi diambil dengan sesi login lalu ditampilkan dari memori browser. */
+export function KycPhoto({ path, label }: { path: string; label: string }) {
   const t = useTranslations("kyc");
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -15,7 +15,7 @@ export function KycPhoto({ path, token, label }: { path: string; token: string; 
     let made: string | null = null;
     setUrl(null);
     setFailed(false);
-    fetch(baseURL + path, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: stop.signal })
+    fetch(baseURL + path, { credentials: "include", cache: "no-store", signal: stop.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         const blob = await res.blob();
@@ -30,7 +30,7 @@ export function KycPhoto({ path, token, label }: { path: string; token: string; 
       stop.abort();
       if (made) URL.revokeObjectURL(made);
     };
-  }, [path, token]);
+  }, [path]);
 
   return (
     <figure className="grid min-w-0 gap-1.5">

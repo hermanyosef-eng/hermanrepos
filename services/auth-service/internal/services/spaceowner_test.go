@@ -136,7 +136,7 @@ func TestAvatar(t *testing.T) {
 		store.On("SetAvatar", "u1", mock.Anything).Return(none, nil).Once()
 		first, err := a.SetAvatar(t.Context(), "u1", "Foto Saya.JPG", bytes.NewReader(jpeg))
 		require.NoError(t, err)
-		assert.Regexp(t, `^http://api\.test/media/avatar[a-z0-9]+\.jpg$`, first)
+		assert.Regexp(t, `^http://api\.test/media/avatar-[0-9a-f-]{36}\.jpg$`, first)
 
 		store.On("SetAvatar", "u1", mock.Anything).Return(&first, nil).Once()
 		second, err := a.SetAvatar(t.Context(), "u1", "a.webp", bytes.NewReader(webp))

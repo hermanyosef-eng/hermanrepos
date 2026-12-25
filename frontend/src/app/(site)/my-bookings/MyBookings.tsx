@@ -23,19 +23,18 @@ export function MyBookings() {
   const [done, setDone] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<MyBooking | null>(null);
   const isCustomer = session?.user.role === "customer";
-  const token = isCustomer ? session.access_token : undefined;
 
   const load = useCallback(async () => {
-    if (!token) return;
+    if (!isCustomer) return;
     try {
-      setBookings(await api<MyBooking[]>("/bookings/me", { token }));
+      setBookings(await api<MyBooking[]>("/bookings/me"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, [isCustomer]);
   useEffect(() => void load(), [load]);
 
   // Link dari riwayat saldo menunjuk satu booking, sedangkan daftarnya baru ada setelah dimuat.
@@ -61,7 +60,7 @@ export function MyBookings() {
         </Link>
       )}
       {session && !isCustomer && <p className="glass-panel p-6">{t("bookings.customerOnly")}</p>}
-      {token && !error && bookings === null && <p role="status">{t("bookings.loading")}</p>}
+      {isCustomer && !error && bookings === null && <p role="status">{t("bookings.loading")}</p>}
       {bookings?.length === 0 && (
         <>
           <p className="text-lg">{t("bookings.empty")}</p>
@@ -71,10 +70,10 @@ export function MyBookings() {
         </>
       )}
       <ul className="grid gap-3">
-        {token && bookings?.map((b) => <BookingCard key={b.id} booking={b} token={token} onCancel={() => setCancelling(b)} onDone={finished} />)}
+        {isCustomer && bookings?.map((b) => <BookingCard key={b.id} booking={b} onCancel={() => setCancelling(b)} onDone={finished} />)}
       </ul>
-      {token && cancelling && (
-        <CancelRequestModal bookingId={cancelling.id} spaceTitle={cancelling.space_title} token={token} onClose={() => setCancelling(null)} onDone={finished}>
+      {isCustomer && cancelling && (
+        <CancelRequestModal bookingId={cancelling.id} spaceTitle={cancelling.space_title} onClose={() => setCancelling(null)} onDone={finished}>
           {cancelling.space_available
             ? t("bookings.cancelByOwner")
             : t("bookings.cancelByAdmin")}
@@ -84,7 +83,7 @@ export function MyBookings() {
   );
 }
 
-function BookingCard({ booking: b, token, onCancel, onDone }: { booking: MyBooking; token: string; onCancel: () => void; onDone: (m: string) => void }) {
+function BookingCard({ booking: b, onCancel, onDone }: { booking: MyBooking; onCancel: () => void; onDone: (m: string) => void }) {
   const t = useTranslations();
   const f = useFormat();
   const c = b.cancellation;
@@ -115,7 +114,7 @@ function BookingCard({ booking: b, token, onCancel, onDone }: { booking: MyBooki
             <p className="font-semibold">{t(`bookings.cancel${c.status}`)}</p>
             <p className="wrap-anywhere">{t("bookings.reason", { reason: c.reason })}</p>
           </div>
-          {c.status === "PENDING_CUSTOMER" && <CancelResponse id={c.id} label={b.space_title} token={token} onDone={onDone} />}
+          {c.status === "PENDING_CUSTOMER" && <CancelResponse id={c.id} label={b.space_title} onDone={onDone} />}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">

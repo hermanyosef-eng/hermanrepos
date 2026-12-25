@@ -67,6 +67,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL}
       DATABASE_URL: ${AUTH_DB_URL}
       JWT_SECRET: ${JWT_SECRET}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN}
       ADMIN_SEED_EMAIL: ${ADMIN_SEED_EMAIL}
@@ -176,6 +177,7 @@ services:
     build: ./services/payment-mock-service
     environment:
       PORT: "8004"
+      APP_ENV: ${APP_ENV}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET}
     ports:
@@ -247,7 +249,10 @@ services:
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      APP_ENV: ${APP_ENV}
+      # CORS_ALLOWED_ORIGINS adalah nama lama; masih dibaca supaya .env yang sudah ada tetap jalan.
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-${CORS_ALLOWED_ORIGINS:-}}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE}
     ports:
       - "8000:8000"
@@ -274,6 +279,7 @@ services:
       # Halaman private memeriksa sesi langsung ke sini sebelum dirender.
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       WORDPRESS_INTERNAL_API_URL: ${WORDPRESS_INTERNAL_API_URL}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
     ports:
       - "3000:3000"
     depends_on:

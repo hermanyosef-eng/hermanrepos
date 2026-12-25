@@ -12,20 +12,20 @@ import { ROW } from "../row";
 
 export function LandingAdmin() {
   const session = useAdminSession();
-  return session && <Content token={session.access_token} />;
+  return session && <Content />;
 }
 
-function Content({ token }: { token: string }) {
+function Content() {
   const t = useTranslations();
   const [data, setData] = useState<{ tiles: LandingTile[]; highlights: Highlight[] } | null>(null);
   const load = useCallback(async () => {
     const [tiles, highlights] = await Promise.all([
-      api<LandingTile[]>("/admin/landing-tiles", { token }),
-      api<Highlight[]>("/admin/highlights", { token }),
+      api<LandingTile[]>("/admin/landing-tiles"),
+      api<Highlight[]>("/admin/highlights"),
     ]);
     setData({ tiles, highlights });
-  }, [token]);
-  const { error, send } = useAdminActions(token, load);
+  }, []);
+  const { error, send } = useAdminActions(load);
 
   function resize(resized: LandingTile, size: string) {
     const [col_span, row_span] = size.split("x").map(Number);

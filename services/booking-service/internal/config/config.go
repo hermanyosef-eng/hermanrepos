@@ -28,7 +28,7 @@ func Load() (Config, error) {
 		WebhookSecret: l.must("PAYMENT_WEBHOOK_SECRET"), PublicAppURL: trim("PUBLIC_APP_URL"),
 		RabbitURL: l.must("RABBITMQ_URL"),
 	}
-	hold := l.must("BOOKING_HOLD_MINUTES")
+	hold, env := l.must("BOOKING_HOLD_MINUTES"), l.must("APP_ENV")
 	if err := l.err(); err != nil {
 		return c, err
 	}
@@ -37,5 +37,5 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("BOOKING_HOLD_MINUTES harus bilangan bulat positif")
 	}
 	c.HoldDuration = time.Duration(minutes) * time.Minute
-	return c, nil
+	return c, checkSecrets(env, c.DatabaseURL, map[string]string{"JWT_SECRET": c.JWTSecret, "PAYMENT_WEBHOOK_SECRET": c.WebhookSecret})
 }

@@ -96,12 +96,11 @@ function useSettled(point: Point | null): Point | null {
 interface FormProps {
   space: Space;
   path: string;
-  token: string;
   onSaved: () => Promise<void>;
 }
 
 /** Formulir lokasi untuk space yang sudah ada, dipakai pemilik dan admin. */
-export function LocationForm({ space, path, token, onSaved }: FormProps) {
+export function LocationForm({ space, path, onSaved }: FormProps) {
   const t = useTranslations("spaces");
   const [value, setValue] = useState<LocationText>({
     latitude: space.latitude?.toString() ?? "",
@@ -116,7 +115,7 @@ export function LocationForm({ space, path, token, onSaved }: FormProps) {
     setBusy(true);
     setError(null);
     try {
-      await api(path, { method: "PUT", token, body: toLocation(value) });
+      await api(path, { method: "PUT", body: toLocation(value) });
       await onSaved();
     } catch (err) {
       setError(toApiError(err));

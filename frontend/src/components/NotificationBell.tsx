@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { api, setSession, toApiError } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useNotificationText } from "@/lib/notificationText";
+import { safeNext } from "@/lib/safeNext";
 import type { NotificationList } from "@/lib/types";
 import { useDismiss } from "@/lib/useDismiss";
 import { usePoll } from "@/lib/usePoll";
@@ -15,7 +16,7 @@ import { CountBadge } from "./CountBadge";
 
 const POLL_MS = 15_000;
 
-export function NotificationBell({ token }: { token: string }) {
+export function NotificationBell() {
   const t = useTranslations("notifications");
   const text = useNotificationText();
   const f = useFormat();
@@ -29,20 +30,20 @@ export function NotificationBell({ token }: { token: string }) {
 
   const load = useCallback(async () => {
     try {
-      setData(await api<NotificationList>("/notifications", { token }));
+      setData(await api<NotificationList>("/notifications"));
       setFailed(false);
     } catch (err) {
       // Ada di setiap halaman, jadi sesi yang dicabut dari perangkat lain ketahuan di sini.
       if (toApiError(err).status === 401) setSession(null);
       setFailed(true); // Daftar terakhir tetap ditampilkan; polling berikutnya mencoba lagi.
     }
-  }, [token]);
+  }, []);
   // Membuka chat atau tiket menandai notifikasinya dibaca di backend, jadi angkanya dimuat ulang saat pindah halaman.
   usePoll(load, POLL_MS, pathname);
 
   async function markRead(path: string) {
     try {
-      await api(path, { method: "PATCH", token });
+      await api(path, { method: "PATCH" });
     } catch {
       // Dibiarkan: load di bawah menampilkan keadaan sebenarnya.
     }
@@ -93,7 +94,7 @@ export function NotificationBell({ token }: { token: string }) {
             {data?.notifications.map((n) => ({ ...n, ...text(n) })).map((n) => (
               <li key={n.id}>
                 <Link
-                  href={n.link_url}
+                  href={safeNext(n.link_url) ?? "/"}
                   onClick={() => {
                     setOpen(false);
                     if (!n.is_read) void markRead(`/notifications/${n.id}/read`);

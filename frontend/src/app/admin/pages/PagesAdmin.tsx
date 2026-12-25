@@ -21,10 +21,10 @@ type Draft = Pick<SitePage, "title" | "content">;
 
 export function PagesAdmin() {
   const session = useAdminSession();
-  return session && <Editor token={session.access_token} />;
+  return session && <Editor />;
 }
 
-function Editor({ token }: { token: string }) {
+function Editor() {
   const t = useTranslations("pages");
   const common = useTranslations("common");
   const footer = useTranslations("footer");
@@ -36,8 +36,8 @@ function Editor({ token }: { token: string }) {
   const [drafts, setDrafts] = useState<Record<string, Draft | undefined>>({});
   const [preview, setPreview] = useState<{ title: string; html: string } | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const load = useCallback(async () => setPages(await api<SitePage[]>("/admin/pages", { token })), [token]);
-  const { error: loadError } = useAdminActions(token, load);
+  const load = useCallback(async () => setPages(await api<SitePage[]>("/admin/pages")), []);
+  const { error: loadError } = useAdminActions(load);
   const { error, busy, run } = useSubmit(setDone);
 
   const key = `${slug}/${locale}`;
@@ -61,7 +61,7 @@ function Editor({ token }: { token: string }) {
   function save(e: FormEvent) {
     e.preventDefault();
     void run(async () => {
-      const page = await api<SitePage>(`/admin/pages/${slug}`, { method: "PUT", token, body: { locale, ...value } });
+      const page = await api<SitePage>(`/admin/pages/${slug}`, { method: "PUT", body: { locale, ...value } });
       setPages((list) => [...(list ?? []).filter((p) => p.slug !== slug || p.locale !== locale), page]);
       setDrafts((all) => ({ ...all, [key]: undefined }));
       return t("saved");
@@ -70,7 +70,7 @@ function Editor({ token }: { token: string }) {
 
   function showPreview() {
     void run(async () => {
-      const { html } = await api<{ html: string }>("/admin/blog/preview", { method: "POST", token, body: { content: value.content } });
+      const { html } = await api<{ html: string }>("/admin/blog/preview", { method: "POST", body: { content: value.content } });
       setPreview({ title: value.title, html });
       return "";
     });

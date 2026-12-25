@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, setSession, toApiError, type ApiError } from "./api";
 
 /** Memuat data halaman admin, dan memuatnya ulang setelah setiap aksi. load harus stabil (useCallback). */
-export function useAdminActions(token: string, load: () => Promise<void>) {
+export function useAdminActions(load: () => Promise<void>) {
   const [error, setError] = useState<ApiError | null>(null);
 
   const run = useCallback(
@@ -25,6 +25,6 @@ export function useAdminActions(token: string, load: () => Promise<void>) {
   );
   useEffect(() => void run(), [run]);
 
-  const send = (method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) => run(() => api(path, { method, token, body }));
+  const send = (method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) => run(() => api(path, { method, body }));
   return { error, run, send };
 }

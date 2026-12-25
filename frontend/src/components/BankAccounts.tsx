@@ -9,19 +9,18 @@ import { useSubmit } from "@/lib/useSubmit";
 import { FormError } from "./FormError";
 
 interface Props {
-  token: string;
   accounts: BankAccount[];
   onChanged: () => Promise<void>;
 }
 
 /** Rekening penerima payout. Nomor lengkapnya tidak pernah dikirim balik oleh backend. */
-export function BankAccounts({ token, accounts, onChanged }: Props) {
+export function BankAccounts({ accounts, onChanged }: Props) {
   const t = useTranslations("onboarding");
   const [adding, setAdding] = useState(false);
   const { error, busy, run } = useSubmit(() => undefined);
   const unlink = (id: string) =>
     void run(async () => {
-      await api(`/bank-accounts/${id}`, { method: "DELETE", token });
+      await api(`/bank-accounts/${id}`, { method: "DELETE" });
       await onChanged();
       return "";
     });
@@ -56,7 +55,6 @@ export function BankAccounts({ token, accounts, onChanged }: Props) {
       <FormError error={error} />
       {accounts.length === 0 || adding ? (
         <LinkForm
-          token={token}
           onLinked={async () => {
             await onChanged();
             setAdding(false);
@@ -71,7 +69,7 @@ export function BankAccounts({ token, accounts, onChanged }: Props) {
   );
 }
 
-function LinkForm({ token, onLinked }: { token: string; onLinked: () => Promise<void> }) {
+function LinkForm({ onLinked }: { onLinked: () => Promise<void> }) {
   const t = useTranslations("onboarding");
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
@@ -86,7 +84,7 @@ function LinkForm({ token, onLinked }: { token: string; onLinked: () => Promise<
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     void run(async () => {
-      await api<BankAccount>("/bank-accounts/link", { method: "POST", token, body });
+      await api<BankAccount>("/bank-accounts/link", { method: "POST", body });
       await onLinked();
       return "";
     });

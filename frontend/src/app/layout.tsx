@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
 import { Alexandria, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/Providers";
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} dir={directionOf(locale)} suppressHydrationWarning className={`${body.variable} ${arabic.variable}`}>
       <body className="ios-canvas flex min-h-screen flex-col">
         <NextIntlClientProvider messages={messages}>
-          <Providers>
+          <Providers nonce={(await headers()).get("x-nonce") ?? undefined}>
             {children}
           </Providers>
         </NextIntlClientProvider>

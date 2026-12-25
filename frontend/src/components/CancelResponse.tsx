@@ -6,12 +6,12 @@ import { useSubmit } from "@/lib/useSubmit";
 import { FormError } from "./FormError";
 
 /** Tombol setuju dan tolak untuk satu permintaan pembatalan. */
-export function CancelResponse({ id, label, token, onDone }: { id: string; label: string; token: string; onDone: (message: string) => void }) {
+export function CancelResponse({ id, label, onDone }: { id: string; label: string; onDone: (message: string) => void }) {
   const t = useTranslations("cancellation");
   const { error, busy, run } = useSubmit(onDone);
   const respond = (action: "approve" | "reject") =>
     void run(async () => {
-      await api(`/cancellations/${id}/respond`, { method: "POST", token, body: { action } });
+      await api(`/cancellations/${id}/respond`, { method: "POST", body: { action } });
       return action === "approve" ? t("approved", { space: label }) : t("declined", { space: label });
     });
   return (

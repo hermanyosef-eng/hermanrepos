@@ -54,7 +54,7 @@ func pageServer(t *testing.T) (memPages, func(method, path, role, body string) *
 	}))
 	t.Cleanup(auth.Close)
 	store, r := memPages{}, gin.New()
-	PageRoutes(r, services.NewPages(store, services.NewOwners(auth.URL)), pageSecret)
+	PageRoutes(r, services.NewPages(store, services.NewOwners(auth.URL, "")), pageSecret)
 	return store, func(method, path, role, body string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, "/api/v1"+path, strings.NewReader(body))
 		if role != "" {

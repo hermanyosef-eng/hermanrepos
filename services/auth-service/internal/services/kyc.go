@@ -26,7 +26,7 @@ const (
 )
 
 // Nama file diawali ID pemiliknya, jadi kepemilikan bisa diperiksa tanpa tabel tambahan.
-var kycNameRe = regexp.MustCompile(`^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})_[a-z0-9]{20,}\.(jpg|png|webp)$`)
+var kycNameRe = regexp.MustCompile(`^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})_[a-z0-9-]{20,}\.(jpg|png|webp)$`)
 
 func (s *Identity) kycUser(ctx context.Context, userID string) (models.User, error) {
 	u, err := s.store.ByID(ctx, userID)

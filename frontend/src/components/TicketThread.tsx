@@ -24,7 +24,6 @@ interface Props {
 /** Isi satu tiket. Admin melihat identitas pengirim dan bisa mengganti status. */
 export function TicketThread({ id, session, back, onChanged }: Props) {
   const t = useTranslations("tickets");
-  const token = session.access_token;
   const admin = isAdmin(session.user.role);
   const [ticket, setTicket] = useState<TicketDetail | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -32,12 +31,12 @@ export function TicketThread({ id, session, back, onChanged }: Props) {
 
   const load = useCallback(async () => {
     try {
-      setTicket(await api<TicketDetail>(`/tickets/${id}`, { token }));
+      setTicket(await api<TicketDetail>(`/tickets/${id}`));
       setError(null);
     } catch (err) {
       setError(toApiError(err));
     }
-  }, [id, token]);
+  }, [id]);
   usePoll(load, 8_000);
 
   async function act(action: () => Promise<unknown>) {
@@ -90,7 +89,7 @@ export function TicketThread({ id, session, back, onChanged }: Props) {
                 <select
                   aria-label={t("statusLabel")}
                   value={ticket.status}
-                  onChange={(e) => void act(() => api(`/admin/tickets/${id}/status`, { method: "PATCH", token, body: { status: e.target.value as TicketStatus } }))}
+                  onChange={(e) => void act(() => api(`/admin/tickets/${id}/status`, { method: "PATCH", body: { status: e.target.value as TicketStatus } }))}
                   className="glass-input w-auto py-2"
                 >
                   {STATUSES.map((s) => (
@@ -117,7 +116,7 @@ export function TicketThread({ id, session, back, onChanged }: Props) {
       }
       error={actionError ?? error}
       closed={error?.status === 404 ? t("notFound") : ticket?.status === "CLOSED" ? t("closed") : undefined}
-      onSend={(body) => act(() => api(`/tickets/${id}/messages`, { method: "POST", token, body: { body } }))}
+      onSend={(body) => act(() => api(`/tickets/${id}/messages`, { method: "POST", body: { body } }))}
     />
   );
 }

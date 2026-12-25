@@ -24,20 +24,20 @@ const LIST = "/owner/spaces";
 export function SpaceForm({ id }: { id?: string }) {
   const t = useTranslations("spaces");
   const session = useSession();
-  const token = session?.access_token;
+  const signedIn = !!session;
   const [data, setData] = useState<{ categories: Category[]; space?: Space } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   useEffect(() => {
-    if (!token) return;
-    Promise.all([api<Category[]>("/categories"), id ? api<Space[]>("/provider/spaces", { token }) : []])
+    if (!signedIn) return;
+    Promise.all([api<Category[]>("/categories"), id ? api<Space[]>("/provider/spaces") : []])
       .then(([categories, mine]) => setData({ categories, space: mine.find((s) => s.id === id) }))
       .catch((err: unknown) => {
         const apiErr = toApiError(err);
         if (apiErr.status === 401) setSession(null);
         setError(apiErr);
       });
-  }, [token, id]);
+  }, [signedIn, id]);
 
   if (!session) return null;
   if (id && data && !data.space) notFound();
@@ -70,9 +70,8 @@ function Fields({ session, categories, space }: { session: Session; categories: 
   const categoryName = useCategoryName();
   const router = useRouter();
   const { toast } = useOwner();
-  const token = session.access_token;
   const [kept, setKept] = useState(space?.media ?? []);
-  const media = useSpaceMedia(token, kept);
+  const media = useSpaceMedia(kept);
   const [hours, setHours] = useState(space?.operating_hours ?? DEFAULT_HOURS);
   const [timezone, setTimezone] = useState(space?.timezone ?? "Asia/Jakarta");
   const [location, setLocation] = useState({
@@ -94,7 +93,6 @@ function Fields({ session, categories, space }: { session: Session; categories: 
       if (problem) throw problem;
       await api(space ? `/provider/spaces/${space.id}` : "/provider/spaces", {
         method: space ? "PUT" : "POST",
-        token,
         body: {
           title: text("title"),
           description: text("description"),

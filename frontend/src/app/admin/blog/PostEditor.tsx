@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { MediaPicker } from "@/components/MediaPicker";
 import { Modal } from "@/components/Modal";
+import { SafeHtml } from "@/components/SafeHtml";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
 import { BLOG_CATEGORIES, infoPageOf, slugify } from "@/lib/blog";
@@ -22,22 +23,22 @@ const LIST = "/admin/blog";
 
 /** Halaman tulis (tanpa id) dan edit artikel. */
 export function PostEditor({ id }: { id?: string }) {
-  const token = useAdminSession()?.access_token;
+  const signedIn = !!useAdminSession();
   const t = useTranslations("editor");
   const [post, setPost] = useState<BlogPost | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   useEffect(() => {
-    if (!id || !token) return;
-    api<BlogPost>(`/admin/blog/posts/${id}`, { token })
+    if (!id || !signedIn) return;
+    api<BlogPost>(`/admin/blog/posts/${id}`)
       .then(setPost)
       .catch((err: unknown) => {
         const apiErr = toApiError(err);
         if (apiErr.status === 401) setSession(null);
         setError(apiErr);
       });
-  }, [id, token]);
+  }, [id, signedIn]);
 
-  if (!token) return null;
+  if (!signedIn) return null;
   if (id && !post) {
     return (
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-5">
@@ -48,10 +49,10 @@ export function PostEditor({ id }: { id?: string }) {
       </div>
     );
   }
-  return <PostForm post={post} token={token} />;
+  return <PostForm post={post} />;
 }
 
-function PostForm({ post, token }: { post: BlogPost | null; token: string }) {
+function PostForm({ post }: { post: BlogPost | null }) {
   const t = useTranslations("editor");
   const common = useTranslations("common");
   const upload = useTranslations("upload");
@@ -69,7 +70,7 @@ function PostForm({ post, token }: { post: BlogPost | null; token: string }) {
   const [content, setContent] = useState(post?.content ?? "");
   const [cover, setCover] = useState(post?.cover_url ?? "");
   const [status, setStatus] = useState<BlogPost["status"]>(post?.status ?? "DRAFT");
-  const coverUpload = useUploads<Media>("/provider/media", token, {
+  const coverUpload = useUploads<Media>("/provider/media", {
     check: (f) => checkMedia(f, "image"),
     onDone: (m) => {
       setCover(m.url);
@@ -95,7 +96,7 @@ function PostForm({ post, token }: { post: BlogPost | null; token: string }) {
     e.preventDefault();
     void run(async () => {
       const body = { title, slug, category, content, cover_url: cover, status };
-      const { synced } = await api<{ synced: boolean }>(post ? `/admin/blog/posts/${post.id}` : "/admin/blog/posts", { method: post ? "PUT" : "POST", token, body });
+      const { synced } = await api<{ synced: boolean }>(post ? `/admin/blog/posts/${post.id}` : "/admin/blog/posts", { method: post ? "PUT" : "POST", body });
       const saved = t(status === "PUBLISHED" ? "savedPublished" : "savedDraft");
       return synced ? saved : `${saved} ${t("notSynced")}`;
     });
@@ -121,7 +122,7 @@ function PostForm({ post, token }: { post: BlogPost | null; token: string }) {
           {t(preview ? "backToEdit" : "preview")}
         </button>
       </div>
-      {preview && <Preview content={content} cover={cover} title={title} token={token} />}
+      {preview && <Preview content={content} cover={cover} title={title} />}
       {/* Disembunyikan, bukan dilepas, supaya riwayat undo dan upload yang berjalan tidak hilang. */}
       <form onSubmit={submit} onChange={() => setDirty(true)} className={`glass-panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-8 ${preview ? "hidden" : ""}`}>
         <label className="field sm:col-span-2">
@@ -188,7 +189,6 @@ function PostForm({ post, token }: { post: BlogPost | null; token: string }) {
           <p className="field-label">{t("body")}</p>
           <RichTextEditor
             content={post?.content ?? ""}
-            token={token}
             onChange={(html) => {
               setContent(html);
               setDirty(true);
@@ -227,19 +227,19 @@ function PostForm({ post, token }: { post: BlogPost | null; token: string }) {
 }
 
 /** Tampilan artikel seperti di halaman publik. HTML-nya sudah disanitasi backend dengan aturan yang sama seperti saat disimpan. */
-function Preview({ content, cover, title, token }: { content: string; cover: string; title: string; token: string }) {
+function Preview({ content, cover, title }: { content: string; cover: string; title: string }) {
   const t = useTranslations("editor");
   const [html, setHtml] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const ctrl = new AbortController();
-    api<{ html: string }>("/admin/blog/preview", { method: "POST", token, body: { content, format: "HTML" }, signal: ctrl.signal })
+    api<{ html: string }>("/admin/blog/preview", { method: "POST", body: { content, format: "HTML" }, signal: ctrl.signal })
       .then((res) => setHtml(res.html))
       .catch(() => {
         if (!ctrl.signal.aborted) setFailed(true);
       });
     return () => ctrl.abort();
-  }, [content, token]);
+  }, [content]);
 
   return (
     <article aria-label={t("preview")} className="mx-auto w-full max-w-3xl">
@@ -249,7 +249,7 @@ function Preview({ content, cover, title, token }: { content: string; cover: str
       {cover && <img src={cover} alt="" className="mt-6 aspect-video w-full rounded-[24px] object-cover" />}
       <div className="glass-panel mt-6 p-6 sm:p-8">
         {failed && <p>{t("previewFailed")}</p>}
-        {html !== null && <div dir="auto" className="rich-text" dangerouslySetInnerHTML={{ __html: html }} />}
+        {html !== null && <SafeHtml html={html} />}
       </div>
     </article>
   );

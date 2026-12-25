@@ -13,15 +13,22 @@ import (
 func TestRuteRawanDibatasi(t *testing.T) {
 	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	r := chi.NewRouter()
-	mount(r, ok, "/auth", "/users", "/tickets")
-	limited(r, ok)
+	mount(r, ok, "/auth", "/users", "/tickets", "/kyc", "/provider")
+	limited(r, ok, ok)
 	for _, tc := range []struct {
 		method, path string
 		limit        int
 	}{
-		{http.MethodPost, "/auth/login", authPerMinute},
+		{http.MethodPost, "/auth/login", loginPerMinute},
+		{http.MethodPost, "/auth/otp/send", otpPerMinute},
+		{http.MethodPost, "/auth/otp/verify", 0}, // satu jatah dengan otp/send, yang sudah habis
+		{http.MethodPost, "/auth/register", 0},
+		{http.MethodPost, "/auth/refresh", authPerMinute},
 		{http.MethodPatch, "/users/me/password", authPerMinute},
 		{http.MethodPost, "/tickets", ticketsPerMinute},
+		{http.MethodPost, "/users/me/avatar", photosPerMinute},
+		{http.MethodPost, "/kyc/files", 0},
+		{http.MethodPost, "/provider/media", mediaPerMinute},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			status := 0
@@ -42,7 +49,7 @@ func TestRuteRawanDibatasi(t *testing.T) {
 
 // Tamu boleh membuat tiket, tapi tidak membaca tiket. Token yang rusak tidak dianggap tamu.
 func TestTiketTanpaLogin(t *testing.T) {
-	h := checkJWT("rahasia", newSessions("http://127.0.0.1:1"))(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
+	h := checkJWT("rahasia", newSessions("http://127.0.0.1:1"), cookies{})(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
 	for _, tc := range []struct {
 		method, path, auth string
 		want               int
@@ -80,7 +87,7 @@ func TestCoAdminTertahanDiGateway(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := checkJWT(secret, newSessions(auth.URL))(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
+	h := checkJWT(secret, newSessions(auth.URL), cookies{})(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
 	status := func(path string) int {
 		req := httptest.NewRequest(http.MethodGet, "/api/v1"+path, nil)
 		req.Header.Set("Authorization", "Bearer "+token)

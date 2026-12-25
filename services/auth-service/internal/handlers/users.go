@@ -63,8 +63,8 @@ func (h *Handler) updateProfile(c *gin.Context) {
 
 func (h *Handler) changePassword(c *gin.Context) {
 	var in struct {
-		Current string `json:"current_password" binding:"required"`
-		New     string `json:"new_password" binding:"required"`
+		Current string `json:"current_password" binding:"required,max=1024"`
+		New     string `json:"new_password" binding:"required,max=1024"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "current_password dan new_password wajib diisi")
@@ -79,7 +79,7 @@ func (h *Handler) changePassword(c *gin.Context) {
 		failUser(c, err)
 		return
 	}
-	response.OK(c, http.StatusOK, "Password diganti", s)
+	h.session(c, http.StatusOK, "Password diganti", s)
 }
 
 func (h *Handler) adminUpdateUser(c *gin.Context) {
@@ -134,7 +134,7 @@ func (h *Handler) setUserStatus(c *gin.Context) {
 
 func (h *Handler) inviteAdmin(c *gin.Context) {
 	var in struct {
-		Email string `json:"email"`
+		Email string `json:"email" binding:"max=254"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
@@ -172,7 +172,7 @@ func (h *Handler) acceptInvitation(c *gin.Context) {
 		failTarget(c, err)
 		return
 	}
-	response.OK(c, http.StatusCreated, "Akun co-admin dibuat", s)
+	h.session(c, http.StatusCreated, "Akun co-admin dibuat", s)
 }
 
 // lookupUsers dipakai booking-service untuk nama dan status akun.

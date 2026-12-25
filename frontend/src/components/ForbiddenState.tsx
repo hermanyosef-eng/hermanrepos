@@ -13,7 +13,7 @@ export function ForbiddenState({ reason }: { reason: "guest" | "owner" }) {
   const pathname = usePathname();
   const query = useSearchParams().toString();
   const here = query ? `${pathname}?${query}` : pathname;
-  // Wizard-nya butuh token di browser. Kalau sesinya hilang di sini, user perlu masuk lagi.
+  // Wizard-nya butuh sesi di browser. Kalau sesinya hilang di sini, user perlu masuk lagi.
   const guest = reason === "guest" || session === null;
   return (
     <div className="glass-panel mx-auto mt-6 grid max-w-xl justify-items-center gap-3 px-6 py-14 text-center sm:px-12">

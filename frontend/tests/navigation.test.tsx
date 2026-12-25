@@ -139,7 +139,7 @@ test("notifikasi refund diterjemahkan dan membuka saldo", async () => {
       notifications: [{ id: "n1", type: "refund.credited", title: "Refund masuk ke saldo", body: "Rp1.160.000 dari Ruang Gema", link_url: "/my-balance", is_read: false, created_at: "2026-12-01T03:00:00Z" }],
     },
   });
-  renderPlain(inLocale("en", <NotificationBell token="token" />));
+  renderPlain(inLocale("en", <NotificationBell />));
   fireEvent.click(await screen.findByRole("button", { name: "Notifications, 1 unread" }));
   const link = await screen.findByRole("link", { name: /Refund added to your balance/ });
   expect(link).toHaveAttribute("href", "/my-balance");

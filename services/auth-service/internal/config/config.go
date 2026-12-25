@@ -24,6 +24,7 @@ type OAuthClient struct{ ID, Secret string }
 type Config struct {
 	Port, Env, DatabaseURL     string
 	JWTSecret                  string
+	CookieDomain               string // kosong berarti cookie hanya untuk host API
 	AccessTTL, RefreshTTL      time.Duration
 	AdminEmail, AdminPassword  string
 	SeedDemo                   bool
@@ -43,7 +44,7 @@ func Load() (Config, error) {
 	var l loader
 	c := Config{
 		Port: l.must("PORT"), Env: l.must("APP_ENV"), DatabaseURL: l.must("DATABASE_URL"),
-		JWTSecret:  l.must("JWT_SECRET"),
+		JWTSecret: l.must("JWT_SECRET"), CookieDomain: os.Getenv("COOKIE_DOMAIN"),
 		AdminEmail: l.must("ADMIN_SEED_EMAIL"), AdminPassword: l.must("ADMIN_SEED_PASSWORD"),
 		PublicAPIURL: l.must("PUBLIC_API_URL"), PublicAppURL: l.must("PUBLIC_APP_URL"),
 		RabbitURL:         l.must("RABBITMQ_URL"),
@@ -77,8 +78,16 @@ func Load() (Config, error) {
 	if c.RefreshTTL, err = time.ParseDuration(refresh); err != nil {
 		return c, fmt.Errorf("JWT_REFRESH_EXPIRES_IN: %w", err)
 	}
-	if len(c.JWTSecret) < 32 {
-		return c, fmt.Errorf("JWT_SECRET minimal 32 karakter")
+	if err := checkSecrets(c.Env, c.DatabaseURL, map[string]string{"JWT_SECRET": c.JWTSecret}); err != nil {
+		return c, err
+	}
+	if c.Env == "production" {
+		if len(c.AdminPassword) < 12 || strings.Contains(c.AdminPassword, "change_this") {
+			return c, fmt.Errorf("ADMIN_SEED_PASSWORD minimal 12 karakter dan bukan contoh dari .env.example saat APP_ENV=production")
+		}
+		if c.SeedDemo {
+			return c, fmt.Errorf("SEED_DEMO_DATA harus false saat APP_ENV=production, karena password akun demo tertulis di repositori")
+		}
 	}
 	if filepath.Clean(c.KYCDir) == filepath.Clean(c.UploadDir) {
 		return c, fmt.Errorf("KYC_DIR harus berbeda dari UPLOAD_DIR, karena UPLOAD_DIR bisa dibuka publik")

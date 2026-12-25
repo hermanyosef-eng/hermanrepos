@@ -15,20 +15,20 @@ import { ROW } from "../row";
 
 export function SpacesAdmin() {
   const session = useAdminSession();
-  return session && <Content token={session.access_token} />;
+  return session && <Content />;
 }
 
-function Content({ token }: { token: string }) {
+function Content() {
   const t = useTranslations();
   const categoryName = useCategoryName();
   const [data, setData] = useState<{ spaces: Space[]; tiles: LandingTile[] } | null>(null);
   const [locating, setLocating] = useState<Space | null>(null);
   const [editingMedia, setEditingMedia] = useState<Space | null>(null);
   const load = useCallback(async () => {
-    const [spaces, tiles] = await Promise.all([api<Space[]>("/admin/spaces", { token }), api<LandingTile[]>("/admin/landing-tiles", { token })]);
+    const [spaces, tiles] = await Promise.all([api<Space[]>("/admin/spaces"), api<LandingTile[]>("/admin/landing-tiles")]);
     setData({ spaces, tiles });
-  }, [token]);
-  const { error, run, send } = useAdminActions(token, load);
+  }, []);
+  const { error, run, send } = useAdminActions(load);
   const onLanding = new Set(data?.tiles.map((tile) => tile.space_id));
 
   return (
@@ -40,7 +40,6 @@ function Content({ token }: { token: string }) {
           <LocationForm
             space={locating}
             path={`/admin/spaces/${locating.id}/location`}
-            token={token}
             onSaved={async () => {
               setLocating(null);
               await run();
@@ -53,7 +52,6 @@ function Content({ token }: { token: string }) {
           <MediaForm
             space={editingMedia}
             path={`/admin/spaces/${editingMedia.id}/media`}
-            token={token}
             onSaved={async () => {
               setEditingMedia(null);
               await run();

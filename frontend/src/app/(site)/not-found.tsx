@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { RestoreSession } from "@/components/RestoreSession";
+import { CheckSession } from "@/components/CheckSession";
 
 /** 404 tanpa navbar dan footer, karena layout (site) sudah memasangnya. Tampil juga untuk halaman admin yang dibuka tanpa akses, jadi isinya tidak boleh menyebut soal izin atau login. */
 export default function SiteNotFound() {
   const t = useTranslations("notFound");
   return (
     <>
-      <RestoreSession />
+      <CheckSession />
       <div className="glass-panel mx-auto mt-6 grid max-w-xl justify-items-center gap-3 px-6 py-14 text-center sm:px-12">
         <p className="text-8xl font-semibold tracking-[-0.04em] text-brand tabular-nums sm:text-9xl" aria-hidden>
           404

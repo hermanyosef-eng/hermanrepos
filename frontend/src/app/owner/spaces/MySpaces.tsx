@@ -21,25 +21,25 @@ type Editing = { space: Space; part: "location" | "hours" };
 
 export function MySpaces() {
   const t = useTranslations();
-  const token = useSession()?.access_token;
+  const signedIn = !!useSession();
   const [spaces, setSpaces] = useState<Space[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
 
   const load = useCallback(async () => {
-    if (!token) return;
+    if (!signedIn) return;
     try {
-      setSpaces(await api<Space[]>("/provider/spaces", { token }));
+      setSpaces(await api<Space[]>("/provider/spaces"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, [signedIn]);
   useEffect(() => void load(), [load]);
 
-  if (!token) return null;
+  if (!signedIn) return null;
   const saved = async () => {
     await load();
     setEditing(null);
@@ -64,12 +64,12 @@ export function MySpaces() {
       </ul>
       {editing?.part === "location" && (
         <Modal title={t("admin.locationOf", { title: editing.space.title })} onClose={() => setEditing(null)}>
-          <LocationForm space={editing.space} path={`/provider/spaces/${editing.space.id}/location`} token={token} onSaved={saved} />
+          <LocationForm space={editing.space} path={`/provider/spaces/${editing.space.id}/location`} onSaved={saved} />
         </Modal>
       )}
       {editing?.part === "hours" && (
         <Modal title={t("spaces.hoursOf", { title: editing.space.title })} onClose={() => setEditing(null)}>
-          <HoursForm space={editing.space} token={token} onSaved={saved} />
+          <HoursForm space={editing.space} onSaved={saved} />
         </Modal>
       )}
     </div>
@@ -123,7 +123,7 @@ function SpaceCard({ space: s, onEdit }: { space: Space; onEdit: (part: Editing[
   );
 }
 
-function HoursForm({ space, token, onSaved }: { space: Space; token: string; onSaved: () => Promise<void> }) {
+function HoursForm({ space, onSaved }: { space: Space; onSaved: () => Promise<void> }) {
   const t = useTranslations("spaces");
   const [hours, setHours] = useState(space.operating_hours);
   const [timezone, setTimezone] = useState(space.timezone);
@@ -134,7 +134,7 @@ function HoursForm({ space, token, onSaved }: { space: Space; token: string; onS
       onSubmit={(e) => {
         e.preventDefault();
         void run(async () => {
-          await api(`/provider/spaces/${space.id}/operating-hours`, { method: "PUT", token, body: { timezone, operating_hours: hours } });
+          await api(`/provider/spaces/${space.id}/operating-hours`, { method: "PUT", body: { timezone, operating_hours: hours } });
           return "";
         });
       }}

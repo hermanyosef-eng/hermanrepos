@@ -41,20 +41,19 @@ export function Messages() {
 function Inbox({ session, selected }: { session: Session; selected: string | null }) {
   const t = useTranslations("messages");
   const f = useFormat();
-  const token = session.access_token;
   const [list, setList] = useState<ConversationView[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setList(await api<ConversationView[]>("/conversations", { token }));
+      setList(await api<ConversationView[]>("/conversations"));
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [token]);
+  }, []);
   usePoll(load, LIST_POLL_MS);
 
   useEffect(() => {
@@ -107,7 +106,7 @@ function Inbox({ session, selected }: { session: Session; selected: string | nul
         }
         detail={
           selected ? (
-            <Chat key={selected} id={selected} info={current} me={session.user.id} token={token} onChanged={load} />
+            <Chat key={selected} id={selected} info={current} me={session.user.id} onChanged={load} />
           ) : (
             <p className="m-auto p-6 text-zinc-500 dark:text-zinc-400">{t("pick")}</p>
           )
@@ -121,11 +120,10 @@ interface ChatProps {
   id: string;
   info?: ConversationView;
   me: string;
-  token: string;
   onChanged: () => Promise<void>;
 }
 
-function Chat({ id, info, me, token, onChanged }: ChatProps) {
+function Chat({ id, info, me, onChanged }: ChatProps) {
   const t = useTranslations("messages");
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -137,7 +135,7 @@ function Chat({ id, info, me, token, onChanged }: ChatProps) {
 
   const load = useCallback(async () => {
     try {
-      const page = await api<MessagePage>(path, { token });
+      const page = await api<MessagePage>(path);
       // Halaman pertama yang menentukan apakah masih ada pesan lama; polling berikutnya hanya menambah.
       if (!loaded.current) setHasMore(page.has_more);
       loaded.current = true;
@@ -149,14 +147,14 @@ function Chat({ id, info, me, token, onChanged }: ChatProps) {
     } catch (err) {
       setError(toApiError(err));
     }
-  }, [path, token]);
+  }, [path]);
   usePoll(load, CHAT_POLL_MS);
 
   async function older() {
     const first = messages?.[0];
     if (!first) return;
     try {
-      const page = await api<MessagePage>(`${path}?before=${first.id}`, { token });
+      const page = await api<MessagePage>(`${path}?before=${first.id}`);
       setMessages((prev) => [...page.messages, ...(prev ?? [])]);
       setHasMore(page.has_more);
     } catch (err) {
@@ -166,7 +164,7 @@ function Chat({ id, info, me, token, onChanged }: ChatProps) {
 
   async function send(body: string) {
     try {
-      await api(path, { method: "POST", token, body: { body } });
+      await api(path, { method: "POST", body: { body } });
       setSendError(null);
     } catch (err) {
       setSendError(toApiError(err));

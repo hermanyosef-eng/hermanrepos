@@ -276,6 +276,22 @@ Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainy
 
 ---
 
+## Keamanan
+
+| Area | Aturan | Lokasi |
+| --- | --- | --- |
+| Sesi | JWT ada di cookie `lockinspace.token` (`HttpOnly`, `SameSite=Lax`, `Secure` saat production). Request browser (ada header `Origin`) tidak pernah menerima token di body; klien lain tetap menerimanya dan memakai `Authorization: Bearer`. | `auth-service/internal/handlers/auth.go`, `api-gateway/main.go` |
+| CSRF | Request yang mengubah data ditolak (403) kalau `Origin` tidak ada di `ALLOWED_ORIGINS`, atau kalau hanya membawa cookie tanpa `Origin`. Pengecualian: callback OAuth, yang dijaga `state` bertanda tangan. | `api-gateway/security.go` |
+| Rate limit per IP | Login dan register 10/menit, OTP 10/menit, tiket 10/menit, foto profil dan KYC 30/menit, media 60/menit, endpoint auth lain 20/menit, sisanya `RATE_LIMIT_PER_MINUTE`. | `api-gateway/main.go` |
+| Rate limit per akun | 10 login gagal, lalu satu percobaan per menit. OTP: jeda 60 detik, 5 kode per jam, 5 percobaan per kode. | `auth-service/internal/services/{throttle,otp}.go` |
+| HTML | Dibersihkan bluemonday saat disimpan, lalu DOMPurify di `SafeHtml`, satu-satunya komponen yang boleh memakai `dangerouslySetInnerHTML`. | `space-service/internal/models/sanitize.go`, `frontend/src/components/SafeHtml.tsx` |
+| CSP | Skrip hanya jalan dengan nonce yang berbeda di setiap halaman. Sumber baru (iframe, API) ditambahkan di sini. | `frontend/src/lib/csp.ts`, `frontend/src/proxy.ts` |
+| Upload | Tipe ditentukan dari isi file, nama diganti menjadi UUID, SVG ditolak. File KYC ada di `KYC_DIR` dan hanya dibuka lewat endpoint yang memeriksa pemilik. | `uploads.go`, `avatars.go`, `kyc.go` |
+| `/internal/*` | Tidak diteruskan gateway, dan mewajibkan `X-Internal-Token` (turunan `JWT_SECRET`) atau tanda tangan HMAC. | `internal/middleware/security.go` |
+| Production | Service tidak mau start kalau secret masih contoh atau pendek, `SEED_DEMO_DATA=true`, atau origin bukan https. `payment-mock-service` menolak jalan. | `internal/config/production.go` |
+
+Batas rate limit disimpan di memori tiap proses. Kalau gateway atau auth-service dijalankan lebih dari satu, pindahkan ke Redis. Kalau gateway berada di belakang load balancer, IP klien harus dibaca dari header tepercaya milik load balancer itu.
+
 ## 6. Environment Variables (`.env.example`)
 
 Dirancang agar mudah dimuat langsung di *cloud service* (Railway, Render, Fly.io, AWS ECS, atau Kubernetes ConfigMap/Secrets).
@@ -362,7 +378,10 @@ PUBLIC_PAYMENT_URL=http://localhost:8004
 # ================================
 # API GATEWAY & BOOKING RULES
 # ================================
-CORS_ALLOWED_ORIGINS=http://localhost:3000
+# Dipisah koma, tanpa wildcard; production wajib https
+ALLOWED_ORIGINS=http://localhost:3000
+# Kosong di local. Isi domain induk kalau frontend dan API beda subdomain
+COOKIE_DOMAIN=
 RATE_LIMIT_PER_MINUTE=300
 # Lama slot ditahan untuk booking yang belum dibayar
 BOOKING_HOLD_MINUTES=15

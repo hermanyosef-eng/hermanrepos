@@ -84,7 +84,7 @@ func bindInbox(c *gin.Context, v any) bool {
 // messageBody membaca {"body": "..."} yang dipakai chat dan tiket.
 func messageBody(c *gin.Context) (string, bool) {
 	var in struct {
-		Body string `json:"body"`
+		Body string `json:"body" binding:"max=20000"`
 	}
 	if !bindInbox(c, &in) {
 		return "", false
@@ -111,7 +111,7 @@ func (h *inboxHandler) readAll(c *gin.Context) {
 
 func (h *inboxHandler) startConversation(c *gin.Context) {
 	var in struct {
-		SpaceID string `json:"space_id"`
+		SpaceID string `json:"space_id" binding:"max=36"`
 	}
 	if !bindInbox(c, &in) {
 		return
@@ -200,7 +200,7 @@ func (h *inboxHandler) adminTickets(c *gin.Context) {
 
 func (h *inboxHandler) setTicketStatus(c *gin.Context) {
 	var in struct {
-		Status string `json:"status"`
+		Status string `json:"status" binding:"max=20"`
 	}
 	if !bindInbox(c, &in) {
 		return
