@@ -1,14 +1,16 @@
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { MAX_CAPACITY, MAX_DURATION, type Filters } from "@/lib/exploreFilters";
+import { SYMBOL, type Currency } from "@/lib/money";
 import { PriceInput } from "./PriceInput";
 
-export function FilterPanel({ filters, onChange }: { filters: Filters; onChange: (patch: Partial<Filters>) => void }) {
+export function FilterPanel({ filters, currency, onChange }: { filters: Filters; currency: Currency; onChange: (patch: Partial<Filters>) => void }) {
   const t = useTranslations();
   const warning = useId();
   const { min_duration, min_capacity, min_price, max_price } = filters;
   const swapped = max_price > 0 && max_price < min_price;
   const atLeast = (value: string) => t("explore.atLeast", { value });
+  const symbol = SYMBOL[currency];
   const any = t("explore.any");
   return (
     <div className="glass-panel grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -26,9 +28,10 @@ export function FilterPanel({ filters, onChange }: { filters: Filters; onChange:
         text={min_capacity ? atLeast(t("common.people", { count: min_capacity })) : any}
         onChange={(n) => onChange({ min_capacity: n })}
       />
-      <PriceInput label={t("explore.minPrice")} value={min_price} placeholder={any} onChange={(n) => onChange({ min_price: n })} />
+      <PriceInput symbol={symbol} label={t("explore.minPrice", { currency: symbol })} value={min_price} placeholder={any} onChange={(n) => onChange({ min_price: n })} />
       <PriceInput
-        label={t("explore.maxPrice")}
+        symbol={symbol}
+        label={t("explore.maxPrice", { currency: symbol })}
         value={max_price}
         placeholder={any}
         warningId={swapped ? warning : undefined}

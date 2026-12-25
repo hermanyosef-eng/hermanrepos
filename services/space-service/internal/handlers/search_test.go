@@ -58,3 +58,10 @@ func TestSearchFilterSort(t *testing.T) {
 		assert.False(t, ok, sort)
 	}
 }
+
+func TestRentangHargaTanpaLokasiBerartiRupiah(t *testing.T) {
+	for raw, want := range map[string]string{"max_price=100": "ID", "max_price=100&country=AU": "AU", "max_price=100&city=Sydney": "", "q=x": ""} {
+		f, _ := parse(t, raw)
+		assert.Equal(t, want, f.Country, raw)
+	}
+}

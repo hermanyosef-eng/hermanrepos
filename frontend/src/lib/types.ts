@@ -1,3 +1,5 @@
+import type { Currency } from "./money";
+
 export type Role = "superadmin" | "co_admin" | "spaceowner" | "customer";
 
 export interface User {
@@ -59,6 +61,7 @@ export interface Availability {
   close_time?: string;
   duration_hours: number;
   total_price: number;
+  currency: Currency;
   slots: SlotOption[];
 }
 
@@ -74,6 +77,7 @@ export interface Space {
   area_sqm: number;
   max_capacity: number;
   price_per_hour: number;
+  currency: Currency;
   min_duration_hours: number;
   /** Jeda antar booking. */
   buffer_minutes: number;
@@ -103,6 +107,11 @@ export interface Space {
   owner?: { name: string; avatar_url: string | null };
 }
 
+export interface City {
+  name: string;
+  country: Space["country"];
+}
+
 export interface LandingTile {
   id: string;
   space_id: string;
@@ -130,6 +139,9 @@ export interface Booking {
   space_title: string;
   duration_hours: number;
   total_price: number;
+  currency: Currency;
+  /** Zona waktu space saat dibooking. */
+  timezone: string;
   status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
 }
 
@@ -179,15 +191,16 @@ export interface Transaction {
   end_time: string;
   duration_hours: number;
   amount: number;
+  currency: Currency;
+  timezone: string;
   payment_ref: string | null;
   payout_status: "HELD" | "READY" | "REFUNDED";
   cancellation_status: Cancellation["status"] | null;
 }
 
 export interface Finance {
-  total_revenue: number;
-  pending_payout: number;
-  total_refunded: number;
+  /** Satu baris per mata uang; kosong kalau belum ada transaksi. */
+  totals: { currency: Currency; total_revenue: number; pending_payout: number; total_refunded: number }[];
   /** false berarti semua payout ditahan sampai identitas owner disetujui admin. */
   kyc_verified: boolean;
   transactions: Transaction[];
@@ -213,6 +226,7 @@ export interface BalanceTransaction {
   type: "REFUND_CREDIT" | "BOOKING_DEBIT" | "TOPUP" | "WITHDRAWAL";
   /** Selalu positif; arahnya ditentukan type. */
   amount: number;
+  currency: Currency;
   booking_id: string | null;
   /** Nama space. */
   description: string;
@@ -222,7 +236,8 @@ export interface BalanceTransaction {
 
 /** Saldo customer, terpisah dari pendapatan space owner. */
 export interface Balance {
-  balance: number;
+  /** Satu baris per mata uang; kosong kalau belum pernah ada mutasi. */
+  balances: { currency: Currency; balance: number }[];
   transactions: BalanceTransaction[];
 }
 

@@ -58,7 +58,7 @@ function Content() {
             <div className="min-w-0 flex-1 basis-64">
               <p className="font-semibold">{c.booking.space_title}</p>
               <p>
-                {f.dateTime(c.booking.start_time)}, {t("common.hours", { count: c.booking.duration_hours })}, {f.rupiah(c.booking.total_price)}
+                {f.localTime(c.booking.start_time, c.booking.timezone)}, {t("common.hours", { count: c.booking.duration_hours })}, {f.money(c.booking.total_price, c.booking.currency)}
               </p>
               <p>
                 {t("admin.parties", { customer: c.customer_name || "-", owner: c.owner_name || "-" })}

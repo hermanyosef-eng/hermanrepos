@@ -3,10 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ExploreClient } from "@/app/(site)/explore/ExploreClient";
 import { EMPTY_FILTERS, fromParams, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
+import type { City } from "@/lib/types";
 import { render, space, stubApi } from "./helpers";
 
 const categories = [{ id: "1", name: "Studio Musik", slug: "music-studio", icon: "music" }];
-const cities = ["Bandung", "Jakarta", "Surabaya"];
+const cities: City[] = ["Bandung", "Jakarta", "Surabaya"].map((name) => ({ name, country: "ID" }));
 
 type Request = ReturnType<typeof stubApi>;
 const queries = (request: Request) => request.mock.calls.map(([url]) => new URL(url).search);
@@ -28,7 +29,7 @@ describe("lokasi", () => {
     await settle();
     const select = screen.getByLabelText("Lokasi");
     expect(select).toHaveDisplayValue("Semua Lokasi");
-    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Semua Lokasi", ...cities]);
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Semua Lokasi", ...cities.map((c) => c.name)]);
 
     fireEvent.change(select, { target: { value: "Bandung" } });
     await act(() => vi.advanceTimersByTimeAsync(0));
@@ -39,6 +40,23 @@ describe("lokasi", () => {
     await settle();
     expect(queries(request).at(-1)).toBe("");
   });
+});
+
+test("memilih Sydney memakai dolar, dan rentang harga lama dikosongkan", async () => {
+  const request = stubApi({ "GET /spaces": [{ ...space, country: "AU", currency: "AUD", price_per_hour: 90 }] });
+  render(<ExploreClient categories={categories} cities={[...cities, { name: "Sydney", country: "AU" }]} initial={{ ...EMPTY_FILTERS, min_price: 150000 }} />);
+  await settle();
+  expect(screen.getByText(/A\$90/)).toBeInTheDocument();
+  const select = screen.getByLabelText("Lokasi");
+  expect(within(select).getAllByRole("group").map((g) => g.getAttribute("label"))).toEqual(["Indonesia", "Australia"]);
+  fireEvent.change(select, { target: { value: "Sydney" } });
+  await settle();
+  expect(queries(request).at(-1)).toBe("?city=Sydney");
+  expect(screen.getByRole("textbox", { name: "Harga terendah (A$/jam)" })).toHaveValue("");
+  fireEvent.change(select, { target: { value: "AU" } });
+  await settle();
+  expect(queries(request).at(-1)).toBe("?country=AU");
+  expect(select).toHaveDisplayValue("Seluruh Australia");
 });
 
 describe("urutan", () => {
@@ -157,7 +175,7 @@ test("jawaban lama tidak menimpa hasil filter yang lebih baru", async () => {
 });
 
 test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
-  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, sort: "price_desc" };
+  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", country: "", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, sort: "price_desc" };
   expect(fromParams(Object.fromEntries(toQuery(filters)), cities)).toEqual(filters);
   expect(fromParams({ city: "bandung" }, cities).city).toBe("Bandung");
   expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });

@@ -15,19 +15,20 @@ var errAlreadyRefunded = errors.New("booking ini sudah di-refund")
 // sudah pernah di-refund, dan saldonya tidak berubah.
 func (r *Users) CreditRefund(ctx context.Context, in models.RefundInput) (credited bool, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
-		// UPDATE mengunci baris user, jadi dua refund yang datang bersamaan tidak saling menimpa saldo.
+		// Upsert mengunci baris saldonya, jadi dua refund yang datang bersamaan tidak saling menimpa saldo.
 		var after int64
-		err := tx.QueryRow(ctx, `UPDATE users SET customer_balance = customer_balance + $2 WHERE id = $1 RETURNING customer_balance`,
-			in.UserID, in.Amount).Scan(&after)
+		err := tx.QueryRow(ctx, `INSERT INTO customer_balances (user_id, currency, balance) SELECT id, $3, $2 FROM users WHERE id = $1
+			ON CONFLICT (user_id, currency) DO UPDATE SET balance = customer_balances.balance + EXCLUDED.balance RETURNING balance`,
+			in.UserID, in.Amount, in.Currency).Scan(&after)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotFound
 		}
 		if err != nil {
 			return err
 		}
-		tag, err := tx.Exec(ctx, `INSERT INTO balance_transactions (user_id, type, amount, booking_id, description, balance_after)
-			VALUES ($1, 'REFUND_CREDIT', $2, $3, $4, $5)
-			ON CONFLICT (booking_id) WHERE type = 'REFUND_CREDIT' DO NOTHING`, in.UserID, in.Amount, in.BookingID, in.Description, after)
+		tag, err := tx.Exec(ctx, `INSERT INTO balance_transactions (user_id, type, amount, booking_id, description, balance_after, currency)
+			VALUES ($1, 'REFUND_CREDIT', $2, $3, $4, $5, $6)
+			ON CONFLICT (booking_id) WHERE type = 'REFUND_CREDIT' DO NOTHING`, in.UserID, in.Amount, in.BookingID, in.Description, after, in.Currency)
 		if err == nil && tag.RowsAffected() == 0 {
 			err = errAlreadyRefunded // Membatalkan penambahan saldo di atas.
 		}
@@ -43,14 +44,14 @@ func (r *Users) CreditRefund(ctx context.Context, in models.RefundInput) (credit
 func (r *Users) Balance(ctx context.Context, userID string) (b models.Balance, err error) {
 	// Satu snapshot, supaya saldo selalu cocok dengan mutasi teratas.
 	err = pgx.BeginTxFunc(ctx, r.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		err := tx.QueryRow(ctx, `SELECT customer_balance FROM users WHERE id = $1`, userID).Scan(&b.Balance)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrNotFound
-		}
+		rows, err := tx.Query(ctx, `SELECT currency, balance FROM customer_balances WHERE user_id = $1 ORDER BY currency <> 'IDR', currency`, userID)
 		if err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT id::text, type, amount, booking_id::text, description, balance_after, created_at
+		if b.Balances, err = pgx.CollectRows(rows, pgx.RowToStructByPos[models.CurrencyBalance]); err != nil {
+			return err
+		}
+		rows, err = tx.Query(ctx, `SELECT id::text, type, amount, currency, booking_id::text, description, balance_after, created_at
 			FROM balance_transactions WHERE user_id = $1 ORDER BY created_at DESC, id LIMIT 100`, userID)
 		if err != nil {
 			return err

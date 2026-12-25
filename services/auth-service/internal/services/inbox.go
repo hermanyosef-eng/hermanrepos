@@ -1,6 +1,7 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -183,7 +184,7 @@ func (s *Inbox) notificationsFor(ctx context.Context, e events.Event) ([]models.
 			return nil, err
 		}
 		return []models.Notification{{UserID: r.UserID, Title: "Refund masuk ke saldo",
-			Body: "Rp" + rupiah(r.Amount) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}}, nil
+			Body: money(r.Amount, r.Currency) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}}, nil
 
 	case events.KYCSubmitted:
 		var k events.KYC
@@ -349,11 +350,11 @@ func (c *SpaceClient) Space(ctx context.Context, id string) (Space, error) {
 	return out.Data, fmt.Errorf("space-service membalas %s", res.Status)
 }
 
-// rupiah menulis angka dengan pemisah ribuan titik: 160000 menjadi 160.000.
-func rupiah(n int64) string {
+// money menulis harga dengan pemisah ribuan titik: 160000 IDR menjadi Rp160.000. Event lama tanpa mata uang berarti Rupiah.
+func money(n int64, currency string) string {
 	s := strconv.FormatInt(n, 10)
 	for i := len(s) - 3; i > 0; i -= 3 {
 		s = s[:i] + "." + s[i:]
 	}
-	return s
+	return models.Symbols[cmp.Or(currency, "IDR")] + s
 }

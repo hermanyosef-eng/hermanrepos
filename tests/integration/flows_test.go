@@ -231,11 +231,25 @@ type analytics struct {
 	PendingCancellations int64 `json:"pending_cancellations"`
 }
 
+type totals struct {
+	Currency      string `json:"currency"`
+	TotalRevenue  int64  `json:"total_revenue"`
+	PendingPayout int64  `json:"pending_payout"`
+	TotalRefunded int64  `json:"total_refunded"`
+}
+
+func (f finance) total(currency string) totals {
+	for _, x := range f.Totals {
+		if x.Currency == currency {
+			return x
+		}
+	}
+	return totals{}
+}
+
 type finance struct {
-	TotalRevenue  int64 `json:"total_revenue"`
-	PendingPayout int64 `json:"pending_payout"`
-	TotalRefunded int64 `json:"total_refunded"`
-	Transactions  []struct {
+	Totals       []totals `json:"totals"`
+	Transactions []struct {
 		BookingID    string `json:"booking_id"`
 		Amount       int64  `json:"amount"`
 		PayoutStatus string `json:"payout_status"`
@@ -258,27 +272,27 @@ func TestAnalyticsDanFinance(t *testing.T) {
 
 	assert.Equal(t, analytics{TotalViews: 3, TotalBookings: 2, ActiveBookings: 2}, get[analytics](t, "/owner/analytics", owner.Token))
 	f := get[finance](t, "/owner/finance", owner.Token)
-	assert.Equal(t, int64(5*pricePerHour), f.TotalRevenue)
-	assert.Equal(t, f.TotalRevenue, f.PendingPayout, "sesi belum selesai, jadi masih ditahan")
-	assert.Zero(t, f.TotalRefunded)
+	assert.Equal(t, int64(5*pricePerHour), f.total("IDR").TotalRevenue)
+	assert.Equal(t, f.total("IDR").TotalRevenue, f.total("IDR").PendingPayout, "sesi belum selesai, jadi masih ditahan")
+	assert.Zero(t, f.total("IDR").TotalRefunded)
 	require.Len(t, f.Transactions, 2)
 	var sum int64
 	for _, x := range f.Transactions {
 		sum += x.Amount
 		assert.Contains(t, []string{first, second}, x.BookingID)
 	}
-	assert.Equal(t, f.TotalRevenue, sum)
+	assert.Equal(t, f.total("IDR").TotalRevenue, sum)
 
 	// Refund mengurangi pendapatan.
 	c := decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+first+"/cancel-request", customer.Token, map[string]string{"reason": "Jadwal berubah"}))
 	assert.Equal(t, int64(1), get[analytics](t, "/owner/analytics", owner.Token).PendingCancellations)
 	call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": "approve"})
 	f = get[finance](t, "/owner/finance", owner.Token)
-	assert.Equal(t, int64(3*pricePerHour), f.TotalRevenue)
-	assert.Equal(t, int64(2*pricePerHour), f.TotalRefunded)
+	assert.Equal(t, int64(3*pricePerHour), f.total("IDR").TotalRevenue)
+	assert.Equal(t, int64(2*pricePerHour), f.total("IDR").TotalRefunded)
 	assert.Equal(t, int64(1), get[analytics](t, "/owner/analytics", owner.Token).TotalBookings)
 
-	assert.Zero(t, get[finance](t, "/owner/finance", register(t, "PROVIDER").Token).TotalRevenue, "owner lain tidak melihat angka ini")
+	assert.Zero(t, get[finance](t, "/owner/finance", register(t, "PROVIDER").Token).total("IDR").TotalRevenue, "owner lain tidak melihat angka ini")
 	call(t, http.StatusForbidden, http.MethodGet, "/owner/finance", customer.Token, nil)
 }
 
@@ -324,11 +338,22 @@ func TestFilterDanUrutanSpace(t *testing.T) {
 
 	assert.Equal(t, "INVALID_QUERY", call(t, http.StatusBadRequest, http.MethodGet, "/spaces?sort=acak", "", nil).code())
 
-	cities := get[[]string](t, "/cities", "")
+	cities := cityNames(t)
 	assert.Contains(t, cities, city)
 	assert.NotContains(t, cities, "kota uji filter")
 	require.True(t, slices.IsSortedFunc(cities, func(a, b string) int { return strings.Compare(strings.ToLower(a), strings.ToLower(b)) }))
 
 	call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+elsewhere, superadmin(t).Token, map[string]bool{"is_active": false})
-	assert.NotContains(t, get[[]string](t, "/cities", ""), "Kota Uji Lain", "kota tanpa space tayang tidak ditawarkan")
+	assert.NotContains(t, cityNames(t), "Kota Uji Lain", "kota tanpa space tayang tidak ditawarkan")
+}
+
+// cityNames berisi kota di Indonesia. Daftarnya dikelompokkan per negara, jadi hanya urut abjad di dalam satu negara.
+func cityNames(t *testing.T) (names []string) {
+	t.Helper()
+	for _, c := range get[[]struct{ Name, Country string }](t, "/cities", "") {
+		if c.Country == "ID" {
+			names = append(names, c.Name)
+		}
+	}
+	return names
 }

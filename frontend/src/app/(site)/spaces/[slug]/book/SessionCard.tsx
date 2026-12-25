@@ -79,7 +79,7 @@ export function SessionCard({ space, booking }: { space: Space; booking: ReturnT
       )}
       <div className="flex flex-wrap items-center gap-3">
         <p className="leading-tight">
-          <span className="block text-xl font-semibold">{f.rupiah(slot ? hours * space.price_per_hour : space.price_per_hour)}</span>
+          <span className="block text-xl font-semibold">{f.money(slot ? hours * space.price_per_hour : space.price_per_hour, space.currency)}</span>
           <span className="text-sm text-zinc-400">{slot ? t("forHours", { count: hours }) : t("perHour")}</span>
         </p>
         <button

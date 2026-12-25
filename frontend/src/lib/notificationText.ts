@@ -1,6 +1,9 @@
 import { useTranslations } from "next-intl";
 import { useFormat } from "./format";
+import { SYMBOL, type Currency } from "./money";
 import type { NotificationList } from "./types";
+
+const CURRENCIES = Object.keys(SYMBOL) as Currency[];
 
 type Notification = NotificationList["notifications"][number];
 
@@ -20,9 +23,10 @@ export function useNotificationText() {
       case "cancellation.requires_admin":
         return { title: t("refund"), body: n.body };
       case "refund.credited": {
-        const refund = /^Rp([\d.]+) dari (.*)$/s.exec(n.body);
-        if (!refund) return n;
-        return { title: t("refundCredited"), body: t("refundCreditedBody", { amount: f.rupiah(Number(refund[1].replaceAll(".", ""))), space: refund[2] }) };
+        const refund = /^(Rp|A\$|¥)([\d.]+) dari (.*)$/s.exec(n.body);
+        const currency = CURRENCIES.find((c) => SYMBOL[c] === refund?.[1]);
+        if (!refund || !currency) return n;
+        return { title: t("refundCredited"), body: t("refundCreditedBody", { amount: f.money(Number(refund[2].replaceAll(".", "")), currency), space: refund[3] }) };
       }
       case "message.received":
         return { title: t("message", { name: n.title.replace(/^Pesan dari /, "") }), body: n.body };

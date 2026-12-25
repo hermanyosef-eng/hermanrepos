@@ -94,7 +94,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 
 **Pencarian space** (publik, awalan `/api/v1`):
 
-* `GET /cities`: daftar kota yang punya space tayang.
+* `GET /cities`: daftar kota (`name`, `country`) yang punya space tayang, dikelompokkan per negara.
 * `GET /spaces`: semua parameter opsional, 24 hasil per `page`.
 
 | Parameter | Arti |
@@ -153,6 +153,8 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `POST /users/me/complete-profile` `{username, phone, location}` | Akun baru dari Google atau Apple |
 
 * **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/owner/onboarding`.
+* **Waktu:** semua waktu disimpan dan dikirim API dalam UTC (`timestamptz`, sesi database UTC). Frontend menampilkan jadwal dalam zona waktu kota space, bukan zona browser. Jam operasional adalah jam dinding setempat, jadi tetap `time` tanpa zona dan dibaca bersama `spaces.timezone`.
+* **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` tanpa `country` atau `city` berarti Rupiah, dan urutan harga berlaku di dalam satu negara.
 * **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner.
 * **`co_admin`:** wajib ganti password saat pertama masuk dan setiap 30 hari (`PASSWORD_CHANGE_REQUIRED`), lalu mengirim KYC (`KYC_REQUIRED`). Sebelum itu semua `/api/v1/admin/*` dijawab `403`, dan `/admin` mengalihkan ke `/admin/force-password-change` atau `/admin/verify-identity`. `superadmin` dikecualikan.
 * **Foto KYC** ada di `KYC_DIR` (volume `kyc`, hanya terpasang di `auth-service`), terpisah dari `UPLOAD_DIR` yang publik.
@@ -252,7 +254,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256
   * `banks` dan `user_bank_accounts`: satu rekening utama per user
   * `revoked_tokens` (`token_hash` [SHA-256], `expires_at`): token yang sudah logout
-  * `users.customer_balance` dan `balance_transactions` (`user_id`, `type`, `amount`, `booking_id`, `description`, `balance_after`): saldo customer dari refund, terpisah dari finance space owner yang dihitung dari `bookings`
+  * `customer_balances` (`user_id`, `currency`, `balance`) dan `balance_transactions` (`user_id`, `type`, `amount`, `currency`, `booking_id`, `description`, `balance_after`); kolom lama `users.customer_balance` tidak dipakai lagi: saldo customer dari refund, terpisah dari finance space owner yang dihitung dari `bookings`
   * Refund: pembatalan `APPROVED` di `booking_db` memanggil `POST /internal/refunds` di auth-service (HMAC `JWT_SECRET`, satu kali per booking), lalu mengisi `booking_cancellations.refund_credited_at` dan mengirim event `refund.credited`. Yang belum masuk diulang tiap menit.
   * `admin_invitations` (`id`, `email`, `invited_by`, `token` [hash SHA-256], `expires_at`, `accepted_at`, `created_at`)
   * `notifications` (`id`, `event_id`, `user_id`, `type`, `title`, `body`, `link_url`, `is_read`, `created_at`), unik per (`event_id`, `user_id`)
@@ -271,7 +273,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `site_pages` (`id`, `slug` [`faqs`, `about-us`, `privacy`], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
 * **`booking_db`**:
-  * `bookings` (`id`, `space_id`, `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`)
+  * `bookings` (`id`, `space_id`, `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`)
   * `booking_cancellations` (`id`, `booking_id`, `requested_by`, `requester_role`, `reason`, `status` [`PENDING_OWNER`, `PENDING_CUSTOMER`, `PENDING_ADMIN`, `APPROVED`, `REJECTED`], `owner_approved`, `customer_approved`, `admin_resolved_by`, `created_at`, `updated_at`)
 
 Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainya diisi dari `AUTH_DB_URL`, `SPACE_DB_URL`, dan `BOOKING_DB_URL`; di cloud, isi `DATABASE_URL` langsung per service. Database `lockinspace` (dari `database/migrations`) belum dipakai service mana pun.

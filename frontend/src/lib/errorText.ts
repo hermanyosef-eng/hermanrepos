@@ -37,7 +37,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   category: "Kategori wajib dipilih",
   area: "Luas ruangan (m²) harus lebih dari 0",
   capacity: "Kapasitas harus 1 sampai 100.000 orang",
-  price: "Harga per jam harus lebih dari 0 dan maksimal Rp1 miliar",
+  price: "Harga per jam harus lebih dari 0 dan maksimal 1 miliar",
   minDurationRange: "Durasi minimal harus 1 sampai 24 jam",
   stepRange: "Kelipatan durasi harus 1 sampai 24 jam",
   bufferRange: "Jeda antar booking harus 0 sampai 240 menit",

@@ -18,7 +18,12 @@ var sitePages string
 
 // Connect mencoba ulang selama ±30 detik, lalu menjalankan schema.sql dan site_pages.sql (idempotent).
 func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
-	pool, err := pgxpool.New(ctx, url)
+	cfg, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		return nil, fmt.Errorf("konfigurasi database: %w", err)
+	}
+	cfg.ConnConfig.RuntimeParams["timezone"] = "UTC" // Apa pun setelan server databasenya.
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("konfigurasi database: %w", err)
 	}

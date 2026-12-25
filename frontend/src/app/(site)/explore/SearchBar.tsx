@@ -1,11 +1,13 @@
 import { ArrowUpDown, MapPin, Search, type LucideIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { COUNTRIES } from "@/lib/address";
 import { SORTS, type Filters, type Sort } from "@/lib/exploreFilters";
+import type { City } from "@/lib/types";
 
 interface Props {
   filters: Filters;
-  cities: string[];
+  cities: City[];
   onType: (patch: Partial<Filters>) => void;
   onPick: (patch: Partial<Filters>) => void;
 }
@@ -17,6 +19,14 @@ const SELECT = `${CONTROL} -ms-1`;
 /** Kata kunci, lokasi, dan urutan. Pilihan lokasi dan urutan langsung berlaku. */
 export function SearchBar({ filters, cities, onType, onPick }: Props) {
   const t = useTranslations();
+  const names = new Intl.DisplayNames([useLocale()], { type: "region" });
+  const countries = COUNTRIES.filter((c) => cities.some((x) => x.country === c));
+  const options = (list: City[]) =>
+    list.map((c) => (
+      <option key={c.name} value={c.name}>
+        {c.name}
+      </option>
+    ));
   return (
     <div role="search" className="glass-pill flex flex-col gap-1 p-2 max-md:rounded-[28px] md:flex-row md:items-center">
       <Field icon={Search} label={t("explore.keyword")} className="md:flex-1">
@@ -31,13 +41,23 @@ export function SearchBar({ filters, cities, onType, onPick }: Props) {
       </Field>
       <Divider />
       <Field icon={MapPin} label={t("common.location")} className="md:w-44 lg:w-52">
-        <select value={filters.city} onChange={(e) => onPick({ city: e.target.value })} className={SELECT}>
+        <select
+          value={filters.country || filters.city}
+          onChange={(e) => {
+            const country = COUNTRIES.find((c) => c === e.target.value) ?? "";
+            onPick({ country, city: country ? "" : e.target.value });
+          }}
+          className={SELECT}
+        >
           <option value="">{t("explore.allCities")}</option>
-          {cities.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
+          {countries.length < 2
+            ? options(cities)
+            : countries.map((c) => (
+                <optgroup key={c} label={names.of(c)}>
+                  <option value={c}>{t("explore.allIn", { country: names.of(c) ?? c })}</option>
+                  {options(cities.filter((x) => x.country === c))}
+                </optgroup>
+              ))}
         </select>
       </Field>
       <Divider />

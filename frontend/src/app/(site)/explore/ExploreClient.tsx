@@ -7,15 +7,15 @@ import { CategoryPills } from "@/components/CategoryPills";
 import { FormError } from "@/components/FormError";
 import { SpaceTile } from "@/components/SpaceTile";
 import { api, toApiError, type ApiError } from "@/lib/api";
-import { EMPTY_FILTERS, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
-import type { Category, Space } from "@/lib/types";
+import { currencyOf, EMPTY_FILTERS, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
+import type { Category, City, Space } from "@/lib/types";
 import { FilterPanel } from "./FilterPanel";
 import { SearchBar } from "./SearchBar";
 
 /** Jeda untuk ketikan dan slider, supaya tidak ada request di setiap huruf atau geseran. */
 const TYPING_DELAY = 300;
 
-export function ExploreClient({ categories, cities, initial }: { categories: Category[]; cities: string[]; initial: Filters }) {
+export function ExploreClient({ categories, cities, initial }: { categories: Category[]; cities: City[]; initial: Filters }) {
   const t = useTranslations("explore");
   const [filters, setFilters] = useState(initial);
   const [spaces, setSpaces] = useState<Space[] | null>(null);
@@ -28,6 +28,12 @@ export function ExploreClient({ categories, cities, initial }: { categories: Cat
     setFilters((f) => ({ ...f, ...patch }));
   }
   const setSlowly = (patch: Partial<Filters>) => set(patch, TYPING_DELAY);
+
+  /** Rentang harga dikosongkan kalau mata uangnya berganti, karena angkanya tidak dikonversi. */
+  function pick(patch: Partial<Filters>) {
+    const changed = currencyOf({ ...filters, ...patch }, cities) !== currencyOf(filters, cities);
+    set(changed ? { ...patch, min_price: 0, max_price: 0 } : patch);
+  }
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -57,9 +63,9 @@ export function ExploreClient({ categories, cities, initial }: { categories: Cat
   return (
     <>
       <h1 className="mt-4 mb-5">{t("title")}</h1>
-      <SearchBar filters={filters} cities={cities} onType={setSlowly} onPick={set} />
+      <SearchBar filters={filters} cities={cities} onType={setSlowly} onPick={pick} />
       <CategoryPills categories={categories} value={filters.category} onChange={(category) => set({ category })} className="-mx-3 mt-4 px-3 sm:mx-0 sm:px-1" />
-      <FilterPanel filters={filters} onChange={setSlowly} />
+      <FilterPanel filters={filters} currency={currencyOf(filters, cities)} onChange={setSlowly} />
 
       <div className="mt-6 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3">
         <p role="status" className="font-semibold">

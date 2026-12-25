@@ -95,6 +95,7 @@ type Refund struct {
 	BookingID  string `json:"booking_id"`
 	SpaceTitle string `json:"space_title"`
 	Amount     int64  `json:"amount"`
+	Currency   string `json:"currency"`
 }
 
 // OTP adalah isi event otp.email.send dan otp.whatsapp.send.

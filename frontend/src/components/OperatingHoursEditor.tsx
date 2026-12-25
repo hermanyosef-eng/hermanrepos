@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/format";
 import { DAYS, zonesLike } from "@/lib/hours";
@@ -16,10 +17,21 @@ interface Props {
   onTimezone: (tz: string) => void;
 }
 
+/** Waktu sekarang, diperbarui tiap 15 detik. */
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
 /** Jadwal mingguan. Hari yang tidak dicentang berarti tutup. */
 export function OperatingHoursEditor({ hours, timezone, onHours, onTimezone }: Props) {
   const t = useTranslations();
   const f = useFormat();
+  const now = useNow();
   const patch = (day: number, change: Partial<OperatingHours>) =>
     onHours(hours.map((h) => (h.day_of_week === day ? { ...h, ...change } : h)));
 
@@ -36,6 +48,7 @@ export function OperatingHoursEditor({ hours, timezone, onHours, onTimezone }: P
           ))}
         </select>
       </label>
+      <p className="field-hint">{t("spaces.localNow", { time: f.localTime(now, timezone) })}</p>
       {DAYS.map((day) => {
         const name = f.dayName(day);
         const h = hours.find((x) => x.day_of_week === day);

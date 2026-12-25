@@ -31,7 +31,13 @@ test("field alamat mengikuti negara: ID, AU, lalu JP", async () => {
   expect(zones()).toEqual(["WIB", "WITA", "WIT"]);
   fireEvent.change(screen.getByLabelText("Kode pos"), { target: { value: "40132" } });
 
+  expect(screen.getByLabelText("Harga per jam (Rp)")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Provinsi"), { target: { value: "Bali" } });
+  expect(screen.getByLabelText("Zona waktu")).toHaveValue("Asia/Makassar");
+  expect(screen.getByText(/^Waktu setempat sekarang: .* WITA$/)).toBeInTheDocument();
+
   choose("AU");
+  expect(screen.getByLabelText("Harga per jam (A$)")).toBeInTheDocument();
   expect(labels()).toEqual(["State / Territory", "Suburb / Kota", "Alamat jalan", "Postcode", "PO Box (opsional)"]);
   const state = screen.getByLabelText("State / Territory");
   expect(within(state).getAllByRole("option").slice(1).map((o) => o.textContent)).toEqual(["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]);
@@ -39,7 +45,10 @@ test("field alamat mengikuti negara: ID, AU, lalu JP", async () => {
   fireEvent.change(state, { target: { value: "WA" } });
   expect(screen.getByLabelText("Zona waktu")).toHaveValue("Australia/Perth");
 
+  expect(screen.getByText(/^Waktu setempat sekarang: .* Perth$/)).toBeInTheDocument();
+
   choose("JP");
+  expect(screen.getByLabelText("Harga per jam (¥)")).toBeInTheDocument();
   expect(labels()).toEqual(["Prefektur (都道府県)", "Kota / Distrik (市区町村)", "Jalan / Gedung", "Kode pos (〒)", "PO Box (opsional)"]);
   expect(screen.queryByLabelText("Kecamatan")).not.toBeInTheDocument();
   expect(zones()).toEqual(["JST"]);

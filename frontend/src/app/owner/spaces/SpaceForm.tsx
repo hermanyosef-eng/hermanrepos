@@ -10,6 +10,7 @@ import { DEFAULT_HOURS, OperatingHoursEditor } from "@/components/OperatingHours
 import { SpaceMediaFields, useSpaceMedia } from "@/components/SpaceMedia";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
 import { toLocation } from "@/lib/maps";
+import { CURRENCY_OF, SYMBOL } from "@/lib/money";
 import { isAdmin } from "@/lib/roles";
 import type { Category, Session, Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
@@ -156,7 +157,7 @@ function Fields({ session, categories, space }: { session: Session; categories: 
         <Card title={t("cardRules")} compact>
           {input("area_sqm", t("area"), { type: "number", min: 0.01, step: "0.01" })}
           {input("max_capacity", t("capacity"), { type: "number", min: 1 })}
-          {input("price_per_hour", t("price"), { type: "number", min: 1 })}
+          {input("price_per_hour", t("price", { currency: SYMBOL[CURRENCY_OF[country]] }), { type: "number", min: 1 })}
           {input("min_duration_hours", t("minDuration"), { type: "number", min: 1, max: 24, defaultValue: 1 })}
           {input("duration_step_hours", t("step"), { type: "number", min: 1, max: 24, defaultValue: 1 })}
           {input("buffer_minutes", t("buffer"), { type: "number", min: 0, max: 240, defaultValue: 0 })}

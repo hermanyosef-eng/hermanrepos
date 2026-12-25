@@ -39,7 +39,7 @@ func (m *storeMock) ByID(_ context.Context, id string) (models.Booking, error) {
 	a := m.Called(id)
 	return a.Get(0).(models.Booking), a.Error(1)
 }
-func (m *storeMock) ApplyPayment(_ context.Context, id, ref string, amount int64, status string) (models.Booking, bool, error) {
+func (m *storeMock) ApplyPayment(_ context.Context, id, ref string, amount int64, currency, status string) (models.Booking, bool, error) {
 	a := m.Called(id, ref, amount, status)
 	return a.Get(0).(models.Booking), a.Bool(1), a.Error(2)
 }

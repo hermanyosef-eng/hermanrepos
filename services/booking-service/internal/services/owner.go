@@ -37,7 +37,9 @@ func (s *Bookings) Analytics(ctx context.Context, ownerID string) (models.Analyt
 
 // holdPayouts menahan semua payout yang sudah siap, karena identitas owner belum terverifikasi.
 func holdPayouts(f *models.Finance) {
-	f.PendingPayout = f.TotalRevenue
+	for i := range f.Totals {
+		f.Totals[i].PendingPayout = f.Totals[i].TotalRevenue
+	}
 	for i := range f.Transactions {
 		if f.Transactions[i].PayoutStatus == models.PayoutReady {
 			f.Transactions[i].PayoutStatus = models.PayoutHeld

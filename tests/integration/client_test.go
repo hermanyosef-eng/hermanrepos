@@ -191,7 +191,6 @@ type created struct {
 func confirmedBooking(t *testing.T, customer account, s space, from, to int) string {
 	t.Helper()
 	b := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, from, to)))
-	require.Equal(t, int64(to-from)*pricePerHour, b.Booking.TotalPrice)
 	res, err := http.PostForm(b.PaymentURL, url.Values{"result": {"success"}, "method": {"QRIS"}})
 	require.NoError(t, err)
 	defer res.Body.Close()

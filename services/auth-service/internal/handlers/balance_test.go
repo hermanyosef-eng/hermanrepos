@@ -35,10 +35,10 @@ func (w *wallet) CreditRefund(_ context.Context, in models.RefundInput) (bool, e
 }
 
 func (w *wallet) Balance(_ context.Context, id string) (models.Balance, error) {
-	b := models.Balance{Transactions: []models.BalanceTransaction{}}
+	b := models.Balance{Balances: []models.CurrencyBalance{}, Transactions: []models.BalanceTransaction{}}
 	for _, in := range w.got {
 		if in.UserID == id {
-			b.Balance += in.Amount
+			b.Balances = append(b.Balances, models.CurrencyBalance{Currency: in.Currency, Balance: in.Amount})
 		}
 	}
 	return b, nil
@@ -64,7 +64,7 @@ func TestSaldoDanRefundInternal(t *testing.T) {
 		m.Write([]byte(body))
 		return hex.EncodeToString(m.Sum(nil))
 	}
-	refund := `{"user_id":"` + custID + `","booking_id":"b1","amount":160000,"description":"Ruang"}`
+	refund := `{"user_id":"` + custID + `","booking_id":"b1","amount":160000,"currency":"AUD","description":"Ruang"}`
 	for name, tc := range map[string]struct {
 		body, signature string
 		want            int
@@ -72,6 +72,7 @@ func TestSaldoDanRefundInternal(t *testing.T) {
 		"tanpa tanda tangan":                {refund, "", http.StatusUnauthorized},
 		"isi diubah setelah ditandatangani": {strings.Replace(refund, "160000", "960000", 1), sign(refund), http.StatusUnauthorized},
 		"nominal negatif":                   {strings.Replace(refund, "160000", "-1", 1), sign(strings.Replace(refund, "160000", "-1", 1)), http.StatusBadRequest},
+		"mata uang asing":                  {strings.Replace(refund, "AUD", "XXX", 1), sign(strings.Replace(refund, "AUD", "XXX", 1)), http.StatusBadRequest},
 		"user tidak ada":                    {strings.Replace(refund, custID, "x", 1), sign(strings.Replace(refund, custID, "x", 1)), http.StatusNotFound},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -83,6 +84,6 @@ func TestSaldoDanRefundInternal(t *testing.T) {
 
 	const path = "/api/v1/users/me/balance"
 	assert.Equal(t, http.StatusUnauthorized, do(http.MethodGet, path, "", "X", "").Code)
-	assert.Contains(t, do(http.MethodGet, path, "", "Authorization", bearer(t, custID, models.RoleCustomer)).Body.String(), `"balance":160000`)
-	assert.Contains(t, do(http.MethodGet, path, "", "Authorization", bearer(t, coID, models.RoleCoAdmin)).Body.String(), `"balance":0`, "saldo orang lain tidak terlihat")
+	assert.Contains(t, do(http.MethodGet, path, "", "Authorization", bearer(t, custID, models.RoleCustomer)).Body.String(), `"balances":[{"currency":"AUD","balance":160000}]`)
+	assert.Contains(t, do(http.MethodGet, path, "", "Authorization", bearer(t, coID, models.RoleCoAdmin)).Body.String(), `"balances":[]`, "saldo orang lain tidak terlihat")
 }

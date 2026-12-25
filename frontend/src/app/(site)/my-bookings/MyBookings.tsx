@@ -103,8 +103,8 @@ function BookingCard({ booking: b, onCancel, onDone }: { booking: MyBooking; onC
               b.space_title
             )}
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400">{f.dateTime(b.start_time)}, {t("common.hours", { count: b.duration_hours })}</p>
-          <p className="font-semibold">{f.rupiah(b.total_price)}</p>
+          <p className="text-zinc-500 dark:text-zinc-400">{f.localTime(b.start_time, b.timezone)}, {t("common.hours", { count: b.duration_hours })}</p>
+          <p className="font-semibold">{f.money(b.total_price, b.currency)}</p>
         </div>
         <span className={BOOKING_BADGE[b.status]}>{t(`bookings.status${b.status}`)}</span>
       </div>
