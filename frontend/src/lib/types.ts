@@ -123,6 +123,35 @@ export interface LandingTile {
   space: Space;
 }
 
+export const BANNER_CATEGORIES = ["seasonal", "promo", "announcement", "other"] as const;
+
+/** Banner di atas halaman utama. */
+export interface Banner {
+  id: string;
+  /** Dipakai sebagai alt text. */
+  title: string;
+  category: (typeof BANNER_CATEGORIES)[number];
+  image_url: string;
+  image_width: number;
+  image_height: number;
+  /** null berarti tidak bisa diklik. */
+  link_url: string | null;
+  open_in_new_tab: boolean;
+}
+
+export interface AdminBanner extends Banner {
+  display_order: number;
+  is_active: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+}
+
+export interface BannerList {
+  banners: AdminBanner[];
+  active_count: number;
+  max_active: number;
+}
+
 export interface Highlight {
   id: string;
   title: string;

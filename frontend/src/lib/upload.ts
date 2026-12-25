@@ -50,3 +50,29 @@ export function checkMedia(file: File, kind: "image" | "video"): ApiError | null
   if (file.size > (kind === "image" ? 10 : 100) * MB) return new ApiError("", 413, [], "FILE_TOO_LARGE");
   return null;
 }
+
+/** Batas yang sama ada di models/banner.go. */
+const MIN_BANNER = { width: 1200, height: 400 };
+
+export function checkBanner(file: File): ApiError | null {
+  const error = checkMedia(file, "image");
+  return error?.code === "UNSUPPORTED_TYPE" ? new ApiError("", 415, [], "BANNER_TYPE") : error;
+}
+
+/** Mengukur gambar di browser sebelum dikirim, supaya admin tidak menunggu upload yang pasti ditolak. */
+export async function checkBannerSize(file: File): Promise<ApiError | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const { width, height } = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = reject;
+      img.src = url;
+    });
+    return width >= MIN_BANNER.width && height >= MIN_BANNER.height ? null : new ApiError("", 400, [], "BANNER_TOO_SMALL");
+  } catch {
+    return new ApiError("", 415, [], "BANNER_TYPE"); // Browser tidak bisa membacanya sebagai gambar.
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

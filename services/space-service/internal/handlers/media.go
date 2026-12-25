@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"mime/multipart"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -12,15 +13,8 @@ import (
 
 // uploadMedia menerima satu file per request (multipart, field "file") dan langsung mengalirkannya ke disk.
 func (h *Handler) uploadMedia(c *gin.Context) {
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, services.MaxVideoBytes+(1<<20))
-	reader, err := c.Request.MultipartReader()
-	if err != nil {
-		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Kirim file sebagai multipart/form-data")
-		return
-	}
-	part, err := reader.NextPart()
-	if err != nil || part.FormName() != "file" {
-		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Field file wajib diisi")
+	part, ok := filePart(c, services.MaxVideoBytes)
+	if !ok {
 		return
 	}
 	m, err := h.uploads.Save(part)
@@ -35,6 +29,22 @@ func (h *Handler) uploadMedia(c *gin.Context) {
 	default:
 		response.Internal(c, err)
 	}
+}
+
+// filePart membuka field "file" dari request multipart, atau menjawab 400.
+func filePart(c *gin.Context, limit int64) (*multipart.Part, bool) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit+(1<<20))
+	reader, err := c.Request.MultipartReader()
+	if err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Kirim file sebagai multipart/form-data")
+		return nil, false
+	}
+	part, err := reader.NextPart()
+	if err != nil || part.FormName() != "file" {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Field file wajib diisi")
+		return nil, false
+	}
+	return part, true
 }
 
 func (h *Handler) serveMedia(c *gin.Context) {

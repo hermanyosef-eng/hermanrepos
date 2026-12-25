@@ -31,6 +31,8 @@ const (
 	avatarPath     = "/api/v1/users/me/avatar"
 	maxKYCBytes    = 11 << 20  // Foto KYC 10 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
 	kycPath        = "/api/v1/kyc/files"
+	maxBannerBytes = 11 << 20 // Gambar 10 MB ditambah pembungkus multipart; batas pasti ada di space-service.
+	bannersPath    = "/api/v1/admin/banners"
 	logoutPath     = "/api/v1/auth/logout"
 
 	// Batas per IP.
@@ -39,6 +41,7 @@ const (
 	authPerMinute    = 20 // endpoint auth lainnya
 	ticketsPerMinute = 10
 	photosPerMinute  = 30 // foto profil dan foto KYC
+	bannersPerMinute = 30
 	mediaPerMinute   = 60 // satu listing bisa berisi puluhan foto
 )
 
@@ -87,7 +90,7 @@ func main() {
 			"/kyc", "/admin/kyc", "/banks", "/bank-accounts")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
-		mount(r, space, "/categories", "/cities", "/spaces", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/admin")
+		mount(r, space, "/categories", "/cities", "/spaces", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/admin/notifications")
 		limited(r, auth, space)
 	})
@@ -115,6 +118,7 @@ func limited(r chi.Router, auth, space http.Handler) {
 	photos.Post("/users/me/avatar", auth.ServeHTTP)
 	photos.Post("/kyc/files", auth.ServeHTTP)
 	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
+	r.With(limiter(bannersPerMinute)).Post("/admin/banners/image", space.ServeHTTP)
 }
 
 func mount(r chi.Router, h http.Handler, prefixes ...string) {
@@ -164,6 +168,8 @@ func limitBody(next http.Handler) http.Handler {
 			limit = maxAvatarBytes
 		case kycPath:
 			limit = maxKYCBytes
+		case bannersPath + "/image":
+			limit = maxBannerBytes
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		next.ServeHTTP(w, r)
@@ -188,6 +194,10 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 				writeError(w, http.StatusUnauthorized, "INVALID_TOKEN", msg)
 			}
 			if header == "" {
+				if r.URL.Path == bannersPath || strings.HasPrefix(r.URL.Path, bannersPath+"/") {
+					writeError(w, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
+					return
+				}
 				if isPrivate(r) && !isNewTicket(r) {
 					writeError(w, http.StatusUnauthorized, "UNAUTHORIZED", "Silakan login terlebih dahulu")
 					return

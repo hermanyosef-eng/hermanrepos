@@ -119,7 +119,8 @@ func TestFotoProfil(t *testing.T) {
 	require.Equal(t, http.StatusOK, status, e.Message)
 	first := *decode[memberView](t, e).AvatarURL
 	assert.Equal(t, http.StatusOK, mediaStatus(first))
-	_, e = uploadAvatar(t, owner.Token, "b.png", png)
+	status, e = uploadAvatar(t, owner.Token, "b.png", png)
+	require.Equal(t, http.StatusOK, status, "%s %s", e.code(), e.Message)
 	photo := *decode[memberView](t, e).AvatarURL
 	assert.NotEqual(t, first, photo)
 	assert.Equal(t, http.StatusNotFound, mediaStatus(first), "foto lama terhapus")

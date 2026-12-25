@@ -89,7 +89,7 @@ export function UploadProgressBar({ name, size, loaded, status, error, thumb, on
 /** Baris untuk satu file dari useUploads. */
 export function UploadRow<T>({ item, uploads, thumb }: { item: UploadItem<T>; uploads: Uploads<T>; thumb?: ReactNode }) {
   // File yang tipe atau ukurannya ditolak akan ditolak lagi, jadi tidak ada gunanya dicoba ulang.
-  const final = item.error?.status === 413 || item.error?.status === 415;
+  const final = item.error !== null && [400, 413, 415].includes(item.error.status);
   return (
     <UploadProgressBar
       name={item.file.name}

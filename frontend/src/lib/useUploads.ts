@@ -18,11 +18,13 @@ export interface UploadItem<T> {
 interface Options<T> {
   /** File yang ditolak di sini tampil gagal tanpa pernah dikirim. */
   check?: (file: File) => ApiError | null;
+  /** Seperti check, tapi perlu membaca isi filenya dulu. */
+  inspect?: (file: File) => Promise<ApiError | null>;
   onDone?: (result: T) => void;
 }
 
 /** Antrean upload: file langsung dikirim begitu dipilih, satu per satu. */
-export function useUploads<T>(path: string, { check, onDone }: Options<T> = {}) {
+export function useUploads<T>(path: string, { check, inspect, onDone }: Options<T> = {}) {
   const [items, setItems] = useState<UploadItem<T>[]>([]);
   const jobs = useRef(new Map<number, AbortController>());
   const queue = useRef(Promise.resolve());
@@ -43,8 +45,11 @@ export function useUploads<T>(path: string, { check, onDone }: Options<T> = {}) 
     jobs.current.set(id, job);
     queue.current = queue.current.then(async () => {
       if (job.signal.aborted) return;
-      patch(id, { status: "uploading" });
       try {
+        const rejected = await inspect?.(file);
+        if (job.signal.aborted) return;
+        if (rejected) throw rejected;
+        patch(id, { status: "uploading" });
         const result = await upload<T>(path, {
           file,
           signal: job.signal,

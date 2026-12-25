@@ -17,6 +17,7 @@ function create(locale: AppLocale) {
   const time = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
 
   const dateTime = date({ weekday: "long", day: "numeric", month: "long", ...time });
+  const fullTime = date({ day: "numeric", month: "long", year: "numeric", ...time });
   const clock = date(time);
   const day = date({ day: "numeric", month: "short" });
   const medium = date({ day: "numeric", month: "short", year: "numeric" });
@@ -40,6 +41,8 @@ function create(locale: AppLocale) {
     fileSize: (bytes: number, total = bytes) => (total >= 1024 * 1024 ? megabyte.format(bytes / 1024 / 1024) : kilobyte.format(bytes / 1024)),
     money: (n: number, currency: Currency) => SYMBOL[currency] + digitsOf(n),
     dateTime: (iso: string) => dateTime.format(new Date(iso)),
+    /** Tanggal lengkap dengan tahunnya, untuk jadwal yang bisa jauh dari hari ini. */
+    fullTime: (iso: string) => fullTime.format(new Date(iso)),
     /** Jadwal di kota space, misalnya "Senin, 7 Januari pukul 09.00 WIB". Tidak bergantung pada zona waktu browser. */
     localTime: (iso: string | number, timeZone: string) => `${date({ weekday: "long", day: "numeric", month: "long", ...time, timeZone }).format(new Date(iso))} ${zoneLabel(timeZone)}`,
     /** Jam saja untuk hari ini, selain itu tanggal dan jam. */

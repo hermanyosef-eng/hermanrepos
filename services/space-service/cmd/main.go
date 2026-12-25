@@ -3,12 +3,12 @@
 package main
 
 import (
-	"time"
 	"context"
 	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -59,12 +59,14 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media"))
+	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath))
 	internal := middleware.InternalToken(cfg.JWTSecret)
+	uploads := services.NewUploads(cfg.UploadDir, cfg.PublicAPIURL)
 	owners := services.NewOwners(cfg.AuthServiceURL, internal)
 	handlers.Routes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal),
-		services.NewUploads(cfg.UploadDir, cfg.PublicAPIURL), owners, cfg.JWTSecret)
+		uploads, owners, cfg.JWTSecret)
 	handlers.BlogRoutes(r, services.NewBlog(repo, services.NewWordPress(cfg.WordPressURL, cfg.WordPressUser, cfg.WordPressAppPassword)), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)
+	handlers.BannerRoutes(r, repo, uploads, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)
 }
