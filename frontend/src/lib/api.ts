@@ -1,3 +1,4 @@
+import { GATE_EVENT, GATE_PAGES, isGate } from "./adminGate";
 import { ROLES } from "./roles";
 import { tokenExpiry, writeTokenCookie } from "./sessionCookie";
 import type { Session, User } from "./types";
@@ -55,6 +56,10 @@ export async function api<T>(path: string, { method = "GET", body, token, signal
 /** Mengambil data dari balasan backend, atau melempar ApiError. body null berarti bukan JSON. */
 export function unwrap<T>(status: number, body: unknown): T {
   const json = body as Envelope<T> | null;
+  const code = json?.error?.code;
+  if (status === 403 && isGate(code) && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(GATE_EVENT, { detail: GATE_PAGES[code] }));
+  }
   if (status < 200 || status >= 300 || !json) {
     throw new ApiError(json?.message ?? "Server sedang bermasalah.", status, json?.error?.details, json?.error?.code ?? "SERVER");
   }

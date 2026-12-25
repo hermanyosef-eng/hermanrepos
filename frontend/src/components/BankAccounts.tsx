@@ -1,0 +1,122 @@
+"use client";
+
+import { X } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { api, toApiError, type ApiError } from "@/lib/api";
+import type { Bank, BankAccount } from "@/lib/types";
+import { useSubmit } from "@/lib/useSubmit";
+import { FormError } from "./FormError";
+
+interface Props {
+  token: string;
+  accounts: BankAccount[];
+  onChanged: () => Promise<void>;
+}
+
+/** Rekening penerima payout. Nomor lengkapnya tidak pernah dikirim balik oleh backend. */
+export function BankAccounts({ token, accounts, onChanged }: Props) {
+  const t = useTranslations("onboarding");
+  const [adding, setAdding] = useState(false);
+  const { error, busy, run } = useSubmit(() => undefined);
+  const unlink = (id: string) =>
+    void run(async () => {
+      await api(`/bank-accounts/${id}`, { method: "DELETE", token });
+      await onChanged();
+      return "";
+    });
+  return (
+    <div className="grid gap-5">
+      {accounts.length > 0 && (
+        <ul>
+          {accounts.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 border-zinc-900/10 py-3 not-first:border-t dark:border-white/10">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">
+                  {a.bank_name} <bdi dir="ltr">{a.account_number}</bdi>
+                </p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-300">
+                  <bdi>{a.account_holder_name}</bdi>
+                </p>
+                {a.is_primary && accounts.length > 1 && <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">{t("primary")}</p>}
+              </div>
+              <button
+                type="button"
+                className="grid size-10 shrink-0 place-items-center rounded-full transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] dark:hover:bg-white/10"
+                aria-label={t("unlink", { account: `${a.bank_name} ${a.account_number}` })}
+                disabled={busy}
+                onClick={() => unlink(a.id)}
+              >
+                <X className="size-5" strokeWidth={1.5} aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <FormError error={error} />
+      {accounts.length === 0 || adding ? (
+        <LinkForm
+          token={token}
+          onLinked={async () => {
+            await onChanged();
+            setAdding(false);
+          }}
+        />
+      ) : (
+        <button type="button" className="btn-quiet justify-self-start px-6" onClick={() => setAdding(true)}>
+          {t("addBank")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function LinkForm({ token, onLinked }: { token: string; onLinked: () => Promise<void> }) {
+  const t = useTranslations("onboarding");
+  const [banks, setBanks] = useState<Bank[]>([]);
+  const [loadError, setLoadError] = useState<ApiError | null>(null);
+  const { error, busy, run } = useSubmit(() => undefined);
+  useEffect(() => {
+    api<Bank[]>("/banks")
+      .then(setBanks)
+      .catch((err: unknown) => setLoadError(toApiError(err)));
+  }, []);
+
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.currentTarget));
+    void run(async () => {
+      await api<BankAccount>("/bank-accounts/link", { method: "POST", token, body });
+      await onLinked();
+      return "";
+    });
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <label className="field">
+        {t("bankName")}
+        <select name="bank_code" required defaultValue="" className="glass-input">
+          <option value="" disabled>
+            {t("pickBank")}
+          </option>
+          {banks.map((b) => (
+            <option key={b.code} value={b.code}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        {t("accountNumber")}
+        <input name="account_number" required inputMode="numeric" maxLength={24} autoComplete="off" dir="ltr" className="glass-input rtl:text-end" />
+      </label>
+      <div className="grid gap-4 sm:col-span-2">
+        <FormError error={error ?? loadError} />
+        <button className="btn justify-self-start" disabled={busy}>
+          {t("linkBank")}
+        </button>
+      </div>
+    </form>
+  );
+}

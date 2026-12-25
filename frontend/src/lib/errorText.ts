@@ -59,6 +59,13 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   locationRequired: "Lokasi wajib diisi",
   phoneRequired: "Nomor telepon wajib diisi",
   pageTitleLength: "Judul harus 1 sampai 200 karakter",
+  nik: "NIK harus 16 digit angka",
+  ktpPhoto: "Foto KTP wajib diupload",
+  selfiePhoto: "Selfie bersama KTP wajib diupload",
+  anglePhotos: "Foto 360° wajib lengkap: depan, kiri, dan kanan",
+  accountDigits: "Nomor rekening bank ini harus {a} digit",
+  accountLength: "Nomor rekening harus 8 sampai 16 digit",
+  accountOnlyDigits: "Nomor rekening hanya boleh berisi angka",
   pageContent: "Isi halaman wajib diisi, maksimal 100.000 karakter",
 };
 

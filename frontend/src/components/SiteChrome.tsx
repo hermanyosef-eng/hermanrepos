@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ProfileGate } from "./ProfileGate";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
@@ -6,6 +7,7 @@ import { SiteHeader } from "./SiteHeader";
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
+      <ProfileGate />
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 pt-8 pb-16 sm:px-6 xl:px-0">{children}</main>
       <SiteFooter />

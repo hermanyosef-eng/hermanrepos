@@ -1,0 +1,184 @@
+"use client";
+
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { FormError } from "@/components/FormError";
+import { PANE_ITEM, SplitPane } from "@/components/SplitPane";
+import { api } from "@/lib/api";
+import { useFormat } from "@/lib/format";
+import { KYC_BADGE } from "@/lib/status";
+import type { KycReview, KycStatus } from "@/lib/types";
+import { useAdminActions } from "@/lib/useAdminActions";
+import { useAdminSession } from "@/lib/useAdminSession";
+import { useAdminToast } from "../AdminShell";
+import { KycPhoto } from "./KycPhoto";
+
+const FILTERS = ["PENDING", "VERIFIED", "REJECTED", ""] as const;
+
+export function KycReviews() {
+  const session = useAdminSession();
+  const selected = useSearchParams().get("k");
+  return session && <Queue token={session.access_token} selected={selected} />;
+}
+
+function Queue({ token, selected }: { token: string; selected: string | null }) {
+  const t = useTranslations("kyc");
+  const common = useTranslations("common");
+  const status = useTranslations("onboarding");
+  const roles = useTranslations("roles");
+  const f = useFormat();
+  const toast = useAdminToast();
+  const [filter, setFilter] = useState<KycStatus | "">("PENDING");
+  // Semua status dimuat sekaligus, jadi pengajuan yang baru diputuskan tetap terbuka walaupun filternya berbeda.
+  const [list, setList] = useState<KycReview[] | null>(null);
+  const load = useCallback(async () => setList(await api<KycReview[]>("/admin/kyc", { token })), [token]);
+  const { error, send } = useAdminActions(token, load);
+  const shown = list?.filter((k) => !filter || k.status === filter);
+  const open = list?.find((k) => k.id === selected);
+
+  async function decide(k: KycReview, body: { status: KycStatus; reason?: string }) {
+    const ok = await send("PATCH", `/admin/kyc/${k.id}/review`, body);
+    if (ok) toast(t(body.status === "VERIFIED" ? "approved" : "rejected"));
+  }
+
+  return (
+    <div className="grid gap-5">
+      <div role="group" aria-label={t("filter")} className="flex flex-wrap gap-2">
+        {FILTERS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={filter === value}
+            onClick={() => setFilter(value)}
+            className="glass-pill px-4 py-2 font-semibold transition-all duration-300 active:scale-[0.98] aria-pressed:bg-brand aria-pressed:text-on-brand"
+          >
+            {value ? status(`status${value}`) : common("all")}
+          </button>
+        ))}
+      </div>
+      <FormError error={error} />
+      <SplitPane
+        showDetail={!!open}
+        list={
+          <>
+            {!shown && !error && <p className="p-4">{status("loading")}</p>}
+            {shown?.length === 0 && <p className="p-4 text-zinc-500 dark:text-zinc-400">{t(filter === "PENDING" ? "empty" : "emptyFilter")}</p>}
+            <ul aria-label={t("list")} className="grid grid-cols-1 gap-1">
+              {shown?.map((k) => (
+                <li key={k.id}>
+                  <Link href={`/admin/kyc?k=${k.id}`} aria-current={k.id === selected} className={PANE_ITEM}>
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="truncate font-semibold" dir="auto">
+                        {k.user_name}
+                      </span>
+                      <time className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400" dateTime={k.submitted_at}>
+                        {f.shortTime(k.submitted_at)}
+                      </time>
+                    </span>
+                    <span className="flex items-center justify-between gap-3 text-sm text-zinc-500 dark:text-zinc-400">
+                      <span>{roles(k.user_role)}</span>
+                      <span className={KYC_BADGE[k.status]}>{status(`status${k.status}`)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        }
+        detail={
+          open ? <Detail key={open.id + open.status} k={open} token={token} onDecide={(body) => decide(open, body)} /> : <p className="m-auto p-6 text-zinc-500 dark:text-zinc-400">{t("pick")}</p>
+        }
+      />
+    </div>
+  );
+}
+
+function Detail({ k, token, onDecide }: { k: KycReview; token: string; onDecide: (body: { status: KycStatus; reason?: string }) => Promise<void> }) {
+  const t = useTranslations("kyc");
+  const common = useTranslations("common");
+  const labels = useTranslations("onboarding");
+  const f = useFormat();
+  const [rejecting, setRejecting] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function decide(body: { status: KycStatus; reason?: string }) {
+    setBusy(true);
+    await onDecide(body);
+    setBusy(false);
+  }
+  function reject(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    void decide({ status: "REJECTED", reason: String(new FormData(e.currentTarget).get("reason")) });
+  }
+
+  return (
+    <div className="grid content-start gap-5 overflow-y-auto p-4 sm:p-6">
+      <div className="flex flex-wrap items-start gap-3">
+        <Link href="/admin/kyc" aria-label={common("back")} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-zinc-900/[0.07] lg:hidden dark:hover:bg-white/10">
+          <ArrowLeft className="size-5 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
+        </Link>
+        <div className="min-w-0 flex-1 basis-48">
+          <h2 className="wrap-anywhere" dir="auto">
+            {k.user_name}
+          </h2>
+          <p className="text-sm wrap-anywhere text-zinc-600 dark:text-zinc-300">
+            <bdi dir="ltr">{k.user_email}</bdi>
+          </p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">{t("submitted", { time: f.shortTime(k.submitted_at) })}</p>
+        </div>
+        <span className={KYC_BADGE[k.status]}>{labels(`status${k.status}`)}</span>
+      </div>
+      <p>
+        <span className="field-label block">{labels("nik")}</span>
+        <bdi className="text-xl font-semibold tracking-[0.08em]" dir="ltr">
+          {k.nik}
+        </bdi>
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <KycPhoto path={k.ktp_image_url} token={token} label={labels("ktpPhoto")} />
+        <KycPhoto path={k.selfie_ktp_url} token={token} label={labels("selfie")} />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {(["front", "left", "right"] as const).map((angle, i) => (
+          <KycPhoto key={angle} path={k.photo_360_url[i]} token={token} label={labels(angle)} />
+        ))}
+      </div>
+      {k.rejection_reason && (
+        <p>
+          <span className="field-label block">{t("reason")}</span>
+          <bdi>{k.rejection_reason}</bdi>
+        </p>
+      )}
+      {k.status === "PENDING" &&
+        (rejecting ? (
+          <form onSubmit={reject} className="grid gap-3">
+            <label className="field">
+              {t("reason")}
+              <textarea name="reason" required minLength={5} maxLength={500} rows={3} autoFocus dir="auto" className="glass-input" />
+              <span className="field-hint">{t("reasonHint")}</span>
+            </label>
+            <div className="flex flex-wrap gap-3">
+              <button className="btn-danger" disabled={busy}>
+                {t("reject")}
+              </button>
+              <button type="button" className="btn-quiet px-6" onClick={() => setRejecting(false)}>
+                {common("cancel")}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="btn" disabled={busy} onClick={() => void decide({ status: "VERIFIED" })}>
+              {t("approve")}
+            </button>
+            <button type="button" className="btn-quiet px-6 text-danger dark:text-danger-soft" onClick={() => setRejecting(true)}>
+              {t("reject")}
+            </button>
+          </div>
+        ))}
+    </div>
+  );
+}

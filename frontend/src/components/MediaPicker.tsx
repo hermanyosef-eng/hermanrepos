@@ -1,20 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Media } from "@/lib/types";
 import type { Uploads } from "@/lib/useUploads";
 import { UploadRow } from "./UploadProgressBar";
 
-interface Props {
+interface Props<T> {
   label: string;
   hint: string;
   accept: string;
   multiple?: boolean;
-  uploads: Uploads<Media>;
+  uploads: Uploads<T>;
 }
 
 /** Pilih file; upload langsung berjalan dan progress-nya tampil di bawah. */
-export function MediaPicker({ label, hint, accept, multiple = false, uploads }: Props) {
+export function MediaPicker<T>({ label, hint, accept, multiple = false, uploads }: Props<T>) {
   function pick(list: FileList | null) {
     const picked = Array.from(list ?? []);
     if (picked.length === 0) return;

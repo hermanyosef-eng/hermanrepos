@@ -11,9 +11,10 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 
 - **Explore dan booking:** filter dan sorting, slot per jam sesuai jam buka, pencegahan double booking di PostgreSQL, harga dihitung di backend.
 - **Space owner:** pendaftaran space (minimal 1 video dan 5 foto), jam operasional, dan dashboard. Customer bisa menyewakan ruang tanpa membuat akun baru.
+- **Akun:** login email, Google, atau Apple, verifikasi OTP email dan WhatsApp, KYC, dan rekening payout. Google, Apple, WhatsApp, dan cek rekening disimulasikan sampai kredensialnya diisi atau penyedianya dipasang.
 - **Pembatalan dan refund:** disetujui pihak lawan, lalu dana masuk ke My Balance.
 - **Bantuan:** tiket untuk guest dan user login, chat customer dengan pemilik space, notifikasi.
-- **Admin:** moderasi space, kelola user, undangan co-admin, tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.
+- **Admin:** moderasi space, kelola user, undangan co-admin, verifikasi KTP, tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.
 - **Tampilan:** light dan dark mode, 7 bahasa (Inggris, Indonesia, Jepang, Mandarin, Prancis, Jerman, Arab dengan RTL).
 
 ## Teknologi

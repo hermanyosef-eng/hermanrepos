@@ -29,7 +29,12 @@
     "ownerSpaceEdit": "Edit space",
     "help": "Get help",
     "blogNew": "New article",
-    "blogEdit": "Edit article"
+    "blogEdit": "Edit article",
+    "completeProfile": "Complete your profile",
+    "ownerOnboarding": "Become a space owner",
+    "adminKyc": "Identity checks",
+    "forcePassword": "Change your password",
+    "verifyIdentity": "Verify your identity"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -61,7 +66,8 @@
     "status": "Status",
     "category": "Category",
     "title": "Title",
-    "close": "Close"
+    "close": "Close",
+    "whatsapp": "WhatsApp number"
   },
   "nav": {
     "home": "LockinSpace, go to the homepage",
@@ -113,7 +119,13 @@
     "ticket": "Your help ticket has a reply",
     "refundCredited": "Refund added to your balance",
     "refundCreditedBody": "{amount} from {space}",
-    "ticketCreated": "New help ticket"
+    "ticketCreated": "New help ticket",
+    "kycSubmitted": "New identity check",
+    "kycSubmittedBody": "{name} sent their ID card and photos.",
+    "kycVerified": "Your identity is verified",
+    "kycVerifiedOwner": "You can now receive payouts.",
+    "kycVerifiedAdmin": "Your admin access stays the same.",
+    "kycRejected": "Your identity check was declined"
   },
   "categories": {
     "label": "Categories",
@@ -293,7 +305,14 @@
     "toSignIn": "Already have an account? Sign in",
     "toSignUp": "No account yet? Create one",
     "verified": "Your email is confirmed.",
-    "notVerified": "This confirmation link has expired or isn’t valid."
+    "notVerified": "This confirmation link has expired or isn’t valid.",
+    "withGoogle": "Continue with Google",
+    "withApple": "Continue with Apple",
+    "or": "or",
+    "finishing": "Signing you in…",
+    "retry": "Back to sign in",
+    "completeNote": "Hosts use this to recognise you and reach you about your booking.",
+    "completeSave": "Save and continue"
   },
   "profile": {
     "title": "Profile & account",
@@ -323,7 +342,6 @@
     "ownerInvite": "Have a studio or room to rent out?",
     "ownerInviteText": "Rent it out from this same account. You can still book other people’s spaces as usual.",
     "ownerActive": "Manage your spaces, incoming bookings and earnings.",
-    "ownerForm": "Your brand name appears on every space you list. New spaces go live after an admin approves them.",
     "ownerActivate": "Activate space owner"
   },
   "messages": {
@@ -482,7 +500,9 @@
     "finished": "Finished",
     "cancelProcessing": "Cancellation in progress",
     "cancelNote": "The booking is cancelled once the customer approves, and the payment is recorded as a refund.",
-    "switchToCustomer": "Customer View"
+    "switchToCustomer": "Customer View",
+    "kycHold": "Payouts are on hold until your identity is verified.",
+    "kycAction": "Check your verification"
   },
   "spaces": {
     "register": "List a space",
@@ -583,7 +603,11 @@
     "noSpaces": "No spaces yet.",
     "tilesNote": "Add a space from the <link>Spaces page</link>.",
     "mediaOf": "Photos & video of {title}",
-    "editMediaOf": "Change photos & video of {title}"
+    "editMediaOf": "Change photos & video of {title}",
+    "passwordNote": "Co-admin passwords are changed at first sign-in and every 30 days after that. The admin area opens again once you save a new one.",
+    "identityNote": "Every co-admin verifies their identity. A superadmin checks the photos; you can start working as soon as they are sent.",
+    "openPortal": "Open the admin portal",
+    "todoKyc": "Identity checks waiting"
   },
   "users": {
     "search": "Search users",
@@ -773,7 +797,35 @@
     "USER_NOT_FOUND": "User not found",
     "WRONG_PASSWORD": "The current password is wrong",
     "AVATAR_TOO_LARGE": "Profile photos can be up to 5 MB",
-    "AVATAR_TYPE": "Profile photos must be JPG, PNG or WebP"
+    "AVATAR_TYPE": "Profile photos must be JPG, PNG or WebP",
+    "ALREADY_VERIFIED": "This is already confirmed",
+    "BANK_LINKED": "This account is already linked",
+    "BANK_UNKNOWN": "Choose a bank from the list",
+    "EMAIL_UNVERIFIED": "Confirm your email before becoming a space owner",
+    "PHONE_UNVERIFIED": "Confirm your WhatsApp number before becoming a space owner",
+    "PHONE_MISSING": "Add your WhatsApp number first",
+    "KYC_NOT_SUBMITTED": "Send your KTP and photos before becoming a space owner",
+    "KYC_REQUIRED": "Verify your identity before using the admin area",
+    "PASSWORD_CHANGE_REQUIRED": "Change your password before using the admin area",
+    "KYC_ACTIVE": "Your identity details were already sent",
+    "KYC_FILE_NOT_FOUND": "A photo is missing. Upload it again.",
+    "KYC_FILE_TOO_LARGE": "Photos can be up to 10 MB",
+    "KYC_FILE_TYPE": "Photos must be JPG, PNG or WebP",
+    "KYC_NOT_ALLOWED": "Another superadmin has to decide this one",
+    "KYC_NOT_REQUIRED": "Superadmins don’t need an identity check",
+    "KYC_REVIEWED": "This request was already decided. Reload the page.",
+    "KYC_TOO_MANY_FILES": "Too many photos uploaded. Try again tomorrow.",
+    "OAUTH_CODE_INVALID": "Sign-in couldn’t be finished. Try again from the sign-in page.",
+    "OAUTH_FAILED": "Sign-in with that account didn’t work. Try again or use your password.",
+    "OAUTH_TAKEN": "This email already has an account here. Sign in with your password, or confirm the email first.",
+    "OAUTH_UNAVAILABLE": "This sign-in option isn’t available yet. Use your email and password.",
+    "OTP_CHANNEL_UNAVAILABLE": "WhatsApp codes aren’t available yet",
+    "OTP_DELIVERY": "The code couldn’t be sent. Try again.",
+    "OTP_EXPIRED": "This code is no longer valid. Request a new one.",
+    "OTP_INVALID": "That code is wrong. Check it again.",
+    "OTP_LOCKED": "Too many wrong codes. Request a new one.",
+    "OTP_TOO_SOON": "A code was just sent. Wait a moment before asking for another.",
+    "PROFILE_COMPLETED": "This profile is already complete"
   },
   "rules": {
     "coAdminLimit": "Co-admins can’t manage other admin accounts. Ask a superadmin to do it.",
@@ -825,7 +877,77 @@
     "phoneRequired": "Add your phone number",
     "pageTitleLength": "Title must be 1 to 200 characters",
     "pageContent": "Write the page’s content, up to 100,000 characters",
-    "subjectLength": "Subject must be 5 to 120 characters"
+    "subjectLength": "Subject must be 5 to 120 characters",
+    "nik": "The NIK must be 16 digits",
+    "ktpPhoto": "Upload a photo of your KTP",
+    "selfiePhoto": "Upload a selfie holding your KTP",
+    "anglePhotos": "The 360° photo needs all three sides: front, left and right",
+    "accountDigits": "Account numbers at this bank have {a} digits",
+    "accountLength": "The account number must be 8 to 16 digits",
+    "accountOnlyDigits": "The account number can only contain digits"
+  },
+  "onboarding": {
+    "intro": "Four steps before you can rent out your space. You can leave and come back; finished steps stay saved.",
+    "introOwner": "Finish these steps to receive payouts from your bookings.",
+    "loading": "Loading your progress…",
+    "steps": "Steps",
+    "stepDone": "Done",
+    "contact": "Confirm your email and WhatsApp",
+    "identity": "Verify your identity",
+    "bank": "Link your bank account",
+    "business": "Name your business",
+    "confirmed": "Confirmed",
+    "sendCode": "Send code",
+    "savePhone": "Save number",
+    "changePhone": "Change number",
+    "code": "6-digit code",
+    "codeSent": "Code sent to <target></target>. It’s valid for 5 minutes.",
+    "verify": "Confirm",
+    "resend": "Send again",
+    "resendIn": "Send again in {seconds}s",
+    "nik": "ID number (NIK)",
+    "nikHint": "16 digits, as printed on your KTP",
+    "ktpPhoto": "Photo of your KTP",
+    "ktpHint": "All four corners visible, text readable",
+    "selfie": "Selfie holding your KTP",
+    "selfieHint": "Your face and the card both clear",
+    "angles": "360° photo of yourself",
+    "anglesHint": "Three photos from the shoulders up, without a mask or sunglasses.",
+    "front": "Facing the camera",
+    "left": "Left side",
+    "right": "Right side",
+    "photoRule": "JPG, PNG or WebP, up to 10 MB",
+    "privacy": "Only you and the admin who checks your identity can open these photos.",
+    "submitKyc": "Send for review",
+    "statusPENDING": "Being reviewed",
+    "statusVERIFIED": "Verified",
+    "statusREJECTED": "Declined",
+    "pendingNote": "You can carry on with the next step. Payouts open once an admin approves your identity.",
+    "rejectedNote": "Reason: {reason}. Fix it and send your photos again.",
+    "bankName": "Bank",
+    "pickBank": "Choose a bank",
+    "accountNumber": "Account number",
+    "linkBank": "Verify & link account",
+    "addBank": "Link another account",
+    "primary": "Receives payouts",
+    "unlink": "Unlink {account}",
+    "activated": "Your space owner account is ready."
+  },
+  "kyc": {
+    "filter": "Filter by status",
+    "list": "Identity checks",
+    "empty": "No checks waiting.",
+    "emptyFilter": "Nothing with this status.",
+    "pick": "Pick a name to check the photos.",
+    "submitted": "Sent {time}",
+    "openPhoto": "Open {name} at full size",
+    "photoFailed": "This photo can’t be loaded.",
+    "approve": "Approve",
+    "reject": "Decline",
+    "reason": "Reason",
+    "reasonHint": "The applicant reads this, so say what to fix.",
+    "approved": "Identity approved.",
+    "rejected": "Identity check declined."
   },
   "info": {
     "career": {

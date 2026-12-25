@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { BecomeOwnerButton } from "@/components/BecomeOwner";
 import { FormError } from "@/components/FormError";
+import { PasswordForm } from "@/components/PasswordForm";
 import { Success } from "@/components/Success";
-import { api, ApiError, getSession, patchSessionUser, setSession, toApiError } from "@/lib/api";
+import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
 import { canOwnSpaces, isAdmin } from "@/lib/roles";
 import type { Profile, Session } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
@@ -48,13 +48,14 @@ export function ProfileSettings() {
         </Link>
       )}
       {admin && <p className="glass-panel p-6">{t("notForAdmin")}</p>}
+      {session && admin && <PasswordForm token={session.access_token} />}
       {session && !admin && !profile && !error && <p role="status">{t("loading")}</p>}
       {session && !admin && profile && (
         <>
           <AvatarEditor profile={profile} token={session.access_token} onChanged={(avatar_url) => setProfile((p) => p && { ...p, avatar_url })} onBusy={setUploading} />
           <OwnerMode session={session} brand={profile.business_name} />
           <ProfileForm profile={profile} owner={canOwnSpaces(session.user)} token={session.access_token} uploading={uploading} onSaved={setProfile} />
-          <PasswordForm token={session.access_token} />
+          {profile.has_password && <PasswordForm token={session.access_token} />}
         </>
       )}
     </div>
@@ -76,7 +77,9 @@ function OwnerMode({ session, brand }: { session: Session; brand: string | null 
           {t("nav.ownerDashboard")}
         </Link>
       ) : (
-        <BecomeOwnerButton token={session.access_token} />
+        <Link href="/owner/onboarding" className="btn">
+          {t("nav.becomeOwner")}
+        </Link>
       )}
     </section>
   );
@@ -98,7 +101,7 @@ function ProfileForm({ profile, owner, token, uploading, onSaved }: { profile: P
       const saved = await api<Profile>("/users/me", { method: "PATCH", token, body });
       setDone(saved.email === profile.email ? t("profile.saved") : t("profile.savedEmail"));
       onSaved(saved);
-      patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, business_name: saved.business_name });
+      patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, phone_verified: saved.phone_verified, business_name: saved.business_name });
     } catch (err) {
       setError(toApiError(err));
     } finally {
@@ -163,61 +166,6 @@ function ProfileForm({ profile, owner, token, uploading, onSaved }: { profile: P
         <Success>{done}</Success>
         <button className="btn justify-self-start" disabled={busy || uploading}>
           {t("profile.save")}
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function PasswordForm({ token }: { token: string }) {
-  const t = useTranslations("profile");
-  const [error, setError] = useState<ApiError | null>(null);
-  const [done, setDone] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const { confirm_password, ...body } = Object.fromEntries(new FormData(form));
-    setError(null);
-    setDone(null);
-    if (confirm_password !== body.new_password) {
-      setError(new ApiError(t("mismatch"), 422));
-      return;
-    }
-    setBusy(true);
-    try {
-      // Sesi lama tidak bisa diperpanjang lagi, jadi browser ini langsung memakai sesi yang baru.
-      setSession(await api<Session>("/users/me/password", { method: "PATCH", token, body }));
-      form.reset();
-      setDone(t("passwordChanged"));
-    } catch (err) {
-      setError(toApiError(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="glass-panel grid gap-4 p-6 sm:grid-cols-2 sm:p-8">
-      <h2 className="sm:col-span-2">{t("changePassword")}</h2>
-      <label className="field sm:col-span-2">
-        {t("currentPassword")}
-        <input name="current_password" type="password" required autoComplete="current-password" className="glass-input" />
-      </label>
-      <label className="field">
-        {t("newPassword")}
-        <input name="new_password" type="password" required minLength={8} autoComplete="new-password" className="glass-input" />
-      </label>
-      <label className="field">
-        {t("confirmPassword")}
-        <input name="confirm_password" type="password" required minLength={8} autoComplete="new-password" className="glass-input" />
-      </label>
-      <div className="grid gap-4 sm:col-span-2">
-        <FormError error={error} />
-        <Success>{done}</Success>
-        <button className="btn justify-self-start" disabled={busy}>
-          {t("changePassword")}
         </button>
       </div>
     </form>

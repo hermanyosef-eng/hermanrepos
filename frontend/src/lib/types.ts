@@ -11,6 +11,9 @@ export interface User {
   is_spaceowner: boolean;
   business_name: string | null;
   avatar_url: string | null;
+  phone_verified?: boolean;
+  /** false hanya untuk akun Google/Apple baru. Sesi yang dibuat sebelum fitur ini tidak memilikinya. */
+  profile_completed?: boolean;
 }
 
 export interface Session {
@@ -176,6 +179,8 @@ export interface Finance {
   total_revenue: number;
   pending_payout: number;
   total_refunded: number;
+  /** false berarti semua payout ditahan sampai identitas owner disetujui admin. */
+  kyc_verified: boolean;
   transactions: Transaction[];
 }
 
@@ -212,8 +217,48 @@ export interface Balance {
   transactions: BalanceTransaction[];
 }
 
+export type KycStatus = "PENDING" | "VERIFIED" | "REJECTED";
+
 export interface Profile extends UserView {
   is_verified: boolean;
+  phone_verified: boolean;
+  profile_completed: boolean;
+  /** false untuk akun yang dibuat lewat Google atau Apple. */
+  has_password: boolean;
+  kyc_status: KycStatus | null;
+}
+
+export interface Kyc {
+  id: string;
+  /** Untuk pemiliknya hanya empat digit terakhir yang terbaca. */
+  nik: string;
+  /** Path API yang butuh token, bukan alamat gambar publik. */
+  ktp_image_url: string;
+  selfie_ktp_url: string;
+  /** Urutannya depan, kiri, kanan. */
+  photo_360_url: string[];
+  status: KycStatus;
+  rejection_reason: string | null;
+  submitted_at: string;
+}
+
+export interface KycReview extends Kyc {
+  user_name: string;
+  user_email: string;
+  user_role: Role;
+}
+
+export interface Bank {
+  code: string;
+  name: string;
+}
+
+export interface BankAccount {
+  id: string;
+  bank_name: string;
+  account_number: string;
+  account_holder_name: string;
+  is_primary: boolean;
 }
 
 export interface AppNotification {

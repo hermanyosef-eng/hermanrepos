@@ -29,7 +29,12 @@
     "ownerSpaceEdit": "Edit space",
     "help": "Bantuan",
     "blogNew": "Artikel baru",
-    "blogEdit": "Edit artikel"
+    "blogEdit": "Edit artikel",
+    "completeProfile": "Lengkapi profil",
+    "ownerOnboarding": "Jadi Space Owner",
+    "adminKyc": "Verifikasi KTP",
+    "forcePassword": "Ganti password",
+    "verifyIdentity": "Verifikasi identitas"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -61,7 +66,8 @@
     "status": "Status",
     "category": "Kategori",
     "title": "Judul",
-    "close": "Tutup"
+    "close": "Tutup",
+    "whatsapp": "Nomor WhatsApp"
   },
   "nav": {
     "home": "LockinSpace, ke halaman utama",
@@ -113,7 +119,13 @@
     "ticket": "Tiket bantuanmu dibalas",
     "refundCredited": "Refund masuk ke saldomu",
     "refundCreditedBody": "{amount} dari {space}",
-    "ticketCreated": "Tiket bantuan baru"
+    "ticketCreated": "Tiket bantuan baru",
+    "kycSubmitted": "Verifikasi identitas baru",
+    "kycSubmittedBody": "{name} mengirim KTP dan foto.",
+    "kycVerified": "Identitasmu terverifikasi",
+    "kycVerifiedOwner": "Payout sekarang bisa diterima.",
+    "kycVerifiedAdmin": "Akses admin kamu tidak berubah.",
+    "kycRejected": "Verifikasi identitas ditolak"
   },
   "categories": {
     "label": "Kategori",
@@ -293,7 +305,14 @@
     "toSignIn": "Sudah punya akun? Masuk",
     "toSignUp": "Belum punya akun? Buat akun",
     "verified": "Email kamu sudah dikonfirmasi.",
-    "notVerified": "Link konfirmasi sudah kedaluwarsa atau tidak valid."
+    "notVerified": "Link konfirmasi sudah kedaluwarsa atau tidak valid.",
+    "withGoogle": "Lanjutkan dengan Google",
+    "withApple": "Lanjutkan dengan Apple",
+    "or": "atau",
+    "finishing": "Sedang masuk…",
+    "retry": "Kembali ke halaman masuk",
+    "completeNote": "Pemilik space memakai data ini untuk mengenali dan menghubungimu soal booking.",
+    "completeSave": "Simpan dan lanjutkan"
   },
   "profile": {
     "title": "Profil & akun",
@@ -323,7 +342,6 @@
     "ownerInvite": "Punya studio atau ruang untuk disewakan?",
     "ownerInviteText": "Sewakan dari akun yang sama. Kamu tetap bisa booking space orang lain seperti biasa.",
     "ownerActive": "Kelola space, booking masuk, dan pendapatanmu.",
-    "ownerForm": "Nama brand tampil di setiap space yang kamu pasang. Space baru tayang setelah disetujui admin.",
     "ownerActivate": "Aktifkan Space Owner"
   },
   "messages": {
@@ -482,7 +500,9 @@
     "finished": "Selesai",
     "cancelProcessing": "Pembatalan diproses",
     "cancelNote": "Booking batal setelah customer menyetujui, dan pembayarannya dicatat sebagai refund.",
-    "switchToCustomer": "Mode Customer"
+    "switchToCustomer": "Mode Customer",
+    "kycHold": "Payout ditahan sampai identitasmu terverifikasi.",
+    "kycAction": "Lihat verifikasi"
   },
   "spaces": {
     "register": "Daftarkan space",
@@ -583,7 +603,11 @@
     "noSpaces": "Belum ada space.",
     "tilesNote": "Tambahkan space dari <link>halaman Space</link>.",
     "mediaOf": "Foto & video {title}",
-    "editMediaOf": "Ubah foto & video {title}"
+    "editMediaOf": "Ubah foto & video {title}",
+    "passwordNote": "Password co-admin diganti saat pertama masuk, lalu setiap 30 hari. Halaman admin terbuka lagi setelah password baru disimpan.",
+    "identityNote": "Setiap co-admin memverifikasi identitasnya. Superadmin yang memeriksa fotonya, dan kamu bisa mulai bekerja begitu fotonya terkirim.",
+    "openPortal": "Buka portal admin",
+    "todoKyc": "Verifikasi KTP menunggu"
   },
   "users": {
     "search": "Cari user",
@@ -773,7 +797,35 @@
     "USER_NOT_FOUND": "User tidak ditemukan",
     "WRONG_PASSWORD": "Password saat ini salah",
     "AVATAR_TOO_LARGE": "Ukuran foto profil maksimal 5 MB",
-    "AVATAR_TYPE": "Foto profil harus JPG, PNG, atau WebP"
+    "AVATAR_TYPE": "Foto profil harus JPG, PNG, atau WebP",
+    "ALREADY_VERIFIED": "Ini sudah terverifikasi",
+    "BANK_LINKED": "Rekening ini sudah terhubung",
+    "BANK_UNKNOWN": "Pilih bank dari daftar",
+    "EMAIL_UNVERIFIED": "Verifikasi email dulu sebelum menjadi space owner",
+    "PHONE_UNVERIFIED": "Verifikasi nomor WhatsApp dulu sebelum menjadi space owner",
+    "PHONE_MISSING": "Isi nomor WhatsApp dulu",
+    "KYC_NOT_SUBMITTED": "Kirim KTP dan foto dulu sebelum menjadi space owner",
+    "KYC_REQUIRED": "Lengkapi verifikasi KTP dulu sebelum memakai halaman admin",
+    "PASSWORD_CHANGE_REQUIRED": "Ganti password dulu sebelum memakai halaman admin",
+    "KYC_ACTIVE": "Data identitasmu sudah dikirim",
+    "KYC_FILE_NOT_FOUND": "Foto tidak ditemukan. Upload lagi.",
+    "KYC_FILE_TOO_LARGE": "Ukuran foto maksimal 10 MB",
+    "KYC_FILE_TYPE": "Foto harus JPG, PNG, atau WebP",
+    "KYC_NOT_ALLOWED": "Pengajuan ini harus diputuskan superadmin lain",
+    "KYC_NOT_REQUIRED": "Superadmin tidak perlu verifikasi KTP",
+    "KYC_REVIEWED": "Pengajuan ini sudah diputuskan. Muat ulang halaman.",
+    "KYC_TOO_MANY_FILES": "Terlalu banyak foto diupload. Coba lagi besok.",
+    "OAUTH_CODE_INVALID": "Login tidak bisa diselesaikan. Coba lagi dari halaman masuk.",
+    "OAUTH_FAILED": "Login dengan akun itu belum berhasil. Coba lagi atau pakai password.",
+    "OAUTH_TAKEN": "Email ini sudah punya akun di sini. Masuk dengan password, atau konfirmasi email-nya dulu.",
+    "OAUTH_UNAVAILABLE": "Cara masuk ini belum tersedia. Pakai email dan password.",
+    "OTP_CHANNEL_UNAVAILABLE": "Verifikasi WhatsApp belum tersedia",
+    "OTP_DELIVERY": "Kode gagal dikirim. Coba lagi.",
+    "OTP_EXPIRED": "Kode sudah tidak berlaku. Minta kode baru.",
+    "OTP_INVALID": "Kode salah. Periksa lagi.",
+    "OTP_LOCKED": "Terlalu banyak kode salah. Minta kode baru.",
+    "OTP_TOO_SOON": "Kode baru saja dikirim. Tunggu sebentar sebelum meminta lagi.",
+    "PROFILE_COMPLETED": "Profil ini sudah lengkap"
   },
   "rules": {
     "coAdminLimit": "Co-admin tidak bisa mengelola akun admin lain. Minta superadmin melakukannya.",
@@ -825,7 +877,77 @@
     "phoneRequired": "Nomor telepon wajib diisi",
     "pageTitleLength": "Judul harus 1 sampai 200 karakter",
     "pageContent": "Isi halaman wajib diisi, maksimal 100.000 karakter",
-    "subjectLength": "Subjek harus 5 sampai 120 karakter"
+    "subjectLength": "Subjek harus 5 sampai 120 karakter",
+    "nik": "NIK harus 16 digit angka",
+    "ktpPhoto": "Foto KTP wajib diupload",
+    "selfiePhoto": "Selfie bersama KTP wajib diupload",
+    "anglePhotos": "Foto 360° wajib lengkap: depan, kiri, dan kanan",
+    "accountDigits": "Nomor rekening bank ini harus {a} digit",
+    "accountLength": "Nomor rekening harus 8 sampai 16 digit",
+    "accountOnlyDigits": "Nomor rekening hanya boleh berisi angka"
+  },
+  "onboarding": {
+    "intro": "Empat langkah sebelum kamu bisa menyewakan space. Boleh ditinggal dulu, langkah yang selesai tetap tersimpan.",
+    "introOwner": "Selesaikan langkah ini supaya payout dari booking bisa kamu terima.",
+    "loading": "Memuat progresmu…",
+    "steps": "Langkah",
+    "stepDone": "Selesai",
+    "contact": "Verifikasi email & WhatsApp",
+    "identity": "Verifikasi identitas",
+    "bank": "Hubungkan rekening bank",
+    "business": "Beri nama usahamu",
+    "confirmed": "Terverifikasi",
+    "sendCode": "Kirim kode",
+    "savePhone": "Simpan nomor",
+    "changePhone": "Ganti nomor",
+    "code": "Kode 6 digit",
+    "codeSent": "Kode dikirim ke <target></target>, berlaku 5 menit.",
+    "verify": "Verifikasi",
+    "resend": "Kirim ulang",
+    "resendIn": "Kirim ulang dalam {seconds} dtk",
+    "nik": "NIK",
+    "nikHint": "16 digit, sesuai yang tertulis di KTP",
+    "ktpPhoto": "Foto KTP",
+    "ktpHint": "Keempat sudut terlihat, tulisannya terbaca",
+    "selfie": "Selfie bersama KTP",
+    "selfieHint": "Wajah dan kartu sama-sama jelas",
+    "angles": "Foto diri 360°",
+    "anglesHint": "Tiga foto dari bahu ke atas, tanpa masker atau kacamata hitam.",
+    "front": "Menghadap depan",
+    "left": "Sisi kiri",
+    "right": "Sisi kanan",
+    "photoRule": "JPG, PNG, atau WebP, maksimal 10 MB",
+    "privacy": "Foto ini hanya bisa dibuka kamu dan admin yang memeriksa.",
+    "submitKyc": "Kirim untuk diperiksa",
+    "statusPENDING": "Sedang diperiksa",
+    "statusVERIFIED": "Terverifikasi",
+    "statusREJECTED": "Ditolak",
+    "pendingNote": "Kamu bisa lanjut ke langkah berikutnya. Payout terbuka setelah admin menyetujui identitasmu.",
+    "rejectedNote": "Alasan: {reason}. Perbaiki lalu kirim ulang fotonya.",
+    "bankName": "Bank",
+    "pickBank": "Pilih bank",
+    "accountNumber": "Nomor rekening",
+    "linkBank": "Verifikasi & Hubungkan Rekening",
+    "addBank": "Hubungkan rekening lain",
+    "primary": "Penerima payout",
+    "unlink": "Putuskan {account}",
+    "activated": "Akun space owner kamu siap."
+  },
+  "kyc": {
+    "filter": "Filter status",
+    "list": "Daftar verifikasi KTP",
+    "empty": "Tidak ada yang menunggu diperiksa.",
+    "emptyFilter": "Tidak ada data dengan status ini.",
+    "pick": "Pilih nama untuk memeriksa fotonya.",
+    "submitted": "Dikirim {time}",
+    "openPhoto": "Buka {name} ukuran penuh",
+    "photoFailed": "Foto ini tidak bisa dimuat.",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "reason": "Alasan",
+    "reasonHint": "Dibaca pengirimnya, jadi tulis apa yang perlu diperbaiki.",
+    "approved": "Identitas disetujui.",
+    "rejected": "Pengajuan ditolak."
   },
   "info": {
     "career": {

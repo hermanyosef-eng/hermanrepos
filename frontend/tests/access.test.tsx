@@ -15,6 +15,9 @@ import TicketsPage from "@/app/(site)/help/tickets/page";
 import OwnerLayout from "@/app/owner/layout";
 import AdminLayout from "@/app/admin/layout";
 import UsersPage, { generateMetadata as usersTitle } from "@/app/admin/users/page";
+import KycPage from "@/app/admin/kyc/page";
+import ForcePasswordChangePage, { generateMetadata as forcePasswordTitle } from "@/app/(site)/admin/force-password-change/page";
+import VerifyIdentityPage from "@/app/(site)/admin/verify-identity/page";
 import SiteForbidden from "@/app/(site)/forbidden";
 import NotFound from "@/app/not-found";
 import { AccountMenu } from "@/components/AccountMenu";
@@ -28,10 +31,10 @@ const cookie = vi.hoisted(() => ({ token: undefined as string | undefined }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookie.token ? { value: cookie.token } : undefined) }) }));
 
 /** auth-service palsu: hanya status yang menentukan token berlaku atau tidak. */
-function visitor(claims: object | null, status = 204) {
+function visitor(claims: object | null, status = 204, gate?: string) {
   cookie.token = claims ? jwt(claims) : undefined;
   vi.stubEnv("AUTH_SERVICE_URL", "http://auth.test");
-  const check = vi.fn(async () => new Response(null, { status }));
+  const check = vi.fn(async () => new Response(null, { status, headers: gate ? { "X-Admin-Gate": gate } : {} }));
   vi.stubGlobal("fetch", check);
   return check;
 }
@@ -68,7 +71,7 @@ describe("route guard", () => {
     visitor(who);
     await expect(page()).rejects.toThrow("FORBIDDEN");
     const screen403 = await SiteForbidden();
-    stubApi({ "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [], "GET /users/me": { business_name: null, location: null, phone: null }, "POST /users/me/become-spaceowner": { ...customer, user: { ...customer.user, is_spaceowner: true } } });
+    stubApi({ "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [] });
     render(<Providers>{screen403}</Providers>);
     expect(screen.getByText("403").parentElement).toHaveClass("glass-panel");
     expect(screen.getByRole("link", { name: "Kembali ke Beranda" })).toHaveAttribute("href", "/");
@@ -86,7 +89,7 @@ describe("route guard", () => {
   ])("403: guest membuka %s dan ditawari login", async (path, page) => {
     await denied(guest, page, path);
     expect(within(screen.getByText("403").parentElement!).getByRole("link", { name: "Masuk" })).toHaveAttribute("href", `/login?next=${encodeURIComponent(path)}`);
-    expect(screen.queryByRole("button", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
   });
 
   test.each([
@@ -100,23 +103,37 @@ describe("route guard", () => {
     await denied(plain, page, path);
     expect(screen.getByRole("heading", { name: "Halaman ini khusus Space Owner" })).toBeInTheDocument();
     const panel = within(screen.getByText("403").parentElement!);
-    expect(panel.getByRole("button", { name: "Jadi Space Owner" })).toBeInTheDocument();
+    expect(panel.getByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", `/owner/onboarding?next=${encodeURIComponent(path)}`);
     expect(panel.queryByRole("link", { name: "Masuk" })).not.toBeInTheDocument();
   });
 
-  test("aktivasi dari halaman 403 memuat ulang halaman yang dituju", async () => {
-    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-    HTMLDialogElement.prototype.close = function () { this.open = false; };
-    setSession(customer);
-    await denied(plain, NewSpacePage, "/owner/spaces/new");
-    const reload = vi.fn();
-    vi.stubGlobal("location", { ...window.location, protocol: "http:", reload });
-    fireEvent.click(within(screen.getByText("403").parentElement!).getByRole("button", { name: "Jadi Space Owner" }));
-    const submit = await screen.findByRole("button", { name: "Aktifkan Space Owner" });
-    fireEvent.submit(submit.closest("form")!);
-    await waitFor(() => expect(reload).toHaveBeenCalledOnce());
-    expect(getSession()?.user.is_spaceowner).toBe(true);
-    expect(router.push).not.toHaveBeenCalled();
+  const adminPages = { password: () => ForcePasswordChangePage(), identity: () => VerifyIdentityPage() };
+  test.each([
+    ["PASSWORD_CHANGE_REQUIRED", UsersPage, "/admin/force-password-change"],
+    ["PASSWORD_CHANGE_REQUIRED", adminLayout, "/admin/force-password-change"],
+    ["PASSWORD_CHANGE_REQUIRED", adminPages.identity, "/admin/force-password-change"],
+    ["KYC_REQUIRED", UsersPage, "/admin/verify-identity"],
+    ["KYC_REQUIRED", adminPages.password, "/admin"],
+    [undefined, adminPages.password, "/admin"],
+  ])("co_admin dengan %s dialihkan (%#)", async (gate, page, to) => {
+    visitor(coAdmin, 204, gate);
+    await expect(page()).rejects.toThrow(`REDIRECT ${to}`);
+  });
+
+  test("halaman kewajiban co_admin terbuka saat dibutuhkan dan 404 untuk selain admin", async () => {
+    visitor(coAdmin, 204, "PASSWORD_CHANGE_REQUIRED");
+    await expect(adminPages.password()).resolves.toBeTruthy();
+    visitor(coAdmin, 204, "KYC_REQUIRED");
+    await expect(adminPages.identity()).resolves.toBeTruthy();
+    for (const who of [guest, plain, owner]) {
+      for (const page of [...Object.values(adminPages), forcePasswordTitle, KycPage]) {
+        visitor(who);
+        await expect(page()).rejects.toThrow("NOT_FOUND");
+      }
+    }
+    visitor({ role: "superadmin" });
+    await expect(adminPages.identity()).rejects.toThrow("REDIRECT /admin");
+    await expect(UsersPage()).resolves.toBeTruthy();
   });
 
   test.each([
@@ -199,7 +216,7 @@ describe("logout()", () => {
     setSession(customer);
     let finish = () => {};
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => (finish = () => resolve(Response.json({ success: true, data: null }))))));
-    render(<AccountMenu user={customer.user} token="token" />);
+    render(<AccountMenu user={customer.user} />);
     fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
     fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
     expect(screen.getByRole("button", { name: "Keluar…" })).toBeDisabled();

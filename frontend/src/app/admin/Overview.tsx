@@ -8,7 +8,7 @@ import { Stats } from "@/app/owner/dashboard/Stats";
 import { FormError } from "@/components/FormError";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
-import type { AdminNotifications, BlogPost, Space, Ticket, UserView } from "@/lib/types";
+import type { AdminNotifications, BlogPost, KycReview, Space, Ticket, UserView } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
 
@@ -16,6 +16,7 @@ interface Numbers {
   refunds: number;
   pendingSpaces: number;
   tickets: number;
+  kyc: number;
   users: number;
   liveSpaces: number;
   posts: number;
@@ -31,10 +32,11 @@ function Content({ token }: { token: string }) {
   const f = useFormat();
   const [n, setN] = useState<Numbers | null>(null);
   const load = useCallback(async () => {
-    const [refunds, spaces, tickets, users, posts] = await Promise.all([
+    const [refunds, spaces, tickets, kyc, users, posts] = await Promise.all([
       api<AdminNotifications>("/admin/notifications", { token }),
       api<Space[]>("/admin/spaces", { token }),
       api<Ticket[]>("/admin/tickets?status=OPEN", { token }),
+      api<KycReview[]>("/admin/kyc?status=PENDING", { token }),
       api<UserView[]>("/admin/users", { token }),
       api<BlogPost[]>("/admin/blog/posts", { token }),
     ]);
@@ -42,6 +44,7 @@ function Content({ token }: { token: string }) {
       refunds: refunds.count,
       pendingSpaces: spaces.filter((s) => !s.is_active).length,
       tickets: tickets.length,
+      kyc: kyc.length,
       users: users.length,
       liveSpaces: spaces.filter((s) => s.is_available).length,
       posts: posts.filter((p) => p.status === "PUBLISHED").length,
@@ -53,6 +56,7 @@ function Content({ token }: { token: string }) {
   const todo = [
     { href: "/admin/cancellations", label: t("refunds"), count: n.refunds },
     { href: "/admin/spaces", label: t("todoSpaces"), count: n.pendingSpaces },
+    { href: "/admin/kyc", label: t("todoKyc"), count: n.kyc },
     { href: "/admin/tickets", label: t("todoTickets"), count: n.tickets },
   ];
   return (
