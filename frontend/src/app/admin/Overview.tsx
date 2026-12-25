@@ -1,0 +1,86 @@
+"use client";
+
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Stats } from "@/app/owner/dashboard/Stats";
+import { FormError } from "@/components/FormError";
+import { api } from "@/lib/api";
+import { useFormat } from "@/lib/format";
+import type { AdminNotifications, BlogPost, Space, Ticket, UserView } from "@/lib/types";
+import { useAdminActions } from "@/lib/useAdminActions";
+import { useAdminSession } from "@/lib/useAdminSession";
+
+interface Numbers {
+  refunds: number;
+  pendingSpaces: number;
+  tickets: number;
+  users: number;
+  liveSpaces: number;
+  posts: number;
+}
+
+export function Overview() {
+  const session = useAdminSession();
+  return session && <Content token={session.access_token} />;
+}
+
+function Content({ token }: { token: string }) {
+  const t = useTranslations("admin");
+  const f = useFormat();
+  const [n, setN] = useState<Numbers | null>(null);
+  const load = useCallback(async () => {
+    const [refunds, spaces, tickets, users, posts] = await Promise.all([
+      api<AdminNotifications>("/admin/notifications", { token }),
+      api<Space[]>("/admin/spaces", { token }),
+      api<Ticket[]>("/admin/tickets?status=OPEN", { token }),
+      api<UserView[]>("/admin/users", { token }),
+      api<BlogPost[]>("/admin/blog/posts", { token }),
+    ]);
+    setN({
+      refunds: refunds.count,
+      pendingSpaces: spaces.filter((s) => !s.is_active).length,
+      tickets: tickets.length,
+      users: users.length,
+      liveSpaces: spaces.filter((s) => s.is_available).length,
+      posts: posts.filter((p) => p.status === "PUBLISHED").length,
+    });
+  }, [token]);
+  const { error } = useAdminActions(token, load);
+
+  if (!n) return error ? <FormError error={error} /> : <p role="status">{t("loading")}</p>;
+  const todo = [
+    { href: "/admin/cancellations", label: t("refunds"), count: n.refunds },
+    { href: "/admin/spaces", label: t("todoSpaces"), count: n.pendingSpaces },
+    { href: "/admin/tickets", label: t("todoTickets"), count: n.tickets },
+  ];
+  return (
+    <div className="grid gap-5">
+      <section className="glass-panel p-3 sm:p-5">
+        <h2 className="px-3 pt-2 pb-1">{t("todo")}</h2>
+        <ul>
+          {todo.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="flex min-h-14 items-center gap-3 rounded-2xl px-3 transition-all duration-300 hover:bg-zinc-900/[0.06] active:scale-[0.995] dark:hover:bg-white/10"
+              >
+                <span className="flex-1">{item.label}</span>
+                <span className={item.count ? "badge-warning" : "text-zinc-500 dark:text-zinc-400"}>{f.number(item.count)}</span>
+                <ChevronRight className="size-4 shrink-0 text-zinc-500 rtl:-scale-x-100 dark:text-zinc-400" strokeWidth={1.75} aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Stats
+        items={[
+          { label: t("totalUsers"), value: f.number(n.users) },
+          { label: t("totalSpaces"), value: f.number(n.liveSpaces) },
+          { label: t("totalPosts"), value: f.number(n.posts) },
+        ]}
+      />
+    </div>
+  );
+}

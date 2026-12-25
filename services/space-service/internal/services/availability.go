@@ -1,0 +1,78 @@
+package services
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"time"
+
+	"lockinspace/space-service/internal/models"
+)
+
+// Availability menanyakan slot kosong ke booking-service, pemilik data booking dan aturan slot.
+type Availability struct {
+	baseURL string
+	client  *http.Client
+}
+
+func NewAvailability(baseURL string) *Availability {
+	return &Availability{baseURL, &http.Client{Timeout: 5 * time.Second}}
+}
+
+// Filter menyisakan space yang masih punya slot kosong pada date (YYYY-MM-DD, waktu lokal tiap space).
+// hours 0 berarti memakai durasi minimal masing-masing space.
+func (a *Availability) Filter(ctx context.Context, spaces []models.Space, date string, hours int) ([]models.Space, error) {
+	out := []models.Space{}
+	if len(spaces) == 0 {
+		return out, nil
+	}
+	type rules struct {
+		ID                string                  `json:"id"`
+		MinDurationHours  int                     `json:"min_duration_hours"`
+		DurationStepHours int                     `json:"duration_step_hours"`
+		BufferMinutes     int                     `json:"buffer_minutes"`
+		Timezone          string                  `json:"timezone"`
+		OperatingHours    []models.OperatingHours `json:"operating_hours"`
+	}
+	list := make([]rules, len(spaces))
+	for i, s := range spaces {
+		list[i] = rules{s.ID, s.MinDurationHours, s.DurationStepHours, s.BufferMinutes, s.Timezone, s.OperatingHours}
+	}
+	payload, err := json.Marshal(map[string]any{"date": date, "duration": hours, "spaces": list})
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.baseURL+"/internal/available-spaces", bytes.NewReader(payload))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	res, err := a.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("booking-service membalas %s", res.Status)
+	}
+	var body struct {
+		Data struct {
+			SpaceIDs []string `json:"space_ids"`
+		} `json:"data"`
+	}
+	if err := json.NewDecoder(res.Body).Decode(&body); err != nil {
+		return nil, err
+	}
+	free := map[string]bool{}
+	for _, id := range body.Data.SpaceIDs {
+		free[id] = true
+	}
+	for _, s := range spaces {
+		if free[s.ID] {
+			out = append(out, s)
+		}
+	}
+	return out, nil
+}

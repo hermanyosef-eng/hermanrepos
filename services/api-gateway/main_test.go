@@ -1,0 +1,64 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/go-chi/chi/v5"
+)
+
+func TestRuteRawanDibatasi(t *testing.T) {
+	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	r := chi.NewRouter()
+	mount(r, ok, "/auth", "/users", "/tickets")
+	limited(r, ok)
+	for _, tc := range []struct {
+		method, path string
+		limit        int
+	}{
+		{http.MethodPost, "/auth/login", authPerMinute},
+		{http.MethodPatch, "/users/me/password", authPerMinute},
+		{http.MethodPost, "/tickets", ticketsPerMinute},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			status := 0
+			for range tc.limit + 1 {
+				w := httptest.NewRecorder()
+				r.ServeHTTP(w, httptest.NewRequest(tc.method, tc.path, nil))
+				if status != 0 && status != http.StatusOK {
+					t.Fatalf("ditolak sebelum mencapai batas %d", tc.limit)
+				}
+				status = w.Code
+			}
+			if status != http.StatusTooManyRequests {
+				t.Fatalf("request ke-%d dijawab %d, seharusnya 429", tc.limit+1, status)
+			}
+		})
+	}
+}
+
+// Tamu boleh membuat tiket, tapi tidak membaca tiket. Token yang rusak tidak dianggap tamu.
+func TestTiketTanpaLogin(t *testing.T) {
+	h := checkJWT("rahasia", newSessions("http://127.0.0.1:1"))(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
+	for _, tc := range []struct {
+		method, path, auth string
+		want               int
+	}{
+		{http.MethodPost, "/api/v1/tickets", "", http.StatusOK},
+		{http.MethodPost, "/api/v1/tickets", "Bearer rusak", http.StatusUnauthorized},
+		{http.MethodGet, "/api/v1/tickets/me", "", http.StatusUnauthorized},
+		{http.MethodPost, "/api/v1/tickets/x/messages", "", http.StatusUnauthorized},
+		{http.MethodGet, "/api/v1/admin/tickets", "", http.StatusUnauthorized},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, nil)
+		if tc.auth != "" {
+			req.Header.Set("Authorization", tc.auth)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != tc.want {
+			t.Errorf("%s %s (%q): %d, seharusnya %d", tc.method, tc.path, tc.auth, w.Code, tc.want)
+		}
+	}
+}

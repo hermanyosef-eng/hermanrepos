@@ -1,0 +1,61 @@
+"use client";
+
+import { Menu } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { MessageBox } from "./MessageBox";
+import { NotificationBell } from "./NotificationBell";
+import { Sidebar, type SidebarProps } from "./Sidebar";
+import { SidebarDrawer } from "./SidebarDrawer";
+
+interface Props {
+  /** Admin memakai start, space owner memakai end, supaya kedua area langsung bisa dibedakan. */
+  side: "start" | "end";
+  title: string;
+  token: string;
+  sidebar: Omit<SidebarProps, "onNavigate">;
+  children: ReactNode;
+}
+
+/** Kerangka area kerja: sidebar di satu sisi, top bar, lalu isi. Di layar kecil sidebar menjadi drawer dari sisi yang sama. */
+export function DashboardShell({ side, title, token, sidebar, children }: Props) {
+  const t = useTranslations("nav");
+  const [open, setOpen] = useState(false);
+  const aside = (
+    <aside className="glass-panel sticky top-6 hidden h-[calc(100dvh-3rem)] w-64 shrink-0 p-4 lg:block">
+      <Sidebar {...sidebar} />
+    </aside>
+  );
+  const menu = (
+    <button
+      type="button"
+      aria-label={t("openMenu")}
+      aria-expanded={open}
+      onClick={() => setOpen(true)}
+      className="grid size-11 shrink-0 place-items-center rounded-full transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] lg:hidden dark:hover:bg-white/10"
+    >
+      <Menu className="size-5" strokeWidth={1.5} aria-hidden />
+    </button>
+  );
+  return (
+    <div className="mx-auto flex w-full max-w-[100rem] flex-1 items-start gap-6 p-3 sm:p-6">
+      {side === "start" && aside}
+      {open && (
+        <SidebarDrawer side={side} label={sidebar.label} onClose={() => setOpen(false)}>
+          <Sidebar {...sidebar} onNavigate={() => setOpen(false)} />
+        </SidebarDrawer>
+      )}
+      <div className="grid min-w-0 flex-1 grid-cols-1 gap-5">
+        <header className={`glass-pill sticky top-3 z-40 flex min-h-15 items-center gap-1 px-2 sm:top-6 lg:ps-6 ${side === "end" ? "ps-5" : ""}`}>
+          {side === "start" && menu}
+          <h1 className="min-w-0 flex-1 truncate text-lg md:text-xl">{title}</h1>
+          <MessageBox token={token} />
+          <NotificationBell token={token} />
+          {side === "end" && menu}
+        </header>
+        <main className="min-w-0 pb-6">{children}</main>
+      </div>
+      {side === "end" && aside}
+    </div>
+  );
+}

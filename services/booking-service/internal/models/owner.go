@@ -1,0 +1,82 @@
+package models
+
+import "time"
+
+// MyBooking adalah booking milik customer beserta status space dan permintaan pembatalan terakhirnya.
+type MyBooking struct {
+	Booking
+	// Kosong jika space tidak bisa dibuka (diturunkan admin) atau space-service sedang tidak merespons.
+	SpaceSlug      string        `json:"space_slug"`
+	SpaceAvailable bool          `json:"space_available"`
+	Cancellation   *Cancellation `json:"cancellation"`
+}
+
+// SpaceSummary adalah data ringkas space dari space-service.
+type SpaceSummary struct {
+	ID          string `json:"id"`
+	OwnerID     string `json:"provider_id"`
+	Title       string `json:"title"`
+	Slug        string `json:"slug"`
+	IsActive    bool   `json:"is_active"`
+	IsAvailable bool   `json:"is_available"`
+	Views       int64  `json:"views"`
+}
+
+// UserInfo adalah nama dan status akun dari auth-service.
+type UserInfo struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	IsActive bool   `json:"is_active"`
+}
+
+// SpaceStats: TotalBookings menghitung booking yang dibayar dan tidak dibatalkan.
+type SpaceStats struct {
+	TotalBookings        int64 `json:"total_bookings"`
+	ActiveBookings       int64 `json:"active_bookings"`
+	PendingCancellations int64 `json:"pending_cancellations"`
+}
+
+type SpaceAnalytics struct {
+	SpaceID string `json:"space_id"`
+	Title   string `json:"title"`
+	Slug    string `json:"slug"`
+	Views   int64  `json:"views"`
+	SpaceStats
+}
+
+type Analytics struct {
+	TotalViews int64 `json:"total_views"`
+	SpaceStats
+	Spaces []SpaceAnalytics `json:"spaces"`
+}
+
+const (
+	PayoutHeld     = "HELD"     // sesi belum selesai, atau pembatalannya belum diputuskan
+	PayoutReady    = "READY"    // sesi selesai, uang menjadi hak owner
+	PayoutRefunded = "REFUNDED" // dibatalkan dan dikembalikan ke customer
+)
+
+// Transaction adalah satu booking yang pernah dibayar.
+type Transaction struct {
+	BookingID          string    `json:"booking_id"`
+	SpaceID            string    `json:"space_id"`
+	SpaceTitle         string    `json:"space_title"`
+	CustomerID         string    `json:"-"`
+	CustomerName       string    `json:"customer_name"`
+	StartTime          time.Time `json:"start_time"`
+	EndTime            time.Time `json:"end_time"`
+	DurationHours      int       `json:"duration_hours"`
+	Amount             int64     `json:"amount"`
+	PaymentRef         *string   `json:"payment_ref"`
+	PayoutStatus       string    `json:"payout_status"`
+	CancellationStatus *string   `json:"cancellation_status"` // permintaan terakhir, jika ada
+	CreatedAt          time.Time `json:"created_at"`
+}
+
+// Finance: TotalRevenue tidak termasuk refund. PendingPayout adalah bagiannya yang masih ditahan.
+type Finance struct {
+	TotalRevenue  int64         `json:"total_revenue"`
+	PendingPayout int64         `json:"pending_payout"`
+	TotalRefunded int64         `json:"total_refunded"`
+	Transactions  []Transaction `json:"transactions"`
+}

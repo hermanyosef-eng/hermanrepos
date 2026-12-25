@@ -1,0 +1,27 @@
+package repository
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5"
+
+	"lockinspace/booking-service/internal/models"
+)
+
+// UncreditedRefunds berisi refund yang sudah disetujui tetapi belum masuk ke saldo customer, yang terlama lebih dulu.
+func (r *Bookings) UncreditedRefunds(ctx context.Context) ([]models.Refund, error) {
+	rows, err := r.pool.Query(ctx, `SELECT c.id::text, b.renter_id::text, b.id::text, b.total_price, b.space_title
+		FROM booking_cancellations c JOIN bookings b ON b.id = c.booking_id
+		WHERE c.status = 'APPROVED' AND c.refund_credited_at IS NULL ORDER BY c.updated_at LIMIT 100`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Refund])
+}
+
+// MarkRefundCredited mengembalikan false jika refund ini sudah ditandai lebih dulu oleh proses lain.
+func (r *Bookings) MarkRefundCredited(ctx context.Context, cancellationID string) (bool, error) {
+	tag, err := r.pool.Exec(ctx, `UPDATE booking_cancellations SET refund_credited_at = now()
+		WHERE id = $1 AND status = 'APPROVED' AND refund_credited_at IS NULL`, cancellationID)
+	return tag.RowsAffected() == 1, err
+}

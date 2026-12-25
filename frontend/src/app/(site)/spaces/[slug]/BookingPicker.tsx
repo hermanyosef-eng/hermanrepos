@@ -1,0 +1,86 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { FormError } from "@/components/FormError";
+import { InactiveButton } from "@/components/InactiveButton";
+import { SlotPicker } from "@/components/SlotPicker";
+import { useFormat } from "@/lib/format";
+import { zoneLabel } from "@/lib/hours";
+import type { Space } from "@/lib/types";
+import { useBooking } from "@/lib/useBooking";
+
+function Price({ perHour }: { perHour: number }) {
+  const t = useTranslations("common");
+  const f = useFormat();
+  return (
+    <p className="text-3xl font-semibold">
+      {t.rich("perHourRich", { price: f.rupiah(perHour), unit: (text) => <span className="text-lg text-zinc-500 dark:text-zinc-400">{text}</span> })}
+    </p>
+  );
+}
+
+/** Pengganti panel booking saat pemilik space nonaktif. */
+export function BookingUnavailable({ space }: { space: Space }) {
+  const t = useTranslations();
+  return (
+    <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24">
+      <Price perHour={space.price_per_hour} />
+      <p>{t("booking.unavailable")}</p>
+      <InactiveButton />
+    </section>
+  );
+}
+
+/** Panel booking: tanggal, durasi, slot, lalu lanjut ke pembayaran. */
+export function BookingPicker({ space }: { space: Space }) {
+  const t = useTranslations();
+  const f = useFormat();
+  const { today, date, hours, slot, durations, refreshKey, error, blocked, pickDate, pickHours, pickSlot, book, canBook, action } = useBooking(
+    space,
+    `/spaces/${space.slug}`,
+  );
+
+  return (
+    <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24">
+      <Price perHour={space.price_per_hour} />
+      <label className="field">
+        {t("booking.date")}
+        <input
+          type="date"
+          value={date}
+          min={today}
+          onChange={(e) => e.target.value && pickDate(e.target.value)}
+          className="glass-input"
+        />
+      </label>
+      <label className="field">
+        {t("booking.duration")}
+        <select
+          value={hours}
+          onChange={(e) => pickHours(Number(e.target.value))}
+          className="glass-input"
+        >
+          {durations.map((d) => (
+            <option key={d} value={d}>
+              {t("common.hours", { count: d })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <SlotPicker spaceId={space.id} date={date} duration={hours} value={slot} onChange={pickSlot} refreshKey={refreshKey} />
+      {slot && (
+        <p className="flex justify-between gap-3 text-lg font-semibold" aria-live="polite">
+          <span>
+            {f.clockIn(space.timezone, slot.start_time)} – {f.clockIn(space.timezone, slot.end_time)} {zoneLabel(space.timezone)}
+          </span>
+          <span>{f.rupiah(hours * space.price_per_hour)}</span>
+        </p>
+      )}
+      {blocked && <p>{blocked}</p>}
+      <FormError error={error} />
+      <button type="button" className="btn" disabled={!canBook} onClick={book}>
+        {action}
+      </button>
+    </section>
+  );
+}

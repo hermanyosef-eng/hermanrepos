@@ -1,0 +1,182 @@
+// Package handlers memetakan HTTP ke service booking.
+package handlers
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"regexp"
+	"strconv"
+	"time"
+
+	"github.com/gin-gonic/gin"
+
+	"lockinspace/booking-service/internal/config"
+	"lockinspace/booking-service/internal/middleware"
+	"lockinspace/booking-service/internal/models"
+	"lockinspace/booking-service/internal/repository"
+	"lockinspace/booking-service/internal/response"
+	"lockinspace/booking-service/internal/services"
+)
+
+var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
+
+type Handler struct {
+	svc    *services.Bookings
+	secret string
+}
+
+func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
+	h := &Handler{svc, cfg.WebhookSecret}
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "booking-service"})
+	})
+	// api-gateway mengarahkan path ini ke sini, bukan ke space-service, karena jadwal booking ada di sini.
+	r.GET("/api/v1/spaces/:id/availability", h.availability)
+	member, customer := middleware.Auth(cfg.JWTSecret), middleware.Auth(cfg.JWTSecret, models.RoleCustomer)
+	g := r.Group("/api/v1/bookings")
+	g.POST("", customer, h.create)
+	g.GET("/me", customer, h.mine)
+	g.POST("/:id/cancel-request", member, validID, h.requestCancel)
+	r.POST("/api/v1/cancellations/:id/respond", member, validID, h.respondCancel)
+
+	owner := r.Group("/api/v1/owner", middleware.Owner(cfg.JWTSecret))
+	owner.GET("/analytics", h.ownerAnalytics)
+	owner.GET("/finance", h.ownerFinance)
+	owner.GET("/cancellations", h.ownerCancellations)
+	r.GET("/api/v1/admin/notifications", middleware.Auth(cfg.JWTSecret, models.Admins...), h.adminNotifications)
+	// Tidak diteruskan api-gateway; hanya bisa dipanggil dari network internal.
+	r.POST("/internal/available-spaces", h.availableSpaces)
+	r.POST("/internal/webhooks/payment", h.webhook)
+	r.PUT("/internal/users/:id/status", validID, h.userStatus)
+}
+
+func (h *Handler) create(c *gin.Context) {
+	var in struct {
+		SpaceID   string    `json:"space_id"`
+		StartTime time.Time `json:"start_time"`
+		EndTime   time.Time `json:"end_time"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil || !uuidRe.MatchString(in.SpaceID) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "space_id, start_time, dan end_time (RFC 3339) wajib diisi")
+		return
+	}
+	out, err := h.svc.Create(c, middleware.UserID(c), in.SpaceID, in.StartTime, in.EndTime)
+	var rule services.RuleError
+	switch {
+	case err == nil:
+		response.OK(c, http.StatusCreated, "Slot dikunci. Selesaikan pembayaran.", out)
+	case errors.As(err, &rule):
+		response.Fail(c, http.StatusUnprocessableEntity, "BOOKING_RULE", rule.Msg)
+	case errors.Is(err, services.ErrSpaceNotFound):
+		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
+	case errors.Is(err, services.ErrSpaceInactive):
+		response.Fail(c, http.StatusForbidden, "SPACE_INACTIVE", "Space sedang tidak aktif")
+	case errors.Is(err, services.ErrOwnSpace):
+		response.Fail(c, http.StatusForbidden, "OWN_SPACE", "Ini space milikmu sendiri")
+	case errors.Is(err, services.ErrRenterInactive):
+		response.Fail(c, http.StatusForbidden, "ACCOUNT_INACTIVE", "Akun ini dinonaktifkan, jadi tidak bisa membuat booking baru")
+	case errors.Is(err, repository.ErrOverlap):
+		response.Fail(c, http.StatusConflict, "SLOT_TAKEN", "Jam ini sudah dibooking orang lain. Pilih jam lain.")
+	default:
+		response.Internal(c, err)
+	}
+}
+
+func (h *Handler) mine(c *gin.Context) {
+	list, err := h.svc.Mine(c, middleware.UserID(c))
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", list)
+}
+
+func (h *Handler) availability(c *gin.Context) {
+	id, hours := c.Param("id"), 0
+	if raw := c.Query("duration"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 {
+			response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "duration harus bilangan bulat positif (jam)")
+			return
+		}
+		hours = n
+	}
+	if _, err := time.Parse(time.DateOnly, c.Query("date")); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "date wajib diisi, format YYYY-MM-DD")
+		return
+	}
+	if !uuidRe.MatchString(id) {
+		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
+		return
+	}
+	out, err := h.svc.Availability(c, id, c.Query("date"), hours)
+	var rule services.RuleError
+	switch {
+	case err == nil:
+		response.OK(c, http.StatusOK, "OK", out)
+	case errors.As(err, &rule):
+		response.Fail(c, http.StatusUnprocessableEntity, "BOOKING_RULE", rule.Msg)
+	case errors.Is(err, services.ErrSpaceNotFound):
+		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
+	case errors.Is(err, services.ErrSpaceInactive):
+		response.Fail(c, http.StatusForbidden, "SPACE_INACTIVE", "Space sedang tidak aktif")
+	default:
+		response.Internal(c, err)
+	}
+}
+
+// availableSpaces dipakai space-service untuk menyaring hasil pencarian per tanggal.
+func (h *Handler) availableSpaces(c *gin.Context) {
+	var in struct {
+		Date     string              `json:"date"`
+		Duration int                 `json:"duration"`
+		Spaces   []models.SpaceRules `json:"spaces"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil || in.Duration < 0 {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Payload tidak valid")
+		return
+	}
+	if in.Duration > models.MaxDurationHours {
+		response.OK(c, http.StatusOK, "OK", gin.H{"space_ids": []string{}})
+		return
+	}
+	ids, err := h.svc.AvailableSpaces(c, in.Spaces, in.Date, in.Duration)
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", gin.H{"space_ids": ids})
+}
+
+func (h *Handler) webhook(c *gin.Context) {
+	body, err := io.ReadAll(http.MaxBytesReader(c.Writer, c.Request.Body, 64<<10))
+	if err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Body tidak terbaca")
+		return
+	}
+	if !services.VerifySignature(h.secret, body, c.GetHeader(services.SignatureHeader)) {
+		response.Fail(c, http.StatusUnauthorized, "INVALID_SIGNATURE", "Signature webhook tidak valid")
+		return
+	}
+	var e services.PaymentEvent
+	if err := json.Unmarshal(body, &e); err != nil || !uuidRe.MatchString(e.BookingID) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Payload webhook tidak valid")
+		return
+	}
+	err = h.svc.ApplyPayment(c, e)
+	var rule services.RuleError
+	switch {
+	case err == nil:
+		response.OK(c, http.StatusOK, "Webhook diproses", nil)
+	case errors.As(err, &rule):
+		response.Fail(c, http.StatusUnprocessableEntity, "INVALID_STATUS", rule.Msg)
+	case errors.Is(err, repository.ErrNotFound):
+		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Booking dengan referensi dan nominal ini tidak ditemukan")
+	case errors.Is(err, repository.ErrState):
+		response.Fail(c, http.StatusConflict, "INVALID_STATE", "Booking sudah final")
+	default:
+		response.Internal(c, err)
+	}
+}

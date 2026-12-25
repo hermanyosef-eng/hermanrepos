@@ -1,0 +1,42 @@
+import type { Cancellation, MyBooking, Space, TicketStatus, Transaction } from "./types";
+
+// Hijau = beres, amber = menunggu seseorang, rose = batal. Selain itu netral.
+export const BOOKING_BADGE: Record<MyBooking["status"], string> = {
+  PENDING_PAYMENT: "badge-warning",
+  CONFIRMED: "badge-success",
+  CANCELLED: "badge-danger",
+  COMPLETED: "badge",
+};
+
+export type SpaceStatus = "approved" | "pending" | "inactive";
+
+export const SPACE_BADGE: Record<SpaceStatus, string> = {
+  approved: "badge-success",
+  pending: "badge-warning",
+  inactive: "badge-danger",
+};
+
+/** Inactive: pernah disetujui lalu diturunkan admin, atau akun pemiliknya nonaktif. */
+export const spaceStatus = (s: Pick<Space, "is_active" | "is_available" | "approved_at">): SpaceStatus =>
+  s.is_available ? "approved" : s.is_active || s.approved_at ? "inactive" : "pending";
+
+export const CANCELLATION_BADGE: Record<Cancellation["status"], string> = {
+  PENDING_OWNER: "badge-warning",
+  PENDING_CUSTOMER: "badge-warning",
+  PENDING_ADMIN: "badge-warning",
+  APPROVED: "badge-success",
+  REJECTED: "badge",
+};
+
+export const PAYOUT_BADGE: Record<Transaction["payout_status"], string> = {
+  HELD: "badge-warning",
+  READY: "badge-success",
+  REFUNDED: "badge-danger",
+};
+
+export const TICKET_BADGE: Record<TicketStatus, string> = {
+  OPEN: "badge-warning",
+  IN_PROGRESS: "badge-brand",
+  RESOLVED: "badge-success",
+  CLOSED: "badge",
+};

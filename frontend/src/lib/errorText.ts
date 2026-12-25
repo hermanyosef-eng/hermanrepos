@@ -1,0 +1,98 @@
+import { useMessages, useTranslations } from "next-intl";
+import type en from "../../messages/en.json";
+import type { ApiError } from "./api";
+
+type RuleKey = keyof typeof en.rules;
+type ErrorKey = keyof typeof en.errors;
+
+/**
+ * Kalimat aturan dari backend ({a} dan {b} adalah angka) dan kunci terjemahannya di "rules".
+ * tests/i18n.test.tsx mencocokkannya dengan teks di services/, jadi kalimat yang berubah di Go ketahuan di sana.
+ */
+export const BACKEND_RULES: Record<RuleKey, string> = {
+  coAdminLimit: "Co-admin tidak bisa mengelola akun admin lain. Minta superadmin melakukannya.",
+  notYourTurn: "Permintaan ini menunggu jawaban pihak lain",
+  nameLength: "Nama harus 2 sampai 100 karakter",
+  usernameFormat: "Username harus 3 sampai 30 karakter: huruf, angka, titik, atau garis bawah",
+  emailFormat: "Format email tidak valid",
+  phoneLength: "Nomor telepon harus 7 sampai 20 karakter, contoh 0812 3456 7890",
+  locationLength: "Lokasi maksimal 120 karakter",
+  passwordLength: "Password harus 8 sampai 72 karakter",
+  newPasswordLength: "Password baru harus 8 sampai 72 karakter",
+  subjectLength: "Subjek harus 5 sampai 120 karakter",
+  messageLength: "Pesan harus 1 sampai 2000 karakter",
+  reasonLength: "Alasan harus 5 sampai 500 karakter",
+  bookingFinal: "Booking sudah final",
+  startFuture: "Waktu mulai harus di masa depan",
+  endAfterStart: "Waktu selesai harus setelah waktu mulai",
+  wholeHours: "Durasi harus dalam jam bulat",
+  maxDuration: "Durasi maksimal {a} jam per booking",
+  minDuration: "Durasi minimal di space ini {a} jam",
+  stepDuration: "Durasi di space ini bertambah per {a} jam, mulai dari {b} jam",
+  outsideHours: "Jam ini di luar jam operasional",
+  startSlot: "Jam mulai harus sesuai slot yang tersedia",
+  spaceTitleLength: "Judul harus 3 sampai 100 karakter",
+  postTitleLength: "Judul harus 3 sampai 150 karakter",
+  description: "Deskripsi wajib diisi",
+  category: "Kategori wajib dipilih",
+  area: "Luas ruangan (m²) harus lebih dari 0",
+  capacity: "Kapasitas harus 1 sampai 100.000 orang",
+  price: "Harga per jam harus lebih dari 0 dan maksimal Rp1 miliar",
+  minDurationRange: "Durasi minimal harus 1 sampai 24 jam",
+  stepRange: "Kelipatan durasi harus 1 sampai 24 jam",
+  bufferRange: "Jeda antar booking harus 0 sampai 240 menit",
+  city: "Kota wajib diisi",
+  address: "Alamat wajib diisi",
+  closeAfterOpen: "Jam tutup harus setelah jam buka, format HH:MM, paling akhir 24:00",
+  noLongDay: "Tidak ada hari yang buka cukup lama untuk durasi minimal {a} jam",
+  bothCoordinates: "Latitude dan longitude harus diisi keduanya",
+  coordinateRange: "Latitude harus -90 sampai 90 dan longitude -180 sampai 180",
+  mapsLink: "Tautan harus dari Google Maps, misalnya https://maps.app.goo.gl/...",
+  minVideos: "Minimal {a} video ruangan, baru ada {b}",
+  minImages: "Minimal {a} foto ruangan, baru ada {b}",
+  maxMedia: "Maksimal {a} media",
+  slugFormat: "Slug hanya boleh huruf kecil, angka, dan tanda hubung, maksimal 100 karakter",
+  postContent: "Isi artikel wajib diisi",
+  coverUrl: "URL gambar sampul tidak valid",
+  highlightRequired: "Judul dan isi wajib diisi",
+  businessName: "Nama brand atau studio harus 2 sampai 120 karakter",
+  locationRequired: "Lokasi wajib diisi",
+  phoneRequired: "Nomor telepon wajib diisi",
+  pageTitleLength: "Judul harus 1 sampai 200 karakter",
+  pageContent: "Isi halaman wajib diisi, maksimal 100.000 karakter",
+};
+
+const PATTERNS = (Object.entries(BACKEND_RULES) as [RuleKey, string][]).map(([key, text]) => ({
+  key,
+  pattern: new RegExp(`^${text.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[ab]\}/g, "(\\d+)")}$`),
+}));
+
+export function matchRule(text: string): { key: RuleKey; values: { a: string; b: string } } | null {
+  for (const { key, pattern } of PATTERNS) {
+    const m = pattern.exec(text);
+    if (m) return { key, values: { a: m[1] ?? "", b: m[2] ?? "" } };
+  }
+  return null;
+}
+
+const MALFORMED = ["INVALID_JSON", "INVALID_BODY", "INVALID_QUERY"];
+
+/** Pesan error dalam bahasa yang dipilih. Yang tidak dikenal tampil seperti dikirim backend. */
+export function useErrorText() {
+  const rules = useTranslations("rules");
+  const errors = useTranslations("errors");
+  const known = useMessages().errors;
+  const line = (text: string) => {
+    const rule = matchRule(text);
+    return rule && rules(rule.key, rule.values);
+  };
+  return {
+    message: (error: ApiError) => {
+      const rule = line(error.message);
+      if (rule) return rule;
+      const code = MALFORMED.includes(error.code) ? "INVALID_REQUEST" : error.code;
+      return code in known ? errors(code as ErrorKey) : error.message;
+    },
+    detail: (text: string) => line(text) ?? text,
+  };
+}

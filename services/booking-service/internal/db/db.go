@@ -1,0 +1,37 @@
+// Package db membuka koneksi PostgreSQL dan menerapkan skema.
+package db
+
+import (
+	"context"
+	_ "embed"
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+//go:embed schema.sql
+var schema string
+
+// Connect mencoba ulang selama ±30 detik, lalu menjalankan schema.sql (idempotent).
+func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		return nil, fmt.Errorf("konfigurasi database: %w", err)
+	}
+	for attempt := 1; ; attempt++ {
+		if err = pool.Ping(ctx); err == nil {
+			break
+		}
+		if attempt == 15 || ctx.Err() != nil {
+			pool.Close()
+			return nil, fmt.Errorf("database tidak bisa dihubungi: %w", err)
+		}
+		time.Sleep(2 * time.Second)
+	}
+	if _, err = pool.Exec(ctx, schema); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("menerapkan skema: %w", err)
+	}
+	return pool, nil
+}

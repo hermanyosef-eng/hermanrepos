@@ -1,0 +1,56 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { FormError } from "@/components/FormError";
+import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import { isAdmin } from "@/lib/roles";
+import type { Session } from "@/lib/types";
+import { useSession } from "@/lib/useSession";
+
+export function AdminLoginForm() {
+  const t = useTranslations();
+  const session = useSession();
+  const router = useRouter();
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+  const loggedIn = isAdmin(session?.user.role);
+
+  // Berlaku setelah login berhasil dan juga saat admin yang sudah login membuka halaman ini.
+  useEffect(() => {
+    if (loggedIn) router.replace("/admin");
+  }, [loggedIn, router]);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);
+    setError(null);
+    try {
+      setSession(await api<Session>("/auth/admin/login", { method: "POST", body }));
+    } catch (err) {
+      setError(toApiError(err));
+      setBusy(false);
+    }
+  }
+
+  if (session === undefined || loggedIn) return null;
+  return (
+    <form onSubmit={submit} className="glass-panel mx-auto mt-6 grid max-w-md gap-4 p-5 sm:p-8">
+      <h1>{t("admin.login")}</h1>
+      <FormError error={error} />
+      <label className="field">
+        {t("common.identifier")}
+        <input name="identifier" required autoCapitalize="none" autoComplete="username" className="glass-input" />
+      </label>
+      <label className="field">
+        {t("common.password")}
+        <input name="password" type="password" required autoComplete="current-password" className="glass-input" />
+      </label>
+      <button className="btn" disabled={busy}>
+        {t("common.signIn")}
+      </button>
+    </form>
+  );
+}

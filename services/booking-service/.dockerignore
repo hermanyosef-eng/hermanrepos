@@ -1,0 +1,3 @@
+Dockerfile
+*.exe
+.env*

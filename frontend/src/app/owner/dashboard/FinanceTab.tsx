@@ -1,0 +1,59 @@
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/format";
+import { PAYOUT_BADGE } from "@/lib/status";
+import type { Finance } from "@/lib/types";
+import { Stats, TABLE } from "./Stats";
+
+export function FinanceTab({ data }: { data: Finance }) {
+  const t = useTranslations("owner");
+  const common = useTranslations("common");
+  const f = useFormat();
+  return (
+    <div className="grid gap-5">
+      <Stats
+        items={[
+          { label: t("revenue"), value: f.rupiah(data.total_revenue), note: t("revenueNote") },
+          { label: t("pendingPayout"), value: f.rupiah(data.pending_payout), note: t("pendingPayoutNote") },
+          { label: t("refunds"), value: f.rupiah(data.total_refunded) },
+        ]}
+      />
+      {data.transactions.length === 0 ? (
+        <p className="glass-panel p-6">{t("noTransactions")}</p>
+      ) : (
+        <div className="glass-panel overflow-x-auto p-3" tabIndex={0} role="region" aria-label={t("transactions")}>
+          <table className={TABLE}>
+            <thead>
+              <tr>
+                {[t("space"), t("customer"), t("session"), t("reference")].map((h) => (
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
+                ))}
+                <th scope="col" className="text-end">
+                  {t("amount")}
+                </th>
+                <th scope="col">{t("payout")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.transactions.map((tx) => (
+                <tr key={tx.booking_id}>
+                  <td className="min-w-32 font-semibold">{tx.space_title}</td>
+                  <td className="min-w-28">{tx.customer_name || "-"}</td>
+                  <td className="min-w-52">{f.dateTime(tx.start_time)}, {common("hours", { count: tx.duration_hours })}</td>
+                  <td className="max-w-40 truncate text-sm" title={tx.payment_ref ?? undefined}>
+                    {tx.payment_ref ?? "-"}
+                  </td>
+                  <td className="text-end tabular-nums">{f.rupiah(tx.amount)}</td>
+                  <td>
+                    <span className={PAYOUT_BADGE[tx.payout_status]}>{t(`payout${tx.payout_status}`)}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

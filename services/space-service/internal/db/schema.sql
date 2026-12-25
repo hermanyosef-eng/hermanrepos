@@ -1,0 +1,128 @@
+CREATE TABLE IF NOT EXISTS categories (
+    id   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name text NOT NULL,
+    slug text NOT NULL UNIQUE,
+    icon text NOT NULL
+);
+
+INSERT INTO categories (name, slug, icon) VALUES
+    ('Studio Musik', 'music-studio', 'music'),
+    ('Studio Foto', 'photo-studio', 'camera'),
+    ('Ruang Meeting', 'meeting-room', 'users'),
+    ('Panggung', 'stage-performance', 'theater'),
+    ('Podcast', 'podcast', 'mic'),
+    ('Studio Tari', 'dance-studio', 'activity'),
+    ('Workshop', 'workshop-space', 'scissors'),
+    ('Rooftop', 'rooftop', 'sun')
+ON CONFLICT (slug) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS spaces (
+    id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    provider_id         uuid          NOT NULL,
+    category_id         uuid          NOT NULL REFERENCES categories (id),
+    title               text          NOT NULL,
+    slug                text          NOT NULL UNIQUE,
+    description         text          NOT NULL,
+    area_sqm            numeric(8, 2) NOT NULL CHECK (area_sqm > 0),
+    max_capacity        integer       NOT NULL CHECK (max_capacity > 0),
+    price_per_hour      bigint        NOT NULL CHECK (price_per_hour > 0),
+    min_duration_hours  integer       NOT NULL CHECK (min_duration_hours > 0),
+    duration_step_hours integer       NOT NULL DEFAULT 1 CHECK (duration_step_hours > 0),
+    location_city       text          NOT NULL,
+    address             text          NOT NULL,
+    is_active           boolean       NOT NULL DEFAULT false, -- true setelah disetujui admin
+    created_at          timestamptz   NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS spaces_active_idx ON spaces (category_id) WHERE is_active;
+CREATE INDEX IF NOT EXISTS spaces_provider_idx ON spaces (provider_id);
+
+-- Syarat minimal 1 VIDEO dan 5 IMAGE dijaga di models.SpaceInput.Validate.
+CREATE TABLE IF NOT EXISTS space_media (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    space_id   uuid    NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
+    media_type text    NOT NULL CHECK (media_type IN ('VIDEO', 'IMAGE')),
+    url        text    NOT NULL,
+    sort_order integer NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS space_media_space_idx ON space_media (space_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS landing_tiles (
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    space_id       uuid    NOT NULL UNIQUE REFERENCES spaces (id) ON DELETE CASCADE,
+    title_override text    NOT NULL DEFAULT '',
+    col_span       integer NOT NULL DEFAULT 1 CHECK (col_span BETWEEN 1 AND 2),
+    row_span       integer NOT NULL DEFAULT 1 CHECK (row_span BETWEEN 1 AND 2),
+    order_index    integer NOT NULL DEFAULT 0,
+    is_visible     boolean NOT NULL DEFAULT true
+);
+
+CREATE TABLE IF NOT EXISTS highlights (
+    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    title        text        NOT NULL,
+    content      text        NOT NULL,
+    banner_url   text        NOT NULL DEFAULT '',
+    is_published boolean     NOT NULL DEFAULT false,
+    created_at   timestamptz NOT NULL DEFAULT now()
+);
+
+-- Jam operasional dibaca menurut zona waktu lokal space.
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'Asia/Jakarta'
+    CHECK (timezone IN ('Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'));
+
+-- Jeda bersih-bersih di antara dua booking, ditegakkan booking-service.
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS buffer_minutes integer NOT NULL DEFAULT 0
+    CHECK (buffer_minutes BETWEEN 0 AND 240);
+
+-- Satu baris per hari buka; hari tanpa baris berarti tutup. close_time 24:00 berarti sampai tengah malam.
+CREATE TABLE IF NOT EXISTS space_operating_hours (
+    space_id    uuid     NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
+    day_of_week smallint NOT NULL CHECK (day_of_week BETWEEN 0 AND 6), -- 0 = Minggu
+    open_time   time     NOT NULL,
+    close_time  time     NOT NULL,
+    PRIMARY KEY (space_id, day_of_week),
+    CHECK (close_time > open_time)
+);
+
+-- Salinan status akun dari auth-service. Semua space milik user di sini tidak tampil untuk publik dan tidak bisa dibooking.
+CREATE TABLE IF NOT EXISTS inactive_users (
+    user_id uuid PRIMARY KEY
+);
+
+-- Satu baris per kunjungan ke halaman detail. ip_hash adalah HMAC, jadi alamat IP asli tidak tersimpan.
+CREATE TABLE IF NOT EXISTS space_views (
+    id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    space_id  uuid        NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
+    viewer_id uuid, -- NULL untuk pengunjung yang belum login
+    ip_hash   text        NOT NULL,
+    viewed_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS space_views_space_idx ON space_views (space_id, viewed_at);
+
+-- Lokasi di peta, opsional. Koordinat selalu diisi berpasangan.
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS latitude double precision CHECK (latitude BETWEEN -90 AND 90);
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS longitude double precision CHECK (longitude BETWEEN -180 AND 180);
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS google_maps_url text NOT NULL DEFAULT '';
+
+-- Artikel dari /admin/blog. Tabel ini sumber utama; WordPress hanya salinan. author_id adalah ID user di auth_db.
+CREATE TABLE IF NOT EXISTS blog_posts (
+    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    title        text        NOT NULL,
+    slug         text        NOT NULL UNIQUE,
+    category     text        NOT NULL CHECK (category IN ('help', 'faq', 'privacy', 'pemberitahuan', 'artikel')),
+    content      text        NOT NULL,
+    cover_url    text        NOT NULL DEFAULT '',
+    status       text        NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'PUBLISHED')),
+    author_id    uuid        NOT NULL,
+    wp_post_id   bigint, -- ID salinannya di WordPress, NULL jika belum pernah tersinkron
+    published_at timestamptz, -- diisi saat pertama kali terbit
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    updated_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS blog_posts_published_idx ON blog_posts (published_at DESC) WHERE status = 'PUBLISHED';
+-- Artikel yang sudah ada ditulis dalam Markdown. Yang baru dan yang disimpan ulang berisi HTML dari editor.
+ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS content_format text NOT NULL DEFAULT 'MARKDOWN' CHECK (content_format IN ('MARKDOWN', 'HTML'));
+
+-- Kapan space pertama kali disetujui. is_active false dengan approved_at terisi berarti space diturunkan admin,
+-- sedangkan approved_at NULL berarti masih menunggu persetujuan.
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS approved_at timestamptz;
+UPDATE spaces SET approved_at = created_at WHERE is_active AND approved_at IS NULL;

@@ -1,0 +1,264 @@
+package services
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
+
+	"lockinspace/booking-service/internal/config"
+	"lockinspace/booking-service/internal/events"
+	"lockinspace/booking-service/internal/models"
+	"lockinspace/booking-service/internal/repository"
+)
+
+// storeMock hanya mengisi method yang dipakai test. Method lain memanggil Store yang nil, jadi langsung panic.
+type storeMock struct {
+	mock.Mock
+	Store
+}
+
+func (m *storeMock) Create(_ context.Context, b models.Booking, buffer time.Duration) (models.Booking, error) {
+	a := m.Called(b, buffer)
+	b.ID = "b1"
+	return b, a.Error(0)
+}
+func (m *storeMock) SetPaymentRef(_ context.Context, id, ref string) error {
+	return m.Called(id, ref).Error(0)
+}
+func (m *storeMock) Cancel(_ context.Context, id string) error { return m.Called(id).Error(0) }
+func (m *storeMock) ByID(_ context.Context, id string) (models.Booking, error) {
+	a := m.Called(id)
+	return a.Get(0).(models.Booking), a.Error(1)
+}
+func (m *storeMock) ApplyPayment(_ context.Context, id, ref string, amount int64, status string) (models.Booking, bool, error) {
+	a := m.Called(id, ref, amount, status)
+	return a.Get(0).(models.Booking), a.Bool(1), a.Error(2)
+}
+func (m *storeMock) Cancellation(_ context.Context, id string) (models.CancellationDetail, error) {
+	a := m.Called(id)
+	return a.Get(0).(models.CancellationDetail), a.Error(1)
+}
+func (m *storeMock) RequestCancellation(_ context.Context, in models.Cancellation) (models.Cancellation, error) {
+	err := m.Called(in).Error(0)
+	in.ID = "c1"
+	return in, err
+}
+func (m *storeMock) Resolve(_ context.Context, d models.CancellationDetail, responder, actor string, approve bool) (models.Cancellation, error) {
+	return d.Cancellation, m.Called(responder, actor, approve).Error(0)
+}
+func (m *storeMock) EscalateFor(_ context.Context, id string, spaces []string) ([]models.CancellationDetail, error) {
+	a := m.Called(id, spaces)
+	return a.Get(0).([]models.CancellationDetail), a.Error(1)
+}
+
+func (m *storeMock) UncreditedRefunds(context.Context) ([]models.Refund, error) {
+	a := m.Called()
+	return a.Get(0).([]models.Refund), a.Error(1)
+}
+func (m *storeMock) MarkRefundCredited(_ context.Context, id string) (bool, error) {
+	a := m.Called(id)
+	return a.Bool(0), a.Error(1)
+}
+
+type published struct {
+	event string
+	data  any
+}
+
+// bus menampung event di channel karena service mengirimnya di goroutine terpisah.
+type bus chan published
+
+func (b bus) Publish(_ context.Context, event string, data any) error {
+	b <- published{event, data}
+	return nil
+}
+
+func (b bus) next(t *testing.T) published {
+	t.Helper()
+	select {
+	case e := <-b:
+		return e
+	case <-time.After(3 * time.Second):
+		t.Fatal("event tidak dikirim")
+		return published{}
+	}
+}
+
+func (b bus) none(t *testing.T) {
+	t.Helper()
+	select {
+	case e := <-b:
+		t.Fatalf("event %s seharusnya tidak dikirim", e.event)
+	case <-time.After(50 * time.Millisecond):
+	}
+}
+
+// world adalah jawaban tiruan dari auth-service, space-service, dan payment gateway.
+type world struct {
+	inactive      map[string]bool // ID user nonaktif
+	spaceDown     bool
+	buffer        int
+	paymentBroken bool
+	refund        func(body []byte, signature string) int // status jawaban auth-service untuk /internal/refunds
+}
+
+func newService(t *testing.T, w world) (*Bookings, *storeMock, bus) {
+	t.Helper()
+	reply := func(rw http.ResponseWriter, data any) { _ = json.NewEncoder(rw).Encode(map[string]any{"data": data}) }
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /internal/users", func(rw http.ResponseWriter, r *http.Request) {
+		var out []models.UserInfo
+		for _, id := range strings.Split(r.URL.Query().Get("ids"), ",") {
+			out = append(out, models.UserInfo{ID: id, Name: id, IsActive: !w.inactive[id]})
+		}
+		reply(rw, out)
+	})
+	mux.HandleFunc("POST /internal/refunds", func(rw http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		assert.NoError(t, err)
+		status := http.StatusOK
+		if w.refund != nil {
+			status = w.refund(body, r.Header.Get(InternalSignatureHeader))
+		}
+		rw.WriteHeader(status)
+		reply(rw, map[string]bool{"credited": true})
+	})
+	mux.HandleFunc("GET /internal/spaces/{id}", func(rw http.ResponseWriter, r *http.Request) {
+		if r.PathValue("id") != "s1" {
+			rw.WriteHeader(http.StatusNotFound)
+			return
+		}
+		hours := make([]models.OperatingHours, 7)
+		for i := range hours {
+			hours[i] = models.OperatingHours{DayOfWeek: i, OpenTime: "09:00", CloseTime: "21:00"}
+		}
+		reply(rw, models.SpaceRules{ID: "s1", OwnerID: "owner", Title: "Ruang", PricePerHour: 100_000, MinDurationHours: 1, DurationStepHours: 1,
+			BufferMinutes: w.buffer, Timezone: "Asia/Jakarta", OperatingHours: hours, IsAvailable: !w.spaceDown})
+	})
+	mux.HandleFunc("GET /internal/space-summaries", func(rw http.ResponseWriter, _ *http.Request) {
+		reply(rw, []models.SpaceSummary{{ID: "s1", OwnerID: "owner", Title: "Ruang"}})
+	})
+	mux.HandleFunc("POST /api/v1/charges", func(rw http.ResponseWriter, r *http.Request) {
+		if w.paymentBroken {
+			rw.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		reply(rw, map[string]string{"payment_ref": "PAY-1", "checkout_path": "/checkout/PAY-1"})
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+
+	store, events := &storeMock{}, make(bus, 10)
+	t.Cleanup(func() { store.AssertExpectations(t) })
+	return NewBookings(config.Config{SpaceServiceURL: srv.URL, AuthServiceURL: srv.URL, PaymentURL: srv.URL,
+		PublicPaymentURL: "http://pay", PublicAppURL: "http://app", WebhookSecret: "x", JWTSecret: "rahasia-internal"}, store, events), store, events
+}
+
+// session mengembalikan jadwal besok lusa pukul 10.00 WIB.
+func session(t *testing.T, hours int) (time.Time, time.Time) {
+	t.Helper()
+	wib, err := time.LoadLocation("Asia/Jakarta")
+	require.NoError(t, err)
+	d := time.Now().In(wib).AddDate(0, 0, 2)
+	start := time.Date(d.Year(), d.Month(), d.Day(), 10, 0, 0, 0, wib)
+	return start, start.Add(time.Duration(hours) * time.Hour)
+}
+
+func TestCreate(t *testing.T) {
+	start, end := session(t, 3)
+
+	t.Run("harga dihitung backend dan buffer diteruskan", func(t *testing.T) {
+		s, store, b := newService(t, world{buffer: 30})
+		store.On("Create", mock.MatchedBy(func(b models.Booking) bool {
+			return b.TotalPrice == 300_000 && b.DurationHours == 3 && b.RenterID == "cust"
+		}), 30*time.Minute).Return(nil)
+		store.On("SetPaymentRef", "b1", "PAY-1").Return(nil)
+		out, err := s.Create(t.Context(), "cust", "s1", start, end)
+		require.NoError(t, err)
+		assert.Equal(t, "http://pay/checkout/PAY-1", out.PaymentURL)
+		assert.Equal(t, events.BookingCreated, b.next(t).event)
+	})
+	for _, tc := range []struct {
+		name  string
+		world world
+		space string
+		want  error
+	}{
+		{"penyewa nonaktif", world{inactive: map[string]bool{"cust": true}}, "s1", ErrRenterInactive},
+		{"pemilik space nonaktif", world{spaceDown: true}, "s1", ErrSpaceInactive},
+		{"space tidak ada", world{}, "lain", ErrSpaceNotFound},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, store, b := newService(t, tc.world)
+			_, err := s.Create(t.Context(), "cust", tc.space, start, end)
+			assert.ErrorIs(t, err, tc.want)
+			store.AssertNotCalled(t, "Create", mock.Anything, mock.Anything)
+			b.none(t)
+		})
+	}
+	t.Run("space milik sendiri", func(t *testing.T) {
+		s, store, b := newService(t, world{})
+		_, err := s.Create(t.Context(), "owner", "s1", start, end)
+		assert.ErrorIs(t, err, ErrOwnSpace)
+		store.AssertNotCalled(t, "Create", mock.Anything, mock.Anything)
+		b.none(t)
+	})
+	t.Run("di luar jam buka", func(t *testing.T) {
+		s, _, _ := newService(t, world{})
+		_, err := s.Create(t.Context(), "cust", "s1", start.Add(9*time.Hour), end.Add(9*time.Hour))
+		assert.ErrorAs(t, err, &RuleError{})
+	})
+	t.Run("slot sudah diambil", func(t *testing.T) {
+		s, store, b := newService(t, world{})
+		store.On("Create", mock.Anything, time.Duration(0)).Return(repository.ErrOverlap)
+		_, err := s.Create(t.Context(), "cust", "s1", start, end)
+		assert.ErrorIs(t, err, repository.ErrOverlap)
+		b.none(t)
+	})
+	t.Run("tagihan gagal melepas slot", func(t *testing.T) {
+		s, store, b := newService(t, world{paymentBroken: true})
+		store.On("Create", mock.Anything, mock.Anything).Return(nil)
+		store.On("Cancel", "b1").Return(nil)
+		_, err := s.Create(t.Context(), "cust", "s1", start, end)
+		assert.Error(t, err)
+		b.none(t)
+	})
+}
+
+func TestApplyPayment(t *testing.T) {
+	pay := PaymentEvent{PaymentRef: "PAY-1", BookingID: "b1", Amount: 300_000, Status: "PAID"}
+	t.Run("lunas", func(t *testing.T) {
+		s, store, b := newService(t, world{})
+		store.On("ApplyPayment", "b1", "PAY-1", int64(300_000), models.StatusConfirmed).Return(models.Booking{RenterID: "cust"}, true, nil)
+		require.NoError(t, s.ApplyPayment(t.Context(), pay))
+		got := []string{b.next(t).event, b.next(t).event}
+		assert.ElementsMatch(t, []string{events.PaymentSucceeded, events.NotificationSend}, got)
+	})
+	t.Run("webhook berulang tidak mengirim event lagi", func(t *testing.T) {
+		s, store, b := newService(t, world{})
+		store.On("ApplyPayment", "b1", "PAY-1", int64(300_000), models.StatusConfirmed).Return(models.Booking{}, false, nil)
+		require.NoError(t, s.ApplyPayment(t.Context(), pay))
+		b.none(t)
+	})
+	t.Run("status asing", func(t *testing.T) {
+		s, _, _ := newService(t, world{})
+		assert.ErrorAs(t, s.ApplyPayment(t.Context(), PaymentEvent{Status: "LUNAS"}), &RuleError{})
+	})
+}
+
+func TestSignature(t *testing.T) {
+	body := []byte(`{"status":"PAID"}`)
+	assert.True(t, VerifySignature("kunci", body, Sign("kunci", body)))
+	assert.False(t, VerifySignature("kunci", body, Sign("kunci-lain", body)))
+	assert.False(t, VerifySignature("kunci", []byte(`{"status":"FAILED"}`), Sign("kunci", body)))
+	assert.False(t, VerifySignature("kunci", body, ""))
+}

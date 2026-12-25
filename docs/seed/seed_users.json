@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "full_name": "Penyedia Demo",
+      "email": "provider@lockinspace.test",
+      "password": "ProviderDemo123",
+      "role": "PROVIDER"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "full_name": "Penyewa Demo",
+      "email": "renter@lockinspace.test",
+      "password": "RenterDemo123",
+      "role": "RENTER"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+package repository
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5"
+
+	"lockinspace/booking-service/internal/models"
+)
+
+// Stats menghitung booking per space. Space tanpa booking tidak ada di hasilnya.
+func (r *Bookings) Stats(ctx context.Context, spaceIDs []string) (map[string]models.SpaceStats, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT b.space_id::text,
+		       count(*) FILTER (WHERE b.status IN ('CONFIRMED', 'COMPLETED')),
+		       count(*) FILTER (WHERE b.status = 'CONFIRMED' AND b.end_time > now()),
+		       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM booking_cancellations c WHERE c.booking_id = b.id AND `+isPending+`))
+		FROM bookings b WHERE b.space_id = ANY($1::uuid[]) GROUP BY b.space_id`, spaceIDs)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]models.SpaceStats{}
+	var id string
+	var s models.SpaceStats
+	_, err = pgx.ForEachRow(rows, []any{&id, &s.TotalBookings, &s.ActiveBookings, &s.PendingCancellations}, func() error {
+		out[id] = s
+		return nil
+	})
+	return out, err
+}
+
+// paidBookings berisi semua booking yang pernah dibayar, termasuk yang sudah di-refund.
+const paidBookings = `
+	WITH paid AS (
+		SELECT b.*, c.status AS cancel_status,
+		       CASE WHEN b.status = 'CANCELLED' THEN 'REFUNDED'
+		            WHEN b.status = 'CONFIRMED' AND (b.end_time > now() OR (c.status IS NOT NULL AND ` + isPending + `)) THEN 'HELD'
+		            ELSE 'READY' END AS payout
+		FROM bookings b
+		LEFT JOIN LATERAL (SELECT status FROM booking_cancellations WHERE booking_id = b.id ORDER BY created_at DESC LIMIT 1) c ON true
+		WHERE b.space_id = ANY($1::uuid[])
+		  AND (b.status IN ('CONFIRMED', 'COMPLETED') OR (b.status = 'CANCELLED' AND c.status = 'APPROVED'))
+	) `
+
+// Finance menjumlahkan semua transaksi, sedangkan daftarnya dibatasi 200 yang terbaru.
+func (r *Bookings) Finance(ctx context.Context, spaceIDs []string) (f models.Finance, err error) {
+	if err := r.pool.QueryRow(ctx, paidBookings+`
+		SELECT COALESCE(sum(total_price) FILTER (WHERE payout <> 'REFUNDED'), 0)::bigint,
+		       COALESCE(sum(total_price) FILTER (WHERE payout = 'HELD'), 0)::bigint,
+		       COALESCE(sum(total_price) FILTER (WHERE payout = 'REFUNDED'), 0)::bigint FROM paid`, spaceIDs).
+		Scan(&f.TotalRevenue, &f.PendingPayout, &f.TotalRefunded); err != nil {
+		return f, err
+	}
+	rows, err := r.pool.Query(ctx, paidBookings+`
+		SELECT id::text, space_id::text, space_title, renter_id::text, '', start_time, end_time, duration_hours,
+		       total_price, payment_ref_id, payout, cancel_status, created_at
+		FROM paid ORDER BY created_at DESC LIMIT 200`, spaceIDs)
+	if err != nil {
+		return f, err
+	}
+	f.Transactions, err = pgx.CollectRows(rows, pgx.RowToStructByPos[models.Transaction])
+	return f, err
+}

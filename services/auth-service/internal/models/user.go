@@ -1,0 +1,99 @@
+// Package models berisi entitas dan validasi domain auth.
+package models
+
+import (
+	"regexp"
+	"strings"
+	"time"
+)
+
+const (
+	RoleCustomer   = "customer"
+	RoleSpaceowner = "spaceowner"
+	RoleCoAdmin    = "co_admin"
+	RoleSuperadmin = "superadmin"
+)
+
+func IsAdmin(role string) bool { return role == RoleSuperadmin || role == RoleCoAdmin }
+
+func ValidRole(role string) bool { return role == RoleCustomer || role == RoleSpaceowner || IsAdmin(role) }
+
+// CanManage: superadmin boleh mengelola semua akun. co_admin hanya akunnya sendiri dan akun non-admin.
+func (u User) CanManage(target User) bool {
+	switch {
+	case !u.IsActive:
+		return false
+	case u.Role == RoleSuperadmin:
+		return true
+	default:
+		return u.Role == RoleCoAdmin && (u.ID == target.ID || !IsAdmin(target.Role))
+	}
+}
+
+// Tanpa "@", jadi username tidak pernah tertukar dengan email saat login. Sama dengan CHECK di schema.sql.
+var usernameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9_.]{2,29}$`)
+
+const usernameRule = "Username harus 3 sampai 30 karakter: huruf, angka, titik, atau garis bawah"
+
+func ValidUsername(s string) bool { return usernameRe.MatchString(s) }
+
+type User struct {
+	ID           string    `json:"id"`
+	FullName     string    `json:"full_name"`
+	Username     *string   `json:"username"`
+	Email        string    `json:"email"`
+	PasswordHash string    `json:"-"`
+	Phone        *string   `json:"-"`
+	Location     *string   `json:"-"`
+	Role         string    `json:"role"`
+	IsVerified   bool      `json:"is_verified"`
+	// IsSpaceowner: boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer.
+	IsSpaceowner bool      `json:"is_spaceowner"`
+	BusinessName *string   `json:"business_name"`
+	AvatarURL    *string   `json:"avatar_url"`
+	CreatedAt    time.Time `json:"created_at"`
+	// nil berarti password belum pernah diganti.
+	PasswordChangedAt *time.Time `json:"-"`
+	IsActive          bool       `json:"-"`
+}
+
+type RegisterInput struct {
+	FullName string `json:"full_name"`
+	Username string `json:"username"` // opsional
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	Role     string `json:"role"`
+}
+
+// Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
+func (in *RegisterInput) Normalize() []string {
+	var errs []string
+	in.FullName = strings.TrimSpace(in.FullName)
+	in.Email = NormalizeLogin(in.Email)
+	in.Username = NormalizeLogin(in.Username)
+	if !validName(in.FullName) {
+		errs = append(errs, "Nama harus 2 sampai 100 karakter")
+	}
+	if !validEmail(in.Email) {
+		errs = append(errs, "Format email tidak valid")
+	}
+	if in.Username != "" && !ValidUsername(in.Username) {
+		errs = append(errs, usernameRule)
+	}
+	if !ValidPassword(in.Password) {
+		errs = append(errs, "Password harus 8 sampai 72 karakter")
+	}
+	// Admin sengaja tidak bisa mendaftar di sini: superadmin dari seed, co_admin dari undangan.
+	switch in.Role {
+	case "RENTER", RoleCustomer:
+		in.Role = RoleCustomer
+	case "PROVIDER", RoleSpaceowner:
+		in.Role = RoleSpaceowner
+	default:
+		errs = append(errs, "Role harus RENTER atau PROVIDER")
+	}
+	return errs
+}
+
+// NormalizeLogin merapikan email atau username; keduanya disimpan dalam huruf kecil.
+func NormalizeLogin(s string) string { return strings.ToLower(strings.TrimSpace(s)) }

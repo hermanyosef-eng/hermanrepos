@@ -1,0 +1,375 @@
+# LockinSpace — System Architecture & Scaffolding Blueprint
+
+> **Tagline:** *Lock your vibe. Book your space.*  
+> **Concept:** Platform booking khusus *event & creative spaces* (Studio Musik, Studio Foto, Ruang Meeting, Ruang Pertunjukan, Podcast Room, Workshop Space, dll.) — **bukan** hotel, villa, atau apartemen.
+
+---
+
+## 1. Brand Identity & Design System (Gen Z x Metro UI)
+
+### A. Logo Direction
+* **Vibe:** Terinspirasi dari estetika monogram mewah dan simetris ala *Rolls-Royce* (double-letter interlocking, tajam, *timeless*), namun dimodifikasi menjadi lebih modern, geometris, dan *streetwear-friendly* untuk audiens Gen Z.
+* **Konsep:** Monogram huruf **`L` dan `S`** yang saling mengunci (*interlocking*) di dalam bingkai persegi panjang vertikal bersudut tajam (`border-radius: 0px` atau minimal), menciptakan ilusi kunci/ruang.
+* **Penggunaan:** Ditempatkan sebagai SVG inline yang otomatis beradaptasi dengan mode **Light** (hitam pekat `#09090B`) dan **Dark** (putih bersih `#FAFAFA` atau aksen *electric lime* `#CCFF00`).
+
+### B. UI/UX Direction (Metro UI + Gen Z Aesthetic)
+* **Landing Page (Metro UI Grid):** Menggunakan tata letak *tile/bento grid* yang dinamis dan asimetris (terinspirasi Metro UI modern). Setiap *tile* berisi foto/video *hover-to-play* dari ruangan asli, badge kategori, harga per jam, dan kapasitas.
+* **Tone & Feel:** Interaktif, tidak kaku, tipografi bold (*Space Grotesk* / *Syne* untuk heading, *Inter* / *Plus Jakarta Sans* untuk body), transisi halus menggunakan Framer Motion, dan *micro-interactions* (misal: tombol *magnetic*, efek *tilt* halus pada card).
+* **Theme Support:** Wajib mendukung **Light Mode** & **Dark Mode** secara seamless (menggunakan `next-themes` + CSS variables / Tailwind `dark:` class).
+  * *Light Mode:* Off-white `#F8F9FA`, border tegas `#18181B`, aksen `#6D28D9` (Electric Violet) atau `#CCFF00` (Acid Lime).
+  * *Dark Mode:* Deep Zinc `#09090B`, card `#18181B`, border `#27272A`, aksen `#CCFF00` (Acid Lime).
+* **Home / Explore Menu:** Search bar interaktif (bukan dropdown kaku), dilengkapi filter *chip* kategori horizontal yang bisa di-scroll (Music Studio, Photo Studio, Meeting Room, Stage/Performance, Podcast, Dance Studio, Rooftop, dll.), slider durasi jam, dan kapasitas orang.
+
+---
+
+## 2. Core Business Logic & User Roles
+
+1. **Public / Guest:**
+   * Bisa menjelajahi Landing Page (Metro UI) dan halaman Explore/Search.
+   * **Wajib Register/Login terlebih dahulu** sebelum melakukan proses booking atau menghubungi penyedia tempat.
+2. **Customer (Renter):**
+   * Register memilih role sebagai **Penyewa (`RENTER`)**.
+   * Bisa mencari tempat, menonton video ruangan, melihat galeri foto, memilih tanggal & **durasi per jam/sesi**, lalu membayar via gateway pihak ketiga.
+3. **Space Provider (Host):**
+   * Register memilih role sebagai **Penyedia Tempat (`PROVIDER`)**.
+   * Bisa mendaftarkan *space* baru dengan **validasi ketat**:
+     * **Video:** Minimal **1 video** (tour singkat / preview ruangan).
+     * **Foto:** Minimal **5 foto** berkualitas tinggi.
+     * **Luas Ruangan:** Angka dalam satuan $m^2$.
+     * **Kategori:** Multi/Single select dari daftar kategori.
+     * **Kapasitas:** Jumlah maksimal orang (`max_capacity`).
+     * **Aturan Durasi Booking:** Penyedia menentukan minimal jam per sesi (misal: min. 2 jam) dan kelipatan jam yang bisa dibooking (misal: per 1 jam atau paket 3 jam).
+4. **Admin (`superadmin` dan `co_admin`):**
+   * Masuk melalui halaman khusus tersembunyi/terproteksi (`/admin/login`, tidak ditautkan di navbar atau footer), lalu bekerja di `/admin`. Area ini punya kerangka sendiri: sidebar di sisi awal (kanan pada bahasa Arab), top bar berisi judul halaman dan notifikasi, tanpa navbar dan footer publik. `/admin-portal` lama dialihkan ke `/admin`.
+   * `superadmin` dibuat dari `.env`. `co_admin` hanya bisa dibuat lewat undangan email dari `superadmin` atau `co_admin` lain, dan tidak bisa mengelola akun admin lain.
+   * Menonaktifkan dan mengaktifkan user di `/admin/users`. Space milik akun nonaktif tersembunyi dari Explore dan tidak bisa dibooking.
+   * Memutuskan refund di `/admin/cancellations` jika salah satu pihak nonaktif.
+   * Boleh memiliki space sendiri di `/owner/dashboard`; space milik admin langsung tayang.
+   * Di `/admin/highlights`: mengatur **Landing Page Tiles** (memilih *space* atau foto mana yang tampil di grid Metro UI depan).
+   * Di `/admin/highlights`: mengatur **Highlight & Info Page** (promo, artikel, pengumuman kategori baru).
+   * Di `/admin/spaces`: moderasi/approval *space* baru sebelum tayang.
+
+**Pembatalan & refund:** customer atau pemilik space mengajukan, pihak lawan menyetujui atau menolak (`PENDING_OWNER` / `PENDING_CUSTOMER`). Jika pihak lawan nonaktif, admin yang memutuskan (`PENDING_ADMIN`). Persetujuan membatalkan booking dan melepas slotnya; pengembalian uang di payment gateway belum diotomatiskan.
+
+**Nama role:** database dan JWT memakai `superadmin`, `co_admin`, `spaceowner`, `customer`. Endpoint registrasi menerima `RENTER` (menjadi `customer`) dan `PROVIDER` (menjadi `spaceowner`).
+
+**Mode space owner:** customer bisa menyewakan space tanpa membuat akun baru. `POST /users/me/become-spaceowner` mengisi `users.is_spaceowner = true` dan mengembalikan JWT dengan claim `is_spaceowner: true`, sedangkan `role` tetap `customer` supaya booking tetap jalan. Endpoint `/owner/*`, `/provider/*`, dan `POST /spaces` menerima claim itu atau role `spaceowner`, `co_admin`, `superadmin`. Membooking space sendiri ditolak dengan `OWN_SPACE`.
+
+---
+
+## 3. Arsitektur Microservices
+
+Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringan untuk *booking lock*, dan ekosistem yang rapi). Setiap microservice berjalan di container terpisah dan berkomunikasi via REST/HTTP untuk permintaan yang butuh jawaban langsung, dan via **RabbitMQ** untuk event.
+
+| Service Name | Tech Stack | Port | Tanggung Jawab Utama |
+| :--- | :--- | :--- | :--- |
+| **`api-gateway`** | Golang (Chi / Reverse Proxy) | `:8000` | *Single entry point*, routing ke tiap microservice, CORS, Rate Limiting, validasi awal JWT. |
+| **`auth-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8001` | Register (Renter/Provider), Login, JWT Access & Refresh Token, RBAC Admin, **Email Verification / Notifikasi** (SMTP). |
+| **`space-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8002` | CRUD Space, validasi min. 1 video & 5 foto, manajemen kategori, pencarian/filter interaktif, serta CMS untuk Admin (Landing Page Metro Tiles & Highlight). |
+| **`booking-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8003` | Logika ketersediaan slot jam, *locking* jadwal agar tidak *double-booking*, kalkulasi harga berdasarkan durasi jam yang dipilih customer, dan status pesanan. |
+| **`payment-mock-service`** | Golang + HTML/Tailwind (Standalone) | `:8004` | **Simulasi Website Pembayaran Pihak Ke-3 (Dummy Gateway)**. Menyediakan UI halaman bayar eksternal (simulasi QRIS / Virtual Account / E-Wallet) dan mengirim **Webhook callback** ke `booking-service` saat user klik "Bayar Sekarang". |
+| **`frontend`** | Next.js (App Router) + Tailwind CSS | `:3000` | Aplikasi web utama (Landing Metro UI, Explore, Space Detail, Auth, Dashboard Provider, Admin Portal). |
+| **`wordpress`** | WordPress + MariaDB 11 | `:8085` | Headless CMS opsional untuk blog dan halaman Career. Dipasang otomatis oleh `wordpress-init`. |
+| **`rabbitmq`** | RabbitMQ 3 + Management UI | `:5672`, `:15672` | Message broker antar service. |
+
+**Event RabbitMQ** (exchange topic `lockinspace.events`, helper di `internal/events/rabbitmq.go`):
+
+| Event | Pengirim | Penerima |
+| :--- | :--- | :--- |
+| `booking.created` | `booking-service` | `auth-service`, menyimpan notifikasi untuk customer dan pemilik space |
+| `payment.succeeded` | `booking-service`, setelah webhook pembayaran tervalidasi | Belum ada |
+| `notification.send` | `booking-service` | `auth-service`, mengirim email ke user |
+| `cancellation.requires_admin` | `booking-service` | `auth-service`, mengirim email dan menyimpan notifikasi untuk semua admin aktif |
+| `message.received` | `auth-service` | `auth-service`, menyimpan notifikasi untuk penerima pesan |
+| `ticket.created` | `auth-service`, saat tiket baru masuk | `auth-service`, menyimpan notifikasi untuk semua admin aktif |
+| `ticket.replied` | `auth-service`, saat admin membalas | `auth-service`, menyimpan notifikasi untuk pembuat tiket |
+
+Email memakai queue `auth-service.notifications`, notifikasi navbar memakai `auth-service.inbox`. Event yang terkirim dua kali hanya menghasilkan satu notifikasi.
+
+Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika RabbitMQ mati, booking dan chat tetap berjalan tetapi event selama itu hilang.
+
+**Pencarian space** (publik, awalan `/api/v1`):
+
+* `GET /cities`: daftar kota yang punya space tayang.
+* `GET /spaces`: semua parameter opsional, 24 hasil per `page`.
+
+| Parameter | Arti |
+| :--- | :--- |
+| `q` | Dicari di nama, deskripsi, kota, alamat, dan kategori |
+| `category`, `city` | Slug kategori, nama kota (huruf besar-kecil diabaikan) |
+| `min_price`, `max_price` | Rentang harga per jam, termasuk batasnya |
+| `min_duration` | Customer menyewa minimal N jam; space dengan sewa minimum di atas N disaring |
+| `min_capacity` | Space muat minimal N orang |
+| `hours`, `date` | Dipakai pencarian Home: durasi tepat N jam, dan masih ada slot kosong di tanggal itu |
+| `sort` | `newest` (default), `price_asc`, `price_desc`, `capacity_asc`, `capacity_desc`. Nilai lain dijawab `400` |
+
+**Endpoint notifikasi, chat, tiket, blog, dan lokasi** (awalan `/api/v1`):
+
+| Endpoint | Akses |
+| :--- | :--- |
+| `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | Semua akun, hanya miliknya |
+| `POST /conversations` `{space_id}` | Customer |
+| `GET /conversations`, `GET` dan `POST /conversations/:id/messages` | Peserta percakapan. Pesan lama: `?before=<id pesan>` |
+| `POST /tickets` | Publik, 10 per menit per IP. Dengan token: `user_id` dari token. Tanpa token: `guest_name`, `guest_email`, `guest_phone` wajib (400 jika salah). Admin 403. |
+| `GET /tickets/me` | Customer dan pemilik space |
+| `GET /tickets/:id`, `POST /tickets/:id/messages` | Pembuat tiket dan admin. Tiket tamu hanya admin. |
+| `GET /admin/tickets?status=&category=`, `PATCH /admin/tickets/:id/status` | Admin |
+| `GET /blog/posts?category=`, `GET /blog/posts/:slug` | Publik, hanya artikel terbit |
+| `GET` dan `POST /admin/blog/posts`, `GET`, `PUT`, dan `DELETE /admin/blog/posts/:id`, `POST /admin/blog/preview` | Admin. `content` berupa HTML dan disanitasi backend. |
+| `GET /pages/:slug?locale=` | Publik. Slug: `faqs` (FAQ & Help), `about-us`, `privacy`. Bahasa yang belum ada memakai `en`, lalu `id`. |
+| `GET /admin/pages`, `PUT /admin/pages/:slug` | `superadmin` dan `co_admin` |
+| `PUT /provider/spaces/:id` (mengganti seluruh isi; aturannya sama dengan pendaftaran, status persetujuan dan slug tetap) | Pemilik space |
+| `PUT /provider/spaces/:id/location`, `PUT /admin/spaces/:id/location` | Pemilik space, admin |
+| `PUT /provider/spaces/:id/media`, `PUT /admin/spaces/:id/media` (mengganti seluruh media; minimal 1 video dan 5 foto) | Pemilik space, admin |
+| `POST /auth/logout` (mencabut access token, dan refresh token jika dikirim) | Semua user login |
+| `GET /users/me/balance` (saldo customer dan 100 mutasi terbaru) | Semua user login |
+
+**Endpoint profil** (awalan `/api/v1`):
+
+| Endpoint | Akses |
+| :--- | :--- |
+| `POST /users/me/become-spaceowner` `{business_name, location, phone}` | Customer aktif. `location` dan `phone` boleh kosong kalau sudah ada di profil |
+| `POST /users/me/avatar` (multipart, field `file`) | Semua akun. JPG, PNG, atau WebP, maksimal 5 MB, diperiksa dari ekstensi dan isinya |
+| `DELETE /users/me/avatar` | Semua akun |
+
+Foto profil ditulis `auth-service` ke `UPLOAD_DIR` (volume `uploads`, dipakai bersama `space-service`) dan disajikan lewat `GET /media/:name`. Nama dan foto pemilik di `GET /spaces/:slug` diambil `space-service` dari `auth-service`; kalau tidak terjawab, `owner` tidak dikirim.
+
+Percakapan atau tiket milik orang lain dijawab `404`. Balasan admin mengubah tiket `OPEN` menjadi `IN_PROGRESS`, balasan pembuat tiket membuka lagi tiket `RESOLVED`, dan tiket `CLOSED` tidak bisa dibalas. Balasan untuk tiket tamu dikirim ke emailnya lewat event `notification.send`.
+
+---
+
+## 4. Struktur Direktori (Monorepo)
+
+```text
+lockinspace/
+├── docker-compose.yml
+├── .env.example
+├── Makefile
+├── database/migrations/             # Skema database `lockinspace`, jalan otomatis di volume kosong
+├── services/
+│   ├── api-gateway/
+│   │   ├── Dockerfile
+│   │   ├── go.mod
+│   │   └── main.go
+│   ├── auth-service/
+│   │   ├── Dockerfile
+│   │   ├── go.mod
+│   │   ├── cmd/main.go
+│   │   └── internal/ (handlers, models, mail, db, events)
+│   ├── space-service/
+│   │   ├── Dockerfile
+│   │   ├── go.mod
+│   │   ├── cmd/main.go
+│   │   └── internal/ (handlers, models, db)
+│   ├── booking-service/
+│   │   ├── Dockerfile
+│   │   ├── go.mod
+│   │   ├── cmd/main.go
+│   │   └── internal/ (handlers, models, db, events)
+│   └── payment-mock-service/
+│       ├── Dockerfile
+│       ├── go.mod
+│       ├── main.go
+│       └── templates/checkout.html
+└── frontend/
+    ├── Dockerfile
+    ├── package.json
+    ├── next.config.ts
+    ├── messages/                    # Teks UI: en (default), id, ja, zh, fr, de, ar
+    └── src/
+        ├── i18n/                    # Daftar bahasa & next-intl; pilihan disimpan di cookie NEXT_LOCALE, tanpa prefix URL
+        ├── app/
+        │   │                            # Halaman publik dan user ada di route group (site)/ (navbar + footer), termasuk admin/login dan admin/invite
+        │   │                            # Halaman private memanggil requireAccess() dari lib/guard.ts: token di cookie diperiksa ke auth-service (AUTH_SERVICE_URL), yang tidak berhak mendapat 404 di area admin dan 403 di halaman customer & space owner
+        │   ├── not-found.tsx            # 404 yang sama untuk alamat salah dan halaman admin
+        │   ├── forbidden.tsx            # 403 (ForbiddenState): guest diminta login, customer ditawari mode space owner
+        │   ├── page.tsx                 # Landing Page (Metro UI)
+        │   ├── explore/page.tsx         # Interactive Search & Filter
+        │   ├── spaces/[slug]/page.tsx   # Detail + Video + Booking Picker
+        │   ├── auth/                    # Login & Register (Renter/Provider)
+        │   ├── owner/                   # Layout sidebar kanan (menu di lib/ownerNav.ts); dashboard/: traffic, booking, finance; spaces/: daftar space; spaces/new & spaces/[id]/edit: formulir space
+        │   ├── my-bookings/             # Booking customer & pengajuan refund
+        │   ├── my-balance/              # Saldo customer dan riwayat mutasi
+        │   ├── admin/                   # Ringkasan + layout sidebar (menu di lib/adminNav.ts)
+        │   ├── admin/highlights/        # Highlight & tile landing page
+        │   ├── admin/spaces/            # Persetujuan & lokasi space
+        │   ├── admin/invitations/       # Mengundang co-admin
+        │   ├── admin/cancellations/     # Keputusan refund
+        │   ├── admin/login/             # Login admin (hanya lewat URL)
+        │   ├── admin/users/             # Daftar user (admin)
+        │   ├── admin/tickets/           # Tiket masuk (admin)
+        │   ├── admin/blog/              # Daftar artikel; new/ dan [id]/edit/ berisi editor TipTap (admin)
+        │   ├── admin/pages/             # Editor FAQ & Help, About Us, Privacy dalam 7 bahasa (admin)
+        │   ├── messages/                # Chat customer dan pemilik space
+        │   ├── help/                    # Kirim tiket (publik); tickets/ berisi percakapan tiket milik user
+        │   ├── admin/invite/            # Menerima undangan co-admin
+        │   ├── profile/                 # Edit profil & ganti password
+        │   ├── info/[slug]/             # About, FAQ & Help, Privacy (site_pages + editor blog); Career (WordPress)
+        │   └── blog/                    # Artikel & pemberitahuan (PostgreSQL + WordPress)
+        ├── components/
+        │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
+        │   ├── DashboardShell.tsx       # Kerangka sidebar: admin di kiri (start), space owner di kanan (end)
+        │   ├── ThemeToggle.tsx          # Light / Dark Mode Switch
+        │   └── MetroGrid.tsx
+        └── lib/                         # api.ts, guard.ts (akses halaman), logout.ts, upload.ts + useUploads.ts (upload XHR dengan progress)
+```
+
+---
+
+## 5. Rancangan Skema Database (PostgreSQL)
+
+Setiap service idealnya memiliki schema/database terpisah di dalam instance PostgreSQL (atau multi-database dalam satu container saat development).
+
+* **`auth_db`**:
+  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `business_name`, `avatar_url`)
+  * `revoked_tokens` (`token_hash` [SHA-256], `expires_at`): token yang sudah logout
+  * `users.customer_balance` dan `balance_transactions` (`user_id`, `type`, `amount`, `booking_id`, `description`, `balance_after`): saldo customer dari refund, terpisah dari finance space owner yang dihitung dari `bookings`
+  * Refund: pembatalan `APPROVED` di `booking_db` memanggil `POST /internal/refunds` di auth-service (HMAC `JWT_SECRET`, satu kali per booking), lalu mengisi `booking_cancellations.refund_credited_at` dan mengirim event `refund.credited`. Yang belum masuk diulang tiap menit.
+  * `admin_invitations` (`id`, `email`, `invited_by`, `token` [hash SHA-256], `expires_at`, `accepted_at`, `created_at`)
+  * `notifications` (`id`, `event_id`, `user_id`, `type`, `title`, `body`, `link_url`, `is_read`, `created_at`), unik per (`event_id`, `user_id`)
+  * `conversations` (`id`, `space_id`, `space_title`, `space_slug`, `customer_id`, `owner_id`, waktu), unik per (`space_id`, `customer_id`, `owner_id`). `space_id` tanpa foreign key karena space ada di `space_db`.
+  * `messages` (`id`, `conversation_id`, `sender_id`, `body`, `is_read`, `created_at`)
+  * `support_tickets` (`id`, `user_id` [NULL untuk tamu], `is_guest`, `guest_name`, `guest_email`, `guest_phone`, `subject`, `category` [`booking`, `payment`, `refund`, `account`, `other`], `status` [`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`], waktu)
+  * `ticket_messages` (`id`, `ticket_id`, `sender_id` [NULL untuk tamu], `sender_role`, `body`, `created_at`)
+* **`space_db`**:
+  * `categories` (`id`, `name`, `slug`, `icon`)
+  * `spaces` (`id`, `provider_id`, `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `location_city`, `address`, `latitude`, `longitude`, `google_maps_url`, `is_active`, `created_at`)
+  * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*
+  * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*
+  * `highlights` (`id`, `title`, `content`, `banner_url`, `is_published`, `created_at`) — *Diatur Admin.*
+  * `space_views` (`id`, `space_id`, `viewer_id` [NULL jika belum login], `ip_hash`, `viewed_at`)
+  * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `WORDPRESS_APP_*` diisi.*
+  * `site_pages` (`id`, `slug` [`faqs`, `about-us`, `privacy`], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
+  * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
+* **`booking_db`**:
+  * `bookings` (`id`, `space_id`, `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`)
+  * `booking_cancellations` (`id`, `booking_id`, `requested_by`, `requester_role`, `reason`, `status` [`PENDING_OWNER`, `PENDING_CUSTOMER`, `PENDING_ADMIN`, `APPROVED`, `REJECTED`], `owner_approved`, `customer_approved`, `admin_resolved_by`, `created_at`, `updated_at`)
+
+Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainya diisi dari `AUTH_DB_URL`, `SPACE_DB_URL`, dan `BOOKING_DB_URL`; di cloud, isi `DATABASE_URL` langsung per service. Database `lockinspace` (dari `database/migrations`) belum dipakai service mana pun.
+
+---
+
+## 6. Environment Variables (`.env.example`)
+
+Dirancang agar mudah dimuat langsung di *cloud service* (Railway, Render, Fly.io, AWS ECS, atau Kubernetes ConfigMap/Secrets).
+
+```env
+# ================================
+# GENERAL & CLOUD CONFIG
+# ================================
+APP_ENV=development
+LOG_LEVEL=debug
+
+# ================================
+# DATABASE (PostgreSQL)
+# ================================
+POSTGRES_USER=lockin
+POSTGRES_PASSWORD=lockin123
+# Database untuk database/migrations (001 dan seterusnya)
+POSTGRES_DB=lockinspace
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+# Tiap service membaca DATABASE_URL; docker-compose mengisinya dari tiga nilai di bawah.
+# Saat deploy ke cloud, isi DATABASE_URL langsung di masing-masing service.
+AUTH_DB_URL=postgres://lockin:lockin123@postgres:5432/auth_db?sslmode=disable
+SPACE_DB_URL=postgres://lockin:lockin123@postgres:5432/space_db?sslmode=disable
+BOOKING_DB_URL=postgres://lockin:lockin123@postgres:5432/booking_db?sslmode=disable
+
+# ================================
+# RABBITMQ
+# ================================
+RABBITMQ_USER=lockin
+RABBITMQ_PASS=lockin123
+RABBITMQ_URL=amqp://lockin:lockin123@rabbitmq:5672/
+
+# ================================
+# SECURITY & JWT
+# ================================
+# Minimal 32 karakter. Contoh generate: openssl rand -hex 32
+JWT_SECRET=change_this_to_a_long_random_secret_in_production
+JWT_EXPIRES_IN=24h
+JWT_REFRESH_EXPIRES_IN=168h
+# Admin pertama, dibuat di semua environment. Ganti password-nya sebelum production.
+ADMIN_SEED_EMAIL=admin@lockinspace.com
+ADMIN_SEED_PASSWORD=change_this_admin_password
+
+# Akun default KHUSUS local/dev. Diabaikan bila APP_ENV bukan "development".
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin
+SPACEOWNER_USERNAME=spaceowner
+SPACEOWNER_PASSWORD=spaceowner123
+CUSTOMER_USERNAME=customer
+CUSTOMER_PASSWORD=customer123
+
+# ================================
+# MAIL ENVIRONMENT (SMTP / Mailhog for Dev)
+# ================================
+MAIL_HOST=mailhog
+MAIL_PORT=1025
+MAIL_USERNAME=
+MAIL_PASSWORD=
+# none | tls (STARTTLS, biasanya port 587) | ssl (TLS implisit, port 465)
+MAIL_ENCRYPTION=none
+MAIL_FROM_ADDRESS=noreply@lockinspace.com
+MAIL_FROM_NAME=LockinSpace
+
+# ================================
+# SERVICE URLS & PAYMENT MOCK
+# ================================
+AUTH_SERVICE_URL=http://auth-service:8001
+SPACE_SERVICE_URL=http://space-service:8002
+BOOKING_SERVICE_URL=http://booking-service:8003
+PAYMENT_GATEWAY_URL=http://payment-mock-service:8004
+PAYMENT_WEBHOOK_SECRET=dummy_webhook_secret_key
+PUBLIC_PAYMENT_URL=http://localhost:8004
+
+# ================================
+# API GATEWAY & BOOKING RULES
+# ================================
+CORS_ALLOWED_ORIGINS=http://localhost:3000
+RATE_LIMIT_PER_MINUTE=300
+# Lama slot ditahan untuk booking yang belum dibayar
+BOOKING_HOLD_MINUTES=15
+# Isi akun dan space demo dari docs/seed saat start. Matikan di production.
+SEED_DEMO_DATA=true
+
+# ================================
+# FRONTEND (Next.js)
+# ================================
+# NEXT_PUBLIC_* ditanam saat build: ubah nilainya lalu build ulang image frontend.
+NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+# Dipakai server Next.js (SSR) dari dalam network Docker
+INTERNAL_API_URL=http://api-gateway:8000/api/v1
+# Opsional: key Google Maps Embed API. Kosong berarti peta memakai embed standar tanpa key.
+# Key ini terlihat di browser, jadi batasi ke domain kamu di Google Cloud Console.
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+
+# ================================
+# WORDPRESS (Headless CMS)
+# ================================
+WORDPRESS_DB_USER=lockin_wp
+WORDPRESS_DB_PASSWORD=lockinwp123
+WORDPRESS_DB_NAME=wordpress
+# Admin WordPress (http://localhost:8085/wp-admin), hanya dipakai saat instalasi pertama.
+WORDPRESS_ADMIN_USER=lockin
+WORDPRESS_ADMIN_PASSWORD=change_this_wordpress_password
+WORDPRESS_ADMIN_EMAIL=wordpress@lockinspace.test
+NEXT_PUBLIC_WORDPRESS_API_URL=http://localhost:8085/wp-json/wp/v2
+# Dipakai server Next.js (SSR) dari dalam network Docker
+WORDPRESS_INTERNAL_API_URL=http://wordpress/wp-json/wp/v2
+# Opsional: salin artikel dari /admin/blog ke WordPress. Buat Application Password di wp-admin > Users > Profile.
+# Kosong berarti artikel hanya disimpan di PostgreSQL.
+WORDPRESS_APP_USER=
+WORDPRESS_APP_PASSWORD=
+WP_ENVIRONMENT_TYPE=local
+```
+
+## Testing
+* `make test-unit` (atau `npm run test:unit`): unit test kelima service Go dan frontend (Vitest), tanpa Docker.
+* `make test-integration` (atau `npm run test:integration`): kelima service dijalankan sebagai proses sungguhan lewat API Gateway. Database dan vhost RabbitMQ `lockinspace_test` dibuat ulang setiap run, jadi data dev tidak tersentuh. Kodenya di `tests/integration/`.
+
+---
+
+
+```

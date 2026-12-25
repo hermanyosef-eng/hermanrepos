@@ -1,0 +1,192 @@
+// Package models berisi entitas space beserta aturan validasinya.
+package models
+
+import (
+	"fmt"
+	"net/url"
+	"regexp"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const (
+	MediaVideo = "VIDEO"
+	MediaImage = "IMAGE"
+
+	// Aturan bisnis: setiap listing wajib punya minimal 1 video tour dan 5 foto.
+	MinVideos = 1
+	MinImages = 5
+	maxMedia  = 30
+
+	// MaxBufferMinutes adalah jeda terpanjang di antara dua booking.
+	MaxBufferMinutes = 240
+)
+
+var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
+
+func IsUUID(s string) bool { return uuidRe.MatchString(s) }
+
+type Category struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+	Icon string `json:"icon"`
+}
+
+type Media struct {
+	MediaType string `json:"media_type"`
+	URL       string `json:"url"`
+	SortOrder int    `json:"sort_order"`
+}
+
+type Space struct {
+	ID                string    `json:"id"`
+	ProviderID        string    `json:"provider_id"`
+	CategoryID        string    `json:"category_id"`
+	CategoryName      string    `json:"category_name"`
+	CategorySlug      string    `json:"category_slug"`
+	Title             string    `json:"title"`
+	Slug              string    `json:"slug"`
+	Description       string    `json:"description"`
+	AreaSqm           float64   `json:"area_sqm"`
+	MaxCapacity       int       `json:"max_capacity"`
+	PricePerHour      int64     `json:"price_per_hour"`
+	MinDurationHours  int       `json:"min_duration_hours"`
+	DurationStepHours int       `json:"duration_step_hours"`
+	BufferMinutes     int       `json:"buffer_minutes"`
+	LocationCity      string    `json:"location_city"`
+	Address           string    `json:"address"`
+	Location
+	IsActive          bool      `json:"is_active"`
+	CreatedAt         time.Time `json:"created_at"`
+	Media             []Media   `json:"media"`
+
+	Timezone       string           `json:"timezone"`
+	OperatingHours []OperatingHours `json:"operating_hours"`
+
+	// IsAvailable: sudah disetujui admin dan akun pemiliknya aktif. Hanya space seperti ini yang bisa dibooking.
+	IsAvailable bool `json:"is_available"`
+
+	// ApprovedAt kosong berarti belum pernah disetujui. Kalau terisi tetapi IsActive false, space diturunkan admin.
+	ApprovedAt *time.Time `json:"approved_at"`
+
+	// Owner hanya diisi di halaman detail, dan kosong kalau auth-service tidak menjawab.
+	Owner *Owner `json:"owner,omitempty"`
+}
+
+// Owner adalah profil publik pemilik space. Name berisi nama brand, atau nama orangnya kalau brand belum diisi.
+type Owner struct {
+	Name      string  `json:"name"`
+	AvatarURL *string `json:"avatar_url"`
+}
+
+// SpaceSummary dikirim ke booking-service untuk daftar booking dan dashboard owner.
+type SpaceSummary struct {
+	ID          string `json:"id"`
+	ProviderID  string `json:"provider_id"`
+	Title       string `json:"title"`
+	Slug        string `json:"slug"`
+	IsActive    bool   `json:"is_active"`
+	IsAvailable bool   `json:"is_available"`
+	Views       int64  `json:"views"`
+}
+
+type SpaceInput struct {
+	CategoryID        string  `json:"category_id"`
+	Title             string  `json:"title"`
+	Description       string  `json:"description"`
+	AreaSqm           float64 `json:"area_sqm"`
+	MaxCapacity       int     `json:"max_capacity"`
+	PricePerHour      int64   `json:"price_per_hour"`
+	MinDurationHours  int     `json:"min_duration_hours"`
+	DurationStepHours int     `json:"duration_step_hours"`
+	BufferMinutes     int     `json:"buffer_minutes"` // opsional, jeda antar booking
+	LocationCity      string  `json:"location_city"`
+	Address           string  `json:"address"`
+	Location
+	Media             []Media `json:"media"`
+
+	Timezone       string           `json:"timezone"`
+	OperatingHours []OperatingHours `json:"operating_hours"`
+}
+
+// Validate mengembalikan semua masalah sekaligus supaya provider bisa memperbaikinya dalam satu kali jalan.
+func (in *SpaceInput) Validate() []string {
+	var errs []string
+	check := func(ok bool, msg string) {
+		if !ok {
+			errs = append(errs, msg)
+		}
+	}
+	for _, s := range []*string{&in.Title, &in.Description, &in.LocationCity, &in.Address} {
+		*s = strings.TrimSpace(*s)
+	}
+	if in.DurationStepHours == 0 {
+		in.DurationStepHours = 1
+	}
+	if in.Timezone == "" {
+		in.Timezone = DefaultTimezone
+	}
+	n := utf8.RuneCountInString(in.Title)
+	check(n >= 3 && n <= 100, "Judul harus 3 sampai 100 karakter")
+	check(in.Description != "", "Deskripsi wajib diisi")
+	check(IsUUID(in.CategoryID), "Kategori wajib dipilih")
+	check(in.AreaSqm > 0 && in.AreaSqm < 1_000_000, "Luas ruangan (m²) harus lebih dari 0")
+	check(in.MaxCapacity > 0 && in.MaxCapacity <= 100_000, "Kapasitas harus 1 sampai 100.000 orang")
+	check(in.PricePerHour > 0 && in.PricePerHour <= 1_000_000_000, "Harga per jam harus lebih dari 0 dan maksimal Rp1 miliar")
+	check(in.MinDurationHours >= 1 && in.MinDurationHours <= 24, "Durasi minimal harus 1 sampai 24 jam")
+	check(in.DurationStepHours >= 1 && in.DurationStepHours <= 24, "Kelipatan durasi harus 1 sampai 24 jam")
+	check(in.BufferMinutes >= 0 && in.BufferMinutes <= MaxBufferMinutes, "Jeda antar booking harus 0 sampai 240 menit")
+	check(in.LocationCity != "", "Kota wajib diisi")
+	check(in.Address != "", "Alamat wajib diisi")
+	errs = append(errs, in.Location.Validate()...)
+	check(ValidTimezone(in.Timezone), "Zona waktu harus Asia/Jakarta, Asia/Makassar, atau Asia/Jayapura")
+	errs = append(errs, ValidateHours(in.OperatingHours, in.MinDurationHours)...)
+	return append(errs, ValidateMedia(in.Media)...)
+}
+
+// ValidateMedia menegakkan minimal 1 VIDEO dan 5 IMAGE. URL yang sama hanya dihitung sekali,
+// jadi satu foto tidak bisa diulang lima kali untuk memenuhi syarat.
+func ValidateMedia(media []Media) []string {
+	var errs []string
+	seen := map[string]bool{}
+	videos, images := 0, 0
+	for i, m := range media {
+		switch {
+		case !ValidMediaURL(m.URL):
+			errs = append(errs, fmt.Sprintf("Media ke-%d: URL tidak valid", i+1))
+		case seen[m.URL]:
+			errs = append(errs, fmt.Sprintf("Media ke-%d: URL sudah dipakai", i+1))
+		case m.MediaType == MediaVideo:
+			videos++
+		case m.MediaType == MediaImage:
+			images++
+		default:
+			errs = append(errs, fmt.Sprintf("Media ke-%d: tipe harus VIDEO atau IMAGE", i+1))
+		}
+		seen[m.URL] = true
+	}
+	if videos < MinVideos {
+		errs = append(errs, fmt.Sprintf("Minimal %d video ruangan, baru ada %d", MinVideos, videos))
+	}
+	if images < MinImages {
+		errs = append(errs, fmt.Sprintf("Minimal %d foto ruangan, baru ada %d", MinImages, images))
+	}
+	if len(media) > maxMedia {
+		errs = append(errs, fmt.Sprintf("Maksimal %d media", maxMedia))
+	}
+	return errs
+}
+
+// ValidMediaURL menerima http(s) atau path lokal frontend seperti /seed/tour.mp4.
+func ValidMediaURL(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || len(raw) > 2048 {
+		return false
+	}
+	if u.Scheme == "" && u.Host == "" {
+		return strings.HasPrefix(raw, "/")
+	}
+	return (u.Scheme == "https" || u.Scheme == "http") && u.Host != ""
+}

@@ -1,0 +1,229 @@
+import { act, fireEvent, render as renderPlain, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import MyBookingsPage from "@/app/(site)/my-bookings/page";
+import MyBalancePage from "@/app/(site)/my-balance/page";
+import MessagesPage from "@/app/(site)/messages/page";
+import OwnerDashboardPage, { generateMetadata as ownerTitle } from "@/app/owner/dashboard/page";
+import EditSpacePage from "@/app/owner/spaces/[id]/edit/page";
+import NewSpacePage, { generateMetadata as newSpaceTitle } from "@/app/owner/spaces/new/page";
+import MySpacesPage from "@/app/owner/spaces/page";
+import ProfilePage from "@/app/(site)/profile/page";
+import NewPostPage from "@/app/admin/blog/new/page";
+import EditPostPage from "@/app/admin/blog/[id]/edit/page";
+import TicketsPage from "@/app/(site)/help/tickets/page";
+import OwnerLayout from "@/app/owner/layout";
+import AdminLayout from "@/app/admin/layout";
+import UsersPage, { generateMetadata as usersTitle } from "@/app/admin/users/page";
+import SiteForbidden from "@/app/(site)/forbidden";
+import NotFound from "@/app/not-found";
+import { AccountMenu } from "@/components/AccountMenu";
+import { Providers } from "@/components/Providers";
+import { getSession, setSession } from "@/lib/api";
+import { logout } from "@/lib/logout";
+import { onUnread } from "@/lib/unread";
+import { customer, inLocale, jwt, render, router, stubApi } from "./helpers";
+
+const cookie = vi.hoisted(() => ({ token: undefined as string | undefined }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookie.token ? { value: cookie.token } : undefined) }) }));
+
+/** auth-service palsu: hanya status yang menentukan token berlaku atau tidak. */
+function visitor(claims: object | null, status = 204) {
+  cookie.token = claims ? jwt(claims) : undefined;
+  vi.stubEnv("AUTH_SERVICE_URL", "http://auth.test");
+  const check = vi.fn(async () => new Response(null, { status }));
+  vi.stubGlobal("fetch", check);
+  return check;
+}
+
+const OwnerPage = () => OwnerDashboardPage({ searchParams: Promise.resolve({}) });
+const EditPage = () => EditSpacePage({ params: Promise.resolve({ id: "s1" }) });
+
+const guest = null;
+const plain = { role: "customer" };
+const upgraded = { role: "customer", is_spaceowner: true };
+const owner = { role: "spaceowner", is_spaceowner: true };
+const coAdmin = { role: "co_admin" };
+
+describe("route guard", () => {
+  const adminLayout = () => AdminLayout({ children: null as ReactNode });
+  const ownerLayout = () => OwnerLayout({ children: null as ReactNode });
+  test.each([
+    ["guest membuka /admin/users", guest, UsersPage],
+    ["customer membuka /admin/users", plain, UsersPage],
+    ["spaceowner membuka /admin/users", owner, UsersPage],
+    ["guest membuka /admin/blog/new", guest, NewPostPage],
+    ["spaceowner membuka /admin/blog/p1/edit", owner, () => EditPostPage({ params: Promise.resolve({ id: "p1" }) })],
+    ["guest membuka kerangka admin", guest, adminLayout],
+    ["customer membuka kerangka admin", plain, adminLayout],
+  ])("404: %s", async (_name, who, page) => {
+    visitor(who);
+    await expect(page()).rejects.toThrow("NOT_FOUND");
+  });
+
+  /** Halaman menolak dengan forbidden(), lalu Next.js menampilkan app/forbidden.tsx. */
+  async function denied(who: object | null, page: () => Promise<unknown>, path: string) {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+    window.history.replaceState(null, "", path);
+    visitor(who);
+    await expect(page()).rejects.toThrow("FORBIDDEN");
+    const screen403 = await SiteForbidden();
+    stubApi({ "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [], "GET /users/me": { business_name: null, location: null, phone: null }, "POST /users/me/become-spaceowner": { ...customer, user: { ...customer.user, is_spaceowner: true } } });
+    render(<Providers>{screen403}</Providers>);
+    expect(screen.getByText("403").parentElement).toHaveClass("glass-panel");
+    expect(screen.getByRole("link", { name: "Kembali ke Beranda" })).toHaveAttribute("href", "/");
+  }
+
+  test.each([
+    ["/profile", ProfilePage],
+    ["/my-bookings", MyBookingsPage],
+    ["/my-balance", MyBalancePage],
+    ["/messages?c=c1", MessagesPage],
+    ["/help/tickets", TicketsPage],
+    ["/owner/dashboard", OwnerPage],
+    ["/owner/spaces/new", NewSpacePage],
+    ["/owner/dashboard", ownerLayout],
+  ])("403: guest membuka %s dan ditawari login", async (path, page) => {
+    await denied(guest, page, path);
+    expect(within(screen.getByText("403").parentElement!).getByRole("link", { name: "Masuk" })).toHaveAttribute("href", `/login?next=${encodeURIComponent(path)}`);
+    expect(screen.queryByRole("button", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
+  });
+
+  test.each([
+    ["/owner/dashboard", OwnerPage],
+    ["/owner/spaces", MySpacesPage],
+    ["/owner/spaces/new", NewSpacePage],
+    ["/owner/spaces/s1/edit", EditPage],
+    ["/owner/dashboard", ownerLayout],
+  ])("403: customer membuka %s dan ditawari jadi space owner", async (path, page) => {
+    setSession(customer);
+    await denied(plain, page, path);
+    expect(screen.getByRole("heading", { name: "Halaman ini khusus Space Owner" })).toBeInTheDocument();
+    const panel = within(screen.getByText("403").parentElement!);
+    expect(panel.getByRole("button", { name: "Jadi Space Owner" })).toBeInTheDocument();
+    expect(panel.queryByRole("link", { name: "Masuk" })).not.toBeInTheDocument();
+  });
+
+  test("aktivasi dari halaman 403 memuat ulang halaman yang dituju", async () => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; };
+    setSession(customer);
+    await denied(plain, NewSpacePage, "/owner/spaces/new");
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, protocol: "http:", reload });
+    fireEvent.click(within(screen.getByText("403").parentElement!).getByRole("button", { name: "Jadi Space Owner" }));
+    const submit = await screen.findByRole("button", { name: "Aktifkan Space Owner" });
+    fireEvent.submit(submit.closest("form")!);
+    await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(getSession()?.user.is_spaceowner).toBe(true);
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["co_admin membuka /admin/users", coAdmin, UsersPage],
+    ["customer dengan is_spaceowner membuka /owner/dashboard", upgraded, OwnerPage],
+    ["co_admin membuka /owner/dashboard", coAdmin, OwnerPage],
+    ["spaceowner membuka /owner/spaces", owner, MySpacesPage],
+    ["spaceowner membuka /owner/spaces/new", owner, NewSpacePage],
+    ["customer dengan is_spaceowner membuka /owner/spaces/new", upgraded, NewSpacePage],
+    ["superadmin membuka /owner/spaces/new", { role: "superadmin" }, NewSpacePage],
+    ["co_admin membuka /owner/spaces/new", coAdmin, NewSpacePage],
+    ["customer membuka /my-balance", plain, MyBalancePage],
+    ["customer membuka /profile", plain, ProfilePage],
+  ])("%s boleh", async (_name, who, page) => {
+    visitor(who);
+    await expect(page()).resolves.toBeTruthy();
+  });
+
+  test("judul halaman tidak bocor lewat metadata", async () => {
+    visitor(plain);
+    await expect(usersTitle()).rejects.toThrow("NOT_FOUND");
+    await expect(ownerTitle()).rejects.toThrow("FORBIDDEN");
+    await expect(newSpaceTitle()).rejects.toThrow("FORBIDDEN");
+  });
+
+  test("token yang ditolak auth-service dianggap belum login, dan token rusak tidak dikirim", async () => {
+    visitor({ role: "superadmin" }, 401);
+    await expect(UsersPage()).rejects.toThrow("NOT_FOUND");
+    const check = visitor(plain);
+    cookie.token = "bukan jwt\n";
+    await expect(ProfilePage()).rejects.toThrow("FORBIDDEN");
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  test("auth-service mati tidak membuka halaman", async () => {
+    visitor({ role: "superadmin" }, 500);
+    await expect(UsersPage()).rejects.toThrow("auth-service membalas 500");
+  });
+});
+
+describe("logout()", () => {
+  const assign = vi.fn();
+  const reload = vi.fn();
+  beforeEach(() => {
+    // window.location di jsdom tidak bisa ditimpa per method.
+    vi.stubGlobal("location", { ...window.location, protocol: "http:", assign, reload });
+    assign.mockClear();
+    reload.mockClear();
+    // Modul mengingat bahwa browser sedang pindah halaman; pageshow menandai halamannya tampil lagi.
+    window.dispatchEvent(new Event("pageshow"));
+    setSession(null);
+  });
+
+  test("mencabut token, menghapus sesi dan cookie, mereset pesan, lalu ke /", async () => {
+    const token = jwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
+    setSession({ ...customer, access_token: token });
+    expect(document.cookie).toContain(`lockinspace.token=${token}`);
+    const api = stubApi({ "POST /auth/logout": null });
+    const unread = vi.fn();
+    const off = onUnread(unread);
+    await Promise.all([logout(), logout()]); // klik ganda
+    off();
+    expect(api).toHaveBeenCalledOnce();
+    expect(JSON.parse(String(api.mock.calls[0][1]?.body))).toEqual({ refresh_token: "refresh" });
+    expect(getSession()).toBeNull();
+    expect(document.cookie).not.toContain("lockinspace.token");
+    expect(unread).toHaveBeenCalledWith(0);
+    expect(assign).toHaveBeenCalledExactlyOnceWith("/");
+  });
+
+  test("tetap keluar walau backend mati", async () => {
+    setSession(customer);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+    await logout();
+    expect(getSession()).toBeNull();
+    expect(assign).toHaveBeenCalledWith("/");
+  });
+
+  test("tombol Keluar menampilkan proses dan tidak bisa diklik dua kali", async () => {
+    setSession(customer);
+    let finish = () => {};
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => (finish = () => resolve(Response.json({ success: true, data: null }))))));
+    render(<AccountMenu user={customer.user} token="token" />);
+    fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
+    expect(screen.getByRole("button", { name: "Keluar…" })).toBeDisabled();
+    await act(async () => finish());
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  test("404 memuat ulang sekali kalau cookie sesi hilang, dan tidak berputar kalau 404-nya memang benar", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+    stubApi({ "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [] });
+    setSession({ ...customer, access_token: jwt({}) });
+    document.cookie = "lockinspace.token=; path=/; max-age=0";
+    const page = inLocale("id", <Providers><NotFound /></Providers>);
+    const { unmount } = renderPlain(page);
+    expect(reload).toHaveBeenCalledOnce();
+    unmount();
+    renderPlain(page);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(screen.getByRole("link", { name: "Kembali ke halaman utama" })).toHaveAttribute("href", "/");
+  });
+});
+
+test("sesi dengan token kedaluwarsa dianggap belum login", () => {
+  setSession({ ...customer, access_token: jwt({ exp: 1 }) });
+  expect(getSession()).toBeNull();
+});

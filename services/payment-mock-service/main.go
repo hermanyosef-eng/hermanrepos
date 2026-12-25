@@ -1,0 +1,215 @@
+// Command payment-mock-service mensimulasikan payment gateway pihak ke-3. HANYA untuk development.
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"html/template"
+	"io"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+)
+
+//go:embed templates/checkout.html
+var templateFS embed.FS
+
+const signatureHeader = "X-Webhook-Signature"
+
+// Charge adalah tagihan. Disimpan di memori: hilang saat service restart.
+type Charge struct {
+	Ref         string `json:"payment_ref"`
+	BookingID   string `json:"booking_id"`
+	Description string `json:"description"`
+	Amount      int64  `json:"amount"`
+	ReturnURL   string `json:"return_url"`
+	Status      string `json:"status"` // PENDING, PAID, FAILED
+	Method      string `json:"method"`
+}
+
+func (c Charge) AmountIDR() string {
+	s := strconv.FormatInt(c.Amount, 10)
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "." + s[i:]
+	}
+	return "Rp" + s
+}
+
+type server struct {
+	mu         sync.Mutex
+	charges    map[string]*Charge
+	secret     []byte
+	bookingURL string
+	tmpl       *template.Template
+	client     *http.Client
+}
+
+func main() {
+	s := &server{
+		charges:    map[string]*Charge{},
+		secret:     []byte(mustEnv("PAYMENT_WEBHOOK_SECRET")),
+		bookingURL: strings.TrimRight(mustEnv("BOOKING_SERVICE_URL"), "/"),
+		tmpl:       template.Must(template.ParseFS(templateFS, "templates/checkout.html")),
+		client:     &http.Client{Timeout: 10 * time.Second},
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": "payment-mock-service"})
+	})
+	mux.HandleFunc("POST /api/v1/charges", s.createCharge)
+	mux.HandleFunc("GET /checkout/{ref}", s.checkout)
+	mux.HandleFunc("POST /checkout/{ref}", s.complete)
+
+	srv := &http.Server{Addr: os.Getenv("HOST") + ":" + mustEnv("PORT"), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go func() {
+		<-ctx.Done()
+		sctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(sctx)
+	}()
+	slog.Info("payment-mock-service listening", "addr", srv.Addr)
+	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		slog.Error(err.Error())
+		os.Exit(1)
+	}
+}
+
+// createCharge dipanggil booking-service (server-to-server), body ditandatangani HMAC.
+func (s *server) createCharge(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<10))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "INVALID_BODY", "Body tidak terbaca")
+		return
+	}
+	if !hmac.Equal([]byte(r.Header.Get(signatureHeader)), []byte(s.sign(body))) {
+		writeError(w, http.StatusUnauthorized, "INVALID_SIGNATURE", "Signature tidak valid")
+		return
+	}
+	var c Charge
+	if err := json.Unmarshal(body, &c); err != nil || c.BookingID == "" || c.Amount <= 0 {
+		writeError(w, http.StatusBadRequest, "INVALID_BODY", "booking_id dan amount wajib diisi")
+		return
+	}
+	c.Ref, c.Status = "PAY-"+rand.Text(), "PENDING"
+	s.mu.Lock()
+	s.charges[c.Ref] = &c
+	s.mu.Unlock()
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"success": true, "message": "Tagihan dibuat", "error": nil,
+		"data": map[string]string{"payment_ref": c.Ref, "checkout_path": "/checkout/" + c.Ref},
+	})
+}
+
+func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	c, ok := s.charges[r.PathValue("ref")]
+	var view Charge
+	if ok {
+		view = *c
+	}
+	s.mu.Unlock()
+	if !ok {
+		http.Error(w, "Tagihan tidak ditemukan. Kembali ke LockinSpace dan buat booking baru.", http.StatusNotFound)
+		return
+	}
+	s.render(w, http.StatusOK, view, "")
+}
+
+// complete memproses tombol simulasi. Status baru dianggap final setelah booking-service menerima webhook.
+func (s *server) complete(w http.ResponseWriter, r *http.Request) {
+	status := map[string]string{"success": "PAID", "failure": "FAILED"}[r.FormValue("result")]
+	if status == "" {
+		http.Error(w, "result harus success atau failure", http.StatusBadRequest)
+		return
+	}
+	// Lock ditahan selama webhook agar klik ganda tidak mengirim dua hasil berbeda. Cukup untuk mock.
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c, ok := s.charges[r.PathValue("ref")]
+	if !ok {
+		http.Error(w, "Tagihan tidak ditemukan", http.StatusNotFound)
+		return
+	}
+	if c.Status == "PENDING" {
+		if err := s.sendWebhook(r.Context(), *c, status); err != nil {
+			slog.Error("webhook gagal", "ref", c.Ref, "err", err)
+			s.render(w, http.StatusBadGateway, *c, "Booking tidak bisa diperbarui. Batas waktu bayar mungkin sudah lewat, atau booking-service sedang tidak aktif.")
+			return
+		}
+		c.Status, c.Method = status, r.FormValue("method")
+	}
+	http.Redirect(w, r, "/checkout/"+c.Ref, http.StatusSeeOther)
+}
+
+func (s *server) sendWebhook(ctx context.Context, c Charge, status string) error {
+	body, err := json.Marshal(map[string]any{
+		"payment_ref": c.Ref, "booking_id": c.BookingID, "amount": c.Amount, "status": status,
+	})
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.bookingURL+"/internal/webhooks/payment", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(signatureHeader, s.sign(body))
+	res, err := s.client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("booking-service membalas %s", res.Status)
+	}
+	return nil
+}
+
+func (s *server) sign(body []byte) string {
+	m := hmac.New(sha256.New, s.secret)
+	m.Write(body)
+	return hex.EncodeToString(m.Sum(nil))
+}
+
+func (s *server) render(w http.ResponseWriter, status int, c Charge, errMsg string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	if err := s.tmpl.Execute(w, map[string]any{"Charge": c, "Error": errMsg}); err != nil {
+		slog.Error("render checkout", "err", err)
+	}
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func writeError(w http.ResponseWriter, status int, code, msg string) {
+	writeJSON(w, status, map[string]any{"success": false, "message": msg, "data": nil, "error": map[string]string{"code": code}})
+}
+
+func mustEnv(key string) string {
+	v := os.Getenv(key)
+	if v == "" {
+		slog.Error("environment variable wajib diisi", "key", key)
+		os.Exit(1)
+	}
+	return v
+}

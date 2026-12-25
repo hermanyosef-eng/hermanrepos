@@ -1,0 +1,23 @@
+import { CalendarX2, FileText, House, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, UserPlus, Users } from "lucide-react";
+import { canInviteAdmin } from "./roles";
+import type { Role } from "./types";
+
+/** Menu sidebar admin. label dipakai juga sebagai judul halaman dan judul tab. */
+export const ADMIN_NAV = [
+  { href: "/admin", label: "meta.adminOverview", icon: LayoutDashboard },
+  { href: "/admin/highlights", label: "meta.adminHighlights", icon: Sparkles },
+  { href: "/admin/spaces", label: "meta.adminSpaces", icon: House },
+  { href: "/admin/users", label: "meta.users", icon: Users },
+  { href: "/admin/invitations", label: "meta.adminInvitations", icon: UserPlus, allowed: canInviteAdmin },
+  { href: "/admin/cancellations", label: "meta.adminCancellations", icon: CalendarX2 },
+  { href: "/admin/tickets", label: "meta.adminTickets", icon: LifeBuoy },
+  { href: "/admin/blog", label: "meta.blogEditor", icon: Newspaper },
+  { href: "/admin/pages", label: "meta.sitePages", icon: FileText },
+] as const;
+
+export type AdminPage = (typeof ADMIN_NAV)[number];
+
+export const adminNavFor = (role: Role) => ADMIN_NAV.filter((p) => !("allowed" in p) || p.allowed(role));
+
+/** Halaman admin yang sedang dibuka. */
+export const adminPage = (pathname: string): AdminPage => ADMIN_NAV.find((p) => p.href !== "/admin" && pathname.startsWith(p.href)) ?? ADMIN_NAV[0];

@@ -1,0 +1,166 @@
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { ExploreClient } from "@/app/(site)/explore/ExploreClient";
+import { EMPTY_FILTERS, fromParams, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
+import { render, space, stubApi } from "./helpers";
+
+const categories = [{ id: "1", name: "Studio Musik", slug: "music-studio", icon: "music" }];
+const cities = ["Bandung", "Jakarta", "Surabaya"];
+
+type Request = ReturnType<typeof stubApi>;
+const queries = (request: Request) => request.mock.calls.map(([url]) => new URL(url).search);
+
+function show(initial: Partial<Filters> = {}, spaces: unknown[] = [space]) {
+  const request = stubApi({ "GET /spaces": spaces });
+  render(<ExploreClient categories={categories} cities={cities} initial={{ ...EMPTY_FILTERS, ...initial }} />);
+  return request;
+}
+
+beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+afterEach(() => vi.useRealTimers());
+/** Menunggu lebih lama dari jeda ketikan. */
+const settle = () => act(() => vi.advanceTimersByTimeAsync(400));
+
+describe("lokasi", () => {
+  test("pilihannya dari API, dan memilih kota langsung memuat ulang", async () => {
+    const request = show();
+    await settle();
+    const select = screen.getByLabelText("Lokasi");
+    expect(select).toHaveDisplayValue("Semua Lokasi");
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Semua Lokasi", ...cities]);
+
+    fireEvent.change(select, { target: { value: "Bandung" } });
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(queries(request)).toEqual(["", "?city=Bandung"]);
+    expect(window.location.search).toBe("?city=Bandung");
+
+    fireEvent.change(select, { target: { value: "" } });
+    await settle();
+    expect(queries(request).at(-1)).toBe("");
+  });
+});
+
+describe("urutan", () => {
+  test.each([
+    ["Harga: Terendah ke Termahal", "price_asc"],
+    ["Harga: Termahal ke Terendah", "price_desc"],
+    ["Kapasitas: Paling Sedikit", "capacity_asc"],
+    ["Kapasitas: Paling Banyak", "capacity_desc"],
+  ])("%s langsung mengirim sort=%s", async (label, sort) => {
+    const request = show();
+    await settle();
+    const select = screen.getByLabelText("Urutkan");
+    expect(select).toHaveDisplayValue("Paling Relevan / Terbaru");
+    fireEvent.change(select, { target: { value: within(select).getByRole<HTMLOptionElement>("option", { name: label }).value } });
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(queries(request)).toEqual(["", `?sort=${sort}`]);
+  });
+
+  test("hasil ditampilkan sesuai urutan dari API", async () => {
+    show({ sort: "price_asc" }, [
+      { ...space, id: "a", slug: "murah", title: "Murah", price_per_hour: 80000 },
+      { ...space, id: "b", slug: "mahal", title: "Mahal", price_per_hour: 900000 },
+    ]);
+    await settle();
+    expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/spaces/murah", "/spaces/mahal"]);
+  });
+});
+
+describe("rentang harga", () => {
+  test("ketikan ditulis dengan pemisah ribuan dan dikirim sekali setelah jeda", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const request = show();
+    await settle();
+    const min = screen.getByRole("textbox", { name: "Harga terendah (Rp/jam)" });
+    await user.type(min, "150000");
+    expect(min).toHaveValue("150.000");
+    expect(request).toHaveBeenCalledTimes(1);
+    await settle();
+    expect(queries(request)).toEqual(["", "?min_price=150000"]);
+
+    await user.type(screen.getByRole("textbox", { name: "Harga tertinggi (Rp/jam)" }), "Rp 500rb000");
+    await settle();
+    expect(queries(request).at(-1)).toBe("?min_price=150000&max_price=500000");
+
+    await user.clear(min);
+    await settle();
+    expect(queries(request).at(-1)).toBe("?max_price=500000");
+  });
+
+  test("angka di tengah bisa diubah tanpa kursor melompat ke ujung", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    show({ min_price: 150000 });
+    const min = screen.getByRole<HTMLInputElement>("textbox", { name: "Harga terendah (Rp/jam)" });
+    await user.type(min, "23", { initialSelectionStart: 1, initialSelectionEnd: 1 });
+    expect(min).toHaveValue("12.350.000");
+    expect(min.selectionStart).toBe(4);
+  });
+
+  test("memberi tahu kalau harga tertinggi di bawah harga terendah", async () => {
+    show({ min_price: 500000, max_price: 100000 }, []);
+    expect(screen.getByRole("alert")).toHaveTextContent("Harga tertinggi lebih kecil dari harga terendah.");
+    expect(screen.getByRole("textbox", { name: "Harga tertinggi (Rp/jam)" })).toBeInvalid();
+    await settle();
+  });
+});
+
+test("durasi dan kapasitas menampilkan nilainya dan ikut dikirim", async () => {
+  const request = show();
+  await settle();
+  const duration = screen.getByRole("slider", { name: "Durasi minimum" });
+  expect(duration).toHaveAttribute("aria-valuetext", "Bebas");
+  // Geseran beruntun hanya menghasilkan satu request.
+  for (const value of [1, 2]) fireEvent.change(duration, { target: { value } });
+  fireEvent.change(screen.getByRole("slider", { name: "Kapasitas minimum" }), { target: { value: 20 } });
+  expect(screen.getByText("Min. 2 jam")).toBeInTheDocument();
+  expect(screen.getByText("Min. 20 orang")).toBeInTheDocument();
+  await settle();
+  expect(queries(request)).toEqual(["", "?min_duration=2&min_capacity=20"]);
+});
+
+test("Reset Filter hanya aktif kalau ada yang diubah, dan mengembalikan semuanya", async () => {
+  const request = show();
+  await settle();
+  expect(screen.getByRole("status")).toHaveTextContent("Menampilkan 1 ruang");
+  const reset = screen.getByRole("button", { name: "Reset Filter" });
+  expect(reset).toBeDisabled();
+
+  fireEvent.change(screen.getByLabelText("Kata kunci"), { target: { value: "drum" } });
+  fireEvent.click(screen.getByRole("button", { name: "Studio Musik" }));
+  await settle();
+  expect(queries(request).at(-1)).toBe("?q=drum&category=music-studio");
+  expect(reset).toBeEnabled();
+
+  fireEvent.click(reset);
+  await settle();
+  expect(queries(request).at(-1)).toBe("");
+  expect(screen.getByLabelText("Kata kunci")).toHaveValue("");
+  expect(window.location.search).toBe("");
+  expect(reset).toBeDisabled();
+});
+
+test("jawaban lama tidak menimpa hasil filter yang lebih baru", async () => {
+  const pending: ((title: string) => void)[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise((resolve) => pending.push((title) => resolve(Response.json({ success: true, message: "OK", data: [{ ...space, title }], error: null }))))),
+  );
+  render(<ExploreClient categories={categories} cities={cities} initial={EMPTY_FILTERS} />);
+  await settle();
+  fireEvent.change(screen.getByLabelText("Lokasi"), { target: { value: "Bandung" } });
+  await settle();
+  pending[1]("Hasil baru");
+  pending[0]("Hasil lama");
+  await waitFor(() => expect(screen.getByText("Hasil baru")).toBeInTheDocument());
+  expect(screen.queryByText("Hasil lama")).not.toBeInTheDocument();
+});
+
+test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
+  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, sort: "price_desc" };
+  expect(fromParams(Object.fromEntries(toQuery(filters)), cities)).toEqual(filters);
+  expect(fromParams({ city: "bandung" }, cities).city).toBe("Bandung");
+  expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });
+  expect(isFiltered(EMPTY_FILTERS)).toBe(false);
+  expect(isFiltered({ ...EMPTY_FILTERS, sort: "price_asc" })).toBe(true);
+});

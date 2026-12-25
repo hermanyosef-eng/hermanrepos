@@ -1,0 +1,88 @@
+"use client";
+
+import { ArrowLeftRight } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { DashboardShell } from "@/components/DashboardShell";
+import { Toast } from "@/components/Toast";
+import { api } from "@/lib/api";
+import { OWNER_NAV, ownerNavId } from "@/lib/ownerNav";
+import { canOwnSpaces } from "@/lib/roles";
+import type { CancellationDetail } from "@/lib/types";
+import { useSession } from "@/lib/useSession";
+
+interface Owner {
+  /** Dashboard sudah memuat daftar pembatalan, jadi jumlah yang perlu dijawab dikirim ke sidebar. */
+  setWaiting: (list: CancellationDetail[]) => void;
+  /** Pesan sukses yang tetap tampil setelah pindah halaman di dalam /owner. */
+  toast: (message: string) => void;
+}
+
+const OwnerContext = createContext<Owner>({ setWaiting: () => undefined, toast: () => undefined });
+export const useOwner = () => useContext(OwnerContext);
+
+/** Kerangka area space owner, dengan sidebar di sisi yang berlawanan dari admin. */
+export function OwnerShell({ children }: { children: ReactNode }) {
+  const t = useTranslations();
+  const session = useSession();
+  const pathname = usePathname();
+  const current = ownerNavId(pathname, useSearchParams());
+  const [waiting, setWaiting] = useState(0);
+  const [message, setMessage] = useState<string | null>(null);
+  const [owner] = useState<Owner>(() => ({
+    setWaiting: (list) => setWaiting(list.filter((c) => c.status === "PENDING_OWNER").length),
+    toast: setMessage,
+  }));
+
+  const allowed = canOwnSpaces(session?.user);
+  const token = allowed ? session?.access_token : undefined;
+  const loads = !!token && !pathname.startsWith("/owner/dashboard");
+  useEffect(() => {
+    if (!loads) return;
+    api<CancellationDetail[]>("/owner/cancellations", { token })
+      .then(owner.setWaiting)
+      .catch(() => undefined); // Angka di menu hanya pelengkap; dashboard menampilkan error-nya sendiri.
+  }, [loads, token, pathname, owner]);
+
+  if (session === undefined) return null;
+  // Hanya terjadi kalau sesinya berakhir saat halaman ini terbuka; selain itu server sudah membalas 403.
+  if (!token) {
+    return (
+      <main className="mx-auto grid w-full max-w-6xl flex-1 content-start justify-items-start gap-4 p-6">
+        <h1>{t("owner.title")}</h1>
+        <Link href={`/auth?next=${pathname}`} className="btn">
+          {t("owner.signIn")}
+        </Link>
+      </main>
+    );
+  }
+
+  const title =
+    pathname === "/owner/spaces/new" ? t("meta.ownerSpaceNew") : pathname.endsWith("/edit") ? t("meta.ownerSpaceEdit") : t(`owner.tab-${current}`);
+  return (
+    <DashboardShell
+      side="end"
+      title={title}
+      token={token}
+      sidebar={{
+        label: t("owner.sections"),
+        home: { href: "/owner/dashboard", label: t("nav.ownerDashboard") },
+        badge: t("nav.groupOwner"),
+        items: OWNER_NAV.map(({ id, href, icon }) => ({
+          href,
+          label: t(`owner.tab-${id}`),
+          icon,
+          current: id === current,
+          count: id === "bookings" ? waiting : 0,
+          countLabel: t("owner.waiting", { count: waiting }),
+        })),
+        back: { label: t("owner.switchToCustomer"), icon: ArrowLeftRight, prominent: true },
+      }}
+    >
+      <OwnerContext value={owner}>{children}</OwnerContext>
+      <Toast message={message} onClose={() => setMessage(null)} />
+    </DashboardShell>
+  );
+}

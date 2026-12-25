@@ -1,0 +1,78 @@
+import { LogOut, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useLogout } from "@/lib/logout";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { LogoLockinSpace } from "./LogoLockinSpace";
+import { ThemeToggle } from "./ThemeToggle";
+
+export interface SidebarProps {
+  /** Nama menu untuk pembaca layar. */
+  label: string;
+  home: { href: string; label: string };
+  /** Role atau area yang sedang dipakai. */
+  badge: string;
+  items: {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    current: boolean;
+    /** Yang menunggu tindakan. countLabel dibacakan sebagai pengganti angkanya. */
+    count?: number;
+    countLabel?: string;
+  }[];
+  /** Jalan keluar ke website biasa. prominent memberinya bentuk tombol. */
+  back: { label: string; icon: LucideIcon; prominent?: boolean };
+  onNavigate?: () => void;
+}
+
+const ITEM =
+  "flex min-h-11 w-full items-center gap-3 rounded-full px-4 py-2 text-start font-semibold transition-all duration-300 active:scale-[0.98] not-aria-[current=page]:hover:bg-zinc-900/[0.07] aria-[current=page]:bg-brand aria-[current=page]:text-on-brand dark:not-aria-[current=page]:hover:bg-white/10";
+
+export function Sidebar({ label, home, badge, items, back, onNavigate }: SidebarProps) {
+  const t = useTranslations("nav");
+  const { busy, logout } = useLogout();
+  return (
+    <div className="flex h-full flex-col gap-4">
+      <div className="grid justify-items-start gap-3 px-1">
+        <Link href={home.href} onClick={onNavigate} aria-label={home.label}>
+          <LogoLockinSpace className="h-10" withWordmark />
+        </Link>
+        <span className="badge-brand py-0.5 text-xs">{badge}</span>
+      </div>
+
+      <nav aria-label={label} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
+        <ul className="grid gap-1">
+          {items.map(({ href, label: text, icon: Icon, current, count = 0, countLabel }) => (
+            <li key={href}>
+              <Link href={href} aria-current={current ? "page" : undefined} onClick={onNavigate} className={ITEM}>
+                <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+                <span className="min-w-0 flex-1 leading-tight">{text}</span>{" "}
+                {count > 0 && (
+                  <span className="rounded-full bg-danger px-2 text-sm text-white" aria-label={countLabel}>
+                    {count}
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="relative grid gap-1 border-t border-zinc-900/10 pt-3 dark:border-white/10">
+        <Link href="/" onClick={onNavigate} className={back.prominent ? "btn-quiet mb-1 min-h-11 w-full justify-start gap-3" : ITEM}>
+          <back.icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+          <span className="min-w-0 flex-1 leading-tight">{back.label}</span>
+        </Link>
+        <button type="button" disabled={busy} onClick={logout} className={`${ITEM} disabled:opacity-45`}>
+          <LogOut className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
+          {busy ? t("signingOut") : t("signOut")}
+        </button>
+        <div className="mt-2 flex items-center gap-2 px-2">
+          <LanguageSwitcher up />
+          <ThemeToggle />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,42 @@
+package services
+
+import (
+	"context"
+	"time"
+
+	"lockinspace/auth-service/internal/models"
+)
+
+// Store adalah penyimpanan akun dan undangan. Implementasinya repository.Users; unit test memakai mock.
+type Store interface {
+	Create(ctx context.Context, name, username, email, hash, role string) (models.User, error)
+	SeedUser(ctx context.Context, id, name, email, hash, role string) error
+	SeedAccount(ctx context.Context, name, username, email, hash, role string) (bool, error)
+	ByLogin(ctx context.Context, login string) (models.User, error)
+	ByID(ctx context.Context, id string) (models.User, error)
+	List(ctx context.Context, search, role string) ([]models.User, error)
+	Lookup(ctx context.Context, ids []string) ([]models.UserSummary, error)
+	ActiveAdmins(ctx context.Context) ([]models.User, error)
+	Update(ctx context.Context, id string, in models.AdminUserInput) (models.User, error)
+	MarkVerified(ctx context.Context, id, email string) error
+	BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (models.User, error)
+	SetAvatar(ctx context.Context, id string, url *string) (old *string, err error)
+	SetPassword(ctx context.Context, id, hash string) error
+	SetActive(ctx context.Context, id string, active bool, sync func() error) (models.User, error)
+
+	RevokeToken(ctx context.Context, hash string, expires time.Time) error
+	TokenRevoked(ctx context.Context, hash string) (bool, error)
+
+	Balance(ctx context.Context, userID string) (models.Balance, error)
+	CreditRefund(ctx context.Context, in models.RefundInput) (credited bool, err error)
+
+	CreateInvitation(ctx context.Context, email, invitedBy, tokenHash string, expires time.Time) (models.Invitation, error)
+	AcceptInvitation(ctx context.Context, tokenHash, name, username, hash string) (models.User, error)
+}
+
+// Mailer mengirim email. Implementasinya mail.Sender.
+type Mailer interface {
+	SendVerification(to, name, link string) error
+	SendInvitation(to, inviter, link string) error
+	SendNotification(to, name, subject, body string) error
+}

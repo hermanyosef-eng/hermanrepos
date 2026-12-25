@@ -1,0 +1,331 @@
+//go:build integration
+
+package integration
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+	"regexp"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestAuthDanSeed(t *testing.T) {
+	admin := superadmin(t)
+	assert.Equal(t, "superadmin", admin.User.Role)
+	if env["ADMIN_USERNAME"] != "" {
+		assert.Equal(t, "superadmin", login(t, "/auth/admin/login", env["ADMIN_USERNAME"], env["ADMIN_PASSWORD"]).User.Role)
+	}
+	// Admin tidak bisa masuk lewat form login biasa.
+	call(t, http.StatusUnauthorized, http.MethodPost, "/auth/login", "",
+		map[string]string{"identifier": env["ADMIN_SEED_EMAIL"], "password": env["ADMIN_SEED_PASSWORD"]})
+
+	const invited = "co-admin@test.local"
+	call(t, http.StatusCreated, http.MethodPost, "/admin/invitations", admin.Token, map[string]string{"email": invited})
+	link := regexp.MustCompile(`/admin/invite#(\S+)`).FindStringSubmatch(mailbox.wait(t, invited, "/admin/invite#"))
+	require.Len(t, link, 2)
+	accept := map[string]string{"token": link[1], "full_name": "Co Admin", "password": password}
+	co := decode[account](t, call(t, http.StatusCreated, http.MethodPost, "/auth/admin/invitations/accept", "", accept))
+	assert.Equal(t, "co_admin", co.User.Role)
+	assert.Equal(t, invited, co.User.Email)
+	call(t, http.StatusGone, http.MethodPost, "/auth/admin/invitations/accept", "", accept) // token hanya sekali pakai
+
+	off := map[string]bool{"is_active": false}
+	e := call(t, http.StatusForbidden, http.MethodPatch, "/admin/users/"+admin.User.ID+"/status", co.Token, off)
+	assert.Equal(t, "FORBIDDEN", e.code())
+	call(t, http.StatusForbidden, http.MethodPatch, "/admin/users/"+admin.User.ID, co.Token, map[string]string{"name": "Diganti"})
+
+	// Space milik admin langsung tayang.
+	assert.True(t, listed(t, newSpace(t, co, 0)))
+
+	setActive(t, co.User.ID, false)
+	creds := map[string]string{"identifier": invited, "password": password}
+	assert.Equal(t, "ACCOUNT_INACTIVE", call(t, http.StatusForbidden, http.MethodPost, "/auth/admin/login", "", creds).code())
+	setActive(t, co.User.ID, true)
+	call(t, http.StatusOK, http.MethodPost, "/auth/admin/login", "", creds)
+}
+
+func TestCustomerNonaktif(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	setActive(t, customer.User.ID, false)
+	creds := map[string]string{"identifier": customer.User.Email, "password": password}
+	assert.Equal(t, "ACCOUNT_INACTIVE", call(t, http.StatusForbidden, http.MethodPost, "/auth/login", "", creds).code())
+	call(t, http.StatusUnauthorized, http.MethodGet, "/bookings/me", customer.Token, nil) // sesi lama dicabut gateway
+
+	// Token yang masih diingat gateway tetap ditolak booking-service.
+	status, e, err := send(http.MethodPost, bookingURL+"/api/v1/bookings", customer.Token, bookingBody(s, 10, 11))
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusForbidden, status)
+	assert.Equal(t, "ACCOUNT_INACTIVE", e.code())
+}
+
+func TestSpaceownerNonaktif(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	require.True(t, listed(t, s))
+	id := confirmedBooking(t, customer, s, 10, 12)
+
+	setActive(t, owner.User.ID, false)
+	assert.False(t, listed(t, s), "space harus hilang dari Explore")
+	b := findBooking(t, customer, id)
+	assert.Equal(t, "CONFIRMED", b.Status)
+	assert.False(t, b.SpaceAvailable)
+	assert.Equal(t, s.Slug, b.SpaceSlug, "customer masih bisa membuka detail space")
+	assert.False(t, get[space](t, "/spaces/"+s.Slug, "").IsAvailable)
+	e := call(t, http.StatusForbidden, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 14, 15))
+	assert.Equal(t, "SPACE_INACTIVE", e.code())
+
+	setActive(t, owner.User.ID, true)
+	assert.True(t, listed(t, s), "space tampil lagi setelah owner diaktifkan")
+	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 14, 15))
+}
+
+func TestDoubleBooking(t *testing.T) {
+	s := newSpace(t, register(t, "PROVIDER"), 0)
+	customers := []account{register(t, "RENTER"), register(t, "RENTER")}
+
+	// Diulang di beberapa jam supaya kedua request benar-benar sempat berebut.
+	for hour := 9; hour < 20; hour++ {
+		var wg sync.WaitGroup
+		statuses, codes, errs := make([]int, 2), make([]string, 2), make([]error, 2)
+		start := make(chan struct{})
+		for i, c := range customers {
+			wg.Go(func() {
+				<-start
+				var e envelope
+				statuses[i], e, errs[i] = send(http.MethodPost, gatewayURL+"/api/v1/bookings", c.Token, bookingBody(s, hour, hour+1))
+				codes[i] = e.code()
+			})
+		}
+		close(start)
+		wg.Wait()
+		require.NoError(t, errs[0])
+		require.NoError(t, errs[1])
+		assert.ElementsMatch(t, []int{http.StatusCreated, http.StatusConflict}, statuses, "jam %d", hour)
+		assert.Contains(t, codes, "SLOT_TAKEN")
+	}
+	call(t, http.StatusConflict, http.MethodPost, "/bookings", customers[0].Token, bookingBody(s, 18, 21)) // beririsan sebagian
+	call(t, http.StatusCreated, http.MethodPost, "/bookings", customers[0].Token, bookingBody(s, 20, 21))  // menempel, boleh
+}
+
+func TestBufferAntarBooking(t *testing.T) {
+	s, customer := newSpace(t, register(t, "PROVIDER"), 30), register(t, "RENTER")
+	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 12, 14))
+
+	slots := get[struct {
+		Slots []struct {
+			StartTime time.Time `json:"start_time"`
+			Available bool      `json:"available"`
+		} `json:"slots"`
+	}](t, fmt.Sprintf("/spaces/%s/availability?date=%s&duration=1", s.ID, at(9).Format(time.DateOnly)), "").Slots
+	free := []int{}
+	for _, x := range slots {
+		if x.Available {
+			free = append(free, x.StartTime.In(at(0).Location()).Hour())
+		}
+	}
+	assert.Equal(t, []int{9, 10, 15, 16, 17, 18, 19, 20}, free)
+
+	// Aturan yang sama ditegakkan saat booking dibuat, bukan hanya di tampilan.
+	for _, h := range []int{11, 14} {
+		assert.Equal(t, "SLOT_TAKEN", call(t, http.StatusConflict, http.MethodPost, "/bookings", customer.Token, bookingBody(s, h, h+1)).code())
+	}
+	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 15, 16))
+}
+
+func TestPembatalanDuaPihak(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	id := confirmedBooking(t, customer, s, 10, 12)
+	reason := map[string]string{"reason": "Jadwal berubah"}
+	c := decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+id+"/cancel-request", customer.Token, reason))
+	assert.Equal(t, "PENDING_OWNER", c.Status)
+	call(t, http.StatusConflict, http.MethodPost, "/bookings/"+id+"/cancel-request", customer.Token, reason)
+
+	approve := map[string]string{"action": "approve"}
+	call(t, http.StatusForbidden, http.MethodPost, "/cancellations/"+c.ID+"/respond", customer.Token, approve) // bukan gilirannya
+	assert.Equal(t, "CONFIRMED", findBooking(t, customer, id).Status)
+	call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, approve)
+	assert.Equal(t, "CANCELLED", findBooking(t, customer, id).Status)
+	call(t, http.StatusConflict, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, approve)
+	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 10, 12)) // slotnya lepas
+}
+
+type notifications struct {
+	Cancellations []cancellation `json:"cancellations"`
+}
+
+func (n notifications) has(id string) bool {
+	return slices.ContainsFunc(n.Cancellations, func(c cancellation) bool { return c.ID == id })
+}
+
+func TestPembatalanKeAdminLewatRabbitMQ(t *testing.T) {
+	msgs := bindQueue(t, "cancellation.requires_admin")
+	expect := func(t *testing.T, c cancellation) {
+		t.Helper()
+		select {
+		case m := <-msgs:
+			var e struct {
+				ID   string `json:"id"`
+				Type string `json:"type"`
+				Data struct {
+					ID        string `json:"id"`
+					BookingID string `json:"booking_id"`
+					Reason    string `json:"reason"`
+				} `json:"data"`
+			}
+			require.NoError(t, json.Unmarshal(m.Body, &e))
+			assert.Equal(t, "cancellation.requires_admin", m.RoutingKey)
+			assert.Equal(t, "cancellation.requires_admin", e.Type)
+			assert.NotEmpty(t, e.ID)
+			assert.Equal(t, c.ID, e.Data.ID)
+			assert.Equal(t, c.BookingID, e.Data.BookingID)
+			assert.Equal(t, "Jadwal berubah", e.Data.Reason)
+		case <-time.After(10 * time.Second):
+			require.Fail(t, "event tidak masuk queue RabbitMQ")
+		}
+	}
+	reason := map[string]string{"reason": "Jadwal berubah"}
+	admin := superadmin(t)
+
+	t.Run("owner sudah nonaktif saat diajukan", func(t *testing.T) {
+		owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+		id := confirmedBooking(t, customer, newSpace(t, owner, 0), 10, 12)
+		setActive(t, owner.User.ID, false)
+		c := decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+id+"/cancel-request", customer.Token, reason))
+		assert.Equal(t, "PENDING_ADMIN", c.Status)
+		expect(t, c)
+		mailbox.wait(t, env["ADMIN_SEED_EMAIL"], "Jadwal berubah")
+		assert.True(t, get[notifications](t, "/admin/notifications", admin.Token).has(c.ID))
+
+		call(t, http.StatusForbidden, http.MethodGet, "/admin/notifications", customer.Token, nil)
+		call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", admin.Token, map[string]string{"action": "approve"})
+		assert.Equal(t, "CANCELLED", findBooking(t, customer, id).Status)
+		assert.False(t, get[notifications](t, "/admin/notifications", admin.Token).has(c.ID))
+	})
+	t.Run("owner dinonaktifkan setelah diajukan", func(t *testing.T) {
+		owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+		id := confirmedBooking(t, customer, newSpace(t, owner, 0), 10, 12)
+		c := decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+id+"/cancel-request", customer.Token, reason))
+		require.Equal(t, "PENDING_OWNER", c.Status)
+		setActive(t, owner.User.ID, false)
+		assert.Equal(t, "PENDING_ADMIN", findBooking(t, customer, id).Cancellation.Status)
+		expect(t, c)
+	})
+}
+
+type analytics struct {
+	TotalViews           int64 `json:"total_views"`
+	TotalBookings        int64 `json:"total_bookings"`
+	ActiveBookings       int64 `json:"active_bookings"`
+	PendingCancellations int64 `json:"pending_cancellations"`
+}
+
+type finance struct {
+	TotalRevenue  int64 `json:"total_revenue"`
+	PendingPayout int64 `json:"pending_payout"`
+	TotalRefunded int64 `json:"total_refunded"`
+	Transactions  []struct {
+		BookingID    string `json:"booking_id"`
+		Amount       int64  `json:"amount"`
+		PayoutStatus string `json:"payout_status"`
+	} `json:"transactions"`
+}
+
+func TestAnalyticsDanFinance(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	assert.Equal(t, analytics{}, get[analytics](t, "/owner/analytics", owner.Token))
+
+	for _, viewer := range []string{"", "", customer.Token, owner.Token} { // kunjungan owner sendiri tidak dihitung
+		call(t, http.StatusOK, http.MethodPost, "/spaces/"+s.Slug+"/views", viewer, nil)
+	}
+	first := confirmedBooking(t, customer, s, 10, 12)
+	second := confirmedBooking(t, customer, s, 13, 16)
+	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 18, 19)) // belum dibayar, tidak dihitung
+
+	assert.Equal(t, analytics{TotalViews: 3, TotalBookings: 2, ActiveBookings: 2}, get[analytics](t, "/owner/analytics", owner.Token))
+	f := get[finance](t, "/owner/finance", owner.Token)
+	assert.Equal(t, int64(5*pricePerHour), f.TotalRevenue)
+	assert.Equal(t, f.TotalRevenue, f.PendingPayout, "sesi belum selesai, jadi masih ditahan")
+	assert.Zero(t, f.TotalRefunded)
+	require.Len(t, f.Transactions, 2)
+	var sum int64
+	for _, x := range f.Transactions {
+		sum += x.Amount
+		assert.Contains(t, []string{first, second}, x.BookingID)
+	}
+	assert.Equal(t, f.TotalRevenue, sum)
+
+	// Refund mengurangi pendapatan.
+	c := decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+first+"/cancel-request", customer.Token, map[string]string{"reason": "Jadwal berubah"}))
+	assert.Equal(t, int64(1), get[analytics](t, "/owner/analytics", owner.Token).PendingCancellations)
+	call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": "approve"})
+	f = get[finance](t, "/owner/finance", owner.Token)
+	assert.Equal(t, int64(3*pricePerHour), f.TotalRevenue)
+	assert.Equal(t, int64(2*pricePerHour), f.TotalRefunded)
+	assert.Equal(t, int64(1), get[analytics](t, "/owner/analytics", owner.Token).TotalBookings)
+
+	assert.Zero(t, get[finance](t, "/owner/finance", register(t, "PROVIDER").Token).TotalRevenue, "owner lain tidak melihat angka ini")
+	call(t, http.StatusForbidden, http.MethodGet, "/owner/finance", customer.Token, nil)
+}
+
+func TestWebhookTanpaSignature(t *testing.T) {
+	status, e, err := send(http.MethodPost, bookingURL+"/internal/webhooks/payment", "", map[string]string{"status": "PAID"})
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusUnauthorized, status)
+	assert.Equal(t, "INVALID_SIGNATURE", e.code())
+}
+
+func TestFilterDanUrutanSpace(t *testing.T) {
+	owner := register(t, "PROVIDER")
+	const city = "Kota Uji Filter"
+	add := func(title string, price, capacity, minHours int, city string) string {
+		return newSpace(t, owner, 0, map[string]any{"title": title, "price_per_hour": price, "max_capacity": capacity,
+			"min_duration_hours": minHours, "location_city": city}).ID
+	}
+	small := add("Bilik Murah", 80_000, 4, 1, city)
+	large := add("Aula Mahal", 900_000, 200, 3, city)
+	mid := add("Studio Tengah", 250_000, 20, 2, "kota uji filter") // beda huruf besar-kecil, kota yang sama
+	elsewhere := add("Bilik Murah Lain", 80_000, 4, 1, "Kota Uji Lain")
+
+	search := func(query string) []string {
+		ids := []string{}
+		for _, s := range get[[]space](t, "/spaces?city="+url.QueryEscape(city)+query, "") {
+			ids = append(ids, s.ID)
+		}
+		return ids
+	}
+	assert.Equal(t, []string{mid, large, small}, search(""), "default: terbaru dulu, kota lain tidak ikut")
+	assert.Equal(t, []string{small, mid, large}, search("&sort=price_asc"))
+	assert.Equal(t, []string{large, mid, small}, search("&sort=price_desc"))
+	assert.Equal(t, []string{small, mid, large}, search("&sort=capacity_asc"))
+	assert.Equal(t, []string{large, mid, small}, search("&sort=capacity_desc"))
+
+	assert.Equal(t, []string{mid, large}, search("&min_price=250000&sort=price_asc"), "batas harga ikut dihitung")
+	assert.Equal(t, []string{small, mid}, search("&max_price=250000&sort=price_asc"))
+	assert.Equal(t, []string{mid}, search("&min_price=100000&max_price=500000"))
+	assert.Empty(t, search("&min_price=500000&max_price=100000"))
+	assert.Equal(t, []string{small, mid}, search("&min_duration=2&sort=price_asc"))
+	assert.Equal(t, []string{mid, large}, search("&min_capacity=20&sort=price_asc"))
+	assert.Equal(t, []string{small}, search("&q=bilik"))
+
+	assert.Equal(t, "INVALID_QUERY", call(t, http.StatusBadRequest, http.MethodGet, "/spaces?sort=acak", "", nil).code())
+
+	cities := get[[]string](t, "/cities", "")
+	assert.Contains(t, cities, city)
+	assert.NotContains(t, cities, "kota uji filter")
+	require.True(t, slices.IsSortedFunc(cities, func(a, b string) int { return strings.Compare(strings.ToLower(a), strings.ToLower(b)) }))
+
+	call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+elsewhere, superadmin(t).Token, map[string]bool{"is_active": false})
+	assert.NotContains(t, get[[]string](t, "/cities", ""), "Kota Uji Lain", "kota tanpa space tayang tidak ditawarkan")
+}

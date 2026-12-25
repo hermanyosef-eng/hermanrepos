@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout (simulasi)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-h-screen bg-sky-50 text-slate-900 grid place-items-center p-4 font-sans">
+  <main class="w-full max-w-md bg-white border border-slate-300 rounded-lg overflow-hidden">
+    <p class="bg-amber-300 px-6 py-2 text-sm font-medium">Mode simulasi. Tidak ada uang yang berpindah.</p>
+    <div class="p-6">
+      <h1 class="text-lg font-semibold">MockPay</h1>
+      <p class="mt-4 text-slate-600">{{.Charge.Description}}</p>
+      <p class="mt-1 text-4xl font-bold tabular-nums">{{.Charge.AmountIDR}}</p>
+      <p class="mt-2 text-sm text-slate-500 break-all">Ref: {{.Charge.Ref}}</p>
+
+      {{if .Error}}<p role="alert" class="mt-5 bg-red-100 text-red-900 p-3 rounded">{{.Error}}</p>{{end}}
+
+      {{if eq .Charge.Status "PENDING"}}
+      <form method="post" class="mt-6">
+        <fieldset class="grid gap-2">
+          <legend class="mb-2 font-medium">Metode pembayaran</legend>
+          <label class="flex gap-3 border border-slate-300 rounded p-3 has-checked:border-sky-700 has-checked:bg-sky-50"><input type="radio" name="method" value="QRIS" checked> QRIS</label>
+          <label class="flex gap-3 border border-slate-300 rounded p-3 has-checked:border-sky-700 has-checked:bg-sky-50"><input type="radio" name="method" value="Virtual Account"> Virtual Account</label>
+          <label class="flex gap-3 border border-slate-300 rounded p-3 has-checked:border-sky-700 has-checked:bg-sky-50"><input type="radio" name="method" value="E-Wallet"> E-Wallet</label>
+        </fieldset>
+        <button name="result" value="success" class="mt-6 w-full rounded bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 cursor-pointer">Simulate Payment Success</button>
+        <button name="result" value="failure" class="mt-2 w-full rounded text-slate-700 hover:bg-slate-100 py-3 cursor-pointer">Simulate Payment Failure</button>
+      </form>
+      {{else}}
+      <p role="status" class="mt-6 p-4 rounded {{if eq .Charge.Status "PAID"}}bg-emerald-100 text-emerald-950{{else}}bg-red-100 text-red-950{{end}}">
+        {{if eq .Charge.Status "PAID"}}Pembayaran berhasil{{if .Charge.Method}} lewat {{.Charge.Method}}{{end}}. Booking kamu sudah dikonfirmasi.{{else}}Pembayaran gagal. Booking dibatalkan dan slotnya dibuka lagi.{{end}}
+      </p>
+      {{end}}
+      {{if .Charge.ReturnURL}}<a href="{{.Charge.ReturnURL}}" class="mt-4 block text-center text-sky-800 underline">Kembali ke LockinSpace</a>{{end}}
+    </div>
+  </main>
+</body>
+</html>

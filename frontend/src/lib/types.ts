@@ -1,0 +1,335 @@
+export type Role = "superadmin" | "co_admin" | "spaceowner" | "customer";
+
+export interface User {
+  id: string;
+  full_name: string;
+  username: string | null;
+  email: string;
+  role: Role;
+  is_verified: boolean;
+  /** Boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer. */
+  is_spaceowner: boolean;
+  business_name: string | null;
+  avatar_url: string | null;
+}
+
+export interface Session {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  user: User;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  icon: string;
+}
+
+export interface Media {
+  media_type: "VIDEO" | "IMAGE";
+  url: string;
+  sort_order: number;
+}
+
+export interface OperatingHours {
+  /** 0 = Minggu ... 6 = Sabtu. Hari yang tidak ada di daftar berarti tutup. */
+  day_of_week: number;
+  open_time: string;
+  close_time: string;
+}
+
+export interface SlotOption {
+  start_time: string;
+  end_time: string;
+  available: boolean;
+  reason?: "PAST" | "OUTSIDE_HOURS" | "BOOKED";
+}
+
+export interface Availability {
+  date: string;
+  timezone: string;
+  is_closed: boolean;
+  open_time?: string;
+  close_time?: string;
+  duration_hours: number;
+  total_price: number;
+  slots: SlotOption[];
+}
+
+export interface Space {
+  id: string;
+  provider_id: string;
+  category_id: string;
+  category_name: string;
+  category_slug: string;
+  title: string;
+  slug: string;
+  description: string;
+  area_sqm: number;
+  max_capacity: number;
+  price_per_hour: number;
+  min_duration_hours: number;
+  /** Jeda antar booking. */
+  buffer_minutes: number;
+  duration_step_hours: number;
+  location_city: string;
+  address: string;
+  is_active: boolean;
+  /** null berarti belum pernah disetujui admin. */
+  approved_at: string | null;
+  /** false jika pemiliknya nonaktif: detail masih bisa dibuka, tetapi tidak bisa dibooking. */
+  is_available: boolean;
+  media: Media[];
+  timezone: string;
+  operating_hours: OperatingHours[];
+  latitude: number | null;
+  longitude: number | null;
+  google_maps_url: string;
+  /** Hanya ada di halaman detail. */
+  owner?: { name: string; avatar_url: string | null };
+}
+
+export interface LandingTile {
+  id: string;
+  space_id: string;
+  title_override: string;
+  col_span: number;
+  row_span: number;
+  order_index: number;
+  is_visible: boolean;
+  space: Space;
+}
+
+export interface Highlight {
+  id: string;
+  title: string;
+  content: string;
+  banner_url: string;
+  is_published: boolean;
+}
+
+export interface Booking {
+  start_time: string;
+  end_time: string;
+  id: string;
+  space_id: string;
+  space_title: string;
+  duration_hours: number;
+  total_price: number;
+  status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
+}
+
+export interface Cancellation {
+  id: string;
+  booking_id: string;
+  requester_role: "customer" | "spaceowner";
+  reason: string;
+  status: "PENDING_OWNER" | "PENDING_CUSTOMER" | "PENDING_ADMIN" | "APPROVED" | "REJECTED";
+  created_at: string;
+}
+
+export interface MyBooking extends Booking {
+  /** Kosong jika halaman space tidak bisa dibuka. */
+  space_slug: string;
+  space_available: boolean;
+  cancellation: Cancellation | null;
+}
+
+export interface CancellationDetail extends Cancellation {
+  booking: Booking;
+  customer_name: string;
+  owner_name: string;
+}
+
+export interface AdminNotifications {
+  count: number;
+  cancellations: CancellationDetail[];
+}
+
+interface SpaceStats {
+  total_bookings: number;
+  active_bookings: number;
+  pending_cancellations: number;
+}
+
+export interface Analytics extends SpaceStats {
+  total_views: number;
+  spaces: (SpaceStats & { space_id: string; title: string; slug: string; views: number })[];
+}
+
+export interface Transaction {
+  booking_id: string;
+  space_title: string;
+  customer_name: string;
+  start_time: string;
+  end_time: string;
+  duration_hours: number;
+  amount: number;
+  payment_ref: string | null;
+  payout_status: "HELD" | "READY" | "REFUNDED";
+  cancellation_status: Cancellation["status"] | null;
+}
+
+export interface Finance {
+  total_revenue: number;
+  pending_payout: number;
+  total_refunded: number;
+  transactions: Transaction[];
+}
+
+export interface UserView {
+  id: string;
+  name: string;
+  username: string | null;
+  email: string;
+  location: string | null;
+  phone: string | null;
+  role: Role;
+  is_active: boolean;
+  created_at: string;
+  is_spaceowner: boolean;
+  business_name: string | null;
+  avatar_url: string | null;
+}
+
+export interface BalanceTransaction {
+  id: string;
+  type: "REFUND_CREDIT" | "BOOKING_DEBIT" | "TOPUP" | "WITHDRAWAL";
+  /** Selalu positif; arahnya ditentukan type. */
+  amount: number;
+  booking_id: string | null;
+  /** Nama space. */
+  description: string;
+  balance_after: number;
+  created_at: string;
+}
+
+/** Saldo customer, terpisah dari pendapatan space owner. */
+export interface Balance {
+  balance: number;
+  transactions: BalanceTransaction[];
+}
+
+export interface Profile extends UserView {
+  is_verified: boolean;
+}
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  link_url: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface NotificationList {
+  unread_count: number;
+  notifications: AppNotification[];
+}
+
+export interface Conversation {
+  id: string;
+  space_id: string;
+  space_title: string;
+  space_slug: string;
+  customer_id: string;
+  owner_id: string;
+}
+
+export interface ConversationView extends Conversation {
+  other_name: string;
+  other_avatar_url: string | null;
+  other_active: boolean;
+  last_message: string;
+  last_message_at: string | null;
+  unread_count: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  sender_id: string;
+  body: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface MessagePage {
+  messages: ChatMessage[];
+  has_more: boolean;
+}
+
+export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+export type TicketCategory = "booking" | "payment" | "refund" | "account" | "other";
+
+/** guest: pengirim tiket tanpa akun. */
+export type TicketRole = Role | "guest";
+
+export interface Ticket {
+  id: string;
+  /** null untuk tamu. */
+  user_id: string | null;
+  user_name: string;
+  user_role: TicketRole;
+  is_guest: boolean;
+  guest_name: string | null;
+  guest_email: string | null;
+  guest_phone: string | null;
+  subject: string;
+  category: TicketCategory;
+  status: TicketStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TicketMessage {
+  id: string;
+  sender_id: string | null;
+  sender_name: string;
+  sender_role: TicketRole;
+  body: string;
+  created_at: string;
+}
+
+export interface TicketDetail extends Ticket {
+  messages: TicketMessage[];
+}
+
+export type BlogCategory = "help" | "faq" | "privacy" | "pemberitahuan" | "artikel";
+
+/** Halaman /info yang diedit di /admin/pages, satu per bahasa. */
+export interface SitePage {
+  slug: string;
+  locale: string;
+  title: string;
+  /** Markdown. */
+  content: string;
+  updated_at: string;
+  /** null berarti masih isi bawaan. */
+  updated_by: string | null;
+  /** null juga kalau auth-service tidak menjawab atau akunnya sudah tidak ada. */
+  updated_by_name: string | null;
+}
+
+export interface PublicSitePage extends Pick<SitePage, "slug" | "locale" | "title" | "content" | "updated_at"> {
+  html: string;
+}
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  category: BlogCategory;
+  /** HTML. */
+  content: string;
+  cover_url: string;
+  status: "DRAFT" | "PUBLISHED";
+  published_at: string | null;
+  updated_at: string;
+}
+
+/** Baris di daftar artikel admin; isinya tidak ikut dikirim. */
+export type BlogPostSummary = Omit<BlogPost, "content">;

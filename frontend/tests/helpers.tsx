@@ -1,0 +1,136 @@
+import { render as renderPlain, type RenderOptions } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement } from "react";
+import { vi } from "vitest";
+import type { AppLocale } from "@/i18n/config";
+import ar from "../messages/ar.json";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+import id from "../messages/id.json";
+import ja from "../messages/ja.json";
+import zh from "../messages/zh.json";
+import type { Availability, Session, Space } from "@/lib/types";
+
+/** Router palsu yang dipakai semua komponen di test. */
+export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
+
+export const MESSAGES: Record<AppLocale, typeof en> = { en, id, ja, zh, fr, de, ar };
+
+export const inLocale = (locale: AppLocale, ui: ReactElement) => (
+  <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="Asia/Jakarta">
+    {ui}
+  </NextIntlClientProvider>
+);
+
+/** render dengan teks bahasa Indonesia. */
+export function render(ui: ReactElement, options?: RenderOptions) {
+  const result = renderPlain(inLocale("id", ui), options);
+  return { ...result, rerender: (next: ReactElement) => result.rerender(inLocale("id", next)) };
+}
+
+/** Menjawab request API dari tabel "METHOD /path". Request yang tidak terdaftar membuat test gagal. */
+export function stubApi(routes: Record<string, unknown>) {
+  const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
+    const url = new URL(input);
+    const key = `${init?.method ?? "GET"} ${url.pathname.replace("/api/v1", "")}`;
+    if (!(key in routes)) throw new Error(`Request tidak terduga: ${key}`);
+    return Response.json({ success: true, message: "OK", data: routes[key], error: null });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+export const customer: Session = {
+  access_token: "token",
+  refresh_token: "refresh",
+  expires_in: 3600,
+  user: { id: "u1", full_name: "Raka", username: null, email: "raka@test.local", role: "customer", is_verified: true, is_spaceowner: false, business_name: null, avatar_url: null, created_at: "2026-01-01T00:00:00Z" },
+} as Session;
+
+export const space: Space = {
+  id: "s1",
+  provider_id: "o1",
+  category_id: "k1",
+  category_name: "Studio Musik",
+  category_slug: "music-studio",
+  title: "Ruang Gema",
+  slug: "ruang-gema",
+  description: "Studio latihan band.",
+  area_sqm: 30,
+  max_capacity: 8,
+  price_per_hour: 175000,
+  min_duration_hours: 1,
+  buffer_minutes: 0,
+  duration_step_hours: 1,
+  location_city: "Jakarta",
+  address: "Jl. Uji 1",
+  is_active: true,
+  approved_at: "2026-01-02T00:00:00Z",
+  is_available: true,
+  media: [],
+  timezone: "Asia/Jakarta",
+  operating_hours: [{ day_of_week: 1, open_time: "09:00", close_time: "12:00" }],
+  latitude: -6.2615,
+  longitude: 106.8106,
+  google_maps_url: "",
+};
+
+// 02.00 UTC adalah 09.00 WIB.
+export const availability: Availability = {
+  date: "2030-01-07",
+  timezone: "Asia/Jakarta",
+  is_closed: false,
+  open_time: "09:00",
+  close_time: "12:00",
+  duration_hours: 1,
+  total_price: 175000,
+  slots: [
+    { start_time: "2030-01-07T02:00:00Z", end_time: "2030-01-07T03:00:00Z", available: true },
+    { start_time: "2030-01-07T03:00:00Z", end_time: "2030-01-07T04:00:00Z", available: false, reason: "BOOKED" },
+    { start_time: "2030-01-07T04:00:00Z", end_time: "2030-01-07T05:00:00Z", available: false, reason: "PAST" },
+  ],
+};
+
+/** XMLHttpRequest palsu. Test menentukan sendiri progress dan jawabannya. */
+export class FakeXHR {
+  static sent: FakeXHR[] = [];
+  upload: { onprogress?: (e: Partial<ProgressEvent>) => void; onload?: () => void } = {};
+  onload?: () => void;
+  onerror?: () => void;
+  onabort?: () => void;
+  status = 0;
+  responseText = "";
+  url = "";
+  headers: Record<string, string> = {};
+  open(_method: string, url: string) {
+    this.url = url;
+  }
+  setRequestHeader(key: string, value: string) {
+    this.headers[key] = value;
+  }
+  send() {
+    FakeXHR.sent.push(this);
+  }
+  abort() {
+    this.onabort?.();
+  }
+  progress(loaded: number, total: number) {
+    this.upload.onprogress?.({ lengthComputable: true, loaded, total });
+  }
+  reply(status: number, data: unknown, code?: string) {
+    this.upload.onload?.();
+    this.status = status;
+    this.responseText = JSON.stringify({ success: !code, message: "", data, error: code ? { code } : null });
+    this.onload?.();
+  }
+}
+
+export function stubXHR() {
+  FakeXHR.sent = [];
+  vi.stubGlobal("XMLHttpRequest", FakeXHR);
+  return FakeXHR.sent;
+}
+
+/** JWT tanpa tanda tangan yang sah; cukup untuk kode yang hanya membaca isinya. */
+export const jwt = (claims: object) => `h.${btoa(JSON.stringify(claims)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")}.s`;

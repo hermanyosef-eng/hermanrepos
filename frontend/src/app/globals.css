@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token dari docs/DESIGN.md bagian 3 dan 4. Zinc untuk kerangka, brand untuk aksi, warna kategori di lib/categories.ts. */
+
+/* Berganti sendiri di dark mode, jadi bg-brand dan text-on-brand tidak butuh pasangan dark:. */
+:root {
+  --brand: #6d28d9;
+  --brand-hover: #5b21b6;
+  --on-brand: #ffffff;
+}
+.dark {
+  --brand: #ccff00;
+  --brand-hover: #d9ff4d;
+  --on-brand: #09090b;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+}
+
+@theme {
+  --color-paper: #fafafa;
+  --color-ink: #18181b;
+  --color-gold: #e5c07b;
+  --color-danger: #e11d48;
+  --color-danger-soft: #fb7185;
+  --font-sans: var(--font-jakarta), "Hiragino Sans", "PingFang SC", "Yu Gothic UI", "Microsoft YaHei UI", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply font-sans tabular-nums antialiased;
+  }
+  /* Font sistem yang sesuai bahasanya, karena bentuk beberapa kanji berbeda antara Jepang dan Mandarin. */
+  html:lang(ja) body {
+    font-family: var(--font-jakarta), "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  }
+  html:lang(zh) body {
+    font-family: var(--font-jakarta), "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  }
+  html:lang(ar) body {
+    font-family: var(--font-arabic), sans-serif;
+  }
+  /* Huruf Arab bersambung; jarak antar huruf memutus sambungannya. */
+  html:lang(ar) * {
+    letter-spacing: 0 !important;
+  }
+  th {
+    text-align: start;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-lg font-semibold tracking-[-0.02em] text-balance;
+  }
+  h1 {
+    @apply text-3xl md:text-4xl;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  option {
+    @apply bg-white text-ink dark:bg-zinc-900 dark:text-paper;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- iOS Frosted Glass ----------
+   Aturan lengkap di docs/DESIGN.md. Radius: panel 28px, media dan kartu list 24px, input dan slot rounded-2xl, tombol rounded-full.
+   Ditulis sebagai @utility supaya kelas lain di elemen yang sama (py-2, aria-pressed:bg-*) bisa menimpanya. */
+
+/* Kanvas dengan ambient glow multi-warna di balik kaca */
+@utility ios-canvas {
+  @apply bg-[#F6F6F9] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-50;
+  background-image:
+    radial-gradient(at 12% 14%, rgba(124, 58, 237, 0.14) 0px, transparent 42%),
+    radial-gradient(at 88% 18%, rgba(204, 255, 0, 0.10) 0px, transparent 40%),
+    radial-gradient(at 80% 85%, rgba(14, 165, 233, 0.10) 0px, transparent 45%),
+    radial-gradient(at 20% 88%, rgba(244, 63, 94, 0.08) 0px, transparent 45%);
+  background-attachment: fixed;
+}
+
+/* Panel kaca utama (Card Booking, Bento Tile, Modal, Admin Panel) */
+@utility glass-panel {
+  @apply rounded-[28px] backdrop-blur-2xl backdrop-saturate-150
+         bg-white/65 dark:bg-zinc-900/55
+         border border-white/60 dark:border-white/10
+         shadow-[0_12px_40px_rgba(0,0,0,0.06)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.45)];
+}
+
+/* Navbar / Floating Search Bar / Tombol Pill */
+@utility glass-pill {
+  @apply rounded-full backdrop-blur-xl backdrop-saturate-150
+         bg-white/70 dark:bg-zinc-900/65
+         border border-white/70 dark:border-white/10
+         shadow-[0_8px_24px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)];
+}
+
+/* Input & Dropdown transparan ala iOS */
+@utility glass-input {
+  @apply rounded-2xl backdrop-blur-md
+         bg-black/[0.04] dark:bg-white/[0.07]
+         border border-transparent focus:border-violet-500/40 dark:focus:border-lime-300/40
+         outline-none transition-all duration-300
+         w-full px-4 py-3 text-base font-normal tracking-normal normal-case text-ink dark:text-paper placeholder:text-zinc-500 dark:placeholder:text-zinc-400
+         focus-visible:ring-2 focus-visible:ring-brand;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-full bg-brand px-6 py-3 font-semibold text-on-brand transition-all duration-300 hover:bg-brand-hover active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 dark:disabled:opacity-40;
+}
+
+@utility btn-danger {
+  @apply inline-flex items-center justify-center rounded-full bg-danger px-6 py-3 font-semibold text-white transition-all duration-300 hover:bg-rose-700 active:scale-[0.98] disabled:opacity-45 dark:bg-danger-soft dark:text-ink dark:hover:bg-rose-300;
+}
+
+/* Label kecil di atas input. `field` = label + input dalam satu <label>. */
+@utility field-label {
+  @apply text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase rtl:text-[13px] dark:text-zinc-400;
+}
+
+@utility field {
+  @apply field-label grid content-start gap-1.5;
+}
+
+@utility field-hint {
+  @apply text-sm font-normal tracking-normal normal-case;
+}
+
+/* Badge status. Pilihan warna per status ada di lib/status.ts; satu kartu cukup satu badge. */
+@utility badge-shape {
+  @apply inline-block rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap;
+}
+@utility badge {
+  @apply badge-shape bg-zinc-900/[0.06] dark:bg-white/10;
+}
+@utility badge-brand {
+  @apply badge-shape bg-violet-500/15 text-violet-700 dark:bg-lime-400/15 dark:text-lime-300;
+}
+@utility badge-success {
+  @apply badge-shape bg-emerald-500/15 text-emerald-800 dark:text-emerald-300;
+}
+@utility badge-warning {
+  @apply badge-shape bg-amber-500/15 text-amber-800 dark:text-amber-300;
+}
+@utility badge-danger {
+  @apply badge-shape bg-rose-500/15 text-rose-700 dark:text-rose-300;
+}
+
+@utility btn-quiet {
+  @apply glass-pill inline-flex items-center justify-center px-4 py-2 font-semibold transition-all duration-300 hover:bg-white/90 active:scale-[0.98] disabled:opacity-50 dark:hover:bg-white/15;
+}
+
+/* Isi HTML artikel dan halaman /info, juga area tulis di editor blog. */
+@utility rich-text {
+  @apply leading-relaxed wrap-anywhere;
+
+  & > * + * {
+    @apply mt-4;
+  }
+  & :is(h1, h2, h3, h4) {
+    @apply mt-8;
+  }
+  & :is(h1, .rich-title) {
+    @apply text-3xl;
+  }
+  & h2:not(.rich-title) {
+    @apply text-2xl;
+  }
+  & h3 {
+    @apply text-xl;
+  }
+  /* Warna stabilo selalu terang, jadi teksnya gelap juga di dark mode. */
+  & mark {
+    @apply rounded bg-amber-200 px-0.5 text-ink!;
+  }
+  & li > p + p {
+    @apply mt-2;
+  }
+  & > :first-child {
+    @apply mt-0;
+  }
+  & a {
+    @apply font-semibold underline decoration-brand decoration-2 underline-offset-4;
+  }
+  & ul {
+    @apply list-disc ps-6;
+  }
+  & ol {
+    @apply list-decimal ps-6;
+  }
+  & img {
+    @apply h-auto max-w-full rounded-[24px];
+  }
+  & iframe {
+    @apply aspect-video h-auto w-full rounded-[24px];
+  }
+  & blockquote {
+    @apply rounded-2xl bg-zinc-900/[0.05] p-4 dark:bg-white/10;
+  }
+  & pre {
+    @apply overflow-x-auto rounded-2xl bg-zinc-900/[0.05] p-4 dark:bg-white/10;
+  }
+  & table {
+    @apply block overflow-x-auto;
+  }
+  & :is(td, th) {
+    @apply border-t border-zinc-900/10 px-3 py-2 text-start dark:border-white/10;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Pengguna yang mematikan transparansi di sistemnya mendapat permukaan solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-pill,
+  .btn-quiet {
+    background-color: white;
+    backdrop-filter: none;
+  }
+  .dark :is(.glass-panel, .glass-pill, .btn-quiet) {
+    background-color: var(--color-ink);
+  }
+}

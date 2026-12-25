@@ -1,0 +1,37 @@
+import { useTranslations } from "next-intl";
+import { useFormat } from "./format";
+import type { NotificationList } from "./types";
+
+type Notification = NotificationList["notifications"][number];
+
+/** Backend menyimpan notifikasi dalam bahasa Indonesia. Yang ditulis orang (isi pesan, alasan) tetap apa adanya. */
+export function useNotificationText() {
+  const t = useTranslations("notifications");
+  const f = useFormat();
+  return (n: Notification): { title: string; body: string } => {
+    switch (n.type) {
+      case "booking.created": {
+        const renter = /^(.*) menunggu pembayaranmu\./s.exec(n.body);
+        if (renter) return { title: t("bookingCreated"), body: t("bookingCreatedBody", { space: renter[1] }) };
+        const owner = /^(.*) baru saja dibooking/s.exec(n.body);
+        if (owner) return { title: t("bookingReceived"), body: t("bookingReceivedBody", { space: owner[1] }) };
+        return n;
+      }
+      case "cancellation.requires_admin":
+        return { title: t("refund"), body: n.body };
+      case "refund.credited": {
+        const refund = /^Rp([\d.]+) dari (.*)$/s.exec(n.body);
+        if (!refund) return n;
+        return { title: t("refundCredited"), body: t("refundCreditedBody", { amount: f.rupiah(Number(refund[1].replaceAll(".", ""))), space: refund[2] }) };
+      }
+      case "message.received":
+        return { title: t("message", { name: n.title.replace(/^Pesan dari /, "") }), body: n.body };
+      case "ticket.created":
+        return { title: t("ticketCreated"), body: n.body };
+      case "ticket.replied":
+        return { title: t("ticket"), body: n.body };
+      default:
+        return n;
+    }
+  };
+}

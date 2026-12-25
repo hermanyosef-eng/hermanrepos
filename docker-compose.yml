@@ -1,0 +1,287 @@
+name: lockinspace
+
+x-go-service: &go-service
+  restart: unless-stopped
+  networks: [lockin]
+
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 5s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      <<: *healthcheck
+      # Lewat TCP: server sementara saat init hanya mendengarkan unix socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d booking_db"]
+    networks: [lockin]
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    # Data RabbitMQ disimpan per hostname, jadi namanya harus tetap.
+    hostname: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    networks: [lockin]
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    networks: [lockin]
+
+  auth-service:
+    <<: *go-service
+    build: ./services/auth-service
+    environment:
+      PORT: "8001"
+      APP_ENV: ${APP_ENV}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DATABASE_URL: ${AUTH_DB_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN}
+      ADMIN_SEED_EMAIL: ${ADMIN_SEED_EMAIL}
+      ADMIN_SEED_PASSWORD: ${ADMIN_SEED_PASSWORD}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SPACEOWNER_USERNAME: ${SPACEOWNER_USERNAME:-}
+      SPACEOWNER_PASSWORD: ${SPACEOWNER_PASSWORD:-}
+      CUSTOMER_USERNAME: ${CUSTOMER_USERNAME:-}
+      CUSTOMER_PASSWORD: ${CUSTOMER_PASSWORD:-}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
+      BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME}
+      PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA}
+      SEED_FILE: /seed/seed_users.json
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      # Foto profil ditulis di sini dan disajikan space-service lewat /media.
+      - uploads:/data/uploads
+      - ./docs/seed:/seed:ro
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      postgres: { condition: service_healthy }
+      mailhog: { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8001/health"]
+
+  space-service:
+    <<: *go-service
+    build: ./services/space-service
+    environment:
+      PORT: "8002"
+      APP_ENV: ${APP_ENV}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DATABASE_URL: ${SPACE_DB_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA}
+      SEED_FILE: /seed/seed_data.json
+      PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      UPLOAD_DIR: /data/uploads
+      # Opsional: artikel blog disalin ke WordPress kalau user dan Application Password diisi.
+      WORDPRESS_API_URL: ${WORDPRESS_INTERNAL_API_URL}
+      WORDPRESS_APP_USER: ${WORDPRESS_APP_USER:-}
+      WORDPRESS_APP_PASSWORD: ${WORDPRESS_APP_PASSWORD:-}
+    volumes:
+      - uploads:/data/uploads
+      - ./docs/seed:/seed:ro
+    ports:
+      - "127.0.0.1:8002:8002"
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8002/health"]
+
+  booking-service:
+    <<: *go-service
+    build: ./services/booking-service
+    environment:
+      PORT: "8003"
+      APP_ENV: ${APP_ENV}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DATABASE_URL: ${BOOKING_DB_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
+      PAYMENT_GATEWAY_URL: ${PAYMENT_GATEWAY_URL}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET}
+      PUBLIC_PAYMENT_URL: ${PUBLIC_PAYMENT_URL}
+      PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+      BOOKING_HOLD_MINUTES: ${BOOKING_HOLD_MINUTES}
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      space-service: { condition: service_healthy }
+      payment-mock-service: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8003/health"]
+
+  payment-mock-service:
+    <<: *go-service
+    build: ./services/payment-mock-service
+    environment:
+      PORT: "8004"
+      BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET}
+    ports:
+      - "8004:8004"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8004/health"]
+
+  wordpress-db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${WORDPRESS_DB_NAME}
+      MARIADB_USER: ${WORDPRESS_DB_USER}
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - wpdb:/var/lib/mysql
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    networks: [lockin]
+
+  wordpress:
+    image: wordpress:latest
+    restart: unless-stopped
+    environment: &wordpress-env
+      WORDPRESS_DB_HOST: wordpress-db
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      # "local" mengizinkan Application Password lewat http. Di production pakai https dan isi "production".
+      WP_ENVIRONMENT_TYPE: ${WP_ENVIRONMENT_TYPE:-local}
+    volumes:
+      - wpdata:/var/www/html
+    ports:
+      - "127.0.0.1:8085:80"
+    depends_on:
+      wordpress-db: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/wp-includes/images/blank.gif"]
+    networks: [lockin]
+
+  # Sekali jalan: memasang WordPress dan mengaktifkan REST API, lalu keluar.
+  wordpress-init:
+    image: wordpress:cli
+    user: "33:33" # www-data di image wordpress; image cli memakai uid lain
+    environment:
+      <<: *wordpress-env
+      WORDPRESS_ADMIN_USER: ${WORDPRESS_ADMIN_USER}
+      WORDPRESS_ADMIN_PASSWORD: ${WORDPRESS_ADMIN_PASSWORD}
+      WORDPRESS_ADMIN_EMAIL: ${WORDPRESS_ADMIN_EMAIL}
+      NEXT_PUBLIC_WORDPRESS_API_URL: ${NEXT_PUBLIC_WORDPRESS_API_URL}
+    volumes:
+      - wpdata:/var/www/html
+      - ./wordpress/init.sh:/init.sh:ro
+    command: ["sh", "/init.sh"]
+    depends_on:
+      wordpress: { condition: service_healthy }
+    networks: [lockin]
+
+  api-gateway:
+    <<: *go-service
+    build: ./services/api-gateway
+    environment:
+      PORT: "8000"
+      JWT_SECRET: ${JWT_SECRET}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
+      SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
+      BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE}
+    ports:
+      - "8000:8000"
+    depends_on:
+      auth-service: { condition: service_healthy }
+      space-service: { condition: service_healthy }
+      booking-service: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
+        NEXT_PUBLIC_WORDPRESS_API_URL: ${NEXT_PUBLIC_WORDPRESS_API_URL}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      INTERNAL_API_URL: ${INTERNAL_API_URL}
+      # Halaman private memeriksa sesi langsung ke sini sebelum dirender.
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
+      WORDPRESS_INTERNAL_API_URL: ${WORDPRESS_INTERNAL_API_URL}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+    networks: [lockin]
+
+volumes:
+  pgdata:
+  rabbitmqdata:
+  wpdb:
+  wpdata:
+  uploads:
+
+networks:
+  lockin:

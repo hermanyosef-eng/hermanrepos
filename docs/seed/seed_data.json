@@ -1,0 +1,642 @@
+{
+  "provider_id": "00000000-0000-4000-8000-000000000001",
+  "spaces": [
+    {
+      "slug": "ruang-gema",
+      "category_slug": "music-studio",
+      "title": "Ruang Gema",
+      "description": "Studio rekaman dan latihan band. Mixer analog, dinding gitar yang boleh dipakai, dan ruang kontrol yang kedap suara.",
+      "area_sqm": 42,
+      "max_capacity": 8,
+      "price_per_hour": 175000,
+      "min_duration_hours": 2,
+      "duration_step_hours": 1,
+      "location_city": "Jakarta",
+      "address": "Jl. Contoh Gema No. 1, Jakarta Selatan", "latitude": -6.2615, "longitude": 106.8106,
+      "tile": {
+        "col_span": 2,
+        "row_span": 2,
+        "order_index": 1,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/ruang-gema.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 0,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 1,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 2,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 6,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        }
+      ]
+    },
+    {
+      "slug": "panggung-merah",
+      "category_slug": "stage-performance",
+      "title": "Panggung Merah",
+      "description": "Panggung teater dengan tirai beludru merah, lampu sorot, dan ruang ganti di belakang panggung.",
+      "area_sqm": 220,
+      "max_capacity": 150,
+      "price_per_hour": 650000,
+      "min_duration_hours": 3,
+      "duration_step_hours": 3,
+      "location_city": "Yogyakarta",
+      "address": "Jl. Contoh Tirai No. 2, Yogyakarta", "latitude": -7.7956, "longitude": 110.3695,
+      "tile": {
+        "col_span": 2,
+        "row_span": 2,
+        "order_index": 2,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/panggung-merah.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1508700929628-666bc8bd84ea?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 0,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 2,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        },
+        {
+          "day_of_week": 6,
+          "open_time": "10:00",
+          "close_time": "23:00"
+        }
+      ]
+    },
+    {
+      "slug": "putih-polos",
+      "category_slug": "photo-studio",
+      "title": "Putih Polos",
+      "description": "Studio foto dengan cyclorama putih. Dua softbox dan satu lampu utama sudah termasuk.",
+      "area_sqm": 80,
+      "max_capacity": 15,
+      "price_per_hour": 225000,
+      "min_duration_hours": 2,
+      "duration_step_hours": 1,
+      "location_city": "Bandung",
+      "address": "Jl. Contoh Cahaya No. 3, Bandung", "latitude": -6.9034, "longitude": 107.6186,
+      "tile": {
+        "col_span": 2,
+        "row_span": 1,
+        "order_index": 3,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/putih-polos.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1604514628550-37477afdf4e3?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 1,
+          "open_time": "08:00",
+          "close_time": "21:00"
+        },
+        {
+          "day_of_week": 2,
+          "open_time": "08:00",
+          "close_time": "21:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "08:00",
+          "close_time": "21:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "08:00",
+          "close_time": "21:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "08:00",
+          "close_time": "21:00"
+        },
+        {
+          "day_of_week": 6,
+          "open_time": "08:00",
+          "close_time": "21:00"
+        }
+      ]
+    },
+    {
+      "slug": "obrolan-malam",
+      "category_slug": "podcast",
+      "title": "Obrolan Malam",
+      "description": "Ruang podcast untuk empat orang dengan mic kondensor dan boom arm di setiap kursi.",
+      "area_sqm": 18,
+      "max_capacity": 4,
+      "price_per_hour": 120000,
+      "min_duration_hours": 1,
+      "duration_step_hours": 1,
+      "location_city": "Surabaya",
+      "address": "Jl. Contoh Suara No. 4, Surabaya", "latitude": -7.2756, "longitude": 112.7378,
+      "tile": {
+        "col_span": 1,
+        "row_span": 1,
+        "order_index": 4,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/obrolan-malam.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 0,
+          "open_time": "00:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 1,
+          "open_time": "00:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 2,
+          "open_time": "00:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "00:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "00:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "00:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 6,
+          "open_time": "00:00",
+          "close_time": "24:00"
+        }
+      ]
+    },
+    {
+      "slug": "meja-kriya",
+      "category_slug": "workshop-space",
+      "title": "Meja Kriya",
+      "description": "Meja besar, cutting mat, dan alat potong lengkap. Pas buat kelas kolase, jilid buku, atau prakarya.",
+      "area_sqm": 60,
+      "max_capacity": 20,
+      "price_per_hour": 140000,
+      "min_duration_hours": 2,
+      "duration_step_hours": 1,
+      "location_city": "Yogyakarta",
+      "address": "Jl. Contoh Karya No. 5, Yogyakarta", "latitude": -7.8014, "longitude": 110.3647,
+      "tile": {
+        "col_span": 1,
+        "row_span": 1,
+        "order_index": 5,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/meja-kriya.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1431540015161-0bf868a2d407?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 0,
+          "open_time": "09:00",
+          "close_time": "18:00"
+        },
+        {
+          "day_of_week": 2,
+          "open_time": "09:00",
+          "close_time": "18:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "09:00",
+          "close_time": "18:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "09:00",
+          "close_time": "18:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "09:00",
+          "close_time": "18:00"
+        },
+        {
+          "day_of_week": 6,
+          "open_time": "09:00",
+          "close_time": "18:00"
+        }
+      ]
+    },
+    {
+      "slug": "meja-panjang",
+      "category_slug": "meeting-room",
+      "title": "Meja Panjang",
+      "description": "Ruang meeting dengan meja kayu utuh dan jendela besar menghadap kota. Layar dan papan tulis tersedia.",
+      "area_sqm": 35,
+      "max_capacity": 10,
+      "price_per_hour": 200000,
+      "min_duration_hours": 1,
+      "duration_step_hours": 1,
+      "location_city": "Jakarta",
+      "address": "Jl. Contoh Rapat No. 6, Jakarta Pusat", "latitude": -6.1865, "longitude": 106.8341,
+      "tile": {
+        "col_span": 2,
+        "row_span": 1,
+        "order_index": 6,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/meja-panjang.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1431540015161-0bf868a2d407?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 1,
+          "open_time": "08:00",
+          "close_time": "20:00"
+        },
+        {
+          "day_of_week": 2,
+          "open_time": "08:00",
+          "close_time": "20:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "08:00",
+          "close_time": "20:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "08:00",
+          "close_time": "20:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "08:00",
+          "close_time": "20:00"
+        }
+      ]
+    },
+    {
+      "slug": "lantai-dansa",
+      "category_slug": "dance-studio",
+      "title": "Lantai Dansa",
+      "description": "Studio tari dengan lantai kayu, jendela industrial tinggi, dan matras untuk pemanasan.",
+      "area_sqm": 110,
+      "max_capacity": 25,
+      "price_per_hour": 160000,
+      "min_duration_hours": 1,
+      "duration_step_hours": 1,
+      "location_city": "Bandung",
+      "address": "Jl. Contoh Gerak No. 7, Bandung", "latitude": -6.8915, "longitude": 107.6107,
+      "tile": {
+        "col_span": 2,
+        "row_span": 1,
+        "order_index": 7,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/lantai-dansa.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1508700929628-666bc8bd84ea?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 0,
+          "open_time": "07:00",
+          "close_time": "22:00"
+        },
+        {
+          "day_of_week": 1,
+          "open_time": "07:00",
+          "close_time": "22:00"
+        },
+        {
+          "day_of_week": 2,
+          "open_time": "07:00",
+          "close_time": "22:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "07:00",
+          "close_time": "22:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "07:00",
+          "close_time": "22:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "07:00",
+          "close_time": "22:00"
+        },
+        {
+          "day_of_week": 6,
+          "open_time": "07:00",
+          "close_time": "22:00"
+        }
+      ]
+    },
+    {
+      "slug": "aula-layar",
+      "category_slug": "stage-performance",
+      "title": "Aula Layar",
+      "description": "Aula gelap dengan layar besar untuk screening, talkshow, atau peluncuran karya.",
+      "area_sqm": 300,
+      "max_capacity": 200,
+      "price_per_hour": 850000,
+      "min_duration_hours": 3,
+      "duration_step_hours": 1,
+      "location_city": "Jakarta",
+      "address": "Jl. Contoh Layar No. 8, Jakarta Barat", "latitude": -6.1683, "longitude": 106.7588,
+      "tile": {
+        "col_span": 2,
+        "row_span": 1,
+        "order_index": 8,
+        "is_visible": true
+      },
+      "media": [
+        {
+          "media_type": "VIDEO",
+          "url": "/seed/aula-layar.mp4"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=1200&q=75&auto=format&fit=crop"
+        },
+        {
+          "media_type": "IMAGE",
+          "url": "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=1200&q=75&auto=format&fit=crop"
+        }
+      ],
+      "timezone": "Asia/Jakarta",
+      "operating_hours": [
+        {
+          "day_of_week": 0,
+          "open_time": "12:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 3,
+          "open_time": "12:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 4,
+          "open_time": "12:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 5,
+          "open_time": "12:00",
+          "close_time": "24:00"
+        },
+        {
+          "day_of_week": 6,
+          "open_time": "12:00",
+          "close_time": "24:00"
+        }
+      ]
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Kategori baru: Rooftop",
+      "content": "Punya atap kosong dengan view bagus? Daftarkan sekarang, kategori Rooftop sudah dibuka.",
+      "banner_url": "",
+      "is_published": true
+    }
+  ]
+}

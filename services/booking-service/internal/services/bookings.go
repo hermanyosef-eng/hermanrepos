@@ -1,0 +1,248 @@
+// Package services berisi alur pembuatan booking dan pembayaran.
+package services
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"time"
+
+	"lockinspace/booking-service/internal/config"
+	"lockinspace/booking-service/internal/events"
+	"lockinspace/booking-service/internal/models"
+)
+
+// RuleError adalah pelanggaran aturan booking yang aman ditampilkan ke user.
+type RuleError struct{ Msg string }
+
+func (e RuleError) Error() string { return e.Msg }
+
+// ErrRenterInactive: akun penyewa dinonaktifkan admin.
+var ErrRenterInactive = errors.New("akun penyewa nonaktif")
+
+// ErrOwnSpace: pemilik space yang juga customer mencoba menyewa space-nya sendiri.
+var ErrOwnSpace = errors.New("space milik sendiri")
+
+type Bookings struct {
+	cfg  config.Config
+	repo Store
+	bus  Publisher
+}
+
+func NewBookings(cfg config.Config, repo Store, bus Publisher) *Bookings {
+	return &Bookings{cfg, repo, bus}
+}
+
+// publish berjalan di belakang: RabbitMQ yang mati tidak boleh menggagalkan booking yang sudah tersimpan.
+func (s *Bookings) publish(eventType string, data any) {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := s.bus.Publish(ctx, eventType, data); err != nil {
+			slog.Error("event gagal dikirim", "event", eventType, "err", err)
+		}
+	}()
+}
+
+type Created struct {
+	Booking    models.Booking `json:"booking"`
+	PaymentURL string         `json:"payment_url"`
+	ExpiresAt  time.Time      `json:"expires_at"`
+}
+
+// Create: ambil aturan space -> validasi durasi dan jam operasional -> kunci slot -> buat tagihan.
+func (s *Bookings) Create(ctx context.Context, renterID, spaceID string, start, end time.Time) (Created, error) {
+	space, err := s.fetchSpace(ctx, spaceID)
+	if err != nil {
+		return Created{}, err
+	}
+	if space.OwnerID == renterID {
+		return Created{}, ErrOwnSpace
+	}
+	// Sesi yang baru dinonaktifkan bisa lolos dari gateway selama beberapa detik, jadi statusnya dicek lagi di sini.
+	renter, err := s.users(ctx, renterID)
+	if err != nil {
+		return Created{}, err
+	}
+	if !renter[renterID].IsActive {
+		return Created{}, ErrRenterInactive
+	}
+	hours, err := models.DurationHours(start, end, time.Now(), space)
+	if err != nil {
+		return Created{}, RuleError{err.Error()}
+	}
+	if err := space.CheckOpen(start, end); err != nil {
+		return Created{}, RuleError{err.Error()}
+	}
+	b, err := s.repo.Create(ctx, models.Booking{
+		SpaceID: space.ID, SpaceTitle: space.Title, RenterID: renterID, StartTime: start, EndTime: end,
+		DurationHours: hours, TotalPrice: models.TotalPrice(hours, space.PricePerHour),
+	}, space.Buffer())
+	if err != nil {
+		return Created{}, err
+	}
+	ref, path, err := s.createCharge(ctx, b)
+	if err == nil {
+		err = s.repo.SetPaymentRef(ctx, b.ID, ref)
+	}
+	if err != nil {
+		// Tanpa tagihan booking tidak bisa dibayar, jadi slotnya langsung dilepas.
+		if cErr := s.repo.Cancel(context.WithoutCancel(ctx), b.ID); cErr != nil {
+			slog.Error("gagal melepas slot", "booking_id", b.ID, "err", cErr)
+		}
+		return Created{}, err
+	}
+	b.PaymentRefID = &ref
+	s.publish(events.BookingCreated, struct {
+		models.Booking
+		OwnerID string `json:"owner_id"`
+	}{b, space.OwnerID})
+	return Created{b, s.cfg.PublicPaymentURL + path, b.CreatedAt.Add(s.cfg.HoldDuration)}, nil
+}
+
+type PaymentEvent struct {
+	PaymentRef string `json:"payment_ref"`
+	BookingID  string `json:"booking_id"`
+	Amount     int64  `json:"amount"`
+	Status     string `json:"status"`
+}
+
+func (s *Bookings) ApplyPayment(ctx context.Context, e PaymentEvent) error {
+	status, ok := map[string]string{"PAID": models.StatusConfirmed, "FAILED": models.StatusCancelled}[e.Status]
+	if !ok {
+		return RuleError{"Status pembayaran tidak dikenal"}
+	}
+	b, changed, err := s.repo.ApplyPayment(ctx, e.BookingID, e.PaymentRef, e.Amount, status)
+	if err != nil {
+		// PAID yang ditolak berarti uang masuk tanpa booking aktif: perlu refund di gateway sungguhan.
+		slog.Warn("webhook pembayaran ditolak", "ref", e.PaymentRef, "status", e.Status, "err", err)
+		return err
+	}
+	// changed false berarti webhook yang sama datang lagi; event-nya sudah pernah dikirim.
+	if changed && status == models.StatusConfirmed {
+		s.publish(events.PaymentSucceeded, b)
+		s.publish(events.NotificationSend, events.Notification{
+			UserID:  b.RenterID,
+			Subject: "Booking kamu sudah dikonfirmasi",
+			Body: fmt.Sprintf("Pembayaran untuk %s (%d jam) sudah kami terima dan jadwalmu sudah dikunci.\n\nLihat detailnya di %s/my-bookings",
+				b.SpaceTitle, b.DurationHours, s.cfg.PublicAppURL),
+		})
+	}
+	return nil
+}
+
+func (s *Bookings) Mine(ctx context.Context, renterID string) ([]models.MyBooking, error) {
+	list, err := s.repo.ByRenter(ctx, renterID)
+	if err != nil {
+		return nil, err
+	}
+	var ids, spaces []string
+	for _, b := range list {
+		ids, spaces = append(ids, b.ID), append(spaces, b.SpaceID)
+	}
+	cancellations, err := s.repo.LatestCancellations(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	info, err := s.spacesByID(ctx, spaces)
+	if err != nil { // Daftar booking tetap berguna tanpa link ke space.
+		slog.Warn("data space tidak bisa dimuat", "err", err)
+	}
+	out := make([]models.MyBooking, len(list))
+	for i, b := range list {
+		sp := info[b.SpaceID]
+		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, Cancellation: cancellations[b.ID]}
+		if sp.IsActive {
+			out[i].SpaceSlug = sp.Slug
+		}
+	}
+	return out, nil
+}
+
+// Availability adalah jawaban GET /spaces/:id/availability. Jam buka kosong berarti tutup.
+type Availability struct {
+	SpaceID       string              `json:"space_id"`
+	Date          string              `json:"date"`
+	Timezone      string              `json:"timezone"`
+	IsClosed      bool                `json:"is_closed"`
+	OpenTime      string              `json:"open_time,omitempty"`
+	CloseTime     string              `json:"close_time,omitempty"`
+	DurationHours int                 `json:"duration_hours"`
+	TotalPrice    int64               `json:"total_price"`
+	Slots         []models.SlotOption `json:"slots"`
+}
+
+// Availability menyusun slot satu space. hours 0 berarti durasi minimal space.
+func (s *Bookings) Availability(ctx context.Context, spaceID, date string, hours int) (Availability, error) {
+	space, err := s.fetchSpace(ctx, spaceID)
+	if err != nil {
+		return Availability{}, err
+	}
+	if hours == 0 {
+		hours = space.MinDurationHours
+	}
+	if err := space.CheckDuration(hours); err != nil {
+		return Availability{}, RuleError{err.Error()}
+	}
+	slots, err := s.slots(ctx, []models.SpaceRules{space}, date, hours)
+	if err != nil {
+		return Availability{}, err
+	}
+	out := Availability{
+		SpaceID: space.ID, Date: date, Timezone: space.Timezone, IsClosed: true, DurationHours: hours,
+		TotalPrice: models.TotalPrice(hours, space.PricePerHour), Slots: slots[space.ID],
+	}
+	day, _ := time.Parse(time.DateOnly, date) // Sudah divalidasi di s.slots.
+	if h := space.HoursOn(day); h != nil {
+		out.IsClosed, out.OpenTime, out.CloseTime = false, h.OpenTime, h.CloseTime
+	}
+	return out, nil
+}
+
+// AvailableSpaces mengembalikan ID space yang masih punya minimal satu slot kosong pada date.
+func (s *Bookings) AvailableSpaces(ctx context.Context, spaces []models.SpaceRules, date string, hours int) ([]string, error) {
+	slots, err := s.slots(ctx, spaces, date, hours)
+	if err != nil {
+		return nil, err
+	}
+	ids := []string{}
+	for _, sp := range spaces {
+		if slices.ContainsFunc(slots[sp.ID], func(o models.SlotOption) bool { return o.Available }) {
+			ids = append(ids, sp.ID)
+		}
+	}
+	return ids, nil
+}
+
+func (s *Bookings) slots(ctx context.Context, spaces []models.SpaceRules, date string, hours int) (map[string][]models.SlotOption, error) {
+	day, err := time.Parse(time.DateOnly, date)
+	if err != nil {
+		return nil, RuleError{"date harus berformat YYYY-MM-DD"}
+	}
+	ids := make([]string, len(spaces))
+	for i, sp := range spaces {
+		ids[i] = sp.ID
+	}
+	// Rentang dilebihkan supaya mencakup semua zona waktu dan slot yang melewati tengah malam.
+	busy, err := s.repo.Busy(ctx, ids, day.AddDate(0, 0, -1), day.Add(48*time.Hour+models.MaxDurationHours*time.Hour))
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	out := make(map[string][]models.SlotOption, len(spaces))
+	for _, sp := range spaces {
+		loc, err := sp.Location()
+		if err != nil {
+			return nil, err
+		}
+		h := hours
+		if h == 0 {
+			h = sp.MinDurationHours
+		}
+		local := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, loc)
+		out[sp.ID] = sp.Slots(local, h, busy[sp.ID], now)
+	}
+	return out, nil
+}

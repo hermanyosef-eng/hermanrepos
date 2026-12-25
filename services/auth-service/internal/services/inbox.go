@@ -1,0 +1,320 @@
+package services
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"strconv"
+	"time"
+
+	"lockinspace/auth-service/internal/events"
+	"lockinspace/auth-service/internal/models"
+	"lockinspace/auth-service/internal/repository"
+)
+
+// InboxStore menyimpan notifikasi, percakapan, dan tiket. Implementasinya repository.Inbox.
+type InboxStore interface {
+	SaveNotifications(ctx context.Context, eventID string, list []models.Notification) error
+	Notifications(ctx context.Context, userID string) (models.NotificationList, error)
+	ReadNotification(ctx context.Context, id, userID string) error
+	ReadAllNotifications(ctx context.Context, userID string) error
+	ReadNotificationsFor(ctx context.Context, userID, link string) error
+
+	OpenConversation(ctx context.Context, c models.Conversation) (models.Conversation, error)
+	Conversation(ctx context.Context, id string) (models.Conversation, error)
+	Conversations(ctx context.Context, userID string) ([]models.ConversationView, error)
+	Messages(ctx context.Context, conversationID, before string) (models.MessagePage, error)
+	ReadMessages(ctx context.Context, conversationID, readerID string) error
+	AddMessage(ctx context.Context, conversationID, senderID, body string) (models.ChatMessage, error)
+
+	CreateTicket(ctx context.Context, userID, role string, in models.TicketInput) (models.Ticket, error)
+	Ticket(ctx context.Context, id string) (models.Ticket, error)
+	TicketMessages(ctx context.Context, id string) ([]models.TicketMessage, error)
+	TicketsByUser(ctx context.Context, userID string) ([]models.Ticket, error)
+	Tickets(ctx context.Context, status, category string) ([]models.Ticket, error)
+	ReplyTicket(ctx context.Context, id, senderID, role, body string) (models.TicketMessage, error)
+	SetTicketStatus(ctx context.Context, id, status string) error
+}
+
+// UserReader adalah bagian Store yang dibutuhkan Inbox.
+type UserReader interface {
+	ByID(ctx context.Context, id string) (models.User, error)
+	ActiveAdmins(ctx context.Context) ([]models.User, error)
+}
+
+// Publisher mengirim event ke RabbitMQ. Implementasinya events.Client.
+type Publisher interface {
+	Publish(ctx context.Context, eventType string, data any) error
+}
+
+// Space adalah data space dari space-service yang dibutuhkan untuk memulai percakapan.
+type Space struct {
+	ID          string `json:"id"`
+	OwnerID     string `json:"provider_id"`
+	Title       string `json:"title"`
+	Slug        string `json:"slug"`
+	IsAvailable bool   `json:"is_available"`
+}
+
+type SpaceFinder interface {
+	Space(ctx context.Context, id string) (Space, error)
+}
+
+var (
+	ErrSpaceNotFound     = errors.New("space tidak ditemukan")
+	ErrSpaceInactive     = errors.New("space sedang tidak aktif")
+	ErrRecipientInactive = errors.New("lawan bicara nonaktif")
+	ErrOwnSpace          = errors.New("space milik sendiri")
+)
+
+// Inbox berisi notifikasi di aplikasi, chat customer dengan pemilik space, dan tiket bantuan.
+type Inbox struct {
+	store  InboxStore
+	users  UserReader
+	bus    Publisher
+	spaces SpaceFinder
+}
+
+func NewInbox(store InboxStore, users UserReader, bus Publisher, spaces SpaceFinder) *Inbox {
+	return &Inbox{store, users, bus, spaces}
+}
+
+// publish berjalan di belakang: RabbitMQ yang mati tidak boleh menggagalkan pesan yang sudah tersimpan.
+func (s *Inbox) publish(eventType string, data any) {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := s.bus.Publish(ctx, eventType, data); err != nil {
+			slog.Error("event gagal dikirim", "event", eventType, "err", err)
+		}
+	}()
+}
+
+// InboxEvents adalah event yang menghasilkan notifikasi di aplikasi.
+var InboxEvents = []string{events.BookingCreated, events.CancellationRequiresAdmin, events.MessageReceived, events.TicketCreated, events.TicketReplied, events.RefundCredited}
+
+func conversationLink(id string) string { return "/messages?c=" + id }
+func ticketLink(id string) string       { return "/help/tickets?t=" + id }
+func adminTicketLink(id string) string  { return "/admin/tickets?t=" + id }
+
+// HandleEvent menyimpan notifikasi untuk satu event. Aman diulang karena baris ganda ditolak lewat event ID.
+func (s *Inbox) HandleEvent(ctx context.Context, e events.Event) error {
+	list, err := s.notificationsFor(ctx, e)
+	if err != nil {
+		return err
+	}
+	for i := range list {
+		list[i].Type = e.Type
+	}
+	return s.store.SaveNotifications(ctx, e.ID, list)
+}
+
+func (s *Inbox) notificationsFor(ctx context.Context, e events.Event) ([]models.Notification, error) {
+	switch e.Type {
+	case events.BookingCreated:
+		var b events.Booking
+		if err := json.Unmarshal(e.Data, &b); err != nil {
+			return nil, err
+		}
+		list := []models.Notification{{UserID: b.RenterID, Title: "Booking dibuat",
+			Body: b.SpaceTitle + " menunggu pembayaranmu. Slot lepas sendiri kalau batas waktunya lewat.", LinkURL: "/my-bookings"}}
+		if b.OwnerID != "" {
+			list = append(list, models.Notification{UserID: b.OwnerID, Title: "Ada booking baru",
+				Body: b.SpaceTitle + " baru saja dibooking dan menunggu pembayaran.", LinkURL: "/owner/dashboard?tab=bookings"})
+		}
+		return list, nil
+
+	case events.CancellationRequiresAdmin:
+		var c events.Cancellation
+		if err := json.Unmarshal(e.Data, &c); err != nil {
+			return nil, err
+		}
+		admins, err := s.users.ActiveAdmins(ctx)
+		if err != nil {
+			return nil, err
+		}
+		var list []models.Notification
+		for _, u := range admins {
+			list = append(list, models.Notification{UserID: u.ID, Title: "Refund menunggu keputusanmu",
+				Body: c.SpaceTitle + ": " + shorten(c.Reason), LinkURL: "/admin/cancellations"})
+		}
+		return list, nil
+
+	case events.MessageReceived:
+		var m events.Message
+		if err := json.Unmarshal(e.Data, &m); err != nil {
+			return nil, err
+		}
+		return []models.Notification{{UserID: m.RecipientID, Title: "Pesan dari " + m.SenderName,
+			Body: m.SpaceTitle + ": " + shorten(m.Body), LinkURL: conversationLink(m.ConversationID)}}, nil
+
+	case events.TicketCreated:
+		var t events.Ticket
+		if err := json.Unmarshal(e.Data, &t); err != nil {
+			return nil, err
+		}
+		admins, err := s.users.ActiveAdmins(ctx)
+		if err != nil {
+			return nil, err
+		}
+		var list []models.Notification
+		for _, u := range admins {
+			list = append(list, models.Notification{UserID: u.ID, Title: "Tiket bantuan baru",
+				Body: t.SenderName + ": " + t.Subject, LinkURL: adminTicketLink(t.TicketID)})
+		}
+		return list, nil
+
+	case events.TicketReplied:
+		var t events.TicketReply
+		if err := json.Unmarshal(e.Data, &t); err != nil {
+			return nil, err
+		}
+		return []models.Notification{{UserID: t.UserID, Title: "Tiket bantuanmu dibalas",
+			Body: t.Subject + ": " + shorten(t.Body), LinkURL: ticketLink(t.TicketID)}}, nil
+
+	case events.RefundCredited:
+		var r events.Refund
+		if err := json.Unmarshal(e.Data, &r); err != nil {
+			return nil, err
+		}
+		return []models.Notification{{UserID: r.UserID, Title: "Refund masuk ke saldo",
+			Body: "Rp" + rupiah(r.Amount) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}}, nil
+	}
+	return nil, fmt.Errorf("event %q tidak dikenal", e.Type)
+}
+
+// shorten memotong isi pesan untuk cuplikan notifikasi.
+func shorten(s string) string {
+	const limit = 120
+	if r := []rune(s); len(r) > limit {
+		return string(r[:limit]) + "…"
+	}
+	return s
+}
+
+func (s *Inbox) Notifications(ctx context.Context, userID string) (models.NotificationList, error) {
+	return s.store.Notifications(ctx, userID)
+}
+
+func (s *Inbox) ReadNotification(ctx context.Context, id, userID string) error {
+	return s.store.ReadNotification(ctx, id, userID)
+}
+
+func (s *Inbox) ReadAllNotifications(ctx context.Context, userID string) error {
+	return s.store.ReadAllNotifications(ctx, userID)
+}
+
+// StartConversation membuat thread customer dengan pemilik space, atau mengembalikan yang sudah ada.
+func (s *Inbox) StartConversation(ctx context.Context, customerID, spaceID string) (models.Conversation, error) {
+	space, err := s.spaces.Space(ctx, spaceID)
+	if err != nil {
+		return models.Conversation{}, err
+	}
+	if space.OwnerID == customerID {
+		return models.Conversation{}, ErrOwnSpace
+	}
+	if !space.IsAvailable {
+		return models.Conversation{}, ErrSpaceInactive
+	}
+	return s.store.OpenConversation(ctx, models.Conversation{
+		SpaceID: space.ID, SpaceTitle: space.Title, SpaceSlug: space.Slug, CustomerID: customerID, OwnerID: space.OwnerID,
+	})
+}
+
+func (s *Inbox) Conversations(ctx context.Context, userID string) ([]models.ConversationView, error) {
+	return s.store.Conversations(ctx, userID)
+}
+
+// participant memuat percakapan dan lawan bicaranya. Untuk orang lain percakapan itu dianggap tidak ada.
+func (s *Inbox) participant(ctx context.Context, userID, id string) (models.Conversation, string, error) {
+	c, err := s.store.Conversation(ctx, id)
+	if err != nil {
+		return c, "", err
+	}
+	other, ok := c.Other(userID)
+	if !ok {
+		return models.Conversation{}, "", repository.ErrNotFound
+	}
+	return c, other, nil
+}
+
+// Messages mengembalikan satu halaman pesan. Membuka halaman terbaru sekaligus menandai pesan lawan bicara
+// dan notifikasinya sudah dibaca.
+func (s *Inbox) Messages(ctx context.Context, userID, id, before string) (models.MessagePage, error) {
+	if _, _, err := s.participant(ctx, userID, id); err != nil {
+		return models.MessagePage{}, err
+	}
+	if before == "" {
+		if err := s.store.ReadMessages(ctx, id, userID); err != nil {
+			return models.MessagePage{}, err
+		}
+		if err := s.store.ReadNotificationsFor(ctx, userID, conversationLink(id)); err != nil {
+			return models.MessagePage{}, err
+		}
+	}
+	return s.store.Messages(ctx, id, before)
+}
+
+func (s *Inbox) SendMessage(ctx context.Context, userID, id, body string) (models.ChatMessage, error) {
+	c, other, err := s.participant(ctx, userID, id)
+	if err != nil {
+		return models.ChatMessage{}, err
+	}
+	recipient, err := s.users.ByID(ctx, other)
+	if err != nil {
+		return models.ChatMessage{}, err
+	}
+	if !recipient.IsActive {
+		return models.ChatMessage{}, ErrRecipientInactive
+	}
+	sender, err := s.users.ByID(ctx, userID)
+	if err != nil {
+		return models.ChatMessage{}, err
+	}
+	m, err := s.store.AddMessage(ctx, id, userID, body)
+	if err != nil {
+		return m, err
+	}
+	s.publish(events.MessageReceived, events.Message{ID: m.ID, ConversationID: id, RecipientID: other,
+		SenderName: sender.FullName, SpaceTitle: c.SpaceTitle, Body: shorten(body)})
+	return m, nil
+}
+
+// SpaceClient mengambil data space dari space-service.
+type SpaceClient struct{ baseURL string }
+
+func NewSpaceClient(baseURL string) *SpaceClient { return &SpaceClient{baseURL} }
+
+func (c *SpaceClient) Space(ctx context.Context, id string) (Space, error) {
+	var out struct {
+		Data Space `json:"data"`
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/internal/spaces/"+id, nil)
+	if err != nil {
+		return out.Data, err
+	}
+	res, err := syncClient.Do(req)
+	if err != nil {
+		return out.Data, err
+	}
+	defer res.Body.Close()
+	switch res.StatusCode {
+	case http.StatusOK:
+		return out.Data, json.NewDecoder(res.Body).Decode(&out)
+	case http.StatusNotFound:
+		return out.Data, ErrSpaceNotFound
+	}
+	return out.Data, fmt.Errorf("space-service membalas %s", res.Status)
+}
+
+// rupiah menulis angka dengan pemisah ribuan titik: 160000 menjadi 160.000.
+func rupiah(n int64) string {
+	s := strconv.FormatInt(n, 10)
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "." + s[i:]
+	}
+	return s
+}

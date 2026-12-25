@@ -1,0 +1,73 @@
+import { useLocale } from "next-intl";
+import type { AppLocale } from "@/i18n/config";
+import type { OperatingHours } from "./types";
+
+function create(locale: AppLocale) {
+  // Angka Latin dipakai juga di bahasa Arab, supaya harga dan jam sama dengan halaman pembayaran.
+  const tag = locale === "ar" ? "ar-u-nu-latn" : locale;
+  const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag, options);
+  const number = new Intl.NumberFormat(tag, { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat(tag, { style: "percent" });
+  const megabyte = new Intl.NumberFormat(tag, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 });
+  const kilobyte = new Intl.NumberFormat(tag, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 });
+  // Spasi sempit pemisah ribuan Prancis tidak terlihat di Plus Jakarta Sans.
+  const digitsOf = (n: number) => number.format(n).replace(/\u202f/g, "\u00a0");
+  const time = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
+
+  const dateTime = date({ weekday: "long", day: "numeric", month: "long", ...time });
+  const clock = date(time);
+  const day = date({ day: "numeric", month: "short" });
+  const medium = date({ day: "numeric", month: "short", year: "numeric" });
+  const article = date({ day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+  // Tanggal YYYY-MM-DD dibaca sebagai UTC supaya tidak bergeser di zona waktu browser.
+  const plain = (options: Intl.DateTimeFormatOptions) => {
+    const f = date({ ...options, timeZone: "UTC" });
+    return (ymd: string) => f.format(new Date(`${ymd}T00:00:00Z`));
+  };
+  const weekdayLong = plain({ weekday: "long" });
+  const digits = date({ day: "numeric", timeZone: "UTC" });
+
+  /** "09:00" dari backend; bahasa Indonesia memakai titik. */
+  const clockText = (hhmm: string) => (locale === "id" ? hhmm.replace(":", ".") : hhmm);
+
+  return {
+    number: digitsOf,
+    /** 0 sampai 100. */
+    percent: (n: number) => percent.format(n / 100),
+    /** Satuannya mengikuti total, supaya "terkirim / total" mudah dibandingkan. */
+    fileSize: (bytes: number, total = bytes) => (total >= 1024 * 1024 ? megabyte.format(bytes / 1024 / 1024) : kilobyte.format(bytes / 1024)),
+    rupiah: (n: number) => `Rp${digitsOf(n)}`,
+    dateTime: (iso: string) => dateTime.format(new Date(iso)),
+    /** Jam saja untuk hari ini, selain itu tanggal dan jam. */
+    shortTime: (iso: string) => {
+      const d = new Date(iso);
+      return d.toDateString() === new Date().toDateString() ? clock.format(d) : `${day.format(d)}, ${clock.format(d)}`;
+    },
+    mediumDate: (iso: string) => medium.format(new Date(iso)),
+    articleDate: (iso: string) => article.format(new Date(iso)),
+    /** Nama hari; 0 = Minggu seperti di backend. 4 Januari 1970 adalah hari Minggu. */
+    dayName: (dayOfWeek: number) => weekdayLong(`1970-01-${String(4 + dayOfWeek).padStart(2, "0")}`),
+    weekdayShort: plain({ weekday: "short" }),
+    // Bahasa Jepang dan Mandarin menambahkan 日 di belakang angka; di lingkaran tanggal cukup angkanya.
+    dayNumber: (ymd: string) => digits.formatToParts(new Date(`${ymd}T00:00:00Z`)).find((p) => p.type === "day")?.value ?? "",
+    longDate: plain({ weekday: "long", day: "numeric", month: "long" }),
+    pillDate: plain({ day: "numeric", month: "short", year: "numeric" }),
+    clockText,
+    range: (h: Pick<OperatingHours, "open_time" | "close_time">) => `${clockText(h.open_time)} – ${clockText(h.close_time)}`,
+    /** Jam HH:MM di zona waktu space, apa pun zona waktu browser. */
+    clockIn: (timeZone: string, iso: string) => clockText(new Date(iso).toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" })),
+  };
+}
+
+export type Formats = ReturnType<typeof create>;
+
+const cache = new Map<AppLocale, Formats>();
+
+export function formats(locale: AppLocale): Formats {
+  const found = cache.get(locale) ?? create(locale);
+  cache.set(locale, found);
+  return found;
+}
+
+/** Format tanggal, jam, dan harga dalam bahasa yang dipilih. */
+export const useFormat = () => formats(useLocale());
