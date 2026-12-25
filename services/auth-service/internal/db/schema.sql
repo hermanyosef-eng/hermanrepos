@@ -187,9 +187,9 @@ END $$;
 CREATE TABLE IF NOT EXISTS kyc_verifications (
     id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id          uuid        NOT NULL REFERENCES users (id),
-    nik              varchar(32) NOT NULL CHECK (nik ~ '^[0-9]{16}$'),
-    ktp_image_url    text        NOT NULL,
-    selfie_ktp_url   text        NOT NULL,
+    id_number        varchar(64) NOT NULL,
+    id_document_url  text        NOT NULL,
+    selfie_with_id_url text      NOT NULL,
     photo_360_url    text        NOT NULL, -- JSON array: depan, kiri, kanan
     status           varchar(24) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'VERIFIED', 'REJECTED')),
     rejection_reason text,
@@ -197,6 +197,22 @@ CREATE TABLE IF NOT EXISTS kyc_verifications (
     submitted_at     timestamptz NOT NULL DEFAULT now(),
     reviewed_at      timestamptz
 );
+-- KYC untuk dokumen Indonesia, Australia, dan Jepang. Pengajuan lama semuanya KTP Indonesia, jadi nilai bawaannya sudah benar.
+-- Format id_number per dokumen diperiksa auth-service.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_schema = current_schema() AND table_name = 'kyc_verifications' AND column_name = 'nik') THEN
+        ALTER TABLE kyc_verifications DROP CONSTRAINT IF EXISTS kyc_verifications_nik_check;
+        ALTER TABLE kyc_verifications RENAME COLUMN nik TO id_number;
+        ALTER TABLE kyc_verifications RENAME COLUMN ktp_image_url TO id_document_url;
+        ALTER TABLE kyc_verifications RENAME COLUMN selfie_ktp_url TO selfie_with_id_url;
+        ALTER TABLE kyc_verifications ALTER COLUMN id_number TYPE varchar(64);
+    END IF;
+END $$;
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS country varchar(8) NOT NULL DEFAULT 'ID' CHECK (country IN ('ID', 'AU', 'JP'));
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS document_type varchar(32) NOT NULL DEFAULT 'KTP'
+    CHECK (document_type IN ('KTP', 'PASSPORT', 'DRIVER_LICENSE', 'PHOTO_ID', 'MY_NUMBER', 'RESIDENCE_CARD'));
 CREATE INDEX IF NOT EXISTS kyc_verifications_user_idx ON kyc_verifications (user_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS kyc_verifications_status_idx ON kyc_verifications (status, submitted_at);
 -- Pengajuan baru hanya boleh setelah yang lama ditolak.

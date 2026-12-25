@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -115,5 +116,44 @@ func TestRuteIdentitasDijagaRole(t *testing.T) {
 			r.ServeHTTP(w, req)
 			assert.Equal(t, tc.want, w.Code, w.Body.String())
 		})
+	}
+}
+
+// kycStore hanya perlu mengenali pengirimnya: data yang salah sudah ditolak sebelum disimpan.
+type kycStore struct {
+	services.IdentityStore
+	users accounts
+}
+
+func (s kycStore) ByID(ctx context.Context, id string) (models.User, error) { return s.users.ByID(ctx, id) }
+
+func TestKYCSalahFormatDijawab400(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	store := kycStore{users: accounts{byID: map[string]models.User{custID: {ID: custID, Role: models.RoleCustomer, IsActive: true}}}}
+	r := gin.New()
+	IdentityRoutes(r, services.NewIdentity(services.IdentityConfig{KYCDir: t.TempDir()}, store, nil, nil, nil), secret, openGate)
+	submit := func(country, doc, number string) *httptest.ResponseRecorder {
+		body := fmt.Sprintf(`{"country":%q,"document_type":%q,"id_number":%q,"id_document":"a.png","selfie_with_id":"b.png","photo_360":["c.png","d.png","e.png"]}`, country, doc, number)
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/kyc/submit", strings.NewReader(body))
+		req.Header.Set("Authorization", bearer(t, custID, models.RoleCustomer))
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		return w
+	}
+	for _, tc := range [][3]string{
+		{"ID", "KTP", "320101010190000"},
+		{"JP", "MY_NUMBER", "12345678901"},
+		{"AU", "DRIVER_LICENSE", "12345"},
+		{"AU", "PASSPORT", "PA12345678"},
+		{"ID", "MY_NUMBER", "123456789012"},
+		{"US", "PASSPORT", "A1234567"},
+	} {
+		w := submit(tc[0], tc[1], tc[2])
+		assert.Equal(t, http.StatusBadRequest, w.Code, "%v", tc)
+		assert.Contains(t, w.Body.String(), "VALIDATION")
+	}
+	// Nomor yang benar lolos pemeriksaan format, lalu berhenti di pemeriksaan foto karena filenya tidak ada.
+	for _, tc := range [][3]string{{"ID", "KTP", "3201010101900001"}, {"JP", "MY_NUMBER", "123456789012"}, {"AU", "DRIVER_LICENSE", "12345678"}, {"AU", "PASSPORT", "PA1234567"}} {
+		assert.Contains(t, submit(tc[0], tc[1], tc[2]).Body.String(), "KYC_FILE_NOT_FOUND", "%v", tc)
 	}
 }

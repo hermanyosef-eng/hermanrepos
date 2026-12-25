@@ -133,12 +133,14 @@ func (r *Users) ConfirmOTP(ctx context.Context, o models.OTP) (u models.User, er
 	return u, err
 }
 
-const kycColumns = `k.id::text, k.user_id::text, k.nik, k.ktp_image_url, k.selfie_ktp_url, k.photo_360_url, k.status,
+const kycColumns = `k.id::text, k.user_id::text, k.country, k.document_type, k.id_number, k.id_document_url,
+	k.selfie_with_id_url, k.photo_360_url, k.status,
 	k.rejection_reason, k.reviewed_by::text, k.submitted_at, k.reviewed_at`
 
 func scanKYC(row pgx.Row, extra ...any) (k models.KYC, err error) {
 	var angles string
-	dest := []any{&k.ID, &k.UserID, &k.NIK, &k.KTPImageURL, &k.SelfieKTPURL, &angles, &k.Status,
+	dest := []any{&k.ID, &k.UserID, &k.Country, &k.DocumentType, &k.IDNumber, &k.IDDocumentURL,
+		&k.SelfieWithIDURL, &angles, &k.Status,
 		&k.RejectionReason, &k.ReviewedBy, &k.SubmittedAt, &k.ReviewedAt}
 	if err := row.Scan(append(dest, extra...)...); err != nil {
 		return k, notFound(err)
@@ -152,8 +154,9 @@ func (r *Users) CreateKYC(ctx context.Context, k models.KYC) (models.KYC, error)
 		return k, err
 	}
 	saved, err := scanKYC(r.pool.QueryRow(ctx,
-		`INSERT INTO kyc_verifications AS k (user_id, nik, ktp_image_url, selfie_ktp_url, photo_360_url)
-		 VALUES ($1, $2, $3, $4, $5) RETURNING `+kycColumns, k.UserID, k.NIK, k.KTPImageURL, k.SelfieKTPURL, string(angles)))
+		`INSERT INTO kyc_verifications AS k (user_id, country, document_type, id_number, id_document_url, selfie_with_id_url, photo_360_url)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING `+kycColumns,
+		k.UserID, k.Country, k.DocumentType, k.IDNumber, k.IDDocumentURL, k.SelfieWithIDURL, string(angles)))
 	if isUnique(err) {
 		return saved, ErrKYCActive
 	}

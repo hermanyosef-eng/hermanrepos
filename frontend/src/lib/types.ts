@@ -1,3 +1,4 @@
+import type { Country } from "./address";
 import type { Currency } from "./money";
 
 export type Role = "superadmin" | "co_admin" | "spaceowner" | "customer";
@@ -284,13 +285,17 @@ export interface Profile extends UserView {
   password_expires_at: string | null;
 }
 
+export type DocumentType = "KTP" | "PASSPORT" | "DRIVER_LICENSE" | "PHOTO_ID" | "MY_NUMBER" | "RESIDENCE_CARD";
+
 export interface Kyc {
   id: string;
-  /** Untuk pemiliknya hanya empat digit terakhir yang terbaca. */
-  nik: string;
+  country: Country;
+  document_type: DocumentType;
+  /** Untuk pemiliknya hanya empat karakter terakhir yang terbaca. */
+  id_number: string;
   /** Path API yang butuh login, bukan alamat gambar publik. */
-  ktp_image_url: string;
-  selfie_ktp_url: string;
+  id_document_url: string;
+  selfie_with_id_url: string;
   /** Urutannya depan, kiri, kanan. */
   photo_360_url: string[];
   status: KycStatus;

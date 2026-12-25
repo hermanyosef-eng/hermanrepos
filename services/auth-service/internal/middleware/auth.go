@@ -51,7 +51,7 @@ type Gate func(ctx context.Context, userID string) (code string, err error)
 
 var gateMessages = map[string]string{
 	models.GatePassword: "Ganti password dulu sebelum memakai halaman admin",
-	models.GateKYC:      "Lengkapi verifikasi KTP dulu sebelum memakai halaman admin",
+	models.GateKYC:      "Lengkapi verifikasi identitas dulu sebelum memakai halaman admin",
 }
 
 // Admin menerima superadmin, dan co_admin yang password serta KYC-nya beres.

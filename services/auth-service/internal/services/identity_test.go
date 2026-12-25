@@ -253,19 +253,21 @@ func kycPhotos(t *testing.T, s *Identity, userID string) models.KYCInput {
 		require.NoError(t, err)
 		names = append(names, n)
 	}
-	return models.KYCInput{NIK: "3201010101900001", KTPImage: names[0], SelfieKTP: names[1], Photo360: names[2:]}
+	return models.KYCInput{Country: "ID", DocumentType: models.DocKTP, IDNumber: "3201010101900001",
+		IDDocument: names[0], SelfieWithID: names[1], Photo360: names[2:]}
 }
 
 func TestKYCDitolakKalauTidakLengkap(t *testing.T) {
 	s, store, _ := newIdentity(t)
 	full := kycPhotos(t, s, ownerID)
 	for name, change := range map[string]func(*models.KYCInput){
-		"NIK 15 digit":            func(in *models.KYCInput) { in.NIK = "320101010190000" },
-		"NIK 17 digit":            func(in *models.KYCInput) { in.NIK = "32010101019000011" },
-		"NIK berisi huruf":        func(in *models.KYCInput) { in.NIK = "32010101019O0001" },
-		"NIK angka non-Latin":     func(in *models.KYCInput) { in.NIK = strings.Repeat("٣", 16) },
-		"tanpa foto KTP":          func(in *models.KYCInput) { in.KTPImage = "" },
-		"tanpa selfie":            func(in *models.KYCInput) { in.SelfieKTP = "" },
+		"NIK 15 digit":            func(in *models.KYCInput) { in.IDNumber = "320101010190000" },
+		"NIK 17 digit":            func(in *models.KYCInput) { in.IDNumber = "32010101019000011" },
+		"NIK berisi huruf":        func(in *models.KYCInput) { in.IDNumber = "32010101019O0001" },
+		"NIK angka non-Latin":     func(in *models.KYCInput) { in.IDNumber = strings.Repeat("٣", 16) },
+		"dokumen negara lain":     func(in *models.KYCInput) { in.DocumentType = models.DocMyNumber },
+		"tanpa foto dokumen":          func(in *models.KYCInput) { in.IDDocument = "" },
+		"tanpa selfie":            func(in *models.KYCInput) { in.SelfieWithID = "" },
 		"tanpa foto 360":          func(in *models.KYCInput) { in.Photo360 = nil },
 		"foto 360 kurang satu":    func(in *models.KYCInput) { in.Photo360 = in.Photo360[:2] },
 		"foto 360 ada yang kosong": func(in *models.KYCInput) { in.Photo360 = []string{in.Photo360[0], "", in.Photo360[2]} },
@@ -282,11 +284,11 @@ func TestKYCDitolakKalauTidakLengkap(t *testing.T) {
 	for name, file := range map[string]string{
 		"path lain":       "../../etc/passwd",
 		"file tidak ada":  ownerID + "_" + strings.Repeat("a", 26) + ".png",
-		"foto user lain":  kycPhotos(t, s, otherID).KTPImage,
+		"foto user lain":  kycPhotos(t, s, otherID).IDDocument,
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := full
-			in.KTPImage = file
+			in.IDDocument = file
 			_, err := s.SubmitKYC(t.Context(), ownerID, in)
 			assert.ErrorIs(t, err, ErrKYCFile)
 		})
@@ -303,22 +305,22 @@ func TestKYCDikirimLaluDiputuskan(t *testing.T) {
 	k, err := s.SubmitKYC(t.Context(), ownerID, in)
 	require.NoError(t, err)
 	assert.Equal(t, models.KYCPending, k.Status)
-	assert.Equal(t, "••••••••••••0001", k.NIK, "pemiliknya pun hanya melihat empat digit terakhir")
-	assert.Equal(t, "3201010101900001", store.kyc[0].NIK)
+	assert.Equal(t, "••••••••••••0001", k.IDNumber, "pemiliknya pun hanya melihat empat digit terakhir")
+	assert.Equal(t, "3201010101900001", store.kyc[0].IDNumber)
 	assert.Equal(t, events.KYCSubmitted, (<-bus.sent).Type)
 	assert.NoFileExists(t, filepath.Join(s.cfg.KYCDir, unused), "foto yang tidak jadi dipakai dibuang")
 
 	// Pemilik dan admin bisa membuka foto; orang lain dianggap tidak menemukannya.
 	for id, want := range map[string]error{ownerID: nil, coID: nil, superID: nil, otherID: ErrKYCFile} {
-		_, err := s.KYCFile(t.Context(), id, in.KTPImage)
+		_, err := s.KYCFile(t.Context(), id, in.IDDocument)
 		assert.ErrorIs(t, err, want, id)
 	}
 	locked := store.users[coID]
 	locked.MustChangePassword = true
 	store.users[coID] = locked
-	_, err = s.KYCFile(t.Context(), coID, in.KTPImage)
+	_, err = s.KYCFile(t.Context(), coID, in.IDDocument)
 	assert.ErrorIs(t, err, ErrKYCFile, "co_admin yang belum ganti password")
-	_, err = s.KYCFile(t.Context(), superID, "../"+in.KTPImage)
+	_, err = s.KYCFile(t.Context(), superID, "../"+in.IDDocument)
 	assert.ErrorIs(t, err, ErrKYCFile)
 
 	var invalid InvalidError

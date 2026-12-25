@@ -60,7 +60,7 @@ func (s *Identity) pruneKYCFiles(ctx context.Context, userID string, minAge time
 	}
 	used := map[string]bool{}
 	for _, k := range history {
-		for _, p := range append([]string{k.KTPImageURL, k.SelfieKTPURL}, k.Photo360URL...) {
+		for _, p := range append([]string{k.IDDocumentURL, k.SelfieWithIDURL}, k.Photo360URL...) {
 			used[path.Base(p)] = true
 		}
 	}
@@ -103,7 +103,8 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 			return models.KYC{}, ErrKYCFile
 		}
 	}
-	k := models.KYC{UserID: userID, NIK: in.NIK, KTPImageURL: KYCFilePath + in.KTPImage, SelfieKTPURL: KYCFilePath + in.SelfieKTP}
+	k := models.KYC{UserID: userID, Country: in.Country, DocumentType: in.DocumentType, IDNumber: in.IDNumber,
+		IDDocumentURL: KYCFilePath + in.IDDocument, SelfieWithIDURL: KYCFilePath + in.SelfieWithID}
 	for _, name := range in.Photo360 {
 		k.Photo360URL = append(k.Photo360URL, KYCFilePath+name)
 	}

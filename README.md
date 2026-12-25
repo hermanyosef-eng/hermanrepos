@@ -14,7 +14,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 - **Akun:** login email, Google, atau Apple, verifikasi OTP email dan WhatsApp, KYC, dan rekening payout. Google, Apple, WhatsApp, dan cek rekening disimulasikan sampai kredensialnya diisi atau penyedianya dipasang.
 - **Pembatalan dan refund:** disetujui pihak lawan, lalu dana masuk ke My Balance.
 - **Bantuan:** tiket untuk guest dan user login, chat customer dengan pemilik space, notifikasi.
-- **Admin:** moderasi space, kelola user, undangan co-admin, verifikasi KTP, tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.
+- **Admin:** moderasi space, kelola user, undangan co-admin, verifikasi identitas (Indonesia, Australia, Jepang), tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.
 - **Tampilan:** light dan dark mode, 7 bahasa (Inggris, Indonesia, Jepang, Mandarin, Prancis, Jerman, Arab dengan RTL).
 
 ## Teknologi

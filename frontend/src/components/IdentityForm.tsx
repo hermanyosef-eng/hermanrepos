@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { COUNTRIES, type Country } from "@/lib/address";
 import { api, ApiError } from "@/lib/api";
+import { DOCUMENTS, numberFormat, numberPattern, optionLabel } from "@/lib/identityDocs";
 import { KYC_BADGE } from "@/lib/status";
-import type { Kyc } from "@/lib/types";
+import type { DocumentType, Kyc } from "@/lib/types";
 import { MB } from "@/lib/upload";
 import { useSubmit } from "@/lib/useSubmit";
 import { useUploads } from "@/lib/useUploads";
@@ -44,21 +46,31 @@ export function IdentityForm({ kyc, onSubmitted }: Props) {
   );
 }
 
-type Slot = "ktp" | "selfie" | (typeof ANGLES)[number];
+type Slot = "document" | "selfie" | (typeof ANGLES)[number];
 
 function Form({ onSubmitted }: { onSubmitted: (kyc: Kyc) => void }) {
   const t = useTranslations("onboarding");
   // Nama file di server untuk tiap foto yang selesai diupload.
   const [names, setNames] = useState<Partial<Record<Slot, string>>>({});
   const { error, busy, run } = useSubmit(() => undefined);
-  const ready = (["ktp", "selfie", ...ANGLES] as const).every((slot) => names[slot]);
+  const regions = new Intl.DisplayNames([useLocale()], { type: "region" });
+  const [country, setCountry] = useState<Country>("ID");
+  const [type, setType] = useState<DocumentType>("KTP");
+  const format = numberFormat(country, type);
+  const document = t(`document.${type}`);
+  const hint = t(format.digits ? "hintDigits" : format.min === format.max ? "hintExact" : "hintRange", { min: format.min, max: format.max });
+  // Nomor dan foto dokumen sebelumnya tidak ikut terbawa ke dokumen yang lain.
+  const chosen = `${country}-${type}`;
+  const ready = (["document", "selfie", ...ANGLES] as const).every((slot) => names[slot]);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const body = {
-      nik: new FormData(e.currentTarget).get("nik"),
-      ktp_image: names.ktp,
-      selfie_ktp: names.selfie,
+      country,
+      document_type: type,
+      id_number: new FormData(e.currentTarget).get("id_number"),
+      id_document: names.document,
+      selfie_with_id: names.selfie,
       photo_360: ANGLES.map((a) => names[a]),
     };
     void run(async () => {
@@ -69,14 +81,57 @@ function Form({ onSubmitted }: { onSubmitted: (kyc: Kyc) => void }) {
 
   return (
     <form onSubmit={submit} className="grid grid-cols-1 gap-5">
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="field">
+          {t("country")}
+          <select
+            value={country}
+            onChange={(e) => {
+              const next = COUNTRIES.find((c) => c === e.target.value) ?? "ID";
+              setCountry(next);
+              setType(DOCUMENTS[next][0]);
+            }}
+            className="glass-input"
+          >
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c}>
+                {regions.of(c)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          {t("documentType")}
+          <select value={type} onChange={(e) => setType(DOCUMENTS[country].find((d) => d === e.target.value) ?? DOCUMENTS[country][0])} className="glass-input">
+            {DOCUMENTS[country].map((d) => (
+              <option key={d} value={d}>
+                {t(optionLabel(country, d))}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <label className="field">
-        {t("nik")}
-        <input name="nik" required inputMode="numeric" pattern="[0-9]{16}" maxLength={16} title={t("nikHint")} autoComplete="off" dir="ltr" className="glass-input rtl:text-end" />
-        <span className="field-hint">{t("nikHint")}</span>
+        {type === "KTP" ? t("nik") : t("numberOf", { document })}
+        <input
+          key={chosen}
+          name="id_number"
+          required
+          inputMode={format.digits ? "numeric" : "text"}
+          pattern={numberPattern(format)}
+          maxLength={format.max}
+          title={hint}
+          placeholder={format.example}
+          autoCapitalize="characters"
+          autoComplete="off"
+          dir="ltr"
+          className="glass-input rtl:text-end"
+        />
+        <span className="field-hint">{hint}</span>
       </label>
       <div className="grid items-start gap-4 md:grid-cols-2">
-        <PhotoSlot slot="ktp" label={t("ktpPhoto")} hint={t("ktpHint")} onName={setNames} />
-        <PhotoSlot slot="selfie" label={t("selfie")} hint={t("selfieHint")} onName={setNames} />
+        <PhotoSlot key={`document-${chosen}`} slot="document" label={t("photoOf", { document })} hint={t("documentHint")} onName={setNames} />
+        <PhotoSlot key={`selfie-${chosen}`} slot="selfie" label={t("selfieWith", { document })} hint={t("selfieHint")} onName={setNames} />
       </div>
       <fieldset>
         <legend className="font-semibold">{t("angles")}</legend>

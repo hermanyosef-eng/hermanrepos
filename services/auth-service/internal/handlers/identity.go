@@ -104,6 +104,10 @@ func (h *identityHandler) submitKYC(c *gin.Context) {
 		return
 	}
 	k, err := h.identity.SubmitKYC(c, middleware.UserID(c), in)
+	if invalid := (services.InvalidError)(nil); errors.As(err, &invalid) {
+		response.Fail(c, http.StatusBadRequest, "VALIDATION", "Data belum memenuhi syarat", invalid...)
+		return
+	}
 	replyIdentity(c, http.StatusCreated, "Data identitas dikirim", k, err)
 }
 
@@ -192,7 +196,7 @@ func replyIdentity(c *gin.Context, status int, msg string, data any, err error) 
 	case errors.Is(err, services.ErrChannelInactive):
 		fail(http.StatusServiceUnavailable, "OTP_CHANNEL_UNAVAILABLE", "Verifikasi WhatsApp belum tersedia")
 	case errors.Is(err, services.ErrKYCNotRequired):
-		fail(http.StatusForbidden, "KYC_NOT_REQUIRED", "Superadmin tidak perlu verifikasi KTP")
+		fail(http.StatusForbidden, "KYC_NOT_REQUIRED", "Superadmin tidak perlu verifikasi identitas")
 	case errors.Is(err, services.ErrKYCFile):
 		fail(http.StatusNotFound, "KYC_FILE_NOT_FOUND", "Foto tidak ditemukan. Upload lagi.")
 	case errors.Is(err, services.ErrKYCTooManyFiles):

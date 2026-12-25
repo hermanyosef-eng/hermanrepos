@@ -106,7 +106,7 @@ type OTP struct {
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
-// KYC adalah isi event kyc.submitted dan kyc.reviewed. NIK dan foto sengaja tidak ikut.
+// KYC adalah isi event kyc.submitted dan kyc.reviewed. Nomor dokumen dan foto sengaja tidak ikut.
 type KYC struct {
 	ID       string `json:"id"`
 	UserID   string `json:"user_id"`
