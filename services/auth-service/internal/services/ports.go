@@ -24,6 +24,12 @@ type Store interface {
 	SetPassword(ctx context.Context, id, hash string) error
 	SetActive(ctx context.Context, id string, active bool, sync func() error) (models.User, error)
 
+	CompleteProfile(ctx context.Context, id string, in models.ProfileCompletion) (models.User, error)
+	ByOAuth(ctx context.Context, provider, subject string) (models.User, error)
+	CreateOAuth(ctx context.Context, name, email, provider, subject string) (models.User, error)
+	LinkOAuth(ctx context.Context, id, provider, subject string) error
+	ConsumeToken(ctx context.Context, hash string, expires time.Time) (fresh bool, err error)
+
 	RevokeToken(ctx context.Context, hash string, expires time.Time) error
 	TokenRevoked(ctx context.Context, hash string) (bool, error)
 

@@ -46,7 +46,10 @@ type User struct {
 	Phone        *string   `json:"-"`
 	Location     *string   `json:"-"`
 	Role         string    `json:"role"`
-	IsVerified   bool      `json:"is_verified"`
+	IsVerified   bool      `json:"is_verified"` // email sudah dikonfirmasi
+	PhoneVerified bool     `json:"phone_verified"`
+	// false hanya untuk akun Google/Apple yang belum mengisi username, telepon, dan lokasi.
+	ProfileCompleted bool  `json:"profile_completed"`
 	// IsSpaceowner: boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer.
 	IsSpaceowner bool      `json:"is_spaceowner"`
 	BusinessName *string   `json:"business_name"`
@@ -55,6 +58,10 @@ type User struct {
 	// nil berarti password belum pernah diganti.
 	PasswordChangedAt *time.Time `json:"-"`
 	IsActive          bool       `json:"-"`
+	// Kebijakan password, hanya dipakai untuk co_admin.
+	MustChangePassword bool       `json:"-"`
+	PasswordExpiresAt  *time.Time `json:"-"`
+	KYCStatus          *string    `json:"-"` // status pengajuan terakhir
 }
 
 type RegisterInput struct {

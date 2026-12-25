@@ -4,6 +4,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -17,6 +18,9 @@ type Mail struct {
 // DefaultAccount adalah akun bawaan untuk development, dibaca dari <PREFIX>_USERNAME dan <PREFIX>_PASSWORD.
 type DefaultAccount struct{ Name, Username, Password, Role string }
 
+// OAuthClient kosong berarti provider itu belum disambungkan.
+type OAuthClient struct{ ID, Secret string }
+
 type Config struct {
 	Port, Env, DatabaseURL     string
 	JWTSecret                  string
@@ -28,6 +32,8 @@ type Config struct {
 	RabbitURL                  string
 	SpaceServiceURL            string
 	UploadDir                  string
+	KYCDir                     string // folder privat, tidak pernah disajikan sebagai file publik
+	Google, Apple              OAuthClient
 	BookingServiceURL          string
 	DefaultAccounts            []DefaultAccount
 	Mail                       Mail
@@ -42,6 +48,9 @@ func Load() (Config, error) {
 		PublicAPIURL: l.must("PUBLIC_API_URL"), PublicAppURL: l.must("PUBLIC_APP_URL"),
 		RabbitURL:         l.must("RABBITMQ_URL"),
 		UploadDir:         l.must("UPLOAD_DIR"),
+		KYCDir:            l.must("KYC_DIR"),
+		Google:            OAuthClient{os.Getenv("GOOGLE_CLIENT_ID"), os.Getenv("GOOGLE_CLIENT_SECRET")},
+		Apple:             OAuthClient{os.Getenv("APPLE_CLIENT_ID"), os.Getenv("APPLE_CLIENT_SECRET")},
 		SpaceServiceURL:   strings.TrimRight(l.must("SPACE_SERVICE_URL"), "/"),
 		BookingServiceURL: strings.TrimRight(l.must("BOOKING_SERVICE_URL"), "/"),
 		DefaultAccounts: []DefaultAccount{
@@ -70,6 +79,9 @@ func Load() (Config, error) {
 	}
 	if len(c.JWTSecret) < 32 {
 		return c, fmt.Errorf("JWT_SECRET minimal 32 karakter")
+	}
+	if filepath.Clean(c.KYCDir) == filepath.Clean(c.UploadDir) {
+		return c, fmt.Errorf("KYC_DIR harus berbeda dari UPLOAD_DIR, karena UPLOAD_DIR bisa dibuka publik")
 	}
 	switch c.Mail.Encryption {
 	case "none", "tls", "ssl":

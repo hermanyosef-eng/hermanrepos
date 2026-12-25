@@ -30,8 +30,17 @@ func TestCustomerMenjadiSpaceowner(t *testing.T) {
 	e := call(t, http.StatusUnprocessableEntity, http.MethodPost, "/users/me/become-spaceowner", customer.Token, map[string]string{"business_name": "Studio Raka"})
 	assert.Equal(t, "VALIDATION", e.code(), "lokasi dan telepon belum ada di profil")
 
-	owner := decode[account](t, call(t, http.StatusOK, http.MethodPost, "/users/me/become-spaceowner", customer.Token,
-		map[string]string{"business_name": "Studio Raka", "location": "Bandung", "phone": "0812 3456 7890"}))
+	call(t, http.StatusOK, http.MethodPatch, "/users/me", customer.Token, map[string]string{"location": "Bandung", "phone": "0812 3456 7890"})
+	become := func(want int) envelope {
+		return call(t, want, http.MethodPost, "/users/me/become-spaceowner", customer.Token, map[string]string{"business_name": "Studio Raka"})
+	}
+	assert.Equal(t, "EMAIL_UNVERIFIED", become(http.StatusForbidden).code())
+	verifyOTP(t, customer, "email", customer.User.Email)
+	assert.Equal(t, "PHONE_UNVERIFIED", become(http.StatusForbidden).code())
+	verifyOTP(t, customer, "whatsapp", "0812 3456 7890")
+	assert.Equal(t, "KYC_NOT_SUBMITTED", become(http.StatusForbidden).code())
+	submitKYC(t, customer)
+	owner := decode[account](t, become(http.StatusOK))
 	me := get[memberView](t, "/users/me", owner.Token)
 	assert.True(t, me.IsSpaceowner)
 	assert.Equal(t, "customer", me.Role)
@@ -63,8 +72,13 @@ func TestCustomerMenjadiSpaceowner(t *testing.T) {
 	assert.False(t, v.IsSpaceowner)
 }
 
-// uploadAvatar mengirim foto lewat gateway.
 func uploadAvatar(t *testing.T, token, name string, content []byte) (int, envelope) {
+	t.Helper()
+	return uploadFile(t, "/users/me/avatar", token, name, content)
+}
+
+// uploadFile mengirim satu file lewat gateway.
+func uploadFile(t *testing.T, path, token, name string, content []byte) (int, envelope) {
 	t.Helper()
 	var buf bytes.Buffer
 	form := multipart.NewWriter(&buf)
@@ -72,7 +86,7 @@ func uploadAvatar(t *testing.T, token, name string, content []byte) (int, envelo
 	require.NoError(t, err)
 	_, _ = part.Write(content)
 	require.NoError(t, form.Close())
-	req, err := http.NewRequest(http.MethodPost, gatewayURL+"/api/v1/users/me/avatar", &buf)
+	req, err := http.NewRequest(http.MethodPost, gatewayURL+"/api/v1"+path, &buf)
 	require.NoError(t, err)
 	req.Header.Set("Content-Type", form.FormDataContentType())
 	req.Header.Set("Authorization", "Bearer "+token)

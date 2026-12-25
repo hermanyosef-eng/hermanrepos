@@ -43,8 +43,9 @@ func (r *Users) AcceptInvitation(ctx context.Context, tokenHash, name, username,
 		}
 		// Link undangan hanya dikirim ke email ini, jadi email-nya sudah terbukti milik penerima.
 		u, err = scan(tx.QueryRow(ctx,
-			`INSERT INTO users (full_name, username, email, password_hash, role, is_verified, is_spaceowner)
-			 VALUES ($1, NULLIF($2, ''), $3, $4, 'co_admin', true, true) RETURNING `+columns, name, username, email, hash))
+			`INSERT INTO users (full_name, username, email, password_hash, role, is_verified, email_verified_at, is_spaceowner, profile_completed,
+			   must_change_password, password_expires_at)
+			 VALUES ($1, NULLIF($2, ''), $3, $4, 'co_admin', true, now(), true, true, true, now() + interval '30 days') RETURNING `+columns, name, username, email, hash))
 		if err != nil {
 			return uniqueErr(err)
 		}

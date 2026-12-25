@@ -20,11 +20,15 @@ func TestBecomeSpaceowner(t *testing.T) {
 	phone, city := "0812 3456 7890", "Bandung"
 	full := models.SpaceownerInput{BusinessName: "Studio Raka", Location: city, Phone: phone}
 
+	pending := models.KYCPending
+	ready := user("u1", models.RoleCustomer, true)
+	ready.Phone, ready.IsVerified, ready.PhoneVerified, ready.KYCStatus = &phone, true, true, &pending
+
 	t.Run("customer naik tanpa kehilangan role customer", func(t *testing.T) {
 		a, store, _ := newAuth(t, config.Config{})
-		after := user("u1", models.RoleCustomer, true)
+		after := ready
 		after.IsSpaceowner = true
-		store.On("ByID", "u1").Return(user("u1", models.RoleCustomer, true), nil).Once()
+		store.On("ByID", "u1").Return(ready, nil).Once()
 		store.On("BecomeSpaceowner", "u1", full).Return(after, nil)
 
 		s, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{BusinessName: "  Studio Raka ", Location: city, Phone: phone})
@@ -36,11 +40,11 @@ func TestBecomeSpaceowner(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, cl.IsSpaceowner)
 		assert.Equal(t, models.RoleCustomer, cl.Role, "booking-service hanya menerima role customer untuk booking")
-		assert.NoError(t, a.CheckAccess(t.Context(), s.AccessToken))
+		assert.NoError(t, access(a, s.AccessToken))
 	})
 
-	saved := user("u1", models.RoleCustomer, true)
-	saved.Phone, saved.Location = &phone, &city
+	saved := ready
+	saved.Location = &city
 	t.Run("lokasi dan telepon yang sudah ada tidak perlu diisi lagi", func(t *testing.T) {
 		a, store, _ := newAuth(t, config.Config{})
 		in := models.SpaceownerInput{BusinessName: "Studio Raka"}
@@ -68,6 +72,27 @@ func TestBecomeSpaceowner(t *testing.T) {
 			assert.Len(t, invalid, tc.want)
 		})
 	}
+	rejected := models.KYCRejected
+	for name, tc := range map[string]struct {
+		change func(*models.User)
+		phone  string
+		want   error
+	}{
+		"email belum diverifikasi":   {func(u *models.User) { u.IsVerified = false }, "", ErrEmailUnverified},
+		"telepon belum diverifikasi": {func(u *models.User) { u.PhoneVerified = false }, "", ErrPhoneUnverified},
+		"telepon diganti di form":    {func(*models.User) {}, "0899 9999 9999", ErrPhoneUnverified},
+		"KYC belum dikirim":          {func(u *models.User) { u.KYCStatus = nil }, "", ErrKYCMissing},
+		"KYC ditolak":                {func(u *models.User) { u.KYCStatus = &rejected }, "", ErrKYCMissing},
+	} {
+		t.Run(name, func(t *testing.T) {
+			a, store, _ := newAuth(t, config.Config{}) // BecomeSpaceowner di store tidak boleh terpanggil.
+			u := saved
+			tc.change(&u)
+			store.On("ByID", "u1").Return(u, nil)
+			_, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{BusinessName: "Studio", Phone: tc.phone})
+			assert.ErrorIs(t, err, tc.want)
+		})
+	}
 	t.Run("akun nonaktif", func(t *testing.T) {
 		a, store, _ := newAuth(t, config.Config{})
 		store.On("ByID", "u1").Return(user("u1", models.RoleCustomer, false), nil)
@@ -87,9 +112,9 @@ func TestCheckAccessModeSpaceowner(t *testing.T) {
 	require.NoError(t, err)
 
 	store.On("ByID", "u1").Return(owner, nil).Once()
-	assert.NoError(t, a.CheckAccess(t.Context(), old.AccessToken), "token sebelum naik tetap berlaku sebagai customer")
+	assert.NoError(t, access(a, old.AccessToken), "token sebelum naik tetap berlaku sebagai customer")
 	store.On("ByID", "u1").Return(before, nil).Once()
-	assert.ErrorIs(t, a.CheckAccess(t.Context(), upgraded.AccessToken), ErrInvalidToken, "mode space owner sudah dicabut")
+	assert.ErrorIs(t, access(a, upgraded.AccessToken), ErrInvalidToken, "mode space owner sudah dicabut")
 }
 
 func TestAvatar(t *testing.T) {
@@ -129,13 +154,13 @@ func TestAvatar(t *testing.T) {
 		body []byte
 		want error
 	}{
-		"teks bernama jpg":     {"a.jpg", []byte("bukan gambar"), ErrAvatarType},
-		"svg":                  {"a.svg", []byte("<svg xmlns='http://www.w3.org/2000/svg'/>"), ErrAvatarType},
-		"html bernama png":     {"a.png", []byte("<html><script>alert(1)</script></html>"), ErrAvatarType},
-		"gambar berekstensi lain": {"a.exe", jpeg, ErrAvatarType},
-		"gif":                  {"a.gif", []byte("GIF89a......"), ErrAvatarType},
-		"file kosong":          {"a.png", nil, ErrAvatarType},
-		"lebih dari 5 MB":      {"a.png", big, ErrAvatarSize},
+		"teks bernama jpg":     {"a.jpg", []byte("bukan gambar"), ErrImageType},
+		"svg":                  {"a.svg", []byte("<svg xmlns='http://www.w3.org/2000/svg'/>"), ErrImageType},
+		"html bernama png":     {"a.png", []byte("<html><script>alert(1)</script></html>"), ErrImageType},
+		"gambar berekstensi lain": {"a.exe", jpeg, ErrImageType},
+		"gif":                  {"a.gif", []byte("GIF89a......"), ErrImageType},
+		"file kosong":          {"a.png", nil, ErrImageType},
+		"lebih dari 5 MB":      {"a.png", big, ErrImageSize},
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()

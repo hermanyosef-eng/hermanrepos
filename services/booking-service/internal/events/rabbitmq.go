@@ -29,6 +29,12 @@ const (
 	TicketReplied             = "ticket.replied" // hanya balasan admin untuk user yang punya akun
 	// Refund sudah masuk ke saldo customer.
 	RefundCredited = "refund.credited"
+	// Kode verifikasi yang harus diantar ke email atau WhatsApp.
+	OTPEmail    = "otp.email.send"
+	OTPWhatsApp = "otp.whatsapp.send"
+	// Pengajuan verifikasi identitas masuk, dan keputusannya.
+	KYCSubmitted = "kyc.submitted"
+	KYCReviewed  = "kyc.reviewed"
 )
 
 // Notification adalah isi event notification.send. auth-service mencari email dari UserID, kecuali Email diisi:
@@ -89,6 +95,24 @@ type Refund struct {
 	BookingID  string `json:"booking_id"`
 	SpaceTitle string `json:"space_title"`
 	Amount     int64  `json:"amount"`
+}
+
+// OTP adalah isi event otp.email.send dan otp.whatsapp.send.
+type OTP struct {
+	Target    string    `json:"target"` // email atau nomor telepon
+	Name      string    `json:"name"`
+	Code      string    `json:"code"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// KYC adalah isi event kyc.submitted dan kyc.reviewed. NIK dan foto sengaja tidak ikut.
+type KYC struct {
+	ID       string `json:"id"`
+	UserID   string `json:"user_id"`
+	UserName string `json:"user_name"`
+	UserRole string `json:"user_role"`
+	Status   string `json:"status"`
+	Reason   string `json:"reason,omitempty"`
 }
 
 // Event adalah amplop semua pesan. ID bisa dipakai consumer untuk mengenali pesan yang terkirim ulang.

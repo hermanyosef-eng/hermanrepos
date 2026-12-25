@@ -104,6 +104,11 @@ func user(id, role string, active bool) models.User {
 	return models.User{ID: id, FullName: id, Email: id + "@test.local", Role: role, IsActive: active}
 }
 
+func access(a *Auth, token string) error {
+	_, err := a.CheckAccess(context.Background(), token)
+	return err
+}
+
 func TestLogin(t *testing.T) {
 	hash := hashOf(t, password)
 	for _, tc := range []struct {
@@ -159,10 +164,10 @@ func TestCheckAccess(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			store.On("ByID", "u1").Return(tc.now, nil).Once()
-			assert.ErrorIs(t, a.CheckAccess(t.Context(), s.AccessToken), tc.want)
+			assert.ErrorIs(t, access(a, s.AccessToken), tc.want)
 		})
 	}
-	assert.ErrorIs(t, a.CheckAccess(t.Context(), s.RefreshToken), ErrInvalidToken, "refresh token bukan access token")
+	assert.ErrorIs(t, access(a, s.RefreshToken), ErrInvalidToken, "refresh token bukan access token")
 }
 
 // statusServers meniru space-service dan booking-service.

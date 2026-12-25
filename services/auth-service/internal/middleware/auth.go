@@ -2,6 +2,7 @@
 package middleware
 
 import (
+	"context"
 	"net/http"
 	"slices"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 
+	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/response"
 )
 
@@ -41,7 +43,30 @@ func Auth(secret string, roles ...string) gin.HandlerFunc {
 		}
 		c.Set(userIDKey, cl.Subject)
 		c.Set(roleKey, cl.Role)
-		c.Next()
+	}
+}
+
+// Gate mengembalikan kode alasan admin belum boleh memakai area admin, atau kosong.
+type Gate func(ctx context.Context, userID string) (code string, err error)
+
+var gateMessages = map[string]string{
+	models.GatePassword: "Ganti password dulu sebelum memakai halaman admin",
+	models.GateKYC:      "Lengkapi verifikasi KTP dulu sebelum memakai halaman admin",
+}
+
+// Admin menerima superadmin, dan co_admin yang password serta KYC-nya beres.
+func Admin(secret string, gate Gate) gin.HandlerFunc {
+	auth := Auth(secret, models.RoleSuperadmin, models.RoleCoAdmin)
+	return func(c *gin.Context) {
+		if auth(c); c.IsAborted() || Role(c) != models.RoleCoAdmin {
+			return
+		}
+		code, err := gate(c, UserID(c))
+		if err != nil {
+			response.Internal(c, err)
+		} else if code != "" {
+			response.Fail(c, http.StatusForbidden, code, gateMessages[code])
+		}
 	}
 }
 

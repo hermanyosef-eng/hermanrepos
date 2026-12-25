@@ -50,6 +50,8 @@ func (s accounts) Update(_ context.Context, id string, _ models.AdminUserInput) 
 	return s.byID[id], nil
 }
 
+func openGate(context.Context, string) (string, error) { return "", nil }
+
 func bearer(t *testing.T, id, role string) string {
 	t.Helper()
 	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
@@ -63,9 +65,10 @@ func TestStatusDanEditDijagaRole(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	other := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	defer other.Close()
+	pending := models.KYCPending
 	store := accounts{byID: map[string]models.User{
 		superID: {ID: superID, Role: models.RoleSuperadmin, IsActive: true},
-		coID:    {ID: coID, Role: models.RoleCoAdmin, IsActive: true},
+		coID:    {ID: coID, Role: models.RoleCoAdmin, IsActive: true, KYCStatus: &pending},
 		custID:  {ID: custID, Role: models.RoleCustomer, IsActive: true},
 	}}
 	auth, err := services.NewAuth(config.Config{JWTSecret: secret, SpaceServiceURL: other.URL, BookingServiceURL: other.URL}, store, nil)

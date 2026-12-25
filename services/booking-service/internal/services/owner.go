@@ -2,7 +2,6 @@ package services
 
 import (
 	"context"
-	"log/slog"
 
 	"lockinspace/booking-service/internal/models"
 )
@@ -36,25 +35,39 @@ func (s *Bookings) Analytics(ctx context.Context, ownerID string) (models.Analyt
 	return out, nil
 }
 
+// holdPayouts menahan semua payout yang sudah siap, karena identitas owner belum terverifikasi.
+func holdPayouts(f *models.Finance) {
+	f.PendingPayout = f.TotalRevenue
+	for i := range f.Transactions {
+		if f.Transactions[i].PayoutStatus == models.PayoutReady {
+			f.Transactions[i].PayoutStatus = models.PayoutHeld
+		}
+	}
+}
+
 func (s *Bookings) Finance(ctx context.Context, ownerID string) (models.Finance, error) {
 	spaces, err := s.spacesByOwner(ctx, ownerID)
 	if err != nil {
 		return models.Finance{}, err
 	}
 	f, err := s.repo.Finance(ctx, spaceIDs(spaces))
-	if err != nil || len(f.Transactions) == 0 {
+	if err != nil {
 		return f, err
 	}
-	var people []string
+	people := []string{ownerID}
 	for _, t := range f.Transactions {
 		people = append(people, t.CustomerID)
 	}
 	users, err := s.users(ctx, people...)
-	if err != nil {
-		slog.Warn("nama customer tidak bisa dimuat", "err", err)
+	if err != nil { // Tanpa data ini status payout hanya bisa ditebak.
+		return models.Finance{}, err
 	}
 	for i := range f.Transactions {
 		f.Transactions[i].CustomerName = users[f.Transactions[i].CustomerID].Name
+	}
+	f.KYCVerified = users[ownerID].KYCVerified
+	if !f.KYCVerified {
+		holdPayouts(&f)
 	}
 	return f, nil
 }

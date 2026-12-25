@@ -22,13 +22,18 @@ type Users struct{ pool *pgxpool.Pool }
 
 func NewUsers(pool *pgxpool.Pool) *Users { return &Users{pool} }
 
+// latestKYC hanya bisa dipakai di query yang memuat tabel users tanpa alias.
+const latestKYC = `(SELECT k.status FROM kyc_verifications k WHERE k.user_id = users.id ORDER BY k.submitted_at DESC LIMIT 1)`
+
 const columns = `id::text, full_name, username, email, password_hash, role, is_verified, created_at,
-	phone, location, password_changed_at, is_active, is_spaceowner, business_name, avatar_url`
+	phone, location, password_changed_at, is_active, is_spaceowner, business_name, avatar_url,
+	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, ` + latestKYC
 
 func scan(row pgx.Row) (models.User, error) {
 	var u models.User
 	err := row.Scan(&u.ID, &u.FullName, &u.Username, &u.Email, &u.PasswordHash, &u.Role, &u.IsVerified, &u.CreatedAt,
-		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.BusinessName, &u.AvatarURL)
+		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.BusinessName, &u.AvatarURL,
+		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.KYCStatus)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
@@ -37,8 +42,8 @@ func scan(row pgx.Row) (models.User, error) {
 
 func (r *Users) Create(ctx context.Context, name, username, email, hash, role string) (models.User, error) {
 	u, err := scan(r.pool.QueryRow(ctx,
-		`INSERT INTO users (full_name, username, email, password_hash, role, is_spaceowner)
-		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, $5::text <> 'customer') RETURNING `+columns,
+		`INSERT INTO users (full_name, username, email, password_hash, role, is_spaceowner, profile_completed)
+		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, $5::text <> 'customer', true) RETURNING `+columns,
 		name, username, email, hash, role))
 	return u, uniqueErr(err)
 }
@@ -66,23 +71,23 @@ func (r *Users) ByID(ctx context.Context, id string) (models.User, error) {
 
 // MarkVerified hanya berlaku jika email user masih sama dengan yang dikirimi link.
 func (r *Users) MarkVerified(ctx context.Context, id, email string) error {
-	_, err := r.pool.Exec(ctx, `UPDATE users SET is_verified = true WHERE id = $1 AND email = $2`, id, email)
+	_, err := r.pool.Exec(ctx, `UPDATE users SET is_verified = true, email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1 AND email = $2`, id, email)
 	return err
 }
 
 // SeedUser membuat akun demo dengan ID tetap. Akun yang sudah ada tidak diubah.
 func (r *Users) SeedUser(ctx context.Context, id, name, email, hash, role string) error {
 	_, err := r.pool.Exec(ctx,
-		`INSERT INTO users (id, full_name, email, password_hash, role, is_verified, is_spaceowner)
-		 VALUES ($1, $2, $3, $4, $5, true, $5::text <> 'customer') ON CONFLICT DO NOTHING`, id, name, email, hash, role)
+		`INSERT INTO users (id, full_name, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner)
+		 VALUES ($1, $2, $3, $4, $5, true, now(), true, $5::text <> 'customer') ON CONFLICT DO NOTHING`, id, name, email, hash, role)
 	return err
 }
 
 // SeedAccount membuat akun jika email dan username-nya belum ada. Akun yang sudah ada tidak diubah.
 func (r *Users) SeedAccount(ctx context.Context, name, username, email, hash, role string) (bool, error) {
 	tag, err := r.pool.Exec(ctx,
-		`INSERT INTO users (full_name, username, email, password_hash, role, is_verified, is_spaceowner)
-		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, true, $5::text <> 'customer') ON CONFLICT DO NOTHING`, name, username, email, hash, role)
+		`INSERT INTO users (full_name, username, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner)
+		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, true, now(), true, $5::text <> 'customer') ON CONFLICT DO NOTHING`, name, username, email, hash, role)
 	return tag.RowsAffected() == 1, err
 }
 
@@ -99,14 +104,16 @@ func (r *Users) List(ctx context.Context, search, role string) ([]models.User, e
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.User, error) { return scan(row) })
 }
 
-// Update hanya mengubah field yang tidak nil. Email yang berganti menjadi belum terverifikasi.
+// Update hanya mengubah field yang tidak nil. Email dan telepon yang berganti menjadi belum terverifikasi.
 // Mode space owner mengikuti role yang diganti admin; role yang dikirim tanpa berubah tidak menyentuhnya.
 func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput) (models.User, error) {
 	u, err := scan(r.pool.QueryRow(ctx,
 		`UPDATE users SET
 		   full_name   = COALESCE($2, full_name),
 		   is_verified = is_verified AND email = COALESCE($3, email),
+		   email_verified_at = CASE WHEN email = COALESCE($3, email) THEN email_verified_at END,
 		   email       = COALESCE($3, email),
+		   phone_verified_at = CASE WHEN phone = COALESCE($4, phone) THEN phone_verified_at END,
 		   phone       = CASE WHEN $4::text IS NULL THEN phone ELSE NULLIF($4, '') END,
 		   location    = CASE WHEN $5::text IS NULL THEN location ELSE NULLIF($5, '') END,
 		   username    = CASE WHEN $6::text IS NULL THEN username ELSE NULLIF($6, '') END,
@@ -122,6 +129,7 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 func (r *Users) BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (models.User, error) {
 	return scan(r.pool.QueryRow(ctx,
 		`UPDATE users SET is_spaceowner = true, business_name = $2,
+		   phone_verified_at = CASE WHEN phone = COALESCE(NULLIF($4, ''), phone) THEN phone_verified_at END,
 		   location = COALESCE(NULLIF($3, ''), location), phone = COALESCE(NULLIF($4, ''), phone)
 		 WHERE id = $1 AND is_active RETURNING `+columns, id, in.BusinessName, in.Location, in.Phone))
 }
@@ -138,7 +146,10 @@ func (r *Users) SetAvatar(ctx context.Context, id string, url *string) (old *str
 }
 
 func (r *Users) SetPassword(ctx context.Context, id, hash string) error {
-	_, err := r.pool.Exec(ctx, `UPDATE users SET password_hash = $2, password_changed_at = now() WHERE id = $1`, id, hash)
+	_, err := r.pool.Exec(ctx,
+		`UPDATE users SET password_hash = $2, password_changed_at = now(), must_change_password = false,
+		   password_expires_at = CASE WHEN role = 'co_admin' THEN now() + interval '30 days' END
+		 WHERE id = $1`, id, hash)
 	return err
 }
 
@@ -157,7 +168,8 @@ func (r *Users) SetActive(ctx context.Context, id string, active bool, sync func
 
 // Lookup mengembalikan data ringkas untuk service lain. ID yang tidak ada dilewati.
 func (r *Users) Lookup(ctx context.Context, ids []string) ([]models.UserSummary, error) {
-	rows, err := r.pool.Query(ctx, `SELECT id::text, full_name, is_active, business_name, avatar_url FROM users WHERE id = ANY($1::uuid[])`, ids)
+	rows, err := r.pool.Query(ctx, `SELECT id::text, full_name, is_active, business_name, avatar_url,
+		   role = 'superadmin' OR COALESCE(`+latestKYC+` = 'VERIFIED', false) FROM users WHERE id = ANY($1::uuid[])`, ids)
 	if err != nil {
 		return nil, err
 	}

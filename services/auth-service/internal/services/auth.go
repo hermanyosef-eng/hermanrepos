@@ -38,6 +38,9 @@ type Claims struct {
 	IsSpaceowner bool `json:"is_spaceowner,omitempty"`
 	// Hanya diisi di token verifikasi, supaya link untuk email lama tidak mengesahkan email baru.
 	Email string `json:"email,omitempty"`
+	// Hanya diisi di token OAuth. Challenge adalah hash rahasia milik browser yang memulai login.
+	Provider  string `json:"provider,omitempty"`
+	Challenge string `json:"challenge,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -52,13 +55,14 @@ type Auth struct {
 	cfg   config.Config
 	users Store
 	mail  Mailer
+	oauth map[string]*oauthProvider
 	// Dibandingkan saat akun tidak ditemukan supaya waktu respons tidak membocorkan akun terdaftar.
 	dummyHash []byte
 }
 
 func NewAuth(cfg config.Config, users Store, sender Mailer) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
-	return &Auth{cfg, users, sender, dummy}, err
+	return &Auth{cfg, users, sender, oauthProviders(cfg), dummy}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {
@@ -109,7 +113,7 @@ func (a *Auth) Login(ctx context.Context, login, password string, admin bool) (S
 		return Session{}, err
 	}
 	hash := []byte(u.PasswordHash)
-	if err != nil {
+	if err != nil || len(hash) == 0 { // Akun Google/Apple tidak punya password.
 		hash = a.dummyHash
 	}
 	match := bcrypt.CompareHashAndPassword(hash, []byte(password)) == nil

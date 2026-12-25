@@ -27,30 +27,35 @@ func newSessions(authURL string) *sessions {
 	}
 }
 
-func (s *sessions) active(ctx context.Context, token string) (bool, error) {
+// check juga mengembalikan gate: alasan co_admin belum boleh memakai area admin. Jawaban dengan gate tidak diingat,
+// supaya aksesnya langsung terbuka setelah password diganti atau KYC dikirim.
+func (s *sessions) check(ctx context.Context, token string) (active bool, gate string, err error) {
 	now := time.Now()
 	s.mu.Lock()
 	until := s.valid[token]
 	s.mu.Unlock()
 	if now.Before(until) {
-		return true, nil
+		return true, "", nil
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.url, nil)
 	if err != nil {
-		return false, err
+		return false, "", err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	res, err := s.client.Do(req)
 	if err != nil {
-		return false, err
+		return false, "", err
 	}
 	defer res.Body.Close()
 	switch res.StatusCode {
 	case http.StatusNoContent:
 	case http.StatusUnauthorized:
-		return false, nil
+		return false, "", nil
 	default:
-		return false, fmt.Errorf("auth-service membalas %s", res.Status)
+		return false, "", fmt.Errorf("auth-service membalas %s", res.Status)
+	}
+	if gate = res.Header.Get("X-Admin-Gate"); gate != "" {
+		return true, gate, nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -58,7 +63,7 @@ func (s *sessions) active(ctx context.Context, token string) (bool, error) {
 		clear(s.valid)
 	}
 	s.valid[token] = now.Add(sessionTTL)
-	return true, nil
+	return true, "", nil
 }
 
 // forget dipanggil setelah logout, supaya token yang dicabut langsung ditolak tanpa menunggu sessionTTL.

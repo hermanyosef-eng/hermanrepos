@@ -27,6 +27,8 @@ type UserInfo struct {
 	ID       string `json:"id"`
 	Name     string `json:"name"`
 	IsActive bool   `json:"is_active"`
+	// Syarat menerima payout.
+	KYCVerified bool `json:"kyc_verified"`
 }
 
 // SpaceStats: TotalBookings menghitung booking yang dibayar dan tidak dibatalkan.
@@ -51,7 +53,7 @@ type Analytics struct {
 }
 
 const (
-	PayoutHeld     = "HELD"     // sesi belum selesai, atau pembatalannya belum diputuskan
+	PayoutHeld     = "HELD"     // sesi belum selesai, pembatalannya belum diputuskan, atau identitas owner belum terverifikasi
 	PayoutReady    = "READY"    // sesi selesai, uang menjadi hak owner
 	PayoutRefunded = "REFUNDED" // dibatalkan dan dikembalikan ke customer
 )
@@ -78,5 +80,6 @@ type Finance struct {
 	TotalRevenue  int64         `json:"total_revenue"`
 	PendingPayout int64         `json:"pending_payout"`
 	TotalRefunded int64         `json:"total_refunded"`
+	KYCVerified   bool          `json:"kyc_verified"` // false berarti semua payout ditahan
 	Transactions  []Transaction `json:"transactions"`
 }

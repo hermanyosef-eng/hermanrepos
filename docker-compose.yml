@@ -92,7 +92,14 @@ services:
       SEED_DEMO_DATA: ${SEED_DEMO_DATA}
       SEED_FILE: /seed/seed_users.json
       UPLOAD_DIR: /data/uploads
+      KYC_DIR: /data/kyc
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_CLIENT_SECRET: ${APPLE_CLIENT_SECRET:-}
     volumes:
+      # Foto KTP dan selfie. Hanya service ini yang boleh memasang volume ini.
+      - kyc:/data/kyc
       # Foto profil ditulis di sini dan disajikan space-service lewat /media.
       - uploads:/data/uploads
       - ./docs/seed:/seed:ro
@@ -282,6 +289,7 @@ volumes:
   wpdb:
   wpdata:
   uploads:
+  kyc:
 
 networks:
   lockin:

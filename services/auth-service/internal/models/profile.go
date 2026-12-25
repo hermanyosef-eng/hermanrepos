@@ -32,12 +32,17 @@ type UserSummary struct {
 	IsActive     bool    `json:"is_active"`
 	BusinessName *string `json:"business_name"`
 	AvatarURL    *string `json:"avatar_url"`
+	KYCVerified  bool    `json:"kyc_verified"` // syarat menerima payout; superadmin tidak perlu KYC
 }
 
 // Profile adalah UserView milik user yang sedang login.
 type Profile struct {
 	UserView
-	IsVerified bool `json:"is_verified"`
+	IsVerified       bool    `json:"is_verified"`
+	PhoneVerified    bool    `json:"phone_verified"`
+	ProfileCompleted bool    `json:"profile_completed"`
+	HasPassword      bool    `json:"has_password"` // false untuk akun yang dibuat lewat Google atau Apple
+	KYCStatus        *string `json:"kyc_status"`
 }
 
 func (u User) View() UserView {
@@ -45,7 +50,9 @@ func (u User) View() UserView {
 		u.IsSpaceowner, u.BusinessName, u.AvatarURL}
 }
 
-func (u User) Profile() Profile { return Profile{u.View(), u.IsVerified} }
+func (u User) Profile() Profile { 
+	return Profile{u.View(), u.IsVerified, u.PhoneVerified, u.ProfileCompleted, u.PasswordHash != "", u.KYCStatus}
+}
 
 // ProfileInput: field yang tidak dikirim (nil) tidak diubah. Phone, Location, dan BusinessName kosong berarti dihapus.
 type ProfileInput struct {
@@ -88,7 +95,11 @@ func (in *ProfileInput) Normalize() []string {
 	return errs
 }
 
-const businessNameRule = "Nama brand atau studio harus 2 sampai 120 karakter"
+const (
+	businessNameRule = "Nama brand atau studio harus 2 sampai 120 karakter"
+	locationRequired = "Lokasi wajib diisi"
+	phoneRequired    = "Nomor telepon wajib diisi"
+)
 
 func validBusinessName(s string) bool {
 	n := utf8.RuneCountInString(s)
@@ -109,10 +120,10 @@ func (in *SpaceownerInput) Normalize(current User) []string {
 		errs = append(errs, businessNameRule)
 	}
 	if in.Location == "" && current.Location == nil {
-		errs = append(errs, "Lokasi wajib diisi")
+		errs = append(errs, locationRequired)
 	}
 	if in.Phone == "" && current.Phone == nil {
-		errs = append(errs, "Nomor telepon wajib diisi")
+		errs = append(errs, phoneRequired)
 	}
 	return errs
 }

@@ -19,13 +19,13 @@ func TestLogoutMencabutTokenPerangkatIniSaja(t *testing.T) {
 	other, err := a.session(u)
 	require.NoError(t, err)
 	require.NotEqual(t, here.AccessToken, other.AccessToken, "dua login di detik yang sama tetap punya token berbeda")
-	require.NoError(t, a.CheckAccess(t.Context(), here.AccessToken))
+	require.NoError(t, access(a, here.AccessToken))
 
 	require.NoError(t, a.Logout(t.Context(), here.AccessToken, here.RefreshToken))
-	assert.ErrorIs(t, a.CheckAccess(t.Context(), here.AccessToken), ErrInvalidToken)
+	assert.ErrorIs(t, access(a, here.AccessToken), ErrInvalidToken)
 	_, err = a.Refresh(t.Context(), here.RefreshToken)
 	assert.ErrorIs(t, err, ErrInvalidToken)
-	assert.NoError(t, a.CheckAccess(t.Context(), other.AccessToken))
+	assert.NoError(t, access(a, other.AccessToken))
 
 	require.NoError(t, a.Logout(t.Context(), "rusak", ""), "token yang tidak valid dilewati")
 }
