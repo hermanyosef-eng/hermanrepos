@@ -508,8 +508,6 @@
     "register": "Raum eintragen",
     "name": "Name des Raums",
     "description": "Beschreibung",
-    "city": "Stadt",
-    "address": "Adresse",
     "area": "Fläche (m²)",
     "capacity": "Kapazität (Personen)",
     "price": "Preis pro Stunde (Rp)",
@@ -557,11 +555,34 @@
     "status-inactive": "Inaktiv",
     "backToList": "Zurück zu Meine Räume",
     "cardBasic": "Grunddaten",
-    "cardPlace": "Standort & Kapazität",
-    "cardRules": "Preis & Buchungsregeln",
-    "cardMedia": "Medien & Öffnungszeiten",
     "saveChanges": "Änderungen speichern",
-    "updated": "{title} ist gespeichert."
+    "updated": "{title} ist gespeichert.",
+    "cardPlace": "Standort & Adresse",
+    "cardRules": "Kapazität, Preis & Regeln",
+    "cardMedia": "Öffnungszeiten & Medien",
+    "country": "Land",
+    "addressID": {
+      "region": "Provinz",
+      "city": "Regierungsbezirk / Stadt",
+      "street": "Vollständige Adresse",
+      "postal": "Postleitzahl"
+    },
+    "subdistrict": "Distrikt (Kecamatan)",
+    "addressAU": {
+      "region": "Bundesstaat / Territorium",
+      "city": "Vorort / Stadt",
+      "street": "Straße und Hausnummer",
+      "postal": "Postleitzahl"
+    },
+    "addressJP": {
+      "region": "Präfektur (都道府県)",
+      "city": "Stadt / Bezirk (市区町村)",
+      "street": "Straße / Gebäude",
+      "postal": "Postleitzahl (〒)"
+    },
+    "chooseState": "Bundesstaat wählen",
+    "poBox": "Postfach (optional)",
+    "postalHint": "Nur Ziffern, zum Beispiel {example}"
   },
   "admin": {
     "login": "Admin-Anmeldung",
@@ -859,6 +880,9 @@
     "stepRange": "Der Dauerschritt muss 1 bis 24 Stunden betragen",
     "bufferRange": "Die Pause zwischen Buchungen muss 0 bis 240 Minuten betragen",
     "city": "Gib die Stadt an",
+    "province": "Gib Provinz, Bundesstaat oder Präfektur an",
+    "subdistrict": "Gib den Distrikt (Kecamatan) an",
+    "postalCode": "Die Postleitzahl muss {a} Ziffern haben",
     "address": "Gib die Adresse an",
     "closeAfterOpen": "Die Schließzeit muss nach der Öffnung liegen, spätestens 24:00",
     "noLongDay": "Kein Tag ist lange genug für die Mindestdauer von {a} Std. geöffnet",

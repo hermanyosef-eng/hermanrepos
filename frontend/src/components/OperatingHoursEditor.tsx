@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/format";
-import { DAYS, TIMEZONES } from "@/lib/hours";
+import { DAYS, zonesLike } from "@/lib/hours";
 import type { OperatingHours } from "@/lib/types";
 
 const HOURS = Array.from({ length: 25 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
@@ -29,7 +29,7 @@ export function OperatingHoursEditor({ hours, timezone, onHours, onTimezone }: P
       <label className="flex items-center gap-3">
         {t("spaces.timezone")}
         <select value={timezone} onChange={(e) => onTimezone(e.target.value)} className="glass-input w-auto py-2">
-          {TIMEZONES.map((t) => (
+          {zonesLike(timezone).map((t) => (
             <option key={t.value} value={t.value}>
               {t.label}
             </option>
@@ -47,8 +47,8 @@ export function OperatingHoursEditor({ hours, timezone, onHours, onTimezone }: P
             </option>
           ));
         return (
-          <div key={day} className="flex min-h-12 flex-wrap items-center gap-2">
-            <label className="flex w-32 items-center gap-2">
+          <div key={day} className="flex min-h-11 flex-wrap items-center gap-2">
+            <label className="flex w-28 items-center gap-2">
               <input
                 type="checkbox"
                 checked={!!h}
@@ -65,11 +65,11 @@ export function OperatingHoursEditor({ hours, timezone, onHours, onTimezone }: P
             </label>
             {h ? (
               <span className="flex flex-wrap items-center gap-2">
-                <select aria-label={t("spaces.openAt", { day: name })} value={h.open_time} onChange={(e) => patch(day, { open_time: e.target.value })} className="glass-input w-auto py-2">
+                <select aria-label={t("spaces.openAt", { day: name })} value={h.open_time} onChange={(e) => patch(day, { open_time: e.target.value })} className="glass-input w-auto px-2 py-2">
                   {options(h.open_time, (o) => o < h.close_time)}
                 </select>
                 {t("spaces.to")}
-                <select aria-label={t("spaces.closeAt", { day: name })} value={h.close_time} onChange={(e) => patch(day, { close_time: e.target.value })} className="glass-input w-auto py-2">
+                <select aria-label={t("spaces.closeAt", { day: name })} value={h.close_time} onChange={(e) => patch(day, { close_time: e.target.value })} className="glass-input w-auto px-2 py-2">
                   {options(h.close_time, (o) => o > h.open_time)}
                 </select>
               </span>

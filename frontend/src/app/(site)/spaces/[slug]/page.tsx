@@ -4,6 +4,7 @@ import { Avatar } from "@/components/Avatar";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { LocationCard } from "@/components/LocationCard";
 import { OperatingHoursTable } from "@/components/OperatingHoursTable";
+import { fullAddress } from "@/lib/address";
 import { categoryStyle } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
 import { getSpace } from "@/lib/getSpace";
@@ -64,7 +65,7 @@ function SpaceDetail({ space }: { space: Space }) {
             <dt className="text-zinc-500 dark:text-zinc-400">{t("capacity")}</dt>
             <dd>{t("capacityMax", { count: space.max_capacity })}</dd>
             <dt className="text-zinc-500 dark:text-zinc-400">{t("address")}</dt>
-            <dd>{space.address}</dd>
+            <dd dir="auto">{fullAddress(space)}</dd>
           </dl>
         </section>
         <section className="glass-panel mt-4 flex flex-wrap items-center justify-between gap-4 p-6 empty:hidden sm:px-8">

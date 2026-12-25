@@ -108,6 +108,31 @@ func (h *Handler) updateSpace(c *gin.Context) {
 	reply(c, http.StatusOK, "Space disimpan", s, err)
 }
 
+// patchSpace mengubah kolom yang dikirim saja; sisanya tetap. Hasil akhirnya diperiksa dengan aturan pendaftaran.
+func (h *Handler) patchSpace(c *gin.Context) {
+	s, err := h.repo.OwnedBy(c, c.Param("id"), middleware.UserID(c))
+	if err != nil {
+		reply(c, 0, "", nil, err)
+		return
+	}
+	in := s.Input()
+	in.Media, in.OperatingHours = nil, nil // Daftar diganti utuh, bukan digabung per item.
+	if !bind(c, &in) {
+		return
+	}
+	if in.Media == nil {
+		in.Media = s.Media
+	}
+	if in.OperatingHours == nil {
+		in.OperatingHours = s.OperatingHours
+	}
+	if invalid(c, in.Validate()) {
+		return
+	}
+	s, err = h.repo.UpdateSpace(c, s.ID, s.ProviderID, in)
+	reply(c, http.StatusOK, "Space disimpan", s, err)
+}
+
 var nonSlug = regexp.MustCompile(`[^a-z0-9]+`)
 
 // makeSlug menambahkan akhiran acak agar judul yang sama tidak bentrok.
@@ -180,8 +205,8 @@ func (h *Handler) updateHours(c *gin.Context) {
 		in.Timezone = space.Timezone
 	}
 	errs := models.ValidateHours(in.OperatingHours, space.MinDurationHours)
-	if !models.ValidTimezone(in.Timezone) {
-		errs = append(errs, "Zona waktu harus Asia/Jakarta, Asia/Makassar, atau Asia/Jayapura")
+	if !models.ValidTimezone(space.Country, in.Timezone) {
+		errs = append(errs, "Zona waktu tidak sesuai dengan negara space")
 	}
 	if invalid(c, errs) {
 		return

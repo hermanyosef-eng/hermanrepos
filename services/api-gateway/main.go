@@ -254,8 +254,8 @@ func isPrivate(r *http.Request) bool {
 			return true
 		}
 	}
-	// Membuat space butuh login; membaca space dan mencatat kunjungan tidak.
-	return r.Method == http.MethodPost && strings.TrimSuffix(p, "/") == "/spaces"
+	// Membuat dan mengubah space butuh login; membaca space dan mencatat kunjungan tidak.
+	return r.Method == http.MethodPatch && strings.HasPrefix(p, "/spaces/") || r.Method == http.MethodPost && strings.TrimSuffix(p, "/") == "/spaces"
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

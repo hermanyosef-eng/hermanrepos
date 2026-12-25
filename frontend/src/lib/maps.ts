@@ -1,3 +1,4 @@
+import { fullAddress } from "./address";
 import type { Space } from "./types";
 
 /** Isian formulir lokasi, masih berupa teks. */
@@ -57,12 +58,10 @@ export function embedUrl({ lat, lng }: Point): string {
     : `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
 }
 
-type Place = Pick<Space, "latitude" | "longitude" | "google_maps_url" | "address">;
+export const spacePoint = (s: Pick<Space, "latitude" | "longitude">): Point | null => (s.latitude === null || s.longitude === null ? null : { lat: s.latitude, lng: s.longitude });
 
-export const spacePoint = (s: Place): Point | null => (s.latitude === null || s.longitude === null ? null : { lat: s.latitude, lng: s.longitude });
-
-export function mapsLink(s: Place): string {
+export function mapsLink(s: Space): string {
   if (s.google_maps_url) return s.google_maps_url;
   const p = spacePoint(s);
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p ? `${p.lat},${p.lng}` : s.address)}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p ? `${p.lat},${p.lng}` : fullAddress(s))}`;
 }

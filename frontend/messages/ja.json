@@ -508,8 +508,6 @@
     "register": "スペースを登録",
     "name": "スペース名",
     "description": "説明",
-    "city": "市区町村",
-    "address": "住所",
     "area": "広さ（m²）",
     "capacity": "定員（人）",
     "price": "1時間の料金（Rp）",
@@ -557,11 +555,34 @@
     "status-inactive": "停止中",
     "backToList": "マイスペースに戻る",
     "cardBasic": "基本情報",
-    "cardPlace": "所在地と定員",
-    "cardRules": "料金と利用ルール",
-    "cardMedia": "メディアと営業時間",
     "saveChanges": "変更を保存",
-    "updated": "{title}を保存しました。"
+    "updated": "{title}を保存しました。",
+    "cardPlace": "所在地と住所",
+    "cardRules": "定員・料金・利用ルール",
+    "cardMedia": "営業時間とメディア",
+    "country": "国",
+    "addressID": {
+      "region": "州",
+      "city": "県 / 市",
+      "street": "番地まで含む住所",
+      "postal": "郵便番号"
+    },
+    "subdistrict": "郡（Kecamatan）",
+    "addressAU": {
+      "region": "州 / 準州",
+      "city": "サバーブ / 市",
+      "street": "番地・通り",
+      "postal": "郵便番号"
+    },
+    "addressJP": {
+      "region": "都道府県",
+      "city": "市区町村",
+      "street": "番地・建物名",
+      "postal": "郵便番号（〒）"
+    },
+    "chooseState": "州を選択",
+    "poBox": "私書箱（任意）",
+    "postalHint": "数字で入力（例：{example}）"
   },
   "admin": {
     "login": "管理者ログイン",
@@ -859,6 +880,9 @@
     "stepRange": "利用時間の単位は1〜24時間にしてください",
     "bufferRange": "予約の間隔は0〜240分にしてください",
     "city": "市区町村を入力してください",
+    "province": "都道府県または州を入力してください",
+    "subdistrict": "郡（Kecamatan）を入力してください",
+    "postalCode": "郵便番号は{a}桁で入力してください",
     "address": "住所を入力してください",
     "closeAfterOpen": "閉店時刻は開店時刻より後、24:00までにしてください",
     "noLongDay": "最短利用時間（{a}時間）を満たす営業日がありません",

@@ -18,10 +18,10 @@ func parse(t *testing.T, raw string) (repository.Filter, bool) {
 }
 
 func TestSearchFilterLengkap(t *testing.T) {
-	f, ok := parse(t, "q=+drum+&category=music-studio&city=+Bandung+&min_price=100000&max_price=250000&min_duration=2&min_capacity=5&hours=3&sort=price_asc")
+	f, ok := parse(t, "q=+drum+&category=music-studio&city=+Bandung+&country=id&min_price=100000&max_price=250000&min_duration=2&min_capacity=5&hours=3&sort=price_asc")
 	assert.True(t, ok)
 	assert.Equal(t, repository.Filter{
-		Query: "drum", Category: "music-studio", City: "Bandung", MinPrice: 100_000, MaxPrice: 250_000,
+		Query: "drum", Category: "music-studio", City: "Bandung", Country: "ID", MinPrice: 100_000, MaxPrice: 250_000,
 		MinDuration: 2, MinCapacity: 5, Hours: 3, Sort: "price_asc",
 	}, f)
 }

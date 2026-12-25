@@ -83,15 +83,18 @@ test("space baru: media diupload, dikirim, lalu kembali ke daftar dengan toast",
   const api = stubApi({ ...SHELL, "GET /categories": categories, "POST /provider/spaces": space });
   render(<Providers><OwnerShell><SpaceForm /></OwnerShell></Providers>);
   expect(await screen.findByRole("link", { name: "Kembali ke Spaces saya" })).toHaveAttribute("href", "/owner/spaces");
-  for (const name of ["Informasi dasar", "Lokasi & kapasitas", "Harga & aturan sesi", "Media & jam operasional"]) {
+  for (const name of ["Informasi dasar", "Lokasi & alamat", "Kapasitas, harga & aturan", "Jam operasional & media"]) {
     expect((await screen.findByRole("heading", { level: 2, name })).closest("section")).toHaveClass("glass-panel");
   }
   const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
   fill("Nama space", "Ruang Baru");
   fill("Kategori", "k1");
   fill("Deskripsi", "Studio");
-  fill("Kota", "Bandung");
-  fill("Alamat", "Jl. Uji 2");
+  fill("Provinsi", "Jawa Barat");
+  fill("Kabupaten / Kota", "Kota Bandung");
+  fill("Kecamatan", "Coblong");
+  fill("Alamat lengkap", "Jl. Uji 2");
+  fill("Kode pos", "40132");
   fill("Luas (m²)", "20");
   fill("Kapasitas (orang)", "6");
   fill("Harga per jam (Rp)", "90000");
@@ -112,7 +115,7 @@ test("space baru: media diupload, dikirim, lalu kembali ke daftar dengan toast",
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/spaces"));
   expect(screen.getByText("Space dikirim. Tayang setelah disetujui admin.")).toBeInTheDocument();
   const post = api.mock.calls.find(([, init]) => init?.method === "POST")!;
-  expect(JSON.parse(String(post[1]?.body))).toMatchObject({ title: "Ruang Baru", category_id: "k1", price_per_hour: 90000, duration_step_hours: 1 });
+  expect(JSON.parse(String(post[1]?.body))).toMatchObject({ title: "Ruang Baru", category_id: "k1", price_per_hour: 90000, duration_step_hours: 1, country: "ID", regency_district: "Kota Bandung", subdistrict: "Coblong", postal_code: "40132", po_box: "" });
 });
 
 test("edit space: terisi data lama dan dikirim dengan PUT; id orang lain memicu notFound", async () => {

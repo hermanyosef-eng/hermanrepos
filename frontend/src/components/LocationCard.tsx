@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { fullAddress } from "@/lib/address";
 import { mapsLink, spacePoint } from "@/lib/maps";
 import type { Space } from "@/lib/types";
 import { MapEmbed } from "./MapEmbed";
@@ -12,7 +13,7 @@ export function LocationCard({ space }: { space: Space }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="lokasi">{t("location")}</h2>
-          <p>{space.address}</p>
+          <p dir="auto">{fullAddress(space)}</p>
         </div>
         <a href={mapsLink(space)} target="_blank" rel="noopener noreferrer" className="btn-quiet">
           {t("openMaps")}
