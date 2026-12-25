@@ -94,12 +94,20 @@ func TestBannerHalamanUtama(t *testing.T) {
 	patch(http.StatusOK, list.Banners[1].ID, map[string]any{"ends_at": time.Now().Add(-time.Hour).Format(time.RFC3339)})
 	patch(http.StatusOK, list.Banners[2].ID, map[string]any{"is_active": false})
 	patch(http.StatusOK, off.ID, map[string]any{"is_active": true, "display_order": 0})
+	patch(http.StatusOK, list.Banners[3].ID, map[string]any{"ends_at": time.Now().Add(time.Hour).Format(time.RFC3339)})
 	public := get[[]banner](t, "/banners/active", "")
 	require.Len(t, public, 3)
 	assert.Equal(t, []string{"Cadangan", "Promo", "Promo"}, []string{public[0].Title, public[1].Title, public[2].Title})
 	assert.Equal(t, "/explore", *public[0].LinkURL)
 	assert.Nil(t, public[0].CreatedBy)
 	assert.Nil(t, decode[banner](t, patch(http.StatusOK, off.ID, map[string]any{"link_url": nil})).LinkURL)
+
+	// Yang kedaluwarsa tidak memakai kuota, sampai masa tayangnya diperpanjang.
+	require.Equal(t, 4, get[bannerList](t, path, admin.Token).Active)
+	call(t, http.StatusCreated, http.MethodPost, path, admin.Token, body("Kelima", nil))
+	assert.Equal(t, "BANNER_LIMIT", patch(http.StatusConflict, list.Banners[1].ID, map[string]any{"ends_at": nil}).code())
+	patch(http.StatusOK, list.Banners[1].ID, map[string]any{"title": "Tetap bisa diedit"})
+	assert.Equal(t, "BANNER_SCHEDULE", patch(http.StatusBadRequest, list.Banners[0].ID, map[string]any{"ends_at": time.Now().Format(time.RFC3339)}).code())
 
 	for _, b := range get[bannerList](t, path, admin.Token).Banners {
 		call(t, http.StatusOK, http.MethodDelete, path+"/"+b.ID, admin.Token, nil)

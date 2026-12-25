@@ -780,6 +780,7 @@
     "faqs": "よくある質問とヘルプ"
   },
   "errors": {
+    "BANNER_SCHEDULE": "有効期限は表示開始より後にしてください",
     "BANNER_TOO_SMALL": "バナー画像は1200 × 400 px以上にしてください",
     "BANNER_TYPE": "バナー画像の形式はJPG、PNG、WebPのみです",
     "BANNER_IMAGE_REQUIRED": "先にバナー画像をアップロードしてください",
@@ -858,7 +859,6 @@
   "rules": {
     "bannerTitle": "バナーのタイトルは1〜160文字にしてください",
     "bannerLink": "リンクは https://、http://、/ のいずれかで始めてください",
-    "bannerSchedule": "終了日時は開始日時より後にしてください",
     "coAdminLimit": "共同管理者は他の管理者アカウントを管理できません。最高管理者に依頼してください。",
     "notYourTurn": "この依頼は相手の回答待ちです",
     "nameLength": "名前は2〜100文字で入力してください",
@@ -998,8 +998,10 @@
     "category-other": "その他",
     "clickable": "リンク先 <link></link>",
     "notClickable": "クリック不可",
-    "active": "公開中",
-    "inactive": "停止中",
+    "status-active": "公開中",
+    "status-scheduled": "公開予定",
+    "status-expired": "期限切れ",
+    "status-inactive": "停止中",
     "show": "{title}をトップページに表示",
     "moveUp": "{title}を上へ",
     "moveDown": "{title}を下へ",
@@ -1016,7 +1018,9 @@
     "linkHint": "クリック不要なら空欄のままにしてください",
     "newTab": "新しいタブで開く",
     "startsAt": "表示開始（任意）",
-    "endsAt": "表示終了（任意）",
+    "startsHint": "空欄ならすぐに表示されます",
+    "endsAt": "有効期限（任意）",
+    "endsHint": "期限がなければ空欄のままにしてください",
     "scheduleHint": "日時はお使いの端末の時計に合わせています。",
     "activate": "公開する"
   },

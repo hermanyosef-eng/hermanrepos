@@ -780,6 +780,7 @@
     "faqs": "FAQ & Help"
   },
   "errors": {
+    "BANNER_SCHEDULE": "Tanggal kedaluwarsa harus setelah waktu mulai tampil",
     "BANNER_TOO_SMALL": "Ukuran gambar banner minimal 1200 × 400 px",
     "BANNER_TYPE": "Gambar banner harus JPG, PNG, atau WebP",
     "BANNER_IMAGE_REQUIRED": "Upload gambar bannernya dulu",
@@ -858,7 +859,6 @@
   "rules": {
     "bannerTitle": "Judul banner harus 1 sampai 160 karakter",
     "bannerLink": "Link harus diawali https://, http://, atau /",
-    "bannerSchedule": "Waktu selesai tayang harus setelah waktu mulai",
     "coAdminLimit": "Co-admin tidak bisa mengelola akun admin lain. Minta superadmin melakukannya.",
     "notYourTurn": "Permintaan ini menunggu jawaban pihak lain",
     "nameLength": "Nama harus 2 sampai 100 karakter",
@@ -998,8 +998,10 @@
     "category-other": "Lainnya",
     "clickable": "Membuka <link></link>",
     "notClickable": "Tidak bisa diklik",
-    "active": "Aktif",
-    "inactive": "Nonaktif",
+    "status-active": "Aktif",
+    "status-scheduled": "Terjadwal",
+    "status-expired": "Kedaluwarsa",
+    "status-inactive": "Nonaktif",
     "show": "Tampilkan {title} di halaman utama",
     "moveUp": "Naikkan {title}",
     "moveDown": "Turunkan {title}",
@@ -1015,8 +1017,10 @@
     "link": "Link URL (opsional)",
     "linkHint": "Kosongkan jika banner tidak perlu diklik",
     "newTab": "Buka di tab baru",
-    "startsAt": "Mulai tayang (opsional)",
-    "endsAt": "Selesai tayang (opsional)",
+    "startsAt": "Mulai tampil (opsional)",
+    "startsHint": "Kosongkan untuk langsung tayang",
+    "endsAt": "Tanggal kedaluwarsa (opsional)",
+    "endsHint": "Kosongkan jika tidak ada batas waktu",
     "scheduleHint": "Waktunya mengikuti jam di perangkatmu.",
     "activate": "Aktif"
   },

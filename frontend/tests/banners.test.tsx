@@ -89,6 +89,25 @@ describe("carousel", () => {
     expect(screen.getByRole("list")).toHaveStyle({ transform });
   });
 
+  test("banner kedaluwarsa hilang saat dibuka, dan yang sedang tampil hilang begitu waktunya lewat", () => {
+    const ends = (ms: number) => new Date(Date.now() + ms).toISOString();
+    const list = [banner(1, { ends_at: ends(-1) }), banner(2, { ends_at: ends(60_000) }), banner(3, { ends_at: ends(3000) })];
+    const { container } = render(<HomeBannerCarousel banners={list} />);
+    expect(screen.getAllByRole("listitem", { hidden: true })).toHaveLength(2);
+    click("Banner berikutnya");
+    expect(shown()).toBe("Promo 3");
+    wait(3000);
+    expect(shown()).toBe("Promo 2");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    wait(57_000);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  test("semua banner sudah kedaluwarsa: tidak ada sisa ruang kosong", () => {
+    const { container } = render(<HomeBannerCarousel banners={three.map((b) => ({ ...b, ends_at: "2020-01-01T00:00:00Z" }))} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
   test("tanpa banner tidak ada apa-apa, satu banner tanpa kontrol", () => {
     const { container, rerender } = render(<HomeBannerCarousel banners={[]} />);
     expect(container).toBeEmptyDOMElement();
@@ -153,6 +172,20 @@ describe("panel admin", () => {
     await waitFor(() => expect(bodies(request, "DELETE")).toEqual([["b2", null]]));
   });
 
+  test.each([
+    ["Aktif", "badge-success", {}],
+    ["Aktif", "badge-success", { starts_at: "2020-01-01T00:00:00Z", ends_at: "2999-01-01T00:00:00Z" }],
+    ["Terjadwal", "badge-info", { starts_at: "2999-01-01T00:00:00Z" }],
+    ["Kedaluwarsa", "badge-warning", { ends_at: "2020-01-01T00:00:00Z" }],
+    ["Kedaluwarsa", "badge-warning", { ends_at: "2020-01-01T00:00:00Z", is_active: false }],
+    ["Nonaktif", "badge", { is_active: false }],
+    ["Nonaktif", "badge", { is_active: false, starts_at: "2999-01-01T00:00:00Z" }],
+  ])("badge %s (%s) untuk %o", async (label, style, change) => {
+    stubApi({ "GET /admin/banners": list([banner(1, change)]) });
+    render(<BannersAdmin />);
+    expect(await screen.findByText(label)).toHaveClass(style);
+  });
+
   test("gambar terlalu kecil tidak pernah dikirim, yang cukup besar bisa disimpan", async () => {
     const sent = stubXHR();
     const request = stubApi({ "GET /admin/banners": list([]), "POST /admin/banners": null });
@@ -179,7 +212,7 @@ describe("panel admin", () => {
     expect(sent[0].url).toBe("http://api.test/api/v1/admin/banners/image");
     await act(async () => sent[0].reply(201, { image_url: "http://api.test/media/a.png", image_width: 1200, image_height: 400 }));
 
-    fireEvent.change(screen.getByLabelText(/^Mulai tayang/), { target: { value: "2030-01-07T09:00" } });
+    fireEvent.change(screen.getByLabelText(/^Mulai tampil/), { target: { value: "2030-01-07T09:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Simpan" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(bodies(request, "POST")).toEqual([["banners", {

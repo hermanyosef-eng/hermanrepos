@@ -125,7 +125,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `GET /pages/:slug?locale=` | Publik. Slug: `faqs` (FAQ & Help), `about-us`, `privacy`. Bahasa yang belum ada memakai `en`, lalu `id`. |
 | `GET /admin/pages`, `PUT /admin/pages/:slug` | `superadmin` dan `co_admin` |
 | `GET /banners/active` | Publik. Maksimal 5 banner aktif yang sedang dalam jadwal tayang, urut `display_order` lalu yang terbaru. |
-| `GET` dan `POST /admin/banners`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/banners/:id` | `superadmin` dan `co_admin`; selain itu `404`. Banner aktif keenam dijawab `409`. |
+| `GET` dan `POST /admin/banners`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/banners/:id` | `superadmin` dan `co_admin`; selain itu `404`. Banner aktif keenam dijawab `409`; yang sudah kedaluwarsa (`ends_at` lewat) tidak dihitung. `ends_at` yang tidak setelah `starts_at` dijawab `400`. |
 | `POST /admin/banners/image` (multipart `file`) | Sama. JPG/PNG/WebP, minimal 1200 x 400 px (`400` jika kurang), maksimal 10 MB. `image_url` di `POST` dan `PATCH` harus hasil upload ini; ukurannya diukur ulang server. |
 | `PUT /provider/spaces/:id` (mengganti seluruh isi; aturannya sama dengan pendaftaran, status persetujuan dan slug tetap) | Pemilik space |
 | `PATCH /spaces/:id` (hanya kolom yang dikirim; `media` dan `operating_hours` diganti utuh) | Pemilik space |

@@ -82,10 +82,12 @@ export function BannerForm({ banner, full, onClose, onSaved }: Props) {
         <label className="field sm:col-start-1">
           {t("banners.startsAt")}
           <input name="starts_at" type="datetime-local" defaultValue={toInput(banner?.starts_at)} className="glass-input" />
+          <span className="field-hint">{t("banners.startsHint")}</span>
         </label>
         <label className="field">
           {t("banners.endsAt")}
           <input name="ends_at" type="datetime-local" defaultValue={toInput(banner?.ends_at)} className="glass-input" />
+          <span className="field-hint">{t("banners.endsHint")}</span>
         </label>
         <p className="text-sm text-zinc-600 sm:col-span-2 dark:text-zinc-300">{t("banners.scheduleHint")}</p>
         <Check name="is_active" label={t("banners.activate")} on={banner?.is_active ?? !full} />

@@ -137,13 +137,14 @@ export interface Banner {
   /** null berarti tidak bisa diklik. */
   link_url: string | null;
   open_in_new_tab: boolean;
+  /** Waktu kedaluwarsa; null berarti tanpa batas. */
+  ends_at: string | null;
 }
 
 export interface AdminBanner extends Banner {
   display_order: number;
   is_active: boolean;
   starts_at: string | null;
-  ends_at: string | null;
 }
 
 export interface BannerList {
