@@ -81,10 +81,10 @@ func (h *bannerHandler) create(c *gin.Context) {
 	bannerReply(c, http.StatusCreated, "Banner dibuat", b, err)
 }
 
-// invalidInput membawa pelanggaran aturan keluar dari transaksi UpdateBanner.
+// invalidInput membawa pelanggaran aturan keluar dari transaksi UpdateBanner dan UpdateFAQ.
 type invalidInput []string
 
-func (invalidInput) Error() string { return "data banner tidak valid" }
+func (invalidInput) Error() string { return "data tidak valid" }
 
 var (
 	errBannerJSON     = errors.New("JSON banner tidak valid")

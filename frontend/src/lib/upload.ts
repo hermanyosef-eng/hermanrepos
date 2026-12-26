@@ -54,10 +54,13 @@ export function checkMedia(file: File, kind: "image" | "video"): ApiError | null
 /** Batas yang sama ada di models/banner.go. */
 const MIN_BANNER = { width: 1200, height: 400 };
 
-export function checkBanner(file: File): ApiError | null {
+/** checkMedia untuk gambar, dengan pesan sendiri kalau tipenya salah. */
+const checkImage = (typeError: string) => (file: File): ApiError | null => {
   const error = checkMedia(file, "image");
-  return error?.code === "UNSUPPORTED_TYPE" ? new ApiError("", 415, [], "BANNER_TYPE") : error;
-}
+  return error?.code === "UNSUPPORTED_TYPE" ? new ApiError("", 415, [], typeError) : error;
+};
+export const checkBanner = checkImage("BANNER_TYPE");
+export const checkFaqImage = checkImage("FAQ_IMAGE_TYPE");
 
 /** Mengukur gambar di browser sebelum dikirim, supaya admin tidak menunggu upload yang pasti ditolak. */
 export async function checkBannerSize(file: File): Promise<ApiError | null> {

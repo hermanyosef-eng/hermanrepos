@@ -13,7 +13,7 @@ type PageStore interface {
 	SaveSitePage(ctx context.Context, slug, userID string, in models.PageInput) (models.AdminPage, error)
 }
 
-// Pages mengelola halaman FAQ & Help, About Us, dan Privacy.
+// Pages mengelola halaman About Us dan Privacy.
 type Pages struct {
 	store PageStore
 	users *Owners

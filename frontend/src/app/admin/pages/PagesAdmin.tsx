@@ -15,8 +15,10 @@ import type { SitePage } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { useSubmit } from "@/lib/useSubmit";
+import { FaqManager } from "./FaqManager";
 
-type Slug = (typeof SITE_PAGES)[number];
+const TABS = ["faqs", ...SITE_PAGES] as const;
+type Slug = (typeof TABS)[number];
 type Draft = Pick<SitePage, "title" | "content">;
 
 export function PagesAdmin() {
@@ -83,11 +85,24 @@ function Editor() {
     return saved.updated_by_name ? t("updatedBy", { name: saved.updated_by_name, date }) : t("updatedUnknown", { date });
   }
 
+  const languagePicker = (
+    <label className="field">
+      {t("contentLanguage")}
+      <select value={locale} disabled={busy} onChange={(e) => isLocale(e.target.value) && open(slug, e.target.value)} className="glass-input">
+        {LOCALES.map((l) => (
+          <option key={l.code} value={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+
   return (
     <div className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div role="group" aria-label={t("page")} className="flex flex-wrap gap-2">
-          {SITE_PAGES.map((s) => (
+          {TABS.map((s) => (
             <button
               key={s}
               type="button"
@@ -100,20 +115,12 @@ function Editor() {
             </button>
           ))}
         </div>
-        <label className="field">
-          {t("contentLanguage")}
-          <select value={locale} disabled={busy} onChange={(e) => isLocale(e.target.value) && open(slug, e.target.value)} className="glass-input">
-            {LOCALES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {slug !== "faqs" && languagePicker}
       </div>
-      <FormError error={loadError ?? error} />
+      {slug === "faqs" && <FaqManager key={locale} locale={locale} languagePicker={languagePicker} />}
+      {slug !== "faqs" && <FormError error={loadError ?? error} />}
       <Success>{done}</Success>
-      {!pages && !loadError && <p>{t("loading")}</p>}
+      {slug !== "faqs" && !pages && !loadError && <p>{t("loading")}</p>}
       {pages && preview && (
         <section aria-label={t("preview")} className="grid gap-5">
           <button type="button" className="btn-quiet justify-self-start px-6" onClick={() => setPreview(null)}>
@@ -124,7 +131,7 @@ function Editor() {
           </div>
         </section>
       )}
-      {pages && !preview && (
+      {slug !== "faqs" && pages && !preview && (
         <form onSubmit={save} className="glass-panel grid grid-cols-1 gap-4 p-5 sm:p-8">
           <p className="text-sm text-zinc-500 dark:text-zinc-400">{lastUpdate()}</p>
           <label className="field">

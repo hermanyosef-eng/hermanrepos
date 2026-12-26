@@ -21,24 +21,24 @@ type sitePage struct {
 
 func TestHalamanSitus(t *testing.T) {
 	admin := superadmin(t)
-	require.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 21, "isi bawaan: 3 halaman x 7 bahasa")
+	require.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 14, "isi bawaan: 2 halaman x 7 bahasa")
 	assert.Equal(t, "ar", get[sitePage](t, "/pages/privacy?locale=ar", "").Locale)
 	assert.Equal(t, "en", get[sitePage](t, "/pages/privacy?locale=es", "").Locale, "bahasa yang belum ada memakai versi Inggris")
 
 	in := map[string]string{"locale": "id", "title": "Bantuan Baru", "content": "Halo **semua**"}
-	call(t, http.StatusUnauthorized, http.MethodPut, "/admin/pages/faqs", "", in)
+	call(t, http.StatusUnauthorized, http.MethodPut, "/admin/pages/about-us", "", in)
 	for _, role := range []string{"customer", "spaceowner"} {
-		call(t, http.StatusForbidden, http.MethodPut, "/admin/pages/faqs", register(t, role).Token, in)
+		call(t, http.StatusForbidden, http.MethodPut, "/admin/pages/about-us", register(t, role).Token, in)
 	}
-	call(t, http.StatusNotFound, http.MethodPut, "/admin/pages/help", admin.Token, in) // sudah digabung ke faqs
-	saved := decode[sitePage](t, call(t, http.StatusOK, http.MethodPut, "/admin/pages/faqs", admin.Token, in))
+	call(t, http.StatusNotFound, http.MethodPut, "/admin/pages/faqs", admin.Token, in) // sekarang di /admin/faqs
+	saved := decode[sitePage](t, call(t, http.StatusOK, http.MethodPut, "/admin/pages/about-us", admin.Token, in))
 	assert.Equal(t, admin.User.ID, *saved.UpdatedBy)
 	require.NotNil(t, saved.Editor)
 	assert.Equal(t, admin.User.FullName, *saved.Editor)
 
-	p := get[sitePage](t, "/pages/faqs?locale=id", "")
+	p := get[sitePage](t, "/pages/about-us?locale=id", "")
 	assert.Equal(t, "Bantuan Baru", p.Title)
 	assert.Contains(t, p.HTML, "<strong>semua</strong>")
-	assert.NotEqual(t, "Bantuan Baru", get[sitePage](t, "/pages/faqs?locale=en", "").Title, "bahasa lain tidak ikut berubah")
-	assert.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 21, "halaman diperbarui, bukan ditambah")
+	assert.NotEqual(t, "Bantuan Baru", get[sitePage](t, "/pages/about-us?locale=en", "").Title, "bahasa lain tidak ikut berubah")
+	assert.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 14, "halaman diperbarui, bukan ditambah")
 }

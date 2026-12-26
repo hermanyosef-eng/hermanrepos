@@ -450,6 +450,23 @@ export interface SitePage {
   updated_by_name: string | null;
 }
 
+/** Pertanyaan yang dikirim GET /faqs. */
+export interface PublicFaq {
+  id: string;
+  locale: string;
+  category: string;
+  question: string;
+  /** Markdown. */
+  answer: string;
+  html: string;
+  image_url: string | null;
+}
+
+export interface AdminFaq extends PublicFaq {
+  display_order: number;
+  is_active: boolean;
+}
+
 export interface PublicSitePage extends Pick<SitePage, "slug" | "locale" | "title" | "content" | "updated_at"> {
   html: string;
 }

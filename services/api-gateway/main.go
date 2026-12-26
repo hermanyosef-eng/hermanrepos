@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -31,8 +32,9 @@ const (
 	avatarPath     = "/api/v1/users/me/avatar"
 	maxKYCBytes    = 11 << 20  // Foto KYC 10 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
 	kycPath        = "/api/v1/kyc/files"
-	maxBannerBytes = 11 << 20 // Gambar 10 MB ditambah pembungkus multipart; batas pasti ada di space-service.
+	maxAdminImage  = 11 << 20 // Banner dan gambar panduan FAQ: gambar 10 MB ditambah pembungkus multipart; batas pasti ada di space-service.
 	bannersPath    = "/api/v1/admin/banners"
+	faqsPath       = "/api/v1/admin/faqs"
 	logoutPath     = "/api/v1/auth/logout"
 
 	// Batas per IP.
@@ -41,7 +43,7 @@ const (
 	authPerMinute    = 20 // endpoint auth lainnya
 	ticketsPerMinute = 10
 	photosPerMinute  = 30 // foto profil dan foto KYC
-	bannersPerMinute = 30
+	imagesPerMinute  = 30 // banner dan gambar panduan FAQ
 	mediaPerMinute   = 60 // satu listing bisa berisi puluhan foto
 )
 
@@ -91,7 +93,7 @@ func main() {
 			"/kyc", "/admin/kyc", "/banks", "/bank-accounts", "/config")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
-		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/admin")
+		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/admin/notifications")
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
 		r.Post("/payments/webhook", booking.ServeHTTP)
@@ -121,7 +123,9 @@ func limited(r chi.Router, auth, space http.Handler) {
 	photos.Post("/users/me/avatar", auth.ServeHTTP)
 	photos.Post("/kyc/files", auth.ServeHTTP)
 	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
-	r.With(limiter(bannersPerMinute)).Post("/admin/banners/image", space.ServeHTTP)
+	images := r.With(limiter(imagesPerMinute))
+	images.Post("/admin/banners/image", space.ServeHTTP)
+	images.Post("/admin/faqs/image", space.ServeHTTP)
 }
 
 func mount(r chi.Router, h http.Handler, prefixes ...string) {
@@ -172,12 +176,17 @@ func limitBody(next http.Handler) http.Handler {
 			limit = maxAvatarBytes
 		case kycPath:
 			limit = maxKYCBytes
-		case bannersPath + "/image":
-			limit = maxBannerBytes
+		case bannersPath + "/image", faqsPath + "/image":
+			limit = maxAdminImage
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		next.ServeHTTP(w, r)
 	})
+}
+
+// isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
+func isHidden(path string) bool {
+	return slices.ContainsFunc([]string{bannersPath, faqsPath}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 
 // checkJWT menolak token yang rusak/kedaluwarsa dan mewajibkan token di area privat. Token dibaca dari header Authorization,
@@ -198,7 +207,7 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 				writeError(w, http.StatusUnauthorized, "INVALID_TOKEN", msg)
 			}
 			if header == "" {
-				if r.URL.Path == bannersPath || strings.HasPrefix(r.URL.Path, bannersPath+"/") {
+				if isHidden(r.URL.Path) {
 					writeError(w, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
 					return
 				}

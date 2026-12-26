@@ -116,7 +116,7 @@ func (a *bannerApp) upload(content []byte) *httptest.ResponseRecorder {
 func (a *bannerApp) image() string {
 	w := a.upload(pngOf(a.t, 1200, 400))
 	require.Equal(a.t, http.StatusCreated, w.Code, w.Body.String())
-	var out struct{ Data services.BannerImage }
+	var out struct{ Data services.UploadedImage }
 	require.NoError(a.t, json.Unmarshal(w.Body.Bytes(), &out))
 	assert.Equal(a.t, []int{1200, 400}, []int{out.Data.ImageWidth, out.Data.ImageHeight})
 	return out.Data.ImageURL

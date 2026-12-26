@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { InfoArticle } from "@/components/InfoArticle";
 import { getPageBySlug } from "@/lib/wordpress";
 
@@ -17,18 +15,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function InfoPage({ params }: Props) {
-  const [page, t] = await Promise.all([find(params), getTranslations("blog")]);
+  const page = await find(params);
   return (
     <article className="mx-auto max-w-3xl">
       <InfoArticle title={page.title} html={page.html} lang={page.locale} />
-      {page.slug === "faqs" && (
-        <div className="glass-panel mt-4 flex flex-wrap items-center justify-between gap-4 p-6 sm:px-8">
-          <p>{t("helpNote")}</p>
-          <Link href="/help" className="btn">
-            {t("helpAction")}
-          </Link>
-        </div>
-      )}
     </article>
   );
 }

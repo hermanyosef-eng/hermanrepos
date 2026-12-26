@@ -5,7 +5,7 @@ import { LocationCard } from "@/components/LocationCard";
 import { EMPTY_LOCATION, LocationFields } from "@/components/LocationFields";
 import { postHref, slugify } from "@/lib/blog";
 import { embedUrl, mapsLink, parseMapsUrl, parsePair, parsePoint, toLocation } from "@/lib/maps";
-import { getPageBySlug, getPosts } from "@/lib/wordpress";
+import { getFaqs, getPageBySlug, getPosts } from "@/lib/wordpress";
 import { render, space } from "./helpers";
 
 // lib/wordpress membaca alamatnya saat dimuat, jadi harus diisi sebelum import.
@@ -69,7 +69,7 @@ test("slug dan alamat artikel", () => {
 
 const wpPost = (slug: string, date: string, rendered: string) => ({ slug, date_gmt: date, date, title: { rendered: slug }, excerpt: { rendered: "" }, content: { rendered } });
 
-const sitePage = { slug: "faqs", locale: "en", title: "FAQs", content: "", html: "<p>Isi dari database</p><img src=x onerror=alert(1)>", updated_at: "2026-12-01T00:00:00Z" };
+const sitePage = { slug: "privacy", locale: "en", title: "Privacy", content: "", html: "<p>Isi dari database</p><img src=x onerror=alert(1)>", updated_at: "2026-12-01T00:00:00Z" };
 
 /** Menjawab request ke API lokal dan WordPress sekaligus. */
 function stubContent(local: unknown[], wp: unknown[]) {
@@ -94,19 +94,20 @@ test("/blog menggabungkan database dan WordPress tanpa menampilkan salinannya du
   expect(totalPages).toBe(1);
 });
 
-test("/info/faqs menampilkan artikel kategori FAQ di bawah isi dari database", async () => {
-  stubContent([{ title: "Refund <cepat>", slug: "refund", category: "faq", html: "<h1>Judul</h1><script>x</script>", cover_url: "", published_at: "2026-12-02T00:00:00Z" }], []);
-  const page = await getPageBySlug("faqs");
-  expect(page).toMatchObject({ title: "FAQs", excerpt: "Isi dari database", locale: "en" });
+test("/info/privacy menampilkan artikel kategori Privacy di bawah isi dari database", async () => {
+  stubContent([{ title: "Refund <cepat>", slug: "refund", category: "privacy", html: "<h1>Judul</h1><script>x</script>", cover_url: "", published_at: "2026-12-02T00:00:00Z" }], []);
+  const page = await getPageBySlug("privacy");
+  expect(page).toMatchObject({ title: "Privacy", excerpt: "Isi dari database", locale: "en" });
   expect(page?.html).toMatch(/^<p>Isi dari database<\/p>/);
   expect(page?.html).not.toContain("onerror");
   expect(page?.html).toContain("<h2>Refund &lt;cepat&gt;</h2><h2 class=\"rich-title\">Judul</h2>");
   expect(page?.html).not.toContain("<script>");
 });
 
-test("/info/faqs tidak menampilkan isi lain saat API mati", async () => {
+test("halaman /info tidak menampilkan isi lain saat API mati", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
-  await expect(getPageBySlug("faqs")).rejects.toThrow();
+  await expect(getPageBySlug("privacy")).rejects.toThrow();
+  await expect(getFaqs()).rejects.toThrow();
 });
 
 test("format dari editor bertahan di halaman publik, style lain dibuang", async () => {

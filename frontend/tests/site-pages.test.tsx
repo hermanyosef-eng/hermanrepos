@@ -10,7 +10,7 @@ const login = (role: Role) => setSession({ ...customer, user: { ...customer.user
 const page = (slug: string, locale: string, title: string, editor: string | null = null): SitePage => ({
   slug, locale, title, content: `Isi ${title}`, updated_at: "2026-12-24T03:00:00Z", updated_by: editor && "a1", updated_by_name: editor,
 });
-const PAGES = [page("faqs", "id", "Tanya Jawab", "Sari"), page("faqs", "ar", "الأسئلة"), page("privacy", "id", "Privasi")];
+const PAGES = [page("about-us", "id", "Tanya Jawab", "Sari"), page("about-us", "ar", "الأسئلة"), page("privacy", "id", "Privasi")];
 
 beforeEach(() => router.replace.mockClear());
 
@@ -31,10 +31,12 @@ test("co-admin mengedit, melihat preview, lalu menyimpan", async () => {
   login("co_admin");
   const api = stubApi({
     "GET /admin/pages": PAGES,
+    "GET /admin/faqs": [],
     "POST /admin/blog/preview": { html: "<p><strong>Tiga</strong> hari</p>" },
-    "PUT /admin/pages/faqs": { ...page("faqs", "id", "FAQ Baru", "Budi"), content: "**Tiga** hari" },
+    "PUT /admin/pages/about-us": { ...page("about-us", "id", "FAQ Baru", "Budi"), content: "**Tiga** hari" },
   });
   render(<PagesAdmin />);
+  fireEvent.click(await screen.findByRole("button", { name: "About Us" }));
   const title = await screen.findByLabelText("Judul");
   expect(title).toHaveValue("Tanya Jawab");
   expect(screen.getByText(/^Terakhir diperbarui oleh Sari pada /)).toBeInTheDocument();
@@ -58,14 +60,15 @@ test("co-admin mengedit, melihat preview, lalu menyimpan", async () => {
 
 test("tulisan tidak hilang saat berpindah halaman atau bahasa", async () => {
   login("superadmin");
-  stubApi({ "GET /admin/pages": PAGES });
+  stubApi({ "GET /admin/pages": PAGES, "GET /admin/faqs": [] });
   render(<PagesAdmin />);
+  fireEvent.click(await screen.findByRole("button", { name: "About Us" }));
   fireEvent.change(await screen.findByLabelText("Judul"), { target: { value: "Belum disimpan" } });
   expect(within(screen.getByRole("group", { name: "Halaman" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["FAQ & Help", "About Us", "Privacy"]);
   fireEvent.click(screen.getByRole("button", { name: "Privacy" }));
   expect(screen.getByLabelText("Judul")).toHaveValue("Privasi");
   expect(screen.getByText("Isi bawaan, belum pernah diedit")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "FAQ & Help" }));
+  fireEvent.click(screen.getByRole("button", { name: "About Us" }));
   expect(screen.getByLabelText("Judul")).toHaveValue("Belum disimpan");
 
   fireEvent.change(screen.getByLabelText("Bahasa konten"), { target: { value: "ar" } });

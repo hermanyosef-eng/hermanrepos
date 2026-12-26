@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
+import { Toggle } from "@/components/Toggle";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { BANNER_BADGE, bannerStatus, isExpired } from "@/lib/banners";
@@ -178,22 +179,5 @@ function Schedule({ banner }: { banner: AdminBanner }) {
         </>
       )}
     </p>
-  );
-}
-
-interface ToggleProps {
-  label: string;
-  on: boolean;
-  disabled: boolean;
-  onClick: () => void;
-}
-
-function Toggle({ label, on, disabled, onClick }: ToggleProps) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className="flex min-h-11 items-center">
-      <span aria-hidden className={`flex h-7 w-12 rounded-full p-1 transition-colors duration-300 ${on ? "bg-emerald-600 dark:bg-emerald-400" : "bg-zinc-500/50"}`}>
-        <span className={`size-5 rounded-full bg-white shadow-sm transition-transform duration-300 dark:bg-ink ${on ? "translate-x-5 rtl:-translate-x-5" : ""}`} />
-      </span>
-    </button>
   );
 }
