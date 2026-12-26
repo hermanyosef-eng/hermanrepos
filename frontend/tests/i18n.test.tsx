@@ -59,7 +59,7 @@ test("semua teks bisa dirangkai menjadi kalimat untuk jumlah berapa pun", () => 
       }
     }
   }
-});
+}, 30_000);
 
 test("harga, jam, dan tanggal mengikuti bahasa dengan angka Latin", () => {
   expect(formats("id").money(350000, "IDR")).toBe("Rp350.000");

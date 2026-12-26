@@ -55,6 +55,7 @@ type Analytics struct {
 	TotalViews int64 `json:"total_views"`
 	SpaceStats
 	Spaces []SpaceAnalytics `json:"spaces"`
+	Performance
 }
 
 const (

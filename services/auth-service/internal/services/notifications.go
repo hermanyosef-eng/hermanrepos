@@ -31,6 +31,9 @@ func (a *Auth) HandleEvent(ctx context.Context, e events.Event) error {
 	if err != nil {
 		return err
 	}
+	if u.IsDeleted() {
+		return nil
+	}
 	return a.mail.SendNotification(u.Email, u.FullName, n.Subject, n.Body)
 }
 

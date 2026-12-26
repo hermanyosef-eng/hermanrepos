@@ -67,6 +67,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	internal := r.Group("/internal", middleware.Internal(cfg.JWTSecret))
 	internal.POST("/available-spaces", h.availableSpaces)
 	internal.PUT("/users/:id/status", validID, h.userStatus)
+	internal.GET("/users/:id/obligations", validID, h.obligations)
 }
 
 // order membaca jadwal dari body. false berarti jawabannya sudah dikirim.

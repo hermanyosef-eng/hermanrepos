@@ -4,6 +4,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { Alexandria, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { Providers } from "@/components/Providers";
 import { RegionConfigProvider } from "@/components/RegionConfig";
 import { directionOf } from "@/i18n/config";
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <NextIntlClientProvider messages={messages}>
           <Providers nonce={(await headers()).get("x-nonce") ?? undefined}>
             <RegionConfigProvider config={await getRegionConfig()}>{children}</RegionConfigProvider>
+            <CookieConsentBanner />
           </Providers>
         </NextIntlClientProvider>
       </body>

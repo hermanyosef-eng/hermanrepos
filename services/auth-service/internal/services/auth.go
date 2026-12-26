@@ -54,11 +54,12 @@ type Session struct {
 }
 
 type Auth struct {
-	cfg   config.Config
-	users Store
-	mail  Mailer
-	files storage.Provider // foto profil
-	oauth map[string]*oauthProvider
+	cfg      config.Config
+	users    Store
+	mail     Mailer
+	files    storage.Provider // foto profil
+	kycFiles storage.Provider // hanya untuk menghapus foto milik akun yang dihapus
+	oauth    map[string]*oauthProvider
 	// Dibandingkan saat akun tidak ditemukan supaya waktu respons tidak membocorkan akun terdaftar.
 	dummyHash []byte
 	failures  *throttle // login gagal per akun
@@ -71,7 +72,7 @@ func (a *Auth) Cookie() (domain string, secure bool) {
 
 func NewAuth(cfg config.Config, users Store, sender Mailer, files storage.Provider) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
-	return &Auth{cfg, users, sender, files, oauthProviders(cfg), dummy, newThrottle(maxLoginFailures, time.Minute)}, err
+	return &Auth{cfg: cfg, users: users, mail: sender, files: files, oauth: oauthProviders(cfg), dummyHash: dummy, failures: newThrottle(maxLoginFailures, time.Minute)}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {

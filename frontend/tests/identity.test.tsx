@@ -265,7 +265,7 @@ describe("wizard space owner", () => {
     setSession(customer);
     const finance: Finance = { totals: [], kyc_verified: false, transactions: [] };
     const now = new Date();
-    stubApi({ "GET /owner/finance": finance, "GET /owner/reports/finance": { year: now.getFullYear(), month: now.getMonth() + 1, totals: [], transactions: [], tiers: [] } });
+    stubApi({ "GET /owner/payouts": { balances: [{ currency: "IDR", available: 0 }], kyc_verified: false, bank_account: null, payouts: [] }, "GET /owner/finance": finance, "GET /owner/reports/finance": { year: now.getFullYear(), month: now.getMonth() + 1, totals: [], transactions: [], tiers: [] } });
     render(<OwnerFinance />);
     expect(await screen.findByRole("link", { name: "Lihat verifikasi" })).toHaveAttribute("href", "/owner/onboarding");
   });

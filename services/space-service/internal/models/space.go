@@ -100,6 +100,16 @@ type SpaceSummary struct {
 	Address     string `json:"address"` // jalan dan kota, untuk kalender
 }
 
+// RoomSchedule adalah room aktif beserta jam buka space-nya, untuk menghitung okupansi di booking-service.
+type RoomSchedule struct {
+	RoomID         string           `json:"room_id"`
+	Name           string           `json:"name"`
+	SpaceTitle     string           `json:"space_title"`
+	Timezone       string           `json:"timezone"`
+	CreatedAt      time.Time        `json:"created_at"`
+	OperatingHours []OperatingHours `json:"operating_hours"`
+}
+
 // City adalah pilihan lokasi di Explore.
 type City struct {
 	Name    string `json:"name"`

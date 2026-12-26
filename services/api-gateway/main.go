@@ -37,6 +37,7 @@ const (
 	bannersPath    = "/api/v1/admin/banners"
 	faqsPath       = "/api/v1/admin/faqs"
 	logoutPath     = "/api/v1/auth/logout"
+	deletePath     = "/api/v1/profile/delete-account"
 
 	// Batas per IP.
 	loginPerMinute    = 10 // login dan register
@@ -91,14 +92,14 @@ func main() {
 			checkJWT(secret, newSessions(authURL), cookies{os.Getenv("COOKIE_DOMAIN"), production}))
 
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
-		mount(r, auth, "/auth", "/users", "/admin/users", "/admin/invitations",
+		mount(r, auth, "/auth", "/users", "/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
 			"/kyc", "/admin/kyc", "/banks", "/bank-accounts", "/config")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/admin")
-		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers")
+		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
 		r.Post("/payments/webhook", booking.ServeHTTP)
 		limited(r, auth, space, booking)
@@ -118,6 +119,7 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	login.Post("/auth/login", auth.ServeHTTP)
 	login.Post("/auth/admin/login", auth.ServeHTTP)
 	login.Post("/auth/register", auth.ServeHTTP)
+	r.With(limiter(loginPerMinute)).Post("/profile/delete-account", auth.ServeHTTP)
 	r.With(limiter(otpPerMinute)).Post("/auth/otp/*", auth.ServeHTTP)
 	r.With(limiter(authPerMinute)).Post("/auth/*", auth.ServeHTTP)
 	r.With(limiter(authPerMinute)).Patch("/users/me/password", auth.ServeHTTP)
@@ -193,7 +195,8 @@ func limitBody(next http.Handler) http.Handler {
 
 // isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
 func isHidden(path string) bool {
-	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
+	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers",
+		"/api/v1/admin/payouts", "/api/v1/admin/analytics"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 
 // checkJWT menolak token yang rusak/kedaluwarsa dan mewajibkan token di area privat. Token dibaca dari header Authorization,
@@ -257,7 +260,7 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 				}
 			}
 			next.ServeHTTP(w, r)
-			if r.URL.Path == logoutPath {
+			if r.URL.Path == logoutPath || r.URL.Path == deletePath {
 				live.forget(raw)
 			}
 		})
@@ -286,7 +289,7 @@ func isPrivate(r *http.Request) bool {
 	if r.Method == http.MethodGet && calendarFeed.MatchString(p) { // Dibuka aplikasi kalender; booking-service memeriksa token di URL.
 		return false
 	}
-	for _, prefix := range []string{"/bookings", "/cancellations", "/users", "/provider", "/owner", "/vouchers", "/admin",
+	for _, prefix := range []string{"/bookings", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
 		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp"} {
 		if strings.HasPrefix(p, prefix) {
 			return true

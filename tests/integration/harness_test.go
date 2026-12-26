@@ -31,6 +31,7 @@ var (
 	env                                map[string]string
 	gatewayURL, authURL, bookingURL    string
 	rabbitURL                          string
+	bookingDSN                         string // hanya untuk memundurkan jadwal booking
 	mailbox                            = &smtpSink{}
 	webhookSecret                      = "webhook-khusus-integration-test"
 	showLogs                           bool // log service hanya dicetak saat ada test yang gagal
@@ -60,6 +61,7 @@ func run(m *testing.M) (int, error) {
 	if err != nil {
 		return 1, fmt.Errorf("PostgreSQL (sudah menjalankan docker compose up -d postgres rabbitmq?): %w", err)
 	}
+	bookingDSN = dbURL("booking")
 	if err := resetVhost(ctx); err != nil {
 		return 1, fmt.Errorf("RabbitMQ: %w", err)
 	}

@@ -28,14 +28,18 @@ const (
 	spaceID = "44444444-4444-4444-8444-444444444444"
 )
 
+// unused membuat method Store yang tidak dipakai test tetap ada, satu tingkat di bawah ledger.
+type unused struct{ services.Store }
+
 // store menyimpan voucher di memori dengan aturan kepemilikan yang sama seperti query-nya.
 type store struct {
-	services.Store
+	unused
 	vouchers map[string]models.Voucher
 	reports  []string // owner yang laporannya diminta
 	tiers    int
 	bookings map[string]models.Booking // dipakai changes_test.go
 	refunds  []models.Refund
+	ledger            // dipakai payouts_test.go
 }
 
 func (s *store) ByID(_ context.Context, id string) (models.Booking, error) {
@@ -105,12 +109,19 @@ func newClient(t *testing.T) (client, *store) {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		data := any([]models.UserInfo{{ID: "customer", Name: "Sari"}, {ID: "owner", Name: "Bima"}})
+		data := any([]models.UserInfo{{ID: "customer", Name: "Sari"}, {ID: "owner", Name: "Bima"}, {ID: "payee", Name: "Dewi", KYCVerified: true}, {ID: "nobank", KYCVerified: true}})
 		switch {
 		case strings.HasPrefix(r.URL.Path, "/internal/space-summaries"):
 			data = []models.SpaceSummary{{ID: spaceID, OwnerID: "owner", Address: "Jl. Uji 1, Bandung"}}
 		case strings.HasPrefix(r.URL.Path, "/internal/spaces/"):
 			data = spaceRules()
+		case strings.HasSuffix(r.URL.Path, "/bank-account"):
+			data = nil
+			if !strings.Contains(r.URL.Path, "nobank") {
+				data = models.BankAccount{BankName: "Bank Uji", AccountNumber: "1234567890", AccountHolder: "DEWI", IsVerified: true}
+			}
+		case strings.HasSuffix(r.URL.Path, "/room-schedules"):
+			data = []models.RoomSchedule{{RoomID: spaceID, Name: "Ruang A", SpaceTitle: "Ruang", Timezone: "Asia/Jakarta", OperatingHours: allWeek("09:00", "19:00")}}
 		case r.URL.Path == "/internal/rooms/"+spaceID+"/calendar":
 			var in struct{ Token string }
 			_ = json.NewDecoder(r.Body).Decode(&in)

@@ -10,6 +10,7 @@ function create(locale: AppLocale) {
   const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag, options);
   const number = new Intl.NumberFormat(tag, { maximumFractionDigits: 2 });
   const percent = new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 2 });
+  const compact = new Intl.NumberFormat(tag, { notation: "compact", maximumFractionDigits: 1 });
   const megabyte = new Intl.NumberFormat(tag, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 });
   const kilobyte = new Intl.NumberFormat(tag, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 });
   // Spasi sempit pemisah ribuan Prancis tidak terlihat di Plus Jakarta Sans.
@@ -27,6 +28,7 @@ function create(locale: AppLocale) {
     return (ymd: string) => f.format(new Date(`${ymd}T00:00:00Z`));
   };
   const monthLong = plain({ month: "long" });
+  const monthShort = plain({ month: "short" });
   const weekdayLong = plain({ weekday: "long" });
   const digits = date({ day: "numeric", timeZone: "UTC" });
 
@@ -35,6 +37,8 @@ function create(locale: AppLocale) {
 
   return {
     number: digitsOf,
+    /** Untuk sumbu grafik, misalnya 1,5 jt. */
+    compact: (n: number) => compact.format(n),
     /** 0 sampai 100. */
     percent: (n: number) => percent.format(n / 100),
     /** Satuannya mengikuti total, supaya "terkirim / total" mudah dibandingkan. */
@@ -56,6 +60,8 @@ function create(locale: AppLocale) {
     dayName: (dayOfWeek: number) => weekdayLong(`1970-01-${String(4 + dayOfWeek).padStart(2, "0")}`),
     /** 1 sampai 12. */
     monthName: (month: number) => monthLong(`1970-${String(month).padStart(2, "0")}-01`),
+    /** "2026-12" menjadi "Des". */
+    monthShort: (key: string) => monthShort(`${key}-01`),
     weekdayShort: plain({ weekday: "short" }),
     // Bahasa Jepang dan Mandarin menambahkan 日 di belakang angka; di lingkaran tanggal cukup angkanya.
     dayNumber: (ymd: string) => digits.formatToParts(new Date(`${ymd}T00:00:00Z`)).find((p) => p.type === "day")?.value ?? "",

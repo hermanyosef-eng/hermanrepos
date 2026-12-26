@@ -8,10 +8,11 @@ import { PasswordForm } from "@/components/PasswordForm";
 import { PhoneInput } from "@/components/PhoneInput";
 import { Success } from "@/components/Success";
 import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
-import { canOwnSpaces } from "@/lib/roles";
+import { canOwnSpaces, isAdmin } from "@/lib/roles";
 import type { Profile, Session } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { AvatarEditor } from "./AvatarEditor";
+import { DeleteAccount } from "./DeleteAccount";
 import { ModeSummary, type ProfileMode } from "./ModeSummary";
 
 /** Satu akun, tiga tampilan: form-nya sama, kartu identitasnya mengikuti mode yang sedang dipakai. */
@@ -68,6 +69,7 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
           <ProfileForm profile={profile} owner={mode === "owner"} uploading={uploading} onSaved={setProfile} />
           {/* Password baru memperpanjang masa berlakunya untuk co_admin. */}
           {profile.has_password && <PasswordForm onChanged={() => void load()} />}
+          {!isAdmin(session.user.role) && <DeleteAccount hasPassword={profile.has_password} />}
         </>
       )}
     </div>

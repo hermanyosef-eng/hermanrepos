@@ -24,6 +24,8 @@ type Store interface {
 	SetPassword(ctx context.Context, id, hash string) error
 	SetActive(ctx context.Context, id string, active bool, sync func() error) (models.User, error)
 
+	DeleteAccount(ctx context.Context, id, hash string, sync func() error) (avatar *string, err error)
+
 	CompleteProfile(ctx context.Context, id string, in models.ProfileCompletion) (models.User, error)
 	ByOAuth(ctx context.Context, provider, subject string) (models.User, error)
 	CreateOAuth(ctx context.Context, name, email, provider, subject string) (models.User, error)

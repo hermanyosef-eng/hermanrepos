@@ -50,6 +50,8 @@
    * Di `/admin/banners`: mengatur **Header Banner** di atas halaman utama (maksimal 5 aktif, bisa dijadwalkan, link opsional).
    * Di `/admin/spaces`: moderasi/approval *space* baru sebelum tayang.
    * Di `/admin/vouchers`: membuat voucher platform dan mengatur tier komisi (10–25%).
+   * Di `/admin/analytics`: GMV, jumlah booking, subsidi, dan konversi voucher.
+   * Di `/admin/payouts`: antrean penarikan saldo space owner.
    * Di `/admin/reports`: laporan keuangan dan pajak semua space, dengan unduhan CSV dan PDF.
 
 **Jadwal, reschedule, dan pembatalan** (aturannya di `booking-service/internal/models/policy.go`):
@@ -234,10 +236,18 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /owner/vouchers/platform`, `PUT`, `DELETE /owner/vouchers/platform/:id` | Space owner. Mengaktifkan atau mematikan voucher platform di space-nya |
 | `GET /owner/reports/finance?month=&year=&format=&lang=` | Space owner, hanya transaksinya sendiri |
 
+| `GET`, `POST /owner/payouts` `{amount, currency}` | Space owner. `400 PAYOUT_BALANCE`, `400 PAYOUT_BANK_MISSING`, `403 PAYOUT_KYC` |
+| `GET /admin/payouts?status=`, `PATCH /admin/payouts/:id` `{status, admin_note}` | Admin, selain itu `404`. `REJECTED` wajib bercatatan; status akhir dijawab `409 PAYOUT_FINAL` |
+| `GET /owner/analytics`, `GET /admin/analytics` | Space owner (miliknya sendiri); admin, selain itu `404` |
+| `POST /profile/delete-account` `{current_password, confirm}` | Pemilik akun. `confirm`: `DELETE` atau `HAPUS`. `422 WRONG_PASSWORD`, `409 ACTIVE_BOOKINGS`, `409 OPEN_PAYOUT`, `403 REAUTH_REQUIRED` |
+
 * **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/owner/onboarding`.
 * **Waktu:** semua waktu disimpan dan dikirim API dalam UTC (`timestamptz`, sesi database UTC). Frontend menampilkan jadwal dalam zona waktu kota space, bukan zona browser. Jam operasional adalah jam dinding setempat, jadi tetap `time` tanpa zona dan dibaca bersama `spaces.timezone`.
 * **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` dibaca dalam mata uang negara pengunjung.
-* **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner.
+* **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner. Saldo yang bisa ditarik adalah pendapatan bersih dari booking yang sudah selesai dikurangi `owner_wallets.withdrawn`. Baris `owner_wallets` dikunci `FOR UPDATE` selama penarikan, jadi dua permintaan bersamaan tidak bisa memakai saldo yang sama. Alur status: `PENDING` → `PROCESSING` → `PAID`, atau `REJECTED` dari keduanya (saldo kembali dalam transaksi yang sama). Rekening disalin saat pengajuan. Transfernya dilakukan admin di luar aplikasi.
+* **Hapus akun:** `auth-service` bertanya ke `booking-service` (`GET /internal/users/:id/obligations`) dan menolak selama ada booking aktif, termasuk di space miliknya, atau payout `PENDING`/`PROCESSING`. Barisnya di `users` tetap ada tanpa data pribadi (`Deleted User`, `deleted_<uuid>@invalid.local`, `deleted_at`); rekening, KYC beserta fotonya, OTP, dan notifikasi dihapus; space-nya disembunyikan; semua token ditolak. Akun tanpa password (Google, Apple) harus login dalam 10 menit terakhir. Admin tidak bisa menghapus akunnya sendiri.
+* **Analitik:** per mata uang, tidak pernah dijumlahkan. Okupansi dan jam terbooking dihitung untuk bulan berjalan di zona waktu space, termasuk booking mendatang. GMV adalah `total_paid_amount` tanpa booking yang batal. Konversi voucher adalah booking bervoucher yang dibayar dan tidak batal dibagi semua checkout bervoucher yang sudah tidak menunggu pembayaran.
+* **Cookie:** pilihan di banner disimpan di `localStorage` (`lockinspace_cookie_consent`: `all` atau `essential`). Saat ini hanya ada cookie esensial. Skrip opsional yang ditambahkan nanti harus memeriksa `readConsent()` di `frontend/src/lib/cookieConsent.ts`.
 * **`co_admin`:** wajib ganti password saat pertama masuk dan setiap 30 hari (`PASSWORD_CHANGE_REQUIRED`), lalu mengirim KYC (`KYC_REQUIRED`). Sebelum itu semua `/api/v1/admin/*` dijawab `403`, dan `/admin` mengalihkan ke `/admin/force-password-change` atau `/admin/verify-identity`. `superadmin` dikecualikan.
 * **Dokumen KYC per negara:** `ID` menerima KTP (16 digit) dan paspor; `AU` SIM, Photo ID (6–12 huruf atau angka), dan paspor; `JP` My Number Card dan SIM (12 digit), kartu residen (12 huruf atau angka), dan paspor. Nomor paspor 6–9 huruf atau angka. Aturannya di `models/identity.go` dan `lib/identityDocs.ts`.
 * **Foto KYC** ada di `KYC_DIR` (volume `kyc`, hanya terpasang di `auth-service`), terpisah dari `UPLOAD_DIR` yang publik.
@@ -367,6 +377,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`, dan snapshot uang: `owner_id`, `voucher_id`, `voucher_code`, `voucher_funded_by`, `subtotal_amount`, `discount_amount`, `admin_fee_amount`, `tax_rate`, `tax_amount`, `total_paid_amount`, `commission_rate`, `commission_amount`, `owner_net_amount`, `invoice_number` [UNIQUE], `paid_at`; lalu salinan kebijakan space, `reschedule_count`, `reschedule_requested_start`, `reschedule_requested_end`, `cancel_penalty_amount`, `refund_amount`)
   * `vouchers` (`id`, `code` [UNIQUE], `name`, `created_by_role`, `created_by_user_id`, `discount_percent`, `max_discount_amount`, `min_transaction`, `currency`, `usage_limit`, `used_count`, `space_id`, `starts_at`, `ends_at`, `is_active`, `created_at`), `voucher_activations` (`voucher_id`, `owner_id`)
   * `commission_tiers` (`id`, `currency`, `min_monthly_revenue`, `max_monthly_revenue`, `commission_rate`, `updated_at`), `invoice_counters`
+  * `owner_wallets` (`owner_id`, `currency`, `withdrawn`) dan `payout_requests` (`id`, `owner_id`, `bank_name`, `account_number`, `account_holder`, `currency`, `amount`, `status` [`PENDING`, `PROCESSING`, `PAID`, `REJECTED`], `admin_note`, `processed_by`, `processed_at`, `created_at`). ID user tanpa foreign key karena tabelnya di `auth_db`.
   * `booking_cancellations` (`id`, `booking_id`, `requested_by`, `requester_role`, `reason`, `status` [`PENDING_OWNER`, `PENDING_CUSTOMER`, `PENDING_ADMIN`, `APPROVED`, `REJECTED`], `owner_approved`, `customer_approved`, `admin_resolved_by`, `created_at`, `updated_at`)
 
 Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainya diisi dari `AUTH_DB_URL`, `SPACE_DB_URL`, dan `BOOKING_DB_URL`; di cloud, isi `DATABASE_URL` langsung per service. Database `lockinspace` (dari `database/migrations`) belum dipakai service mana pun.

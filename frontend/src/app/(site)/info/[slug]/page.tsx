@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InfoArticle } from "@/components/InfoArticle";
+import { PrivacyRights } from "@/components/PrivacyRights";
 import { getPageBySlug } from "@/lib/wordpress";
 
 interface Props {
@@ -19,6 +20,7 @@ export default async function InfoPage({ params }: Props) {
   return (
     <article className="mx-auto max-w-3xl">
       <InfoArticle title={page.title} html={page.html} lang={page.locale} />
+      {(await params).slug === "privacy" && <PrivacyRights />}
     </article>
   );
 }

@@ -80,6 +80,8 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	r.PATCH("/api/v1/users/me/password", middleware.Auth(jwtSecret), h.changePassword)
 	r.POST("/api/v1/users/me/complete-profile", middleware.Auth(jwtSecret, models.RoleCustomer), h.completeProfile)
 
+	r.POST("/api/v1/profile/delete-account", middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner), h.deleteAccount)
+
 	g.GET("/oauth/:provider", h.oauthStart)
 	g.GET("/oauth/:provider/mock", h.oauthMock)
 	g.GET("/oauth/:provider/callback", h.oauthCallback)

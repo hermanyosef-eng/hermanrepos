@@ -9,7 +9,10 @@ import EditSpacePage from "@/app/owner/spaces/[id]/edit/page";
 import NewSpacePage, { generateMetadata as newSpaceTitle } from "@/app/owner/spaces/new/page";
 import OwnerFinancePage from "@/app/owner/finance/page";
 import OwnerVouchersPage from "@/app/owner/vouchers/page";
+import AdminAnalyticsPage from "@/app/admin/analytics/page";
+import PayoutsPage from "@/app/admin/payouts/page";
 import ReportsPage from "@/app/admin/reports/page";
+import OwnerAnalyticsPage from "@/app/owner/analytics/page";
 import VouchersPage from "@/app/admin/vouchers/page";
 import MySpacesPage from "@/app/owner/spaces/page";
 import ProfilePage from "@/app/(site)/profile/page";
@@ -64,6 +67,9 @@ describe("route guard", () => {
     ["spaceowner membuka /admin/vouchers", owner, VouchersPage],
     ["customer membuka /admin/reports", plain, ReportsPage],
     ["spaceowner membuka /admin/reports", owner, ReportsPage],
+    ["customer membuka /admin/analytics", plain, AdminAnalyticsPage],
+    ["spaceowner membuka /admin/analytics", owner, AdminAnalyticsPage],
+    ["spaceowner membuka /admin/payouts", owner, PayoutsPage],
     ["customer membuka /admin/users", plain, UsersPage],
     ["spaceowner membuka /admin/users", owner, UsersPage],
     ["guest membuka /admin/profile", guest, AdminProfilePage],
@@ -113,6 +119,7 @@ describe("route guard", () => {
     ["/owner/spaces", MySpacesPage],
     ["/owner/vouchers", OwnerVouchersPage],
     ["/owner/finance", OwnerFinancePage],
+    ["/owner/analytics", OwnerAnalyticsPage],
     ["/owner/spaces/new", NewSpacePage],
     ["/owner/spaces/s1/edit", EditPage],
     ["/owner/profile", OwnerProfilePage],
