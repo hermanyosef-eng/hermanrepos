@@ -45,7 +45,9 @@
     "ownerAnalytics": "Analysen",
     "adminAnalytics": "Analysen",
     "adminPayouts": "Auszahlungen",
-    "adminCategories": "Raumkategorien"
+    "adminCategories": "Raumkategorien",
+    "ownerCheckin": "Check-in scannen",
+    "ownerReviews": "Bewertungen"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -305,7 +307,8 @@
     "googleAria": "{space} zu Google Kalender hinzufügen",
     "icsAria": "Kalenderdatei (.ics) für {space} laden",
     "refunded": "Auf dein Guthaben erstattet: {amount}",
-    "penalized": "Stornogebühr: {amount}"
+    "penalized": "Stornogebühr: {amount}",
+    "statusCHECKED_IN": "Eingecheckt"
   },
   "cancellation": {
     "title": "Buchung für {space} stornieren?",
@@ -590,7 +593,9 @@
     "revenue": "Nettoeinnahmen",
     "revenueNote": "Nach Provision, ohne Erstattungen",
     "cancelledByCustomer": "Vom Kunden storniert",
-    "tab-analytics": "Analysen"
+    "tab-analytics": "Analysen",
+    "tab-checkin": "Check-in scannen",
+    "tab-reviews": "Bewertungen"
   },
   "spaces": {
     "countryLocked": "Auf das Land deines Kontos ({country}) festgelegt. Space in einem anderen Land? Erstell dafür ein neues Konto.",
@@ -967,7 +972,14 @@
     "CATEGORY_UNAVAILABLE": "Diese Kategorie gibt es nicht mehr. Wähl eine andere.",
     "CATEGORY_IN_USE": "Räume nutzen diese Kategorie noch. Deaktiviere sie stattdessen, dann ist sie nicht mehr wählbar.",
     "CATEGORY_REQUIRED": "„Sonstiges“ kann nicht gelöscht oder deaktiviert werden",
-    "CATEGORY_SLUG_TAKEN": "Eine andere Kategorie nutzt diesen Slug bereits"
+    "CATEGORY_SLUG_TAKEN": "Eine andere Kategorie nutzt diesen Slug bereits",
+    "TICKET_NOT_FOUND": "Dieses Ticket gehört zu keinem deiner Räume. Prüf den Code und versuch es noch einmal.",
+    "CHECKIN_CANCELLED": "Diese Buchung wurde storniert, das Ticket gilt nicht mehr.",
+    "CHECKIN_UNAVAILABLE": "Einchecken geht nur bei bezahlten Buchungen, die noch nicht vorbei sind.",
+    "BOOKING_NOT_COMPLETED": "Du kannst eine Bewertung schreiben, sobald die Buchung abgeschlossen ist.",
+    "REVIEW_EXISTS": "Du hast diese Buchung schon bewertet.",
+    "REVIEW_PHOTO_TYPE": "Fotos müssen JPG, PNG oder WebP sein",
+    "REVIEW_PHOTO_INVALID": "Das Foto wurde nicht gefunden. Lade es noch einmal hoch."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1069,7 +1081,11 @@
     "payoutNoteRequired": "Schreib den Ablehnungsgrund in die Notiz",
     "categoryName": "Der Kategoriename muss 2 bis 100 Zeichen lang sein",
     "categorySlug": "Der Kategorie-Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten, höchstens 64 Zeichen",
-    "categoryIcon": "Wähl ein Symbol aus der Liste"
+    "categoryIcon": "Wähl ein Symbol aus der Liste",
+    "reviewRating": "Wähl 1 bis 5 Sterne",
+    "reviewLength": "Bewertungen brauchen 1 bis 2.000 Zeichen",
+    "reviewPhotos": "Höchstens 3 Fotos pro Bewertung",
+    "reviewReply": "Antworten brauchen 1 bis 1.000 Zeichen"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1606,5 +1622,75 @@
     "noBookings": "In diesem Zeitraum noch keine bezahlten Buchungen.",
     "noVouchers": "Noch kein Gutschein eingelöst.",
     "unpaidCheckouts": "Unbezahlt oder storniert"
+  },
+  "checkin": {
+    "show": "Check-in-QR anzeigen",
+    "showAria": "Check-in-QR für {space} anzeigen",
+    "arrived": "Angekommen: <time></time>",
+    "ticketTitle": "Check-in-Ticket",
+    "ticketNote": "Zeig diesen QR-Code bei der Ankunft dem Anbieter. Teil ihn mit niemandem sonst.",
+    "loading": "Ticket wird geladen…",
+    "qrAlt": "Check-in-QR für {space}",
+    "backup": "Ersatzcode, falls der QR-Code nicht lesbar ist",
+    "room": "Raum",
+    "schedule": "Termin",
+    "duration": "Dauer",
+    "address": "Adresse",
+    "invoice": "Rechnung",
+    "customer": "Kunde",
+    "unknownCustomer": "Name gerade nicht verfügbar",
+    "scanNote": "Richte die Kamera auf den QR-Code auf dem Handy des Kunden. Die Ankunft wird sofort erfasst.",
+    "startCamera": "Kamera einschalten",
+    "stopCamera": "Kamera ausschalten",
+    "camera-off": "Die Kamera ist aus.",
+    "camera-starting": "Kamera startet…",
+    "camera-denied": "Dein Browser blockiert die Kamera. Erlaub sie in den Website-Einstellungen oder gib den Code unten ein.",
+    "camera-missing": "Auf diesem Gerät ist keine Kamera verfügbar. Gib den Code unten ein.",
+    "codeLabel": "Code unter dem QR",
+    "verify": "Mit Code einchecken",
+    "verifying": "Ticket wird geprüft…",
+    "waiting": "Nach dem Scannen erscheinen hier die Buchungsdetails.",
+    "success": "Check-in erfasst",
+    "already": "Schon eingecheckt",
+    "alreadyAt": "Zuerst gescannt: <time></time>"
+  },
+  "reviews": {
+    "title": "Verifizierte Bewertungen",
+    "note": "Nur Kunden mit abgeschlossener Buchung hier können eine schreiben.",
+    "average": "{rating} von 5, {count, plural, one {# Bewertung} other {# Bewertungen}}",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "someone": "Kunde",
+    "loading": "Bewertungen werden geladen…",
+    "empty": "Noch keine Bewertungen.",
+    "more": "Mehr Bewertungen anzeigen",
+    "openPhoto": "Foto {number} von {name} öffnen",
+    "photoAlt": "Foto {number} aus der Bewertung von {name}",
+    "ownerReply": "Antwort des Anbieters",
+    "open": "Bewertung schreiben",
+    "openAria": "Bewertung für {space} schreiben",
+    "write": "Wie war {space}?",
+    "rating": "Deine Bewertung",
+    "rating1": "Schlecht",
+    "rating2": "Nicht so gut",
+    "rating3": "Okay",
+    "rating4": "Gut",
+    "rating5": "Super",
+    "comment": "Dein Text",
+    "commentPlaceholder": "Wie waren Raum, Ausstattung und Service?",
+    "photos": "Fotos hinzufügen",
+    "photosHint": "Optional, höchstens {max}. JPG, PNG oder WebP, je bis 10 MB.",
+    "photoFailed": "Entfern das fehlgeschlagene Foto oder lade es noch einmal hoch.",
+    "waitPhotos": "Fotos werden hochgeladen…",
+    "send": "Bewertung posten",
+    "done": "Deine Bewertung für {space} ist online. Danke!",
+    "ownerNote": "Bewertungen von Kunden mit abgeschlossener Buchung, neueste zuerst. Deine Antwort steht öffentlich unter der Bewertung.",
+    "ownerEmpty": "Noch keine Bewertungen. Kunden können nach ihrem Termin eine schreiben.",
+    "reply": "Antworten",
+    "replyAria": "Auf die Bewertung von {name} antworten",
+    "editReply": "Antwort bearbeiten",
+    "editReplyAria": "Antwort an {name} bearbeiten",
+    "replyLabel": "Deine Antwort an {name}",
+    "saveReply": "Antwort posten",
+    "replySaved": "Antwort ist online."
   }
 }

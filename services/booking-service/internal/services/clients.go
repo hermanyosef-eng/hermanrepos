@@ -119,6 +119,22 @@ func (s *Bookings) users(ctx context.Context, ids ...string) (map[string]models.
 	return out, err
 }
 
+// reviewedBookings berisi booking milik renterID yang sudah diulas. Hanya ditanyakan kalau ada booking yang sudah selesai.
+func (s *Bookings) reviewedBookings(ctx context.Context, renterID string, list []models.Booking) (map[string]bool, error) {
+	if !slices.ContainsFunc(list, func(b models.Booking) bool { return b.Status == models.StatusCompleted }) {
+		return nil, nil
+	}
+	var ids []string
+	if _, err := s.get(ctx, s.cfg.SpaceServiceURL+"/internal/users/"+renterID+"/reviewed-bookings", &ids); err != nil {
+		return nil, err
+	}
+	out := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		out[id] = true
+	}
+	return out, nil
+}
+
 func joinIDs(ids []string) string {
 	ids = slices.DeleteFunc(slices.Clone(ids), func(id string) bool { return id == "" })
 	slices.Sort(ids)

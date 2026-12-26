@@ -11,7 +11,7 @@ import (
 // Bulan mengikuti tanggal setempat di kota space, sama dengan laporan bulanan. firstMonth berbentuk "2026-07".
 const (
 	paidMonth = `to_char(paid_at AT TIME ZONE timezone, 'YYYY-MM')`
-	isSold    = `status IN ('CONFIRMED', 'COMPLETED')`
+	isSold    = `status IN ('CONFIRMED', 'CHECKED_IN', 'COMPLETED')`
 )
 
 func (r *Bookings) OwnerMonths(ctx context.Context, ownerID, firstMonth string) ([]models.CurrencyMonth, error) {

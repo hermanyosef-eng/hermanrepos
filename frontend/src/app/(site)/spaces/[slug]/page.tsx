@@ -4,6 +4,7 @@ import { Avatar } from "@/components/Avatar";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { LocationCard } from "@/components/LocationCard";
 import { OperatingHoursTable } from "@/components/OperatingHoursTable";
+import { Rating } from "@/components/Rating";
 import { fullAddress } from "@/lib/address";
 import { categoryStyle } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
@@ -11,6 +12,7 @@ import { getSpace } from "@/lib/getSpace";
 import type { Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { BookingPicker, BookingUnavailable } from "./BookingPicker";
+import { SpaceReviews } from "./SpaceReviews";
 import { ViewTracker } from "./ViewTracker";
 
 interface Props {
@@ -55,6 +57,11 @@ function SpaceDetail({ space }: { space: Space }) {
           <p className="mt-3 flex flex-wrap items-center gap-3 text-zinc-500 dark:text-zinc-400">
             <span className={`badge-shape ${categoryStyle(space.category_slug).tint}`}>{categoryName(space.category_slug, space.category_name)}</span>
             {space.location_city}
+            {space.review_count > 0 && (
+              <a href="#reviews" className="inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline dark:text-paper">
+                <Rating value={space.avg_rating} count={space.review_count} />
+              </a>
+            )}
           </p>
           <p dir="auto" className="mt-4 max-w-prose">{space.description}</p>
           <dl className="mt-6 grid max-w-prose grid-cols-[auto_1fr] gap-x-6 gap-y-2">
@@ -88,6 +95,7 @@ function SpaceDetail({ space }: { space: Space }) {
           <OperatingHoursTable space={space} />
         </div>
         <LocationCard space={space} />
+        <SpaceReviews space={space} />
       </div>
       {space.is_available ? <BookingPicker space={space} /> : <BookingUnavailable space={space} />}
       <ViewTracker slug={space.slug} />

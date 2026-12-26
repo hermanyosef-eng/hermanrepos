@@ -45,7 +45,9 @@
     "ownerAnalytics": "分析",
     "adminAnalytics": "分析",
     "adminPayouts": "出金",
-    "adminCategories": "スペースのカテゴリ"
+    "adminCategories": "スペースのカテゴリ",
+    "ownerCheckin": "チェックイン受付",
+    "ownerReviews": "レビュー"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -305,7 +307,8 @@
     "googleAria": "{space}をGoogleカレンダーに追加",
     "icsAria": "{space}のカレンダーファイル（.ics）をダウンロード",
     "refunded": "残高への返金額：{amount}",
-    "penalized": "キャンセル料：{amount}"
+    "penalized": "キャンセル料：{amount}",
+    "statusCHECKED_IN": "チェックイン済み"
   },
   "cancellation": {
     "title": "{space}の予約をキャンセルしますか？",
@@ -590,7 +593,9 @@
     "revenue": "純売上",
     "revenueNote": "手数料を引いた額。返金分は含みません",
     "cancelledByCustomer": "お客様がキャンセルしました",
-    "tab-analytics": "分析"
+    "tab-analytics": "分析",
+    "tab-checkin": "チェックイン受付",
+    "tab-reviews": "レビュー"
   },
   "spaces": {
     "countryLocked": "アカウントの国（{country}）に固定されています。他の国のスペースを登録するには、その国の新しいアカウントを作成してください。",
@@ -967,7 +972,14 @@
     "CATEGORY_UNAVAILABLE": "このカテゴリは利用できなくなりました。別のカテゴリを選んでください。",
     "CATEGORY_IN_USE": "このカテゴリはまだスペースかルームで使われています。削除せずに無効にすると、今後は選べなくなります。",
     "CATEGORY_REQUIRED": "「その他」は削除も無効化もできません",
-    "CATEGORY_SLUG_TAKEN": "このスラッグは別のカテゴリで使われています"
+    "CATEGORY_SLUG_TAKEN": "このスラッグは別のカテゴリで使われています",
+    "TICKET_NOT_FOUND": "このチケットはあなたのスペースのものではありません。コードを確認して、もう一度お試しください。",
+    "CHECKIN_CANCELLED": "この予約はキャンセルされているため、チケットは無効です。",
+    "CHECKIN_UNAVAILABLE": "チェックインできるのは、お支払い済みで終了前の予約だけです。",
+    "BOOKING_NOT_COMPLETED": "レビューは利用が終わってから書けます。",
+    "REVIEW_EXISTS": "この予約はすでにレビュー済みです。",
+    "REVIEW_PHOTO_TYPE": "レビュー写真の形式はJPG、PNG、WebPのみです",
+    "REVIEW_PHOTO_INVALID": "写真が見つかりません。もう一度アップロードしてください。"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1069,7 +1081,11 @@
     "payoutNoteRequired": "却下の理由をメモに入力してください",
     "categoryName": "カテゴリ名は2〜100文字で入力してください",
     "categorySlug": "カテゴリのスラッグは半角の小文字、数字、ハイフンで64文字以内にしてください",
-    "categoryIcon": "一覧からアイコンを選んでください"
+    "categoryIcon": "一覧からアイコンを選んでください",
+    "reviewRating": "星は1〜5で選んでください",
+    "reviewLength": "レビューは1〜2,000文字で入力してください",
+    "reviewPhotos": "写真は1件のレビューにつき3枚までです",
+    "reviewReply": "返信は1〜1,000文字で入力してください"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1606,5 +1622,75 @@
     "noBookings": "この期間の支払い済み予約はまだありません。",
     "noVouchers": "クーポンはまだ使われていません。",
     "unpaidCheckouts": "未払い・キャンセル"
+  },
+  "checkin": {
+    "show": "チェックインQRを表示",
+    "showAria": "{space}のチェックインQRを表示",
+    "arrived": "到着：<time></time>",
+    "ticketTitle": "チェックイン用チケット",
+    "ticketNote": "到着したら、このQRをオーナーに見せてください。ほかの人には共有しないでください。",
+    "loading": "チケットを読み込み中…",
+    "qrAlt": "{space}のチェックインQR",
+    "backup": "QRが読み取れない場合の予備コード",
+    "room": "ルーム",
+    "schedule": "日時",
+    "duration": "利用時間",
+    "address": "住所",
+    "invoice": "請求書",
+    "customer": "利用者",
+    "unknownCustomer": "名前を読み込めませんでした",
+    "scanNote": "利用者のスマホに表示されたQRにカメラを向けてください。読み取ると、到着がすぐに記録されます。",
+    "startCamera": "カメラをオンにする",
+    "stopCamera": "カメラをオフにする",
+    "camera-off": "カメラはオフです。",
+    "camera-starting": "カメラを起動しています…",
+    "camera-denied": "ブラウザがカメラをブロックしています。サイトの設定で許可するか、下にコードを入力してください。",
+    "camera-missing": "このデバイスではカメラを使えません。下にコードを入力してください。",
+    "codeLabel": "QRの下のコード",
+    "verify": "コードでチェックイン",
+    "verifying": "チケットを確認中…",
+    "waiting": "QRを読み取ると、予約の詳細がここに表示されます。",
+    "success": "チェックインしました",
+    "already": "すでにチェックイン済みです",
+    "alreadyAt": "初回の読み取り：<time></time>"
+  },
+  "reviews": {
+    "title": "認証済みレビュー",
+    "note": "ここでの利用を終えた人だけが書けます。",
+    "average": "5点中{rating}点、レビュー{count}件",
+    "stars": "星{count}つ",
+    "someone": "利用者",
+    "loading": "レビューを読み込み中…",
+    "empty": "レビューはまだありません。",
+    "more": "レビューをもっと見る",
+    "openPhoto": "{name}さんの写真{number}を開く",
+    "photoAlt": "{name}さんのレビュー写真{number}",
+    "ownerReply": "オーナーからの返信",
+    "open": "レビューを書く",
+    "openAria": "{space}のレビューを書く",
+    "write": "{space}はいかがでしたか？",
+    "rating": "評価",
+    "rating1": "悪い",
+    "rating2": "いまひとつ",
+    "rating3": "ふつう",
+    "rating4": "良い",
+    "rating5": "とても良い",
+    "comment": "レビュー",
+    "commentPlaceholder": "部屋や設備、対応はいかがでしたか？",
+    "photos": "写真を追加",
+    "photosHint": "任意、{max}枚まで。JPG、PNG、WebP、1枚10MBまで。",
+    "photoFailed": "失敗した写真を削除するか、もう一度アップロードしてください。",
+    "waitPhotos": "写真をアップロード中…",
+    "send": "レビューを投稿",
+    "done": "{space}のレビューを投稿しました。ありがとうございます！",
+    "ownerNote": "利用を終えた人からのレビューです（新しい順）。返信はレビューの下に公開されます。",
+    "ownerEmpty": "レビューはまだありません。利用が終わると、利用者がレビューを書けるようになります。",
+    "reply": "返信する",
+    "replyAria": "{name}さんのレビューに返信",
+    "editReply": "返信を編集",
+    "editReplyAria": "{name}さんへの返信を編集",
+    "replyLabel": "{name}さんへの返信",
+    "saveReply": "返信を投稿",
+    "replySaved": "返信を投稿しました。"
   }
 }

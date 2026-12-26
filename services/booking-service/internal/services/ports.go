@@ -19,6 +19,10 @@ type Store interface {
 	ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error)
 	Busy(ctx context.Context, roomIDs []string, from, to time.Time, except string) (map[string][]models.Slot, error)
 	Reschedule(ctx context.Context, b models.Booking, start, end time.Time, buffer time.Duration) (models.Booking, error)
+	CheckinToken(ctx context.Context, id string) (string, error)
+	ByCheckinToken(ctx context.Context, token string) (models.Booking, error)
+	CheckIn(ctx context.Context, id, actorID string) (b models.Booking, first bool, err error)
+	CompleteFinished(ctx context.Context) (int64, error)
 	ActiveInRoom(ctx context.Context, roomID string, since time.Time) ([]models.Booking, error)
 
 	CancelByRenter(ctx context.Context, b models.Booking, s models.Settlement, reason string) (cancellationID string, err error)

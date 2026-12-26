@@ -61,6 +61,7 @@ const checkImage = (typeError: string) => (file: File): ApiError | null => {
 };
 export const checkBanner = checkImage("BANNER_TYPE");
 export const checkFaqImage = checkImage("FAQ_IMAGE_TYPE");
+export const checkReviewPhoto = checkImage("REVIEW_PHOTO_TYPE");
 
 /** Mengukur gambar di browser sebelum dikirim, supaya admin tidak menunggu upload yang pasti ditolak. */
 export async function checkBannerSize(file: File): Promise<ApiError | null> {

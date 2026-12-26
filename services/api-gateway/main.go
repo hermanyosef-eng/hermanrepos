@@ -36,6 +36,7 @@ const (
 	maxAdminImage  = 11 << 20 // Banner dan gambar panduan FAQ: gambar 10 MB ditambah pembungkus multipart; batas pasti ada di space-service.
 	bannersPath    = "/api/v1/admin/banners"
 	faqsPath       = "/api/v1/admin/faqs"
+	reviewPhotos   = "/review/photos" // akhiran /api/v1/bookings/{id}/review/photos; batasnya sama dengan maxAdminImage
 	logoutPath     = "/api/v1/auth/logout"
 	deletePath     = "/api/v1/profile/delete-account"
 
@@ -98,6 +99,8 @@ func main() {
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
+		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /bookings/* dan /owner/*.
+		mount(r, space, "/bookings/{id}/review", "/owner/reviews")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
@@ -132,6 +135,7 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	// Keduanya menjawab apakah sebuah kode voucher berlaku, jadi dibatasi supaya kodenya tidak bisa ditebak satu per satu.
 	r.With(limiter(vouchersPerMinute)).Post("/vouchers/validate", booking.ServeHTTP)
 	r.With(limiter(pricesPerMinute)).Post("/bookings/calculate", booking.ServeHTTP)
+	r.With(limiter(photosPerMinute)).Post("/bookings/{id}/review/photos", space.ServeHTTP)
 	images := r.With(limiter(imagesPerMinute))
 	images.Post("/admin/banners/image", space.ServeHTTP)
 	images.Post("/admin/faqs/image", space.ServeHTTP)
@@ -187,6 +191,10 @@ func limitBody(next http.Handler) http.Handler {
 			limit = maxKYCBytes
 		case bannersPath + "/image", faqsPath + "/image":
 			limit = maxAdminImage
+		default:
+			if strings.HasPrefix(r.URL.Path, "/api/v1/bookings/") && strings.HasSuffix(r.URL.Path, reviewPhotos) {
+				limit = maxAdminImage
+			}
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		next.ServeHTTP(w, r)

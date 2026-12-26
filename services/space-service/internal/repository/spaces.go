@@ -64,7 +64,8 @@ const selectSpace = `
 	                 'price_per_hour', r.price_per_hour, 'min_duration_hours', r.min_duration_hours,
 	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active,
 	                 'created_at', r.created_at, 'updated_at', r.updated_at) ORDER BY r.created_at, r.id)
-	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]')
+	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]'),
+	       s.avg_rating::float8, s.review_count
 	FROM spaces s JOIN space_categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
@@ -73,7 +74,7 @@ func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 		&s.LocationCity, &s.Address, &s.IsActive, &s.CreatedAt, &s.Media, &s.Timezone, &s.OperatingHours, &s.IsAvailable,
 		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
 		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox,
-		&s.RescheduleDeadlineDays, &s.CancelFreeDaysBefore, &s.LateCancelPenaltyPercent, &s.Rooms)
+		&s.RescheduleDeadlineDays, &s.CancelFreeDaysBefore, &s.LateCancelPenaltyPercent, &s.Rooms, &s.AvgRating, &s.ReviewCount)
 	s.Currency = models.Currency(s.Country)
 	return s, err
 }

@@ -45,7 +45,9 @@
     "ownerAnalytics": "Analitik",
     "adminAnalytics": "Analitik",
     "adminPayouts": "Payouts",
-    "adminCategories": "Kategori space"
+    "adminCategories": "Kategori space",
+    "ownerCheckin": "Scan check-in",
+    "ownerReviews": "Ulasan"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -305,7 +307,8 @@
     "googleAria": "Tambah {space} ke Google Calendar",
     "icsAria": "Download file kalender (.ics) untuk {space}",
     "refunded": "Dikembalikan ke saldomu: {amount}",
-    "penalized": "Denda pembatalan: {amount}"
+    "penalized": "Denda pembatalan: {amount}",
+    "statusCHECKED_IN": "Checked-in"
   },
   "cancellation": {
     "title": "Batalkan booking {space}?",
@@ -590,7 +593,9 @@
     "revenue": "Pendapatan bersih",
     "revenueNote": "Setelah komisi platform, tidak termasuk refund",
     "cancelledByCustomer": "Dibatalkan customer",
-    "tab-analytics": "Analitik"
+    "tab-analytics": "Analitik",
+    "tab-checkin": "Scan Check-in",
+    "tab-reviews": "Ulasan"
   },
   "spaces": {
     "countryLocked": "Terkunci ke negara akun Anda ({country}). Ingin mendaftarkan space di negara lain? Buat akun overseas baru.",
@@ -967,7 +972,14 @@
     "CATEGORY_UNAVAILABLE": "Kategori ini tidak tersedia lagi. Pilih kategori lain.",
     "CATEGORY_IN_USE": "Kategori ini masih dipakai space atau room. Nonaktifkan saja supaya tidak bisa dipilih lagi.",
     "CATEGORY_REQUIRED": "Kategori Lainnya tidak bisa dihapus atau dinonaktifkan",
-    "CATEGORY_SLUG_TAKEN": "Slug ini sudah dipakai kategori lain"
+    "CATEGORY_SLUG_TAKEN": "Slug ini sudah dipakai kategori lain",
+    "TICKET_NOT_FOUND": "Tiket ini bukan untuk space milikmu. Periksa kodenya lalu coba lagi.",
+    "CHECKIN_CANCELLED": "Booking ini sudah dibatalkan, jadi tiketnya tidak berlaku.",
+    "CHECKIN_UNAVAILABLE": "Check-in hanya untuk booking yang sudah dibayar dan belum selesai.",
+    "BOOKING_NOT_COMPLETED": "Ulasan bisa ditulis setelah booking selesai.",
+    "REVIEW_EXISTS": "Booking ini sudah kamu ulas.",
+    "REVIEW_PHOTO_TYPE": "Foto ulasan harus JPG, PNG, atau WebP",
+    "REVIEW_PHOTO_INVALID": "Fotonya tidak ditemukan. Upload ulang fotonya."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1069,7 +1081,11 @@
     "payoutNoteRequired": "Tulis alasan penolakan di catatan",
     "categoryName": "Nama kategori harus 2 sampai 100 karakter",
     "categorySlug": "Slug kategori hanya boleh huruf kecil, angka, dan tanda hubung, maksimal 64 karakter",
-    "categoryIcon": "Pilih ikon dari daftar"
+    "categoryIcon": "Pilih ikon dari daftar",
+    "reviewRating": "Rating harus 1 sampai 5",
+    "reviewLength": "Ulasan harus 1 sampai 2.000 karakter",
+    "reviewPhotos": "Foto ulasan maksimal 3",
+    "reviewReply": "Balasan harus 1 sampai 1.000 karakter"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1606,5 +1622,75 @@
     "noBookings": "Belum ada booking yang dibayar di periode ini.",
     "noVouchers": "Belum ada voucher yang dipakai.",
     "unpaidCheckouts": "Tidak dibayar atau batal"
+  },
+  "checkin": {
+    "show": "Tampilkan QR Check-in",
+    "showAria": "Tampilkan QR Check-in untuk {space}",
+    "arrived": "Tiba <time></time>",
+    "ticketTitle": "Tiket check-in",
+    "ticketNote": "Tunjukkan QR ini ke pemilik space saat kamu tiba. Jangan bagikan ke orang lain.",
+    "loading": "Memuat tiket…",
+    "qrAlt": "QR check-in untuk {space}",
+    "backup": "Kode cadangan kalau QR tidak terbaca",
+    "room": "Room",
+    "schedule": "Jadwal",
+    "duration": "Durasi",
+    "address": "Alamat",
+    "invoice": "Invoice",
+    "customer": "Penyewa",
+    "unknownCustomer": "Nama belum bisa dimuat",
+    "scanNote": "Arahkan kamera ke QR di HP penyewa. Kedatangannya langsung tercatat begitu QR terbaca.",
+    "startCamera": "Nyalakan kamera",
+    "stopCamera": "Matikan kamera",
+    "camera-off": "Kamera belum menyala.",
+    "camera-starting": "Menyalakan kamera…",
+    "camera-denied": "Browser memblokir kamera. Izinkan di pengaturan situs, atau ketik kodenya di bawah.",
+    "camera-missing": "Kamera tidak tersedia di perangkat ini. Ketik kodenya di bawah.",
+    "codeLabel": "Kode di bawah QR",
+    "verify": "Check-in dengan kode",
+    "verifying": "Memeriksa tiket…",
+    "waiting": "Detail booking tampil di sini setelah QR di-scan.",
+    "success": "Check-in berhasil",
+    "already": "Sudah check-in sebelumnya",
+    "alreadyAt": "Pertama di-scan <time></time>"
+  },
+  "reviews": {
+    "title": "Ulasan Terverifikasi",
+    "note": "Hanya ditulis customer yang bookingnya di sini sudah selesai.",
+    "average": "Rating {rating} dari 5, {count} ulasan",
+    "stars": "{count} bintang",
+    "someone": "Customer",
+    "loading": "Memuat ulasan…",
+    "empty": "Belum ada ulasan.",
+    "more": "Tampilkan ulasan lain",
+    "openPhoto": "Buka foto {number} dari {name}",
+    "photoAlt": "Foto {number} dari ulasan {name}",
+    "ownerReply": "Balasan dari Space Owner",
+    "open": "Beri Ulasan",
+    "openAria": "Beri ulasan untuk {space}",
+    "write": "Bagaimana {space}?",
+    "rating": "Ratingmu",
+    "rating1": "Buruk",
+    "rating2": "Kurang",
+    "rating3": "Cukup",
+    "rating4": "Bagus",
+    "rating5": "Bagus sekali",
+    "comment": "Ulasanmu",
+    "commentPlaceholder": "Bagaimana ruangannya, alatnya, dan pelayanannya?",
+    "photos": "Tambah foto",
+    "photosHint": "Opsional, maksimal {max}. JPG, PNG, atau WebP, 10 MB per foto.",
+    "photoFailed": "Hapus foto yang gagal, atau coba upload lagi.",
+    "waitPhotos": "Mengupload foto…",
+    "send": "Kirim ulasan",
+    "done": "Ulasanmu untuk {space} sudah tayang. Terima kasih!",
+    "ownerNote": "Ulasan dari customer yang bookingnya sudah selesai, terbaru di atas. Balasanmu tampil untuk umum di bawah ulasannya.",
+    "ownerEmpty": "Belum ada ulasan. Customer bisa menulisnya setelah sesinya selesai.",
+    "reply": "Balas Ulasan",
+    "replyAria": "Balas ulasan {name}",
+    "editReply": "Edit balasan",
+    "editReplyAria": "Edit balasan untuk {name}",
+    "replyLabel": "Balasanmu untuk {name}",
+    "saveReply": "Kirim balasan",
+    "replySaved": "Balasan sudah tayang."
   }
 }

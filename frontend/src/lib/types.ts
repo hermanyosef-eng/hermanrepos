@@ -112,6 +112,9 @@ export interface Space extends BookingPolicy {
   po_box: string;
   /** Room yang aktif; selalu ada minimal satu. Harga, kapasitas, dan durasi minimal di atas adalah ringkasannya. */
   rooms: Room[];
+  /** 0 kalau belum ada ulasan. */
+  avg_rating: number;
+  review_count: number;
   is_active: boolean;
   /** null berarti belum pernah disetujui admin. */
   approved_at: string | null;
@@ -218,7 +221,7 @@ export interface Booking {
   currency: Currency;
   /** Zona waktu space saat dibooking. */
   timezone: string;
-  status: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
+  status: "PENDING_PAYMENT" | "CONFIRMED" | "CHECKED_IN" | "CANCELLED" | "COMPLETED";
 }
 
 export interface Cancellation {
@@ -346,10 +349,54 @@ export interface MyBooking extends Booking, BookingPolicy {
   refund_amount: number;
   /** Terisi setelah booking dibayar. */
   invoice_number: string | null;
+  /** Jam tiketnya pertama di-scan pemilik space. */
+  checked_in_at: string | null;
+  /** Sudah selesai dan belum diulas. */
+  can_review: boolean;
   /** Kosong jika halaman space tidak bisa dibuka. */
   space_slug: string;
   space_available: boolean;
   cancellation: Cancellation | null;
+}
+
+/** Ringkasan booking untuk check-in di lokasi, tanpa nominal uang. */
+export interface CheckinTicket {
+  booking_id: string;
+  invoice_number: string | null;
+  space_title: string;
+  start_time: string;
+  end_time: string;
+  duration_hours: number;
+  timezone: string;
+  status: Booking["status"];
+  checked_in_at: string | null;
+}
+
+export interface CheckinResult extends CheckinTicket {
+  customer_name: string;
+  already_checked_in: boolean;
+}
+
+export interface Review {
+  id: string;
+  /** Kosong kalau namanya sedang tidak bisa dimuat. */
+  reviewer_name: string;
+  /** Kosong kalau space-nya hanya punya satu room. */
+  room_name: string;
+  rating: number;
+  comment: string;
+  photo_urls: string[];
+  owner_reply: string | null;
+  owner_replied_at: string | null;
+  created_at: string;
+  space_title: string;
+  space_slug: string;
+}
+
+export interface ReviewPage {
+  reviews: Review[];
+  total: number;
+  has_more: boolean;
 }
 
 export interface CancellationDetail extends Cancellation {

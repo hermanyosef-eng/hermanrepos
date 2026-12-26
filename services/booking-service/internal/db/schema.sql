@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     duration_hours integer     NOT NULL CHECK (duration_hours > 0),
     total_price    bigint      NOT NULL CHECK (total_price > 0),
     status         text        NOT NULL DEFAULT 'PENDING_PAYMENT'
-                   CHECK (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CANCELLED', 'COMPLETED')),
+                   CHECK (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CHECKED_IN', 'CANCELLED', 'COMPLETED')),
     payment_ref_id text UNIQUE,
     created_at     timestamptz NOT NULL DEFAULT now(),
     CHECK (end_time > start_time),
@@ -21,6 +21,17 @@ CREATE TABLE IF NOT EXISTS bookings (
         tstzrange(start_time, end_time, '[)') WITH &&
     ) WHERE (status IN ('PENDING_PAYMENT', 'CONFIRMED'))
 );
+
+-- Tabel yang dibuat sebelum ada check-in belum mengenal CHECKED_IN.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'bookings'::regclass AND conname = 'bookings_status_check'
+                   AND pg_get_constraintdef(oid) LIKE '%CHECKED_IN%') THEN
+        ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_status_check;
+        ALTER TABLE bookings ADD CONSTRAINT bookings_status_check
+            CHECK (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CHECKED_IN', 'CANCELLED', 'COMPLETED'));
+    END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS bookings_renter_idx ON bookings (renter_id, created_at DESC);
 
@@ -62,11 +73,13 @@ ALTER TABLE bookings ADD COLUMN IF NOT EXISTS room_id uuid;
 UPDATE bookings SET room_id = space_id WHERE room_id IS NULL;
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'bookings'::regclass AND conname = 'bookings_room_no_overlap') THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'bookings'::regclass AND conname = 'bookings_room_no_overlap'
+                   AND pg_get_constraintdef(oid) LIKE '%CHECKED_IN%') THEN
+        ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_room_no_overlap;
         ALTER TABLE bookings ADD CONSTRAINT bookings_room_no_overlap EXCLUDE USING gist (
             (COALESCE(room_id, space_id)) WITH =,
             tstzrange(start_time, end_time, '[)') WITH &&
-        ) WHERE (status IN ('PENDING_PAYMENT', 'CONFIRMED'));
+        ) WHERE (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CHECKED_IN'));
         ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_no_overlap;
     END IF;
 END $$;
@@ -235,3 +248,11 @@ CREATE TABLE IF NOT EXISTS payout_requests (
 );
 CREATE INDEX IF NOT EXISTS payout_requests_owner_idx ON payout_requests (owner_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS payout_requests_status_idx ON payout_requests (status, created_at);
+
+-- Check-in di lokasi. Token dibuat saat booking lunas dan tampil sebagai QR milik penyewanya. checked_in_by adalah pemilik space
+-- yang men-scan; tanpa foreign key karena tabel users ada di auth_db.
+ALTER TABLE bookings
+    ADD COLUMN IF NOT EXISTS checkin_token varchar(64) UNIQUE,
+    ADD COLUMN IF NOT EXISTS checked_in_at timestamptz,
+    ADD COLUMN IF NOT EXISTS checked_in_by uuid;
+CREATE INDEX IF NOT EXISTS bookings_unfinished_idx ON bookings (end_time) WHERE status IN ('CONFIRMED', 'CHECKED_IN');

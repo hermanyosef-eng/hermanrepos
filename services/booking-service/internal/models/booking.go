@@ -11,6 +11,7 @@ import (
 const (
 	StatusPending   = "PENDING_PAYMENT"
 	StatusConfirmed = "CONFIRMED"
+	StatusCheckedIn = "CHECKED_IN"
 	StatusCancelled = "CANCELLED"
 	StatusCompleted = "COMPLETED"
 )
@@ -46,6 +47,8 @@ type Booking struct {
 	RescheduleRequestedEnd   *time.Time `json:"reschedule_requested_end"`
 	CancelPenaltyAmount      int64      `json:"cancel_penalty_amount"`
 	RefundAmount             int64      `json:"refund_amount"`
+
+	CheckedInAt *time.Time `json:"checked_in_at"`
 }
 
 // Slot adalah rentang waktu yang sudah terisi.

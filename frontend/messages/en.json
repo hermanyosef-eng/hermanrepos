@@ -45,7 +45,9 @@
     "ownerAnalytics": "Analytics",
     "adminAnalytics": "Analytics",
     "adminPayouts": "Payouts",
-    "adminCategories": "Space categories"
+    "adminCategories": "Space categories",
+    "ownerCheckin": "Scan check-in",
+    "ownerReviews": "Reviews"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -305,7 +307,8 @@
     "googleAria": "Add {space} to Google Calendar",
     "icsAria": "Download the calendar file (.ics) for {space}",
     "refunded": "Refunded to your balance: {amount}",
-    "penalized": "Late cancellation penalty: {amount}"
+    "penalized": "Late cancellation penalty: {amount}",
+    "statusCHECKED_IN": "Checked in"
   },
   "cancellation": {
     "title": "Cancel the booking for {space}?",
@@ -590,7 +593,9 @@
     "revenue": "Net income",
     "revenueNote": "After platform commission, refunds not included",
     "cancelledByCustomer": "Cancelled by the customer",
-    "tab-analytics": "Analytics"
+    "tab-analytics": "Analytics",
+    "tab-checkin": "Scan check-in",
+    "tab-reviews": "Reviews"
   },
   "spaces": {
     "countryLocked": "Locked to your account country ({country}). Want to list a space in another country? Create a new overseas account.",
@@ -967,7 +972,14 @@
     "CATEGORY_UNAVAILABLE": "This category is no longer available. Choose another one.",
     "CATEGORY_IN_USE": "Spaces or rooms still use this category. Turn it off instead, so it can’t be chosen anymore.",
     "CATEGORY_REQUIRED": "“Other” can’t be deleted or turned off",
-    "CATEGORY_SLUG_TAKEN": "Another category already uses this slug"
+    "CATEGORY_SLUG_TAKEN": "Another category already uses this slug",
+    "TICKET_NOT_FOUND": "This ticket isn’t for one of your spaces. Check the code and try again.",
+    "CHECKIN_CANCELLED": "This booking was cancelled, so the ticket is no longer valid.",
+    "CHECKIN_UNAVAILABLE": "Check-in is only for bookings that are paid and not finished yet.",
+    "BOOKING_NOT_COMPLETED": "You can write a review once the booking is completed.",
+    "REVIEW_EXISTS": "You already reviewed this booking.",
+    "REVIEW_PHOTO_TYPE": "Review photos must be JPG, PNG or WebP",
+    "REVIEW_PHOTO_INVALID": "This photo is no longer available. Upload it again."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1069,7 +1081,11 @@
     "payoutNoteRequired": "Write the reason for rejecting in the note",
     "categoryName": "The category name must be 2 to 100 characters",
     "categorySlug": "The category slug can only use lowercase letters, numbers and hyphens, up to 64 characters",
-    "categoryIcon": "Choose an icon from the list"
+    "categoryIcon": "Choose an icon from the list",
+    "reviewRating": "Pick 1 to 5 stars",
+    "reviewLength": "Reviews must be 1 to 2,000 characters",
+    "reviewPhotos": "Up to 3 photos per review",
+    "reviewReply": "Replies must be 1 to 1,000 characters"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1606,5 +1622,75 @@
     "noBookings": "No paid bookings in this period yet.",
     "noVouchers": "No voucher has been used yet.",
     "unpaidCheckouts": "Unpaid or cancelled"
+  },
+  "checkin": {
+    "show": "Show check-in QR",
+    "showAria": "Show the check-in QR for {space}",
+    "arrived": "Arrived <time></time>",
+    "ticketTitle": "Check-in ticket",
+    "ticketNote": "Show this QR to the space owner when you arrive. Don’t share it with anyone else.",
+    "loading": "Loading ticket…",
+    "qrAlt": "Check-in QR for {space}",
+    "backup": "Backup code if the QR can’t be scanned",
+    "room": "Room",
+    "schedule": "Schedule",
+    "duration": "Duration",
+    "address": "Address",
+    "invoice": "Invoice",
+    "customer": "Customer",
+    "unknownCustomer": "Name unavailable right now",
+    "scanNote": "Point the camera at the QR on the customer’s phone. The arrival is recorded as soon as it’s read.",
+    "startCamera": "Turn on camera",
+    "stopCamera": "Turn off camera",
+    "camera-off": "The camera is off.",
+    "camera-starting": "Starting the camera…",
+    "camera-denied": "Your browser is blocking the camera. Allow it in the site settings, or type the code below.",
+    "camera-missing": "No camera available on this device. Type the code below instead.",
+    "codeLabel": "Code under the QR",
+    "verify": "Check in with code",
+    "verifying": "Checking the ticket…",
+    "waiting": "The booking details show up here after a scan.",
+    "success": "Check-in recorded",
+    "already": "Already checked in",
+    "alreadyAt": "First scanned <time></time>"
+  },
+  "reviews": {
+    "title": "Verified reviews",
+    "note": "Only customers whose booking here is completed can write one.",
+    "average": "Rated {rating} out of 5, {count, plural, one {# review} other {# reviews}}",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "someone": "Customer",
+    "loading": "Loading reviews…",
+    "empty": "No reviews yet.",
+    "more": "Show more reviews",
+    "openPhoto": "Open photo {number} from {name}",
+    "photoAlt": "Photo {number} from {name}’s review",
+    "ownerReply": "Reply from the space owner",
+    "open": "Write a review",
+    "openAria": "Write a review for {space}",
+    "write": "How was {space}?",
+    "rating": "Your rating",
+    "rating1": "Bad",
+    "rating2": "Not great",
+    "rating3": "Okay",
+    "rating4": "Good",
+    "rating5": "Great",
+    "comment": "Your review",
+    "commentPlaceholder": "How were the room, the equipment and the service?",
+    "photos": "Add photos",
+    "photosHint": "Optional, up to {max}. JPG, PNG or WebP, 10 MB each.",
+    "photoFailed": "Remove the photo that failed, or try uploading it again.",
+    "waitPhotos": "Uploading photos…",
+    "send": "Post review",
+    "done": "Your review of {space} is posted. Thank you!",
+    "ownerNote": "Reviews from customers whose booking is completed, newest first. Your reply shows publicly under the review.",
+    "ownerEmpty": "No reviews yet. Customers can write one after their session ends.",
+    "reply": "Reply",
+    "replyAria": "Reply to {name}’s review",
+    "editReply": "Edit reply",
+    "editReplyAria": "Edit your reply to {name}",
+    "replyLabel": "Your reply to {name}",
+    "saveReply": "Post reply",
+    "replySaved": "Reply posted."
   }
 }

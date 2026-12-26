@@ -240,3 +240,26 @@ ALTER TABLE spaces
 
 -- Kunci di URL feed kalender room. NULL berarti pemiliknya belum pernah meminta URL-nya, jadi feed-nya tertutup.
 ALTER TABLE rooms ADD COLUMN IF NOT EXISTS ical_feed_token varchar(64) UNIQUE;
+
+-- Ulasan customer. Satu booking maksimal satu ulasan. booking_id dan user_id ada di database lain, jadi tanpa foreign key;
+-- space-service menanyakan pemilik dan status bookingnya ke booking-service sebelum menyimpan.
+CREATE TABLE IF NOT EXISTS space_reviews (
+    id               uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id       uuid        NOT NULL UNIQUE,
+    space_id         uuid        NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
+    room_id          uuid        REFERENCES rooms (id) ON DELETE SET NULL,
+    user_id          uuid        NOT NULL,
+    rating           int         NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    comment          text        NOT NULL,
+    photo_urls       jsonb       NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(photo_urls) = 'array' AND jsonb_array_length(photo_urls) <= 3),
+    owner_reply      text,
+    owner_replied_at timestamptz,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    updated_at       timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS space_reviews_space_idx ON space_reviews (space_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS space_reviews_user_idx ON space_reviews (user_id);
+-- Dihitung ulang di transaksi yang sama dengan ulasannya, supaya daftar space tidak perlu menghitung rata-rata.
+ALTER TABLE spaces
+    ADD COLUMN IF NOT EXISTS avg_rating   numeric(3, 2) NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS review_count int           NOT NULL DEFAULT 0;

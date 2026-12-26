@@ -72,13 +72,24 @@ func (s *Bookings) fillOwners(ctx context.Context) {
 	}
 }
 
-// Maintain menjalankan pekerjaan berkala sampai ctx selesai: refund tertunda, kuota voucher, dan pemilik booking lama.
+// completeFinished menutup booking yang sesinya sudah lewat, supaya customer bisa mengulasnya.
+func (s *Bookings) completeFinished(ctx context.Context) {
+	n, err := s.repo.CompleteFinished(ctx)
+	if err != nil {
+		slog.Error("booking yang sudah lewat belum ditandai selesai, akan dicoba lagi", "err", err)
+	} else if n > 0 {
+		slog.Info("booking selesai", "jumlah", n)
+	}
+}
+
+// Maintain menjalankan pekerjaan berkala sampai ctx selesai: refund tertunda, kuota voucher, booking yang selesai, dan pemilik booking lama.
 func (s *Bookings) Maintain(ctx context.Context) {
 	tick := time.NewTicker(refundRetry)
 	defer tick.Stop()
 	for {
 		s.CreditPendingRefunds(ctx)
 		s.releaseVouchers(ctx)
+		s.completeFinished(ctx)
 		s.fillOwners(ctx)
 		select {
 		case <-ctx.Done():

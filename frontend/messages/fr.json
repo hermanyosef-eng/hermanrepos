@@ -45,7 +45,9 @@
     "ownerAnalytics": "Statistiques",
     "adminAnalytics": "Statistiques",
     "adminPayouts": "Versements",
-    "adminCategories": "Catégories d’espaces"
+    "adminCategories": "Catégories d’espaces",
+    "ownerCheckin": "Scanner les arrivées",
+    "ownerReviews": "Avis"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -305,7 +307,8 @@
     "googleAria": "Ajouter {space} à Google Agenda",
     "icsAria": "Télécharger le fichier d’agenda (.ics) pour {space}",
     "refunded": "Remboursé sur ton solde : {amount}",
-    "penalized": "Pénalité d’annulation tardive : {amount}"
+    "penalized": "Pénalité d’annulation tardive : {amount}",
+    "statusCHECKED_IN": "Arrivée enregistrée"
   },
   "cancellation": {
     "title": "Annuler la réservation de {space} ?",
@@ -590,7 +593,9 @@
     "revenue": "Revenu net",
     "revenueNote": "Après commission, hors remboursements",
     "cancelledByCustomer": "Annulée par le client",
-    "tab-analytics": "Statistiques"
+    "tab-analytics": "Statistiques",
+    "tab-checkin": "Scanner les arrivées",
+    "tab-reviews": "Avis"
   },
   "spaces": {
     "countryLocked": "Verrouillé sur le pays de ton compte ({country}). Un espace dans un autre pays ? Crée un nouveau compte pour ce pays.",
@@ -967,7 +972,14 @@
     "CATEGORY_UNAVAILABLE": "Cette catégorie n’est plus disponible. Choisis-en une autre.",
     "CATEGORY_IN_USE": "Des espaces ou des salles utilisent encore cette catégorie. Désactive-la pour qu’on ne puisse plus la choisir.",
     "CATEGORY_REQUIRED": "« Autre » ne peut être ni supprimée ni désactivée",
-    "CATEGORY_SLUG_TAKEN": "Une autre catégorie utilise déjà ce slug"
+    "CATEGORY_SLUG_TAKEN": "Une autre catégorie utilise déjà ce slug",
+    "TICKET_NOT_FOUND": "Ce billet ne concerne aucun de tes espaces. Vérifie le code et réessaie.",
+    "CHECKIN_CANCELLED": "Cette réservation a été annulée, le billet n’est donc plus valable.",
+    "CHECKIN_UNAVAILABLE": "L’enregistrement est réservé aux réservations payées et pas encore terminées.",
+    "BOOKING_NOT_COMPLETED": "Tu pourras laisser un avis une fois la réservation terminée.",
+    "REVIEW_EXISTS": "Tu as déjà donné ton avis sur cette réservation.",
+    "REVIEW_PHOTO_TYPE": "Les photos doivent être au format JPG, PNG ou WebP",
+    "REVIEW_PHOTO_INVALID": "Photo introuvable. Envoie-la à nouveau."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1069,7 +1081,11 @@
     "payoutNoteRequired": "Indique le motif du refus dans la note",
     "categoryName": "Le nom de la catégorie doit compter 2 à 100 caractères",
     "categorySlug": "Le slug de la catégorie n’accepte que minuscules, chiffres et tirets, 64 caractères maximum",
-    "categoryIcon": "Choisis une icône dans la liste"
+    "categoryIcon": "Choisis une icône dans la liste",
+    "reviewRating": "Choisis entre 1 et 5 étoiles",
+    "reviewLength": "L’avis doit contenir de 1 à 2 000 caractères",
+    "reviewPhotos": "3 photos maximum par avis",
+    "reviewReply": "La réponse doit contenir de 1 à 1 000 caractères"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1606,5 +1622,75 @@
     "noBookings": "Aucune réservation payée sur cette période.",
     "noVouchers": "Aucun bon utilisé pour l’instant.",
     "unpaidCheckouts": "Impayées ou annulées"
+  },
+  "checkin": {
+    "show": "Afficher le QR d’arrivée",
+    "showAria": "Afficher le QR d’arrivée pour {space}",
+    "arrived": "Arrivée : <time></time>",
+    "ticketTitle": "Billet d’arrivée",
+    "ticketNote": "Montre ce QR au propriétaire à ton arrivée. Ne le partage avec personne d’autre.",
+    "loading": "Chargement du billet…",
+    "qrAlt": "QR d’arrivée pour {space}",
+    "backup": "Code de secours si le QR ne se lit pas",
+    "room": "Salle",
+    "schedule": "Horaire",
+    "duration": "Durée",
+    "address": "Adresse",
+    "invoice": "Facture",
+    "customer": "Client",
+    "unknownCustomer": "Nom indisponible pour le moment",
+    "scanNote": "Vise le QR affiché sur le téléphone du client. L’arrivée est enregistrée dès qu’il est lu.",
+    "startCamera": "Activer la caméra",
+    "stopCamera": "Couper la caméra",
+    "camera-off": "La caméra est coupée.",
+    "camera-starting": "Démarrage de la caméra…",
+    "camera-denied": "Ton navigateur bloque la caméra. Autorise-la dans les réglages du site ou saisis le code ci-dessous.",
+    "camera-missing": "Aucune caméra disponible sur cet appareil. Saisis le code ci-dessous.",
+    "codeLabel": "Code sous le QR",
+    "verify": "Enregistrer avec le code",
+    "verifying": "Vérification du billet…",
+    "waiting": "Les détails de la réservation s’affichent ici après le scan.",
+    "success": "Arrivée enregistrée",
+    "already": "Déjà enregistré",
+    "alreadyAt": "Premier scan : <time></time>"
+  },
+  "reviews": {
+    "title": "Avis vérifiés",
+    "note": "Seuls les clients ayant terminé une réservation ici peuvent en écrire un.",
+    "average": "Note de {rating} sur 5, {count, plural, one {# avis} other {# avis}}",
+    "stars": "{count, plural, one {# étoile} other {# étoiles}}",
+    "someone": "Client",
+    "loading": "Chargement des avis…",
+    "empty": "Pas encore d’avis.",
+    "more": "Afficher plus d’avis",
+    "openPhoto": "Ouvrir la photo {number} de {name}",
+    "photoAlt": "Photo {number} de l’avis de {name}",
+    "ownerReply": "Réponse du propriétaire",
+    "open": "Donner un avis",
+    "openAria": "Donner un avis sur {space}",
+    "write": "Comment était {space} ?",
+    "rating": "Ta note",
+    "rating1": "Mauvais",
+    "rating2": "Décevant",
+    "rating3": "Correct",
+    "rating4": "Bien",
+    "rating5": "Excellent",
+    "comment": "Ton avis",
+    "commentPlaceholder": "Que penses-tu de la salle, du matériel et de l’accueil ?",
+    "photos": "Ajouter des photos",
+    "photosHint": "Facultatif, {max} maximum. JPG, PNG ou WebP, 10 Mo par photo.",
+    "photoFailed": "Retire la photo en échec ou réessaie de l’envoyer.",
+    "waitPhotos": "Envoi des photos…",
+    "send": "Publier l’avis",
+    "done": "Ton avis sur {space} est publié. Merci !",
+    "ownerNote": "Avis des clients dont la réservation est terminée, les plus récents d’abord. Ta réponse s’affiche publiquement sous l’avis.",
+    "ownerEmpty": "Pas encore d’avis. Les clients peuvent en écrire un après leur session.",
+    "reply": "Répondre",
+    "replyAria": "Répondre à l’avis de {name}",
+    "editReply": "Modifier la réponse",
+    "editReplyAria": "Modifier ta réponse à {name}",
+    "replyLabel": "Ta réponse à {name}",
+    "saveReply": "Publier la réponse",
+    "replySaved": "Réponse publiée."
   }
 }

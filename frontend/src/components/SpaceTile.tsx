@@ -7,6 +7,7 @@ import { categoryStyle } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
 import type { Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
+import { Rating } from "./Rating";
 
 interface Props {
   space: Space;
@@ -65,13 +66,19 @@ export function SpaceTile({ space, title, small = false, className = "" }: Props
       {small ? (
         <span className={`absolute inset-x-2.5 bottom-2.5 grid rounded-2xl border border-white/60 px-3.5 py-2.5 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 ${style.caption}`}>
           <span className="leading-tight font-semibold tracking-[-0.02em]">{title || space.title}</span>
-          <span className={`text-sm font-semibold ${style.text}`}>{price}</span>
+          <span className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+            <span className={`font-semibold ${style.text}`}>{price}</span>
+            <Rating value={space.avg_rating} count={space.review_count} />
+          </span>
         </span>
       ) : (
         <>
           <span className="absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-black/85 via-black/55 to-transparent" />
           <span className="@container absolute inset-x-4 bottom-4 grid justify-items-start gap-2 text-white">
-            <span className={`badge-shape ${style.solid}`}>{categoryName(space.category_slug, space.category_name)}</span>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className={`badge-shape ${style.solid}`}>{categoryName(space.category_slug, space.category_name)}</span>
+              <Rating value={space.avg_rating} count={space.review_count} />
+            </span>
             <span className="flex w-full flex-col justify-between gap-x-3 @min-[15rem]:flex-row @min-[15rem]:items-baseline">
               <span className="text-lg leading-tight font-semibold tracking-[-0.02em]">{title || space.title}</span>
               <span className="font-semibold whitespace-nowrap">{price}</span>

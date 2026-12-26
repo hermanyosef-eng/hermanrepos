@@ -12,8 +12,8 @@ import (
 func (r *Bookings) Stats(ctx context.Context, spaceIDs []string) (map[string]models.SpaceStats, error) {
 	rows, err := r.pool.Query(ctx, `
 		SELECT b.space_id::text,
-		       count(*) FILTER (WHERE b.status IN ('CONFIRMED', 'COMPLETED')),
-		       count(*) FILTER (WHERE b.status = 'CONFIRMED' AND b.end_time > now()),
+		       count(*) FILTER (WHERE b.`+isSold+`),
+		       count(*) FILTER (WHERE b.`+isActive+` AND b.end_time > now()),
 		       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM booking_cancellations c WHERE c.booking_id = b.id AND `+isPending+`))
 		FROM bookings b WHERE b.space_id = ANY($1::uuid[]) GROUP BY b.space_id`, spaceIDs)
 	if err != nil {
@@ -33,7 +33,7 @@ func (r *Bookings) Stats(ctx context.Context, spaceIDs []string) (map[string]mod
 const paidRows = `
 		SELECT b.*, c.status AS cancel_status,
 		       CASE WHEN b.status = 'CANCELLED' AND b.cancel_penalty_amount = 0 THEN 'REFUNDED'
-		            WHEN b.status = 'CONFIRMED' AND (b.end_time > now() OR (c.status IS NOT NULL AND ` + isPending + `)) THEN 'HELD'
+		            WHEN b.` + isActive + ` AND (b.end_time > now() OR (c.status IS NOT NULL AND ` + isPending + `)) THEN 'HELD'
 		            ELSE 'READY' END AS payout
 		FROM bookings b
 		LEFT JOIN LATERAL (SELECT status FROM booking_cancellations WHERE booking_id = b.id ORDER BY created_at DESC LIMIT 1) c ON true
