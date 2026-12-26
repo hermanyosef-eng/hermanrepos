@@ -87,7 +87,7 @@ func (r *Bookings) RequestCancellation(ctx context.Context, in models.Cancellati
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		var ok bool
 		if err := tx.QueryRow(ctx,
-			`SELECT status = 'CONFIRMED' AND end_time > now() FROM bookings WHERE id = $1 FOR UPDATE`, in.BookingID).Scan(&ok); err != nil {
+			`SELECT `+isActive+` AND end_time > now() FROM bookings WHERE id = $1 FOR UPDATE`, in.BookingID).Scan(&ok); err != nil {
 			return err
 		}
 		if !ok {
@@ -140,7 +140,7 @@ func (r *Bookings) Resolve(ctx context.Context, d models.CancellationDetail, res
 // Refund 0 langsung ditandai selesai karena tidak ada yang perlu dikirim ke saldo.
 func closeBooking(ctx context.Context, tx pgx.Tx, cancellationID string, b models.Booking, s models.Settlement) error {
 	tag, err := tx.Exec(ctx, `UPDATE bookings SET status = 'CANCELLED', cancel_penalty_amount = $2::bigint, owner_net_amount = $2::bigint,
-		commission_amount = 0, refund_amount = $3 WHERE id = $1 AND status = 'CONFIRMED'`, b.ID, s.PenaltyAmount, s.RefundAmount)
+		commission_amount = 0, refund_amount = $3 WHERE id = $1 AND `+isActive, b.ID, s.PenaltyAmount, s.RefundAmount)
 	if err != nil {
 		return err
 	}

@@ -4,6 +4,7 @@ import type { Cancellation, KycStatus, MyBooking, PayoutStatus, Space, TicketSta
 export const BOOKING_BADGE: Record<MyBooking["status"], string> = {
   PENDING_PAYMENT: "badge-warning",
   CONFIRMED: "badge-success",
+  CHECKED_IN: "badge-success",
   CANCELLED: "badge-danger",
   COMPLETED: "badge",
 };

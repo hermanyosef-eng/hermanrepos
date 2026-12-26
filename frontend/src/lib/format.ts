@@ -10,6 +10,7 @@ function create(locale: AppLocale) {
   const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag, options);
   const number = new Intl.NumberFormat(tag, { maximumFractionDigits: 2 });
   const percent = new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 2 });
+  const stars = new Intl.NumberFormat(tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const compact = new Intl.NumberFormat(tag, { notation: "compact", maximumFractionDigits: 1 });
   const megabyte = new Intl.NumberFormat(tag, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 });
   const kilobyte = new Intl.NumberFormat(tag, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 });
@@ -37,6 +38,8 @@ function create(locale: AppLocale) {
 
   return {
     number: digitsOf,
+    /** Rata-rata bintang, selalu satu angka di belakang koma. */
+    rating: (n: number) => stars.format(n),
     /** Untuk sumbu grafik, misalnya 1,5 jt. */
     compact: (n: number) => compact.format(n),
     /** 0 sampai 100. */

@@ -128,7 +128,7 @@ func (r *Bookings) Payouts(ctx context.Context, ownerID, status string) ([]model
 func (r *Bookings) Obligations(ctx context.Context, userID string) (o models.Obligations, err error) {
 	err = r.pool.QueryRow(ctx, `
 		SELECT (SELECT count(*) FROM bookings WHERE (renter_id = $1 OR owner_id = $1)
-		          AND (status = 'CONFIRMED' AND end_time > now() OR status = 'PENDING_PAYMENT' AND created_at > $2)),
+		          AND (`+isActive+` AND end_time > now() OR status = 'PENDING_PAYMENT' AND created_at > $2)),
 		       (SELECT count(*) FROM payout_requests WHERE owner_id = $1 AND status IN ('PENDING', 'PROCESSING'))`,
 		userID, time.Now().Add(-r.hold)).Scan(&o.ActiveBookings, &o.OpenPayouts)
 	return o, err

@@ -227,11 +227,16 @@ func (s *Bookings) Mine(ctx context.Context, renterID string) ([]models.MyBookin
 	if err != nil { // Daftar booking tetap berguna tanpa link ke space.
 		slog.Warn("data space tidak bisa dimuat", "err", err)
 	}
+	reviewed, err := s.reviewedBookings(ctx, renterID, list)
+	if err != nil { // Tombol ulasan disembunyikan dulu daripada menawarkan ulasan kedua.
+		slog.Warn("data ulasan tidak bisa dimuat", "err", err)
+	}
 	now := time.Now()
 	out := make([]models.MyBooking, len(list))
 	for i, b := range list {
 		sp := info[b.SpaceID]
 		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID]}
+		out[i].CanReview = b.Status == models.StatusCompleted && reviewed != nil && !reviewed[b.ID]
 		s.addActions(&out[i], now)
 		if sp.IsActive {
 			out[i].SpaceSlug = sp.Slug

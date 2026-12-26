@@ -74,7 +74,7 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath, handlers.FAQImagePath), geoip.GeoIPMiddleware(geo))
+	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath, handlers.FAQImagePath, handlers.ReviewPhotoPath), geoip.GeoIPMiddleware(geo))
 	internal := middleware.InternalToken(cfg.JWTSecret)
 	media, err := storage.New(ctx, cfg.Media)
 	if err != nil {
@@ -94,5 +94,6 @@ func run() error {
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)
 	handlers.BannerRoutes(r, repo, uploads, cfg.JWTSecret)
 	handlers.FAQRoutes(r, repo, uploads, cfg.JWTSecret)
+	handlers.ReviewRoutes(r, repo, services.NewBookings(cfg.BookingServiceURL, internal), owners, uploads, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)
 }

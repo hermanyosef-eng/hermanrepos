@@ -29,6 +29,7 @@ func TestRuteRawanDibatasi(t *testing.T) {
 		{http.MethodPost, "/tickets", ticketsPerMinute},
 		{http.MethodPost, "/users/me/avatar", photosPerMinute},
 		{http.MethodPost, "/kyc/files", 0},
+		{http.MethodPost, "/bookings/b1/review/photos", photosPerMinute},
 		{http.MethodPost, "/admin/banners/image", imagesPerMinute},
 		{http.MethodPost, "/admin/faqs/image", 0},
 		{http.MethodPost, "/provider/media", mediaPerMinute},
@@ -74,6 +75,10 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodGet, "/api/v1/admin/reports/finance", "", http.StatusNotFound},
 		{http.MethodPut, "/api/v1/admin/commission-tiers", "", http.StatusNotFound},
 		{http.MethodGet, "/api/v1/owner/vouchers", "", http.StatusUnauthorized},
+		{http.MethodPost, "/api/v1/owner/checkin/verify", "", http.StatusUnauthorized},
+		{http.MethodPost, "/api/v1/owner/reviews/x/reply", "", http.StatusUnauthorized},
+		{http.MethodPost, "/api/v1/bookings/x/review", "", http.StatusUnauthorized},
+		{http.MethodGet, "/api/v1/spaces/x/reviews", "", http.StatusOK},
 		{http.MethodGet, "/api/v1/faqs", "", http.StatusOK},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, nil)

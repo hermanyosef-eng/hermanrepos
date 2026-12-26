@@ -13,6 +13,7 @@ type MyBooking struct {
 	// CanReschedule dan CancelQuote dihitung saat daftar ini dimuat. CancelQuote kosong kalau booking tidak bisa dibatalkan sendiri.
 	CanReschedule bool        `json:"can_reschedule"`
 	CancelQuote   *Settlement `json:"cancel_quote"`
+	CanReview     bool        `json:"can_review"` // sudah selesai dan belum diulas
 }
 
 // SpaceSummary adalah data ringkas space dari space-service.

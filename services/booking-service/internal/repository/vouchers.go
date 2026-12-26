@@ -90,7 +90,7 @@ func (r *Bookings) Quote(ctx context.Context, in models.PriceInput) (models.Pric
 // revenue30 adalah pendapatan owner 30 hari terakhir sebelum komisi, setelah diskon yang ditanggungnya sendiri.
 func revenue30(ctx context.Context, q querier, ownerID, currency string) (n int64, err error) {
 	err = q.QueryRow(ctx, `SELECT COALESCE(sum(subtotal_amount - CASE WHEN voucher_funded_by = 'spaceowner' THEN discount_amount ELSE 0 END), 0)::bigint
-		FROM bookings WHERE owner_id = $1 AND currency = $2 AND status IN ('CONFIRMED', 'COMPLETED') AND paid_at > now() - interval '30 days'`,
+		FROM bookings WHERE owner_id = $1 AND currency = $2 AND `+isSold+` AND paid_at > now() - interval '30 days'`,
 		ownerID, currency).Scan(&n)
 	return n, err
 }

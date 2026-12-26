@@ -30,6 +30,9 @@ func NewBookings(pool *pgxpool.Pool, hold time.Duration) *Bookings { return &Boo
 // roomID: booking dari sebelum ada room memakai room default, yang ID-nya sama dengan ID space.
 const roomID = `COALESCE(room_id, space_id)`
 
+// isActive: sudah dibayar dan sesinya belum ditandai selesai. Customer yang sudah check-in tetap menempati slotnya.
+const isActive = `status IN ('CONFIRMED', 'CHECKED_IN')`
+
 // columns memakai alias b, juga di RETURNING.
 const columns = `b.id::text, b.space_id::text, COALESCE(b.room_id, b.space_id)::text, b.space_title, b.renter_id::text, b.start_time, b.end_time,
 	b.duration_hours, b.total_price, b.currency, b.timezone, b.status, b.payment_ref_id, b.created_at,
@@ -37,7 +40,7 @@ const columns = `b.id::text, b.space_id::text, COALESCE(b.room_id, b.space_id)::
 	(b.tax_rate * 100)::bigint, b.tax_amount, b.total_paid_amount, b.voucher_id::text, b.voucher_code, b.voucher_funded_by,
 	(b.commission_rate * 100)::bigint, b.commission_amount, b.owner_net_amount,
 	b.reschedule_deadline_days, b.cancel_free_days_before, (b.late_cancel_penalty_percent * 100)::bigint,
-	b.reschedule_count, b.reschedule_requested_start, b.reschedule_requested_end, b.cancel_penalty_amount, b.refund_amount`
+	b.reschedule_count, b.reschedule_requested_start, b.reschedule_requested_end, b.cancel_penalty_amount, b.refund_amount, b.checked_in_at`
 
 func bookingDest(b *models.Booking) []any {
 	return []any{&b.ID, &b.SpaceID, &b.RoomID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
@@ -46,7 +49,7 @@ func bookingDest(b *models.Booking) []any {
 		&b.TaxRate, &b.TaxAmount, &b.TotalPaidAmount, &b.VoucherID, &b.VoucherCode, &b.VoucherFundedBy,
 		&b.CommissionRate, &b.CommissionAmount, &b.OwnerNetAmount,
 		&b.RescheduleDeadlineDays, &b.CancelFreeDaysBefore, &b.LateCancelPenaltyPercent,
-		&b.RescheduleCount, &b.RescheduleRequestedStart, &b.RescheduleRequestedEnd, &b.CancelPenaltyAmount, &b.RefundAmount}
+		&b.RescheduleCount, &b.RescheduleRequestedStart, &b.RescheduleRequestedEnd, &b.CancelPenaltyAmount, &b.RefundAmount, &b.CheckedInAt}
 }
 
 func scan(row pgx.Row) (models.Booking, error) {
@@ -133,7 +136,7 @@ func (r *Bookings) clearSlot(ctx context.Context, tx pgx.Tx, b models.Booking, v
 	}
 	var near bool
 	err := tx.QueryRow(ctx,
-		`SELECT EXISTS (SELECT 1 FROM bookings WHERE `+roomID+` = $1 AND status IN ('PENDING_PAYMENT', 'CONFIRMED')
+		`SELECT EXISTS (SELECT 1 FROM bookings WHERE `+roomID+` = $1 AND status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CHECKED_IN')
 		   AND start_time < $3 AND end_time > $2 AND id::text <> $4)`,
 		b.RoomID, b.StartTime.Add(-buffer), b.EndTime.Add(buffer), b.ID).Scan(&near)
 	if err == nil && near {
@@ -226,15 +229,16 @@ func (r *Bookings) ExpiredWithVoucher(ctx context.Context) ([]string, error) {
 }
 
 // ApplyPayment mengubah status dari hasil pembayaran. Idempotent: webhook yang sama boleh datang berulang,
-// dan changed hanya true untuk panggilan yang benar-benar mengubah status. Booking yang lunas langsung mendapat nomor invoice.
+// dan changed hanya true untuk panggilan yang benar-benar mengubah status. Booking yang lunas langsung mendapat nomor invoice dan token check-in.
 func (r *Bookings) ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error) {
 	err = r.locked(ctx, id, func(tx pgx.Tx) error {
 		b, err = scan(tx.QueryRow(ctx,
 			`UPDATE bookings b SET status = $4::text,
 			   paid_at = CASE WHEN $4::text = 'CONFIRMED' THEN now() END,
-			   invoice_number = CASE WHEN $4::text = 'CONFIRMED' THEN next_invoice_number(b.currency, now() AT TIME ZONE b.timezone) END
+			   invoice_number = CASE WHEN $4::text = 'CONFIRMED' THEN next_invoice_number(b.currency, now() AT TIME ZONE b.timezone) END,
+			   checkin_token = CASE WHEN $4::text = 'CONFIRMED' THEN $6 END
 			 WHERE id = $1 AND payment_ref_id = $2 AND total_price = $3 AND currency = $5 AND status = 'PENDING_PAYMENT'
-			 RETURNING `+columns, id, ref, amount, status, currency))
+			 RETURNING `+columns, id, ref, amount, status, currency, newCheckinToken()))
 		return err
 	})
 	if !errors.Is(err, ErrNotFound) {
@@ -242,7 +246,8 @@ func (r *Bookings) ApplyPayment(ctx context.Context, id, ref string, amount int6
 	}
 	b, err = scan(r.pool.QueryRow(ctx,
 		`SELECT `+columns+` FROM bookings b WHERE id = $1 AND payment_ref_id = $2 AND total_price = $3 AND currency = $4`, id, ref, amount, currency))
-	if err == nil && b.Status != status {
+	// Booking yang pernah lunas bisa sudah check-in, selesai, atau dibatalkan. Webhook lunas yang datang lagi bukan pembayaran baru.
+	if err == nil && b.Status != status && !(status == models.StatusConfirmed && b.PaidAt != nil) {
 		err = ErrState
 	}
 	return b, false, err
@@ -262,7 +267,7 @@ func (r *Bookings) Busy(ctx context.Context, roomIDs []string, from, to time.Tim
 	rows, err := r.pool.Query(ctx,
 		`SELECT `+roomID+`::text, start_time, end_time FROM bookings
 		 WHERE `+roomID+` = ANY($1::uuid[]) AND tstzrange(start_time, end_time, '[)') && tstzrange($2, $3, '[)')
-		   AND (status = 'CONFIRMED' OR (status = 'PENDING_PAYMENT' AND created_at >= $4)) AND id::text <> lower($5)`,
+		   AND (`+isActive+` OR (status = 'PENDING_PAYMENT' AND created_at >= $4)) AND id::text <> lower($5)`,
 		roomIDs, from, to, time.Now().Add(-r.hold), except)
 	if err != nil {
 		return nil, err
@@ -280,7 +285,7 @@ func (r *Bookings) Busy(ctx context.Context, roomIDs []string, from, to time.Tim
 // ActiveInRoom berisi booking lunas di satu room yang selesai setelah since, urut jadwal.
 func (r *Bookings) ActiveInRoom(ctx context.Context, room string, since time.Time) ([]models.Booking, error) {
 	rows, err := r.pool.Query(ctx, `SELECT `+columns+` FROM bookings b
-		WHERE `+roomID+` = $1 AND status IN ('CONFIRMED', 'COMPLETED') AND end_time > $2 ORDER BY start_time LIMIT 1000`, room, since)
+		WHERE `+roomID+` = $1 AND `+isSold+` AND end_time > $2 ORDER BY start_time LIMIT 1000`, room, since)
 	if err != nil {
 		return nil, err
 	}

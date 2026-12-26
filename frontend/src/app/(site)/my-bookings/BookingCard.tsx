@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, Download } from "lucide-react";
+import { CalendarPlus, Download, QrCode, Star } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { CancelResponse } from "@/components/CancelResponse";
@@ -17,21 +17,25 @@ import { useSubmit } from "@/lib/useSubmit";
 interface Props {
   booking: MyBooking;
   onReschedule: () => void;
+  onCheckin: () => void;
+  onReview: () => void;
   onCancel: () => void;
   onDone: (message: string) => void;
 }
 
-export function BookingCard({ booking: b, onReschedule, onCancel, onDone }: Props) {
+export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onCancel, onDone }: Props) {
   const t = useTranslations();
   const f = useFormat();
   const locale = useLocale();
   const file = useSubmit(() => undefined);
   const c = b.cancellation;
   const waiting = !!c?.status.startsWith("PENDING");
-  const upcoming = b.status === "CONFIRMED" && new Date(b.end_time) > new Date();
+  const upcoming = (b.status === "CONFIRMED" || b.status === "CHECKED_IN") && new Date(b.end_time) > new Date();
   const moved = b.status === "CONFIRMED" && b.reschedule_count > 0;
   const label = { space: b.space_title };
   const quiet = "btn-quiet relative z-10 min-h-11 gap-2";
+  const primary = "btn relative z-10 min-h-11 gap-2 px-5 py-2";
+  const ticket = b.status === "CONFIRMED" && upcoming;
 
   const save = (path: string, filename: string) =>
     void file.run(async () => {
@@ -55,6 +59,11 @@ export function BookingCard({ booking: b, onReschedule, onCancel, onDone }: Prop
           </h2>
           <p className="text-zinc-500 dark:text-zinc-400"><bdi>{f.localTime(b.start_time, b.timezone)}</bdi>, {t("common.hours", { count: b.duration_hours })}</p>
           <p className="font-semibold">{f.money(b.total_price, b.currency)}</p>
+          {b.checked_in_at && (
+            <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+              {t.rich("checkin.arrived", { time: () => <bdi>{f.localTime(b.checked_in_at!, b.timezone)}</bdi> })}
+            </p>
+          )}
           {b.invoice_number && (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               <bdi>{b.invoice_number}</bdi>
@@ -95,10 +104,22 @@ export function BookingCard({ booking: b, onReschedule, onCancel, onDone }: Prop
         )
       )}
       <div className="flex flex-wrap items-center gap-2">
+        {ticket && (
+          <button type="button" className={primary} aria-label={t("checkin.showAria", label)} onClick={onCheckin}>
+            <QrCode className="size-4.5" strokeWidth={1.75} aria-hidden />
+            {t("checkin.show")}
+          </button>
+        )}
+        {b.can_review && (
+          <button type="button" className={primary} aria-label={t("reviews.openAria", label)} onClick={onReview}>
+            <Star className="size-4.5" strokeWidth={1.75} aria-hidden />
+            {t("reviews.open")}
+          </button>
+        )}
         {b.cancel_quote && (
           <button
             type="button"
-            className="btn relative z-10 min-h-11 px-5 py-2"
+            className={quiet}
             disabled={!b.can_reschedule}
             aria-label={t("reschedule.openAria", label)}
             aria-describedby={b.can_reschedule ? undefined : `deadline-${b.id}`}
@@ -120,7 +141,7 @@ export function BookingCard({ booking: b, onReschedule, onCancel, onDone }: Prop
           </>
         )}
         {b.space_available ? (
-          <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={b.cancel_quote ? quiet : "btn relative z-10 min-h-11 px-5 py-2"}>
+          <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={ticket || b.can_review ? quiet : primary}>
             {t("bookings.again")}
           </Link>
         ) : (

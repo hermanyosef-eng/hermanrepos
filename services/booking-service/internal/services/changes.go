@@ -139,7 +139,7 @@ func (s *Bookings) Calendar(ctx context.Context, actor Actor, id string) ([]byte
 	if actor.ID != b.RenterID && (sp.OwnerID == "" || actor.ID != sp.OwnerID) && !models.IsAdmin(actor.Role) {
 		return nil, repository.ErrNotFound
 	}
-	if b.Status != models.StatusConfirmed && b.Status != models.StatusCompleted {
+	if b.Status == models.StatusPending || b.Status == models.StatusCancelled {
 		return nil, ErrUnpaid
 	}
 	return calendar.Render("LockinSpace", []calendar.Event{s.event(b, b.SpaceTitle, sp.Address, "/my-bookings")}, time.Now()), nil

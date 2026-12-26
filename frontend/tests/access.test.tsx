@@ -13,6 +13,8 @@ import AdminAnalyticsPage from "@/app/admin/analytics/page";
 import PayoutsPage from "@/app/admin/payouts/page";
 import ReportsPage from "@/app/admin/reports/page";
 import OwnerAnalyticsPage from "@/app/owner/analytics/page";
+import OwnerCheckinPage from "@/app/owner/checkin/page";
+import OwnerReviewsPage from "@/app/owner/reviews/page";
 import VouchersPage from "@/app/admin/vouchers/page";
 import MySpacesPage from "@/app/owner/spaces/page";
 import ProfilePage from "@/app/(site)/profile/page";
@@ -120,6 +122,8 @@ describe("route guard", () => {
     ["/owner/vouchers", OwnerVouchersPage],
     ["/owner/finance", OwnerFinancePage],
     ["/owner/analytics", OwnerAnalyticsPage],
+    ["/owner/checkin", OwnerCheckinPage],
+    ["/owner/reviews", OwnerReviewsPage],
     ["/owner/spaces/new", NewSpacePage],
     ["/owner/spaces/s1/edit", EditPage],
     ["/owner/profile", OwnerProfilePage],

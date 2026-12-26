@@ -45,6 +45,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g.GET("/me", customer, h.mine)
 	g.GET("/:id/receipt", member, validID, h.receipt)
 	g.GET("/:id/calendar.ics", member, validID, h.calendar)
+	g.GET("/:id/checkin-qr", customer, validID, h.checkinQR)
 	g.POST("/:id/reschedule", customer, validID, h.reschedule)
 	g.POST("/:id/cancel", customer, validID, h.cancel)
 	g.POST("/:id/cancel-request", member, validID, h.requestCancel)
@@ -56,6 +57,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner.GET("/analytics", h.ownerAnalytics)
 	owner.GET("/finance", h.ownerFinance)
 	owner.GET("/cancellations", h.ownerCancellations)
+	owner.POST("/checkin/verify", h.verifyCheckin)
 	h.financeRoutes(r, cfg.JWTSecret)
 	r.GET("/api/v1/admin/notifications", middleware.Auth(cfg.JWTSecret, models.Admins...), h.adminNotifications)
 	// Keaslian webhook diperiksa di dalam handler. Simulasi mengirim dari network internal; gateway sungguhan lewat api-gateway.
@@ -66,6 +68,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	}
 	internal := r.Group("/internal", middleware.Internal(cfg.JWTSecret))
 	internal.POST("/available-spaces", h.availableSpaces)
+	internal.GET("/bookings/:id", validID, h.bookingRef)
 	internal.PUT("/users/:id/status", validID, h.userStatus)
 	internal.GET("/users/:id/obligations", validID, h.obligations)
 }

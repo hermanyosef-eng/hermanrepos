@@ -71,6 +71,9 @@ type Space struct {
 	// Rooms berisi room yang aktif. Harga, kapasitas, dan durasi minimal di atas adalah yang termurah, terbesar, dan tersingkat.
 	Rooms []Room `json:"rooms"`
 
+	AvgRating   float64 `json:"avg_rating"` // 0 kalau belum ada ulasan
+	ReviewCount int     `json:"review_count"`
+
 	// Owner hanya diisi di halaman detail, dan kosong kalau auth-service tidak menjawab.
 	Owner *Owner `json:"owner,omitempty"`
 }

@@ -1,0 +1,191 @@
+//go:build integration
+
+package integration
+
+import (
+	"net/http"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+type checkinTicket struct {
+	Token       string     `json:"checkin_token"`
+	BookingID   string     `json:"booking_id"`
+	Status      string     `json:"status"`
+	Customer    string     `json:"customer_name"`
+	Already     bool       `json:"already_checked_in"`
+	CheckedInAt *time.Time `json:"checked_in_at"`
+}
+
+type review struct {
+	ID         string   `json:"id"`
+	Rating     int      `json:"rating"`
+	Reviewer   string   `json:"reviewer_name"`
+	PhotoURLs  []string `json:"photo_urls"`
+	OwnerReply *string  `json:"owner_reply"`
+}
+
+type reviewPage struct {
+	Reviews []review `json:"reviews"`
+	Total   int      `json:"total"`
+	HasMore bool     `json:"has_more"`
+}
+
+type rated struct {
+	AvgRating   float64 `json:"avg_rating"`
+	ReviewCount int     `json:"review_count"`
+}
+
+func bookingSQL(t *testing.T, sql string, args ...any) {
+	t.Helper()
+	conn, err := pgx.Connect(t.Context(), bookingDSN)
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	_, err = conn.Exec(t.Context(), sql, args...)
+	require.NoError(t, err)
+}
+
+func TestCheckinQR(t *testing.T) {
+	owner, other, customer, stranger := register(t, "PROVIDER"), register(t, "PROVIDER"), register(t, "RENTER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	id := confirmedBooking(t, customer, s, 9, 11)
+	qr := "/bookings/" + id + "/checkin-qr"
+	scan := func(want int, who account, token string) envelope {
+		return call(t, want, http.MethodPost, "/owner/checkin/verify", who.Token, map[string]string{"token": token})
+	}
+
+	call(t, http.StatusNotFound, http.MethodGet, qr, stranger.Token, nil)
+	call(t, http.StatusUnauthorized, http.MethodGet, qr, "", nil)
+	tk := get[checkinTicket](t, qr, customer.Token)
+	assert.Regexp(t, `^[0-9a-f]{32}$`, tk.Token)
+	assert.Equal(t, tk.Token, get[checkinTicket](t, qr, customer.Token).Token, "tokennya tetap")
+
+	assert.Equal(t, "TICKET_NOT_FOUND", scan(http.StatusNotFound, other, tk.Token).code())
+	scan(http.StatusForbidden, customer, tk.Token)
+
+	// Dua scan bersamaan: hanya satu yang tercatat sebagai kedatangan pertama.
+	results := make([]checkinTicket, 2)
+	var wg sync.WaitGroup
+	for i := range results {
+		wg.Go(func() {
+			status, e, err := send(http.MethodPost, gatewayURL+"/api/v1/owner/checkin/verify", owner.Token, map[string]string{"token": tk.Token})
+			if assert.NoError(t, err) && assert.Equal(t, http.StatusOK, status, e.Message) {
+				results[i] = decode[checkinTicket](t, e)
+			}
+		})
+	}
+	wg.Wait()
+	assert.NotEqual(t, results[0].Already, results[1].Already)
+	require.NotNil(t, results[0].CheckedInAt)
+	assert.True(t, results[0].CheckedInAt.Equal(*results[1].CheckedInAt))
+	assert.Equal(t, "RENTER Uji", results[0].Customer)
+	assert.Equal(t, "CHECKED_IN", findBooking(t, customer, id).Status)
+
+	again := decode[checkinTicket](t, scan(http.StatusOK, owner, strings.ToUpper(tk.Token)))
+	assert.True(t, again.Already)
+	assert.True(t, again.CheckedInAt.Equal(*results[0].CheckedInAt), "scan ulang tidak menimpa jam pertama")
+
+	// Slotnya tetap terisi selama customer ada di lokasi.
+	assert.Equal(t, "SLOT_TAKEN", call(t, http.StatusConflict, http.MethodPost, "/bookings", stranger.Token, bookingBody(s, 10, 12)).code())
+
+	cancelled := confirmedBooking(t, customer, s, 14, 15)
+	gone := get[checkinTicket](t, "/bookings/"+cancelled+"/checkin-qr", customer.Token)
+	call(t, http.StatusOK, http.MethodPost, "/bookings/"+cancelled+"/cancel", customer.Token, map[string]string{})
+	assert.Equal(t, "CHECKIN_CANCELLED", scan(http.StatusBadRequest, owner, gone.Token).code())
+
+	// Booking yang lunas sebelum ada fitur ini mendapat token saat QR-nya pertama dibuka.
+	old := confirmedBooking(t, customer, s, 16, 17)
+	bookingSQL(t, `UPDATE bookings SET checkin_token = NULL WHERE id = $1`, old)
+	assert.Regexp(t, `^[0-9a-f]{32}$`, get[checkinTicket](t, "/bookings/"+old+"/checkin-qr", customer.Token).Token)
+}
+
+func TestUlasanTerverifikasi(t *testing.T) {
+	owner, other, customer, stranger := verifiedOwner(t), register(t, "PROVIDER"), register(t, "RENTER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	came, noShow, future := confirmedBooking(t, customer, s, 9, 10), confirmedBooking(t, stranger, s, 11, 12), confirmedBooking(t, customer, s, 13, 14)
+	write := func(want int, who account, booking string, rating int, photos ...string) envelope {
+		return call(t, want, http.MethodPost, "/bookings/"+booking+"/review", who.Token, map[string]any{"rating": rating, "comment": "Akustiknya bagus", "photo_urls": photos})
+	}
+	call(t, http.StatusOK, http.MethodPost, "/owner/checkin/verify", owner.Token, map[string]string{"token": get[checkinTicket](t, "/bookings/"+came+"/checkin-qr", customer.Token).Token})
+	assert.Equal(t, "BOOKING_NOT_COMPLETED", write(http.StatusBadRequest, customer, came, 5).code(), "sudah check-in, tapi sesinya belum selesai")
+
+	// booking-service menandai selesai sendiri, paling lama satu menit setelah sesinya lewat, walau customer-nya tidak pernah di-scan.
+	finish(t, came)
+	finish(t, noShow)
+	require.Eventually(t, func() bool {
+		return findBooking(t, customer, came).Status == "COMPLETED" && findBooking(t, stranger, noShow).Status == "COMPLETED"
+	}, 80*time.Second, 2*time.Second)
+	assert.Equal(t, "CONFIRMED", findBooking(t, customer, future).Status)
+
+	canReview := func(who account, id string) bool {
+		for _, b := range get[[]struct {
+			ID        string `json:"id"`
+			CanReview bool   `json:"can_review"`
+		}](t, "/bookings/me", who.Token) {
+			if b.ID == id {
+				return b.CanReview
+			}
+		}
+		return false
+	}
+	assert.True(t, canReview(customer, came))
+	assert.False(t, canReview(customer, future))
+
+	photo := func(name string, content []byte) (int, envelope) {
+		return uploadFile(t, gatewayURL, "/bookings/"+came+"/review/photos", customer.Token, name, content)
+	}
+	status, e := photo("foto.png", []byte(`<svg xmlns="http://www.w3.org/2000/svg"/>`))
+	assert.Equal(t, http.StatusUnsupportedMediaType, status)
+	assert.Equal(t, "REVIEW_PHOTO_TYPE", e.code())
+	status, e = photo("foto.png", pngOf(t, 40, 30))
+	require.Equal(t, http.StatusCreated, status, e.Message)
+	url := decode[struct {
+		URL string `json:"image_url"`
+	}](t, e).URL
+
+	call(t, http.StatusNotFound, http.MethodPost, "/bookings/"+came+"/review", stranger.Token, map[string]any{"rating": 1, "comment": "x"})
+	first := decode[review](t, write(http.StatusCreated, customer, came, 5, url))
+	assert.Equal(t, "RENTER Uji", first.Reviewer)
+	assert.Equal(t, []string{url}, first.PhotoURLs)
+	assert.Equal(t, "REVIEW_EXISTS", write(http.StatusConflict, customer, came, 1).code())
+	assert.False(t, canReview(customer, came))
+	write(http.StatusCreated, stranger, noShow, 4)
+
+	assert.Equal(t, rated{4.5, 2}, get[rated](t, "/spaces/"+s.Slug, ""))
+	list := get[reviewPage](t, "/spaces/"+s.ID+"/reviews", "")
+	assert.Equal(t, 2, list.Total)
+	assert.False(t, list.HasMore)
+	require.Len(t, list.Reviews, 2)
+	assert.Equal(t, 4, list.Reviews[0].Rating, "terbaru dulu")
+	assert.Empty(t, get[reviewPage](t, "/spaces/"+s.ID+"/reviews?page=2", "").Reviews)
+	callFrom(t, "AU", http.StatusNotFound, "/spaces/"+s.ID+"/reviews")
+
+	reply := func(want int, who account, text string) {
+		t.Helper()
+		call(t, want, http.MethodPost, "/owner/reviews/"+first.ID+"/reply", who.Token, map[string]string{"reply": text})
+	}
+	reply(http.StatusNotFound, other, "Bukan spaceku")
+	reply(http.StatusForbidden, customer, "Aku customer")
+	reply(http.StatusOK, owner, "Terima kasih!")
+	reply(http.StatusOK, owner, "Terima kasih, sampai jumpa lagi!")
+	mine := get[reviewPage](t, "/owner/reviews", owner.Token)
+	require.Len(t, mine.Reviews, 2)
+	require.NotNil(t, mine.Reviews[1].OwnerReply)
+	assert.Equal(t, "Terima kasih, sampai jumpa lagi!", *mine.Reviews[1].OwnerReply)
+	assert.Zero(t, get[reviewPage](t, "/owner/reviews", other.Token).Total)
+
+	// Pendapatan dari sesi yang selesai siap ditarik; yang ditahan tinggal booking yang belum berlangsung.
+	type totals struct {
+		Revenue int64 `json:"total_revenue"`
+		Pending int64 `json:"pending_payout"`
+	}
+	assert.Equal(t, totals{3 * share(1), share(1)}, get[struct {
+		Totals []totals `json:"totals"`
+	}](t, "/owner/finance", owner.Token).Totals[0])
+}
