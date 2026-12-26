@@ -14,7 +14,7 @@ func TestPenyediaPembayaran(t *testing.T) {
 		"SPACE_SERVICE_URL": "http://s", "AUTH_SERVICE_URL": "http://a", "PUBLIC_APP_URL": "http://app", "RABBITMQ_URL": "amqp://r", "BOOKING_HOLD_MINUTES": "15",
 		"PAYMENT_GATEWAY_URL": "", "PUBLIC_PAYMENT_URL": "", "PAYMENT_WEBHOOK_SECRET": "", "PAYMENT_PROVIDER": "", "MIDTRANS_PRODUCTION": "",
 		"MIDTRANS_SERVER_KEY": "", "XENDIT_SECRET_KEY": "", "XENDIT_CALLBACK_TOKEN": "", "STRIPE_SECRET_KEY": "", "STRIPE_WEBHOOK_SECRET": "",
-		"APP_COUNTRY": "", "APP_CURRENCY": "", "APP_PHONE_PREFIX": "", "APP_DEFAULT_LOCALE": "", "APP_DEPLOYMENT_MODE": "",
+		"APP_COUNTRY": "", "APP_CURRENCY": "", "APP_PHONE_PREFIX": "", "APP_DEFAULT_LOCALE": "", "APP_TIMEZONE": "", "APP_DEPLOYMENT_MODE": "",
 	}
 	for name, tc := range map[string]struct {
 		env  map[string]string

@@ -1,5 +1,5 @@
 {
-  "receipt": {"id": "E-Receipt", "en": "E-Receipt", "ja": "電子領収書", "zh": "电子收据", "fr": "Reçu électronique", "de": "E-Quittung", "ar": "إيصال إلكتروني"},
+  "receipt": {"id": "Invoice", "en": "Invoice", "ja": "電子領収書", "zh": "电子收据", "fr": "Reçu électronique", "de": "E-Quittung", "ar": "إيصال إلكتروني"},
   "taxReport": {"id": "Laporan keuangan & pajak", "en": "Financial & tax report", "ja": "収支・税務レポート", "zh": "财务与税务报告", "fr": "Rapport financier et fiscal", "de": "Finanz- und Steuerbericht", "ar": "التقرير المالي والضريبي"},
   "customer": {"id": "Customer", "en": "Customer", "ja": "お客様", "zh": "客户", "fr": "Client", "de": "Kunde", "ar": "العميل"},
   "status": {"id": "Status", "en": "Status", "ja": "状態", "zh": "状态", "fr": "Statut", "de": "Status", "ar": "الحالة"},
@@ -32,6 +32,10 @@
   "sum": {"id": "TOTAL", "en": "TOTAL", "ja": "合計", "zh": "合计", "fr": "TOTAL", "de": "SUMME", "ar": "المجموع"},
   "page": {"id": "Halaman %d", "en": "Page %d", "ja": "%dページ", "zh": "第 %d 页", "fr": "Page %d", "de": "Seite %d", "ar": "صفحة %d"},
   "empty": {"id": "Tidak ada transaksi di bulan ini.", "en": "No transactions this month.", "ja": "この月の取引はありません。", "zh": "本月没有交易。", "fr": "Aucune transaction ce mois-ci.", "de": "Keine Transaktionen in diesem Monat.", "ar": "لا توجد معاملات هذا الشهر."},
-  "refundNote": {"id": "* %d booking di-refund (%s) tidak dihitung di ringkasan.", "en": "* %d refunded bookings (%s) are not counted in the summary.", "ja": "* 返金済みの予約%d件（%s）は集計に含まれません。", "zh": "* %d 笔已退款预订（%s）未计入汇总。", "fr": "* %d réservations remboursées (%s), exclues du résumé.", "de": "* %d erstattete Buchungen (%s) sind nicht in der Summe enthalten.", "ar": "* الحجوزات المستردة: %d، بقيمة %s، غير محسوبة في الملخص."},
+  "refundNote": {"id": "* %d booking dibatalkan, %s dikembalikan ke customer. Yang tersisa di ringkasan hanya biaya admin, pajak, dan dendanya.", "en": "* Cancelled bookings: %d. %s returned to customers. Only their admin fee, tax and penalty remain in the summary."},
+  "penalty": {"id": "Denda batal", "en": "Cancel penalty"},
+  "penaltyOwner": {"id": "Denda pembatalan (ke space owner)", "en": "Cancellation penalty (to the space owner)"},
+  "refunded": {"id": "Dikembalikan ke saldo", "en": "Returned to balance"},
+  "statusCancelled": {"id": "Dibatalkan dengan denda", "en": "Cancelled with penalty"},
   "reportNote": {"id": "Pajak dihitung dari harga sewa setelah diskon. Cocokkan dengan aturan pajak setempat sebelum dilaporkan.", "en": "Tax is calculated on the rent after discounts. Check it against your local tax rules before filing.", "ja": "税額は割引後の利用料金から計算しています。申告前に現地の税制をご確認ください。", "zh": "税额按折扣后的租金计算。申报前请核对当地税务规定。", "fr": "Taxe calculée sur le loyer après remise. Vérifiez les règles fiscales locales avant de déclarer.", "de": "Steuer berechnet auf die Miete nach Rabatt. Vor der Meldung mit den lokalen Steuerregeln abgleichen.", "ar": "تحسب الضريبة على الإيجار بعد الخصم. راجع القواعد الضريبية المحلية قبل تقديمها."}
 }

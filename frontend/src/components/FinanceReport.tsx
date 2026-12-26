@@ -16,7 +16,7 @@ import { useSubmit } from "@/lib/useSubmit";
 import { TierCard } from "./TierCard";
 
 const YEARS = 5;
-const NOTHING = { transactions: 0, subtotal_amount: 0, platform_discount: 0, owner_discount: 0, admin_fee_amount: 0, tax_amount: 0, commission_amount: 0, owner_net_amount: 0, refunds: 0, refunded_amount: 0 };
+const NOTHING = { transactions: 0, subtotal_amount: 0, platform_discount: 0, owner_discount: 0, admin_fee_amount: 0, tax_amount: 0, commission_amount: 0, cancel_penalty_amount: 0, owner_net_amount: 0, refunds: 0, refunded_amount: 0 };
 
 /** Laporan keuangan dan pajak satu bulan, dengan unduhan CSV dan PDF. Admin melihat semua space, owner hanya miliknya. */
 export function FinanceReport({ role }: { role: "admin" | "owner" }) {
@@ -96,7 +96,11 @@ export function FinanceReport({ role }: { role: "admin" | "owner" }) {
                     : [
                         { label: t("ownerDiscount"), value: money(x.owner_discount) },
                         { label: t("commission"), value: money(x.commission_amount) },
-                        { label: t("net"), value: money(x.owner_net_amount) },
+                        {
+                          label: t("net"),
+                          value: money(x.owner_net_amount),
+                          note: x.cancel_penalty_amount > 0 ? t("penaltyIncluded", { amount: money(x.cancel_penalty_amount) }) : undefined,
+                        },
                       ]),
                   { label: t(admin ? "taxTotal" : "taxEstimate"), value: money(x.tax_amount) },
                 ]}
@@ -123,7 +127,7 @@ function Rows({ rows, admin }: { rows: Report["transactions"]; admin: boolean })
   const t = useTranslations("reports");
   const owner = useTranslations("owner");
   const f = useFormat();
-  const columns = [t("subtotal"), admin && t("subsidy"), t("ownerDiscount"), t("commission"), admin ? t("adminFee") : t("net"), t("tax"), admin && t("paid")];
+  const columns = [t("subtotal"), admin && t("subsidy"), t("ownerDiscount"), t("commission"), t("penalty"), admin ? t("adminFee") : t("net"), t("tax"), admin && t("paid")];
   return (
     <div className="glass-panel overflow-x-auto p-3" tabIndex={0} role="region" aria-label={t("transactions")}>
       <table className={TABLE}>
@@ -149,6 +153,7 @@ function Rows({ rows, admin }: { rows: Report["transactions"]; admin: boolean })
               admin && x.platform_discount,
               x.owner_discount,
               x.commission_amount,
+              x.cancel_penalty_amount,
               admin ? x.admin_fee_amount : x.owner_net_amount,
               x.tax_amount,
               admin && x.total_paid_amount,
@@ -171,6 +176,7 @@ function Rows({ rows, admin }: { rows: Report["transactions"]; admin: boolean })
                 )}
                 <td>
                   <span className={PAYOUT_BADGE[x.payout_status]}>{owner(`payout${x.payout_status}`)}</span>
+                  {x.cancelled && <span className="mt-1 block text-sm whitespace-nowrap">{t("cancelled")}</span>}
                 </td>
               </tr>
             );

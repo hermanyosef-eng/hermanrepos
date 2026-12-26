@@ -2,7 +2,8 @@ package models
 
 import "time"
 
-// ReportRow adalah satu booking lunas di laporan. Semua angkanya snapshot saat booking dibuat.
+// ReportRow adalah satu booking lunas di laporan. Angkanya snapshot saat booking dibuat. Untuk booking yang batal, yang tersisa
+// hanya uang yang tidak dikembalikan: biaya admin, pajak, dan denda.
 type ReportRow struct {
 	BookingID        string    `json:"booking_id"`
 	InvoiceNumber    string    `json:"invoice_number"`
@@ -19,11 +20,14 @@ type ReportRow struct {
 	TotalPaid        int64     `json:"total_paid_amount"`
 	CommissionRate   Rate      `json:"commission_rate"`
 	Commission       int64     `json:"commission_amount"`
+	Penalty          int64     `json:"cancel_penalty_amount"` // bagian dari OwnerNet, tanpa komisi
 	OwnerNet         int64     `json:"owner_net_amount"`
+	Refunded         int64     `json:"refund_amount"`
+	Cancelled        bool      `json:"cancelled"`
 	PayoutStatus     string    `json:"payout_status"`
 }
 
-// ReportTotals menjumlahkan satu mata uang. Booking yang di-refund hanya masuk ke Refunded.
+// ReportTotals menjumlahkan satu mata uang. Transactions tidak menghitung booking yang batal; Refunds menghitungnya.
 type ReportTotals struct {
 	Currency         string `json:"currency"`
 	Transactions     int64  `json:"transactions"`
@@ -34,6 +38,7 @@ type ReportTotals struct {
 	Tax              int64  `json:"tax_amount"`
 	TotalPaid        int64  `json:"total_paid_amount"`
 	Commission       int64  `json:"commission_amount"`
+	Penalty          int64  `json:"cancel_penalty_amount"`
 	OwnerNet         int64  `json:"owner_net_amount"`
 	Refunds          int64  `json:"refunds"`
 	Refunded         int64  `json:"refunded_amount"` // uang yang dikembalikan ke customer

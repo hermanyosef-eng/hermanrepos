@@ -289,7 +289,7 @@ func TestAnalyticsDanFinance(t *testing.T) {
 	call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": "approve"})
 	f = get[finance](t, "/owner/finance", owner.Token)
 	assert.Equal(t, share(3), f.total("IDR").TotalRevenue)
-	assert.Equal(t, share(2), f.total("IDR").TotalRefunded)
+	assert.Equal(t, refund(2), f.total("IDR").TotalRefunded)
 	assert.Equal(t, int64(1), get[analytics](t, "/owner/analytics", owner.Token).TotalBookings)
 
 	assert.Zero(t, get[finance](t, "/owner/finance", register(t, "PROVIDER").Token).total("IDR").TotalRevenue, "owner lain tidak melihat angka ini")

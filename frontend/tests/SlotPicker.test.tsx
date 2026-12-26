@@ -15,7 +15,7 @@ function show(data: unknown, onChange = vi.fn()) {
 test("slot yang tidak tersedia disabled dan tidak memicu callback", async () => {
   const { onChange } = show(availability);
   const booked = await screen.findByRole("button", { name: "Mulai 10.00, sudah terisi" });
-  const past = screen.getByRole("button", { name: "Mulai 11.00, sudah lewat" });
+  const past = screen.getByRole("button", { name: "Mulai 11.00, booking paling cepat untuk besok" });
   expect(booked).toBeDisabled();
   expect(past).toBeDisabled();
   await userEvent.click(booked);

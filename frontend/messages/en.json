@@ -243,7 +243,6 @@
     "openHours": "Open {hours} {zone}",
     "slot": "Start at {time}",
     "slotStatus": "Start at {time}, {status}",
-    "reasonPAST": "already passed",
     "reasonOUTSIDE_HOURS": "runs past closing time",
     "reasonBOOKED": "already booked",
     "loading": "Loading schedule…",
@@ -271,7 +270,9 @@
     "perHour": "per hour",
     "backTo": "Back to {space}",
     "ownSpace": "This is your own space, so you can’t book it.",
-    "totalFor": "total for {count, plural, one {# hour} other {# hours}}"
+    "totalFor": "total for {count, plural, one {# hour} other {# hours}}",
+    "reasonPAST": "bookings start from tomorrow",
+    "dateEarly": "{date}, bookings start from tomorrow"
   },
   "bookings": {
     "title": "My bookings",
@@ -291,11 +292,15 @@
     "reason": "Reason: {reason}",
     "again": "Book again",
     "againAria": "Book {space} again",
-    "cancelByOwner": "The booking is cancelled once the space owner approves. Until then your slot stays locked.",
-    "cancelByAdmin": "This space is inactive, so an admin will decide. Until then your slot stays locked.",
     "cancelAPPROVED": "Cancellation approved. The payment goes back to your balance.",
-    "receipt": "Download E-Receipt (PDF)",
-    "receiptAria": "Download E-Receipt (PDF) for {space}"
+    "statusRESCHEDULED": "Rescheduled",
+    "invoice": "Download Invoice (PDF)",
+    "invoiceAria": "Download Invoice (PDF) for {space}",
+    "google": "Add to Google Calendar",
+    "googleAria": "Add {space} to Google Calendar",
+    "icsAria": "Download the calendar file (.ics) for {space}",
+    "refunded": "Refunded to your balance: {amount}",
+    "penalized": "Late cancellation penalty: {amount}"
   },
   "cancellation": {
     "title": "Cancel the booking for {space}?",
@@ -311,7 +316,20 @@
     "decline": "Decline",
     "declineAria": "Decline cancellation of {space}",
     "approved": "Cancellation of {space} approved. The booking is now cancelled.",
-    "declined": "Cancellation of {space} declined. The booking still stands."
+    "declined": "Cancellation of {space} declined. The booking still stands.",
+    "open": "Cancel booking",
+    "openAria": "Cancel booking for {space}",
+    "free": "You’re still in time to cancel without a penalty.",
+    "late": "Free cancellation ended {count, plural, one {# day} other {# days}} before the booking.",
+    "paid": "You paid",
+    "adminFee": "Admin fee",
+    "tax": "Tax",
+    "nonRefundable": "Non-refundable",
+    "penalty": "Late cancellation penalty",
+    "penaltyNote": "{percent} of the rent, paid to the space owner",
+    "refund": "Refund to your balance",
+    "keep": "Keep booking",
+    "done": "{space} is cancelled. {amount} is back in your balance."
   },
   "auth": {
     "country": "Account country",
@@ -533,7 +551,8 @@
     "tab-vouchers": "Vouchers",
     "tab-finance": "Finance & tax",
     "revenue": "Net income",
-    "revenueNote": "After platform commission, refunds not included"
+    "revenueNote": "After platform commission, refunds not included",
+    "cancelledByCustomer": "Cancelled by the customer"
   },
   "spaces": {
     "countryLocked": "Locked to your account country ({country}). Want to list a space in another country? Create a new overseas account.",
@@ -900,7 +919,12 @@
     "VOUCHER_ZERO": "This voucher would make the total zero, so it can’t be used here.",
     "VOUCHER_CODE_TAKEN": "This voucher code is already used. Pick another one.",
     "TIERS_CHANGED": "Another admin just changed the commission tiers. Reload the page.",
-    "BOOKING_UNPAID": "The E-Receipt is available once the booking is paid."
+    "BOOKING_TOO_SOON": "Bookings start from tomorrow. Pick another date.",
+    "RESCHEDULE_TOO_LATE": "The reschedule deadline for this booking has passed.",
+    "BOOKING_NOT_CHANGEABLE": "Only paid bookings that haven’t started can be changed.",
+    "BOOKING_CHANGED": "This booking’s details just changed. Check them again before you continue.",
+    "CALENDAR_UNAVAILABLE": "The calendar file is only available for active bookings.",
+    "BOOKING_UNPAID": "The invoice is available once the booking is paid."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -992,7 +1016,11 @@
     "voucherSpace": "This space isn’t in your account",
     "tierRows": "Use 1 to 10 tiers, starting from an income of 0",
     "tierOrder": "Each tier must start at a higher income than the one before",
-    "tierRate": "The commission must be 10 to 25 percent and can’t rise in a higher tier"
+    "tierRate": "The commission must be 10 to 25 percent and can’t rise in a higher tier",
+    "rescheduleRange": "Reschedule deadline must be 1 to 60 days before",
+    "freeCancelRange": "Free cancellation must be 0 to 60 days before",
+    "penaltyRange": "The cancellation penalty must be 0 to 100 percent",
+    "sameSchedule": "Pick a schedule that differs from the current one"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1337,12 +1365,55 @@
     "transactions": "Transactions",
     "empty": "No paid bookings this month.",
     "partial": "Showing the latest {shown} of {total} bookings. The downloaded file has all of them.",
-    "refundNote": "{count, plural, one {# refunded booking} other {# refunded bookings}} ({amount}) not counted above.",
     "note": "Tax is calculated on the rent after discounts. Check it against your local tax rules before filing.",
     "currentTier": "Current tier: {rate}",
     "revenue30": "{amount} in the last 30 days",
     "tierProgress": "Progress to the next commission tier",
     "nextTier": "{amount} more and your commission drops to {rate}.",
-    "topTier": "You already pay the lowest commission."
+    "topTier": "You already pay the lowest commission.",
+    "penalty": "Cancellation penalty",
+    "penaltyIncluded": "Includes {amount} in penalties",
+    "cancelled": "Cancelled",
+    "refundNote": "{count, plural, one {# cancelled booking} other {# cancelled bookings}}, {amount} refunded. Only the money kept is counted above."
+  },
+  "reschedule": {
+    "open": "Reschedule",
+    "openAria": "Reschedule {space}",
+    "closed": "Rescheduling closed {count, plural, one {# day} other {# days}} before the booking.",
+    "inactive": "This space is inactive, so it can’t be rescheduled.",
+    "title": "Reschedule {space}",
+    "current": "Current schedule: {time}",
+    "note": "The room, price and length ({count, plural, one {# hour} other {# hours}}) stay the same.",
+    "submit": "Move booking",
+    "done": "{space} moved to {time}."
+  },
+  "policy": {
+    "title": "Reschedule & cancellation policy",
+    "lead": "Bookings start from tomorrow.",
+    "reschedule": "Reschedule up to {count, plural, one {# day} other {# days}} before.",
+    "cancel": "Free cancellation up to {count, plural, one {# day} other {# days}} before. After that, {percent} of the rent is charged.",
+    "cancelFree": "Cancel without a penalty any time before the start.",
+    "fees": "The admin fee and tax are not refunded.",
+    "existing": "Bookings already made keep the policy they were booked under.",
+    "label-reschedule_deadline_days": "Reschedule deadline (days before)",
+    "hint-reschedule_deadline_days": "1 means customers can reschedule until the day before.",
+    "label-cancel_free_days_before": "Free cancellation (days before)",
+    "hint-cancel_free_days_before": "For example 3 or 1. Later cancellations pay the penalty below.",
+    "label-late_cancel_penalty_percent": "Late cancellation penalty (%)",
+    "hint-late_cancel_penalty_percent": "0 to 100. The whole penalty goes to the space owner’s income."
+  },
+  "calendar": {
+    "copy": "Copy iCal Sync URL",
+    "copyAria": "Copy iCal Sync URL for {name}",
+    "title": "Calendar sync for {name}",
+    "url": "iCal Sync URL",
+    "copied": "URL copied.",
+    "copyManually": "Your browser blocked copying. Select the URL above and copy it.",
+    "google": "Google Calendar: Other calendars, From URL, then paste.",
+    "apple": "Apple Calendar: File, New Calendar Subscription, then paste.",
+    "private": "Anyone with this URL can see when the room is booked, but not who booked it. If it leaks, make a new one.",
+    "copyAgain": "Copy URL",
+    "rotate": "Make a new URL",
+    "rotated": "The old URL no longer works."
   }
 }

@@ -243,7 +243,6 @@
     "openHours": "Geöffnet {hours} {zone}",
     "slot": "Beginn um {time}",
     "slotStatus": "Beginn um {time}, {status}",
-    "reasonPAST": "schon vorbei",
     "reasonOUTSIDE_HOURS": "geht über die Schließzeit hinaus",
     "reasonBOOKED": "schon gebucht",
     "loading": "Zeiten werden geladen…",
@@ -271,7 +270,9 @@
     "perHour": "pro Stunde",
     "backTo": "Zurück zu {space}",
     "ownSpace": "Das ist dein eigener Raum, deshalb kannst du ihn nicht buchen.",
-    "totalFor": "gesamt für {count, plural, one {# Stunde} other {# Stunden}}"
+    "totalFor": "gesamt für {count, plural, one {# Stunde} other {# Stunden}}",
+    "reasonPAST": "erst ab morgen buchbar",
+    "dateEarly": "{date}, erst ab morgen buchbar"
   },
   "bookings": {
     "title": "Meine Buchungen",
@@ -291,11 +292,15 @@
     "reason": "Grund: {reason}",
     "again": "Erneut buchen",
     "againAria": "{space} erneut buchen",
-    "cancelByOwner": "Die Buchung wird storniert, sobald der Anbieter zustimmt. Bis dahin bleibt dein Termin gesichert.",
-    "cancelByAdmin": "Dieser Raum ist gerade inaktiv, deshalb entscheidet ein Admin. Bis dahin bleibt dein Termin gesichert.",
     "cancelAPPROVED": "Stornierung genehmigt. Die Zahlung geht auf dein Guthaben zurück.",
-    "receipt": "E-Quittung laden (PDF)",
-    "receiptAria": "E-Quittung (PDF) für {space} laden"
+    "statusRESCHEDULED": "Verschoben",
+    "invoice": "Rechnung laden (PDF)",
+    "invoiceAria": "Rechnung (PDF) für {space} laden",
+    "google": "Zu Google Kalender hinzufügen",
+    "googleAria": "{space} zu Google Kalender hinzufügen",
+    "icsAria": "Kalenderdatei (.ics) für {space} laden",
+    "refunded": "Auf dein Guthaben erstattet: {amount}",
+    "penalized": "Stornogebühr: {amount}"
   },
   "cancellation": {
     "title": "Buchung für {space} stornieren?",
@@ -311,7 +316,20 @@
     "decline": "Ablehnen",
     "declineAria": "Stornierung für {space} ablehnen",
     "approved": "Stornierung für {space} genehmigt. Die Buchung ist storniert.",
-    "declined": "Stornierung für {space} abgelehnt. Die Buchung bleibt bestehen."
+    "declined": "Stornierung für {space} abgelehnt. Die Buchung bleibt bestehen.",
+    "open": "Buchung stornieren",
+    "openAria": "Buchung für {space} stornieren",
+    "free": "Du kannst noch ohne Gebühr stornieren.",
+    "late": "Kostenlos stornieren ging bis {count, plural, one {# Tag} other {# Tage}} vor dem Termin.",
+    "paid": "Bezahlt",
+    "adminFee": "Servicegebühr",
+    "tax": "Steuer",
+    "nonRefundable": "Nicht erstattbar",
+    "penalty": "Stornogebühr",
+    "penaltyNote": "{percent} der Miete, geht an den Anbieter",
+    "refund": "Erstattung auf dein Guthaben",
+    "keep": "Buchung behalten",
+    "done": "{space} ist storniert. {amount} sind auf deinem Guthaben."
   },
   "auth": {
     "country": "Land des Kontos",
@@ -533,7 +551,8 @@
     "tab-vouchers": "Gutscheine",
     "tab-finance": "Finanzen & Steuern",
     "revenue": "Nettoeinnahmen",
-    "revenueNote": "Nach Provision, ohne Erstattungen"
+    "revenueNote": "Nach Provision, ohne Erstattungen",
+    "cancelledByCustomer": "Vom Kunden storniert"
   },
   "spaces": {
     "countryLocked": "Auf das Land deines Kontos ({country}) festgelegt. Space in einem anderen Land? Erstell dafür ein neues Konto.",
@@ -900,7 +919,12 @@
     "VOUCHER_ZERO": "Mit diesem Gutschein wäre der Betrag null, daher gilt er hier nicht.",
     "VOUCHER_CODE_TAKEN": "Dieser Code ist schon vergeben. Wähle einen anderen.",
     "TIERS_CHANGED": "Ein anderer Admin hat die Stufen gerade geändert. Lade die Seite neu.",
-    "BOOKING_UNPAID": "Die E-Quittung gibt es, sobald die Buchung bezahlt ist."
+    "BOOKING_TOO_SOON": "Buchbar ab morgen. Wähl ein anderes Datum.",
+    "RESCHEDULE_TOO_LATE": "Die Frist zum Verschieben dieser Buchung ist abgelaufen.",
+    "BOOKING_NOT_CHANGEABLE": "Nur bezahlte Buchungen, die noch nicht begonnen haben, lassen sich ändern.",
+    "BOOKING_CHANGED": "Die Angaben zu dieser Buchung haben sich gerade geändert. Prüf sie noch einmal.",
+    "CALENDAR_UNAVAILABLE": "Die Kalenderdatei gibt es nur für aktive Buchungen.",
+    "BOOKING_UNPAID": "Die Rechnung gibt es, sobald die Buchung bezahlt ist."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -992,7 +1016,11 @@
     "voucherSpace": "Dieser Space gehört nicht zu deinem Konto",
     "tierRows": "Es braucht 1 bis 10 Stufen, beginnend bei Einnahmen von 0",
     "tierOrder": "Jede Stufe muss höher beginnen als die vorige",
-    "tierRate": "Die Provision muss 10 bis 25 Prozent betragen und darf in höheren Stufen nicht steigen"
+    "tierRate": "Die Provision muss 10 bis 25 Prozent betragen und darf in höheren Stufen nicht steigen",
+    "rescheduleRange": "Die Frist zum Verschieben muss 1 bis 60 Tage betragen",
+    "freeCancelRange": "Die kostenlose Stornofrist muss 0 bis 60 Tage betragen",
+    "penaltyRange": "Die Stornogebühr muss 0 bis 100 Prozent betragen",
+    "sameSchedule": "Wähl einen anderen Termin als den aktuellen"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1337,12 +1365,55 @@
     "transactions": "Transaktionen",
     "empty": "Keine bezahlten Buchungen in diesem Monat.",
     "partial": "Die neuesten {shown} von {total} Buchungen. Die Datei enthält alle.",
-    "refundNote": "{count, plural, one {# erstattete Buchung} other {# erstattete Buchungen}} ({amount}) sind oben nicht enthalten.",
     "note": "Die Steuer wird auf den Mietpreis nach Rabatt berechnet. Prüfe vor der Abgabe die örtlichen Steuerregeln.",
     "currentTier": "Aktuelle Stufe: {rate}",
     "revenue30": "{amount} in den letzten 30 Tagen",
     "tierProgress": "Fortschritt zur nächsten Provisionsstufe",
     "nextTier": "Noch {amount}, dann sinkt deine Provision auf {rate}.",
-    "topTier": "Du zahlst bereits die niedrigste Provision."
+    "topTier": "Du zahlst bereits die niedrigste Provision.",
+    "penalty": "Stornogebühr",
+    "penaltyIncluded": "Inklusive {amount} Stornogebühren",
+    "cancelled": "Storniert",
+    "refundNote": "{count, plural, one {# stornierte Buchung} other {# stornierte Buchungen}}, {amount} erstattet. Oben zählt nur der einbehaltene Betrag."
+  },
+  "reschedule": {
+    "open": "Verschieben",
+    "openAria": "{space} verschieben",
+    "closed": "Verschieben ging bis {count, plural, one {# Tag} other {# Tage}} vor dem Termin.",
+    "inactive": "Dieser Raum ist inaktiv und kann nicht verschoben werden.",
+    "title": "{space} verschieben",
+    "current": "Aktueller Termin: {time}",
+    "note": "Raum, Preis und Dauer ({count, plural, one {# Stunde} other {# Stunden}}) bleiben gleich.",
+    "submit": "Buchung verschieben",
+    "done": "{space} verschoben auf {time}."
+  },
+  "policy": {
+    "title": "Verschieben & Stornieren",
+    "lead": "Buchbar ab morgen.",
+    "reschedule": "Verschieben bis {count, plural, one {# Tag} other {# Tage}} vorher.",
+    "cancel": "Kostenlos stornieren bis {count, plural, one {# Tag} other {# Tage}} vorher. Danach kostet es {percent} der Miete.",
+    "cancelFree": "Vor Beginn jederzeit ohne Gebühr stornierbar.",
+    "fees": "Servicegebühr und Steuer werden nicht erstattet.",
+    "existing": "Für bestehende Buchungen gelten die Regeln vom Zeitpunkt der Buchung.",
+    "label-reschedule_deadline_days": "Frist zum Verschieben (Tage vorher)",
+    "hint-reschedule_deadline_days": "1 heißt: Verschieben geht bis zum Vortag.",
+    "label-cancel_free_days_before": "Kostenlos stornieren (Tage vorher)",
+    "hint-cancel_free_days_before": "Zum Beispiel 3 oder 1. Danach gilt die Gebühr unten.",
+    "label-late_cancel_penalty_percent": "Stornogebühr bei später Absage (%)",
+    "hint-late_cancel_penalty_percent": "0 bis 100. Die Gebühr geht vollständig an den Anbieter."
+  },
+  "calendar": {
+    "copy": "iCal-URL kopieren",
+    "copyAria": "iCal-URL für {name} kopieren",
+    "title": "Kalender-Sync für {name}",
+    "url": "iCal-URL",
+    "copied": "URL kopiert.",
+    "copyManually": "Dein Browser hat das Kopieren blockiert. Markiere die URL oben und kopiere sie.",
+    "google": "Google Kalender: Weitere Kalender, Per URL, dann einfügen.",
+    "apple": "Apple Kalender: Ablage, Neues Kalenderabonnement, dann einfügen.",
+    "private": "Wer diese URL hat, sieht die belegten Zeiten, aber keine Namen. Falls sie bekannt wird, erstelle eine neue.",
+    "copyAgain": "URL kopieren",
+    "rotate": "Neue URL erstellen",
+    "rotated": "Die alte URL funktioniert nicht mehr."
   }
 }

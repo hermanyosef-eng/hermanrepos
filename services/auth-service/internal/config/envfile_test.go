@@ -38,7 +38,7 @@ func TestTemplateEnvPerNegara(t *testing.T) {
 			r, err := LoadRegion()
 			require.NoError(t, err)
 			c, _ := CountryByCode(country)
-			assert.Equal(t, Region{country, c.Currency, c.Phone.Prefix, c.Locale, ModeRegional}, r)
+			assert.Equal(t, Region{country, c.Currency, c.Phone.Prefix, c.Locale, ModeRegional, c.Timezones[0].Value}, r)
 			_, err = loadPayment(r, "development")
 			assert.NoError(t, err)
 			_, err = loadOTP()

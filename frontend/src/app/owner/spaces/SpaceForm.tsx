@@ -25,6 +25,13 @@ import { useOwner } from "../OwnerShell";
 
 const LIST = "/owner/spaces";
 
+/** Kebijakan reschedule dan pembatalan; batasnya sama dengan PolicyInput di space-service. */
+const RULES = [
+  ["reschedule_deadline_days", { min: 1, max: 60, defaultValue: 1 }],
+  ["cancel_free_days_before", { min: 0, max: 60, defaultValue: 3 }],
+  ["late_cancel_penalty_percent", { min: 0, max: 100, step: "0.01", defaultValue: 50 }],
+] as const;
+
 /** Pendaftaran space baru, atau mengubah space milik sendiri kalau id diisi. */
 export function SpaceForm({ id }: { id?: string }) {
   const t = useTranslations("spaces");
@@ -73,6 +80,7 @@ function Card({ title, compact, children }: { title: string; compact?: boolean; 
 function Fields({ session, categories, country, space }: { session: Session; categories: Category[]; country: Country; space?: Space }) {
   const t = useTranslations("spaces");
   const roomText = useTranslations("rooms");
+  const policy = useTranslations("policy");
   const common = useTranslations("common");
   const upload = useTranslations("upload");
   const categoryName = useCategoryName();
@@ -126,6 +134,9 @@ function Fields({ session, categories, country, space }: { session: Session; cat
           min_duration_hours: number("min_duration_hours"),
           duration_step_hours: number("duration_step_hours"),
           buffer_minutes: number("buffer_minutes"),
+          reschedule_deadline_days: Number(text("reschedule_deadline_days")),
+          cancel_free_days_before: Number(text("cancel_free_days_before")),
+          late_cancel_penalty_percent: Number(text("late_cancel_penalty_percent")),
           rooms: rooms.map((r) => ({
             ...roomBody(r),
             min_duration_hours: number("min_duration_hours"),
@@ -194,6 +205,18 @@ function Fields({ session, categories, country, space }: { session: Session; cat
             </>
           )}
         </Card>
+        <section className="glass-panel grid grid-cols-1 gap-4 p-5">
+          <h2>{policy("title")}</h2>
+          {RULES.map(([name, props]) => (
+            <div key={name} className="grid gap-1.5">
+              {input(name, policy(`label-${name}`), { type: "number", inputMode: "decimal", "aria-describedby": `hint-${name}`, ...props })}
+              <p id={`hint-${name}`} className="field-hint text-zinc-600 dark:text-zinc-300">
+                {policy(`hint-${name}`)}
+              </p>
+            </div>
+          ))}
+          {space && <p className="text-sm">{policy("existing")}</p>}
+        </section>
         <section className="glass-panel grid grid-cols-1 gap-4 p-5">
           <div>
             <h2>{roomText("title")}</h2>

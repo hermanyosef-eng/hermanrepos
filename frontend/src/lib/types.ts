@@ -66,7 +66,16 @@ export interface Availability {
   slots: SlotOption[];
 }
 
-export interface Space {
+/** Aturan yang ditentukan owner per space. Booking menyimpan salinannya sendiri sejak dibuat. */
+export interface BookingPolicy {
+  reschedule_deadline_days: number;
+  /** Batal sampai sekian hari sebelum jadwal tidak kena denda. */
+  cancel_free_days_before: number;
+  /** Persen dari harga sewa setelah diskon; seluruhnya untuk owner. */
+  late_cancel_penalty_percent: number;
+}
+
+export interface Space extends BookingPolicy {
   id: string;
   provider_id: string;
   category_id: string;
@@ -255,7 +264,7 @@ export interface CommissionTier {
 export interface FinanceReport {
   year: number;
   month: number;
-  /** Satu baris per mata uang. Booking yang di-refund hanya masuk ke refunds dan refunded_amount. */
+  /** Satu baris per mata uang. Dari booking yang batal, hanya uang yang tidak kembali ke customer yang ikut dihitung. */
   totals: {
     currency: Currency;
     transactions: number;
@@ -265,6 +274,8 @@ export interface FinanceReport {
     admin_fee_amount: number;
     tax_amount: number;
     commission_amount: number;
+    /** Sudah termasuk di owner_net_amount. */
+    cancel_penalty_amount: number;
     owner_net_amount: number;
     refunds: number;
     refunded_amount: number;
@@ -285,7 +296,10 @@ export interface FinanceReport {
     total_paid_amount: number;
     commission_rate: number;
     commission_amount: number;
+    cancel_penalty_amount: number;
     owner_net_amount: number;
+    refund_amount: number;
+    cancelled: boolean;
     payout_status: Transaction["payout_status"];
   }[];
   /** Hanya untuk owner. */
@@ -299,7 +313,27 @@ export interface FinanceReport {
   }[];
 }
 
-export interface MyBooking extends Booking {
+/** Pembagian uang kalau booking dibatalkan sekarang. */
+export interface Settlement {
+  days_before: number;
+  is_late: boolean;
+  cancel_penalty_amount: number;
+  refund_amount: number;
+  /** Tidak dikembalikan, begitu juga pajaknya. */
+  admin_fee_amount: number;
+  tax_amount: number;
+}
+
+export interface MyBooking extends Booking, BookingPolicy {
+  room_id: string;
+  space_address: string;
+  can_reschedule: boolean;
+  /** null kalau booking tidak bisa dibatalkan langsung. */
+  cancel_quote: Settlement | null;
+  reschedule_count: number;
+  /** Terisi setelah dibatalkan. */
+  cancel_penalty_amount: number;
+  refund_amount: number;
   /** Terisi setelah booking dibayar. */
   invoice_number: string | null;
   /** Kosong jika halaman space tidak bisa dibuka. */
@@ -341,6 +375,8 @@ export interface Transaction {
   currency: Currency;
   timezone: string;
   payment_ref: string | null;
+  /** Lebih dari 0 berarti booking batal dan amount adalah dendanya. */
+  cancel_penalty_amount: number;
   payout_status: "HELD" | "READY" | "REFUNDED";
   cancellation_status: Cancellation["status"] | null;
 }

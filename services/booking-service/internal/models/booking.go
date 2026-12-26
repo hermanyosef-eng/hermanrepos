@@ -39,6 +39,13 @@ type Booking struct {
 	InvoiceNumber *string    `json:"invoice_number"` // diisi saat lunas
 	PaidAt        *time.Time `json:"paid_at"`
 	Price
+	Policy
+
+	RescheduleCount          int        `json:"reschedule_count"`
+	RescheduleRequestedStart *time.Time `json:"reschedule_requested_start"`
+	RescheduleRequestedEnd   *time.Time `json:"reschedule_requested_end"`
+	CancelPenaltyAmount      int64      `json:"cancel_penalty_amount"`
+	RefundAmount             int64      `json:"refund_amount"`
 }
 
 // Slot adalah rentang waktu yang sudah terisi.
@@ -60,6 +67,7 @@ type SpaceRules struct {
 
 	Timezone       string           `json:"timezone"`
 	OperatingHours []OperatingHours `json:"operating_hours"`
+	Policy
 
 	// false jika pemilik space nonaktif. Tidak diisi di /internal/available-spaces.
 	IsAvailable bool `json:"is_available"`

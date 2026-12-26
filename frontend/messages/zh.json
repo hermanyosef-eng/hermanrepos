@@ -243,7 +243,6 @@
     "openHours": "营业 {hours} {zone}",
     "slot": "{time} 开始",
     "slotStatus": "{time} 开始，{status}",
-    "reasonPAST": "已过时间",
     "reasonOUTSIDE_HOURS": "超过营业时间",
     "reasonBOOKED": "已被预订",
     "loading": "正在加载时间表…",
@@ -271,7 +270,9 @@
     "perHour": "每小时",
     "backTo": "返回 {space} 详情",
     "ownSpace": "这是你自己的空间，不能预订。",
-    "totalFor": "{count} 小时总价"
+    "totalFor": "{count} 小时总价",
+    "reasonPAST": "最早可预订明天",
+    "dateEarly": "{date}，最早可预订明天"
   },
   "bookings": {
     "title": "我的预订",
@@ -291,11 +292,15 @@
     "reason": "原因：{reason}",
     "again": "再次预订",
     "againAria": "再次预订 {space}",
-    "cancelByOwner": "场地主同意后预订才会取消，在此之前你的时段会一直保留。",
-    "cancelByAdmin": "该空间目前未开放，将由管理员决定。在此之前你的时段会一直保留。",
     "cancelAPPROVED": "取消已获批准。付款将退回你的余额。",
-    "receipt": "下载电子收据（PDF）",
-    "receiptAria": "下载{space}的电子收据（PDF）"
+    "statusRESCHEDULED": "已改期",
+    "invoice": "下载发票（PDF）",
+    "invoiceAria": "下载{space}的发票（PDF）",
+    "google": "添加到 Google 日历",
+    "googleAria": "将{space}添加到 Google 日历",
+    "icsAria": "下载{space}的日历文件（.ics）",
+    "refunded": "退回余额：{amount}",
+    "penalized": "取消违约金：{amount}"
   },
   "cancellation": {
     "title": "取消 {space} 的预订？",
@@ -311,7 +316,20 @@
     "decline": "拒绝",
     "declineAria": "拒绝取消 {space}",
     "approved": "已同意取消 {space}，预订已取消。",
-    "declined": "已拒绝取消 {space}，预订仍然有效。"
+    "declined": "已拒绝取消 {space}，预订仍然有效。",
+    "open": "取消预订",
+    "openAria": "取消{space}的预订",
+    "free": "现在取消无需支付违约金。",
+    "late": "免费取消期限为使用前 {count} 天，现已超过。",
+    "paid": "你已支付",
+    "adminFee": "管理费",
+    "tax": "税费",
+    "nonRefundable": "不予退还",
+    "penalty": "逾期取消违约金",
+    "penaltyNote": "租金的 {percent}，付给场地主",
+    "refund": "退回余额",
+    "keep": "保留预订",
+    "done": "已取消{space}的预订，{amount}已退回余额。"
   },
   "auth": {
     "country": "账号所属国家",
@@ -533,7 +551,8 @@
     "tab-vouchers": "优惠券",
     "tab-finance": "财务与税务",
     "revenue": "净收入",
-    "revenueNote": "已扣除平台佣金，不含退款"
+    "revenueNote": "已扣除平台佣金，不含退款",
+    "cancelledByCustomer": "客户已取消"
   },
   "spaces": {
     "countryLocked": "已锁定为账号所属国家（{country}）。想登记其他国家的空间？请新建该国家的账号。",
@@ -900,7 +919,12 @@
     "VOUCHER_ZERO": "使用此优惠券后总额为零，因此无法在此使用。",
     "VOUCHER_CODE_TAKEN": "此优惠码已被使用，请换一个。",
     "TIERS_CHANGED": "其他管理员刚刚修改了佣金档位，请刷新页面。",
-    "BOOKING_UNPAID": "付款后即可下载电子收据。"
+    "BOOKING_TOO_SOON": "最早可预订明天，请选择其他日期。",
+    "RESCHEDULE_TOO_LATE": "该预订的改期期限已过。",
+    "BOOKING_NOT_CHANGEABLE": "只有已付款且尚未开始的预订可以更改。",
+    "BOOKING_CHANGED": "该预订的信息刚刚有变，请再次确认后继续。",
+    "CALENDAR_UNAVAILABLE": "仅有效预订可下载日历文件。",
+    "BOOKING_UNPAID": "付款后即可下载发票。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -992,7 +1016,11 @@
     "voucherSpace": "该空间不在你的账户中",
     "tierRows": "档位须为 1 至 10 行，并从收入 0 开始",
     "tierOrder": "每档的收入起点须高于上一档",
-    "tierRate": "佣金须在 10% 至 25% 之间，且更高档位不能上调"
+    "tierRate": "佣金须在 10% 至 25% 之间，且更高档位不能上调",
+    "rescheduleRange": "改期期限须为提前 1 至 60 天",
+    "freeCancelRange": "免费取消期限须为提前 0 至 60 天",
+    "penaltyRange": "取消违约金须为 0% 至 100%",
+    "sameSchedule": "请选择与当前不同的时间"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1337,12 +1365,55 @@
     "transactions": "交易明细",
     "empty": "本月没有已付款的预订。",
     "partial": "显示最近 {shown} 笔，共 {total} 笔。下载的文件包含全部。",
-    "refundNote": "{count} 笔已退款预订（{amount}）未计入上方汇总。",
     "note": "税额按折扣后的租金计算。申报前请核对当地税务规定。",
     "currentTier": "当前档位：{rate}",
     "revenue30": "最近 30 天 {amount}",
     "tierProgress": "距下一佣金档位的进度",
     "nextTier": "再赚 {amount}，佣金降至 {rate}。",
-    "topTier": "你已享受最低佣金。"
+    "topTier": "你已享受最低佣金。",
+    "penalty": "取消违约金",
+    "penaltyIncluded": "含违约金 {amount}",
+    "cancelled": "已取消",
+    "refundNote": "{count} 笔已取消，退款 {amount}。上方仅计入未退还的金额。"
+  },
+  "reschedule": {
+    "open": "改期",
+    "openAria": "更改{space}的时间",
+    "closed": "改期须在使用前 {count} 天完成。",
+    "inactive": "该空间已停用，无法改期。",
+    "title": "更改{space}的时间",
+    "current": "当前时间：{time}",
+    "note": "房间、价格和时长（{count} 小时）不变。",
+    "submit": "确认改期",
+    "done": "{space}已改到{time}。"
+  },
+  "policy": {
+    "title": "改期与取消政策",
+    "lead": "最早可预订明天。",
+    "reschedule": "可在使用前 {count} 天改期。",
+    "cancel": "使用前 {count} 天可免费取消，之后收取租金的 {percent}。",
+    "cancelFree": "开始前可随时取消，无违约金。",
+    "fees": "管理费和税费不予退还。",
+    "existing": "已有预订仍按预订时的政策执行。",
+    "label-reschedule_deadline_days": "改期期限（提前天数）",
+    "hint-reschedule_deadline_days": "填 1 表示客户最晚可在前一天改期。",
+    "label-cancel_free_days_before": "免费取消期限（提前天数）",
+    "hint-cancel_free_days_before": "例如 3 或 1。逾期取消将收取下方的违约金。",
+    "label-late_cancel_penalty_percent": "临近取消违约金（%）",
+    "hint-late_cancel_penalty_percent": "0 到 100。违约金全部计入场地主收入。"
+  },
+  "calendar": {
+    "copy": "复制 iCal 同步链接",
+    "copyAria": "复制{name}的 iCal 同步链接",
+    "title": "{name}的日历同步",
+    "url": "iCal 同步链接",
+    "copied": "链接已复制。",
+    "copyManually": "浏览器不允许自动复制，请选中上方链接手动复制。",
+    "google": "Google 日历：“其他日历”>“通过网址添加”，然后粘贴。",
+    "apple": "Apple 日历：“文件”>“新建日历订阅”，然后粘贴。",
+    "private": "拿到此链接的人能看到已预订的时间，但看不到预订人。如有泄露，请生成新链接。",
+    "copyAgain": "复制链接",
+    "rotate": "生成新链接",
+    "rotated": "旧链接已失效。"
   }
 }

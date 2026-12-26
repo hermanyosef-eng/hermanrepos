@@ -132,7 +132,7 @@ test("space baru: media diupload, dikirim, lalu kembali ke daftar dengan toast",
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/spaces"));
   expect(screen.getByText("Space dikirim. Tayang setelah disetujui admin.")).toBeInTheDocument();
   const post = api.mock.calls.find(([, init]) => init?.method === "POST")!;
-  expect(JSON.parse(String(post[1]?.body))).toMatchObject({ title: "Ruang Baru", category_id: "k1", duration_step_hours: 1, country: "ID", regency_district: "Kota Bandung", subdistrict: "Coblong", postal_code: "40132", po_box: "",
+  expect(JSON.parse(String(post[1]?.body))).toMatchObject({ title: "Ruang Baru", category_id: "k1", duration_step_hours: 1, reschedule_deadline_days: 1, cancel_free_days_before: 3, late_cancel_penalty_percent: 50, country: "ID", regency_district: "Kota Bandung", subdistrict: "Coblong", postal_code: "40132", po_box: "",
     rooms: [
       { name: "Room A", category: "rooftop", capacity: 4, area_sqm: 12.5, price_per_hour: 50000, min_duration_hours: 2, duration_step_hours: 1, buffer_minutes: 0 },
       { name: "Room B", category: "music-studio", capacity: 10, area_sqm: null, price_per_hour: 90000, min_duration_hours: 2 },

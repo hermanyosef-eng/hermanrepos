@@ -18,12 +18,14 @@ interface Props {
   onChange: (slot: SlotOption | null) => void;
   /** Ubah nilainya untuk memuat ulang, misalnya setelah slot keburu diambil orang lain. */
   refreshKey?: number;
+  /** Booking yang sedang dipindah jadwalnya; jam yang ia tempati dianggap kosong. */
+  exceptBooking?: string;
   /** Jumlah kolom; bawaannya untuk panel samping yang sempit. */
   columns?: string;
 }
 
 /** Pilihan jam mulai dari backend. Slot yang tidak tersedia tampil tapi tidak bisa dipilih. */
-export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, refreshKey = 0, columns = "grid-cols-4 sm:grid-cols-6 lg:grid-cols-4" }: Props) {
+export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, refreshKey = 0, exceptBooking, columns = "grid-cols-4 sm:grid-cols-6 lg:grid-cols-4" }: Props) {
   const t = useTranslations();
   const f = useFormat();
   const [data, setData] = useState<Availability | null>(null);
@@ -34,13 +36,13 @@ export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, r
     const ctrl = new AbortController();
     setData(null);
     setError(null);
-    api<Availability>(`/spaces/${spaceId}/availability?room_id=${roomId}&date=${date}&duration=${duration}`, { signal: ctrl.signal })
+    api<Availability>(`/spaces/${spaceId}/availability?room_id=${roomId}&date=${date}&duration=${duration}${exceptBooking ? `&except_booking=${exceptBooking}` : ""}`, { signal: ctrl.signal })
       .then(setData)
       .catch((err: unknown) => {
         if (!ctrl.signal.aborted) setError(toApiError(err));
       });
     return () => ctrl.abort();
-  }, [spaceId, roomId, date, duration, refreshKey]);
+  }, [spaceId, roomId, date, duration, refreshKey, exceptBooking]);
 
   if (error) return <FormError error={error} />;
   if (!data) {

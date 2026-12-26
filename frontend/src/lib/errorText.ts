@@ -99,6 +99,10 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   voucherSpace: "Space ini tidak ada di akunmu",
   tierRows: "Tier harus 1 sampai 10 baris dan dimulai dari pendapatan 0",
   tierOrder: "Pendapatan minimum tiap tier harus lebih besar dari tier sebelumnya",
+  rescheduleRange: "Batas reschedule harus 1 sampai 60 hari sebelum jadwal",
+  freeCancelRange: "Batas bebas denda harus 0 sampai 60 hari sebelum jadwal",
+  penaltyRange: "Denda pembatalan harus 0 sampai 100 persen",
+  sameSchedule: "Pilih jadwal yang berbeda dari jadwal sekarang",
   tierRate: "Komisi harus antara 10 dan 25 persen dan tidak boleh naik di tier berikutnya",
 };
 

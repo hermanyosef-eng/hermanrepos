@@ -2,6 +2,9 @@ package repository
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
 	"errors"
 
 	"github.com/jackc/pgx/v5"
@@ -125,4 +128,30 @@ func queueRooms(batch *pgx.Batch, spaceID string, in models.SpaceInput) {
 	for i, room := range in.Rooms {
 		batch.Queue(insertRoom, roomArgs("", spaceID, room, i)...)
 	}
+}
+
+// CalendarToken mengembalikan kunci feed kalender room, dan membuatnya kalau belum ada. rotate menggantinya, sehingga URL lama mati.
+func (r *Repo) CalendarToken(ctx context.Context, roomID string, rotate bool) (token string, err error) {
+	raw := make([]byte, 32)
+	_, _ = rand.Read(raw) // Tidak pernah gagal sejak Go 1.24.
+	err = r.pool.QueryRow(ctx, `UPDATE rooms SET ical_feed_token = CASE WHEN $3 THEN $2 ELSE COALESCE(ical_feed_token, $2) END
+		WHERE id = $1 RETURNING ical_feed_token`, roomID, hex.EncodeToString(raw), rotate).Scan(&token)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNotFound
+	}
+	return token, err
+}
+
+// RoomCalendar mengembalikan ErrNotFound kalau token-nya salah, sama seperti room yang tidak ada atau belum punya feed.
+func (r *Repo) RoomCalendar(ctx context.Context, roomID, token string) (models.RoomCalendar, error) {
+	var out models.RoomCalendar
+	var saved string
+	err := r.pool.QueryRow(ctx, `
+		SELECT s.title || CASE WHEN (SELECT count(*) FROM rooms x WHERE x.space_id = s.id) > 1 THEN ', ' || r.name ELSE '' END,
+		       concat_ws(', ', s.address, s.location_city), COALESCE(r.ical_feed_token, '')
+		FROM rooms r JOIN spaces s ON s.id = r.space_id WHERE r.id = $1`, roomID).Scan(&out.Title, &out.Location, &saved)
+	if errors.Is(err, pgx.ErrNoRows) || err == nil && (saved == "" || subtle.ConstantTimeCompare([]byte(saved), []byte(token)) != 1) {
+		return models.RoomCalendar{}, ErrNotFound
+	}
+	return out, err
 }

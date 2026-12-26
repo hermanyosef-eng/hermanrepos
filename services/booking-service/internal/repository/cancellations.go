@@ -131,13 +131,53 @@ func (r *Bookings) Resolve(ctx context.Context, d models.CancellationDetail, res
 		if err != nil || !approve {
 			return err
 		}
-		tag, err := tx.Exec(ctx, `UPDATE bookings SET status = 'CANCELLED' WHERE id = $1 AND status = 'CONFIRMED'`, d.BookingID)
-		if err == nil && tag.RowsAffected() == 0 {
-			err = ErrState
-		}
-		return err
+		return closeBooking(ctx, tx, d.ID, d.Booking, models.Settlement{RefundAmount: d.Booking.AgreedRefund()})
 	})
 	return out, err
+}
+
+// closeBooking membatalkan booking lunas dan mencatat pembagian uangnya. Pendapatan owner tinggal dendanya, tanpa komisi.
+// Refund 0 langsung ditandai selesai karena tidak ada yang perlu dikirim ke saldo.
+func closeBooking(ctx context.Context, tx pgx.Tx, cancellationID string, b models.Booking, s models.Settlement) error {
+	tag, err := tx.Exec(ctx, `UPDATE bookings SET status = 'CANCELLED', cancel_penalty_amount = $2::bigint, owner_net_amount = $2::bigint,
+		commission_amount = 0, refund_amount = $3 WHERE id = $1 AND status = 'CONFIRMED'`, b.ID, s.PenaltyAmount, s.RefundAmount)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrState
+	}
+	if s.RefundAmount == 0 {
+		_, err = tx.Exec(ctx, `UPDATE booking_cancellations SET refund_credited_at = now() WHERE id = $1`, cancellationID)
+	}
+	return err
+}
+
+// CancelByRenter membatalkan booking milik customer sesuai s, tanpa menunggu persetujuan. Permintaan yang masih menunggu ikut selesai kalau
+// customer sendiri yang mengajukannya; permintaan dari pemilik space harus dijawab dulu, karena itu tidak dikenai denda.
+func (r *Bookings) CancelByRenter(ctx context.Context, b models.Booking, s models.Settlement, reason string) (id string, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		lockErr := lockActive(ctx, tx, b)
+		if lockErr != nil && !errors.Is(lockErr, ErrPending) {
+			return lockErr
+		}
+		if lockErr != nil {
+			err := tx.QueryRow(ctx, `UPDATE booking_cancellations AS c SET status = 'APPROVED', updated_at = now()
+				WHERE c.booking_id = $1 AND c.requester_role = 'customer' AND `+isPending+` RETURNING c.id::text`, b.ID).Scan(&id)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrPending
+			}
+			if err != nil {
+				return err
+			}
+		} else if err := tx.QueryRow(ctx,
+			`INSERT INTO booking_cancellations (booking_id, requested_by, requester_role, reason, status, customer_approved)
+			 VALUES ($1, $2, 'customer', $3, 'APPROVED', true) RETURNING id::text`, b.ID, b.RenterID, reason).Scan(&id); err != nil {
+			return err
+		}
+		return closeBooking(ctx, tx, id, b, s)
+	})
+	return id, err
 }
 
 // EscalateFor mengalihkan ke admin semua permintaan yang menunggu jawaban user ini.

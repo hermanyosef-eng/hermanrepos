@@ -26,6 +26,9 @@ type SpaceStore interface {
 	Room(ctx context.Context, id string) (models.Room, error)
 	CreateRoom(ctx context.Context, spaceID, providerID string, in models.RoomInput) (models.Room, error)
 	UpdateRoom(ctx context.Context, room models.Room, providerID string, in models.RoomInput) (models.Room, error)
+
+	CalendarToken(ctx context.Context, roomID string, rotate bool) (string, error)
+	RoomCalendar(ctx context.Context, roomID, token string) (models.RoomCalendar, error)
 }
 
 // Accounts tahu negara tempat akun terdaftar. Implementasinya services.Owners.
@@ -54,6 +57,9 @@ func SpaceRoutes(r *gin.Engine, store SpaceStore, accounts Accounts, jwtSecret s
 	v1.GET("/provider/spaces/:id/rooms", owner, validID, h.ownerRooms)
 	v1.PATCH("/rooms/:id", owner, validID, h.updateRoom)
 	v1.DELETE("/rooms/:id", owner, validID, h.deactivateRoom)
+	v1.POST("/rooms/:id/calendar-token", owner, validID, h.calendarToken)
+	// Feed-nya disusun booking-service, pemilik jadwalnya. Yang diperiksa di sini hanya token-nya.
+	r.POST("/internal/rooms/:id/calendar", middleware.Internal(jwtSecret), validID, h.roomCalendar)
 }
 
 func spaceID(c *gin.Context) {
@@ -143,6 +149,7 @@ func (h *spaceHandler) patchSpace(c *gin.Context) {
 
 func (h *spaceHandler) save(c *gin.Context, s models.Space, in models.SpaceInput) {
 	in.Rooms = nil // Room diubah lewat /rooms/:id.
+	in.PolicyInput.Fill(s.Policy)
 	// Space yang sudah telanjur di negara lain tetap bisa diedit; yang dikunci adalah perpindahannya.
 	if models.CountryOr(in.Country) != s.Country && !h.countryAllowed(c, in.Country) {
 		return
@@ -222,6 +229,34 @@ func (h *spaceHandler) deactivateRoom(c *gin.Context) {
 	in.IsActive = &off
 	room, err := h.store.UpdateRoom(c, room, manager(c), in)
 	replyRoom(c, http.StatusOK, "Room dinonaktifkan", room, err)
+}
+
+// calendarToken mengirim kunci feed kalender ke pemilik room. {"rotate": true} menggantinya.
+func (h *spaceHandler) calendarToken(c *gin.Context) {
+	room, _, ok := h.ownedRoom(c)
+	if !ok {
+		return
+	}
+	var in struct {
+		Rotate bool `json:"rotate"`
+	}
+	if !bind(c, &in) {
+		return
+	}
+	token, err := h.store.CalendarToken(c, room.ID, in.Rotate)
+	c.Header("Cache-Control", "no-store")
+	reply(c, http.StatusOK, "OK", gin.H{"token": token}, err)
+}
+
+func (h *spaceHandler) roomCalendar(c *gin.Context) {
+	var in struct {
+		Token string `json:"token" binding:"max=64"`
+	}
+	if !bind(c, &in) {
+		return
+	}
+	out, err := h.store.RoomCalendar(c, c.Param("id"), in.Token)
+	reply(c, http.StatusOK, "OK", out, err)
 }
 
 func replyRoom(c *gin.Context, status int, msg string, room models.Room, err error) {

@@ -1,0 +1,144 @@
+"use client";
+
+import { CalendarPlus, Download } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { CancelResponse } from "@/components/CancelResponse";
+import { ContactOwnerButton } from "@/components/ContactOwnerButton";
+import { FormError } from "@/components/FormError";
+import { InactiveButton } from "@/components/InactiveButton";
+import { googleCalendarUrl } from "@/lib/calendar";
+import { download } from "@/lib/download";
+import { useFormat } from "@/lib/format";
+import { BOOKING_BADGE } from "@/lib/status";
+import type { MyBooking } from "@/lib/types";
+import { useSubmit } from "@/lib/useSubmit";
+
+interface Props {
+  booking: MyBooking;
+  onReschedule: () => void;
+  onCancel: () => void;
+  onDone: (message: string) => void;
+}
+
+export function BookingCard({ booking: b, onReschedule, onCancel, onDone }: Props) {
+  const t = useTranslations();
+  const f = useFormat();
+  const locale = useLocale();
+  const file = useSubmit(() => undefined);
+  const c = b.cancellation;
+  const waiting = !!c?.status.startsWith("PENDING");
+  const upcoming = b.status === "CONFIRMED" && new Date(b.end_time) > new Date();
+  const moved = b.status === "CONFIRMED" && b.reschedule_count > 0;
+  const label = { space: b.space_title };
+  const quiet = "btn-quiet relative z-10 min-h-11 gap-2";
+
+  const save = (path: string, filename: string) =>
+    void file.run(async () => {
+      await download(`/bookings/${b.id}/${path}`, filename);
+      return "";
+    });
+
+  return (
+    <li id={`booking-${b.id}`} className="glass-panel relative grid scroll-mt-28 gap-4 p-5 transition-all duration-300 has-[h2_a:hover]:bg-white/85 dark:has-[h2_a:hover]:bg-zinc-900/75">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2>
+            {b.space_slug ? (
+              // Area klik link diperluas ke seluruh kartu; tombol di bawah berada di atasnya.
+              <Link href={`/spaces/${b.space_slug}`} className="after:absolute after:inset-0 after:rounded-[28px]">
+                {b.space_title}
+              </Link>
+            ) : (
+              b.space_title
+            )}
+          </h2>
+          <p className="text-zinc-500 dark:text-zinc-400"><bdi>{f.localTime(b.start_time, b.timezone)}</bdi>, {t("common.hours", { count: b.duration_hours })}</p>
+          <p className="font-semibold">{f.money(b.total_price, b.currency)}</p>
+          {b.invoice_number && (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <bdi>{b.invoice_number}</bdi>
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={moved ? "badge-info" : BOOKING_BADGE[b.status]}>{t(`bookings.status${moved ? "RESCHEDULED" : b.status}`)}</span>
+          {b.invoice_number && (
+            <button
+              type="button"
+              className={quiet}
+              aria-label={t("bookings.invoiceAria", label)}
+              disabled={file.busy}
+              onClick={() => save(`receipt?lang=${locale}`, `${b.invoice_number}.pdf`)}
+            >
+              <Download className="size-4.5" strokeWidth={1.75} aria-hidden />
+              {t("bookings.invoice")}
+            </button>
+          )}
+        </div>
+      </div>
+      {b.status === "CANCELLED" && b.invoice_number ? (
+        <div className="rounded-2xl bg-zinc-900/[0.05] p-4 dark:bg-white/10">
+          <p className="font-semibold">{t("bookings.refunded", { amount: f.money(b.refund_amount, b.currency) })}</p>
+          {b.cancel_penalty_amount > 0 && <p>{t("bookings.penalized", { amount: f.money(b.cancel_penalty_amount, b.currency) })}</p>}
+          {c?.reason && <p className="wrap-anywhere">{t("bookings.reason", { reason: c.reason })}</p>}
+        </div>
+      ) : (
+        c && (
+          <div className={`relative z-10 grid gap-3 rounded-2xl p-4 ${waiting ? "bg-amber-500/15" : "bg-zinc-900/[0.05] dark:bg-white/10"}`}>
+            <div>
+              <p className="font-semibold">{t(`bookings.cancel${c.status}`)}</p>
+              {c.reason && <p className="wrap-anywhere">{t("bookings.reason", { reason: c.reason })}</p>}
+            </div>
+            {c.status === "PENDING_CUSTOMER" && <CancelResponse id={c.id} label={b.space_title} onDone={onDone} />}
+          </div>
+        )
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {b.cancel_quote && (
+          <button
+            type="button"
+            className="btn relative z-10 min-h-11 px-5 py-2"
+            disabled={!b.can_reschedule}
+            aria-label={t("reschedule.openAria", label)}
+            aria-describedby={b.can_reschedule ? undefined : `deadline-${b.id}`}
+            onClick={onReschedule}
+          >
+            {t("reschedule.open")}
+          </button>
+        )}
+        {upcoming && (
+          <>
+            <a href={googleCalendarUrl(b)} target="_blank" rel="noopener noreferrer" aria-label={t("bookings.googleAria", label)} className={quiet}>
+              <CalendarPlus className="size-4.5" strokeWidth={1.75} aria-hidden />
+              {t("bookings.google")}
+            </a>
+            <button type="button" className={quiet} aria-label={t("bookings.icsAria", label)} disabled={file.busy} onClick={() => save("calendar.ics", `${b.invoice_number}.ics`)}>
+              <Download className="size-4.5" strokeWidth={1.75} aria-hidden />
+              <span dir="ltr">.ics</span>
+            </button>
+          </>
+        )}
+        {b.space_available ? (
+          <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={b.cancel_quote ? quiet : "btn relative z-10 min-h-11 px-5 py-2"}>
+            {t("bookings.again")}
+          </Link>
+        ) : (
+          <InactiveButton className="relative z-10 min-h-11 px-5 py-2" />
+        )}
+        {b.space_available && <ContactOwnerButton spaceId={b.space_id} spaceTitle={b.space_title} returnTo="/my-bookings" className="relative z-10 min-h-11" />}
+        {b.cancel_quote && (
+          <button type="button" className={`${quiet} text-rose-700 dark:text-rose-300`} aria-label={t("cancellation.openAria", label)} onClick={onCancel}>
+            {t("cancellation.open")}
+          </button>
+        )}
+      </div>
+      {b.cancel_quote && !b.can_reschedule && (
+        <p id={`deadline-${b.id}`} className="text-sm text-zinc-600 dark:text-zinc-300">
+          {b.space_available ? t("reschedule.closed", { count: b.reschedule_deadline_days }) : t("reschedule.inactive")}
+        </p>
+      )}
+      <FormError error={file.error} />
+    </li>
+  );
+}

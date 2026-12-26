@@ -243,7 +243,6 @@
     "openHours": "営業時間 {hours} {zone}",
     "slot": "{time}開始",
     "slotStatus": "{time}開始、{status}",
-    "reasonPAST": "終了",
     "reasonOUTSIDE_HOURS": "営業時間外にかかります",
     "reasonBOOKED": "予約済み",
     "loading": "空き状況を読み込み中…",
@@ -271,7 +270,9 @@
     "perHour": "1時間あたり",
     "backTo": "{space}の詳細に戻る",
     "ownSpace": "ご自身のスペースは予約できません。",
-    "totalFor": "{count}時間の合計"
+    "totalFor": "{count}時間の合計",
+    "reasonPAST": "予約は明日以降",
+    "dateEarly": "{date}、予約は明日以降"
   },
   "bookings": {
     "title": "予約一覧",
@@ -291,11 +292,15 @@
     "reason": "理由：{reason}",
     "again": "もう一度予約",
     "againAria": "{space}をもう一度予約",
-    "cancelByOwner": "オーナーが承認するとキャンセルが成立します。それまで枠は確保されたままです。",
-    "cancelByAdmin": "このスペースは現在停止中のため、管理者が判断します。それまで枠は確保されたままです。",
     "cancelAPPROVED": "キャンセルが承認されました。お支払い分は残高に戻ります。",
-    "receipt": "電子領収書をダウンロード（PDF）",
-    "receiptAria": "{space}の電子領収書をダウンロード（PDF）"
+    "statusRESCHEDULED": "日程変更済み",
+    "invoice": "請求書をダウンロード（PDF）",
+    "invoiceAria": "{space}の請求書をダウンロード（PDF）",
+    "google": "Googleカレンダーに追加",
+    "googleAria": "{space}をGoogleカレンダーに追加",
+    "icsAria": "{space}のカレンダーファイル（.ics）をダウンロード",
+    "refunded": "残高への返金額：{amount}",
+    "penalized": "キャンセル料：{amount}"
   },
   "cancellation": {
     "title": "{space}の予約をキャンセルしますか？",
@@ -311,7 +316,20 @@
     "decline": "却下",
     "declineAria": "{space}のキャンセルを却下",
     "approved": "{space}のキャンセルを承認しました。予約は取り消されました。",
-    "declined": "{space}のキャンセルを却下しました。予約は有効です。"
+    "declined": "{space}のキャンセルを却下しました。予約は有効です。",
+    "open": "予約をキャンセル",
+    "openAria": "{space}の予約をキャンセル",
+    "free": "キャンセル料はまだかかりません。",
+    "late": "無料キャンセルは利用日の{count}日前までで、期限を過ぎています。",
+    "paid": "お支払い額",
+    "adminFee": "事務手数料",
+    "tax": "税金",
+    "nonRefundable": "返金対象外",
+    "penalty": "キャンセル料",
+    "penaltyNote": "利用料金の{percent}。スペースオーナーに支払われます",
+    "refund": "残高への返金額",
+    "keep": "予約を残す",
+    "done": "{space}の予約をキャンセルしました。{amount}を残高に返金しました。"
   },
   "auth": {
     "country": "アカウントの国",
@@ -533,7 +551,8 @@
     "tab-vouchers": "クーポン",
     "tab-finance": "売上・税務",
     "revenue": "純売上",
-    "revenueNote": "手数料を引いた額。返金分は含みません"
+    "revenueNote": "手数料を引いた額。返金分は含みません",
+    "cancelledByCustomer": "お客様がキャンセルしました"
   },
   "spaces": {
     "countryLocked": "アカウントの国（{country}）に固定されています。他の国のスペースを登録するには、その国の新しいアカウントを作成してください。",
@@ -900,7 +919,12 @@
     "VOUCHER_ZERO": "このクーポンを使うと合計が0になるため、ここでは使えません。",
     "VOUCHER_CODE_TAKEN": "このコードはすでに使われています。別のコードにしてください。",
     "TIERS_CHANGED": "別の管理者が手数料区分を変更しました。ページを再読み込みしてください。",
-    "BOOKING_UNPAID": "電子領収書はお支払い後に利用できます。"
+    "BOOKING_TOO_SOON": "予約は明日以降に限ります。別の日を選んでください。",
+    "RESCHEDULE_TOO_LATE": "この予約の日程変更期限を過ぎています。",
+    "BOOKING_NOT_CHANGEABLE": "変更できるのは、支払い済みで開始前の予約だけです。",
+    "BOOKING_CHANGED": "予約内容が更新されました。もう一度確認してから進んでください。",
+    "CALENDAR_UNAVAILABLE": "カレンダーファイルは有効な予約でのみ利用できます。",
+    "BOOKING_UNPAID": "請求書はお支払い後に利用できます。"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -992,7 +1016,11 @@
     "voucherSpace": "このスペースはあなたのアカウントにありません",
     "tierRows": "区分は1〜10行で、売上0から始めてください",
     "tierOrder": "各区分の下限は前の区分より大きくしてください",
-    "tierRate": "手数料は10〜25%で、上の区分ほど高くすることはできません"
+    "tierRate": "手数料は10〜25%で、上の区分ほど高くすることはできません",
+    "rescheduleRange": "日程変更の期限は1〜60日前にしてください",
+    "freeCancelRange": "無料キャンセルの期限は0〜60日前にしてください",
+    "penaltyRange": "キャンセル料は0〜100%にしてください",
+    "sameSchedule": "現在とは異なる日程を選んでください"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1337,12 +1365,55 @@
     "transactions": "取引一覧",
     "empty": "この月に支払い済みの予約はありません。",
     "partial": "全{total}件のうち最新{shown}件を表示しています。ダウンロードしたファイルには全件が入ります。",
-    "refundNote": "返金済みの予約{count}件（{amount}）は上の集計に含まれません。",
     "note": "税額は割引後の利用料金から計算しています。申告前に現地の税制をご確認ください。",
     "currentTier": "現在の手数料率：{rate}",
     "revenue30": "直近30日間で{amount}",
     "tierProgress": "次の手数料区分までの進み具合",
     "nextTier": "あと{amount}で手数料が{rate}に下がります。",
-    "topTier": "すでに最も低い手数料率です。"
+    "topTier": "すでに最も低い手数料率です。",
+    "penalty": "キャンセル料",
+    "penaltyIncluded": "キャンセル料{amount}を含む",
+    "cancelled": "キャンセル済み",
+    "refundNote": "キャンセル{count}件、返金額{amount}。上の集計には返金しなかった金額だけが含まれます。"
+  },
+  "reschedule": {
+    "open": "日程を変更",
+    "openAria": "{space}の日程を変更",
+    "closed": "日程変更は利用日の{count}日前までです。",
+    "inactive": "このスペースは現在停止中のため、日程を変更できません。",
+    "title": "{space}の日程を変更",
+    "current": "現在の日程：{time}",
+    "note": "ルーム、料金、利用時間（{count}時間）は変わりません。",
+    "submit": "この日程に変更",
+    "done": "{space}の予約を{time}に変更しました。"
+  },
+  "policy": {
+    "title": "日程変更・キャンセルポリシー",
+    "lead": "予約は明日以降に限ります。",
+    "reschedule": "日程変更は利用日の{count}日前まで。",
+    "cancel": "利用日の{count}日前まで無料でキャンセルできます。以降は利用料金の{percent}がかかります。",
+    "cancelFree": "開始前ならいつでもキャンセル料なしでキャンセルできます。",
+    "fees": "事務手数料と税金は返金されません。",
+    "existing": "すでにある予約には、予約時のポリシーが適用されます。",
+    "label-reschedule_deadline_days": "日程変更の期限（日前）",
+    "hint-reschedule_deadline_days": "1なら、前日まで日程を変更できます。",
+    "label-cancel_free_days_before": "無料キャンセルの期限（日前）",
+    "hint-cancel_free_days_before": "例：3または1。期限を過ぎると下のキャンセル料がかかります。",
+    "label-late_cancel_penalty_percent": "直前キャンセル料（%）",
+    "hint-late_cancel_penalty_percent": "0〜100。キャンセル料は全額スペースオーナーの収入になります。"
+  },
+  "calendar": {
+    "copy": "iCal同期URLをコピー",
+    "copyAria": "{name}のiCal同期URLをコピー",
+    "title": "{name}のカレンダー同期",
+    "url": "iCal同期URL",
+    "copied": "URLをコピーしました。",
+    "copyManually": "ブラウザーがコピーを許可しませんでした。上のURLを選択してコピーしてください。",
+    "google": "Googleカレンダー：「他のカレンダー」の「URLで追加」に貼り付けます。",
+    "apple": "Appleカレンダー：「ファイル」の「新規照会カレンダー」に貼り付けます。",
+    "private": "このURLを知っている人は予約済みの時間を見られますが、予約者の名前は表示されません。漏れた場合は新しいURLを作成してください。",
+    "copyAgain": "URLをコピー",
+    "rotate": "新しいURLを作成",
+    "rotated": "以前のURLは使えなくなりました。"
   }
 }

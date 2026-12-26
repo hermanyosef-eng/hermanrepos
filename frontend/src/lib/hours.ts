@@ -10,8 +10,8 @@ export const DAYS = [1, 2, 3, 4, 5, 6, 0];
 
 export const isAllDay = (h: { open_time?: string | null; close_time?: string | null }) => h.open_time === "00:00" && h.close_time === "24:00";
 
-/** Tanggal YYYY-MM-DD di zona waktu space, digeser sejumlah hari. */
-export const dateIn = (timeZone: string, plusDays = 0) =>
+/** Tanggal YYYY-MM-DD di zona waktu space (atau zona browser kalau kosong), digeser sejumlah hari. */
+export const dateIn = (timeZone: string | undefined, plusDays = 0) =>
   new Date(Date.now() + plusDays * 86_400_000).toLocaleDateString("en-CA", { timeZone });
 
 /** Jam operasional untuk tanggal YYYY-MM-DD; undefined berarti tutup. */

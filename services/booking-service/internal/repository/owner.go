@@ -32,7 +32,7 @@ func (r *Bookings) Stats(ctx context.Context, spaceIDs []string) (map[string]mod
 // paidRows berisi semua booking yang pernah dibayar, termasuk yang sudah di-refund. Syarat WHERE disambung oleh pemakainya.
 const paidRows = `
 		SELECT b.*, c.status AS cancel_status,
-		       CASE WHEN b.status = 'CANCELLED' THEN 'REFUNDED'
+		       CASE WHEN b.status = 'CANCELLED' AND b.cancel_penalty_amount = 0 THEN 'REFUNDED'
 		            WHEN b.status = 'CONFIRMED' AND (b.end_time > now() OR (c.status IS NOT NULL AND ` + isPending + `)) THEN 'HELD'
 		            ELSE 'READY' END AS payout
 		FROM bookings b
@@ -44,9 +44,9 @@ const paidBookings = `WITH paid AS (` + paidRows + `AND b.space_id = ANY($1::uui
 // Finance menjumlahkan pendapatan bersih owner (setelah diskon owner dan komisi) dari semua transaksi, sedangkan daftarnya dibatasi 200 yang terbaru.
 func (r *Bookings) Finance(ctx context.Context, spaceIDs []string) (f models.Finance, err error) {
 	totals, err := r.pool.Query(ctx, paidBookings+`
-		SELECT currency, COALESCE(sum(owner_net_amount) FILTER (WHERE payout <> 'REFUNDED'), 0)::bigint,
+		SELECT currency, COALESCE(sum(owner_net_amount), 0)::bigint,
 		       COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'HELD'), 0)::bigint,
-		       COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'REFUNDED'), 0)::bigint
+		       COALESCE(sum(refund_amount), 0)::bigint
 		FROM paid GROUP BY currency ORDER BY currency <> 'IDR', currency`, spaceIDs)
 	if err != nil {
 		return f, err
@@ -56,7 +56,7 @@ func (r *Bookings) Finance(ctx context.Context, spaceIDs []string) (f models.Fin
 	}
 	rows, err := r.pool.Query(ctx, paidBookings+`
 		SELECT id::text, space_id::text, space_title, renter_id::text, '', start_time, end_time, duration_hours,
-		       owner_net_amount, currency, timezone, payment_ref_id, payout, cancel_status, created_at
+		       CASE WHEN payout = 'REFUNDED' THEN refund_amount ELSE owner_net_amount END, cancel_penalty_amount, currency, timezone, payment_ref_id, payout, cancel_status, created_at
 		FROM paid ORDER BY created_at DESC LIMIT 200`, spaceIDs)
 	if err != nil {
 		return f, err

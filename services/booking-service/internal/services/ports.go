@@ -17,8 +17,11 @@ type Store interface {
 	SetPaymentRef(ctx context.Context, id, ref string) error
 	Cancel(ctx context.Context, id string) error
 	ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error)
-	Busy(ctx context.Context, roomIDs []string, from, to time.Time) (map[string][]models.Slot, error)
+	Busy(ctx context.Context, roomIDs []string, from, to time.Time, except string) (map[string][]models.Slot, error)
+	Reschedule(ctx context.Context, b models.Booking, start, end time.Time, buffer time.Duration) (models.Booking, error)
+	ActiveInRoom(ctx context.Context, roomID string, since time.Time) ([]models.Booking, error)
 
+	CancelByRenter(ctx context.Context, b models.Booking, s models.Settlement, reason string) (cancellationID string, err error)
 	Cancellation(ctx context.Context, id string) (models.CancellationDetail, error)
 	PendingAdmin(ctx context.Context) ([]models.CancellationDetail, error)
 	CancellationsBySpaces(ctx context.Context, spaceIDs []string) ([]models.CancellationDetail, error)

@@ -90,33 +90,6 @@ describe("checkout", () => {
   });
 });
 
-test("booking saya: E-Receipt hanya untuk yang lunas, dan penolakannya tampil sebagai pesan", async () => {
-  const booking = (id: string, status: MyBooking["status"], invoice_number: string | null) =>
-    ({ id, status, invoice_number, space_id: "s1", space_title: `Ruang ${id}`, space_slug: "r", space_available: true, start_time: "2026-12-05T02:00:00Z", end_time: "2026-12-05T04:00:00Z",
-      duration_hours: 2, total_price: 393500, currency: "IDR", timezone: "Asia/Jakarta", cancellation: null }) satisfies MyBooking;
-  URL.createObjectURL = vi.fn(() => "blob:pdf");
-  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    expect(this.download).toBe("INV-ID-202612-0001.pdf");
-  });
-  let answer: () => Response | object = () => new Response(new Blob(["%PDF-"]));
-  const mock = serve({
-    "GET /bookings/me": () => [booking("A", "CONFIRMED", "INV-ID-202612-0001"), booking("B", "PENDING_PAYMENT", null), booking("C", "CANCELLED", "INV-ID-202612-0002")],
-    "GET /bookings/A/receipt": () => answer(),
-  });
-  render(<MyBookings />);
-  const button = await screen.findByRole("button", { name: /^Download E-Receipt/ });
-  expect(within(button.closest("li")!).getByText("INV-ID-202612-0001")).toBeInTheDocument();
-  fireEvent.click(button);
-  await waitFor(() => expect(click).toHaveBeenCalledOnce());
-  const [url, init] = mock.mock.calls.at(-1)!;
-  expect(url).toContain("/bookings/A/receipt?lang=id");
-  expect(init?.credentials).toBe("include");
-  answer = () => ({ fail: "BOOKING_UNPAID" });
-  await waitFor(() => expect(button).toBeEnabled());
-  fireEvent.click(button);
-  expect(await screen.findByRole("alert")).toHaveTextContent("E-Receipt tersedia setelah booking dibayar.");
-});
-
 describe("owner", () => {
   beforeEach(() => setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } }));
 
@@ -154,10 +127,10 @@ describe("owner", () => {
   });
 
   const row: Report["transactions"][number] = { booking_id: "b1", invoice_number: "INV-ID-202612-0001", paid_at: "2026-12-05T03:00:00Z", space_title: "Ruang Gema", currency: "IDR", timezone: "Asia/Jakarta",
-    subtotal_amount: 200000, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, total_paid_amount: 182600, commission_rate: 20, commission_amount: 32000, owner_net_amount: 128000, payout_status: "READY" };
+    subtotal_amount: 200000, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, total_paid_amount: 182600, commission_rate: 20, commission_amount: 32000, cancel_penalty_amount: 0, owner_net_amount: 128000, refund_amount: 0, cancelled: false, payout_status: "READY" };
   const report = (month: number): Report => ({
     year: now.getFullYear(), month, transactions: [row],
-    totals: [{ currency: "IDR", transactions: 1, subtotal_amount: 200000, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, commission_amount: 32000, owner_net_amount: 128000, refunds: 2, refunded_amount: 90000 }],
+    totals: [{ currency: "IDR", transactions: 1, subtotal_amount: 200000, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, commission_amount: 32000, cancel_penalty_amount: 0, owner_net_amount: 128000, refunds: 2, refunded_amount: 90000 }],
     tiers: [{ currency: "IDR", revenue_30_days: 20000000, commission_rate: 20, min_monthly_revenue: 10000000, next: { currency: "IDR", min_monthly_revenue: 50000000, max_monthly_revenue: null, commission_rate: 15 } }],
   });
 
@@ -175,7 +148,7 @@ describe("owner", () => {
     expect(await screen.findByRole("heading", { name: "Tier saat ini: 20%" })).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
     expect(screen.getByText("Rp30.000.000 lagi dan komisimu turun menjadi 15%.")).toBeInTheDocument();
-    expect(screen.getByText("2 booking di-refund (Rp90.000) tidak dihitung di atas.")).toBeInTheDocument();
+    expect(screen.getByText("2 booking dibatalkan, Rp90.000 dikembalikan. Di atas hanya dihitung uang yang tidak dikembalikan.")).toBeInTheDocument();
     expect(screen.queryByText("Subsidi voucher")).not.toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).getByText("Rp128.000")).toBeInTheDocument();

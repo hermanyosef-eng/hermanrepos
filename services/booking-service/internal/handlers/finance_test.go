@@ -34,9 +34,14 @@ type store struct {
 	vouchers map[string]models.Voucher
 	reports  []string // owner yang laporannya diminta
 	tiers    int
+	bookings map[string]models.Booking // dipakai changes_test.go
+	refunds  []models.Refund
 }
 
 func (s *store) ByID(_ context.Context, id string) (models.Booking, error) {
+	if b, ok := s.bookings[id]; ok {
+		return b, nil
+	}
 	at := time.Date(2026, 12, 5, 3, 0, 0, 0, time.UTC)
 	b := models.Booking{ID: id, RenterID: "customer", SpaceTitle: "Ruang", Currency: "IDR", Timezone: "Asia/Jakarta", StartTime: at, EndTime: at.Add(time.Hour),
 		DurationHours: 1, Status: models.StatusPending, Price: models.Calculate(100_000, models.Fees{Admin: 5000, Tax: 1100}, 2500, nil)}
@@ -101,8 +106,18 @@ func newClient(t *testing.T) (client, *store) {
 	gin.SetMode(gin.TestMode)
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		data := any([]models.UserInfo{{ID: "customer", Name: "Sari"}, {ID: "owner", Name: "Bima"}})
-		if strings.HasPrefix(r.URL.Path, "/internal/space-summaries") {
-			data = []models.SpaceSummary{{ID: spaceID}}
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/internal/space-summaries"):
+			data = []models.SpaceSummary{{ID: spaceID, OwnerID: "owner", Address: "Jl. Uji 1, Bandung"}}
+		case strings.HasPrefix(r.URL.Path, "/internal/spaces/"):
+			data = spaceRules()
+		case r.URL.Path == "/internal/rooms/"+spaceID+"/calendar":
+			var in struct{ Token string }
+			_ = json.NewDecoder(r.Body).Decode(&in)
+			if in.Token != feedToken {
+				w.WriteHeader(http.StatusNotFound)
+			}
+			data = map[string]string{"title": "Ruang", "location": "Jl. Uji 1, Bandung"}
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"data": data})
 	}))
@@ -111,7 +126,7 @@ func newClient(t *testing.T) (client, *store) {
 		Region: config.Region{Country: "ID", Currency: "IDR", DefaultLocale: "id", Mode: config.ModeRegional}, Payment: config.Payment{Provider: "dummy"}}
 	s := &store{vouchers: map[string]models.Voucher{}}
 	r := gin.New()
-	Routes(r, services.NewBookings(cfg, s, nil, nil), cfg)
+	Routes(r, services.NewBookings(cfg, s, silentBus{}, s), cfg)
 	return client{t, r}, s
 }
 

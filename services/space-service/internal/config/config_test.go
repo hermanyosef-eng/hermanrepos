@@ -15,7 +15,7 @@ func load(t *testing.T, extra map[string]string) (Config, error) {
 	env := map[string]string{
 		"APP_ENV": "development", "PORT": "1", "DATABASE_URL": "postgres://u@db/x", "JWT_SECRET": strings.Repeat("k", 40),
 		"BOOKING_SERVICE_URL": "http://b", "AUTH_SERVICE_URL": "http://a", "PUBLIC_API_URL": "http://api", "UPLOAD_DIR": "/data",
-		"APP_COUNTRY": "", "APP_CURRENCY": "", "APP_PHONE_PREFIX": "", "APP_DEFAULT_LOCALE": "", "APP_DEPLOYMENT_MODE": "",
+		"APP_COUNTRY": "", "APP_CURRENCY": "", "APP_PHONE_PREFIX": "", "APP_DEFAULT_LOCALE": "", "APP_TIMEZONE": "", "APP_DEPLOYMENT_MODE": "",
 		"STORAGE_PROVIDER": "", "CMS_PROVIDER": "", "TRUST_PROXY_HEADERS": "true", "GEOIP_DB_PATH": "", "DEV_DEFAULT_COUNTRY": "",
 	}
 	for k, v := range extra {

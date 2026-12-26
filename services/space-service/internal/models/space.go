@@ -67,6 +67,7 @@ type Space struct {
 
 	Timezone       string           `json:"timezone"`
 	OperatingHours []OperatingHours `json:"operating_hours"`
+	Policy
 
 	// IsAvailable: sudah disetujui admin dan akun pemiliknya aktif. Hanya space seperti ini yang bisa dibooking.
 	IsAvailable bool `json:"is_available"`
@@ -96,6 +97,7 @@ type SpaceSummary struct {
 	IsActive    bool   `json:"is_active"`
 	IsAvailable bool   `json:"is_available"`
 	Views       int64  `json:"views"`
+	Address     string `json:"address"` // jalan dan kota, untuk kalender
 }
 
 // City adalah pilihan lokasi di Explore.
@@ -122,6 +124,7 @@ type SpaceInput struct {
 
 	Timezone       string           `json:"timezone" binding:"max=40"`
 	OperatingHours []OperatingHours `json:"operating_hours" binding:"max=50,dive"`
+	PolicyInput
 
 	// Rooms hanya dibaca saat space didaftarkan. Kalau kosong, satu room default dibuat dari isian di atas.
 	Rooms []RoomInput `json:"rooms" binding:"max=20,dive"`
@@ -133,7 +136,7 @@ func (s Space) Input() SpaceInput {
 		CategoryID: s.CategoryID, Title: s.Title, Description: s.Description, AreaSqm: s.AreaSqm, MaxCapacity: s.MaxCapacity,
 		PricePerHour: s.PricePerHour, MinDurationHours: s.MinDurationHours, DurationStepHours: s.DurationStepHours,
 		BufferMinutes: s.BufferMinutes, LocationCity: s.LocationCity, Address: s.Address, Region: s.Region, Location: s.Location,
-		Media: s.Media, Timezone: s.Timezone, OperatingHours: s.OperatingHours,
+		Media: s.Media, Timezone: s.Timezone, OperatingHours: s.OperatingHours, PolicyInput: s.Policy.Input(),
 	}
 }
 
@@ -184,6 +187,7 @@ func (in *SpaceInput) Validate() []string {
 	if len(in.Rooms) == 0 {
 		errs = append(errs, ValidateHours(in.OperatingHours, in.MinDurationHours)...)
 	}
+	errs = append(errs, in.PolicyInput.Validate()...)
 	return append(errs, ValidateMedia(in.Media)...)
 }
 

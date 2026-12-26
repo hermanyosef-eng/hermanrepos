@@ -184,3 +184,27 @@ END $$;
 CREATE OR REPLACE TRIGGER bookings_release_voucher AFTER UPDATE OF status ON bookings FOR EACH ROW
     WHEN (NEW.status = 'CANCELLED' AND OLD.status <> 'CANCELLED' AND NEW.voucher_id IS NOT NULL)
     EXECUTE FUNCTION release_voucher();
+
+-- Kebijakan disalin dari space saat booking dibuat, jadi owner tidak bisa menaikkan denda setelah customer membayar.
+-- Booking yang sudah ada dibuat tanpa aturan denda, jadi dendanya 0%. reschedule_requested_* adalah jadwal terakhir yang diminta
+-- lewat reschedule; start_time dan end_time selalu berisi jadwal yang berlaku.
+DO $$
+DECLARE
+    first_run boolean := NOT EXISTS (SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = 'bookings' AND column_name = 'refund_amount');
+BEGIN
+    ALTER TABLE bookings
+        ADD COLUMN IF NOT EXISTS reschedule_deadline_days    int           NOT NULL DEFAULT 1,
+        ADD COLUMN IF NOT EXISTS cancel_free_days_before     int           NOT NULL DEFAULT 3,
+        ADD COLUMN IF NOT EXISTS late_cancel_penalty_percent numeric(5, 2) NOT NULL DEFAULT 0
+            CHECK (late_cancel_penalty_percent >= 0 AND late_cancel_penalty_percent <= 100),
+        ADD COLUMN IF NOT EXISTS reschedule_count            int           NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS reschedule_requested_start  timestamptz,
+        ADD COLUMN IF NOT EXISTS reschedule_requested_end    timestamptz,
+        ADD COLUMN IF NOT EXISTS cancel_penalty_amount       bigint        NOT NULL DEFAULT 0 CHECK (cancel_penalty_amount >= 0),
+        ADD COLUMN IF NOT EXISTS refund_amount               bigint        NOT NULL DEFAULT 0 CHECK (refund_amount >= 0);
+    IF first_run THEN -- Pembatalan sebelum aturan ini mengembalikan seluruh pembayaran.
+        UPDATE bookings SET refund_amount = total_paid_amount, commission_amount = 0, owner_net_amount = 0
+        WHERE status = 'CANCELLED' AND paid_at IS NOT NULL;
+    END IF;
+END $$;

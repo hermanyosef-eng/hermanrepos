@@ -95,11 +95,11 @@ func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve 
 	if approve {
 		// Langsung dicoba supaya saldo sudah bertambah saat jawaban ini tampil. Yang gagal diulang Maintain.
 		b := d.Booking
-		refund := models.Refund{CancellationID: d.ID, UserID: b.RenterID, BookingID: b.ID, Amount: b.TotalPrice, Currency: b.Currency, SpaceTitle: b.SpaceTitle}
+		refund := models.Refund{CancellationID: d.ID, UserID: b.RenterID, BookingID: b.ID, Amount: b.AgreedRefund(), Currency: b.Currency, SpaceTitle: b.SpaceTitle}
 		if err := s.creditRefund(context.WithoutCancel(ctx), refund); err != nil {
 			slog.Error("refund belum masuk ke saldo, akan dicoba lagi", "booking_id", b.ID, "err", err)
 		}
-		subject, body = "Pembatalan booking disetujui", "Pembatalan booking %s disetujui. Booking sudah dibatalkan dan pembayarannya dikembalikan ke saldo customer."
+		subject, body = "Pembatalan booking disetujui", "Pembatalan booking %s disetujui. Booking sudah dibatalkan dan pembayarannya, selain biaya admin, dikembalikan ke saldo customer."
 	}
 	for _, id := range []string{d.Booking.RenterID, owner} {
 		if id != "" && id != actor.ID {

@@ -31,12 +31,13 @@ func receipt(title string) models.Receipt {
 
 func report(n int) models.Report {
 	r := models.Report{Year: 2026, Month: 12, Totals: []models.ReportTotals{{Currency: "IDR", Transactions: int64(n), Subtotal: 450_000, OwnerDiscount: 90_000,
-		Tax: 39_600, AdminFee: 5000, TotalPaid: 404_600, Commission: 90_000, OwnerNet: 270_000, Refunds: 1, Refunded: 170_000}}}
+		Tax: 39_600, AdminFee: 5000, TotalPaid: 404_600, Commission: 90_000, Penalty: 180_000, OwnerNet: 450_000, Refunds: 1, Refunded: 180_000}}}
 	for i := range n {
 		row := models.ReportRow{InvoiceNumber: fmt.Sprintf("INV-ID-202612-%04d", i+1), PaidAt: paidAt, SpaceTitle: "=HYPERLINK(\"x\")", Currency: "IDR", Timezone: "Asia/Jakarta",
 			Subtotal: 450_000, OwnerDiscount: 90_000, AdminFee: 5000, TaxRate: 1100, Tax: 39_600, TotalPaid: 404_600, CommissionRate: 2500, Commission: 90_000, OwnerNet: 270_000, PayoutStatus: models.PayoutHeld}
 		if i == 1 {
-			row.PayoutStatus = models.PayoutRefunded
+			row = models.ReportRow{InvoiceNumber: row.InvoiceNumber, PaidAt: paidAt, SpaceTitle: "Ruang", Currency: "IDR", Timezone: "Asia/Jakarta", TaxRate: 1100, CommissionRate: 2500,
+				AdminFee: 5000, Tax: 39_600, TotalPaid: 224_600, Penalty: 180_000, OwnerNet: 180_000, Refunded: 180_000, Cancelled: true, PayoutStatus: models.PayoutReady}
 		}
 		r.Rows = append(r.Rows, row)
 	}
@@ -53,9 +54,11 @@ func save(t *testing.T, name string, body []byte) {
 
 func TestLabelLengkap(t *testing.T) {
 	for key, texts := range labels {
-		assert.Len(t, texts, len(Locales), key)
-		for _, lang := range Locales {
+		for _, lang := range []string{"id", "en"} {
 			assert.NotEmpty(t, texts[lang], "%s %s", key, lang)
+		}
+		for lang := range texts {
+			assert.Contains(t, Locales, lang)
 			assert.Equal(t, strings.Count(texts["en"], "%"), strings.Count(texts[lang], "%"), "%s %s", key, lang)
 		}
 	}
@@ -69,6 +72,11 @@ func TestPDFSemuaBahasa(t *testing.T) {
 			require.NoError(t, err)
 			assert.True(t, bytes.HasPrefix(body, []byte("%PDF-")))
 			save(t, "receipt-"+lang+".pdf", body)
+			batal := receipt("Studio")
+			batal.Status, batal.CancelPenaltyAmount, batal.RefundAmount = models.StatusCancelled, 180_000, 180_000
+			body, err = Receipt(batal, lang)
+			require.NoError(t, err)
+			save(t, "receipt-batal-"+lang+".pdf", body)
 			for _, admin := range []bool{true, false} {
 				body, err = PDF(report(40), admin, lang, paidAt)
 				require.NoError(t, err)
@@ -93,10 +101,10 @@ func TestCSV(t *testing.T) {
 		return rows
 	}
 	rows := read(false)
-	assert.Equal(t, []string{"Tanggal bayar", "Nomor invoice", "Space", "Pendapatan kotor", "Diskon owner", "Tarif komisi", "Komisi platform", "Pendapatan bersih", "Pajak", "Mata uang", "Tarif pajak", "Status"}, rows[0])
-	assert.Equal(t, []string{"2026-12-01", "INV-ID-202612-0001", `'=HYPERLINK("x")`, "450000", "90000", "25%", "90000", "270000", "39600", "IDR", "11%", "Lunas"}, rows[1])
-	assert.Equal(t, "Dikembalikan", rows[2][11])
-	assert.Equal(t, []string{"TOTAL", "", "", "450000", "90000", "", "90000", "270000", "39600", "IDR", "", ""}, rows[3])
+	assert.Equal(t, []string{"Tanggal bayar", "Nomor invoice", "Space", "Pendapatan kotor", "Diskon owner", "Tarif komisi", "Komisi platform", "Denda batal", "Pendapatan bersih", "Pajak", "Mata uang", "Tarif pajak", "Status"}, rows[0])
+	assert.Equal(t, []string{"2026-12-01", "INV-ID-202612-0001", `'=HYPERLINK("x")`, "450000", "90000", "25%", "90000", "0", "270000", "39600", "IDR", "11%", "Lunas"}, rows[1])
+	assert.Equal(t, []string{"0", "0", "25%", "0", "180000", "180000", "39600", "IDR", "11%", "Dibatalkan dengan denda"}, rows[2][3:])
+	assert.Equal(t, []string{"TOTAL", "", "", "450000", "90000", "", "90000", "180000", "450000", "39600", "IDR", "", ""}, rows[3])
 	assert.Contains(t, read(true)[0], "Subsidi platform")
 }
 

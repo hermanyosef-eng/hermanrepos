@@ -27,6 +27,8 @@ type Region struct {
 	PhonePrefix   string `json:"phone_prefix"`
 	DefaultLocale string `json:"default_locale"`
 	Mode          string `json:"deployment_mode"`
+	// Timezone menentukan "hari ini" dan "bulan ini" untuk hal yang tidak terikat satu space. Space memakai zona waktunya sendiri.
+	Timezone string `json:"-"`
 }
 
 // Country berisi semua aturan yang berbeda per negara.
@@ -199,7 +201,7 @@ func CountryByCurrency(currency string) (Country, bool) {
 	return Countries[i], true
 }
 
-// LoadRegion membaca APP_COUNTRY, APP_CURRENCY, APP_PHONE_PREFIX, APP_DEFAULT_LOCALE, dan APP_DEPLOYMENT_MODE.
+// LoadRegion membaca APP_COUNTRY, APP_CURRENCY, APP_PHONE_PREFIX, APP_DEFAULT_LOCALE, APP_TIMEZONE, dan APP_DEPLOYMENT_MODE.
 // Yang kosong mengikuti negaranya. Mata uang atau awalan telepon dari negara lain ditolak, supaya salah isi ketahuan saat start.
 func LoadRegion() (Region, error) {
 	env := func(key, fallback string) string { return cmp.Or(strings.TrimSpace(os.Getenv(key)), fallback) }
@@ -209,7 +211,8 @@ func LoadRegion() (Region, error) {
 		return Region{}, fmt.Errorf("APP_COUNTRY %q belum didukung; pilih ID, AU, atau JP", code)
 	}
 	r := Region{Country: code, Currency: strings.ToUpper(env("APP_CURRENCY", c.Currency)), PhonePrefix: env("APP_PHONE_PREFIX", c.Phone.Prefix),
-		DefaultLocale: env("APP_DEFAULT_LOCALE", c.Locale), Mode: env("APP_DEPLOYMENT_MODE", ModeRegional)}
+		DefaultLocale: env("APP_DEFAULT_LOCALE", c.Locale), Mode: env("APP_DEPLOYMENT_MODE", ModeRegional),
+		Timezone: env("APP_TIMEZONE", c.Timezones[0].Value)}
 	switch {
 	case r.Currency != c.Currency:
 		return r, fmt.Errorf("APP_CURRENCY harus %s untuk APP_COUNTRY=%s", c.Currency, code)
@@ -217,6 +220,8 @@ func LoadRegion() (Region, error) {
 		return r, fmt.Errorf("APP_PHONE_PREFIX harus %s untuk APP_COUNTRY=%s", c.Phone.Prefix, code)
 	case !slices.Contains(locales, r.DefaultLocale):
 		return r, fmt.Errorf("APP_DEFAULT_LOCALE harus salah satu dari %s", strings.Join(locales, ", "))
+	case !slices.ContainsFunc(c.Timezones, func(z Timezone) bool { return z.Value == r.Timezone }):
+		return r, fmt.Errorf("APP_TIMEZONE harus salah satu zona waktu %s, misalnya %s", code, c.Timezones[0].Value)
 	case r.Mode != ModeRegional && r.Mode != ModeGlobal:
 		return r, fmt.Errorf("APP_DEPLOYMENT_MODE harus regional atau global")
 	}

@@ -23,7 +23,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
   const [done, setDone] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<Transaction | null>(null);
   const row = "flex flex-wrap items-start justify-between gap-3 border-t border-zinc-900/10 py-4 dark:border-white/10";
-  const bookings = transactions.filter((b) => b.payout_status !== "REFUNDED");
+  const bookings = transactions.filter((b) => b.payout_status !== "REFUNDED" && b.cancel_penalty_amount === 0);
 
   function finished(message: string) {
     setCancelling(null);
@@ -48,7 +48,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
                   {f.localTime(c.booking.start_time, c.booking.timezone)}, {common("hours", { count: c.booking.duration_hours })}, {f.money(c.booking.total_price, c.booking.currency)}
                 </p>
                 <p className="wrap-anywhere">
-                  {c.requester_role === "customer" ? t("reasonCustomer", { reason: c.reason }) : t("reasonOwner", { reason: c.reason })}
+                  {!c.reason ? t("cancelledByCustomer") : c.requester_role === "customer" ? t("reasonCustomer", { reason: c.reason }) : t("reasonOwner", { reason: c.reason })}
                 </p>
               </div>
               {c.status === "PENDING_OWNER" ? (

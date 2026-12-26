@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Calendar, Clock, MapPin, Search, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { dateIn } from "@/lib/hours";
 import type { Category } from "@/lib/types";
 import { CategoryPills } from "./CategoryPills";
 
@@ -29,9 +30,9 @@ export function FloatingSpaceSearch({
   const [date, setDate] = useState("");
   const [duration, setDuration] = useState(2); // default 2 jam per sesi
   const [capacity, setCapacity] = useState(5);
-  // Diisi setelah mount karena zona waktu server bisa berbeda dari browser.
-  const [today, setToday] = useState("");
-  useEffect(() => setToday(new Date().toLocaleDateString("en-CA")), []);
+  // Booking paling cepat untuk besok. Diisi setelah mount karena zona waktu server bisa berbeda dari browser.
+  const [earliest, setEarliest] = useState("");
+  useEffect(() => setEarliest(dateIn(undefined, 1)), []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -84,7 +85,7 @@ export function FloatingSpaceSearch({
               id="search-date"
               type="date"
               value={date}
-              min={today}
+              min={earliest}
               onChange={(e) => setDate(e.target.value)}
               className="bg-transparent text-sm text-zinc-900 dark:text-zinc-100 outline-none cursor-pointer"
             />
