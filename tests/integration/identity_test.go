@@ -67,12 +67,12 @@ func kycBody(t *testing.T, a account) map[string]any {
 	t.Helper()
 	png := append([]byte("\x89PNG\x0D\x0A\x1A\x0A"), make([]byte, 2<<20)...) // Di atas batas umum gateway 1 MB.
 	var names []string
-	for range 5 {
-		status, e := uploadFile(t, "/kyc/files", a.Token, "foto.png", png)
+	for _, base := range []string{gatewayURL, authURL, authURL, authURL, authURL} { // Batas upload per menit di gateway tidak boleh habis.
+		status, e := uploadFile(t, base, "/kyc/files", a.Token, "foto.png", png)
 		require.Equal(t, http.StatusCreated, status, e.Message)
 		names = append(names, decode[struct{ Name string }](t, e).Name)
 	}
-	return map[string]any{"country": "ID", "document_type": "KTP", "id_number": "3201010101900001",
+	return map[string]any{"country": "ID", "document_type": "KTP", "id_number": "3201010101900001", "phone": "0812 3456 7890",
 		"id_document": names[0], "selfie_with_id": names[1], "photo_360": names[2:]}
 }
 
@@ -177,10 +177,12 @@ func TestKYC(t *testing.T) {
 
 	// Setelah ditolak boleh mengirim lagi, dan persetujuan membuka payout.
 	assert.False(t, get[finance](t, "/owner/finance", owner.Token).KYCVerified)
-	japan := kycBody(t, owner)
-	japan["country"], japan["document_type"], japan["id_number"] = "JP", "RESIDENCE_CARD", "ab12345678cd"
-	k = decode[kyc](t, call(t, http.StatusCreated, http.MethodPost, "/kyc/submit", owner.Token, japan))
-	assert.Equal(t, []string{"JP", "RESIDENCE_CARD", "AB12345678CD"}, []string{find().Country, find().Type, find().Number})
+	again := kycBody(t, owner)
+	again["country"], again["document_type"], again["id_number"] = "JP", "RESIDENCE_CARD", "ab12345678cd"
+	call(t, http.StatusBadRequest, http.MethodPost, "/kyc/submit", owner.Token, again) // akunnya terdaftar di Indonesia
+	again["country"], again["document_type"], again["id_number"] = "ID", "PASSPORT", "a1234567"
+	k = decode[kyc](t, call(t, http.StatusCreated, http.MethodPost, "/kyc/submit", owner.Token, again))
+	assert.Equal(t, []string{"ID", "PASSPORT", "A1234567"}, []string{find().Country, find().Type, find().Number})
 	call(t, http.StatusOK, http.MethodPatch, "/admin/kyc/"+k.ID+"/review", admin.Token, map[string]string{"status": "VERIFIED"})
 	assert.True(t, get[finance](t, "/owner/finance", owner.Token).KYCVerified)
 

@@ -57,7 +57,7 @@ func (h *Handler) search(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
-	list, err = h.avail.Filter(c, list, date, f.Hours)
+	list, err = h.avail.Filter(c, list, date, f.Hours, f.MinCapacity)
 	if err != nil {
 		// Lebih baik gagal daripada menampilkan space penuh sebagai tersedia.
 		slog.Error("cek ketersediaan gagal", "err", err)
@@ -83,54 +83,6 @@ func (h *Handler) internalSpace(c *gin.Context) {
 func (h *Handler) mySpaces(c *gin.Context) {
 	list, err := h.repo.ByProvider(c, middleware.UserID(c))
 	reply(c, http.StatusOK, "OK", list, err)
-}
-
-func (h *Handler) createSpace(c *gin.Context) {
-	var in models.SpaceInput
-	if !bind(c, &in) || invalid(c, in.Validate()) {
-		return
-	}
-	// Space milik admin langsung tayang: yang menyetujuinya memang admin juga.
-	live, msg := middleware.IsAdmin(c), "Space dikirim. Tayang setelah disetujui admin."
-	if live {
-		msg = "Space sudah tayang"
-	}
-	s, err := h.repo.CreateSpace(c, middleware.UserID(c), makeSlug(in.Title), live, in)
-	reply(c, http.StatusCreated, msg, s, err)
-}
-
-func (h *Handler) updateSpace(c *gin.Context) {
-	var in models.SpaceInput
-	if !bind(c, &in) || invalid(c, in.Validate()) {
-		return
-	}
-	s, err := h.repo.UpdateSpace(c, c.Param("id"), middleware.UserID(c), in)
-	reply(c, http.StatusOK, "Space disimpan", s, err)
-}
-
-// patchSpace mengubah kolom yang dikirim saja; sisanya tetap. Hasil akhirnya diperiksa dengan aturan pendaftaran.
-func (h *Handler) patchSpace(c *gin.Context) {
-	s, err := h.repo.OwnedBy(c, c.Param("id"), middleware.UserID(c))
-	if err != nil {
-		reply(c, 0, "", nil, err)
-		return
-	}
-	in := s.Input()
-	in.Media, in.OperatingHours = nil, nil // Daftar diganti utuh, bukan digabung per item.
-	if !bind(c, &in) {
-		return
-	}
-	if in.Media == nil {
-		in.Media = s.Media
-	}
-	if in.OperatingHours == nil {
-		in.OperatingHours = s.OperatingHours
-	}
-	if invalid(c, in.Validate()) {
-		return
-	}
-	s, err = h.repo.UpdateSpace(c, s.ID, s.ProviderID, in)
-	reply(c, http.StatusOK, "Space disimpan", s, err)
 }
 
 var nonSlug = regexp.MustCompile(`[^a-z0-9]+`)

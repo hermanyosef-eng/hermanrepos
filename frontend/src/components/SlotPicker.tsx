@@ -10,6 +10,7 @@ import { FormError } from "./FormError";
 
 interface Props {
   spaceId: string;
+  roomId: string;
   /** YYYY-MM-DD di zona waktu space; kosong berarti belum siap. */
   date: string;
   duration: number;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 /** Pilihan jam mulai dari backend. Slot yang tidak tersedia tampil tapi tidak bisa dipilih. */
-export function SlotPicker({ spaceId, date, duration, value, onChange, refreshKey = 0, columns = "grid-cols-4 sm:grid-cols-6 lg:grid-cols-4" }: Props) {
+export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, refreshKey = 0, columns = "grid-cols-4 sm:grid-cols-6 lg:grid-cols-4" }: Props) {
   const t = useTranslations();
   const f = useFormat();
   const [data, setData] = useState<Availability | null>(null);
@@ -33,13 +34,13 @@ export function SlotPicker({ spaceId, date, duration, value, onChange, refreshKe
     const ctrl = new AbortController();
     setData(null);
     setError(null);
-    api<Availability>(`/spaces/${spaceId}/availability?date=${date}&duration=${duration}`, { signal: ctrl.signal })
+    api<Availability>(`/spaces/${spaceId}/availability?room_id=${roomId}&date=${date}&duration=${duration}`, { signal: ctrl.signal })
       .then(setData)
       .catch((err: unknown) => {
         if (!ctrl.signal.aborted) setError(toApiError(err));
       });
     return () => ctrl.abort();
-  }, [spaceId, date, duration, refreshKey]);
+  }, [spaceId, roomId, date, duration, refreshKey]);
 
   if (error) return <FormError error={error} />;
   if (!data) {

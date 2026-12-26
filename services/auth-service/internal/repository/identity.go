@@ -17,6 +17,8 @@ var (
 	ErrKYCActive   = errors.New("masih ada pengajuan yang menunggu atau sudah disetujui")
 	ErrKYCReviewed = errors.New("pengajuan sudah diputuskan")
 	ErrBankLinked  = errors.New("rekening sudah terhubung")
+	// ErrCountryChanged: negara akun berbeda dari negara dokumen.
+	ErrCountryChanged = errors.New("negara akun berbeda dari negara dokumen")
 )
 
 const (
@@ -148,15 +150,30 @@ func scanKYC(row pgx.Row, extra ...any) (k models.KYC, err error) {
 	return k, json.Unmarshal([]byte(angles), &k.Photo360URL)
 }
 
-func (r *Users) CreateKYC(ctx context.Context, k models.KYC) (models.KYC, error) {
+// CreateKYC menyimpan pengajuan sekaligus mengunci akun ke negara dokumennya. phone sudah dalam format internasional.
+func (r *Users) CreateKYC(ctx context.Context, k models.KYC, phone string, phoneUnchanged bool) (models.KYC, error) {
 	angles, err := json.Marshal(k.Photo360URL)
 	if err != nil {
 		return k, err
 	}
-	saved, err := scanKYC(r.pool.QueryRow(ctx,
-		`INSERT INTO kyc_verifications AS k (user_id, country, document_type, id_number, id_document_url, selfie_with_id_url, photo_360_url)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING `+kycColumns,
-		k.UserID, k.Country, k.DocumentType, k.IDNumber, k.IDDocumentURL, k.SelfieWithIDURL, string(angles)))
+	var saved models.KYC
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		// Dicek ulang di sini karena negara akun bisa diganti dari perangkat lain sejak service membacanya.
+		tag, err := tx.Exec(ctx,
+			`UPDATE users SET registered_country = $2, phone = $3::text, phone_verified_at = CASE WHEN $4 THEN phone_verified_at END
+			 WHERE id = $1 AND COALESCE(registered_country, $2) = $2`, k.UserID, k.Country, phone, phoneUnchanged)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrCountryChanged
+		}
+		saved, err = scanKYC(tx.QueryRow(ctx,
+			`INSERT INTO kyc_verifications AS k (user_id, country, document_type, id_number, id_document_url, selfie_with_id_url, photo_360_url)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING `+kycColumns,
+			k.UserID, k.Country, k.DocumentType, k.IDNumber, k.IDDocumentURL, k.SelfieWithIDURL, string(angles)))
+		return err
+	})
 	if isUnique(err) {
 		return saved, ErrKYCActive
 	}

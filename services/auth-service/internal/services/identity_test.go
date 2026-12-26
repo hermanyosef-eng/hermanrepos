@@ -87,7 +87,10 @@ func (m *identityMem) ConfirmOTP(_ context.Context, o models.OTP) (models.User, 
 	return u, nil
 }
 
-func (m *identityMem) CreateKYC(_ context.Context, k models.KYC) (models.KYC, error) {
+func (m *identityMem) CreateKYC(_ context.Context, k models.KYC, phone string, unchanged bool) (models.KYC, error) {
+	u := m.users[k.UserID]
+	u.RegisteredCountry, u.Phone, u.PhoneVerified = &k.Country, &phone, u.PhoneVerified && unchanged
+	m.users[k.UserID] = u
 	k.ID, k.Status = "k1", models.KYCPending
 	m.kyc = append(m.kyc, k)
 	return k, nil
@@ -148,7 +151,7 @@ func newIdentity(t *testing.T) (*Identity, *identityMem, *busMem) {
 	owner := user(ownerID, models.RoleCustomer, true)
 	owner.Phone, owner.FullName = &phone, "Raka Pratama"
 	co := user(coID, models.RoleCoAdmin, true)
-	co.KYCStatus = &pending
+	co.KYCStatus, co.Phone = &pending, &phone
 	store := &identityMem{attempts: map[string]int{}, users: map[string]models.User{
 		ownerID: owner, otherID: user(otherID, models.RoleCustomer, true), coID: co, superID: user(superID, models.RoleSuperadmin, true),
 	}}
@@ -351,6 +354,48 @@ func TestKYCCoAdminDiputuskanSuperadmin(t *testing.T) {
 	assert.ErrorIs(t, err, ErrNotAllowed, "tidak bisa menyetujui diri sendiri")
 	_, err = s.ReviewKYC(t.Context(), superID, "k1", models.KYCDecision{Status: models.KYCVerified})
 	assert.NoError(t, err)
+}
+
+// Negara dokumen, negara akun, dan awalan nomor telepon harus sama.
+func TestKYCTerkunciKeNegaraAkun(t *testing.T) {
+	id, jp := "ID", "JP"
+	for name, tc := range map[string]struct {
+		account        *string
+		phone, country string
+		doc, number    string
+		wantPhone      string // kosong berarti ditolak
+	}{
+		"nomor +62 di akun Jepang":     {&jp, "+62 812 3456 7890", "JP", models.DocMyNumber, "123456789012", ""},
+		"dokumen Jepang di akun ID":    {&id, "+62 812 3456 7890", "JP", models.DocMyNumber, "123456789012", ""},
+		"nomor +81, dokumen Indonesia": {nil, "+81 90 1234 5678", "ID", models.DocKTP, "3201010101900001", ""},
+		"akun baru dikunci ke Jepang":  {nil, "090-1234-5678", "JP", models.DocMyNumber, "123456789012", "+819012345678"},
+		"nomor lokal Indonesia":        {&id, "0812 3456 7890", "ID", models.DocKTP, "3201010101900001", "+6281234567890"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s, store, _ := newIdentity(t)
+			u := store.users[ownerID]
+			u.RegisteredCountry, u.PhoneVerified = tc.account, true
+			store.users[ownerID] = u
+			in := kycPhotos(t, s, ownerID)
+			in.Country, in.DocumentType, in.IDNumber, in.Phone = tc.country, tc.doc, tc.number, tc.phone
+			_, err := s.SubmitKYC(t.Context(), ownerID, in)
+			if tc.wantPhone == "" {
+				assert.ErrorAs(t, err, new(CountryError))
+				assert.Empty(t, store.kyc)
+				return
+			}
+			require.NoError(t, err)
+			u = store.users[ownerID]
+			assert.Equal(t, tc.country, *u.RegisteredCountry)
+			assert.Equal(t, tc.wantPhone, *u.Phone)
+			assert.Equal(t, tc.country == "ID", u.PhoneVerified, "hanya nomor yang sama tetap terverifikasi")
+		})
+	}
+	t.Run("tanpa nomor telepon", func(t *testing.T) {
+		s, _, _ := newIdentity(t)
+		_, err := s.SubmitKYC(t.Context(), otherID, kycPhotos(t, s, otherID))
+		assert.Equal(t, InvalidError{models.PhoneRequired}, err)
+	})
 }
 
 func TestSuperadminBebasKYC(t *testing.T) {

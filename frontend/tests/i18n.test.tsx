@@ -119,7 +119,7 @@ describe("selaras dengan teks di services/", () => {
     .join("\n");
 
   test("setiap aturan masih ada di backend", () => {
-    const templates = go.replace(/%d/g, "#");
+    const templates = go.replace(/%[ds]/g, "#");
     expect(Object.values(BACKEND_RULES).filter((text) => !templates.includes(`"${text.replace(/\{[ab]\}/g, "#")}"`))).toEqual([]);
   });
 

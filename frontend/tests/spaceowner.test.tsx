@@ -16,7 +16,7 @@ const owner: Session = { ...customer, user: { ...customer.user, is_spaceowner: t
 const profile: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: null, role: "customer",
   is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
-  phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null,
+  phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: null,
 };
 const NO_BALANCE = { balances: [], transactions: [] };
 const photo = "http://api/media/avatarx.png";

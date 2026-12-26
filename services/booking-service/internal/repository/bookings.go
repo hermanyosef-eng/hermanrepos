@@ -26,12 +26,15 @@ type Bookings struct {
 
 func NewBookings(pool *pgxpool.Pool, hold time.Duration) *Bookings { return &Bookings{pool, hold} }
 
-const columns = `id::text, space_id::text, space_title, renter_id::text, start_time, end_time,
+// roomID: booking dari sebelum ada room memakai room default, yang ID-nya sama dengan ID space.
+const roomID = `COALESCE(room_id, space_id)`
+
+const columns = `id::text, space_id::text, ` + roomID + `::text, space_title, renter_id::text, start_time, end_time,
 	duration_hours, total_price, currency, timezone, status, payment_ref_id, created_at`
 
 func scan(row pgx.Row) (models.Booking, error) {
 	var b models.Booking
-	err := row.Scan(&b.ID, &b.SpaceID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
+	err := row.Scan(&b.ID, &b.SpaceID, &b.RoomID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
 		&b.DurationHours, &b.TotalPrice, &b.Currency, &b.Timezone, &b.Status, &b.PaymentRefID, &b.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return b, ErrNotFound
@@ -39,27 +42,27 @@ func scan(row pgx.Row) (models.Booking, error) {
 	return b, err
 }
 
-// Create berjalan dalam satu transaksi: antre per space, lepas hold yang kedaluwarsa, lalu kunci slot baru.
+// Create berjalan dalam satu transaksi: antre per room, lepas hold yang kedaluwarsa, lalu kunci slot baru.
 // Bentrok jadwal ditolak oleh constraint bookings_no_overlap (SQLSTATE 23P01). Jeda buffer dicek di sini karena
-// aturannya berbeda di tiap space; antrean per space membuatnya tetap aman dari request bersamaan.
+// aturannya berbeda di tiap room; antrean per room membuatnya tetap aman dari request bersamaan.
 func (r *Bookings) Create(ctx context.Context, b models.Booking, buffer time.Duration) (out models.Booking, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		// Tanpa antrean ini, dua insert bersamaan bisa saling menunggu di constraint (deadlock).
-		// Lock lepas sendiri saat transaksi selesai, dan space lain tidak ikut menunggu.
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))`, b.SpaceID); err != nil {
+		// Lock lepas sendiri saat transaksi selesai, dan room lain tidak ikut menunggu.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))`, b.RoomID); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx,
 			`UPDATE bookings SET status = 'CANCELLED'
-			 WHERE space_id = $1 AND status = 'PENDING_PAYMENT' AND created_at < $2`,
-			b.SpaceID, time.Now().Add(-r.hold)); err != nil {
+			 WHERE `+roomID+` = $1 AND status = 'PENDING_PAYMENT' AND created_at < $2`,
+			b.RoomID, time.Now().Add(-r.hold)); err != nil {
 			return err
 		}
 		if buffer > 0 {
 			var near bool
 			if err := tx.QueryRow(ctx,
-				`SELECT EXISTS (SELECT 1 FROM bookings WHERE space_id = $1 AND status IN ('PENDING_PAYMENT', 'CONFIRMED')
-				   AND start_time < $3 AND end_time > $2)`, b.SpaceID, b.StartTime.Add(-buffer), b.EndTime.Add(buffer)).Scan(&near); err != nil {
+				`SELECT EXISTS (SELECT 1 FROM bookings WHERE `+roomID+` = $1 AND status IN ('PENDING_PAYMENT', 'CONFIRMED')
+				   AND start_time < $3 AND end_time > $2)`, b.RoomID, b.StartTime.Add(-buffer), b.EndTime.Add(buffer)).Scan(&near); err != nil {
 				return err
 			}
 			if near {
@@ -67,9 +70,9 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, buffer time.Dur
 			}
 		}
 		out, err = scan(tx.QueryRow(ctx,
-			`INSERT INTO bookings (space_id, space_title, renter_id, start_time, end_time, duration_hours, total_price, currency, timezone)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+columns,
-			b.SpaceID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.TotalPrice, b.Currency, b.Timezone))
+			`INSERT INTO bookings (space_id, room_id, space_title, renter_id, start_time, end_time, duration_hours, total_price, currency, timezone)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING `+columns,
+			b.SpaceID, b.RoomID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.TotalPrice, b.Currency, b.Timezone))
 		return err
 	})
 	var pgErr *pgconn.PgError
@@ -79,12 +82,12 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, buffer time.Dur
 	return out, err
 }
 
-// locked menjalankan fn setelah ikut antrean space milik booking, sama seperti Create. Setiap UPDATE pada booking
+// locked menjalankan fn setelah ikut antrean room milik booking, sama seperti Create. Setiap UPDATE pada booking
 // yang masih menempati slot wajib lewat sini: PostgreSQL memeriksa ulang bookings_no_overlap untuk baris barunya,
 // dan tanpa antrean pemeriksaan itu bisa deadlock dengan INSERT yang merebut slot yang sama.
 func (r *Bookings) locked(ctx context.Context, bookingID string, fn func(tx pgx.Tx) error) error {
 	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended(space_id::text, 0)) FROM bookings WHERE id = $1`,
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended((`+roomID+`)::text, 0)) FROM bookings WHERE id = $1`,
 			bookingID); err != nil {
 			return err
 		}
@@ -134,13 +137,13 @@ func (r *Bookings) ByRenter(ctx context.Context, renterID string) ([]models.Book
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.Booking, error) { return scan(row) })
 }
 
-// Busy mengembalikan slot terisi per space di rentang waktu. Hold yang kedaluwarsa dianggap kosong.
-func (r *Bookings) Busy(ctx context.Context, spaceIDs []string, from, to time.Time) (map[string][]models.Slot, error) {
+// Busy mengembalikan slot terisi per room di rentang waktu. Hold yang kedaluwarsa dianggap kosong.
+func (r *Bookings) Busy(ctx context.Context, roomIDs []string, from, to time.Time) (map[string][]models.Slot, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT space_id::text, start_time, end_time FROM bookings
-		 WHERE space_id = ANY($1::uuid[]) AND tstzrange(start_time, end_time, '[)') && tstzrange($2, $3, '[)')
+		`SELECT `+roomID+`::text, start_time, end_time FROM bookings
+		 WHERE `+roomID+` = ANY($1::uuid[]) AND tstzrange(start_time, end_time, '[)') && tstzrange($2, $3, '[)')
 		   AND (status = 'CONFIRMED' OR (status = 'PENDING_PAYMENT' AND created_at >= $4))`,
-		spaceIDs, from, to, time.Now().Add(-r.hold))
+		roomIDs, from, to, time.Now().Add(-r.hold))
 	if err != nil {
 		return nil, err
 	}

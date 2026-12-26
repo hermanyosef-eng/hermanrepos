@@ -56,6 +56,10 @@
 
 **Mode space owner:** customer bisa menyewakan space tanpa membuat akun baru. `POST /users/me/become-spaceowner` mengisi `users.is_spaceowner = true` dan mengembalikan JWT dengan claim `is_spaceowner: true`, sedangkan `role` tetap `customer` supaya booking tetap jalan. Endpoint `/owner/*`, `/provider/*`, dan `POST /spaces` menerima claim itu atau role `spaceowner`, `co_admin`, `superadmin`. Membooking space sendiri ditolak dengan `OWN_SPACE`.
 
+**Space dan room:** satu space owner bisa punya banyak space, dan satu space punya 1 sampai 50 room. Yang dibooking adalah room: bentrok jadwal dihitung per room, jadi dua room di space yang sama bisa dibooking di jam yang sama. Alamat, jam operasional, zona waktu, dan mata uang mengikuti space. Harga, kapasitas, dan durasi minimal di `spaces` adalah ringkasan room aktifnya (termurah, terbesar, tersingkat), dipakai kartu dan filter.
+
+**Negara akun:** `users.registered_country` (`ID`, `AU`, `JP`) mengunci nomor telepon, dokumen KYC, dan negara space. Bisa diganti sampai KYC dikirim atau mode space owner aktif; setelah itu, negara lain butuh akun baru. Akun `PROVIDER` yang mendaftar tanpa memilih negara dianggap `ID`.
+
 ---
 
 ## 3. Arsitektur Microservices
@@ -128,6 +132,12 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `GET` dan `POST /admin/banners`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/banners/:id` | `superadmin` dan `co_admin`; selain itu `404`. Banner aktif keenam dijawab `409`; yang sudah kedaluwarsa (`ends_at` lewat) tidak dihitung. `ends_at` yang tidak setelah `starts_at` dijawab `400`. |
 | `POST /admin/banners/image` (multipart `file`) | Sama. JPG/PNG/WebP, minimal 1200 x 400 px (`400` jika kurang), maksimal 10 MB. `image_url` di `POST` dan `PATCH` harus hasil upload ini; ukurannya diukur ulang server. |
 | `PUT /provider/spaces/:id` (mengganti seluruh isi; aturannya sama dengan pendaftaran, status persetujuan dan slug tetap) | Pemilik space |
+| `GET /spaces/:id/rooms` | Publik, hanya room aktif |
+| `POST /spaces/:id/rooms` `{name, category, capacity, price_per_hour}`, opsional `description`, `area_sqm`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes` | Pemilik space, admin |
+| `GET /provider/spaces/:id/rooms` (termasuk yang nonaktif) | Pemilik space, admin |
+| `PATCH /rooms/:id` (hanya kolom yang dikirim; `is_active: true` mengaktifkan lagi), `DELETE /rooms/:id` (menonaktifkan, datanya tetap ada untuk booking lama). Room aktif terakhir dijawab `409 LAST_ROOM`. | Pemilik space, admin |
+| `POST /spaces` dengan `rooms` (opsional, maksimal 20). Tanpa itu satu room default dibuat dari isian space. Space di luar negara akun dijawab `403 COUNTRY_LOCKED`, juga di `PATCH` dan `PUT`. | Pemilik space |
+| `GET /spaces/:id/availability?room_id=&date=&duration=`, `POST /bookings` `{space_id, room_id, start_time, end_time}`. `room_id` wajib kalau room aktifnya lebih dari satu (`422 ROOM_REQUIRED`). | Publik; customer |
 | `PATCH /spaces/:id` (hanya kolom yang dikirim; `media` dan `operating_hours` diganti utuh) | Pemilik space |
 | `PUT /provider/spaces/:id/location`, `PUT /admin/spaces/:id/location` | Pemilik space, admin |
 | `PUT /provider/spaces/:id/media`, `PUT /admin/spaces/:id/media` (mengganti seluruh media; minimal 1 video dan 5 foto) | Pemilik space, admin |
@@ -149,7 +159,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 | `POST /auth/otp/send` `{channel}`, `POST /auth/otp/verify` `{channel, code}` | Semua user login. `channel`: `email` atau `whatsapp`. Kode 6 digit berlaku 5 menit, jeda kirim ulang 60 detik, 5 kode per jam, 5 kali salah |
 | `POST /kyc/files` (multipart, field `file`) | Semua user login. JPG, PNG, atau WebP, maksimal 10 MB. Membalas `{name}` |
 | `GET /kyc/files/:name` | Pemilik foto dan admin yang boleh memeriksanya |
-| `POST /kyc/submit` `{country, document_type, id_number, id_document, selfie_with_id, photo_360: [depan, kiri, kanan]}`. Data yang tidak sesuai dijawab `400`, `GET /kyc/me` | Semua user login kecuali `superadmin` |
+| `POST /kyc/submit` `{country, document_type, id_number, id_document, selfie_with_id, photo_360: [depan, kiri, kanan]}`. Data yang tidak sesuai dijawab `400`, `GET /kyc/me`. `country` harus sama dengan negara akun; `phone` wajib kalau akun belum punya nomor. Nomor harus `+62` (`ID`), `+61` (`AU`), atau `+81` (`JP`) | Semua user login kecuali `superadmin` |
 | `GET /admin/kyc?status=`, `PATCH /admin/kyc/:id/review` `{status, reason}` | Admin. KYC milik `co_admin` hanya untuk `superadmin` |
 | `GET /banks` | Publik |
 | `POST /bank-accounts/link` `{bank_code, account_number}`, `GET /bank-accounts/me`, `DELETE /bank-accounts/:id` | Pemilik rekening. Pengecekan rekening masih simulasi (`PaymentProvider` di auth-service) |
@@ -220,7 +230,7 @@ lockinspace/
         │   ├── explore/page.tsx         # Interactive Search & Filter
         │   ├── spaces/[slug]/page.tsx   # Detail + Video + Booking Picker
         │   ├── auth/                    # Login & Register (Renter/Provider)
-        │   ├── owner/                   # Layout sidebar kiri, aksen teal/emerald (menu di lib/ownerNav.ts); dashboard/: traffic, booking, finance; spaces/: daftar space; spaces/new & spaces/[id]/edit: formulir space
+        │   ├── owner/                   # Layout sidebar kiri, aksen teal/emerald (menu di lib/ownerNav.ts); dashboard/: traffic, booking, finance; spaces/: daftar space; spaces/new & spaces/[id]/edit: formulir space; spaces/[id]/rooms: kelola room
         │   ├── my-bookings/             # Booking customer & pengajuan refund
         │   ├── my-balance/              # Saldo customer dan riwayat mutasi
         │   ├── admin/                   # Ringkasan + layout sidebar kiri, aksen indigo/amber (menu di lib/adminNav.ts)
@@ -258,6 +268,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
 * **`auth_db`**:
   * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `business_name`, `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
   * `kyc_verifications` (`id`, `user_id`, `country` [`ID`, `AU`, `JP`], `document_type`, `id_number`, `id_document_url`, `selfie_with_id_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
+  * `users.registered_country`: `ID`, `AU`, `JP`, atau NULL kalau belum dipilih
   * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256
   * `banks` dan `user_bank_accounts`: satu rekening utama per user
   * `revoked_tokens` (`token_hash` [SHA-256], `expires_at`): token yang sudah logout
@@ -272,6 +283,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
 * **`space_db`**:
   * `categories` (`id`, `name`, `slug`, `icon`)
   * `spaces` (`id`, `provider_id`, `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `is_active`, `created_at`)
+  * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*
   * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*
   * `highlights` (`id`, `title`, `content`, `banner_url`, `is_published`, `created_at`) — *Diatur Admin.*
@@ -281,7 +293,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `site_pages` (`id`, `slug` [`faqs`, `about-us`, `privacy`], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
 * **`booking_db`**:
-  * `bookings` (`id`, `space_id`, `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`)
+  * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`)
   * `booking_cancellations` (`id`, `booking_id`, `requested_by`, `requester_role`, `reason`, `status` [`PENDING_OWNER`, `PENDING_CUSTOMER`, `PENDING_ADMIN`, `APPROVED`, `REJECTED`], `owner_approved`, `customer_approved`, `admin_resolved_by`, `created_at`, `updated_at`)
 
 Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainya diisi dari `AUTH_DB_URL`, `SPACE_DB_URL`, dan `BOOKING_DB_URL`; di cloud, isi `DATABASE_URL` langsung per service. Database `lockinspace` (dari `database/migrations`) belum dipakai service mana pun.

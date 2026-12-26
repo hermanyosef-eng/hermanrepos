@@ -50,7 +50,7 @@ type IdentityStore interface {
 	AttemptOTP(ctx context.Context, id string) (attempts int, err error)
 	ConfirmOTP(ctx context.Context, o models.OTP) (models.User, error)
 
-	CreateKYC(ctx context.Context, k models.KYC) (models.KYC, error)
+	CreateKYC(ctx context.Context, k models.KYC, phone string, phoneUnchanged bool) (models.KYC, error)
 	KYCByUser(ctx context.Context, userID string) ([]models.KYC, error)
 	KYC(ctx context.Context, id string) (models.KYC, error)
 	KYCQueue(ctx context.Context, status string) ([]models.KYCReview, error)

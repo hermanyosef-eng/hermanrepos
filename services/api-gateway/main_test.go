@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -107,5 +108,17 @@ func TestCoAdminTertahanDiGateway(t *testing.T) {
 	gate = ""
 	if got := status("/admin/spaces"); got != http.StatusOK {
 		t.Errorf("setelah password diganti: %d, seharusnya langsung 200", got)
+	}
+}
+
+func TestRouteRoomButuhLogin(t *testing.T) {
+	for route, want := range map[string]bool{
+		"POST /spaces": true, "PATCH /spaces/s1": true, "POST /spaces/s1/rooms": true, "PATCH /rooms/r1": true, "DELETE /rooms/r1": true,
+		"GET /provider/spaces/s1/rooms": true, "GET /spaces/s1/rooms": false, "GET /spaces": false, "POST /spaces/studio/views": false,
+	} {
+		method, path, _ := strings.Cut(route, " ")
+		if got := isPrivate(httptest.NewRequest(method, "/api/v1"+path, nil)); got != want {
+			t.Errorf("%s: butuh login %v, seharusnya %v", route, got, want)
+		}
 	}
 }

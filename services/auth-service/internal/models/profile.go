@@ -23,6 +23,8 @@ type UserView struct {
 	IsSpaceowner bool    `json:"is_spaceowner"`
 	BusinessName *string `json:"business_name"`
 	AvatarURL    *string `json:"avatar_url"`
+
+	RegisteredCountry *string `json:"registered_country"`
 }
 
 // UserSummary dikirim ke service lain lewat endpoint internal.
@@ -33,6 +35,7 @@ type UserSummary struct {
 	BusinessName *string `json:"business_name"`
 	AvatarURL    *string `json:"avatar_url"`
 	KYCVerified  bool    `json:"kyc_verified"` // syarat menerima payout; superadmin tidak perlu KYC
+	RegisteredCountry *string `json:"registered_country"` // space-nya harus di negara ini
 }
 
 // Profile adalah UserView milik user yang sedang login.
@@ -49,7 +52,7 @@ type Profile struct {
 
 func (u User) View() UserView {
 	return UserView{u.ID, u.FullName, u.Username, u.Email, u.Location, u.Phone, u.Role, u.IsActive, u.CreatedAt,
-		u.IsSpaceowner, u.BusinessName, u.AvatarURL}
+		u.IsSpaceowner, u.BusinessName, u.AvatarURL, u.RegisteredCountry}
 }
 
 func (u User) Profile() Profile {
@@ -68,6 +71,8 @@ type ProfileInput struct {
 	Location *string `json:"location" binding:"omitempty,max=1000"`
 	// Nama yang tampil di detail space. Kalau kosong, yang tampil nama user.
 	BusinessName *string `json:"business_name" binding:"omitempty,max=1000"`
+	// Tidak bisa diganti lagi setelah identitas dikirim.
+	RegisteredCountry *string `json:"registered_country" binding:"omitempty,max=8"`
 }
 
 var phoneRe = regexp.MustCompile(`^\+?[0-9][0-9 ()-]{6,18}$`)
@@ -92,6 +97,9 @@ func (in *ProfileInput) Normalize() []string {
 	if in.Phone != nil && *in.Phone != "" && !phoneRe.MatchString(*in.Phone) {
 		errs = append(errs, "Nomor telepon harus 7 sampai 20 karakter, contoh 0812 3456 7890")
 	}
+	if in.RegisteredCountry != nil && !ValidCountry(*in.RegisteredCountry) {
+		errs = append(errs, countryRule)
+	}
 	if in.Location != nil && utf8.RuneCountInString(*in.Location) > 120 {
 		errs = append(errs, "Lokasi maksimal 120 karakter")
 	}
@@ -104,7 +112,7 @@ func (in *ProfileInput) Normalize() []string {
 const (
 	businessNameRule = "Nama brand atau studio harus 2 sampai 120 karakter"
 	locationRequired = "Lokasi wajib diisi"
-	phoneRequired    = "Nomor telepon wajib diisi"
+	PhoneRequired    = "Nomor telepon wajib diisi"
 )
 
 func validBusinessName(s string) bool {
@@ -117,6 +125,8 @@ type SpaceownerInput struct {
 	BusinessName string `json:"business_name" binding:"max=1000"`
 	Location     string `json:"location" binding:"max=1000"`
 	Phone        string `json:"phone" binding:"max=100"`
+	// Diisi service: nomornya sama dengan yang tersimpan, jadi verifikasinya tetap berlaku.
+	PhoneUnchanged bool `json:"-"`
 }
 
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
@@ -129,7 +139,7 @@ func (in *SpaceownerInput) Normalize(current User) []string {
 		errs = append(errs, locationRequired)
 	}
 	if in.Phone == "" && current.Phone == nil {
-		errs = append(errs, phoneRequired)
+		errs = append(errs, PhoneRequired)
 	}
 	return errs
 }

@@ -38,6 +38,9 @@ func (a *Auth) UpdateUser(ctx context.Context, id string, in models.AdminUserInp
 	if err != nil {
 		return before, false, err
 	}
+	if err := lockProfile(before, &in.ProfileInput); err != nil {
+		return before, false, err
+	}
 	u, err = a.users.Update(ctx, id, in)
 	if err != nil {
 		return u, false, err

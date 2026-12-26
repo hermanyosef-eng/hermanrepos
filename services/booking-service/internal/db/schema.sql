@@ -55,3 +55,18 @@ CREATE INDEX IF NOT EXISTS booking_cancellations_unrefunded_idx ON booking_cance
 -- start_time dan end_time tetap UTC; timezone hanya untuk menampilkannya dalam waktu setempat.
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS currency text NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'AUD', 'JPY'));
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'Asia/Jakarta';
+
+-- Bentrok dihitung per room, jadi dua room di satu space bisa dibooking di jam yang sama. Tabel rooms ada di space_db,
+-- jadi kolom ini tanpa foreign key. ID room default sama dengan ID space-nya, sehingga booking lama bisa langsung diisi.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS room_id uuid;
+UPDATE bookings SET room_id = space_id WHERE room_id IS NULL;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'bookings'::regclass AND conname = 'bookings_room_no_overlap') THEN
+        ALTER TABLE bookings ADD CONSTRAINT bookings_room_no_overlap EXCLUDE USING gist (
+            (COALESCE(room_id, space_id)) WITH =,
+            tstzrange(start_time, end_time, '[)') WITH &&
+        ) WHERE (status IN ('PENDING_PAYMENT', 'CONFIRMED'));
+        ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_no_overlap;
+    END IF;
+END $$;

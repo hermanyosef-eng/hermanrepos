@@ -110,8 +110,14 @@ func superadmin(t *testing.T) account {
 // register langsung ke auth-service dengan alasan yang sama.
 func register(t *testing.T, role string) account {
 	t.Helper()
+	return registerIn(t, role, "")
+}
+
+// registerIn mendaftarkan akun di negara tertentu. Kosong berarti negara bawaan.
+func registerIn(t *testing.T, role, country string) account {
+	t.Helper()
 	status, e, err := send(http.MethodPost, authURL+"/api/v1/auth/register", "", map[string]string{
-		"full_name": role + " Uji", "email": strings.ToLower(role + "-" + rand.Text() + "@test.local"), "password": password, "role": role,
+		"full_name": role + " Uji", "email": strings.ToLower(role + "-" + rand.Text() + "@test.local"), "password": password, "role": role, "registered_country": country,
 	})
 	require.NoError(t, err)
 	require.Equal(t, http.StatusCreated, status, e.Message)
@@ -127,6 +133,14 @@ type space struct {
 	ID          string `json:"id"`
 	Slug        string `json:"slug"`
 	IsAvailable bool   `json:"is_available"`
+	Rooms       []room `json:"rooms"`
+}
+
+type room struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Price    int64  `json:"price_per_hour"`
+	IsActive bool   `json:"is_active"`
 }
 
 const pricePerHour = 100_000

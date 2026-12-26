@@ -57,7 +57,7 @@ func (in *ProfileCompletion) Normalize() []string {
 		errs = append(errs, usernameRule)
 	}
 	if in.Phone == "" {
-		errs = append(errs, phoneRequired)
+		errs = append(errs, PhoneRequired)
 	}
 	if in.Location == "" {
 		errs = append(errs, locationRequired)
@@ -122,6 +122,8 @@ func checkIDNumber(country, docType, number string) string {
 type KYCInput struct {
 	Country      string   `json:"country" binding:"max=8"`
 	DocumentType string   `json:"document_type" binding:"max=32"`
+	// Hanya dibutuhkan kalau akunnya belum punya nomor telepon.
+	Phone        string   `json:"phone" binding:"max=100"`
 	IDNumber     string   `json:"id_number" binding:"max=64"`
 	IDDocument   string   `json:"id_document" binding:"max=200"`
 	SelfieWithID string   `json:"selfie_with_id" binding:"max=200"`
@@ -130,6 +132,7 @@ type KYCInput struct {
 
 func (in *KYCInput) Normalize() []string {
 	var errs []string
+	in.Phone = strings.TrimSpace(in.Phone)
 	in.IDNumber = strings.ToUpper(strings.TrimSpace(in.IDNumber))
 	if problem := checkIDNumber(in.Country, in.DocumentType, in.IDNumber); problem != "" {
 		errs = append(errs, problem)

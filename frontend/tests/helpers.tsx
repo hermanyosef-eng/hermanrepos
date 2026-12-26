@@ -70,6 +70,12 @@ export const space: Space = {
   subdistrict: "",
   postal_code: "",
   po_box: "",
+  rooms: [
+    {
+      id: "s1", space_id: "s1", name: "Ruang Gema", category: "music-studio", description: "", area_sqm: 30, capacity: 8,
+      price_per_hour: 175000, min_duration_hours: 1, duration_step_hours: 1, buffer_minutes: 0, is_active: true,
+    },
+  ],
   is_active: true,
   approved_at: "2026-01-02T00:00:00Z",
   is_available: true,

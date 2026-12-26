@@ -33,11 +33,26 @@ func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.Spaceo
 	if errs := in.Normalize(u); len(errs) > 0 {
 		return Session{}, InvalidError(errs)
 	}
+	country := deref(u.RegisteredCountry)
+	if country == "" {
+		country = deref(u.KYCCountry)
+	}
+	if u.KYCSubmitted() && deref(u.KYCCountry) != country {
+		return Session{}, CountryError(models.DocCountryRule)
+	}
+	if in.Phone == "" {
+		in.Phone = savedPhone(u) // Normalize memastikan salah satunya terisi.
+	}
+	if country != "" { // Kosong berarti KYC juga belum ada, dan itu ditolak di bawah.
+		if in.Phone, in.PhoneUnchanged, err = phoneFor(country, in.Phone, u); err != nil {
+			return Session{}, err
+		}
+	}
 	if !u.IsSpaceowner {
 		switch {
 		case !u.IsVerified:
 			return Session{}, ErrEmailUnverified
-		case !u.PhoneVerified || (in.Phone != "" && *u.Phone != in.Phone): // Nomor baru harus diverifikasi dulu.
+		case !u.PhoneVerified || (country != "" && !in.PhoneUnchanged): // Nomor baru harus diverifikasi dulu.
 			return Session{}, ErrPhoneUnverified
 		case !u.KYCSubmitted():
 			return Session{}, ErrKYCMissing

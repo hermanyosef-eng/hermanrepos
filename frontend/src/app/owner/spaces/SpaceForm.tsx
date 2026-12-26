@@ -1,5 +1,7 @@
 "use client";
 
+import { Plus } from "lucide-react";
+import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -7,12 +9,15 @@ import { AddressFields } from "@/components/AddressFields";
 import { FormError } from "@/components/FormError";
 import { LocationFields } from "@/components/LocationFields";
 import { DEFAULT_HOURS, OperatingHoursEditor } from "@/components/OperatingHoursEditor";
+import { emptyRoom, roomBody, RoomFields, type RoomDraft } from "@/components/RoomFields";
 import { SpaceMediaFields, useSpaceMedia } from "@/components/SpaceMedia";
-import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import type { Country } from "@/lib/address";
+import { api, ApiError, setSession, toApiError } from "@/lib/api";
+import { zonesOf } from "@/lib/hours";
 import { toLocation } from "@/lib/maps";
 import { CURRENCY_OF, SYMBOL } from "@/lib/money";
 import { isAdmin } from "@/lib/roles";
-import type { Category, Session, Space } from "@/lib/types";
+import type { Category, Profile, Session, Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
@@ -25,13 +30,18 @@ export function SpaceForm({ id }: { id?: string }) {
   const t = useTranslations("spaces");
   const session = useSession();
   const signedIn = !!session;
-  const [data, setData] = useState<{ categories: Category[]; space?: Space } | null>(null);
+  const [data, setData] = useState<{ categories: Category[]; country: Country; space?: Space } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   useEffect(() => {
     if (!signedIn) return;
-    Promise.all([api<Category[]>("/categories"), id ? api<Space[]>("/provider/spaces") : []])
-      .then(([categories, mine]) => setData({ categories, space: mine.find((s) => s.id === id) }))
+    Promise.all([api<Category[]>("/categories"), api<Profile>("/users/me"), id ? api<Space[]>("/provider/spaces") : []])
+      .then(([categories, { registered_country }, mine]) => {
+        const space = mine.find((s) => s.id === id);
+        const country = space?.country ?? registered_country;
+        if (!country) throw new ApiError("", 403, [], "COUNTRY_UNSET");
+        setData({ categories, country, space });
+      })
       .catch((err: unknown) => {
         const apiErr = toApiError(err);
         if (apiErr.status === 401) setSession(null);
@@ -45,7 +55,7 @@ export function SpaceForm({ id }: { id?: string }) {
     <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4">
       <FormError error={error} />
       {!data && !error && <p role="status">{t("loading")}</p>}
-      {data && <Fields session={session} categories={data.categories} space={data.space} />}
+      {data && <Fields session={session} categories={data.categories} country={data.country} space={data.space} />}
     </div>
   );
 }
@@ -60,8 +70,9 @@ function Card({ title, compact, children }: { title: string; compact?: boolean; 
   );
 }
 
-function Fields({ session, categories, space }: { session: Session; categories: Category[]; space?: Space }) {
+function Fields({ session, categories, country, space }: { session: Session; categories: Category[]; country: Country; space?: Space }) {
   const t = useTranslations("spaces");
+  const roomText = useTranslations("rooms");
   const common = useTranslations("common");
   const upload = useTranslations("upload");
   const categoryName = useCategoryName();
@@ -70,8 +81,11 @@ function Fields({ session, categories, space }: { session: Session; categories: 
   const [kept, setKept] = useState(space?.media ?? []);
   const media = useSpaceMedia(kept);
   const [hours, setHours] = useState(space?.operating_hours ?? DEFAULT_HOURS);
-  const [timezone, setTimezone] = useState(space?.timezone ?? "Asia/Jakarta");
-  const [country, setCountry] = useState(space?.country ?? "ID");
+  const [timezone, setTimezone] = useState(space?.timezone ?? zonesOf(country)[0].value);
+  // Hanya untuk space baru; room di space yang sudah ada diatur di halamannya sendiri.
+  const [rooms, setRooms] = useState<(RoomDraft & { key: number })[]>([]);
+  const currency = CURRENCY_OF[country];
+  const managed = !!space && space.rooms.length > 1;
   const [location, setLocation] = useState({
     latitude: space?.latitude?.toString() ?? "",
     longitude: space?.longitude?.toString() ?? "",
@@ -86,6 +100,9 @@ function Fields({ session, categories, space }: { session: Session; categories: 
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const text = (k: string) => String(data.get(k) ?? "").trim();
+    // Kolom yang disembunyikan karena room-nya lebih dari satu memakai nilai yang tersimpan.
+    const number = (k: "max_capacity" | "price_per_hour" | "min_duration_hours" | "duration_step_hours" | "buffer_minutes") =>
+      Number(data.has(k) ? text(k) : (space?.[k] ?? 0));
     void run(async () => {
       const problem = media.problem();
       if (problem) throw problem;
@@ -103,11 +120,17 @@ function Fields({ session, categories, space }: { session: Session; categories: 
           postal_code: text("postal_code"),
           po_box: text("po_box"),
           area_sqm: Number(text("area_sqm")),
-          max_capacity: Number(text("max_capacity")),
-          price_per_hour: Number(text("price_per_hour")),
-          min_duration_hours: Number(text("min_duration_hours")),
-          duration_step_hours: Number(text("duration_step_hours")),
-          buffer_minutes: Number(text("buffer_minutes")),
+          max_capacity: number("max_capacity"),
+          price_per_hour: number("price_per_hour"),
+          min_duration_hours: number("min_duration_hours"),
+          duration_step_hours: number("duration_step_hours"),
+          buffer_minutes: number("buffer_minutes"),
+          rooms: rooms.map((r) => ({
+            ...roomBody(r),
+            min_duration_hours: number("min_duration_hours"),
+            duration_step_hours: number("duration_step_hours"),
+            buffer_minutes: number("buffer_minutes"),
+          })),
           media: media.media.map(({ media_type, url }) => ({ media_type, url })),
           timezone,
           operating_hours: hours,
@@ -147,7 +170,7 @@ function Fields({ session, categories, space }: { session: Session; categories: 
           </label>
         </Card>
         <Card title={t("cardPlace")}>
-          <AddressFields space={space} country={country} onCountry={setCountry} onTimezone={setTimezone} />
+          <AddressFields space={space} country={country} onTimezone={setTimezone} />
           <div className="sm:col-span-2">
             <LocationFields value={location} onChange={setLocation} />
           </div>
@@ -156,12 +179,61 @@ function Fields({ session, categories, space }: { session: Session; categories: 
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:col-span-5">
         <Card title={t("cardRules")} compact>
           {input("area_sqm", t("area"), { type: "number", min: 0.01, step: "0.01" })}
-          {input("max_capacity", t("capacity"), { type: "number", min: 1 })}
-          {input("price_per_hour", t("price", { currency: SYMBOL[CURRENCY_OF[country]] }), { type: "number", min: 1 })}
-          {input("min_duration_hours", t("minDuration"), { type: "number", min: 1, max: 24, defaultValue: 1 })}
-          {input("duration_step_hours", t("step"), { type: "number", min: 1, max: 24, defaultValue: 1 })}
-          {input("buffer_minutes", t("buffer"), { type: "number", min: 0, max: 240, defaultValue: 0 })}
+          {!managed && rooms.length === 0 && (
+            <>
+              {input("max_capacity", t("capacity"), { type: "number", min: 1 })}
+              {input("price_per_hour", t("price", { currency: SYMBOL[currency] }), { type: "number", min: 1 })}
+            </>
+          )}
+          {!managed && (
+            <>
+              {input("min_duration_hours", t("minDuration"), { type: "number", min: 1, max: 24, defaultValue: 1 })}
+              {input("duration_step_hours", t("step"), { type: "number", min: 1, max: 24, defaultValue: 1 })}
+              {input("buffer_minutes", t("buffer"), { type: "number", min: 0, max: 240, defaultValue: 0 })}
+            </>
+          )}
         </Card>
+        <section className="glass-panel grid grid-cols-1 gap-4 p-5">
+          <div>
+            <h2>{roomText("title")}</h2>
+            <p className="mt-1 text-sm">{roomText(space ? "managedNote" : rooms.length ? "sharedRules" : "intro")}</p>
+          </div>
+          {rooms.map((r, i) => (
+            <fieldset key={r.key} className="min-w-0 border-t border-zinc-900/10 pt-4 dark:border-white/10">
+              <legend className="sr-only">{r.name || roomText("number", { number: i + 1 })}</legend>
+              <RoomFields
+                value={r}
+                onChange={(next) => setRooms((all) => all.map((x) => (x.key === r.key ? { ...next, key: r.key } : x)))}
+                categories={categories}
+                currency={currency}
+              />
+              <button
+                type="button"
+                className="btn-quiet mt-4"
+                aria-label={common("deleteItem", { name: r.name || roomText("number", { number: i + 1 }) })}
+                onClick={() => setRooms((all) => all.filter((x) => x.key !== r.key))}
+              >
+                {common("delete")}
+              </button>
+            </fieldset>
+          ))}
+          {space ? (
+            <Link href={`${LIST}/${space.id}/rooms`} className="btn-quiet justify-self-start">
+              {roomText("manage")}
+            </Link>
+          ) : (
+            rooms.length < 20 && (
+              <button
+                type="button"
+                className="btn-quiet gap-2 justify-self-start"
+                onClick={() => setRooms((all) => [...all, { ...emptyRoom(categories[0]?.slug ?? ""), key: (all.at(-1)?.key ?? 0) + 1 }])}
+              >
+                <Plus className="size-5" strokeWidth={1.75} aria-hidden />
+                {roomText("add")}
+              </button>
+            )
+          )}
+        </section>
         <Card title={t("cardMedia")}>
           <div className="sm:col-span-2">
             <OperatingHoursEditor hours={hours} timezone={timezone} onHours={setHours} onTimezone={setTimezone} />

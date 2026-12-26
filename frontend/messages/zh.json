@@ -1,5 +1,6 @@
 {
   "meta": {
+    "ownerSpaceRooms": "房间管理",
     "home": "LockinSpace：按小时预订工作室和创意空间",
     "homeDescription": "按小时预订音乐工作室、摄影棚、会议室、舞台和播客室。",
     "auth": "登录或注册",
@@ -298,6 +299,8 @@
     "declined": "已拒绝取消 {space}，预订仍然有效。"
   },
   "auth": {
+    "country": "账号所属国家",
+    "countryHint": "手机号、身份证件和空间都必须属于该国家。",
     "signIn": "登录",
     "signUp": "创建账号",
     "registerAs": "注册身份",
@@ -518,6 +521,7 @@
     "kycAction": "查看验证状态"
   },
   "spaces": {
+    "countryLocked": "已锁定为账号所属国家（{country}）。想登记其他国家的空间？请新建该国家的账号。",
     "register": "登记空间",
     "name": "空间名称",
     "description": "描述",
@@ -791,6 +795,12 @@
     "faqs": "常见问题与帮助"
   },
   "errors": {
+    "ROOM_NOT_FOUND": "该房间已不可用，请选择其他房间。",
+    "ROOM_REQUIRED": "请先选择房间",
+    "LAST_ROOM": "空间至少需要一个启用的房间",
+    "ROOM_LIMIT": "一个空间最多50个房间",
+    "COUNTRY_LOCKED": "只能登记账号所属国家的空间。如需登记海外空间，请新建该国家的账号。",
+    "COUNTRY_UNSET": "登记空间前，请先选择账号所属国家并提交身份证件",
     "BANNER_SCHEDULE": "到期时间必须晚于开始时间",
     "BANNER_TOO_SMALL": "横幅图片至少需要 1200 × 400 px",
     "BANNER_TYPE": "横幅图片必须是 JPG、PNG 或 WebP",
@@ -868,6 +878,11 @@
     "PROFILE_COMPLETED": "个人资料已完善"
   },
   "rules": {
+    "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
+    "accountCountry": "账号所属国家必须是印度尼西亚、澳大利亚或日本",
+    "documentAccountCountry": "证件签发国必须与账号所属国家一致",
+    "countryFixed": "账号所属国家已无法更改。其他国家请新建账号。",
+    "roomName": "房间名称须为2至120个字符",
     "bannerTitle": "横幅标题需为 1 到 160 个字符",
     "bannerLink": "链接必须以 https://、http:// 或 / 开头",
     "coAdminLimit": "协管理员不能管理其他管理员账号，请联系超级管理员。",
@@ -938,6 +953,8 @@
     "accountOnlyDigits": "账号只能包含数字"
   },
   "onboarding": {
+    "phone": "手机号",
+    "countryLocked": "与账号所属国家一致。",
     "intro": "出租场地前需要完成四步。可以随时离开，已完成的步骤会保留。",
     "introOwner": "完成以下步骤即可接收预订收入。",
     "loading": "正在加载进度…",
@@ -1116,5 +1133,32 @@
         }
       ]
     }
+  },
+  "rooms": {
+    "title": "此空间的房间",
+    "intro": "如果只有一个房间，可以留空。若各房间分开出租，可在此添加，也可稍后在“管理房间”中添加。",
+    "sharedRules": "上方的时长和间隔规则适用于所有房间，之后可按房间修改。",
+    "managedNote": "添加房间，或修改各房间的价格和容量。",
+    "add": "添加房间",
+    "name": "房间名称",
+    "nameExample": "A房 - 播客",
+    "number": "房间{number}",
+    "area": "面积（m²，可选）",
+    "description": "描述（可选）",
+    "count": "{count}个房间",
+    "from": "{price}/小时起",
+    "manage": "管理房间",
+    "manageOf": "管理{title}的房间",
+    "loading": "正在加载房间…",
+    "choose": "选择房间",
+    "active": "启用",
+    "inactive": "停用",
+    "deactivate": "停用",
+    "deactivateItem": "停用{name}",
+    "activate": "启用",
+    "activateItem": "启用{name}",
+    "saved": "{name}已保存。",
+    "deactivated": "{name}已停止接受预订，已有预订仍然有效。",
+    "activated": "{name}可以再次预订。"
   }
 }

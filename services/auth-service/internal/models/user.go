@@ -54,6 +54,8 @@ type User struct {
 	IsSpaceowner bool      `json:"is_spaceowner"`
 	BusinessName *string   `json:"business_name"`
 	AvatarURL    *string   `json:"avatar_url"`
+	// ID, AU, atau JP. nil sampai user memilihnya atau mengirim identitas; setelah itu telepon, dokumen, dan space-nya terkunci ke negara ini.
+	RegisteredCountry *string `json:"registered_country"`
 	CreatedAt    time.Time `json:"created_at"`
 	// nil berarti password belum pernah diganti.
 	PasswordChangedAt *time.Time `json:"-"`
@@ -62,6 +64,7 @@ type User struct {
 	MustChangePassword bool       `json:"-"`
 	PasswordExpiresAt  *time.Time `json:"-"`
 	KYCStatus          *string    `json:"-"` // status pengajuan terakhir
+	KYCCountry         *string    `json:"-"` // negara dokumen di pengajuan terakhir
 }
 
 type RegisterInput struct {
@@ -70,6 +73,8 @@ type RegisterInput struct {
 	Email    string `json:"email" binding:"max=254"`
 	Password string `json:"password" binding:"max=1024"`
 	Role     string `json:"role" binding:"max=20"`
+	// Hanya untuk PROVIDER. Kosong berarti ID.
+	RegisteredCountry string `json:"registered_country" binding:"max=8"`
 }
 
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
@@ -93,9 +98,15 @@ func (in *RegisterInput) Normalize() []string {
 	// Admin sengaja tidak bisa mendaftar di sini: superadmin dari seed, co_admin dari undangan.
 	switch in.Role {
 	case "RENTER", RoleCustomer:
-		in.Role = RoleCustomer
+		in.Role, in.RegisteredCountry = RoleCustomer, "" // Dipilih saat onboarding.
 	case "PROVIDER", RoleSpaceowner:
 		in.Role = RoleSpaceowner
+		if in.RegisteredCountry == "" {
+			in.RegisteredCountry = "ID"
+		}
+		if !ValidCountry(in.RegisteredCountry) {
+			errs = append(errs, countryRule)
+		}
 	default:
 		errs = append(errs, "Role harus RENTER atau PROVIDER")
 	}

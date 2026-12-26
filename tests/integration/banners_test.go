@@ -48,10 +48,10 @@ func TestBannerHalamanUtama(t *testing.T) {
 	}
 	require.Empty(t, get[[]banner](t, "/banners/active", ""))
 
-	status, e := uploadFile(t, path+"/image", admin.Token, "a.png", pngOf(t, 1199, 400))
+	status, e := uploadFile(t, gatewayURL, path+"/image", admin.Token, "a.png", pngOf(t, 1199, 400))
 	require.Equal(t, http.StatusBadRequest, status)
 	assert.Equal(t, "BANNER_TOO_SMALL", e.code())
-	status, e = uploadFile(t, path+"/image", admin.Token, "a.png", pngOf(t, 1500, 500))
+	status, e = uploadFile(t, gatewayURL, path+"/image", admin.Token, "a.png", pngOf(t, 1500, 500))
 	require.Equal(t, http.StatusCreated, status, e.Message)
 	img := decode[banner](t, e).ImageURL
 

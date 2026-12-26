@@ -248,6 +248,10 @@ func failTarget(c *gin.Context, err error) {
 }
 
 func failUser(c *gin.Context, err error) {
+	if mismatch := services.CountryError(""); errors.As(err, &mismatch) {
+		response.Fail(c, http.StatusBadRequest, "VALIDATION", "Negara akun, nomor telepon, dan dokumen harus sama", mismatch.Error())
+		return
+	}
 	switch {
 	case errors.Is(err, repository.ErrNotFound):
 		response.Fail(c, http.StatusUnauthorized, "UNAUTHORIZED", "Akun tidak ditemukan")

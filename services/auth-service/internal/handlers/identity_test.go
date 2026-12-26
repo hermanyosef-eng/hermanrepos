@@ -132,8 +132,9 @@ func TestKYCSalahFormatDijawab400(t *testing.T) {
 	store := kycStore{users: accounts{byID: map[string]models.User{custID: {ID: custID, Role: models.RoleCustomer, IsActive: true}}}}
 	r := gin.New()
 	IdentityRoutes(r, services.NewIdentity(services.IdentityConfig{KYCDir: t.TempDir()}, store, nil, nil, nil), secret, openGate)
+	phones := map[string]string{"ID": "0812 3456 7890", "AU": "0412 345 678", "JP": "090-1234-5678"}
 	submit := func(country, doc, number string) *httptest.ResponseRecorder {
-		body := fmt.Sprintf(`{"country":%q,"document_type":%q,"id_number":%q,"id_document":"a.png","selfie_with_id":"b.png","photo_360":["c.png","d.png","e.png"]}`, country, doc, number)
+		body := fmt.Sprintf(`{"phone":%q,"country":%q,"document_type":%q,"id_number":%q,"id_document":"a.png","selfie_with_id":"b.png","photo_360":["c.png","d.png","e.png"]}`, phones[country], country, doc, number)
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/kyc/submit", strings.NewReader(body))
 		req.Header.Set("Authorization", bearer(t, custID, models.RoleCustomer))
 		w := httptest.NewRecorder()
@@ -156,4 +157,17 @@ func TestKYCSalahFormatDijawab400(t *testing.T) {
 	for _, tc := range [][3]string{{"ID", "KTP", "3201010101900001"}, {"JP", "MY_NUMBER", "123456789012"}, {"AU", "DRIVER_LICENSE", "12345678"}, {"AU", "PASSPORT", "PA1234567"}} {
 		assert.Contains(t, submit(tc[0], tc[1], tc[2]).Body.String(), "KYC_FILE_NOT_FOUND", "%v", tc)
 	}
+	// Akun Jepang tidak bisa memakai nomor +62, dan akun Indonesia tidak bisa mengirim dokumen Jepang.
+	account := func(country string) {
+		store.users.byID[custID] = models.User{ID: custID, Role: models.RoleCustomer, IsActive: true, RegisteredCountry: &country}
+	}
+	account("JP")
+	phones["JP"] = "+62 812 3456 7890"
+	w := submit("JP", "MY_NUMBER", "123456789012")
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.Contains(t, w.Body.String(), "Nomor telepon harus diawali +81 sesuai negara akun")
+	account("ID")
+	w = submit("JP", "MY_NUMBER", "123456789012")
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.Contains(t, w.Body.String(), "Negara dokumen harus sama dengan negara akun")
 }

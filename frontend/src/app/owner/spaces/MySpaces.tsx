@@ -106,8 +106,14 @@ function SpaceCard({ space: s, onEdit }: { space: Space; onEdit: (part: Editing[
           </div>
           <span className={`shrink-0 ${SPACE_BADGE[status]}`}>{t(`spaces.status-${status}`)}</span>
         </div>
-        <p className="mt-auto text-lg font-semibold tabular-nums">{t("common.perHour", { price: f.money(s.price_per_hour, s.currency) })}</p>
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3">
+          <p className="text-lg font-semibold tabular-nums">{t(s.rooms.length > 1 ? "rooms.from" : "common.perHour", { price: f.money(s.price_per_hour, s.currency) })}</p>
+          <p className="font-semibold">{t("rooms.count", { count: s.rooms.length })}</p>
+        </div>
         <div className="flex flex-wrap gap-2">
+          <Link href={`/owner/spaces/${s.id}/rooms`} className="btn-quiet" aria-label={t("rooms.manageOf", { title: s.title })}>
+            {t("rooms.manage")}
+          </Link>
           <button type="button" className="btn-quiet" aria-label={t("admin.editLocationOf", { title: s.title })} onClick={() => onEdit("location")}>
             {t("spaces.editLocation")}
           </button>
