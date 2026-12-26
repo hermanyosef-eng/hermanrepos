@@ -92,6 +92,10 @@
     "viewSite": "Voir le site",
     "becomeOwner": "Devenir propriétaire",
     "signingOut": "Déconnexion…",
+    "switchToOwner": "Espace propriétaire",
+    "switchToOwnerShort": "Propriétaire",
+    "switchToCustomer": "Mode client",
+    "switchToCustomerShort": "Client",
     "groupCustomer": "Client",
     "groupOwner": "Propriétaire",
     "groupAdmin": "Admin",
@@ -520,7 +524,6 @@
     "finished": "Terminée",
     "cancelProcessing": "Annulation en cours",
     "cancelNote": "La réservation est annulée une fois que le client accepte, et le paiement est enregistré comme remboursement.",
-    "switchToCustomer": "Mode client",
     "kycHold": "Les versements sont suspendus jusqu’à la vérification de ton identité.",
     "kycAction": "Voir ta vérification"
   },

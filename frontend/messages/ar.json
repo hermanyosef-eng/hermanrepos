@@ -92,6 +92,10 @@
     "viewSite": "عرض الموقع",
     "becomeOwner": "كن مالك مساحة",
     "signingOut": "جارٍ تسجيل الخروج…",
+    "switchToOwner": "وضع المالك",
+    "switchToOwnerShort": "المالك",
+    "switchToCustomer": "وضع العميل",
+    "switchToCustomerShort": "العميل",
     "groupCustomer": "العميل",
     "groupOwner": "مالك المساحة",
     "groupAdmin": "المشرف",
@@ -520,7 +524,6 @@
     "finished": "انتهت",
     "cancelProcessing": "الإلغاء قيد المعالجة",
     "cancelNote": "يُلغى الحجز بعد موافقة العميل، وتُسجَّل الدفعة كاسترداد.",
-    "switchToCustomer": "وضع العميل",
     "kycHold": "المدفوعات معلّقة حتى يتم التحقق من هويتك.",
     "kycAction": "عرض حالة التحقق"
   },

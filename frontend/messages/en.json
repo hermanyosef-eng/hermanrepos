@@ -92,6 +92,10 @@
     "viewSite": "View website",
     "becomeOwner": "Become a space owner",
     "signingOut": "Signing out…",
+    "switchToOwner": "Space Owner",
+    "switchToOwnerShort": "Owner",
+    "switchToCustomer": "Customer View",
+    "switchToCustomerShort": "Customer",
     "groupCustomer": "Customer",
     "groupOwner": "Space Owner",
     "groupAdmin": "Admin",
@@ -520,7 +524,6 @@
     "finished": "Finished",
     "cancelProcessing": "Cancellation in progress",
     "cancelNote": "The booking is cancelled once the customer approves, and the payment is recorded as a refund.",
-    "switchToCustomer": "Customer View",
     "kycHold": "Payouts are on hold until your identity is verified.",
     "kycAction": "Check your verification"
   },

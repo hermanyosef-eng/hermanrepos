@@ -7,6 +7,7 @@ import { OwnerShell } from "@/app/owner/OwnerShell";
 import { AccountMenu } from "@/components/AccountMenu";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Providers } from "@/components/Providers";
+import { SiteHeader } from "@/components/SiteHeader";
 import { setSession } from "@/lib/api";
 import type { Balance, User } from "@/lib/types";
 import { customer, inLocale, MESSAGES, render, stubApi } from "./helpers";
@@ -49,11 +50,11 @@ test("dropdown akun dikelompokkan, tanpa Pesan dan Tiket bantuan", () => {
   expect(plain.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], "Space Owner": ["/owner/onboarding"], Akun: ["/profile", "Keluar"] });
   expect(plain.heading).toHaveClass("text-[11px]", "uppercase", "tracking-wider", "text-zinc-400");
   const upgraded = groups({ role: "customer", is_spaceowner: true });
-  expect(upgraded.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], "Space Owner": ["/owner/dashboard"], Akun: ["/profile", "Keluar"] });
+  expect(upgraded.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], Akun: ["/profile", "Keluar"] });
   const owner = groups({ role: "spaceowner", is_spaceowner: true });
-  expect(owner.out).toEqual({ "Space Owner": ["/owner/dashboard"], Akun: ["/profile", "Keluar"] });
+  expect(owner.out).toEqual({ Akun: ["/profile", "Keluar"] });
   const admin = groups({ role: "superadmin", is_spaceowner: true });
-  expect(admin.out).toEqual({ Admin: ["/admin"], "Space Owner": ["/owner/dashboard"], Akun: ["/admin/profile", "Keluar"] });
+  expect(admin.out).toEqual({ Admin: ["/admin"], Akun: ["/admin/profile", "Keluar"] });
   for (const { links } of [plain, upgraded, owner, admin]) {
     expect(links).not.toContain("/messages");
     expect(links).not.toContain("/help/tickets");
@@ -76,14 +77,15 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   const aside = screen.getByRole("complementary");
   expect(aside).toHaveClass("glass-panel", "sticky");
   expect(aside.parentElement!.firstElementChild).toBe(aside);
-  expect(within(aside).getByRole("link", { name: "Mode Customer" })).toHaveAttribute("href", "/");
-  expect(within(aside).getByRole("button", { name: "Keluar" })).toBeInTheDocument();
+  // Selain logo, isi sidebar hanya menu modul.
+  expect(within(aside).getAllByRole("link")).toHaveLength(5);
+  expect(within(aside).queryByRole("button")).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
   const drawer = screen.getByRole("dialog", { name: MESSAGES.id.owner.sections });
   expect(drawer).toHaveClass("start-0");
   expect(drawer).not.toHaveClass("end-0");
-  expect(within(drawer).getByRole("link", { name: "Mode Customer" })).toHaveAttribute("href", "/");
+  expect(within(drawer).queryByRole("link", { name: "Customer View" })).not.toBeInTheDocument();
   fireEvent.click(within(drawer).getByRole("link", { name: "Spaces saya" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   unmount();
@@ -96,6 +98,47 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   expect(left.parentElement!.firstElementChild).toBe(left);
   fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
   expect(screen.getByRole("dialog")).toHaveClass("start-0");
+});
+
+/** Tombol pindah mode harus tepat sebelum garis pemisah, lalu Pesan, lalu lonceng. */
+function expectBesideMailbox(button: HTMLElement) {
+  const divider = button.nextElementSibling!;
+  expect(divider).toHaveClass("h-5", "w-px", "bg-zinc-300/60", "dark:bg-white/15", "mx-1");
+  expect(divider.nextElementSibling).toBe(screen.getByRole("link", { name: "Pesan" }));
+  expect(divider.nextElementSibling!.nextElementSibling).toContainElement(screen.getByRole("button", { name: "Notifikasi" }));
+}
+
+test.each<[string, Partial<User>, boolean]>([
+  ["customer", { is_spaceowner: false }, false],
+  ["customer yang juga space owner", { is_spaceowner: true }, true],
+  ["superadmin", { role: "superadmin" }, true],
+  ["co-admin", { role: "co_admin" }, true],
+])("navbar publik: tombol Space Owner untuk %s", async (_name, user, shown) => {
+  setSession({ ...customer, user: { ...customer.user, ...user } });
+  stubApi({ ...INBOX, "GET /admin/notifications": { count: 0, cancellations: [] } });
+  render(<Providers><SiteHeader /></Providers>);
+  await screen.findByRole("link", { name: "Pesan" });
+  const button = screen.queryByRole("link", { name: "Space Owner" });
+  if (!shown) return expect(button).toBeNull();
+  expect(button).toHaveAttribute("href", "/owner/dashboard");
+  expect(button).toHaveClass("glass-pill");
+  expectBesideMailbox(button!);
+});
+
+test("navbar publik: tamu tidak melihat tombol pindah mode", () => {
+  render(<Providers><SiteHeader /></Providers>);
+  expect(screen.queryByRole("link", { name: "Space Owner" })).not.toBeInTheDocument();
+});
+
+test.each(["/owner/dashboard", "/owner/spaces", "/owner/spaces/new", "/owner/profile"])("top bar %s: Customer View mengarah ke /", async (path) => {
+  goTo(path);
+  setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } });
+  stubApi(OWNER_API);
+  render(<Providers><OwnerShell>Isi</OwnerShell></Providers>);
+  const button = await screen.findByRole("link", { name: "Customer View" });
+  expect(button).toHaveAttribute("href", "/");
+  expect(button.closest("header")).not.toBeNull();
+  expectBesideMailbox(button);
 });
 
 const wallet: Balance = {

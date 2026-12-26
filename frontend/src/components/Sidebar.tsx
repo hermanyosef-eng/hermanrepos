@@ -21,8 +21,8 @@ export interface SidebarProps {
     count?: number;
     countLabel?: string;
   }[];
-  /** Jalan keluar ke website biasa. prominent memberinya bentuk tombol. */
-  back: { label: string; icon: LucideIcon; prominent?: boolean };
+  /** Tautan ke website dan tombol keluar di kaki sidebar. Tanpa ini sidebar hanya berisi menu; keluar lewat menu akun. */
+  back?: { label: string; icon: LucideIcon };
   onNavigate?: () => void;
 }
 
@@ -59,15 +59,19 @@ export function Sidebar({ label, home, badge, items, back, onNavigate }: Sidebar
         </ul>
       </nav>
 
-      <div className="relative grid gap-1 border-t border-zinc-900/10 pt-3 dark:border-white/10">
-        <Link href="/" onClick={onNavigate} className={back.prominent ? "btn-quiet mb-1 min-h-11 w-full justify-start gap-3" : ITEM}>
-          <back.icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
-          <span className="min-w-0 flex-1 leading-tight">{back.label}</span>
-        </Link>
-        <button type="button" disabled={busy} onClick={logout} className={`${ITEM} disabled:opacity-45`}>
-          <LogOut className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
-          {busy ? t("signingOut") : t("signOut")}
-        </button>
+      <div className={`relative grid gap-1 border-t border-zinc-900/10 pt-3 dark:border-white/10 ${back ? "" : onNavigate ? "sm:hidden" : "hidden"}`}>
+        {back && (
+          <>
+            <Link href="/" onClick={onNavigate} className={ITEM}>
+              <back.icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+              <span className="min-w-0 flex-1 leading-tight">{back.label}</span>
+            </Link>
+            <button type="button" disabled={busy} onClick={logout} className={`${ITEM} disabled:opacity-45`}>
+              <LogOut className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
+              {busy ? t("signingOut") : t("signOut")}
+            </button>
+          </>
+        )}
         {/* Di layar yang lebih lebar keduanya ada di top bar. */}
         {onNavigate && (
           <div className="mt-2 flex items-center gap-2 px-2 sm:hidden">

@@ -92,6 +92,10 @@
     "viewSite": "サイトを見る",
     "becomeOwner": "スペースオーナーになる",
     "signingOut": "ログアウト中…",
+    "switchToOwner": "オーナーモード",
+    "switchToOwnerShort": "オーナー",
+    "switchToCustomer": "利用者モード",
+    "switchToCustomerShort": "利用者",
     "groupCustomer": "利用者",
     "groupOwner": "オーナー",
     "groupAdmin": "管理者",
@@ -520,7 +524,6 @@
     "finished": "終了",
     "cancelProcessing": "キャンセル手続き中",
     "cancelNote": "利用者が承認するとキャンセルが成立し、支払いは返金として記録されます。",
-    "switchToCustomer": "利用者モード",
     "kycHold": "本人確認が完了するまで、売上の支払いは保留されます。",
     "kycAction": "確認状況を見る"
   },
