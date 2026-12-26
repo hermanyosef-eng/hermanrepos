@@ -20,16 +20,29 @@ func TestRegisterInputNormalize(t *testing.T) {
 }
 
 func TestRegisterRoleLama(t *testing.T) {
-	in := RegisterInput{FullName: "Raka", Email: "a@b.co", Password: "rahasia123", Role: "PROVIDER"}
-	if errs := in.Normalize(); len(errs) != 0 || in.Role != RoleSpaceowner {
-		t.Fatalf("PROVIDER harus menjadi spaceowner: %v %q", errs, in.Role)
+	in := RegisterInput{FullName: "Raka Pratama", OwnerDisplayName: " Studio  Ruang Kreatif ", Email: "a@b.co", Password: "rahasia123", Role: "PROVIDER"}
+	if errs := in.Normalize(); len(errs) != 0 || in.Role != RoleCustomer || !in.IsSpaceowner {
+		t.Fatalf("PROVIDER harus menjadi customer yang juga space owner: %v %+v", errs, in)
+	}
+	if in.FullName != "Raka Pratama" || in.OwnerDisplayName != "Studio Ruang Kreatif" {
+		t.Fatalf("nama asli dan nama toko tertukar: %+v", in)
 	}
 	if in.RegisteredCountry != "ID" {
 		t.Fatalf("negara bawaan harus ID, dapat %q", in.RegisteredCountry)
 	}
-	in.RegisteredCountry = "US"
+	in.RegisteredCountry, in.Role = "US", "PROVIDER"
 	if errs := in.Normalize(); len(errs) != 1 {
 		t.Fatalf("negara di luar daftar harus ditolak: %v", errs)
+	}
+	for _, brand := range []string{"", "A", "<b>Studio</b>", "LockinSpace Official"} {
+		in := RegisterInput{FullName: "Raka", OwnerDisplayName: brand, Email: "a@b.co", Password: "rahasia123", Role: "PROVIDER"}
+		if errs := in.Normalize(); len(errs) != 1 {
+			t.Errorf("nama toko %q harus ditolak dengan 1 alasan: %v", brand, errs)
+		}
+	}
+	renter := RegisterInput{FullName: "Raka", OwnerDisplayName: "Studio", Email: "a@b.co", Password: "rahasia123", Role: "RENTER"}
+	if errs := renter.Normalize(); len(errs) != 0 || renter.IsSpaceowner || renter.OwnerDisplayName != "" {
+		t.Errorf("RENTER tidak punya nama toko: %v %+v", errs, renter)
 	}
 }
 

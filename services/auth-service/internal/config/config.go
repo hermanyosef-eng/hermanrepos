@@ -18,7 +18,11 @@ type Mail struct {
 }
 
 // DefaultAccount adalah akun bawaan untuk development, dibaca dari <PREFIX>_USERNAME dan <PREFIX>_PASSWORD.
-type DefaultAccount struct{ Name, Username, Password, Role string }
+// DefaultAccount: Name adalah nama asli. OwnerName terisi berarti akunnya juga space owner. OldName adalah Name di seed lama.
+type DefaultAccount struct {
+	Name, Username, Password, Role   string
+	OwnerName, CustomerName, OldName string
+}
 
 // OAuthClient kosong berarti provider itu belum disambungkan.
 type OAuthClient struct{ ID, Secret string }
@@ -58,9 +62,10 @@ func Load() (Config, error) {
 		SpaceServiceURL:   strings.TrimRight(l.must("SPACE_SERVICE_URL"), "/"),
 		BookingServiceURL: strings.TrimRight(l.must("BOOKING_SERVICE_URL"), "/"),
 		DefaultAccounts: []DefaultAccount{
-			{"Admin", os.Getenv("ADMIN_USERNAME"), os.Getenv("ADMIN_PASSWORD"), "superadmin"},
-			{"Space Owner", os.Getenv("SPACEOWNER_USERNAME"), os.Getenv("SPACEOWNER_PASSWORD"), "spaceowner"},
-			{"Customer", os.Getenv("CUSTOMER_USERNAME"), os.Getenv("CUSTOMER_PASSWORD"), "customer"},
+			{Name: "Admin", Username: os.Getenv("ADMIN_USERNAME"), Password: os.Getenv("ADMIN_PASSWORD"), Role: "superadmin"},
+			{Name: "Raka Pratama", Username: os.Getenv("SPACEOWNER_USERNAME"), Password: os.Getenv("SPACEOWNER_PASSWORD"), Role: "customer",
+				OwnerName: "Studio Ruang Kreatif", CustomerName: "Raka P.", OldName: "Space Owner"},
+			{Name: "Customer", Username: os.Getenv("CUSTOMER_USERNAME"), Password: os.Getenv("CUSTOMER_PASSWORD"), Role: "customer"},
 		},
 		SeedDemo: os.Getenv("SEED_DEMO_DATA") == "true", SeedFile: os.Getenv("SEED_FILE"),
 		Mail: Mail{

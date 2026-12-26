@@ -80,7 +80,9 @@ func (a *Auth) SeedAdmin(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	created, err := a.users.SeedAccount(ctx, "LockinSpace Admin", "", models.NormalizeLogin(a.cfg.AdminEmail), string(hash), models.RoleSuperadmin)
+	created, err := a.users.SeedAccount(ctx, models.SeedAccount{
+		FullName: "LockinSpace Admin", Email: models.NormalizeLogin(a.cfg.AdminEmail), Role: models.RoleSuperadmin,
+	}, string(hash))
 	if created {
 		slog.Info("akun admin dibuat dari ADMIN_SEED_EMAIL")
 	}
@@ -92,7 +94,7 @@ func (a *Auth) Register(ctx context.Context, in models.RegisterInput) (Session, 
 	if err != nil {
 		return Session{}, err
 	}
-	u, err := a.users.Create(ctx, in.FullName, in.Username, in.Email, string(hash), in.Role, in.RegisteredCountry)
+	u, err := a.users.Create(ctx, in, string(hash))
 	if err != nil {
 		return Session{}, err
 	}

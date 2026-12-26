@@ -17,8 +17,12 @@ const MAX_BYTES = 5 * MB; // Sama dengan MaxAvatarBytes di auth-service.
 
 interface Props {
   profile: Profile;
-  /** Nama yang dilihat user lain di mode ini, tampil sebagai judul di atas nama aslinya. */
-  alias: string | null;
+  /** Nama utama di mode ini. */
+  title: string;
+  /** Nama asli, kalau judulnya alias. */
+  subtitle?: string;
+  /** Sumber inisial selama belum ada foto. */
+  initialsFrom: string;
   badge: string;
   /** Keterangan akun sesuai mode. */
   children: ReactNode;
@@ -28,7 +32,7 @@ interface Props {
 }
 
 /** Foto profil langsung diupload begitu dipilih; preview-nya tampil selama menunggu. */
-export function AvatarEditor({ profile, alias, badge, children, onChanged, onBusy }: Props) {
+export function AvatarEditor({ profile, title, subtitle, initialsFrom, badge, children, onChanged, onBusy }: Props) {
   const t = useTranslations("profile");
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -85,14 +89,14 @@ export function AvatarEditor({ profile, alias, badge, children, onChanged, onBus
     <section className="glass-panel grid gap-4 p-6 sm:p-8 [&>[role=status]:empty]:-mt-4">
       <div className="flex flex-wrap items-center gap-5">
         <span className={`transition-opacity duration-300 ${busy ? "opacity-60" : ""}`}>
-          <Avatar name={profile.name} url={preview ?? profile.avatar_url} size="lg" />
+          <Avatar name={initialsFrom} url={preview ?? profile.avatar_url} size="lg" />
         </span>
         <div className="grid min-w-0 flex-1 basis-56 gap-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 className="wrap-anywhere">{alias ?? profile.name}</h2>
+            <h2 className="wrap-anywhere">{title}</h2>
             <span className="badge-brand">{badge}</span>
           </div>
-          {alias && <p>{profile.name}</p>}
+          {subtitle && <p>{subtitle}</p>}
           <p className="text-sm text-zinc-500 dark:text-zinc-400">{t("photoHint")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className="btn-quiet" disabled={busy} onClick={() => input.current?.click()}>

@@ -254,7 +254,7 @@ describe("wizard space owner", () => {
     expect(await screen.findByText("••••••7890")).toBeInTheDocument();
     expect(bodyOf(mock, "/link")).toEqual({ bank_code: "BCA", account_number: "1234567890" });
 
-    type(/^Nama alias host/, "Studio Raka");
+    type(/^Nama Toko/, "Studio Raka");
     fireEvent.click(screen.getByRole("button", { name: "Aktifkan Space Owner" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/dashboard"));
     expect(bodyOf(mock, "/become-spaceowner")).toEqual({ owner_display_name: "Studio Raka", location: "Bandung" });

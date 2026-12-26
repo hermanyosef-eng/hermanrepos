@@ -48,7 +48,8 @@
     "adminCategories": "Space categories",
     "ownerCheckin": "Scan check-in",
     "ownerReviews": "Reviews",
-    "adminCareers": "Careers"
+    "adminCareers": "Careers",
+    "ownerProfile": "Store profile"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -404,8 +405,15 @@
     "legalLocked": "Locked because your identity is verified. Contact an admin to change it.",
     "customerAlias": "Customer alias (public)",
     "customerAliasHint": "People see this name on your reviews and in chat. Your legal name stays private.",
-    "ownerAlias": "Host alias or studio brand",
-    "ownerAliasHint": "Renters see this name on your spaces, review replies and chat, not your legal name."
+    "ownerAlias": "Store or studio brand name",
+    "ownerAliasHint": "Renters see this name on your spaces, review replies and chat, not your legal name.",
+    "brandDefault": "If left empty, renters see {name}.",
+    "brandMissing": "No store name yet",
+    "brandSave": "Save store name",
+    "brandSaved": "Store name saved.",
+    "legalShort": "Legal name: {name}",
+    "legalManage": "Manage your legal identity in the Customer Profile",
+    "legalManageAdmin": "Manage your legal identity in the Admin Profile"
   },
   "messages": {
     "title": "Messages",
@@ -541,7 +549,7 @@
   },
   "spaces": {
     "hostName": "Public host name",
-    "hostNameHint": "Optional. Leave empty to use the host name from your profile.",
+    "hostNameHint": "Optional. Leave empty to use the store name from your profile.",
     "hostNameAdminHint": "Customers see this name. Your admin account never appears.",
     "countryLocked": "Locked to your account country ({country}). Want to list a space in another country? Create a new overseas account.",
     "register": "List a space",
@@ -1096,7 +1104,7 @@
     "reviewPhotos": "Up to 3 photos per review",
     "reviewReply": "Replies must be 1 to 1,000 characters",
     "customerAlias": "Customer alias must be 2 to 80 characters",
-    "hostAlias": "Host name must be 2 to 100 characters",
+    "hostAlias": "Store or host name must be 2 to 100 characters",
     "aliasMarkup": "Public names can’t contain angle brackets",
     "aliasReserved": "Public names can’t use the LockinSpace name",
     "careerTitle": "Job title must be 2 to 150 characters",

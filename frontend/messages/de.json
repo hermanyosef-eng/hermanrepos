@@ -48,7 +48,8 @@
     "adminCategories": "Raumkategorien",
     "ownerCheckin": "Check-in scannen",
     "ownerReviews": "Bewertungen",
-    "adminCareers": "Karriere"
+    "adminCareers": "Karriere",
+    "ownerProfile": "Shop-Profil"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -404,8 +405,15 @@
     "legalLocked": "Gesperrt, weil deine Identität bestätigt ist. Wende dich für Änderungen an einen Admin.",
     "customerAlias": "Kundenname (öffentlich)",
     "customerAliasHint": "Dieser Name steht bei deinen Bewertungen und im Chat. Dein rechtlicher Name bleibt privat.",
-    "ownerAlias": "Anbietername oder Studiomarke",
-    "ownerAliasHint": "Kunden sehen diesen Namen bei deinen Räumen, in Antworten auf Bewertungen und im Chat, nicht deinen rechtlichen Namen."
+    "ownerAlias": "Name des Shops oder Studios",
+    "ownerAliasHint": "Kunden sehen diesen Namen bei deinen Räumen, in Antworten auf Bewertungen und im Chat, nicht deinen rechtlichen Namen.",
+    "brandDefault": "Wenn das Feld leer ist, sehen Kunden {name}.",
+    "brandMissing": "Noch kein Shopname",
+    "brandSave": "Shopnamen speichern",
+    "brandSaved": "Shopname gespeichert.",
+    "legalShort": "Rechtlicher Name: {name}",
+    "legalManage": "Rechtliche Identität im Kundenprofil verwalten",
+    "legalManageAdmin": "Rechtliche Identität im Admin-Profil verwalten"
   },
   "messages": {
     "title": "Nachrichten",
@@ -541,7 +549,7 @@
   },
   "spaces": {
     "hostName": "Öffentlicher Anbietername",
-    "hostNameHint": "Optional. Leer lassen, um den Anbieternamen aus deinem Profil zu verwenden.",
+    "hostNameHint": "Optional. Leer lassen, um den Shopnamen aus deinem Profil zu verwenden.",
     "hostNameAdminHint": "Kunden sehen diesen Namen. Dein Admin-Konto erscheint nie.",
     "countryLocked": "Auf das Land deines Kontos ({country}) festgelegt. Space in einem anderen Land? Erstell dafür ein neues Konto.",
     "register": "Raum eintragen",
@@ -1096,7 +1104,7 @@
     "reviewPhotos": "Höchstens 3 Fotos pro Bewertung",
     "reviewReply": "Antworten brauchen 1 bis 1.000 Zeichen",
     "customerAlias": "Der Kundenname muss 2 bis 80 Zeichen lang sein",
-    "hostAlias": "Der Anbietername muss 2 bis 100 Zeichen lang sein",
+    "hostAlias": "Der Shop- oder Anbietername muss 2 bis 100 Zeichen lang sein",
     "aliasMarkup": "Öffentliche Namen dürfen keine spitzen Klammern enthalten",
     "aliasReserved": "Öffentliche Namen dürfen nicht „LockinSpace“ enthalten",
     "careerTitle": "Die Stellenbezeichnung muss 2 bis 150 Zeichen lang sein",

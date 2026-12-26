@@ -48,7 +48,8 @@
     "adminCategories": "空间类别",
     "ownerCheckin": "扫码签到",
     "ownerReviews": "评价",
-    "adminCareers": "招聘"
+    "adminCareers": "招聘",
+    "ownerProfile": "店铺资料"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -404,8 +405,15 @@
     "legalLocked": "身份已验证，姓名已锁定。如需修改，请联系管理员。",
     "customerAlias": "租客昵称（公开显示）",
     "customerAliasHint": "评价和聊天中会显示此名称，你的真实姓名不会公开。",
-    "ownerAlias": "场地主昵称或工作室品牌",
-    "ownerAliasHint": "租客会在空间页面、评价回复和聊天中看到此名称，而不是你的真实姓名。"
+    "ownerAlias": "店铺名称／工作室品牌",
+    "ownerAliasHint": "租客会在空间页面、评价回复和聊天中看到此名称，而不是你的真实姓名。",
+    "brandDefault": "留空时显示 {name}。",
+    "brandMissing": "尚未填写店铺名称",
+    "brandSave": "保存店铺名称",
+    "brandSaved": "店铺名称已保存。",
+    "legalShort": "真实姓名：{name}",
+    "legalManage": "在租客资料中管理法定身份",
+    "legalManageAdmin": "在管理员资料中管理法定身份"
   },
   "messages": {
     "title": "消息",
@@ -541,7 +549,7 @@
   },
   "spaces": {
     "hostName": "公开显示的场地主名称",
-    "hostNameHint": "可选。留空则使用你个人资料中的场地主名称。",
+    "hostNameHint": "可选。留空则使用你资料中的店铺名称。",
     "hostNameAdminHint": "客户看到的是此名称，你的管理员账号不会显示。",
     "countryLocked": "已锁定为账号所属国家（{country}）。想登记其他国家的空间？请新建该国家的账号。",
     "register": "登记空间",
@@ -1096,7 +1104,7 @@
     "reviewPhotos": "每条评价最多 3 张照片",
     "reviewReply": "回复须为 1 到 1,000 个字符",
     "customerAlias": "租客昵称须为 2 到 80 个字符",
-    "hostAlias": "场地主名称须为 2 到 100 个字符",
+    "hostAlias": "店铺或场地主名称须为 2 到 100 个字符",
     "aliasMarkup": "公开名称不能包含尖括号",
     "aliasReserved": "公开名称不能使用 LockinSpace 字样",
     "careerTitle": "职位名称须为 2 到 150 个字符",

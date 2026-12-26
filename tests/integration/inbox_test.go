@@ -68,7 +68,7 @@ func TestPesanSampaiNotifikasi(t *testing.T) {
 	assert.Equal(t, owner.User.ID, c.OwnerID)
 	assert.Equal(t, c.ID, decode[conversation](t, call(t, http.StatusOK, http.MethodPost, "/conversations", customer.Token, start)).ID, "thread yang sama dipakai lagi")
 	assert.Empty(t, get[[]conversation](t, "/conversations", owner.Token), "thread kosong belum terlihat pemilik")
-	call(t, http.StatusForbidden, http.MethodPost, "/conversations", owner.Token, start)
+	call(t, http.StatusConflict, http.MethodPost, "/conversations", owner.Token, start)
 
 	path, link := "/conversations/"+c.ID+"/messages", "/messages?c="+c.ID
 	call(t, http.StatusCreated, http.MethodPost, path, customer.Token, map[string]string{"body": " Boleh bawa drum? "})

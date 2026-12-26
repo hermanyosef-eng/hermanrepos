@@ -48,7 +48,8 @@
     "adminCategories": "Kategori space",
     "ownerCheckin": "Scan check-in",
     "ownerReviews": "Ulasan",
-    "adminCareers": "Careers"
+    "adminCareers": "Careers",
+    "ownerProfile": "Profil toko"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -404,8 +405,15 @@
     "legalLocked": "Terkunci karena identitasmu sudah terverifikasi. Hubungi admin untuk mengubahnya.",
     "customerAlias": "Nama alias customer (tampil publik)",
     "customerAliasHint": "Nama ini yang terlihat saat kamu memberi ulasan dan chat. Nama aslimu tetap aman di sistem.",
-    "ownerAlias": "Nama alias host atau brand studio",
-    "ownerAliasHint": "Nama ini yang dilihat penyewa di halaman space, balasan ulasan, dan chat, bukan nama aslimu."
+    "ownerAlias": "Nama Toko / Brand Studio",
+    "ownerAliasHint": "Nama ini yang dilihat penyewa di halaman space, balasan ulasan, dan chat, bukan nama aslimu.",
+    "brandDefault": "Kalau kosong, yang tampil {name}.",
+    "brandMissing": "Nama toko belum diisi",
+    "brandSave": "Simpan nama toko",
+    "brandSaved": "Nama toko disimpan.",
+    "legalShort": "Nama asli: {name}",
+    "legalManage": "Kelola identitas legal di Profil Customer",
+    "legalManageAdmin": "Kelola identitas legal di Profil Admin"
   },
   "messages": {
     "title": "Pesan",
@@ -541,7 +549,7 @@
   },
   "spaces": {
     "hostName": "Nama host tampil di publik",
-    "hostNameHint": "Opsional. Kosongkan untuk memakai nama host di profilmu.",
+    "hostNameHint": "Opsional. Kosongkan untuk memakai nama toko di profilmu.",
     "hostNameAdminHint": "Nama ini yang dilihat customer. Akun adminmu tidak pernah tampil.",
     "countryLocked": "Terkunci ke negara akun Anda ({country}). Ingin mendaftarkan space di negara lain? Buat akun overseas baru.",
     "register": "Daftarkan space",
@@ -1096,7 +1104,7 @@
     "reviewPhotos": "Foto ulasan maksimal 3",
     "reviewReply": "Balasan harus 1 sampai 1.000 karakter",
     "customerAlias": "Nama alias customer harus 2 sampai 80 karakter",
-    "hostAlias": "Nama host harus 2 sampai 100 karakter",
+    "hostAlias": "Nama toko atau host harus 2 sampai 100 karakter",
     "aliasMarkup": "Nama alias tidak boleh berisi tanda kurung sudut",
     "aliasReserved": "Nama alias tidak boleh memakai nama LockinSpace",
     "careerTitle": "Judul lowongan harus 2 sampai 150 karakter",

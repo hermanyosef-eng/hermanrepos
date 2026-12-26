@@ -80,10 +80,12 @@ type ProfileInput struct {
 	Location *string `json:"location" binding:"omitempty,max=1000"`
 	// Nama di ulasan dan chat sebagai customer. Kalau kosong, yang tampil nama asli yang disingkat.
 	CustomerDisplayName *string `json:"customer_display_name" binding:"omitempty,max=1000"`
-	// Nama di halaman space, balasan ulasan, dan chat sebagai pemilik space. Kalau kosong, yang tampil DefaultHost.
+	// Nama di halaman space, balasan ulasan, dan chat sebagai pemilik space. Kalau kosong, yang tampil DefaultHost, atau OfficialName untuk admin.
 	OwnerDisplayName *string `json:"owner_display_name" binding:"omitempty,max=1000"`
 	// Tidak bisa diganti lagi setelah identitas dikirim.
 	RegisteredCountry *string `json:"registered_country" binding:"omitempty,max=8"`
+	// Diisi handler: pemilik profilnya admin, jadi nama brand-nya boleh memuat LockinSpace.
+	Official bool `json:"-"`
 }
 
 var phoneRe = regexp.MustCompile(`^\+?[0-9][0-9 ()-]{6,18}$`)
@@ -119,8 +121,8 @@ func (in *ProfileInput) Normalize() []string {
 	if in.Location != nil && utf8.RuneCountInString(*in.Location) > 120 {
 		errs = append(errs, "Lokasi maksimal 120 karakter")
 	}
-	errs = append(errs, checkAlias(deref(in.CustomerDisplayName), maxCustomerAlias, customerAliasRule)...)
-	return append(errs, checkAlias(deref(in.OwnerDisplayName), maxHostAlias, hostAliasRule)...)
+	errs = append(errs, checkAlias(deref(in.CustomerDisplayName), maxCustomerAlias, customerAliasRule, false)...)
+	return append(errs, checkAlias(deref(in.OwnerDisplayName), maxHostAlias, hostAliasRule, in.Official)...)
 }
 
 const (

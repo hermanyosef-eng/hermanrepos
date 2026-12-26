@@ -40,7 +40,7 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
     try {
       const session = await api<Session>(register ? "/auth/register" : "/auth/login", { method: "POST", body });
       setSession(session);
-      router.push(next ?? (session.user.role === "spaceowner" ? (register ? "/owner/onboarding" : "/owner/dashboard") : "/explore"));
+      router.push(next ?? (session.user.is_spaceowner ? (register ? "/owner/onboarding" : "/owner/dashboard") : "/explore"));
     } catch (err) {
       setError(toApiError(err));
       setBusy(false);
@@ -72,9 +72,17 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
             </CountrySelect>
           )}
           <label className="field">
-            {t("common.fullName")}
+            {t("profile.legalName")}
             <input name="full_name" required minLength={2} maxLength={100} autoComplete="name" className="glass-input" />
+            <span className="field-hint">{t("profile.legalHint")}</span>
           </label>
+          {role === "PROVIDER" && (
+            <label className="field">
+              {t("profile.ownerAlias")}
+              <input name="owner_display_name" required minLength={2} maxLength={100} autoComplete="organization" className="glass-input" />
+              <span className="field-hint">{t("profile.ownerAliasHint")}</span>
+            </label>
+          )}
         </>
       )}
       {register ? (

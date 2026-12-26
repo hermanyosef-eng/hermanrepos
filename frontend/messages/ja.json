@@ -48,7 +48,8 @@
     "adminCategories": "スペースのカテゴリ",
     "ownerCheckin": "チェックイン受付",
     "ownerReviews": "レビュー",
-    "adminCareers": "採用情報"
+    "adminCareers": "採用情報",
+    "ownerProfile": "店舗プロフィール"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -404,8 +405,15 @@
     "legalLocked": "本人確認が済んでいるため変更できません。変更するには管理者に連絡してください。",
     "customerAlias": "利用者としての表示名（公開）",
     "customerAliasHint": "レビューやチャットにはこの名前が表示されます。本名は公開されません。",
-    "ownerAlias": "ホスト名・スタジオ名",
-    "ownerAliasHint": "スペースのページ、レビューへの返信、チャットにはこの名前が表示され、本名は表示されません。"
+    "ownerAlias": "店舗名・スタジオのブランド名",
+    "ownerAliasHint": "スペースのページ、レビューへの返信、チャットにはこの名前が表示され、本名は表示されません。",
+    "brandDefault": "空欄の場合は{name}と表示されます。",
+    "brandMissing": "店舗名が未設定です",
+    "brandSave": "店舗名を保存",
+    "brandSaved": "店舗名を保存しました。",
+    "legalShort": "本名：{name}",
+    "legalManage": "利用者プロフィールで本人情報を管理",
+    "legalManageAdmin": "管理者プロフィールで本人情報を管理"
   },
   "messages": {
     "title": "メッセージ",
@@ -541,7 +549,7 @@
   },
   "spaces": {
     "hostName": "公開されるホスト名",
-    "hostNameHint": "任意です。空欄の場合は、プロフィールのホスト名を使います。",
+    "hostNameHint": "任意です。空欄の場合は、プロフィールの店舗名を使います。",
     "hostNameAdminHint": "利用者にはこの名前が表示されます。管理者アカウントは表示されません。",
     "countryLocked": "アカウントの国（{country}）に固定されています。他の国のスペースを登録するには、その国の新しいアカウントを作成してください。",
     "register": "スペースを登録",
@@ -1096,7 +1104,7 @@
     "reviewPhotos": "写真は1件のレビューにつき3枚までです",
     "reviewReply": "返信は1〜1,000文字で入力してください",
     "customerAlias": "利用者としての表示名は2〜80文字で入力してください",
-    "hostAlias": "ホスト名は2〜100文字で入力してください",
+    "hostAlias": "店舗名・ホスト名は2〜100文字で入力してください",
     "aliasMarkup": "公開名に山括弧は使えません",
     "aliasReserved": "公開名に「LockinSpace」は使えません",
     "careerTitle": "職種名は2〜150文字で入力してください",

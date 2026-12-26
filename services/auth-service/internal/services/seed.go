@@ -27,6 +27,8 @@ func (a *Auth) SeedDemoUsers(ctx context.Context, path string) error {
 		Users []struct {
 			ID string `json:"id"`
 			models.RegisterInput
+			CustomerDisplayName string `json:"customer_display_name"`
+			OldFullName         string `json:"old_full_name"`
 		} `json:"users"`
 	}
 	if err := json.Unmarshal(raw, &f); err != nil {
@@ -40,7 +42,12 @@ func (a *Auth) SeedDemoUsers(ctx context.Context, path string) error {
 		if err != nil {
 			return err
 		}
-		if err := a.users.SeedUser(ctx, u.ID, u.FullName, u.Email, string(hash), u.Role); err != nil {
+		acc := models.SeedAccount{ID: u.ID, FullName: u.FullName, Email: u.Email, Role: u.Role,
+			OwnerDisplayName: u.OwnerDisplayName, CustomerDisplayName: u.CustomerDisplayName, OldFullName: u.OldFullName}
+		if _, err = a.users.SeedAccount(ctx, acc, string(hash)); err == nil && acc.OldFullName != "" {
+			err = a.users.RenameSeed(ctx, acc)
+		}
+		if err != nil {
 			return fmt.Errorf("seed %q: %w", u.Email, err)
 		}
 	}
@@ -62,7 +69,14 @@ func (a *Auth) SeedDefaultAccounts(ctx context.Context) error {
 		if !models.ValidUsername(username) {
 			return fmt.Errorf("username akun default %q tidak valid", acc.Name)
 		}
+		seed := models.SeedAccount{FullName: acc.Name, Username: username, Email: username + "@lockinspace.test", Role: acc.Role,
+			OwnerDisplayName: acc.OwnerName, CustomerDisplayName: acc.CustomerName, OldFullName: acc.OldName}
 		if _, err := a.users.ByLogin(ctx, username); err == nil {
+			if acc.OldName != "" {
+				if err := a.users.RenameSeed(ctx, seed); err != nil {
+					return err
+				}
+			}
 			continue
 		} else if !errors.Is(err, repository.ErrNotFound) {
 			return err
@@ -71,7 +85,7 @@ func (a *Auth) SeedDefaultAccounts(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		created, err := a.users.SeedAccount(ctx, acc.Name, username, username+"@lockinspace.test", string(hash), acc.Role)
+		created, err := a.users.SeedAccount(ctx, seed, string(hash))
 		if err != nil {
 			return fmt.Errorf("akun default %q: %w", username, err)
 		}

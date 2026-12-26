@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	// OfficialName dipakai untuk semua yang dilakukan admin di depan publik. Nama dan foto admin tidak pernah ditampilkan.
+	// OfficialName dipakai admin di depan publik, kecuali sebagai host kalau nama brand-nya diisi. Nama asli dan foto admin tidak pernah ditampilkan.
 	OfficialName = "LockinSpace Official"
 	// DefaultHost dipakai space owner yang belum mengisi nama host.
 	DefaultHost = "Host LockinSpace"
@@ -41,10 +41,10 @@ func (u User) HostName(spaceHost string) string {
 	switch {
 	case spaceHost != "":
 		return spaceHost
-	case IsAdmin(u.Role):
-		return OfficialName
 	case deref(u.OwnerDisplayName) != "":
 		return *u.OwnerDisplayName
+	case IsAdmin(u.Role):
+		return OfficialName
 	}
 	return DefaultHost
 }
@@ -90,7 +90,8 @@ func CleanAlias(s string) string {
 	return strings.Join(strings.Fields(s), " ")
 }
 
-func checkAlias(s string, limit int, lengthRule string) []string {
+// checkAlias: official berarti pemiliknya admin, yang boleh memakai nama LockinSpace.
+func checkAlias(s string, limit int, lengthRule string, official bool) []string {
 	if s == "" {
 		return nil
 	}
@@ -101,7 +102,7 @@ func checkAlias(s string, limit int, lengthRule string) []string {
 	if strings.ContainsAny(s, "<>") {
 		errs = append(errs, aliasMarkupRule)
 	}
-	if reservedAlias(s) {
+	if !official && reservedAlias(s) {
 		errs = append(errs, aliasReservedRule)
 	}
 	return errs

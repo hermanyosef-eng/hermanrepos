@@ -31,6 +31,7 @@ test.each([
   // Badge mengikuti mode yang dibuka, bukan role akunnya.
   ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", null],
 ] as const)("top bar %s: bahasa, tema, dan menu akun", async (mode, ui, profile, user, sidebarBadge, badge, exit) => {
+  const label = mode === "owner" ? "Profil toko" : "Profil & keamanan";
   goTo(profile);
   login(user);
   stubApi(SHELL_API);
@@ -43,7 +44,7 @@ test.each([
   expect(within(aside).queryByRole("link", { current: "page" })).not.toBeInTheDocument();
 
   const bar = within(screen.getByRole("banner"));
-  expect(bar.getByRole("heading", { level: 1, name: "Profil & keamanan" })).toBeInTheDocument();
+  expect(bar.getByRole("heading", { level: 1, name: label })).toBeInTheDocument();
   expect(bar.getByRole("button", { name: "Ganti mode terang atau gelap" })).toBeInTheDocument();
   fireEvent.click(bar.getByRole("button", { name: "Bahasa, Bahasa Indonesia" }));
   expect(within(bar.getByRole("group", { name: "Bahasa" })).getAllByRole("button")).toHaveLength(7);
@@ -52,7 +53,7 @@ test.each([
   const menu = document.getElementById("menu-akun")!;
   expect(menu).toHaveTextContent("raka@test.local");
   expect(within(menu).getByText(badge)).toHaveClass("badge-brand");
-  expect(within(menu).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Profil & keamanan", profile], ...(exit ? [[exit, "/"]] : [])]);
+  expect(within(menu).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([[label, profile], ...(exit ? [[exit, "/"]] : [])]);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(document.getElementById("menu-akun")).toBeNull();
 });
@@ -96,10 +97,10 @@ async function open(mode: ProfileMode, profile: Partial<Profile>, routes: Record
   const api = stubApi({ "GET /users/me": p, ...routes });
   render(<ProfileSettings mode={mode} />);
   const card = (await screen.findByRole("heading", { level: 2, name: brand })).closest("section")!;
-  // Form intinya sama di ketiga mode.
-  for (const name of [/^Nama asli/, /^Email/, "No. telepon", "Lokasi"]) expect(screen.getByLabelText(name)).toBeInTheDocument();
+  // Identitas akun dikelola di profil customer atau admin, tidak di profil space owner.
+  for (const name of [/^Nama asli/, /^Email/, "No. telepon", "Lokasi"]) expect(screen.queryAllByLabelText(name)).toHaveLength(mode === "owner" ? 0 : 1);
   expect(screen.getByRole("button", { name: "Tambah Foto Profil" })).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
+  expect(screen.queryAllByRole("heading", { name: "Ganti password" })).toHaveLength(mode === "owner" ? 0 : 1);
   return { card, api };
 }
 
@@ -110,7 +111,7 @@ test("profil customer: saldo dan status verifikasi", async () => {
   expect(within(card).getByText("Terverifikasi")).toHaveClass("badge-success");
   expect(within(card).getByText("Belum diverifikasi")).toHaveClass("badge-warning");
   expect(within(card).getByRole("link", { name: "Lihat saldo" })).toHaveAttribute("href", "/my-balance");
-  expect(screen.queryByLabelText(/Nama alias host/)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText(/^Nama Toko/)).not.toBeInTheDocument();
 });
 
 test("profil space owner: brand, status KYC, dan rekening utama", async () => {
@@ -118,15 +119,15 @@ test("profil space owner: brand, status KYC, dan rekening utama", async () => {
   const { card } = await open("owner", { is_spaceowner: true, owner_display_name: "Studio Raka", kyc_status: "PENDING" },
     { "GET /bank-accounts/me": [account, { ...account, id: "b2", account_number: "••••2222", is_primary: true }] }, "Studio Raka");
   await waitFor(() => expect(card).toHaveTextContent("Bank Uji ••••2222"));
-  expect(card).toHaveTextContent("Raka Putra");
+  expect(card).not.toHaveTextContent("Raka Putra");
   expect(within(card).getByText("Space Owner")).toHaveClass("badge-brand");
   expect(within(card).getByText("Sedang diperiksa")).toHaveClass("badge-warning");
   expect(within(card).getByRole("link")).toHaveAttribute("href", "/owner/onboarding");
-  expect(screen.getByLabelText(/Nama alias host/)).toHaveValue("Studio Raka");
+  expect(screen.getByLabelText(/^Nama Toko/)).toHaveValue("Studio Raka");
 });
 
 test("admin di area space owner tidak meminta data rekening", async () => {
-  const { card, api } = await open("owner", { role: "superadmin" });
+  const { card, api } = await open("owner", { role: "superadmin" }, {}, "LockinSpace Official");
   expect(card).toHaveTextContent("Tidak diperlukan");
   expect(card).not.toHaveTextContent("Rekening bank");
   expect(api).toHaveBeenCalledOnce();

@@ -63,7 +63,7 @@ test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space
   const { unmount } = render(<ProfileSettings mode="customer" />);
   expect(await screen.findByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", "/owner/onboarding");
   expect(screen.getByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
-  expect(screen.queryByRole("textbox", { name: /Nama alias host/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: /^Nama Toko/ })).not.toBeInTheDocument();
   unmount();
 
   setSession(owner);
@@ -72,7 +72,7 @@ test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space
   expect(await screen.findByRole("link", { name: "Space Owner Dashboard" })).toHaveAttribute("href", "/owner/dashboard");
   expect(screen.getByRole("heading", { name: "Studio Raka" })).toBeInTheDocument();
   // Brand diedit di /owner/profile.
-  expect(screen.queryByRole("textbox", { name: /Nama alias host/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: /^Nama Toko/ })).not.toBeInTheDocument();
   // Akun dari Google atau Apple tidak punya password untuk diganti.
   expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
 });

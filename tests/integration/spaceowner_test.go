@@ -64,10 +64,11 @@ func TestCustomerMenjadiSpaceowner(t *testing.T) {
 	}
 	assert.True(t, found, "filter spaceowner memuat customer yang naik")
 
-	// Mengirim role yang sama tidak mencabut mode ini; menurunkannya dari spaceowner mencabut.
-	call(t, http.StatusOK, http.MethodPatch, "/admin/users/"+me.ID, superadmin(t).Token, map[string]string{"role": "customer"})
+	// Role spaceowner dari admin tersimpan sebagai customer dengan mode space owner; role customer mencabutnya.
+	kept := decode[memberView](t, call(t, http.StatusOK, http.MethodPatch, "/admin/users/"+me.ID, superadmin(t).Token, map[string]string{"role": "spaceowner"}))
+	assert.True(t, kept.IsSpaceowner)
+	assert.Equal(t, "customer", kept.Role)
 	assert.True(t, get[memberView](t, "/users/me", owner.Token).IsSpaceowner)
-	call(t, http.StatusOK, http.MethodPatch, "/admin/users/"+me.ID, superadmin(t).Token, map[string]string{"role": "spaceowner"})
 	v := decode[memberView](t, call(t, http.StatusOK, http.MethodPatch, "/admin/users/"+me.ID, superadmin(t).Token, map[string]string{"role": "customer"}))
 	assert.False(t, v.IsSpaceowner)
 }

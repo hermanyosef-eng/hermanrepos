@@ -16,12 +16,13 @@ interface Props {
   /** Mode yang sedang dipakai, bukan role akunnya: admin juga bisa membuka area space owner. */
   badge: string;
   profileHref: string;
+  profileLabel: string;
   /** Tautan ke website. Tidak ada di area space owner, yang punya tombol pindah mode di top bar. */
   back?: { label: string; icon: LucideIcon };
 }
 
 /** Menu akun di top bar admin dan space owner. */
-export function DashboardMenu({ badge, profileHref, back }: Props) {
+export function DashboardMenu({ badge, profileHref, profileLabel, back }: Props) {
   const t = useTranslations();
   const user = useSession()?.user;
   const { busy, logout } = useLogout();
@@ -62,7 +63,7 @@ export function DashboardMenu({ badge, profileHref, back }: Props) {
           </div>
           <Link href={profileHref} className={ITEM} onClick={close}>
             <UserRound className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
-            {t("meta.profileSecurity")}
+            {profileLabel}
           </Link>
           {back && (
             <Link href="/" className={ITEM} onClick={close}>

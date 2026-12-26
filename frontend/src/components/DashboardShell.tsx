@@ -19,7 +19,7 @@ interface Props {
   title: string;
   /** Tautan ke halaman induk, sebaris dengan judul. */
   back?: { href: string; label: string };
-  menu: Pick<ComponentProps<typeof DashboardMenu>, "badge" | "profileHref">;
+  menu: Pick<ComponentProps<typeof DashboardMenu>, "badge" | "profileHref" | "profileLabel">;
   sidebar: Omit<SidebarProps, "onNavigate">;
   children: ReactNode;
 }

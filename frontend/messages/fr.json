@@ -48,7 +48,8 @@
     "adminCategories": "Catégories d’espaces",
     "ownerCheckin": "Scanner les arrivées",
     "ownerReviews": "Avis",
-    "adminCareers": "Carrières"
+    "adminCareers": "Carrières",
+    "ownerProfile": "Profil de la boutique"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -404,8 +405,15 @@
     "legalLocked": "Verrouillé car ton identité est vérifiée. Contacte un admin pour le modifier.",
     "customerAlias": "Pseudo client (public)",
     "customerAliasHint": "Ce nom s’affiche sur tes avis et dans le chat. Ton nom légal reste privé.",
-    "ownerAlias": "Nom d’hôte ou marque du studio",
-    "ownerAliasHint": "Les clients voient ce nom sur tes espaces, tes réponses aux avis et dans le chat, pas ton nom légal."
+    "ownerAlias": "Nom de la boutique ou du studio",
+    "ownerAliasHint": "Les clients voient ce nom sur tes espaces, tes réponses aux avis et dans le chat, pas ton nom légal.",
+    "brandDefault": "Si ce champ est vide, les clients voient {name}.",
+    "brandMissing": "Nom de boutique non renseigné",
+    "brandSave": "Enregistrer le nom",
+    "brandSaved": "Nom de la boutique enregistré.",
+    "legalShort": "Nom légal : {name}",
+    "legalManage": "Gérer ton identité légale dans le profil client",
+    "legalManageAdmin": "Gérer ton identité légale dans le profil admin"
   },
   "messages": {
     "title": "Messages",
@@ -541,7 +549,7 @@
   },
   "spaces": {
     "hostName": "Nom d’hôte public",
-    "hostNameHint": "Facultatif. Laisse vide pour utiliser le nom d’hôte de ton profil.",
+    "hostNameHint": "Facultatif. Laisse vide pour utiliser le nom de boutique de ton profil.",
     "hostNameAdminHint": "Les clients voient ce nom. Ton compte admin n’apparaît jamais.",
     "countryLocked": "Verrouillé sur le pays de ton compte ({country}). Un espace dans un autre pays ? Crée un nouveau compte pour ce pays.",
     "register": "Ajouter un espace",
@@ -1096,7 +1104,7 @@
     "reviewPhotos": "3 photos maximum par avis",
     "reviewReply": "La réponse doit contenir de 1 à 1 000 caractères",
     "customerAlias": "Le pseudo client doit contenir de 2 à 80 caractères",
-    "hostAlias": "Le nom d’hôte doit contenir de 2 à 100 caractères",
+    "hostAlias": "Le nom de la boutique ou de l’hôte doit contenir de 2 à 100 caractères",
     "aliasMarkup": "Les noms publics ne peuvent pas contenir de chevrons",
     "aliasReserved": "Les noms publics ne peuvent pas reprendre le nom LockinSpace",
     "careerTitle": "L’intitulé du poste doit contenir de 2 à 150 caractères",
