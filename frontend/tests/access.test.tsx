@@ -34,7 +34,7 @@ import ForcePasswordChangePage, { generateMetadata as forcePasswordTitle } from 
 import VerifyIdentityPage from "@/app/(site)/admin/verify-identity/page";
 import SiteForbidden from "@/app/(site)/forbidden";
 import NotFound from "@/app/not-found";
-import { AccountMenu } from "@/components/AccountMenu";
+import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { Providers } from "@/components/Providers";
 import { getSession, setSession } from "@/lib/api";
 import { logout } from "@/lib/logout";
@@ -274,7 +274,7 @@ describe("logout()", () => {
     setSession(customer);
     let finish = () => {};
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => (finish = () => resolve(Response.json({ success: true, data: null }))))));
-    render(<AccountMenu user={customer.user} />);
+    render(<ProfileDropdown />);
     fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
     fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
     expect(screen.getByRole("button", { name: "Keluar…" })).toBeDisabled();

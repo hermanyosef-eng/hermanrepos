@@ -26,11 +26,11 @@ beforeEach(() => {
 });
 
 test.each([
-  ["admin", admin, "/admin", { role: "co_admin" }, "Co-Admin", "Admin", "Lihat website", ["/admin", "/owner/spaces", "/explore"]],
-  ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Space Owner", "Space Owner", null, ["/explore"]],
+  ["admin", admin, "/admin", { role: "co_admin" }, "Co-Admin", "Admin", "Lihat website", ["/admin", "/owner/spaces", "/explore"], "/admin"],
+  ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Space Owner", "Space Owner", null, ["/owner/spaces", "/explore"], "/owner/spaces"],
   // Badge mengikuti mode yang dibuka, bukan role akunnya.
-  ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", null, ["/admin", "/owner/spaces", "/explore"]],
-] as const)("top bar %s: bahasa, tema, dan menu akun", async (mode, ui, path, user, sidebarBadge, badge, exit, modes) => {
+  ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", null, ["/admin", "/owner/spaces", "/explore"], "/owner/spaces"],
+] as const)("top bar %s: bahasa, tema, dan menu akun", async (mode, ui, path, user, sidebarBadge, badge, exit, modes, current) => {
   const label = mode === "owner" ? "Profil toko" : "Ringkasan";
   goTo(path);
   login(user);
@@ -52,8 +52,9 @@ test.each([
   fireEvent.click(bar.getByRole("button", { name: "Menu akun Raka" }));
   const menu = document.getElementById("menu-akun")!;
   expect(menu).toHaveTextContent("raka@test.local");
-  expect(within(menu).getByText(badge)).toHaveClass("badge-brand");
-  expect(within(menu).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([...modes, "/profile"]);
+  expect(within(menu).getByText(badge, { selector: ".badge-brand" })).toBeInTheDocument();
+  expect(within(menu).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([...modes, "/blog", "/my-bookings", "/my-balance", "/profile"]);
+  expect(within(menu).getAllByRole("link", { current: true }).map((a) => a.getAttribute("href"))).toEqual([current]);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(document.getElementById("menu-akun")).toBeNull();
 });

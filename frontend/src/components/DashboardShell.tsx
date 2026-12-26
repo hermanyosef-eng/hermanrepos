@@ -4,10 +4,10 @@ import { ArrowLeft, Menu } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { DashboardMenu } from "./DashboardMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MessageBox } from "./MessageBox";
 import { NotificationBell } from "./NotificationBell";
+import { ProfileDropdown } from "./ProfileDropdown";
 import { Sidebar, type SidebarProps } from "./Sidebar";
 import { SidebarDrawer } from "./SidebarDrawer";
 import { ThemeToggle } from "./ThemeToggle";
@@ -18,14 +18,12 @@ interface Props {
   title: string;
   /** Tautan ke halaman induk, sebaris dengan judul. */
   back?: { href: string; label: string };
-  /** Mode yang sedang dipakai, tampil di menu akun. */
-  badge: string;
   sidebar: Omit<SidebarProps, "onNavigate">;
   children: ReactNode;
 }
 
 /** Kerangka area kerja: sidebar di sisi awal, top bar, lalu isi. Di layar kecil sidebar menjadi drawer. */
-export function DashboardShell({ mode, title, back, badge, sidebar, children }: Props) {
+export function DashboardShell({ mode, title, back, sidebar, children }: Props) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   return (
@@ -63,7 +61,7 @@ export function DashboardShell({ mode, title, back, badge, sidebar, children }: 
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
-          <DashboardMenu badge={badge} />
+          <ProfileDropdown />
         </header>
         <main className="min-w-0 pb-6">{children}</main>
       </div>

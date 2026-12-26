@@ -366,7 +366,7 @@ lockinspace/
         │   └── blog/                    # Artikel & pemberitahuan, hanya dari blog_posts
         ├── components/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
-        │   ├── AccountPanel.tsx         # Isi dropdown profil di semua navbar: pindah mode menurut role, profil, keluar
+        │   ├── ProfileDropdown.tsx      # Satu-satunya dropdown profil, di navbar publik, admin, dan space owner
         │   ├── OwnerCta.tsx             # Ajakan menyewakan space di landing page, sesuai status login
         │   ├── DashboardShell.tsx       # Kerangka sidebar kiri (start) untuk admin dan space owner; warna per mode lewat data-mode di globals.css
         │   ├── ThemeToggle.tsx          # Light / Dark Mode Switch

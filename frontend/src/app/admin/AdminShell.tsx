@@ -41,7 +41,6 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
     <DashboardShell
       mode="admin"
       title={t(title)}
-      badge={t("nav.groupAdmin")}
       sidebar={{
         label: t("nav.adminMenu"),
         home: { href: "/admin", label: t("nav.adminPortal") },
