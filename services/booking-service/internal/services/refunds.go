@@ -13,7 +13,7 @@ const refundRetry = time.Minute
 
 // creditRefund mengembalikan uang lewat PaymentProvider (saldo customer di auth-service), menandainya selesai, lalu mengabari customer.
 // Saldo dan booking ada di database berbeda, jadi urutannya: persetujuan tersimpan dulu, dan refund yang gagal
-// masuk diulang oleh RetryRefunds. auth-service menolak booking yang sama dua kali, jadi pengulangan aman.
+// masuk diulang oleh Maintain. auth-service menolak booking yang sama dua kali, jadi pengulangan aman.
 func (s *Bookings) creditRefund(ctx context.Context, r models.Refund) error {
 	if _, err := s.pay.Refund(ctx, r); err != nil {
 		return err
@@ -39,12 +39,45 @@ func (s *Bookings) CreditPendingRefunds(ctx context.Context) {
 	}
 }
 
-// RetryRefunds berjalan sampai ctx selesai.
-func (s *Bookings) RetryRefunds(ctx context.Context) {
+// releaseVouchers membatalkan booking ber-voucher yang tidak dibayar, supaya kuotanya bisa dipakai orang lain.
+func (s *Bookings) releaseVouchers(ctx context.Context) {
+	ids, err := s.repo.ExpiredWithVoucher(ctx)
+	if err != nil {
+		slog.Error("booking kedaluwarsa tidak bisa dibaca", "err", err)
+	}
+	for _, id := range ids {
+		if err := s.repo.Cancel(ctx, id); err != nil {
+			slog.Error("kuota voucher belum dilepas, akan dicoba lagi", "booking_id", id, "err", err)
+		}
+	}
+}
+
+// fillOwners mengisi pemilik booking dari sebelum kolom owner_id ada. Tabel space ada di database lain, jadi ditanyakan ke space-service.
+func (s *Bookings) fillOwners(ctx context.Context) {
+	ids, err := s.repo.SpacesWithoutOwner(ctx)
+	if err != nil || len(ids) == 0 {
+		return
+	}
+	spaces, err := s.spacesByID(ctx, ids)
+	if err != nil {
+		slog.Warn("pemilik booking lama belum bisa diisi", "err", err)
+		return
+	}
+	for id, sp := range spaces {
+		if err := s.repo.SetOwner(ctx, id, sp.OwnerID); err != nil {
+			slog.Error("pemilik booking lama gagal disimpan", "space_id", id, "err", err)
+		}
+	}
+}
+
+// Maintain menjalankan pekerjaan berkala sampai ctx selesai: refund tertunda, kuota voucher, dan pemilik booking lama.
+func (s *Bookings) Maintain(ctx context.Context) {
 	tick := time.NewTicker(refundRetry)
 	defer tick.Stop()
 	for {
 		s.CreditPendingRefunds(ctx)
+		s.releaseVouchers(ctx)
+		s.fillOwners(ctx)
 		select {
 		case <-ctx.Done():
 			return

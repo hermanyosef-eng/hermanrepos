@@ -5,10 +5,12 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, toApiError, type ApiError } from "./api";
 import { dateIn, hoursOn } from "./hours";
-import type { Room, SlotOption, Space } from "./types";
+import type { Price, Room, SlotOption, Space } from "./types";
 import { useSession } from "./useSession";
 
 const MAX_DURATION = 72; // Sama dengan MaxDurationHours di booking-service.
+
+const isVoucherError = (err: ApiError) => err.code.startsWith("VOUCHER_");
 
 /** State dan aksi booking satu space: room, tanggal, durasi, slot, lalu lanjut ke pembayaran. */
 export function useBooking(space: Space, returnTo: string) {
@@ -25,6 +27,9 @@ export function useBooking(space: Space, returnTo: string) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState<ApiError | null>(null);
   const [sending, setSending] = useState(false);
+  const [voucher, setVoucher] = useState("");
+  const [voucherError, setVoucherError] = useState<ApiError | null>(null);
+  const [quote, setQuote] = useState<{ key: string; price: Price } | null>(null);
 
   useEffect(() => {
     setToday(dateIn(space.timezone));
@@ -32,6 +37,25 @@ export function useBooking(space: Space, returnTo: string) {
     const week = Array.from({ length: 7 }, (_, i) => dateIn(space.timezone, i + 1));
     setDate(week.find((d) => hoursOn(space.operating_hours, d)) ?? week[0]);
   }, [space.timezone, space.operating_hours]);
+
+  // Harga selalu dihitung backend: diskon, biaya admin, dan pajaknya tidak pernah ditebak di sini.
+  const key = slot && [room.id, slot.start_time, slot.end_time, voucher].join("|");
+  useEffect(() => {
+    if (!slot || !key) return;
+    const abort = new AbortController();
+    const body = { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher };
+    api<Price>("/bookings/calculate", { method: "POST", body, signal: abort.signal })
+      .then((price) => setQuote({ key, price }))
+      .catch((err: unknown) => {
+        if (abort.signal.aborted) return;
+        const apiErr = toApiError(err);
+        if (voucher && isVoucherError(apiErr)) {
+          setVoucherError(apiErr);
+          setVoucher(""); // Harga dihitung ulang tanpa voucher.
+        } else setError(apiErr);
+      });
+    return () => abort.abort();
+  }, [key, slot, voucher, room.id, space.id]);
 
   const durations = Array.from({ length: 6 }, (_, i) => room.min_duration_hours + i * room.duration_step_hours).filter(
     (d) => d <= MAX_DURATION,
@@ -56,12 +80,18 @@ export function useBooking(space: Space, returnTo: string) {
     try {
       const res = await api<{ payment_url: string }>("/bookings", {
         method: "POST",
-        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time },
+        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher },
       });
       window.location.assign(res.payment_url);
     } catch (err) {
       const apiErr = toApiError(err);
       setSending(false);
+      if (isVoucherError(apiErr)) {
+        // Kuotanya habis atau masanya lewat sejak harga dihitung. Slotnya sendiri masih kosong.
+        setVoucherError(apiErr);
+        setVoucher("");
+        return;
+      }
       setError(apiErr);
       if (apiErr.status === 409 || apiErr.status === 422) {
         setSlot(null);
@@ -91,8 +121,16 @@ export function useBooking(space: Space, returnTo: string) {
     pickDate: (next: string) => change(() => setDate(next)),
     pickHours: (next: number) => change(() => setHours(next)),
     pickSlot: setSlot,
+    /** null selama harganya belum dihitung. Angka sebelumnya tetap dipakai selama menghitung ulang. */
+    price: slot && quote ? quote.price : null,
+    pricing: !!slot && quote?.key !== key,
+    voucherError,
+    applyVoucher: (code: string) => {
+      setVoucherError(null);
+      setVoucher(code.trim().toUpperCase());
+    },
     book,
-    canBook: !!slot && !blocked && !sending,
+    canBook: !!slot && quote?.key === key && !blocked && !sending,
     action: !slot ? t("pickStart") : session ? t("lockPay") : t("signInBook"),
   };
 }

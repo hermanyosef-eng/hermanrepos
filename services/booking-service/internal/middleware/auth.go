@@ -36,14 +36,31 @@ func Owner(secret string) gin.HandlerFunc {
 	return guard(secret, func(cl claims) bool { return cl.IsSpaceowner || slices.Contains(models.Owners, cl.Role) })
 }
 
+// HiddenAdmin menjawab 404 untuk siapa pun selain superadmin dan co_admin, supaya fiturnya tidak ketahuan ada.
+func HiddenAdmin(secret string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		cl, ok := parse(secret, c.GetHeader("Authorization"))
+		if !ok || !slices.Contains(models.Admins, cl.Role) {
+			response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
+			return
+		}
+		c.Set(userIDKey, cl.Subject)
+		c.Set(roleKey, cl.Role)
+	}
+}
+
+// parse: refresh token dan token verifikasi email tidak boleh dipakai sebagai access token.
+func parse(secret, header string) (cl claims, ok bool) {
+	raw, bearer := strings.CutPrefix(header, "Bearer ")
+	_, err := jwt.ParseWithClaims(raw, &cl, func(*jwt.Token) (any, error) { return []byte(secret), nil },
+		jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
+	return cl, bearer && err == nil && cl.Type == "access" && cl.Subject != ""
+}
+
 func guard(secret string, allowed func(claims) bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		raw, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
-		var cl claims
-		_, err := jwt.ParseWithClaims(raw, &cl, func(*jwt.Token) (any, error) { return []byte(secret), nil },
-			jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
-		// Refresh token dan token verifikasi email tidak boleh dipakai sebagai access token.
-		if !ok || err != nil || cl.Type != "access" || cl.Subject == "" {
+		cl, ok := parse(secret, c.GetHeader("Authorization"))
+		if !ok {
 			response.Fail(c, http.StatusUnauthorized, "UNAUTHORIZED", "Silakan login terlebih dahulu")
 			return
 		}

@@ -43,7 +43,7 @@ test("Booking saya: Booking lagi disabled hanya untuk space yang nonaktif", asyn
     duration_hours: 1,
     total_price: 175000,
     currency: "IDR",
-    timezone: "Asia/Jakarta",
+    timezone: "Asia/Jakarta", invoice_number: null,
     status: "CONFIRMED",
     cancellation: null,
   };

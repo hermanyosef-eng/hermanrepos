@@ -15,7 +15,7 @@ import zh from "../messages/zh.json";
 import regionAU from "./fixtures/region-AU.json";
 import regionGlobal from "./fixtures/region-global.json";
 import regionJP from "./fixtures/region-JP.json";
-import type { Availability, Session, Space } from "@/lib/types";
+import type { Availability, Price, Session, Space } from "@/lib/types";
 
 /** Router palsu yang dipakai semua komponen di test. */
 export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
@@ -49,6 +49,17 @@ export function stubApi(routes: Record<string, unknown>) {
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
+
+/** Jawaban POST /bookings/calculate: 2 jam Rp175.000 tanpa voucher. */
+export const price: Price = {
+  subtotal_amount: 350000,
+  discount_amount: 0,
+  admin_fee_amount: 5000,
+  tax_rate: 11,
+  tax_amount: 38500,
+  total_paid_amount: 393500,
+  voucher_code: null,
+};
 
 export const customer: Session = {
   expires_in: 3600,

@@ -6,7 +6,8 @@ export const generateMetadata = guardedTitle("ownerDashboard", "owner");
 
 export default async function OwnerDashboardPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   await requireAccess("owner");
-  // Alamat lama dari sebelum daftar space punya halaman sendiri.
-  if ((await searchParams).tab === "spaces") redirect("/owner/spaces");
+  // Alamat lama dari sebelum daftar space dan keuangan punya halaman sendiri.
+  const { tab } = await searchParams;
+  if (tab === "spaces" || tab === "finance") redirect(`/owner/${tab}`);
   return <OwnerDashboard />;
 }

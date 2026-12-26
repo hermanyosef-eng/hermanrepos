@@ -9,7 +9,7 @@ import { setSession } from "@/lib/api";
 import { normalizePhone, phoneCountry } from "@/lib/phone";
 import { countryConfig } from "@/lib/region-config";
 import type { Room, Space } from "@/lib/types";
-import { REGIONS, availability, customer, render, router, space, stubApi } from "./helpers";
+import { availability, customer, price, REGIONS, render, router, space, stubApi } from "./helpers";
 
 const a: Room = { ...space.rooms[0], id: "ra", name: "Room A", category: "podcast", capacity: 4, price_per_hour: 50000 };
 const b: Room = { ...space.rooms[0], id: "rb", name: "Room B", capacity: 12, price_per_hour: 80000, min_duration_hours: 2 };
@@ -27,19 +27,22 @@ describe("memilih room", () => {
     setSession(customer);
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, search: "", assign });
-    const api = stubApi({ "GET /spaces/s1/availability": availability, "POST /bookings": { payment_url: "http://pay.test" } });
+    const api = stubApi({ "GET /spaces/s1/availability": availability, "POST /bookings/calculate": { ...price, subtotal_amount: 160000 }, "POST /bookings": { payment_url: "http://pay.test" } });
     render(<BookingPicker space={studio} />);
     expect(screen.getByRole("radio", { name: /^Room A/ })).toBeChecked();
+    const checked = () => api.mock.calls.filter(([url]) => url.includes("/availability")).at(-1)?.[0];
     fireEvent.click(await screen.findByRole("button", { name: "Mulai 09.00" }));
-    expect(api.mock.calls.at(-1)?.[0]).toContain("room_id=ra");
+    expect(checked()).toContain("room_id=ra");
 
     fireEvent.click(screen.getByRole("radio", { name: /^Room B/ }));
     expect(screen.getByLabelText("Durasi")).toHaveValue("2");
     expect(screen.getByRole("button", { name: "Pilih jam mulai" })).toBeDisabled();
     fireEvent.click(await screen.findByRole("button", { name: "Mulai 09.00" }));
-    expect(api.mock.calls.at(-1)?.[0]).toContain("room_id=rb");
-    expect(screen.getByText("Rp160.000")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Kunci slot & bayar" }));
+    expect(checked()).toContain("room_id=rb");
+    expect(await screen.findByText("Rp160.000")).toBeInTheDocument();
+    const pay = screen.getByRole("button", { name: "Kunci slot & bayar" });
+    await waitFor(() => expect(pay).toBeEnabled());
+    fireEvent.click(pay);
     await waitFor(() => expect(assign).toHaveBeenCalledWith("http://pay.test"));
     expect(JSON.parse(String(api.mock.calls.at(-1)?.[1]?.body))).toMatchObject({ space_id: "s1", room_id: "rb" });
   });
@@ -47,10 +50,11 @@ describe("memilih room", () => {
   test("room tetap terpilih setelah login", async () => {
     setSession(null);
     window.history.replaceState(null, "", "/spaces/ruang-gema?room=rb");
-    stubApi({ "GET /spaces/s1/availability": availability });
+    stubApi({ "GET /spaces/s1/availability": availability, "POST /bookings/calculate": price });
     render(<BookingPicker space={studio} />);
     expect(screen.getByRole("radio", { name: /^Room B/ })).toBeChecked();
     fireEvent.click(await screen.findByRole("button", { name: "Mulai 09.00" }));
+    await screen.findByRole("region", { name: "Rincian harga" });
     fireEvent.click(screen.getByRole("button", { name: "Masuk & booking" }));
     expect(router.push).toHaveBeenCalledWith("/auth?next=%2Fspaces%2Fruang-gema%3Froom%3Drb");
   });

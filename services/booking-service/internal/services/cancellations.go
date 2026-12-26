@@ -93,7 +93,7 @@ func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve 
 	}
 	subject, body := "Pembatalan booking ditolak", "Pembatalan booking %s ditolak. Booking tetap berlaku sesuai jadwal."
 	if approve {
-		// Langsung dicoba supaya saldo sudah bertambah saat jawaban ini tampil. Yang gagal diulang RetryRefunds.
+		// Langsung dicoba supaya saldo sudah bertambah saat jawaban ini tampil. Yang gagal diulang Maintain.
 		b := d.Booking
 		refund := models.Refund{CancellationID: d.ID, UserID: b.RenterID, BookingID: b.ID, Amount: b.TotalPrice, Currency: b.Currency, SpaceTitle: b.SpaceTitle}
 		if err := s.creditRefund(context.WithoutCancel(ctx), refund); err != nil {

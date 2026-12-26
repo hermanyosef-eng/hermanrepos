@@ -21,13 +21,21 @@ import (
 	"lockinspace/booking-service/internal/payment"
 )
 
+func priced(b models.Booking, in models.PriceInput) models.Booking {
+	b.Price = models.Calculate(in.Subtotal, in.Fees, models.MaxCommission, nil)
+	b.OwnerID, b.TotalPrice = in.OwnerID, b.TotalPaidAmount
+	return b
+}
+
 // storeMock hanya mengisi method yang dipakai test. Method lain memanggil Store yang nil, jadi langsung panic.
 type storeMock struct {
 	mock.Mock
 	Store
 }
 
-func (m *storeMock) Create(_ context.Context, b models.Booking, buffer time.Duration) (models.Booking, error) {
+// Create menghitung harga seperti repository, tanpa voucher dan dengan komisi tertinggi.
+func (m *storeMock) Create(_ context.Context, b models.Booking, in models.PriceInput, buffer time.Duration) (models.Booking, error) {
+	b = priced(b, in)
 	a := m.Called(b, buffer)
 	b.ID = "b1"
 	return b, a.Error(0)
@@ -148,7 +156,7 @@ func newService(t *testing.T, w world) (*Bookings, *storeMock, bus) {
 			rooms = []models.Room{{ID: "s1", Name: "Ruang", PricePerHour: 100_000, MinDurationHours: 1, DurationStepHours: 1, BufferMinutes: w.buffer}}
 		}
 		reply(rw, models.SpaceRules{ID: "s1", OwnerID: "owner", Title: "Ruang", PricePerHour: 100_000, MinDurationHours: 1, DurationStepHours: 1,
-			BufferMinutes: w.buffer, Timezone: "Asia/Jakarta", OperatingHours: hours, IsAvailable: !w.spaceDown, Rooms: rooms})
+			BufferMinutes: w.buffer, Currency: "IDR", Timezone: "Asia/Jakarta", OperatingHours: hours, IsAvailable: !w.spaceDown, Rooms: rooms})
 	})
 	mux.HandleFunc("GET /internal/space-summaries", func(rw http.ResponseWriter, _ *http.Request) {
 		reply(rw, []models.SpaceSummary{{ID: "s1", OwnerID: "owner", Title: "Ruang"}})
@@ -186,10 +194,10 @@ func TestCreate(t *testing.T) {
 	t.Run("harga dihitung backend dan buffer diteruskan", func(t *testing.T) {
 		s, store, b := newService(t, world{buffer: 30})
 		store.On("Create", mock.MatchedBy(func(b models.Booking) bool {
-			return b.RoomID == "s1" && b.SpaceTitle == "Ruang" && b.TotalPrice == 300_000 && b.DurationHours == 3 && b.RenterID == "cust"
+			return b.RoomID == "s1" && b.SpaceTitle == "Ruang" && b.TotalPrice == 300_000+5_000+33_000 && b.SubtotalAmount == 300_000 && b.OwnerNetAmount == 225_000 && b.OwnerID == "owner" && b.DurationHours == 3 && b.RenterID == "cust"
 		}), 30*time.Minute).Return(nil)
 		store.On("SetPaymentRef", "b1", "PAY-1").Return(nil)
-		out, err := s.Create(t.Context(), "cust", "s1", "", start, end)
+		out, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start, End: end})
 		require.NoError(t, err)
 		assert.Equal(t, "http://pay/checkout/PAY-1", out.PaymentURL)
 		assert.Equal(t, events.BookingCreated, b.next(t).event)
@@ -206,7 +214,7 @@ func TestCreate(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, store, b := newService(t, tc.world)
-			_, err := s.Create(t.Context(), "cust", tc.space, "", start, end)
+			_, err := s.Create(t.Context(), "cust", Order{SpaceID: tc.space, RoomID: "", Start: start, End: end})
 			assert.ErrorIs(t, err, tc.want)
 			store.AssertNotCalled(t, "Create", mock.Anything, mock.Anything)
 			b.none(t)
@@ -214,20 +222,20 @@ func TestCreate(t *testing.T) {
 	}
 	t.Run("space milik sendiri", func(t *testing.T) {
 		s, store, b := newService(t, world{})
-		_, err := s.Create(t.Context(), "owner", "s1", "", start, end)
+		_, err := s.Create(t.Context(), "owner", Order{SpaceID: "s1", RoomID: "", Start: start, End: end})
 		assert.ErrorIs(t, err, ErrOwnSpace)
 		store.AssertNotCalled(t, "Create", mock.Anything, mock.Anything)
 		b.none(t)
 	})
 	t.Run("di luar jam buka", func(t *testing.T) {
 		s, _, _ := newService(t, world{})
-		_, err := s.Create(t.Context(), "cust", "s1", "", start.Add(9*time.Hour), end.Add(9*time.Hour))
+		_, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start.Add(9*time.Hour), End: end.Add(9*time.Hour)})
 		assert.ErrorAs(t, err, &RuleError{})
 	})
 	t.Run("slot sudah diambil", func(t *testing.T) {
 		s, store, b := newService(t, world{})
 		store.On("Create", mock.Anything, time.Duration(0)).Return(repository.ErrOverlap)
-		_, err := s.Create(t.Context(), "cust", "s1", "", start, end)
+		_, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start, End: end})
 		assert.ErrorIs(t, err, repository.ErrOverlap)
 		b.none(t)
 	})
@@ -235,7 +243,7 @@ func TestCreate(t *testing.T) {
 		s, store, b := newService(t, world{paymentBroken: true})
 		store.On("Create", mock.Anything, mock.Anything).Return(nil)
 		store.On("Cancel", "b1").Return(nil)
-		_, err := s.Create(t.Context(), "cust", "s1", "", start, end)
+		_, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start, End: end})
 		assert.Error(t, err)
 		b.none(t)
 	})
@@ -247,7 +255,8 @@ type roomStore struct {
 	saved []models.Booking
 }
 
-func (m *roomStore) Create(_ context.Context, b models.Booking, _ time.Duration) (models.Booking, error) {
+func (m *roomStore) Create(_ context.Context, b models.Booking, in models.PriceInput, _ time.Duration) (models.Booking, error) {
+	b = priced(b, in)
 	for _, x := range m.saved {
 		if x.RoomID == b.RoomID && x.StartTime.Before(b.EndTime) && b.StartTime.Before(x.EndTime) {
 			return b, repository.ErrOverlap
@@ -277,13 +286,13 @@ func TestBentrokPerRoom(t *testing.T) {
 	s.repo = store
 	start, end := session(t, 2)
 
-	a, err := s.Create(t.Context(), "cust", "s1", "a", start, end)
+	a, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "a", Start: start, End: end})
 	require.NoError(t, err)
-	b, err := s.Create(t.Context(), "lain", "s1", "b", start, end)
+	b, err := s.Create(t.Context(), "lain", Order{SpaceID: "s1", RoomID: "b", Start: start, End: end})
 	require.NoError(t, err, "room lain di jam yang sama tetap bisa dibooking")
-	assert.Equal(t, []int64{100_000, 160_000}, []int64{a.Booking.TotalPrice, b.Booking.TotalPrice}, "harga mengikuti room")
+	assert.Equal(t, []int64{100_000, 160_000}, []int64{a.Booking.SubtotalAmount, b.Booking.SubtotalAmount}, "harga mengikuti room")
 	assert.Equal(t, "Ruang, Room A", a.Booking.SpaceTitle)
-	_, err = s.Create(t.Context(), "lain", "s1", "a", start.Add(time.Hour), end.Add(time.Hour))
+	_, err = s.Create(t.Context(), "lain", Order{SpaceID: "s1", RoomID: "a", Start: start.Add(time.Hour), End: end.Add(time.Hour)})
 	assert.ErrorIs(t, err, repository.ErrOverlap)
 	assert.Len(t, store.saved, 2)
 
@@ -301,11 +310,11 @@ func TestBentrokPerRoom(t *testing.T) {
 	assert.Equal(t, []int{9, 12, 13, 14, 15, 16, 17, 18, 19, 20}, free("a"))
 	assert.Equal(t, []int{12, 13, 14, 15, 16, 17, 18, 19}, free("b"), "durasi minimalnya 2 jam")
 
-	_, err = s.Create(t.Context(), "cust", "s1", "", start, end)
+	_, err = s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start, End: end})
 	assert.ErrorIs(t, err, models.ErrRoomRequired, "harganya berbeda, jadi tidak ditebak")
-	_, err = s.Create(t.Context(), "cust", "s1", "c", start, end)
+	_, err = s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "c", Start: start, End: end})
 	assert.ErrorIs(t, err, models.ErrRoomNotFound)
-	_, err = s.Create(t.Context(), "cust", "s1", "b", start, start.Add(time.Hour))
+	_, err = s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "b", Start: start, End: start.Add(time.Hour)})
 	assert.ErrorAs(t, err, &RuleError{})
 }
 

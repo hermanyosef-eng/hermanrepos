@@ -27,12 +27,18 @@ type Booking struct {
 	StartTime     time.Time `json:"start_time"`
 	EndTime       time.Time `json:"end_time"`
 	DurationHours int       `json:"duration_hours"`
-	TotalPrice    int64     `json:"total_price"`
+	TotalPrice    int64     `json:"total_price"` // sama dengan total_paid_amount
 	Currency      string    `json:"currency"`
 	Timezone      string    `json:"timezone"` // zona waktu space, untuk tampilan
 	Status        string    `json:"status"`
 	PaymentRefID  *string   `json:"payment_ref_id"`
 	CreatedAt     time.Time `json:"created_at"`
+
+	// OwnerID kosong hanya di booking lama yang pemiliknya belum terisi (lihat services.FillOwners).
+	OwnerID       string     `json:"-"`
+	InvoiceNumber *string    `json:"invoice_number"` // diisi saat lunas
+	PaidAt        *time.Time `json:"paid_at"`
+	Price
 }
 
 // Slot adalah rentang waktu yang sudah terisi.
@@ -134,5 +140,5 @@ func (rules SpaceRules) CheckDuration(hours int) error {
 	return nil
 }
 
-// TotalPrice selalu dihitung di backend; harga dari client tidak pernah dipakai.
-func TotalPrice(hours int, pricePerHour int64) int64 { return int64(hours) * pricePerHour }
+// Subtotal selalu dihitung di backend; harga dari client tidak pernah dipakai.
+func Subtotal(hours int, pricePerHour int64) int64 { return int64(hours) * pricePerHour }

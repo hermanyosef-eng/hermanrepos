@@ -11,7 +11,6 @@ import type { Analytics, CancellationDetail, Finance } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { useOwner } from "../OwnerShell";
 import { BookingsTab } from "./BookingsTab";
-import { FinanceTab } from "./FinanceTab";
 import { OverviewTab } from "./OverviewTab";
 
 interface Data {
@@ -55,7 +54,6 @@ export function OwnerDashboard() {
       {!data && !error && <p role="status">{t("loading")}</p>}
       {data && tab === "overview" && <OverviewTab data={data.analytics} />}
       {data && tab === "bookings" && <BookingsTab transactions={data.finance.transactions} cancellations={data.cancellations} onChanged={load} />}
-      {data && tab === "finance" && <FinanceTab data={data.finance} />}
     </div>
   );
 }

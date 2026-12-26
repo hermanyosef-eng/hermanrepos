@@ -38,13 +38,15 @@ const (
 	logoutPath     = "/api/v1/auth/logout"
 
 	// Batas per IP.
-	loginPerMinute   = 10 // login dan register
-	otpPerMinute     = 10
-	authPerMinute    = 20 // endpoint auth lainnya
-	ticketsPerMinute = 10
-	photosPerMinute  = 30 // foto profil dan foto KYC
-	imagesPerMinute  = 30 // banner dan gambar panduan FAQ
-	mediaPerMinute   = 60 // satu listing bisa berisi puluhan foto
+	loginPerMinute    = 10 // login dan register
+	otpPerMinute      = 10
+	authPerMinute     = 20 // endpoint auth lainnya
+	ticketsPerMinute  = 10
+	photosPerMinute   = 30 // foto profil dan foto KYC
+	imagesPerMinute   = 30 // banner dan gambar panduan FAQ
+	mediaPerMinute    = 60 // satu listing bisa berisi puluhan foto
+	vouchersPerMinute = 20
+	pricesPerMinute   = 60 // dipanggil setiap kali customer memilih jam
 )
 
 func main() {
@@ -94,10 +96,10 @@ func main() {
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/admin")
-		mount(r, booking, "/bookings", "/cancellations", "/owner", "/admin/notifications")
+		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers")
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
 		r.Post("/payments/webhook", booking.ServeHTTP)
-		limited(r, auth, space)
+		limited(r, auth, space, booking)
 	})
 	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
@@ -108,7 +110,7 @@ func main() {
 
 // limited membatasi rute yang rawan disalahgunakan. Harus dipasang setelah mount, karena Handle untuk path yang sama
 // menimpa handler per method yang sudah ada.
-func limited(r chi.Router, auth, space http.Handler) {
+func limited(r chi.Router, auth, space, booking http.Handler) {
 	// Login, register, OTP, dan ganti password dibatasi untuk menahan brute force. auth-service juga membatasi per akun.
 	login := r.With(limiter(loginPerMinute))
 	login.Post("/auth/login", auth.ServeHTTP)
@@ -123,6 +125,9 @@ func limited(r chi.Router, auth, space http.Handler) {
 	photos.Post("/users/me/avatar", auth.ServeHTTP)
 	photos.Post("/kyc/files", auth.ServeHTTP)
 	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
+	// Keduanya menjawab apakah sebuah kode voucher berlaku, jadi dibatasi supaya kodenya tidak bisa ditebak satu per satu.
+	r.With(limiter(vouchersPerMinute)).Post("/vouchers/validate", booking.ServeHTTP)
+	r.With(limiter(pricesPerMinute)).Post("/bookings/calculate", booking.ServeHTTP)
 	images := r.With(limiter(imagesPerMinute))
 	images.Post("/admin/banners/image", space.ServeHTTP)
 	images.Post("/admin/faqs/image", space.ServeHTTP)
@@ -186,7 +191,7 @@ func limitBody(next http.Handler) http.Handler {
 
 // isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
 func isHidden(path string) bool {
-	return slices.ContainsFunc([]string{bannersPath, faqsPath}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
+	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 
 // checkJWT menolak token yang rusak/kedaluwarsa dan mewajibkan token di area privat. Token dibaca dari header Authorization,
@@ -271,7 +276,10 @@ func isNewTicket(r *http.Request) bool {
 
 func isPrivate(r *http.Request) bool {
 	p := strings.TrimPrefix(r.URL.Path, "/api/v1")
-	for _, prefix := range []string{"/bookings", "/cancellations", "/users", "/provider", "/owner", "/admin",
+	if r.Method == http.MethodPost && p == "/bookings/calculate" { // Hanya menghitung harga.
+		return false
+	}
+	for _, prefix := range []string{"/bookings", "/cancellations", "/users", "/provider", "/owner", "/vouchers", "/admin",
 		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp"} {
 		if strings.HasPrefix(p, prefix) {
 			return true

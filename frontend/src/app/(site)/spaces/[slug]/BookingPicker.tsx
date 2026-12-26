@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { InactiveButton } from "@/components/InactiveButton";
+import { PriceSummary } from "@/components/PriceSummary";
 import { RoomSelector } from "@/components/RoomSelector";
 import { SlotPicker } from "@/components/SlotPicker";
 import { useFormat } from "@/lib/format";
@@ -36,48 +37,46 @@ export function BookingUnavailable({ space }: { space: Space }) {
 export function BookingPicker({ space }: { space: Space }) {
   const t = useTranslations();
   const f = useFormat();
-  const { room, today, date, hours, slot, durations, refreshKey, error, blocked, pickRoom, pickDate, pickHours, pickSlot, book, canBook, action } = useBooking(
-    space,
-    `/spaces/${space.slug}`,
-  );
+  const booking = useBooking(space, `/spaces/${space.slug}`);
+  const { room, today, date, hours, slot, durations, refreshKey, error, blocked, pickRoom, pickDate, pickHours, pickSlot, book, canBook, action } = booking;
 
   return (
-    <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24">
+    <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
       <Price amount={room.price_per_hour} currency={space.currency} />
       <RoomSelector space={space} value={room} onChange={pickRoom} />
-      <label className="field">
-        {t("booking.date")}
-        <input
-          type="date"
-          value={date}
-          min={today}
-          onChange={(e) => e.target.value && pickDate(e.target.value)}
-          className="glass-input"
-        />
-      </label>
-      <label className="field">
-        {t("booking.duration")}
-        <select
-          value={hours}
-          onChange={(e) => pickHours(Number(e.target.value))}
-          className="glass-input"
-        >
-          {durations.map((d) => (
-            <option key={d} value={d}>
-              {t("common.hours", { count: d })}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+        <label className="field">
+          {t("booking.date")}
+          <input
+            type="date"
+            value={date}
+            min={today}
+            onChange={(e) => e.target.value && pickDate(e.target.value)}
+            className="glass-input"
+          />
+        </label>
+        <label className="field">
+          {t("booking.duration")}
+          <select
+            value={hours}
+            onChange={(e) => pickHours(Number(e.target.value))}
+            className="glass-input"
+          >
+            {durations.map((d) => (
+              <option key={d} value={d}>
+                {t("common.hours", { count: d })}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <SlotPicker spaceId={space.id} roomId={room.id} date={date} duration={hours} value={slot} onChange={pickSlot} refreshKey={refreshKey} />
       {slot && (
-        <p className="flex justify-between gap-3 text-lg font-semibold" aria-live="polite">
-          <span>
-            {f.clockIn(space.timezone, slot.start_time)} – {f.clockIn(space.timezone, slot.end_time)} {zoneLabel(space.timezone)}
-          </span>
-          <span>{f.money(hours * room.price_per_hour, space.currency)}</span>
+        <p className="text-lg font-semibold" aria-live="polite">
+          {f.clockIn(space.timezone, slot.start_time)} – {f.clockIn(space.timezone, slot.end_time)} {zoneLabel(space.timezone)}
         </p>
       )}
+      <PriceSummary booking={booking} currency={space.currency} />
       {blocked && <p>{blocked}</p>}
       <FormError error={error} />
       <button type="button" className="btn" disabled={!canBook} onClick={book}>

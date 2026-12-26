@@ -29,7 +29,7 @@ func TestDurationHours(t *testing.T) {
 			t.Errorf("%s: dapat %d, %v", tc.name, got, err)
 		}
 	}
-	if TotalPrice(5, 150_000) != 750_000 {
+	if Subtotal(5, 150_000) != 750_000 {
 		t.Error("total harga salah")
 	}
 }

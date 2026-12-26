@@ -272,7 +272,7 @@ func TestAnalyticsDanFinance(t *testing.T) {
 
 	assert.Equal(t, analytics{TotalViews: 3, TotalBookings: 2, ActiveBookings: 2}, get[analytics](t, "/owner/analytics", owner.Token))
 	f := get[finance](t, "/owner/finance", owner.Token)
-	assert.Equal(t, int64(5*pricePerHour), f.total("IDR").TotalRevenue)
+	assert.Equal(t, share(5), f.total("IDR").TotalRevenue)
 	assert.Equal(t, f.total("IDR").TotalRevenue, f.total("IDR").PendingPayout, "sesi belum selesai, jadi masih ditahan")
 	assert.Zero(t, f.total("IDR").TotalRefunded)
 	require.Len(t, f.Transactions, 2)
@@ -288,8 +288,8 @@ func TestAnalyticsDanFinance(t *testing.T) {
 	assert.Equal(t, int64(1), get[analytics](t, "/owner/analytics", owner.Token).PendingCancellations)
 	call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": "approve"})
 	f = get[finance](t, "/owner/finance", owner.Token)
-	assert.Equal(t, int64(3*pricePerHour), f.total("IDR").TotalRevenue)
-	assert.Equal(t, int64(2*pricePerHour), f.total("IDR").TotalRefunded)
+	assert.Equal(t, share(3), f.total("IDR").TotalRevenue)
+	assert.Equal(t, share(2), f.total("IDR").TotalRefunded)
 	assert.Equal(t, int64(1), get[analytics](t, "/owner/analytics", owner.Token).TotalBookings)
 
 	assert.Zero(t, get[finance](t, "/owner/finance", register(t, "PROVIDER").Token).total("IDR").TotalRevenue, "owner lain tidak melihat angka ini")

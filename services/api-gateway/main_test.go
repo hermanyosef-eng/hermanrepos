@@ -15,7 +15,7 @@ func TestRuteRawanDibatasi(t *testing.T) {
 	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	r := chi.NewRouter()
 	mount(r, ok, "/auth", "/users", "/tickets", "/kyc", "/provider", "/admin")
-	limited(r, ok, ok)
+	limited(r, ok, ok, ok)
 	for _, tc := range []struct {
 		method, path string
 		limit        int
@@ -32,6 +32,8 @@ func TestRuteRawanDibatasi(t *testing.T) {
 		{http.MethodPost, "/admin/banners/image", imagesPerMinute},
 		{http.MethodPost, "/admin/faqs/image", 0},
 		{http.MethodPost, "/provider/media", mediaPerMinute},
+		{http.MethodPost, "/vouchers/validate", vouchersPerMinute},
+		{http.MethodPost, "/bookings/calculate", pricesPerMinute},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			status := 0
@@ -67,6 +69,10 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodGet, "/api/v1/banners/active", "", http.StatusOK},
 		{http.MethodGet, "/api/v1/admin/faqs", "", http.StatusNotFound},
 		{http.MethodPost, "/api/v1/admin/faqs/image", "", http.StatusNotFound},
+		{http.MethodGet, "/api/v1/admin/vouchers", "", http.StatusNotFound},
+		{http.MethodGet, "/api/v1/admin/reports/finance", "", http.StatusNotFound},
+		{http.MethodPut, "/api/v1/admin/commission-tiers", "", http.StatusNotFound},
+		{http.MethodGet, "/api/v1/owner/vouchers", "", http.StatusUnauthorized},
 		{http.MethodGet, "/api/v1/faqs", "", http.StatusOK},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, nil)
@@ -119,6 +125,7 @@ func TestRouteRoomButuhLogin(t *testing.T) {
 	for route, want := range map[string]bool{
 		"POST /spaces": true, "PATCH /spaces/s1": true, "POST /spaces/s1/rooms": true, "PATCH /rooms/r1": true, "DELETE /rooms/r1": true,
 		"GET /provider/spaces/s1/rooms": true, "GET /spaces/s1/rooms": false, "GET /spaces": false, "POST /spaces/studio/views": false,
+		"POST /bookings/calculate": false, "GET /bookings/calculate": true, "POST /vouchers/validate": true, "GET /bookings/b1/receipt": true,
 	} {
 		method, path, _ := strings.Cut(route, " ")
 		if got := isPrivate(httptest.NewRequest(method, "/api/v1"+path, nil)); got != want {

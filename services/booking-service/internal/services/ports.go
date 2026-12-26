@@ -9,7 +9,9 @@ import (
 
 // Store adalah penyimpanan booking. Implementasinya repository.Bookings; unit test memakai mock.
 type Store interface {
-	Create(ctx context.Context, b models.Booking, buffer time.Duration) (models.Booking, error)
+	Create(ctx context.Context, b models.Booking, in models.PriceInput, buffer time.Duration) (models.Booking, error)
+	Quote(ctx context.Context, in models.PriceInput) (models.Price, error)
+	ExpiredWithVoucher(ctx context.Context) ([]string, error)
 	ByID(ctx context.Context, id string) (models.Booking, error)
 	ByRenter(ctx context.Context, renterID string) ([]models.Booking, error)
 	SetPaymentRef(ctx context.Context, id, ref string) error
@@ -29,6 +31,21 @@ type Store interface {
 
 	Stats(ctx context.Context, spaceIDs []string) (map[string]models.SpaceStats, error)
 	Finance(ctx context.Context, spaceIDs []string) (models.Finance, error)
+	SpacesWithoutOwner(ctx context.Context) ([]string, error)
+	SetOwner(ctx context.Context, spaceID, ownerID string) error
+
+	Vouchers(ctx context.Context, role, userID string) ([]models.Voucher, error)
+	Voucher(ctx context.Context, role, userID, id string) (models.Voucher, error)
+	SaveVoucher(ctx context.Context, role, userID, id string, in models.VoucherInput) (models.Voucher, error)
+	DeleteVoucher(ctx context.Context, role, userID, id string) error
+	PlatformVouchers(ctx context.Context, ownerID string, currencies []string) ([]models.Voucher, error)
+	ActivateVoucher(ctx context.Context, ownerID, id string, on bool, currencies []string) error
+
+	Tiers(ctx context.Context, currency string) ([]models.CommissionTier, error)
+	SaveTiers(ctx context.Context, in models.TiersInput) error
+	OwnerTiers(ctx context.Context, ownerID, fallback string) ([]models.TierStatus, error)
+	ReportTotals(ctx context.Context, ownerID string, month time.Time) ([]models.ReportTotals, error)
+	ReportRows(ctx context.Context, ownerID string, month time.Time, limit int) ([]models.ReportRow, error)
 }
 
 // Publisher mengirim event ke service lain. Implementasinya events.Client.

@@ -70,3 +70,117 @@ BEGIN
         ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_no_overlap;
     END IF;
 END $$;
+
+-- Tier komisi platform. Batas bawah termasuk, batas atas tidak termasuk (NULL berarti tanpa batas). Nominalnya berbeda per mata uang.
+-- Baris awal hanya diisi kalau mata uangnya belum punya tier, jadi perubahan admin tidak tertimpa.
+CREATE TABLE IF NOT EXISTS commission_tiers (
+    id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    currency            text          NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'AUD', 'JPY')),
+    min_monthly_revenue bigint        NOT NULL CHECK (min_monthly_revenue >= 0),
+    max_monthly_revenue bigint        CHECK (max_monthly_revenue > min_monthly_revenue),
+    commission_rate     numeric(5, 2) NOT NULL CHECK (commission_rate BETWEEN 10 AND 25),
+    updated_at          timestamptz   DEFAULT now(),
+    UNIQUE (currency, min_monthly_revenue)
+);
+INSERT INTO commission_tiers (currency, min_monthly_revenue, max_monthly_revenue, commission_rate)
+SELECT v.* FROM (VALUES
+    ('IDR', 0::bigint, 10000000::bigint, 25.00), ('IDR', 10000000, 50000000, 20.00), ('IDR', 50000000, 100000000, 15.00), ('IDR', 100000000, NULL, 10.00),
+    ('AUD', 0, 1000, 25.00), ('AUD', 1000, 5000, 20.00), ('AUD', 5000, 10000, 15.00), ('AUD', 10000, NULL, 10.00),
+    ('JPY', 0, 100000, 25.00), ('JPY', 100000, 500000, 20.00), ('JPY', 500000, 1000000, 15.00), ('JPY', 1000000, NULL, 10.00)
+) AS v (currency, min_monthly_revenue, max_monthly_revenue, commission_rate)
+WHERE NOT EXISTS (SELECT 1 FROM commission_tiers t WHERE t.currency = v.currency);
+
+-- Voucher 'admin' disubsidi platform dan baru berlaku di space milik owner yang mengaktifkannya (voucher_activations).
+-- Voucher 'spaceowner' hanya berlaku di space milik pembuatnya. Tabel users dan spaces ada di database lain,
+-- jadi kolomnya tanpa foreign key; space_id diperiksa booking-service.
+CREATE TABLE IF NOT EXISTS vouchers (
+    id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    code                varchar(32)   NOT NULL UNIQUE CHECK (code = upper(code)),
+    name                varchar(120)  NOT NULL,
+    created_by_role     varchar(16)   NOT NULL CHECK (created_by_role IN ('admin', 'spaceowner')),
+    created_by_user_id  uuid          NOT NULL,
+    discount_percent    numeric(5, 2) NOT NULL CHECK (discount_percent > 0 AND discount_percent <= 100),
+    max_discount_amount bigint        CHECK (max_discount_amount > 0),
+    min_transaction     bigint        NOT NULL DEFAULT 0 CHECK (min_transaction >= 0),
+    currency            text          NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'AUD', 'JPY')),
+    usage_limit         int           CHECK (usage_limit > 0),
+    used_count          int           NOT NULL DEFAULT 0 CHECK (used_count >= 0),
+    space_id            uuid,
+    starts_at           timestamptz,
+    ends_at             timestamptz,
+    is_active           boolean       NOT NULL DEFAULT true,
+    created_at          timestamptz   NOT NULL DEFAULT now(),
+    CHECK (ends_at > starts_at),
+    CHECK (created_by_role = 'spaceowner' OR space_id IS NULL)
+);
+CREATE INDEX IF NOT EXISTS vouchers_owner_idx ON vouchers (created_by_role, created_by_user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS voucher_activations (
+    voucher_id uuid        NOT NULL REFERENCES vouchers (id) ON DELETE CASCADE,
+    owner_id   uuid        NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (voucher_id, owner_id)
+);
+
+-- Rincian uang disalin ke booking saat dibuat, jadi laporan tidak berubah ketika voucher, tier, atau tarif pajak diganti.
+-- total_price selalu sama dengan total_paid_amount: angka yang ditagihkan, dicocokkan dengan webhook, dan di-refund.
+ALTER TABLE bookings
+    ADD COLUMN IF NOT EXISTS owner_id          uuid,
+    ADD COLUMN IF NOT EXISTS voucher_id        uuid REFERENCES vouchers (id) ON DELETE SET NULL,
+    ADD COLUMN IF NOT EXISTS voucher_code      varchar(32),
+    ADD COLUMN IF NOT EXISTS voucher_funded_by varchar(16) CHECK (voucher_funded_by IN ('admin', 'spaceowner')),
+    ADD COLUMN IF NOT EXISTS subtotal_amount   bigint NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS discount_amount   bigint NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
+    ADD COLUMN IF NOT EXISTS admin_fee_amount  bigint NOT NULL DEFAULT 0 CHECK (admin_fee_amount >= 0),
+    ADD COLUMN IF NOT EXISTS tax_rate          numeric(5, 2) NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS tax_amount        bigint NOT NULL DEFAULT 0 CHECK (tax_amount >= 0),
+    ADD COLUMN IF NOT EXISTS total_paid_amount bigint NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS commission_rate   numeric(5, 2) NOT NULL DEFAULT 25.00,
+    ADD COLUMN IF NOT EXISTS commission_amount bigint NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS owner_net_amount  bigint NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS invoice_number    varchar(64) UNIQUE,
+    ADD COLUMN IF NOT EXISTS paid_at           timestamptz;
+CREATE INDEX IF NOT EXISTS bookings_owner_paid_idx ON bookings (owner_id, paid_at);
+CREATE INDEX IF NOT EXISTS bookings_paid_idx ON bookings (paid_at);
+
+-- Booking dari sebelum ada komisi: seluruh harganya milik owner, tanpa biaya admin dan pajak.
+UPDATE bookings SET subtotal_amount = total_price, total_paid_amount = total_price, owner_net_amount = total_price, commission_rate = 0
+WHERE subtotal_amount = 0;
+UPDATE bookings b SET paid_at = b.created_at
+WHERE b.paid_at IS NULL AND (b.status IN ('CONFIRMED', 'COMPLETED')
+   OR EXISTS (SELECT 1 FROM booking_cancellations c WHERE c.booking_id = b.id AND c.status = 'APPROVED'));
+
+-- Nomor invoice berurutan per negara dan bulan, misalnya INV-ID-202612-0001. Dipanggil di transaksi yang mencatat pembayaran,
+-- jadi nomornya tidak pernah kembar dan tidak ada yang terlewat.
+CREATE TABLE IF NOT EXISTS invoice_counters (
+    prefix      text PRIMARY KEY,
+    last_number int NOT NULL
+);
+CREATE OR REPLACE FUNCTION next_invoice_number(currency text, paid_local timestamp) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE
+    p text := 'INV-' || CASE currency WHEN 'AUD' THEN 'AU' WHEN 'JPY' THEN 'JP' ELSE 'ID' END || '-' || to_char(paid_local, 'YYYYMM') || '-';
+    n int;
+BEGIN
+    INSERT INTO invoice_counters AS c (prefix, last_number) VALUES (p, 1)
+    ON CONFLICT (prefix) DO UPDATE SET last_number = c.last_number + 1 RETURNING c.last_number INTO n;
+    RETURN p || lpad(n::text, greatest(4, length(n::text)), '0');
+END $$;
+DO $$
+DECLARE
+    b record;
+BEGIN
+    FOR b IN SELECT id, currency, paid_at AT TIME ZONE timezone AS paid_local FROM bookings
+             WHERE paid_at IS NOT NULL AND invoice_number IS NULL ORDER BY paid_at, id LOOP
+        UPDATE bookings SET invoice_number = next_invoice_number(b.currency, b.paid_local) WHERE id = b.id;
+    END LOOP;
+END $$;
+
+-- used_count adalah jumlah booking yang masih memakai voucher. Booking yang batal, dari jalur mana pun, mengembalikan kuotanya.
+CREATE OR REPLACE FUNCTION release_voucher() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE vouchers SET used_count = greatest(used_count - 1, 0) WHERE id = NEW.voucher_id;
+    RETURN NULL;
+END $$;
+CREATE OR REPLACE TRIGGER bookings_release_voucher AFTER UPDATE OF status ON bookings FOR EACH ROW
+    WHEN (NEW.status = 'CANCELLED' AND OLD.status <> 'CANCELLED' AND NEW.voucher_id IS NOT NULL)
+    EXECUTE FUNCTION release_voucher();

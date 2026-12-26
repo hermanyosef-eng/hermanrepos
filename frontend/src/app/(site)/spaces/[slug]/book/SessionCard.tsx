@@ -17,7 +17,7 @@ const minutes = (clock: string) => {
 export function SessionCard({ space, booking }: { space: Space; booking: ReturnType<typeof useBooking> }) {
   const t = useTranslations("booking");
   const f = useFormat();
-  const { room, date, hours, slot, error, blocked, canBook, action, book } = booking;
+  const { room, date, hours, slot, error, blocked, price, canBook, action, book } = booking;
   // Isi terakhir tetap tampil selama kartu menutup.
   const [shown, setShown] = useState({ slot, date, hours });
   useEffect(() => {
@@ -84,8 +84,8 @@ export function SessionCard({ space, booking }: { space: Space; booking: ReturnT
       )}
       <div className="flex flex-wrap items-center gap-3">
         <p className="leading-tight">
-          <span className="block text-xl font-semibold">{f.money(slot ? hours * room.price_per_hour : room.price_per_hour, space.currency)}</span>
-          <span className="text-sm text-zinc-400">{slot ? t("forHours", { count: hours }) : t("perHour")}</span>
+          <span className="block text-xl font-semibold">{f.money(!slot ? room.price_per_hour : price ? price.total_paid_amount : hours * room.price_per_hour, space.currency)}</span>
+          <span className="text-sm text-zinc-400">{!slot ? t("perHour") : price ? t("totalFor", { count: hours }) : t("forHours", { count: hours })}</span>
         </p>
         <button
           type="button"

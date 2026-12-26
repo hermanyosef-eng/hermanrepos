@@ -1,0 +1,62 @@
+package services
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"lockinspace/booking-service/internal/models"
+	"lockinspace/booking-service/internal/repository"
+)
+
+// ErrUnpaid: E-Receipt hanya ada untuk booking yang sudah dibayar.
+var ErrUnpaid = errors.New("booking belum dibayar")
+
+// Receipt hanya untuk penyewanya dan admin. Orang lain mendapat ErrNotFound, sama seperti ID yang tidak ada.
+func (s *Bookings) Receipt(ctx context.Context, actor Actor, bookingID string) (models.Receipt, error) {
+	b, err := s.repo.ByID(ctx, bookingID)
+	if err != nil {
+		return models.Receipt{}, err
+	}
+	if b.RenterID != actor.ID && !models.IsAdmin(actor.Role) {
+		return models.Receipt{}, repository.ErrNotFound
+	}
+	if b.InvoiceNumber == nil || b.PaidAt == nil {
+		return models.Receipt{}, ErrUnpaid
+	}
+	users, err := s.users(ctx, b.RenterID)
+	if err != nil {
+		return models.Receipt{}, err
+	}
+	return models.Receipt{Booking: b, CustomerName: users[b.RenterID].Name}, nil
+}
+
+// Report menyusun laporan satu bulan. ownerID kosong berarti laporan admin untuk seluruh platform. limit 0 memuat semua baris.
+func (s *Bookings) Report(ctx context.Context, ownerID string, month time.Time, limit int) (models.Report, error) {
+	out := models.Report{Year: month.Year(), Month: int(month.Month())}
+	var err error
+	if out.Totals, err = s.repo.ReportTotals(ctx, ownerID, month); err != nil {
+		return out, err
+	}
+	if out.Rows, err = s.repo.ReportRows(ctx, ownerID, month, limit); err != nil {
+		return out, err
+	}
+	if ownerID == "" {
+		return out, nil
+	}
+	if out.Tiers, err = s.repo.OwnerTiers(ctx, ownerID, s.cfg.Region.Currency); err != nil {
+		return out, err
+	}
+	users, err := s.users(ctx, ownerID)
+	if err != nil { // Tanpa data ini status payout hanya bisa ditebak.
+		return out, err
+	}
+	if !users[ownerID].KYCVerified {
+		for i := range out.Rows {
+			if out.Rows[i].PayoutStatus == models.PayoutReady {
+				out.Rows[i].PayoutStatus = models.PayoutHeld
+			}
+		}
+	}
+	return out, nil
+}

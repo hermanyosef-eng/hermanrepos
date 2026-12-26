@@ -49,8 +49,26 @@
    * Di `/admin/highlights`: mengatur **Highlight & Info Page** (promo, artikel, pengumuman kategori baru).
    * Di `/admin/banners`: mengatur **Header Banner** di atas halaman utama (maksimal 5 aktif, bisa dijadwalkan, link opsional).
    * Di `/admin/spaces`: moderasi/approval *space* baru sebelum tayang.
+   * Di `/admin/vouchers`: membuat voucher platform dan mengatur tier komisi (10–25%).
+   * Di `/admin/reports`: laporan keuangan dan pajak semua space, dengan unduhan CSV dan PDF.
 
 **Pembatalan & refund:** customer atau pemilik space mengajukan, pihak lawan menyetujui atau menolak (`PENDING_OWNER` / `PENDING_CUSTOMER`). Jika pihak lawan nonaktif, admin yang memutuskan (`PENDING_ADMIN`). Persetujuan membatalkan booking dan melepas slotnya; pengembalian uang di payment gateway belum diotomatiskan.
+
+**Harga booking:** dihitung `booking-service` dan disimpan sebagai snapshot di `bookings`, jadi laporan lama tidak berubah saat tarif diganti.
+
+| Angka | Rumus |
+| --- | --- |
+| Total bayar customer | (subtotal − diskon) + biaya admin + pajak |
+| Pajak | (subtotal − diskon) × tarif negara. Biaya admin tidak dikenai pajak |
+| Komisi, voucher platform atau tanpa voucher | subtotal × tarif komisi |
+| Komisi, voucher owner | (subtotal − diskon) × tarif komisi |
+| Pendapatan bersih owner | dasar komisi − komisi |
+
+* Semua angka dalam satuan utuh mata uang space, dibulatkan ke yang terdekat. `total_price` selalu sama dengan `total_paid_amount`.
+* **Tarif komisi** dipilih dari `commission_tiers` menurut pendapatan owner 30 hari terakhir (setelah diskon owner, sebelum komisi, tanpa booking yang di-refund), per mata uang.
+* **Voucher platform** ditanggung LockinSpace dan hanya berlaku di space yang pemiliknya mengaktifkannya. **Voucher owner** memotong pendapatan owner dan hanya berlaku di space miliknya.
+* **Kuota voucher** dikunci dengan `SELECT ... FOR UPDATE` di transaksi pembuatan booking. Booking yang batal atau tidak dibayar mengembalikan kuotanya.
+* **Invoice** (`INV-ID-202612-0001`) diberi nomor saat pembayaran diterima, urut per negara dan bulan menurut zona waktu space.
 
 **Nama role:** database dan JWT memakai `superadmin`, `co_admin`, `spaceowner`, `customer`. Endpoint registrasi menerima `RENTER` (menjadi `customer`) dan `PROVIDER` (menjadi `spaceowner`).
 
@@ -187,6 +205,16 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /auth/oauth/:provider?challenge=`, `GET` atau `POST /auth/oauth/:provider/callback`, `POST /auth/oauth/exchange` `{code, verifier}` | Publik. `provider`: `google` atau `apple` |
 | `POST /users/me/complete-profile` `{username, phone, location}` | Akun baru dari Google atau Apple |
 
+| `POST /bookings/calculate` `{space_id, room_id, start_time, end_time, voucher_code}` | Publik. Rincian harga tanpa membuat booking |
+| `POST /vouchers/validate` `{code, space_id, subtotal_amount}` | Customer. Kode error: `VOUCHER_INVALID`, `VOUCHER_EXPIRED`, `VOUCHER_USED_UP`, `VOUCHER_MINIMUM`, `VOUCHER_ZERO` |
+| `GET /bookings/:id/receipt?lang=` | PDF. Penyewa booking itu dan admin; selain itu `404`. Belum dibayar: `409` |
+| `GET`, `POST /admin/vouchers`, `PATCH`, `DELETE /admin/vouchers/:id` | Admin |
+| `GET`, `PUT /admin/commission-tiers` `{currency, tiers: [{min_monthly_revenue, commission_rate}]}` | Admin. Mengganti semua tier satu mata uang |
+| `GET /admin/reports/finance?month=&year=&format=&lang=` | Admin. `format`: kosong (JSON), `csv`, atau `pdf` |
+| `GET`, `POST /owner/vouchers`, `PATCH`, `DELETE /owner/vouchers/:id` | Space owner, hanya voucher miliknya |
+| `GET /owner/vouchers/platform`, `PUT`, `DELETE /owner/vouchers/platform/:id` | Space owner. Mengaktifkan atau mematikan voucher platform di space-nya |
+| `GET /owner/reports/finance?month=&year=&format=&lang=` | Space owner, hanya transaksinya sendiri |
+
 * **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/owner/onboarding`.
 * **Waktu:** semua waktu disimpan dan dikirim API dalam UTC (`timestamptz`, sesi database UTC). Frontend menampilkan jadwal dalam zona waktu kota space, bukan zona browser. Jam operasional adalah jam dinding setempat, jadi tetap `time` tanpa zona dan dibaca bersama `spaces.timezone`.
 * **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` dibaca dalam mata uang negara pengunjung.
@@ -317,7 +345,9 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `site_pages` (`id`, `slug` [`about-us`, `privacy`; `faqs` hanya arsip], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
 * **`booking_db`**:
-  * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`)
+  * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`, dan snapshot uang: `owner_id`, `voucher_id`, `voucher_code`, `voucher_funded_by`, `subtotal_amount`, `discount_amount`, `admin_fee_amount`, `tax_rate`, `tax_amount`, `total_paid_amount`, `commission_rate`, `commission_amount`, `owner_net_amount`, `invoice_number` [UNIQUE], `paid_at`)
+  * `vouchers` (`id`, `code` [UNIQUE], `name`, `created_by_role`, `created_by_user_id`, `discount_percent`, `max_discount_amount`, `min_transaction`, `currency`, `usage_limit`, `used_count`, `space_id`, `starts_at`, `ends_at`, `is_active`, `created_at`), `voucher_activations` (`voucher_id`, `owner_id`)
+  * `commission_tiers` (`id`, `currency`, `min_monthly_revenue`, `max_monthly_revenue`, `commission_rate`, `updated_at`), `invoice_counters`
   * `booking_cancellations` (`id`, `booking_id`, `requested_by`, `requester_role`, `reason`, `status` [`PENDING_OWNER`, `PENDING_CUSTOMER`, `PENDING_ADMIN`, `APPROVED`, `REJECTED`], `owner_approved`, `customer_approved`, `admin_resolved_by`, `created_at`, `updated_at`)
 
 Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainya diisi dari `AUTH_DB_URL`, `SPACE_DB_URL`, dan `BOOKING_DB_URL`; di cloud, isi `DATABASE_URL` langsung per service. Database `lockinspace` (dari `database/migrations`) belum dipakai service mana pun.
@@ -330,7 +360,7 @@ Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainy
 | --- | --- | --- |
 | Sesi | JWT ada di cookie `lockinspace.token` (`HttpOnly`, `SameSite=Lax`, `Secure` saat production). Request browser (ada header `Origin`) tidak pernah menerima token di body; klien lain tetap menerimanya dan memakai `Authorization: Bearer`. | `auth-service/internal/handlers/auth.go`, `api-gateway/main.go` |
 | CSRF | Request yang mengubah data ditolak (403) kalau `Origin` tidak ada di `ALLOWED_ORIGINS`, atau kalau hanya membawa cookie tanpa `Origin`. Pengecualian: callback OAuth, yang dijaga `state` bertanda tangan. | `api-gateway/security.go` |
-| Rate limit per IP | Login dan register 10/menit, OTP 10/menit, tiket 10/menit, foto profil dan KYC 30/menit, media 60/menit, endpoint auth lain 20/menit, sisanya `RATE_LIMIT_PER_MINUTE`. | `api-gateway/main.go` |
+| Rate limit per IP | Login dan register 10/menit, OTP 10/menit, tiket 10/menit, foto profil dan KYC 30/menit, media 60/menit, cek voucher 20/menit, hitung harga 60/menit, endpoint auth lain 20/menit, sisanya `RATE_LIMIT_PER_MINUTE`. | `api-gateway/main.go` |
 | Rate limit per akun | 10 login gagal, lalu satu percobaan per menit. OTP: jeda 60 detik, 5 kode per jam, 5 percobaan per kode. | `auth-service/internal/services/{throttle,otp}.go` |
 | HTML | Dibersihkan bluemonday saat disimpan, lalu DOMPurify di `SafeHtml`, satu-satunya komponen yang boleh memakai `dangerouslySetInnerHTML`. | `space-service/internal/models/sanitize.go`, `frontend/src/components/SafeHtml.tsx` |
 | CSP | Skrip hanya jalan dengan nonce yang berbeda di setiap halaman. Sumber baru (iframe, API) ditambahkan di sini. | `frontend/src/lib/csp.ts`, `frontend/src/proxy.ts` |
@@ -353,6 +383,10 @@ Daftar lengkap beserta penjelasannya ada di `.env.example.id`, `.env.example.au`
 | `APP_PHONE_PREFIX` | `+62`, `+61`, `+81` | Mengikuti negara |
 | `APP_DEFAULT_LOCALE` | Salah satu dari tujuh bahasa | Mengikuti negara (`id`, `en`, `ja`) |
 | `APP_DEPLOYMENT_MODE` | `regional`, `global` | `regional` |
+
+| `CUSTOMER_ADMIN_FEE_ID`, `_AU`, `_JP` | Satuan utuh mata uang negaranya | `5000`, `2`, `200` |
+| `TAX_RATE_ID`, `_AU`, `_JP` | Pecahan 0 sampai 1 | `0.11`, `0.10`, `0.10` |
+| `PDF_CJK_FONT` | Path font TTF untuk PDF Jepang dan Mandarin | Font di image Docker; tanpa font itu PDF-nya berbahasa Inggris |
 
 Mata uang atau awalan telepon yang tidak cocok dengan negaranya membuat service berhenti saat start.
 

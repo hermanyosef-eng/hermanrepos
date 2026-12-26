@@ -29,25 +29,24 @@ func (r *Bookings) Stats(ctx context.Context, spaceIDs []string) (map[string]mod
 	return out, err
 }
 
-// paidBookings berisi semua booking yang pernah dibayar, termasuk yang sudah di-refund.
-const paidBookings = `
-	WITH paid AS (
+// paidRows berisi semua booking yang pernah dibayar, termasuk yang sudah di-refund. Syarat WHERE disambung oleh pemakainya.
+const paidRows = `
 		SELECT b.*, c.status AS cancel_status,
 		       CASE WHEN b.status = 'CANCELLED' THEN 'REFUNDED'
 		            WHEN b.status = 'CONFIRMED' AND (b.end_time > now() OR (c.status IS NOT NULL AND ` + isPending + `)) THEN 'HELD'
 		            ELSE 'READY' END AS payout
 		FROM bookings b
 		LEFT JOIN LATERAL (SELECT status FROM booking_cancellations WHERE booking_id = b.id ORDER BY created_at DESC LIMIT 1) c ON true
-		WHERE b.space_id = ANY($1::uuid[])
-		  AND (b.status IN ('CONFIRMED', 'COMPLETED') OR (b.status = 'CANCELLED' AND c.status = 'APPROVED'))
-	) `
+		WHERE b.paid_at IS NOT NULL `
 
-// Finance menjumlahkan semua transaksi, sedangkan daftarnya dibatasi 200 yang terbaru.
+const paidBookings = `WITH paid AS (` + paidRows + `AND b.space_id = ANY($1::uuid[])) `
+
+// Finance menjumlahkan pendapatan bersih owner (setelah diskon owner dan komisi) dari semua transaksi, sedangkan daftarnya dibatasi 200 yang terbaru.
 func (r *Bookings) Finance(ctx context.Context, spaceIDs []string) (f models.Finance, err error) {
 	totals, err := r.pool.Query(ctx, paidBookings+`
-		SELECT currency, COALESCE(sum(total_price) FILTER (WHERE payout <> 'REFUNDED'), 0)::bigint,
-		       COALESCE(sum(total_price) FILTER (WHERE payout = 'HELD'), 0)::bigint,
-		       COALESCE(sum(total_price) FILTER (WHERE payout = 'REFUNDED'), 0)::bigint
+		SELECT currency, COALESCE(sum(owner_net_amount) FILTER (WHERE payout <> 'REFUNDED'), 0)::bigint,
+		       COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'HELD'), 0)::bigint,
+		       COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'REFUNDED'), 0)::bigint
 		FROM paid GROUP BY currency ORDER BY currency <> 'IDR', currency`, spaceIDs)
 	if err != nil {
 		return f, err
@@ -57,7 +56,7 @@ func (r *Bookings) Finance(ctx context.Context, spaceIDs []string) (f models.Fin
 	}
 	rows, err := r.pool.Query(ctx, paidBookings+`
 		SELECT id::text, space_id::text, space_title, renter_id::text, '', start_time, end_time, duration_hours,
-		       total_price, currency, timezone, payment_ref_id, payout, cancel_status, created_at
+		       owner_net_amount, currency, timezone, payment_ref_id, payout, cancel_status, created_at
 		FROM paid ORDER BY created_at DESC LIMIT 200`, spaceIDs)
 	if err != nil {
 		return f, err

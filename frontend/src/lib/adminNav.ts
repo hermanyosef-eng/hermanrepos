@@ -1,4 +1,4 @@
-import { CalendarX2, FileText, House, IdCard, Images, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, UserPlus, Users } from "lucide-react";
+import { CalendarX2, ChartColumn, FileText, House, IdCard, Images, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, TicketPercent, UserPlus, Users } from "lucide-react";
 import { canInviteAdmin } from "./roles";
 import type { Role } from "./types";
 
@@ -12,6 +12,8 @@ export const ADMIN_NAV = [
   { href: "/admin/kyc", label: "meta.adminKyc", icon: IdCard },
   { href: "/admin/invitations", label: "meta.adminInvitations", icon: UserPlus, allowed: canInviteAdmin },
   { href: "/admin/cancellations", label: "meta.adminCancellations", icon: CalendarX2 },
+  { href: "/admin/vouchers", label: "meta.adminVouchers", icon: TicketPercent },
+  { href: "/admin/reports", label: "meta.adminReports", icon: ChartColumn },
   { href: "/admin/tickets", label: "meta.adminTickets", icon: LifeBuoy },
   { href: "/admin/blog", label: "meta.blogEditor", icon: Newspaper },
   { href: "/admin/pages", label: "meta.sitePages", icon: FileText },

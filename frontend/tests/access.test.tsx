@@ -7,6 +7,10 @@ import MessagesPage from "@/app/(site)/messages/page";
 import OwnerDashboardPage, { generateMetadata as ownerTitle } from "@/app/owner/dashboard/page";
 import EditSpacePage from "@/app/owner/spaces/[id]/edit/page";
 import NewSpacePage, { generateMetadata as newSpaceTitle } from "@/app/owner/spaces/new/page";
+import OwnerFinancePage from "@/app/owner/finance/page";
+import OwnerVouchersPage from "@/app/owner/vouchers/page";
+import ReportsPage from "@/app/admin/reports/page";
+import VouchersPage from "@/app/admin/vouchers/page";
 import MySpacesPage from "@/app/owner/spaces/page";
 import ProfilePage from "@/app/(site)/profile/page";
 import AdminProfilePage, { generateMetadata as adminProfileTitle } from "@/app/admin/profile/page";
@@ -56,6 +60,10 @@ describe("route guard", () => {
   const ownerLayout = () => OwnerLayout({ children: null as ReactNode });
   test.each([
     ["guest membuka /admin/users", guest, UsersPage],
+    ["guest membuka /admin/vouchers", guest, VouchersPage],
+    ["spaceowner membuka /admin/vouchers", owner, VouchersPage],
+    ["customer membuka /admin/reports", plain, ReportsPage],
+    ["spaceowner membuka /admin/reports", owner, ReportsPage],
     ["customer membuka /admin/users", plain, UsersPage],
     ["spaceowner membuka /admin/users", owner, UsersPage],
     ["guest membuka /admin/profile", guest, AdminProfilePage],
@@ -103,6 +111,8 @@ describe("route guard", () => {
   test.each([
     ["/owner/dashboard", OwnerPage],
     ["/owner/spaces", MySpacesPage],
+    ["/owner/vouchers", OwnerVouchersPage],
+    ["/owner/finance", OwnerFinancePage],
     ["/owner/spaces/new", NewSpacePage],
     ["/owner/spaces/s1/edit", EditPage],
     ["/owner/profile", OwnerProfilePage],
