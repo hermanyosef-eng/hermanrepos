@@ -17,6 +17,8 @@ type Room struct {
 	SpaceID           string    `json:"space_id"`
 	Name              string    `json:"name"`
 	Category          string    `json:"category"` // slug kategori
+	CategoryName      string    `json:"category_name"`
+	CategoryIcon      string    `json:"category_icon"`
 	Description       string    `json:"description"`
 	AreaSqm           *float64  `json:"area_sqm"`
 	Capacity          int       `json:"capacity"`

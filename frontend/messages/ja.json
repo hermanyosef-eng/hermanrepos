@@ -44,7 +44,8 @@
     "ownerFinance": "売上・税務",
     "ownerAnalytics": "分析",
     "adminAnalytics": "分析",
-    "adminPayouts": "出金"
+    "adminPayouts": "出金",
+    "adminCategories": "スペースのカテゴリ"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -150,7 +151,8 @@
     "podcast": "ポッドキャスト",
     "dance-studio": "ダンススタジオ",
     "workshop-space": "ワークショップ",
-    "rooftop": "ルーフトップ"
+    "rooftop": "ルーフトップ",
+    "other": "その他"
   },
   "search": {
     "label": "スペースを探す",
@@ -961,7 +963,11 @@
     "PAYOUT_BALANCE": "出金可能額を超えています。",
     "PAYOUT_BANK_MISSING": "出金の前に銀行口座を登録してください。",
     "PAYOUT_KYC": "本人確認が完了すると出金できます。",
-    "PAYOUT_FINAL": "この出金のステータスはすでに変更されています。ページを再読み込みしてください。"
+    "PAYOUT_FINAL": "この出金のステータスはすでに変更されています。ページを再読み込みしてください。",
+    "CATEGORY_UNAVAILABLE": "このカテゴリは利用できなくなりました。別のカテゴリを選んでください。",
+    "CATEGORY_IN_USE": "このカテゴリはまだスペースかルームで使われています。削除せずに無効にすると、今後は選べなくなります。",
+    "CATEGORY_REQUIRED": "「その他」は削除も無効化もできません",
+    "CATEGORY_SLUG_TAKEN": "このスラッグは別のカテゴリで使われています"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1060,7 +1066,10 @@
     "sameSchedule": "現在とは異なる日程を選んでください",
     "payoutStatus": "ステータスは処理中、振込済み、却下のいずれかにしてください",
     "payoutNoteLength": "メモは500文字以内にしてください",
-    "payoutNoteRequired": "却下の理由をメモに入力してください"
+    "payoutNoteRequired": "却下の理由をメモに入力してください",
+    "categoryName": "カテゴリ名は2〜100文字で入力してください",
+    "categorySlug": "カテゴリのスラッグは半角の小文字、数字、ハイフンで64文字以内にしてください",
+    "categoryIcon": "一覧からアイコンを選んでください"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1218,6 +1227,26 @@
     "searchFailed": "現在検索できません。地図をタップしてください。",
     "denied": "位置情報がブロックされています。ブラウザーで許可するか、地図をタップしてください。",
     "unavailable": "現在地を特定できません。地図をタップしてください。"
+  },
+  "categoryAdmin": {
+    "intro": "ここのカテゴリは検索フィルターと、スペースとルームのフォームに表示されます。ハイライトしたものはトップページにも出ます。",
+    "add": "カテゴリを追加",
+    "edit": "カテゴリを編集",
+    "name": "名前",
+    "nameHint": "どの言語でもこのまま表示されます。",
+    "nameBuiltIn": "この標準の名前は訪問者の言語に翻訳されます。変更すると、どの言語でも新しい名前がそのまま表示されます。",
+    "slug": "スラッグ（リンク用）",
+    "slugHint": "名前から自動入力されます。半角の小文字、数字、ハイフンのみ使えます。",
+    "slugFixed": "リンクとルームで使われているため、スラッグは変更できません。",
+    "icon": "アイコン",
+    "highlight": "ハイライトに表示",
+    "highlightItem": "{name}をハイライトに表示",
+    "active": "有効",
+    "activeItem": "{name}を有効にする",
+    "fixed": "どれにも当てはまらないスペースのため、常に有効で最後に表示されます。",
+    "saved": "{name}を保存しました",
+    "deleteTitle": "カテゴリを削除しますか？",
+    "deleteNote": "{name}は完全に削除されます。スペースやルームで使用中のカテゴリは無効にすることしかできません。"
   },
   "info": {
     "career": {

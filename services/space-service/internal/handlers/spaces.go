@@ -12,11 +12,6 @@ import (
 	"lockinspace/space-service/internal/models"
 )
 
-func (h *Handler) categories(c *gin.Context) {
-	list, err := h.repo.Categories(c)
-	reply(c, http.StatusOK, "OK", list, err)
-}
-
 func (h *Handler) internalSpace(c *gin.Context) {
 	s, err := h.repo.ActiveByID(c, c.Param("id"))
 	reply(c, http.StatusOK, "OK", s, err)

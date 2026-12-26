@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { categoryStyle } from "@/lib/categories";
+import { categoryIcon, categoryStyle } from "@/lib/categories";
 import type { Category } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { Pills } from "./Pills";
@@ -18,6 +18,6 @@ interface Props {
 export function CategoryPills({ categories, ...rest }: Props) {
   const t = useTranslations();
   const categoryName = useCategoryName();
-  const items = [{ slug: "", name: t("common.all") }, ...categories].map((c) => ({ ...categoryStyle(c.slug), value: c.slug, label: categoryName(c.slug, c.name) }));
+  const items = [{ slug: "", name: t("common.all"), icon: "" }, ...categories].map((c) => ({ ...categoryStyle(c.slug), icon: categoryIcon(c.icon), value: c.slug, label: categoryName(c.slug, c.name) }));
   return <Pills label={t("categories.label")} items={items} {...rest} />;
 }

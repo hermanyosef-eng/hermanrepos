@@ -11,6 +11,7 @@ import { api, setSession, toApiError, type ApiError } from "@/lib/api";
 import { categoryStyle } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
 import type { Category, Room, Space } from "@/lib/types";
+import { useCategories } from "@/lib/useCategories";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
@@ -20,7 +21,6 @@ import { CalendarSync } from "./CalendarSync";
 interface Data {
   space?: Space;
   rooms: Room[];
-  categories: Category[];
 }
 
 /** Menambah, mengubah, dan menonaktifkan room di satu space. */
@@ -31,13 +31,13 @@ export function RoomManager({ id }: { id: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [editing, setEditing] = useState<Room | "new" | null>(null);
+  const { categories, error: categoriesError } = useCategories();
 
   const load = useCallback(async () => {
     if (!signedIn) return;
     try {
-      const [categories, mine] = await Promise.all([api<Category[]>("/categories"), api<Space[]>("/provider/spaces")]);
-      const space = mine.find((s) => s.id === id);
-      setData({ categories, space, rooms: space ? await api<Room[]>(`/provider/spaces/${id}/rooms`) : [] });
+      const space = (await api<Space[]>("/provider/spaces")).find((s) => s.id === id);
+      setData({ space, rooms: space ? await api<Room[]>(`/provider/spaces/${id}/rooms`) : [] });
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
@@ -57,7 +57,7 @@ export function RoomManager({ id }: { id: string }) {
   const space = data?.space;
   return (
     <div className="grid grid-cols-1 gap-5">
-      <FormError error={error} />
+      <FormError error={error ?? categoriesError} />
       {!data && !error && <p role="status">{t("rooms.loading")}</p>}
       {data && space && (
         <>
@@ -78,9 +78,9 @@ export function RoomManager({ id }: { id: string }) {
               <RoomCard key={r.id} room={r} space={space} onEdit={() => setEditing(r)} onSaved={saved} />
             ))}
           </ul>
-          {editing && (
+          {editing && categories && (
             <Modal title={editing === "new" ? t("rooms.add") : t("common.editItem", { name: editing.name })} onClose={() => setEditing(null)}>
-              <RoomForm room={editing === "new" ? undefined : editing} space={space} categories={data.categories} onSaved={saved} />
+              <RoomForm room={editing === "new" ? undefined : editing} space={space} categories={categories} onSaved={saved} />
             </Modal>
           )}
         </>
@@ -114,7 +114,7 @@ function RoomCard({ room: r, space, onEdit, onSaved }: CardProps) {
           <h3 dir="auto" className="font-semibold wrap-anywhere">
             {r.name}
           </h3>
-          <p className={`text-sm font-semibold ${categoryStyle(r.category).text}`}>{categoryName(r.category, r.category)}</p>
+          <p className={`text-sm font-semibold ${categoryStyle(r.category).text}`}>{categoryName(r.category, r.category_name)}</p>
         </div>
         <span className={`shrink-0 ${r.is_active ? "badge-success" : "badge"}`}>{t(r.is_active ? "rooms.active" : "rooms.inactive")}</span>
       </div>
@@ -141,7 +141,7 @@ function RoomCard({ room: r, space, onEdit, onSaved }: CardProps) {
 
 function RoomForm({ room, space, categories, onSaved }: { room?: Room; space: Space; categories: Category[]; onSaved: (message: string) => void }) {
   const t = useTranslations();
-  const [draft, setDraft] = useState(() => (room ? draftOf(room) : emptyRoom(space.category_slug)));
+  const [draft, setDraft] = useState(() => (room ? draftOf(room) : emptyRoom((categories.find((c) => c.slug === space.category_slug) ?? categories[0])?.slug ?? "")));
   const { error, busy, run } = useSubmit(onSaved);
 
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -170,7 +170,7 @@ function RoomForm({ room, space, categories, onSaved }: { room?: Room; space: Sp
   );
   return (
     <form onSubmit={submit} className="grid gap-4">
-      <RoomFields value={draft} onChange={setDraft} categories={categories} currency={space.currency} />
+      <RoomFields value={draft} onChange={setDraft} categories={categories} room={room} currency={space.currency} />
       <label className="field">
         {t("rooms.description")}
         <textarea name="description" rows={2} maxLength={10000} defaultValue={room?.description} className="glass-input" />

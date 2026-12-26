@@ -95,7 +95,7 @@ export const space: Space = {
   po_box: "",
   rooms: [
     {
-      id: "s1", space_id: "s1", name: "Ruang Gema", category: "music-studio", description: "", area_sqm: 30, capacity: 8,
+      id: "s1", space_id: "s1", name: "Ruang Gema", category: "music-studio", category_name: "Studio Musik", category_icon: "music", description: "", area_sqm: 30, capacity: 8,
       price_per_hour: 175000, min_duration_hours: 1, duration_step_hours: 1, buffer_minutes: 0, is_active: true,
     },
   ],

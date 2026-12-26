@@ -1,7 +1,7 @@
-import { api } from "@/lib/api";
+import { getCategories } from "@/lib/categories";
 import { fromParams } from "@/lib/exploreFilters";
 import { titled } from "@/lib/meta";
-import type { Category, City } from "@/lib/types";
+import type { City } from "@/lib/types";
 import { getRegion, visitorApi } from "@/lib/visitor";
 import { ExploreClient } from "./ExploreClient";
 
@@ -11,7 +11,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const [params, region, categories, cities] = await Promise.all([
     searchParams,
     getRegion(),
-    api<Category[]>("/categories").catch(() => []),
+    getCategories().catch(() => []),
     visitorApi<City[]>("/cities").catch(() => []),
   ]);
   return <ExploreClient region={region} categories={categories} cities={cities} initial={fromParams(params, cities)} />;

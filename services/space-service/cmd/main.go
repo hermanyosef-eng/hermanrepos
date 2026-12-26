@@ -88,6 +88,7 @@ func run() error {
 	owners := services.NewOwners(cfg.AuthServiceURL, internal)
 	handlers.Routes(r, repo, uploads, cfg.JWTSecret)
 	handlers.CatalogRoutes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal), owners)
+	handlers.CategoryRoutes(r, repo, cfg.JWTSecret)
 	handlers.SpaceRoutes(r, repo, owners, cfg.JWTSecret)
 	handlers.BlogRoutes(r, services.NewBlog(repo, cms), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)

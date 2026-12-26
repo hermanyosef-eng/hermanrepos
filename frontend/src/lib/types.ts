@@ -31,7 +31,15 @@ export interface Category {
   id: string;
   name: string;
   slug: string;
+  /** Nama ikon lucide, atau kosong. */
   icon: string;
+}
+
+/** Kategori di panel admin, termasuk yang nonaktif. */
+export interface AdminCategory extends Category {
+  is_highlighted: boolean;
+  is_active: boolean;
+  display_order: number;
 }
 
 export interface Media {
@@ -126,6 +134,8 @@ export interface Room {
   name: string;
   /** Slug kategori. */
   category: string;
+  category_name: string;
+  category_icon: string;
   description: string;
   area_sqm: number | null;
   capacity: number;

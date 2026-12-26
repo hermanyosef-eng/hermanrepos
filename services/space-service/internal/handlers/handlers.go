@@ -34,7 +34,6 @@ func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, jwt
 	internal.PUT("/users/:id/status", validID, h.setUserStatus)
 
 	v1 := r.Group("/api/v1")
-	v1.GET("/categories", h.categories)
 	v1.POST("/spaces/:slug/views", middleware.OptionalAuth(jwtSecret), h.addView)
 	v1.GET("/landing/tiles", perCountry, h.tiles(false))
 	v1.GET("/highlights", h.highlights(false))

@@ -49,7 +49,7 @@ test("halaman admin memakai sidebar, tanpa navbar dan footer publik", async () =
 
   const nav = await sidebar();
   expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
-    "/admin", "/admin/analytics", "/admin/highlights", "/admin/banners", "/admin/spaces", "/admin/users", "/admin/kyc", "/admin/invitations", "/admin/cancellations", "/admin/vouchers", "/admin/payouts", "/admin/reports", "/admin/tickets", "/admin/blog", "/admin/pages",
+    "/admin", "/admin/analytics", "/admin/highlights", "/admin/banners", "/admin/spaces", "/admin/categories", "/admin/users", "/admin/kyc", "/admin/invitations", "/admin/cancellations", "/admin/vouchers", "/admin/payouts", "/admin/reports", "/admin/tickets", "/admin/blog", "/admin/pages",
   ]);
   expect(within(nav).getByRole("link", { current: "page" })).toHaveAttribute("href", "/admin/spaces");
   expect(await within(nav).findByRole("link", { name: "Pembatalan & refund 2" })).toBeInTheDocument();

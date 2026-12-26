@@ -17,11 +17,11 @@ var (
 	ErrLastRoom  = errors.New("space harus punya minimal satu room aktif")
 )
 
-const roomColumns = `r.id::text, r.space_id::text, r.name, r.category, COALESCE(r.description, ''), r.area_sqm::float8, r.capacity,
+const roomColumns = `r.id::text, r.space_id::text, r.name, r.category, c.name, COALESCE(c.icon, ''), COALESCE(r.description, ''), r.area_sqm::float8, r.capacity,
 	r.price_per_hour, r.min_duration_hours, r.duration_step_hours, r.buffer_minutes, r.is_active, r.created_at, r.updated_at`
 
 func (r *Repo) rooms(ctx context.Context, tail string, args ...any) ([]models.Room, error) {
-	rows, err := r.pool.Query(ctx, `SELECT `+roomColumns+` FROM rooms r `+tail, args...)
+	rows, err := r.pool.Query(ctx, `SELECT `+roomColumns+` FROM rooms r JOIN space_categories c ON c.slug = r.category `+tail, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +122,7 @@ func queueRooms(batch *pgx.Batch, spaceID string, in models.SpaceInput) {
 		batch.Queue(`
 			INSERT INTO rooms (id, space_id, name, category, area_sqm, capacity, price_per_hour, min_duration_hours, duration_step_hours, buffer_minutes)
 			SELECT s.id, s.id, s.title, c.slug, s.area_sqm, s.max_capacity, s.price_per_hour, s.min_duration_hours, s.duration_step_hours, s.buffer_minutes
-			FROM spaces s JOIN categories c ON c.id = s.category_id WHERE s.id = $1`, spaceID)
+			FROM spaces s JOIN space_categories c ON c.id = s.category_id WHERE s.id = $1`, spaceID)
 		return
 	}
 	for i, room := range in.Rooms {
