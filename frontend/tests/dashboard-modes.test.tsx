@@ -27,9 +27,9 @@ beforeEach(() => {
 
 test.each([
   ["admin", admin, "/admin/profile", { role: "co_admin" }, "Co-Admin", "Admin", "Lihat website"],
-  ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Space Owner", "Space Owner", "Mode Customer"],
+  ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Space Owner", "Space Owner", null],
   // Badge mengikuti mode yang dibuka, bukan role akunnya.
-  ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", "Mode Customer"],
+  ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", null],
 ] as const)("top bar %s: bahasa, tema, dan menu akun", async (mode, ui, profile, user, sidebarBadge, badge, exit) => {
   goTo(profile);
   login(user);
@@ -39,7 +39,7 @@ test.each([
   expect(container.querySelector("[data-mode]")).toHaveAttribute("data-mode", mode);
   expect(aside).toHaveTextContent(sidebarBadge);
   expect(aside.parentElement!.firstElementChild).toBe(aside);
-  expect(within(aside).getByRole("link", { name: exit })).toHaveAttribute("href", "/");
+  if (exit) expect(within(aside).getByRole("link", { name: exit })).toHaveAttribute("href", "/");
   expect(within(aside).queryByRole("link", { current: "page" })).not.toBeInTheDocument();
 
   const bar = within(screen.getByRole("banner"));
@@ -52,7 +52,7 @@ test.each([
   const menu = document.getElementById("menu-akun")!;
   expect(menu).toHaveTextContent("raka@test.local");
   expect(within(menu).getByText(badge)).toHaveClass("badge-brand");
-  expect(within(menu).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Profil & keamanan", profile], [exit, "/"]]);
+  expect(within(menu).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Profil & keamanan", profile], ...(exit ? [[exit, "/"]] : [])]);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(document.getElementById("menu-akun")).toBeNull();
 });

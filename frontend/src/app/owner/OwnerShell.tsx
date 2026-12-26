@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowLeftRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -84,7 +83,6 @@ export function OwnerShell({ children }: { children: ReactNode }) {
           count: id === "bookings" ? waiting : 0,
           countLabel: t("owner.waiting", { count: waiting }),
         })),
-        back: { label: t("owner.switchToCustomer"), icon: ArrowLeftRight, prominent: true },
       }}
     >
       <OwnerContext value={owner}>{children}</OwnerContext>

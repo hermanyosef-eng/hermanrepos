@@ -92,6 +92,10 @@
     "viewSite": "查看网站",
     "becomeOwner": "成为场地主",
     "signingOut": "正在退出…",
+    "switchToOwner": "场地主模式",
+    "switchToOwnerShort": "场地主",
+    "switchToCustomer": "租客模式",
+    "switchToCustomerShort": "租客",
     "groupCustomer": "租客",
     "groupOwner": "场地主",
     "groupAdmin": "管理员",
@@ -520,7 +524,6 @@
     "finished": "已结束",
     "cancelProcessing": "取消处理中",
     "cancelNote": "租客同意后预订即取消，付款将登记为退款。",
-    "switchToCustomer": "租客模式",
     "kycHold": "身份通过验证前，付款将暂时保留。",
     "kycAction": "查看验证状态"
   },

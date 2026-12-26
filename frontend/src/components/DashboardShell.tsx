@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { DashboardMenu } from "./DashboardMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MessageBox } from "./MessageBox";
+import { ModeSwitch } from "./ModeSwitch";
 import { NotificationBell } from "./NotificationBell";
 import { Sidebar, type SidebarProps } from "./Sidebar";
 import { SidebarDrawer } from "./SidebarDrawer";
@@ -27,7 +28,9 @@ interface Props {
 export function DashboardShell({ mode, title, back, menu, sidebar, children }: Props) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
-  const exit = sidebar.back;
+  // Di ponsel tombol pindah mode memakai tempat judul, jadi judulnya turun ke baris kedua.
+  const owner = mode === "owner";
+  const second = owner ? "max-sm:order-last" : "";
   return (
     <div data-mode={mode} className="mx-auto flex w-full max-w-[100rem] flex-1 items-start gap-6 p-3 sm:p-6">
       <aside className="glass-panel sticky top-6 hidden h-[calc(100dvh-3rem)] w-64 shrink-0 p-4 lg:block">
@@ -39,7 +42,7 @@ export function DashboardShell({ mode, title, back, menu, sidebar, children }: P
         </SidebarDrawer>
       )}
       <div className="grid min-w-0 flex-1 grid-cols-1 gap-5">
-        <header className={`glass-pill sticky top-3 z-40 flex min-h-15 items-center gap-1 px-2 sm:top-6 ${back ? "" : "lg:ps-6"}`}>
+        <header className={`glass-pill sticky top-3 z-40 flex min-h-15 items-center gap-1 px-2 sm:top-6 ${back ? "" : "lg:ps-6"} ${owner ? "max-sm:flex-wrap max-sm:gap-x-0 max-sm:rounded-[28px] max-sm:py-2" : ""}`}>
           <button
             type="button"
             aria-label={t("openMenu")}
@@ -49,13 +52,17 @@ export function DashboardShell({ mode, title, back, menu, sidebar, children }: P
           >
             <Menu className="size-5" strokeWidth={1.5} aria-hidden />
           </button>
+          {/* Pemisah baris, supaya tombol kembali tidak naik ke baris pertama saat tempatnya cukup. */}
+          {owner && back && <span className="order-last basis-full sm:hidden" aria-hidden />}
           {back && (
-            <Link href={back.href} aria-label={back.label} className="btn-quiet me-2 shrink-0 gap-2 max-md:size-11 max-md:p-0">
+            <Link href={back.href} aria-label={back.label} className={`btn-quiet me-2 shrink-0 gap-2 max-md:size-11 max-md:p-0 ${second}`}>
               <ArrowLeft className="size-5 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
               <span className="max-md:hidden">{back.label}</span>
             </Link>
           )}
-          <h1 className="min-w-0 flex-1 truncate text-lg md:text-xl">{title}</h1>
+          <h1 className={`min-w-0 flex-1 truncate text-lg md:text-xl ${second} ${owner ? (back ? "max-sm:basis-[calc(100%-4rem)]" : "max-sm:basis-full max-sm:px-3") : ""}`}>{title}</h1>
+          {owner && <span className="flex-1 sm:hidden" aria-hidden />}
+          {owner && <ModeSwitch to="customer" />}
           <MessageBox />
           <NotificationBell />
           {/* Di ponsel tidak muat; keduanya pindah ke drawer. */}
@@ -63,14 +70,8 @@ export function DashboardShell({ mode, title, back, menu, sidebar, children }: P
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
-          <DashboardMenu {...menu} back={exit} />
+          <DashboardMenu {...menu} back={sidebar.back} />
         </header>
-        {exit.prominent && (
-          <Link href="/" className="btn-quiet min-h-11 gap-2 justify-self-start lg:hidden">
-            <exit.icon className="size-5" strokeWidth={1.5} aria-hidden />
-            {exit.label}
-          </Link>
-        )}
         <main className="min-w-0 pb-6">{children}</main>
       </div>
     </div>

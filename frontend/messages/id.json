@@ -92,6 +92,10 @@
     "viewSite": "Lihat website",
     "becomeOwner": "Jadi Space Owner",
     "signingOut": "Keluar…",
+    "switchToOwner": "Space Owner",
+    "switchToOwnerShort": "Owner",
+    "switchToCustomer": "Customer View",
+    "switchToCustomerShort": "Customer",
     "groupCustomer": "Customer",
     "groupOwner": "Space Owner",
     "groupAdmin": "Admin",
@@ -520,7 +524,6 @@
     "finished": "Selesai",
     "cancelProcessing": "Pembatalan diproses",
     "cancelNote": "Booking batal setelah customer menyetujui, dan pembayarannya dicatat sebagai refund.",
-    "switchToCustomer": "Mode Customer",
     "kycHold": "Payout ditahan sampai identitasmu terverifikasi.",
     "kycAction": "Lihat verifikasi"
   },

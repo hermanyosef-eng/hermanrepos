@@ -92,6 +92,10 @@
     "viewSite": "Website ansehen",
     "becomeOwner": "Anbieter werden",
     "signingOut": "Abmeldung…",
+    "switchToOwner": "Anbieteransicht",
+    "switchToOwnerShort": "Anbieter",
+    "switchToCustomer": "Kundenansicht",
+    "switchToCustomerShort": "Kunden",
     "groupCustomer": "Kunde",
     "groupOwner": "Anbieter",
     "groupAdmin": "Admin",
@@ -520,7 +524,6 @@
     "finished": "Vorbei",
     "cancelProcessing": "Stornierung läuft",
     "cancelNote": "Die Buchung wird storniert, sobald der Kunde zustimmt. Die Zahlung wird als Erstattung erfasst.",
-    "switchToCustomer": "Kundenansicht",
     "kycHold": "Auszahlungen werden zurückgehalten, bis deine Identität bestätigt ist.",
     "kycAction": "Prüfstatus ansehen"
   },

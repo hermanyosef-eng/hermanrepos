@@ -270,6 +270,7 @@ lockinspace/
         │   └── blog/                    # Artikel & pemberitahuan (PostgreSQL + WordPress)
         ├── components/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
+        │   ├── ModeSwitch.tsx           # Tombol pindah mode customer/space owner, di kiri ikon Pesan pada navbar dan top bar owner
         │   ├── DashboardShell.tsx       # Kerangka sidebar kiri (start) untuk admin dan space owner; warna per mode lewat data-mode di globals.css
         │   ├── ThemeToggle.tsx          # Light / Dark Mode Switch
         │   ├── HomeBannerCarousel.tsx   # Banner di atas halaman utama

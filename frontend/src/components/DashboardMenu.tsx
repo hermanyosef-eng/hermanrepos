@@ -16,7 +16,8 @@ interface Props {
   /** Mode yang sedang dipakai, bukan role akunnya: admin juga bisa membuka area space owner. */
   badge: string;
   profileHref: string;
-  back: { label: string; icon: LucideIcon };
+  /** Tautan ke website. Tidak ada di area space owner, yang punya tombol pindah mode di top bar. */
+  back?: { label: string; icon: LucideIcon };
 }
 
 /** Menu akun di top bar admin dan space owner. */
@@ -63,10 +64,12 @@ export function DashboardMenu({ badge, profileHref, back }: Props) {
             <UserRound className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
             {t("meta.profileSecurity")}
           </Link>
-          <Link href="/" className={ITEM} onClick={close}>
-            <back.icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
-            {back.label}
-          </Link>
+          {back && (
+            <Link href="/" className={ITEM} onClick={close}>
+              <back.icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+              {back.label}
+            </Link>
+          )}
           <button type="button" className={ITEM} disabled={busy} onClick={logout}>
             <LogOut className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
             {busy ? t("nav.signingOut") : t("nav.signOut")}

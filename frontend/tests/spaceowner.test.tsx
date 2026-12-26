@@ -43,7 +43,7 @@ test("avatar: foto, inisial saat kosong, dan inisial saat fotonya rusak", () => 
   expect(container).toHaveTextContent("RP");
 });
 
-test("menu akun: customer diarahkan ke wizard, space owner ke dashboard", () => {
+test("menu akun: ajakan menjadi space owner hanya untuk customer", () => {
   const { unmount } = render(<AccountMenu user={customer.user} />);
   fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
   expect(screen.queryByRole("link", { name: "Space Owner Dashboard" })).not.toBeInTheDocument();
@@ -52,7 +52,7 @@ test("menu akun: customer diarahkan ke wizard, space owner ke dashboard", () => 
 
   render(<AccountMenu user={owner.user} />);
   fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
-  expect(screen.getByRole("link", { name: "Space Owner Dashboard" })).toHaveAttribute("href", "/owner/dashboard");
+  expect(screen.queryByRole("link", { name: "Space Owner Dashboard" })).not.toBeInTheDocument(); // Ada di navbar.
   expect(screen.getByRole("link", { name: "Booking saya" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
 });
