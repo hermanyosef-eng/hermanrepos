@@ -28,7 +28,7 @@ func (a *Auth) SeedDemoUsers(ctx context.Context, path string) error {
 			ID string `json:"id"`
 			models.RegisterInput
 			DisplayName string `json:"display_name"`
-			OldFullName         string `json:"old_full_name"`
+			OldFullName string `json:"old_full_name"`
 		} `json:"users"`
 	}
 	if err := json.Unmarshal(raw, &f); err != nil {

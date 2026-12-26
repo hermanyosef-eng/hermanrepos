@@ -35,7 +35,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 | Frontend | Next.js (App Router), TypeScript, Tailwind CSS, next-intl |
 | Backend | Go, lima service terpisah |
 | Data dan event | PostgreSQL 16, RabbitMQ |
-| Konten | WordPress headless (opsional), cadangan di PostgreSQL |
+| Konten | PostgreSQL, dengan salinan ke WordPress (opsional) |
 | Lokal | Docker Compose, Mailhog |
 
 ## Menjalankan

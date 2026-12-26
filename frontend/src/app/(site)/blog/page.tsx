@@ -1,3 +1,4 @@
+import { Newspaper } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -11,13 +12,28 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = Math.max(1, Math.trunc(Number((await searchParams).page)) || 1);
-  const { posts, totalPages } = await getPosts(page);
-  const [t, meta] = await Promise.all([getTranslations("blog"), getTranslations("meta")]);
+  const [list, t, meta] = await Promise.all([getPosts(page).catch(() => null), getTranslations("blog"), getTranslations("meta")]);
+  const { posts, totalPages } = list ?? { posts: [], totalPages: 0 };
   return (
     <>
       <h1>{t("title")}</h1>
       <p className="mt-3 mb-6 text-lg">{meta("blogDescription")}</p>
-      {posts.length === 0 && (
+      {!list && (
+        <p role="status" className="glass-panel p-6">
+          {t("failed")}
+        </p>
+      )}
+      {list && totalPages === 0 && (
+        <div className="glass-panel grid justify-items-center gap-3 px-6 py-14 text-center">
+          <Newspaper className="size-10 text-brand" strokeWidth={1.5} aria-hidden />
+          <h2>{t("empty")}</h2>
+          <p className="mb-3 text-pretty text-zinc-600 dark:text-zinc-300">{t("emptyBody")}</p>
+          <Link href="/explore" className="btn">
+            {t("explore")}
+          </Link>
+        </div>
+      )}
+      {posts.length === 0 && totalPages > 0 && (
         <p className="glass-panel p-6">
           {t("emptyPage")}{" "}
           <Link href="/blog" className="font-semibold underline underline-offset-4">

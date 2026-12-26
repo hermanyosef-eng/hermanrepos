@@ -31,8 +31,9 @@ func (r *Repo) post(ctx context.Context, sql string, args ...any) (models.BlogPo
 	return list[0], nil
 }
 
+// Posts mengembalikan semua artikel, draf maupun terbit, dari semua kategori.
 func (r *Repo) Posts(ctx context.Context) ([]models.BlogPost, error) {
-	return r.posts(ctx, `SELECT `+postColumns+` FROM blog_posts ORDER BY updated_at DESC, id LIMIT 500`)
+	return r.posts(ctx, `SELECT `+postColumns+` FROM blog_posts ORDER BY updated_at DESC, id`)
 }
 
 // PublishedPosts mengembalikan 100 artikel terbit terbaru dari kategori yang diminta.

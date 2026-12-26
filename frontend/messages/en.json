@@ -775,6 +775,10 @@
   },
   "blog": {
     "title": "Blog",
+    "empty": "No articles yet",
+    "emptyBody": "New articles and announcements will show up here.",
+    "explore": "Find a space",
+    "failed": "Articles can’t be loaded right now. Reload the page shortly.",
     "emptyPage": "There are no articles on this page.",
     "latest": "See the latest",
     "pages": "Blog pages",
@@ -1296,50 +1300,6 @@
     "saved": "{name} saved",
     "deleteTitle": "Delete category?",
     "deleteNote": "{name} will be removed for good. A category that spaces or rooms still use can only be turned off."
-  },
-  "posts": {
-    "cara-booking-ruang": {
-      "title": "How to book a space on LockinSpace",
-      "intro": "From finding a space to locking in your time, here are the steps.",
-      "sections": [
-        {
-          "heading": "Find the right fit",
-          "body": "Open Explore, then filter by category, duration and capacity. Watch the room’s video before you choose."
-        },
-        {
-          "heading": "Pick a time",
-          "body": "Set the date and duration, then pick an available start time. The total price shows right away."
-        },
-        {
-          "heading": "Pay",
-          "body": "The slot is held while you pay. Once the payment is received, a confirmation goes to your email."
-        }
-      ]
-    },
-    "menyiapkan-foto-dan-video-ruang": {
-      "title": "Preparing photos and video of your space",
-      "intro": "Every space needs one video and at least five photos. Here’s how to make them useful for renters.",
-      "sections": [
-        {
-          "heading": "Video",
-          "body": "Film one slow walk from the entrance to the farthest corner, so the size of the room comes across."
-        },
-        {
-          "heading": "Photos",
-          "body": "Shoot from several corners with the lights on. Include the available equipment and the entrance."
-        }
-      ]
-    },
-    "kategori-rooftop-dibuka": {
-      "title": "The Rooftop category is open",
-      "intro": "Hosts can now list rooftops.",
-      "sections": [
-        {
-          "heading": "How to list one",
-          "body": "Sign in as a host, open the Owner dashboard, then choose the Rooftop category when you fill in the space details."
-        }
-      ]
-    }
   },
   "rooms": {
     "title": "Rooms in this space",

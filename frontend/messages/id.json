@@ -775,6 +775,10 @@
   },
   "blog": {
     "title": "Blog",
+    "empty": "Belum ada artikel",
+    "emptyBody": "Artikel dan pemberitahuan baru akan muncul di sini.",
+    "explore": "Cari ruang",
+    "failed": "Artikel belum bisa dimuat. Muat ulang halaman sebentar lagi.",
     "emptyPage": "Tidak ada artikel di halaman ini.",
     "latest": "Lihat yang terbaru",
     "pages": "Halaman blog",
@@ -1296,50 +1300,6 @@
     "saved": "{name} disimpan",
     "deleteTitle": "Hapus kategori?",
     "deleteNote": "{name} akan dihapus permanen. Kategori yang masih dipakai space atau room hanya bisa dinonaktifkan."
-  },
-  "posts": {
-    "cara-booking-ruang": {
-      "title": "Cara booking ruang di LockinSpace",
-      "intro": "Dari mencari ruang sampai jadwalmu terkunci, ini langkah-langkahnya.",
-      "sections": [
-        {
-          "heading": "Cari yang cocok",
-          "body": "Buka Explore, lalu saring berdasarkan kategori, durasi, dan kapasitas. Tonton video ruangannya sebelum memilih."
-        },
-        {
-          "heading": "Pilih jam",
-          "body": "Tentukan tanggal dan durasi, lalu pilih jam mulai yang masih tersedia. Total harga langsung terlihat."
-        },
-        {
-          "heading": "Bayar",
-          "body": "Slot ditahan sementara sambil kamu membayar. Setelah pembayaran diterima, konfirmasi dikirim ke email kamu."
-        }
-      ]
-    },
-    "menyiapkan-foto-dan-video-ruang": {
-      "title": "Menyiapkan foto dan video ruang",
-      "intro": "Setiap ruang perlu satu video dan minimal lima foto. Ini cara membuatnya berguna untuk penyewa.",
-      "sections": [
-        {
-          "heading": "Video",
-          "body": "Rekam satu putaran pelan dari pintu masuk sampai sudut terjauh, supaya ukuran ruang terasa."
-        },
-        {
-          "heading": "Foto",
-          "body": "Ambil dari beberapa sudut dengan lampu menyala. Sertakan alat yang tersedia dan area masuk."
-        }
-      ]
-    },
-    "kategori-rooftop-dibuka": {
-      "title": "Kategori Rooftop sudah dibuka",
-      "intro": "Penyedia tempat sekarang bisa mendaftarkan rooftop.",
-      "sections": [
-        {
-          "heading": "Cara mendaftar",
-          "body": "Masuk sebagai penyedia tempat, buka Dashboard owner, lalu pilih kategori Rooftop saat mengisi data ruang."
-        }
-      ]
-    }
   },
   "rooms": {
     "title": "Rooms di Space Ini",

@@ -775,6 +775,10 @@
   },
   "blog": {
     "title": "Blog",
+    "empty": "Aucun article pour le moment",
+    "emptyBody": "Les nouveaux articles et annonces apparaîtront ici.",
+    "explore": "Trouver un espace",
+    "failed": "Impossible de charger les articles. Recharge la page dans un instant.",
     "emptyPage": "Aucun article sur cette page.",
     "latest": "Voir les plus récents",
     "pages": "Pages du blog",
@@ -1296,50 +1300,6 @@
     "saved": "{name} : modifications enregistrées",
     "deleteTitle": "Supprimer la catégorie ?",
     "deleteNote": "{name} sera supprimée définitivement. Une catégorie encore utilisée peut seulement être désactivée."
-  },
-  "posts": {
-    "cara-booking-ruang": {
-      "title": "Comment réserver un espace sur LockinSpace",
-      "intro": "De la recherche au créneau bloqué, voici les étapes.",
-      "sections": [
-        {
-          "heading": "Trouve ce qui te convient",
-          "body": "Ouvre Explorer, puis filtre par catégorie, durée et capacité. Regarde la vidéo de la salle avant de choisir."
-        },
-        {
-          "heading": "Choisis une heure",
-          "body": "Fixe la date et la durée, puis choisis une heure disponible. Le prix total s’affiche aussitôt."
-        },
-        {
-          "heading": "Paie",
-          "body": "Le créneau est gardé pendant le paiement. Une fois celui-ci reçu, une confirmation part vers ton e-mail."
-        }
-      ]
-    },
-    "menyiapkan-foto-dan-video-ruang": {
-      "title": "Préparer les photos et la vidéo de ton espace",
-      "intro": "Chaque espace a besoin d’une vidéo et d’au moins cinq photos. Voici comment les rendre utiles.",
-      "sections": [
-        {
-          "heading": "Vidéo",
-          "body": "Filme un tour lent de l’entrée au coin le plus éloigné, pour que la taille se ressente."
-        },
-        {
-          "heading": "Photos",
-          "body": "Prends plusieurs angles, lumières allumées. Montre le matériel disponible et l’entrée."
-        }
-      ]
-    },
-    "kategori-rooftop-dibuka": {
-      "title": "La catégorie Rooftop est ouverte",
-      "intro": "Les hôtes peuvent maintenant proposer des rooftops.",
-      "sections": [
-        {
-          "heading": "Comment faire",
-          "body": "Connecte-toi comme hôte, ouvre le tableau de bord, puis choisis la catégorie Rooftop en remplissant la fiche."
-        }
-      ]
-    }
   },
   "rooms": {
     "title": "Salles de cet espace",
