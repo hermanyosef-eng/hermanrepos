@@ -47,7 +47,8 @@
     "adminPayouts": "Versements",
     "adminCategories": "Catégories d’espaces",
     "ownerCheckin": "Scanner les arrivées",
-    "ownerReviews": "Avis"
+    "ownerReviews": "Avis",
+    "adminCareers": "Carrières"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -1097,7 +1098,14 @@
     "customerAlias": "Le pseudo client doit contenir de 2 à 80 caractères",
     "hostAlias": "Le nom d’hôte doit contenir de 2 à 100 caractères",
     "aliasMarkup": "Les noms publics ne peuvent pas contenir de chevrons",
-    "aliasReserved": "Les noms publics ne peuvent pas reprendre le nom LockinSpace"
+    "aliasReserved": "Les noms publics ne peuvent pas reprendre le nom LockinSpace",
+    "careerTitle": "L’intitulé du poste doit contenir de 2 à 150 caractères",
+    "careerDepartment": "Le département ne peut pas dépasser 80 caractères",
+    "careerLocation": "Le lieu ne peut pas dépasser 100 caractères",
+    "careerType": "Choisis un type de contrat",
+    "careerDescription": "La description ne peut pas dépasser 10 000 caractères",
+    "careerRequirements": "Indique le profil recherché, en 10 000 caractères maximum",
+    "careerLink": "Le lien de candidature doit commencer par https:// ou http://, ou être une adresse e-mail"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1275,18 +1283,6 @@
     "saved": "{name} : modifications enregistrées",
     "deleteTitle": "Supprimer la catégorie ?",
     "deleteNote": "{name} sera supprimée définitivement. Une catégorie encore utilisée peut seulement être désactivée."
-  },
-  "info": {
-    "career": {
-      "title": "Carrières",
-      "intro": "Aucun poste ouvert pour le moment.",
-      "sections": [
-        {
-          "heading": "Prochains postes",
-          "body": "Les nouveaux postes seront annoncés sur cette page."
-        }
-      ]
-    }
   },
   "posts": {
     "cara-booking-ruang": {
@@ -1704,5 +1700,51 @@
     "replyLabel": "Ta réponse à {name}",
     "saveReply": "Publier la réponse",
     "replySaved": "Réponse publiée."
+  },
+  "careers": {
+    "title": "Carrières",
+    "intro": "Les postes ouverts chez LockinSpace.",
+    "search": "Rechercher un poste",
+    "searchPlaceholder": "Chercher un poste ou une exigence…",
+    "results": "{count, plural, one {# poste} other {# postes}}",
+    "none": "Aucun poste ouvert pour le moment",
+    "noneNote": "Les nouveaux postes seront annoncés sur cette page.",
+    "noMatchNote": "Essaie un autre mot, comme une compétence ou une ville.",
+    "allDepartments": "Chercher dans tous les départements",
+    "department": "Département",
+    "type-FULL_TIME": "Temps plein",
+    "type-PART_TIME": "Temps partiel",
+    "type-CONTRACT": "Contrat à durée déterminée",
+    "type-INTERNSHIP": "Stage",
+    "validUntil": "Ouvert jusqu’au {date}",
+    "expiredAt": "Expiré le {date}, n’apparaît plus sur la page Carrières",
+    "noDeadline": "Sans date limite",
+    "description": "Description du poste",
+    "requirements": "Profil recherché",
+    "apply": "Postuler",
+    "applyFor": "Postuler : {title}",
+    "applyByHelp": "Pour postuler, <link>écris à notre équipe</link>.",
+    "filter": "Filtrer par statut",
+    "add": "Ajouter un poste",
+    "editTitle": "Modifier le poste",
+    "empty": "Aucun poste. Ajoutes-en un pour l’afficher sur la page Carrières.",
+    "emptyTab": "Aucun poste avec ce statut.",
+    "show": "Afficher {title} sur la page Carrières",
+    "extend": "Republier ou prolonger",
+    "extendItem": "Republier ou prolonger : {title}",
+    "extendTitle": "Republier {title}",
+    "extendNote": "Le poste réapparaît sur la page Carrières dès que la nouvelle date est enregistrée.",
+    "newDeadline": "Nouvelle date d’expiration",
+    "extendAction": "Republier",
+    "jobTitle": "Intitulé du poste",
+    "departmentField": "Département (facultatif)",
+    "locationField": "Lieu (facultatif)",
+    "employmentType": "Type de contrat",
+    "descriptionField": "Description du poste (facultatif)",
+    "requirementsHint": "Un point par ligne.",
+    "applyLink": "Lien ou e-mail de candidature (facultatif)",
+    "applyHint": "Si ce champ est vide, les candidats sont dirigés vers la page d’aide.",
+    "deleteTitle": "Supprimer ce poste ?",
+    "deleteNote": "« {title} » ne pourra pas être restauré. Pour le masquer un moment, désactive-le plutôt."
   }
 }

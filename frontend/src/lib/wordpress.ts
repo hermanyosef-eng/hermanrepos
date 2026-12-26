@@ -145,8 +145,7 @@ const basePage = async (slug: string): Promise<WpPage | null> => {
     return { slug, title: page.title, excerpt: summary(html), html, locale: page.locale };
   }
   const raw = (await fetchList(`/pages?slug=${encodeURIComponent(slug)}`))?.items[0];
-  if (raw?.content.rendered.trim()) return toPage(raw);
-  return slug === "career" ? defaultPage(slug, (await getMessages()).info.career) : null;
+  return raw?.content.rendered.trim() ? toPage(raw) : null;
 };
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

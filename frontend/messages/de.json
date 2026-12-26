@@ -47,7 +47,8 @@
     "adminPayouts": "Auszahlungen",
     "adminCategories": "Raumkategorien",
     "ownerCheckin": "Check-in scannen",
-    "ownerReviews": "Bewertungen"
+    "ownerReviews": "Bewertungen",
+    "adminCareers": "Karriere"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -1097,7 +1098,14 @@
     "customerAlias": "Der Kundenname muss 2 bis 80 Zeichen lang sein",
     "hostAlias": "Der Anbietername muss 2 bis 100 Zeichen lang sein",
     "aliasMarkup": "Öffentliche Namen dürfen keine spitzen Klammern enthalten",
-    "aliasReserved": "Öffentliche Namen dürfen nicht „LockinSpace“ enthalten"
+    "aliasReserved": "Öffentliche Namen dürfen nicht „LockinSpace“ enthalten",
+    "careerTitle": "Die Stellenbezeichnung muss 2 bis 150 Zeichen lang sein",
+    "careerDepartment": "Die Abteilung darf höchstens 80 Zeichen lang sein",
+    "careerLocation": "Der Standort darf höchstens 100 Zeichen lang sein",
+    "careerType": "Wähle eine Beschäftigungsart",
+    "careerDescription": "Die Stellenbeschreibung darf höchstens 10.000 Zeichen lang sein",
+    "careerRequirements": "Gib die Anforderungen an, höchstens 10.000 Zeichen",
+    "careerLink": "Der Bewerbungslink muss mit https:// oder http:// beginnen oder eine E-Mail-Adresse sein"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1275,18 +1283,6 @@
     "saved": "{name} gespeichert",
     "deleteTitle": "Kategorie löschen?",
     "deleteNote": "{name} wird endgültig gelöscht. Eine noch genutzte Kategorie lässt sich nur deaktivieren."
-  },
-  "info": {
-    "career": {
-      "title": "Karriere",
-      "intro": "Zurzeit gibt es keine offenen Stellen.",
-      "sections": [
-        {
-          "heading": "Kommende Stellen",
-          "body": "Neue Stellen geben wir auf dieser Seite bekannt."
-        }
-      ]
-    }
   },
   "posts": {
     "cara-booking-ruang": {
@@ -1704,5 +1700,51 @@
     "replyLabel": "Deine Antwort an {name}",
     "saveReply": "Antwort posten",
     "replySaved": "Antwort ist online."
+  },
+  "careers": {
+    "title": "Karriere",
+    "intro": "Offene Stellen bei LockinSpace.",
+    "search": "Stellen durchsuchen",
+    "searchPlaceholder": "Stellen oder Anforderungen suchen…",
+    "results": "{count, plural, one {# Stelle} other {# Stellen}}",
+    "none": "Zurzeit keine offenen Stellen",
+    "noneNote": "Neue Stellen geben wir auf dieser Seite bekannt.",
+    "noMatchNote": "Versuch ein anderes Wort, zum Beispiel eine Fähigkeit oder Stadt.",
+    "allDepartments": "In allen Abteilungen suchen",
+    "department": "Abteilung",
+    "type-FULL_TIME": "Vollzeit",
+    "type-PART_TIME": "Teilzeit",
+    "type-CONTRACT": "Befristet",
+    "type-INTERNSHIP": "Praktikum",
+    "validUntil": "Offen bis {date}",
+    "expiredAt": "Abgelaufen am {date}, nicht mehr auf der Karriereseite",
+    "noDeadline": "Ohne Ablaufdatum",
+    "description": "Stellenbeschreibung",
+    "requirements": "Anforderungen",
+    "apply": "Jetzt bewerben",
+    "applyFor": "Jetzt bewerben: {title}",
+    "applyByHelp": "Zum Bewerben <link>schreib unserem Team</link>.",
+    "filter": "Nach Status filtern",
+    "add": "Stelle hinzufügen",
+    "editTitle": "Stelle bearbeiten",
+    "empty": "Noch keine Stellen. Füg eine hinzu, damit sie auf der Karriereseite erscheint.",
+    "emptyTab": "Keine Stellen mit diesem Status.",
+    "show": "{title} auf der Karriereseite zeigen",
+    "extend": "Erneut veröffentlichen oder verlängern",
+    "extendItem": "Erneut veröffentlichen oder verlängern: {title}",
+    "extendTitle": "{title} erneut veröffentlichen",
+    "extendNote": "Die Stelle erscheint wieder auf der Karriereseite, sobald du das neue Datum speicherst.",
+    "newDeadline": "Neues Ablaufdatum",
+    "extendAction": "Erneut veröffentlichen",
+    "jobTitle": "Stellenbezeichnung",
+    "departmentField": "Abteilung (optional)",
+    "locationField": "Standort (optional)",
+    "employmentType": "Beschäftigungsart",
+    "descriptionField": "Stellenbeschreibung (optional)",
+    "requirementsHint": "Ein Punkt pro Zeile.",
+    "applyLink": "Bewerbungslink oder E-Mail (optional)",
+    "applyHint": "Wenn leer, werden Bewerber zur Hilfeseite geleitet.",
+    "deleteTitle": "Diese Stelle löschen?",
+    "deleteNote": "„{title}“ kann nicht wiederhergestellt werden. Zum vorübergehenden Ausblenden deaktiviere die Stelle."
   }
 }

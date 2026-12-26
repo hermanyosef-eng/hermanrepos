@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
   // Alamat lama masih ada di email dan bookmark.
   redirects: async () => [
     { source: "/login", destination: "/auth", permanent: false },
+    { source: "/info/career", destination: "/careers", permanent: true },
     { source: "/info/help", destination: "/info/faqs", permanent: true },
     { source: "/bookings", destination: "/my-bookings", permanent: true },
     { source: "/admin-portal", destination: "/admin", permanent: true },

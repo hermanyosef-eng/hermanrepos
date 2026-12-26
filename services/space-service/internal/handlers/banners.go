@@ -81,7 +81,7 @@ func (h *bannerHandler) create(c *gin.Context) {
 	bannerReply(c, http.StatusCreated, "Banner dibuat", b, err)
 }
 
-// invalidInput membawa pelanggaran aturan keluar dari transaksi UpdateBanner dan UpdateFAQ.
+// invalidInput membawa pelanggaran aturan keluar dari transaksi UpdateBanner, UpdateFAQ, dan UpdateCareer.
 type invalidInput []string
 
 func (invalidInput) Error() string { return "data tidak valid" }

@@ -47,7 +47,8 @@
     "adminPayouts": "提现",
     "adminCategories": "空间类别",
     "ownerCheckin": "扫码签到",
-    "ownerReviews": "评价"
+    "ownerReviews": "评价",
+    "adminCareers": "招聘"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -1097,7 +1098,14 @@
     "customerAlias": "租客昵称须为 2 到 80 个字符",
     "hostAlias": "场地主名称须为 2 到 100 个字符",
     "aliasMarkup": "公开名称不能包含尖括号",
-    "aliasReserved": "公开名称不能使用 LockinSpace 字样"
+    "aliasReserved": "公开名称不能使用 LockinSpace 字样",
+    "careerTitle": "职位名称须为 2 到 150 个字符",
+    "careerDepartment": "部门最多 80 个字符",
+    "careerLocation": "地点最多 100 个字符",
+    "careerType": "请选择工作类型",
+    "careerDescription": "职位描述最多 10,000 个字符",
+    "careerRequirements": "请填写任职要求，最多 10,000 个字符",
+    "careerLink": "申请链接须以 https:// 或 http:// 开头，或填写邮箱地址"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1275,18 +1283,6 @@
     "saved": "已保存 {name}",
     "deleteTitle": "删除类别？",
     "deleteNote": "{name} 将被永久删除。仍被空间或房间使用的类别只能停用。"
-  },
-  "info": {
-    "career": {
-      "title": "招聘",
-      "intro": "目前没有开放的职位。",
-      "sections": [
-        {
-          "heading": "后续职位",
-          "body": "新职位会在本页面公布。"
-        }
-      ]
-    }
   },
   "posts": {
     "cara-booking-ruang": {
@@ -1704,5 +1700,51 @@
     "replyLabel": "给{name}的回复",
     "saveReply": "发布回复",
     "replySaved": "回复已发布。"
+  },
+  "careers": {
+    "title": "招聘",
+    "intro": "LockinSpace 正在招聘的职位。",
+    "search": "搜索职位",
+    "searchPlaceholder": "搜索职位或要求…",
+    "results": "{count, plural, other {# 个职位}}",
+    "none": "目前没有开放的职位",
+    "noneNote": "新职位会在本页面公布。",
+    "noMatchNote": "换个词试试，例如技能或城市。",
+    "allDepartments": "在所有部门中搜索",
+    "department": "部门",
+    "type-FULL_TIME": "全职",
+    "type-PART_TIME": "兼职",
+    "type-CONTRACT": "合同制",
+    "type-INTERNSHIP": "实习",
+    "validUntil": "招聘截止至 {date}",
+    "expiredAt": "已于 {date} 过期，招聘页面不再显示",
+    "noDeadline": "无截止日期",
+    "description": "职位描述",
+    "requirements": "任职要求",
+    "apply": "立即申请",
+    "applyFor": "立即申请：{title}",
+    "applyByHelp": "如需申请，请<link>联系我们的团队</link>。",
+    "filter": "按状态筛选",
+    "add": "添加职位",
+    "editTitle": "编辑职位",
+    "empty": "还没有职位。添加后会显示在招聘页面。",
+    "emptyTab": "没有此状态的职位。",
+    "show": "在招聘页面显示 {title}",
+    "extend": "重新发布或延期",
+    "extendItem": "重新发布或延期：{title}",
+    "extendTitle": "重新发布 {title}",
+    "extendNote": "保存新日期后，职位会立即重新显示在招聘页面。",
+    "newDeadline": "新的到期时间",
+    "extendAction": "重新发布",
+    "jobTitle": "职位名称",
+    "departmentField": "部门（选填）",
+    "locationField": "地点（选填）",
+    "employmentType": "工作类型",
+    "descriptionField": "职位描述（选填）",
+    "requirementsHint": "每行一条。",
+    "applyLink": "申请链接或邮箱（选填）",
+    "applyHint": "留空时，申请人会被引导至帮助页面。",
+    "deleteTitle": "删除这个职位？",
+    "deleteNote": "“{title}”删除后无法恢复。如只想暂时隐藏，请停用它。"
   }
 }

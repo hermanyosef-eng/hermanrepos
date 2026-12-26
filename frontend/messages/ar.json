@@ -47,7 +47,8 @@
     "adminPayouts": "عمليات السحب",
     "adminCategories": "فئات المساحات",
     "ownerCheckin": "مسح تسجيل الوصول",
-    "ownerReviews": "التقييمات"
+    "ownerReviews": "التقييمات",
+    "adminCareers": "الوظائف"
   },
   "common": {
     "hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
@@ -1097,7 +1098,14 @@
     "customerAlias": "يجب أن يتكون اسم العميل المستعار من 2 إلى 80 حرفًا",
     "hostAlias": "يجب أن يتكون اسم المضيف من 2 إلى 100 حرف",
     "aliasMarkup": "لا يمكن أن تحتوي الأسماء العامة على أقواس زاوية",
-    "aliasReserved": "لا يمكن أن تتضمن الأسماء العامة اسم LockinSpace"
+    "aliasReserved": "لا يمكن أن تتضمن الأسماء العامة اسم LockinSpace",
+    "careerTitle": "يجب أن يتكون المسمى الوظيفي من 2 إلى 150 حرفًا",
+    "careerDepartment": "يجب ألا يتجاوز القسم 80 حرفًا",
+    "careerLocation": "يجب ألا يتجاوز الموقع 100 حرف",
+    "careerType": "اختر نوع العمل",
+    "careerDescription": "يجب ألا يتجاوز وصف الوظيفة 10,000 حرف",
+    "careerRequirements": "أدخل المتطلبات، بحد أقصى 10,000 حرف",
+    "careerLink": "يجب أن يبدأ رابط التقديم بـ https:// أو http:// أو أن يكون بريدًا إلكترونيًا"
   },
   "onboarding": {
     "phone": "رقم الهاتف",
@@ -1275,18 +1283,6 @@
     "saved": "تم حفظ {name}",
     "deleteTitle": "حذف الفئة؟",
     "deleteNote": "سيتم حذف {name} نهائيًا. الفئة التي لا تزال مستخدمة يمكن تعطيلها فقط."
-  },
-  "info": {
-    "career": {
-      "title": "الوظائف",
-      "intro": "لا توجد وظائف متاحة حاليًا.",
-      "sections": [
-        {
-          "heading": "الوظائف القادمة",
-          "body": "سنعلن عن الوظائف الجديدة في هذه الصفحة."
-        }
-      ]
-    }
   },
   "posts": {
     "cara-booking-ruang": {
@@ -1704,5 +1700,51 @@
     "replyLabel": "ردك على {name}",
     "saveReply": "نشر الرد",
     "replySaved": "نُشر الرد."
+  },
+  "careers": {
+    "title": "الوظائف",
+    "intro": "الوظائف المتاحة في LockinSpace.",
+    "search": "البحث في الوظائف",
+    "searchPlaceholder": "ابحث عن وظيفة أو متطلب…",
+    "results": "{count, plural, zero {لا وظائف} one {وظيفة واحدة} two {وظيفتان} few {# وظائف} many {# وظيفة} other {# وظيفة}}",
+    "none": "لا توجد وظائف متاحة حاليًا",
+    "noneNote": "سنعلن عن الوظائف الجديدة في هذه الصفحة.",
+    "noMatchNote": "جرّب كلمة أخرى، مثل مهارة أو مدينة.",
+    "allDepartments": "البحث في كل الأقسام",
+    "department": "القسم",
+    "type-FULL_TIME": "دوام كامل",
+    "type-PART_TIME": "دوام جزئي",
+    "type-CONTRACT": "عقد",
+    "type-INTERNSHIP": "تدريب",
+    "validUntil": "متاحة حتى {date}",
+    "expiredAt": "انتهت في {date} ولم تعد تظهر في صفحة الوظائف",
+    "noDeadline": "بلا تاريخ انتهاء",
+    "description": "وصف الوظيفة",
+    "requirements": "المتطلبات",
+    "apply": "قدّم الآن",
+    "applyFor": "قدّم الآن: {title}",
+    "applyByHelp": "للتقديم، <link>راسل فريقنا</link>.",
+    "filter": "التصفية حسب الحالة",
+    "add": "إضافة وظيفة",
+    "editTitle": "تعديل الوظيفة",
+    "empty": "لا توجد وظائف بعد. أضف واحدة لتظهر في صفحة الوظائف.",
+    "emptyTab": "لا توجد وظائف بهذه الحالة.",
+    "show": "عرض {title} في صفحة الوظائف",
+    "extend": "إعادة النشر أو التمديد",
+    "extendItem": "إعادة النشر أو التمديد: {title}",
+    "extendTitle": "إعادة نشر {title}",
+    "extendNote": "ستعود الوظيفة إلى صفحة الوظائف فور حفظ التاريخ الجديد.",
+    "newDeadline": "تاريخ الانتهاء الجديد",
+    "extendAction": "إعادة النشر",
+    "jobTitle": "المسمى الوظيفي",
+    "departmentField": "القسم (اختياري)",
+    "locationField": "الموقع (اختياري)",
+    "employmentType": "نوع العمل",
+    "descriptionField": "وصف الوظيفة (اختياري)",
+    "requirementsHint": "نقطة واحدة في كل سطر.",
+    "applyLink": "رابط أو بريد التقديم (اختياري)",
+    "applyHint": "إذا تُرك فارغًا، يُوجَّه المتقدمون إلى صفحة المساعدة.",
+    "deleteTitle": "حذف هذه الوظيفة؟",
+    "deleteNote": "لا يمكن استعادة «{title}». لإخفائها مؤقتًا، أوقفها بدلًا من ذلك."
   }
 }

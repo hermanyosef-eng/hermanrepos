@@ -1,27 +1,21 @@
 "use client";
 
-import { ChevronDown, LayoutGrid, Search } from "lucide-react";
+import { ChevronDown, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ImageLightbox } from "@/components/ImageLightbox";
 import { Pills } from "@/components/Pills";
 import { SafeHtml } from "@/components/SafeHtml";
+import { SearchField } from "@/components/SearchField";
 import { FAQ_CATEGORIES, matchesFaq, type FaqEntry } from "@/lib/faqs";
-
-const DEBOUNCE_MS = 200;
 
 /** Semua pertanyaan sudah ada di halaman, jadi pencarian dan filternya tidak perlu request lagi. */
 export function FaqBrowser({ entries }: { entries: FaqEntry[] }) {
   const t = useTranslations();
-  const [typed, setTyped] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [zoomed, setZoomed] = useState<FaqEntry | null>(null);
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery(typed.trim()), DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [typed]);
 
   // Kategori tanpa pertanyaan tidak ditawarkan.
   const pills = [
@@ -33,18 +27,7 @@ export function FaqBrowser({ entries }: { entries: FaqEntry[] }) {
 
   return (
     <>
-      <label role="search" className="glass-pill flex items-center gap-3 px-6 has-focus-visible:outline-2 has-focus-visible:outline-brand">
-        <Search strokeWidth={1.5} className="size-6 shrink-0" aria-hidden />
-        <span className="sr-only">{t("faq.search")}</span>
-        <input
-          type="search"
-          value={typed}
-          maxLength={100}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder={t("faq.searchPlaceholder")}
-          className="w-full min-w-0 bg-transparent py-5 text-lg text-ellipsis outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
-        />
-      </label>
+      <SearchField label={t("faq.search")} placeholder={t("faq.searchPlaceholder")} onSearch={setQuery} />
       {pills.length > 2 && (
         <div className="-mb-4">
           <Pills label={t("common.category")} items={pills} value={category} onChange={setCategory} />

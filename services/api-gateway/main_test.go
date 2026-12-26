@@ -80,6 +80,9 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodPost, "/api/v1/bookings/x/review", "", http.StatusUnauthorized},
 		{http.MethodGet, "/api/v1/spaces/x/reviews", "", http.StatusOK},
 		{http.MethodGet, "/api/v1/faqs", "", http.StatusOK},
+		{http.MethodGet, "/api/v1/careers", "", http.StatusOK},
+		{http.MethodGet, "/api/v1/admin/careers", "", http.StatusNotFound},
+		{http.MethodPatch, "/api/v1/admin/careers/x", "", http.StatusNotFound},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, nil)
 		if tc.auth != "" {
