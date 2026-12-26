@@ -14,6 +14,19 @@ type MyBooking struct {
 	CanReschedule bool        `json:"can_reschedule"`
 	CancelQuote   *Settlement `json:"cancel_quote"`
 	CanReview     bool        `json:"can_review"` // sudah selesai dan belum diulas
+	// HostContact null kalau kontaknya belum boleh dilihat atau tidak diisi.
+	HostContact *HostContact `json:"host_contact"`
+}
+
+// HostContact adalah kontak resmi brand. Phone adalah nomor lokasi space, atau nomor brand kalau lokasinya tidak punya.
+type HostContact struct {
+	Phone string `json:"phone"`
+	Email string `json:"email"`
+}
+
+// ShowsContact: kontak host hanya terbuka selama booking-nya lunas dan masih berjalan, supaya transaksi tidak pindah ke luar LockinSpace.
+func (b Booking) ShowsContact() bool {
+	return b.PaidAt != nil && (b.Status == StatusConfirmed || b.Status == StatusCheckedIn)
 }
 
 // SpaceSummary adalah data ringkas space dari space-service.
@@ -26,6 +39,7 @@ type SpaceSummary struct {
 	IsAvailable bool   `json:"is_available"`
 	Views       int64  `json:"views"`
 	Address     string `json:"address"`
+	ContactPhone string `json:"contact_phone"`
 }
 
 // UserInfo adalah nama dan status akun dari auth-service.
@@ -35,6 +49,9 @@ type UserInfo struct {
 	IsActive bool   `json:"is_active"`
 	// Syarat menerima payout.
 	KYCVerified bool `json:"kyc_verified"`
+	// Kontak brand, bukan telepon dan email pribadinya.
+	ContactPhone string `json:"contact_phone"`
+	ContactEmail string `json:"contact_email"`
 }
 
 // SpaceStats: TotalBookings menghitung booking yang dibayar dan tidak dibatalkan.

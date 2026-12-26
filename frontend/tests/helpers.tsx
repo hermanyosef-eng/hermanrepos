@@ -123,6 +123,7 @@ export const booking: MyBooking = {
   space_slug: "ruang-gema",
   space_address: "Jl. Uji 1, Jakarta",
   space_available: true,
+  host_contact: null,
   start_time: "2030-01-07T02:00:00Z",
   end_time: "2030-01-07T04:00:00Z",
   duration_hours: 2,

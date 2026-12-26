@@ -65,7 +65,7 @@ func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.Spaceo
 	return a.session(u)
 }
 
-// UpdateBrand mengubah nama toko dan kontak publik milik space owner atau admin. Status akunnya dibaca dari database, bukan dari JWT.
+// UpdateBrand mengubah nama toko dan kontak brand milik space owner atau admin. Status akunnya dibaca dari database, bukan dari JWT.
 func (a *Auth) UpdateBrand(ctx context.Context, id string, in models.BrandInput) (models.User, error) {
 	u, err := a.users.ByID(ctx, id)
 	if err != nil {

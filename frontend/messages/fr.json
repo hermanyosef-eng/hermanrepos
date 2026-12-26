@@ -238,13 +238,10 @@
     "today": "{day} (aujourd’hui)",
     "open24": "Ouvert 24 h/24",
     "inactive": "Espace indisponible",
-    "contact": "Contacter le propriétaire",
-    "contactAria": "Contacter le propriétaire de {space}",
+    "contact": "Écrire à l’hôte",
+    "contactAria": "Écrire à l’hôte de {space}",
     "categoryIn": "{category} à {city}",
-    "ownedBy": "Proposé par",
-    "contactPhone": "Téléphone",
-    "contactEmail": "E-mail",
-    "contactWhatsapp": "Écrire sur WhatsApp"
+    "ownedBy": "Proposé par"
   },
   "booking": {
     "label": "Réservation",
@@ -315,7 +312,11 @@
     "icsAria": "Télécharger le fichier d’agenda (.ics) pour {space}",
     "refunded": "Remboursé sur ton solde : {amount}",
     "penalized": "Pénalité d’annulation tardive : {amount}",
-    "statusCHECKED_IN": "Arrivée enregistrée"
+    "statusCHECKED_IN": "Arrivée enregistrée",
+    "contactPhone": "Téléphone",
+    "contactEmail": "E-mail",
+    "contactWhatsapp": "Écrire sur WhatsApp",
+    "hostContact": "Contact de l’hôte"
   },
   "cancellation": {
     "title": "Annuler la réservation de {space} ?",
@@ -414,7 +415,7 @@
     "ownerAliasHint": "Les clients voient ce nom sur tes espaces, tes réponses aux avis et dans le chat, pas ton nom légal.",
     "brandPhone": "Téléphone / WhatsApp de la marque",
     "brandEmail": "E-mail de contact de la marque",
-    "brandContactHint": "Affiché publiquement comme contact officiel de ta marque, séparé de ton e-mail et de ton numéro personnels.",
+    "brandContactHint": "Seuls les clients dont la réservation est payée voient ce contact, jusqu’à la fin de la séance. Il est séparé de ton e-mail et de ton numéro personnels.",
     "officialDefault": "Si ce champ est vide, {name} s’affiche.",
     "brandMissing": "Nom de boutique non renseigné",
     "brandSave": "Enregistrer le profil de la marque",

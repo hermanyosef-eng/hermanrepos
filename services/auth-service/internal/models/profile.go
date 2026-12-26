@@ -41,7 +41,7 @@ type UserSummary struct {
 	IsActive          bool    `json:"is_active"`
 	KYCVerified       bool    `json:"kyc_verified"`       // syarat menerima payout; superadmin tidak perlu KYC
 	RegisteredCountry *string `json:"registered_country"` // space-nya harus di negara ini
-	// Kontak brand untuk publik; kosong untuk akun nonaktif. Telepon dan email pribadi sengaja tidak dikirim ke service lain.
+	// Kontak brand untuk customer yang sudah membayar; kosong untuk akun nonaktif. Telepon dan email pribadi sengaja tidak dikirim ke service lain.
 	ContactPhone string `json:"contact_phone"`
 	ContactEmail string `json:"contact_email"`
 }

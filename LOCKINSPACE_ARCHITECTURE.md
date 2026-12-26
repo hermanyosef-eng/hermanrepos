@@ -104,7 +104,7 @@
 **Nama asli dan nama publik:** `users.full_name` adalah nama asli. Yang boleh melihatnya hanya pemilik akun, admin, dan space owner untuk booking di space miliknya; KYC, invoice, pajak, dan payout juga memakainya. Setelah KYC `VERIFIED`, hanya admin yang bisa mengubahnya. User lain melihat nama publik, yang dihitung di `auth-service/internal/models/alias.go`:
 
 * **Host** (halaman space dan chat): `spaces.host_display_name`, lalu `users.owner_display_name`, lalu `Host LockinSpace`. Untuk akun admin urutannya sama, tetapi nama bawaannya `LockinSpace Official` dan fotonya tidak ditampilkan. Balasan ulasan memakai nama yang sama.
-* **Kontak publik:** `GET /spaces` dan `GET /spaces/:slug` memuat `owner_contact_phone`, `owner_contact_email`, `contact_phone` (nomor lokasi), dan `public_phone` (nomor lokasi, lalu nomor brand). Nomor disimpan dalam format internasional. `users.phone` dan `users.email` tidak pernah dikirim ke `space-service`, dan kontak brand tidak tampil kalau akunnya nonaktif.
+* **Kontak host:** `owner_contact_phone`, `owner_contact_email`, dan `spaces.contact_phone` tidak pernah ada di endpoint publik, supaya transaksi tidak pindah ke luar LockinSpace. `booking-service` mengirimnya sebagai `host_contact` `{phone, email}` (nomor lokasi, lalu nomor brand) hanya ke penyewa yang booking-nya lunas dan berstatus `CONFIRMED` atau `CHECKED_IN`, di `/bookings`, `/bookings/:id`, dan E-Receipt. Sebelum membayar, customer memakai chat. `users.phone` dan `users.email` tidak pernah dikirim ke service lain.
 * **Alias pribadi** (ulasan, chat, notifikasi pesan, dan balasan tiket dari admin): `users.display_name`, sama untuk customer dan admin. Kalau kosong: nama asli yang disingkat (`Andi Saputra` menjadi `Andi S.`, nama satu kata menjadi `S***`), atau `LockinSpace Official` untuk admin.
 
 Nama asli dan alias hanya diubah di `/profile`, untuk semua role; `/admin/profile` mengalihkan ke sana. Nama toko hanya diubah di `/owner/profile`. Admin yang turun menjadi user biasa kehilangan alias dan nama tokonya.
@@ -250,6 +250,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `POST /vouchers/validate` `{code, space_id, subtotal_amount}` | Customer. Kode error: `VOUCHER_INVALID`, `VOUCHER_EXPIRED`, `VOUCHER_USED_UP`, `VOUCHER_MINIMUM`, `VOUCHER_ZERO` |
 | `POST /bookings/:id/reschedule` `{start_time}` | Penyewa booking. `400 RESCHEDULE_TOO_LATE`, `409 SLOT_TAKEN` |
 | `POST /bookings/:id/cancel` `{reason, refund_amount}` (opsional). `refund_amount` adalah angka yang disetujui customer; kalau sudah berbeda dijawab `409 BOOKING_CHANGED` | Penyewa booking |
+| `GET /bookings` (sama dengan `/bookings/me`), `GET /bookings/:id` | Penyewa booking; selain itu `404`. `host_contact` terisi hanya kalau lunas dan belum selesai |
 | `GET /bookings/:id/checkin-qr` | Penyewa booking; selain itu `404`. `400` kalau belum dibayar, dibatalkan, atau sudah selesai |
 | `POST /owner/checkin/verify` `{token}` | Pemilik space; token milik owner lain dijawab `404`. `already_checked_in: true` untuk scan ulang |
 | `POST /bookings/:id/review` `{rating, comment, photo_urls}` | Penyewa booking (`space-service`). `400 BOOKING_NOT_COMPLETED`, `409 REVIEW_EXISTS` |
@@ -382,7 +383,7 @@ lockinspace/
 Setiap service idealnya memiliki schema/database terpisah di dalam instance PostgreSQL (atau multi-database dalam satu container saat development).
 
 * **`auth_db`**:
-  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `display_name`, `owner_display_name`, `owner_contact_phone`, `owner_contact_email` [kontak brand untuk publik], `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
+  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `display_name`, `owner_display_name`, `owner_contact_phone`, `owner_contact_email` [kontak brand untuk customer yang sudah membayar], `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
   * `kyc_verifications` (`id`, `user_id`, `country` [`ID`, `AU`, `JP`], `document_type`, `id_number`, `id_document_url`, `selfie_with_id_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
   * `users.registered_country`: `ID`, `AU`, `JP`, atau NULL kalau belum dipilih
   * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256

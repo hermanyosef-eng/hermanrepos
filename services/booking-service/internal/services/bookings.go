@@ -215,6 +215,27 @@ func (s *Bookings) Mine(ctx context.Context, renterID string) ([]models.MyBookin
 	if err != nil {
 		return nil, err
 	}
+	return s.mine(ctx, renterID, list)
+}
+
+// MineByID mengembalikan satu booking milik renterID. Booking orang lain dijawab ErrNotFound, sama seperti ID yang tidak ada.
+func (s *Bookings) MineByID(ctx context.Context, renterID, id string) (models.MyBooking, error) {
+	b, err := s.repo.ByID(ctx, id)
+	if err != nil {
+		return models.MyBooking{}, err
+	}
+	if b.RenterID != renterID {
+		return models.MyBooking{}, repository.ErrNotFound
+	}
+	list, err := s.mine(ctx, renterID, []models.Booking{b})
+	if err != nil {
+		return models.MyBooking{}, err
+	}
+	return list[0], nil
+}
+
+// mine melengkapi booking milik renterID dengan data space, pembatalan, ulasan, dan kontak host.
+func (s *Bookings) mine(ctx context.Context, renterID string, list []models.Booking) ([]models.MyBooking, error) {
 	var ids, spaces []string
 	for _, b := range list {
 		ids, spaces = append(ids, b.ID), append(spaces, b.SpaceID)
@@ -231,11 +252,12 @@ func (s *Bookings) Mine(ctx context.Context, renterID string) ([]models.MyBookin
 	if err != nil { // Tombol ulasan disembunyikan dulu daripada menawarkan ulasan kedua.
 		slog.Warn("data ulasan tidak bisa dimuat", "err", err)
 	}
+	contacts := s.hostContacts(ctx, list, info)
 	now := time.Now()
 	out := make([]models.MyBooking, len(list))
 	for i, b := range list {
 		sp := info[b.SpaceID]
-		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID]}
+		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID]}
 		out[i].CanReview = b.Status == models.StatusCompleted && reviewed != nil && !reviewed[b.ID]
 		s.addActions(&out[i], now)
 		if sp.IsActive {

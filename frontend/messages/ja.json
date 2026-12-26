@@ -238,13 +238,10 @@
     "today": "{day}（本日）",
     "open24": "24時間営業",
     "inactive": "現在利用できません",
-    "contact": "オーナーに連絡",
-    "contactAria": "{space}のオーナーに連絡",
+    "contact": "ホストにメッセージ",
+    "contactAria": "{space}のホストにメッセージ",
     "categoryIn": "{city}の{category}",
-    "ownedBy": "ホスト",
-    "contactPhone": "電話",
-    "contactEmail": "メール",
-    "contactWhatsapp": "WhatsAppで連絡"
+    "ownedBy": "ホスト"
   },
   "booking": {
     "label": "予約",
@@ -315,7 +312,11 @@
     "icsAria": "{space}のカレンダーファイル（.ics）をダウンロード",
     "refunded": "残高への返金額：{amount}",
     "penalized": "キャンセル料：{amount}",
-    "statusCHECKED_IN": "チェックイン済み"
+    "statusCHECKED_IN": "チェックイン済み",
+    "contactPhone": "電話",
+    "contactEmail": "メール",
+    "contactWhatsapp": "WhatsAppで連絡",
+    "hostContact": "ホストの連絡先"
   },
   "cancellation": {
     "title": "{space}の予約をキャンセルしますか？",
@@ -414,7 +415,7 @@
     "ownerAliasHint": "スペースのページ、レビューへの返信、チャットにはこの名前が表示され、本名は表示されません。",
     "brandPhone": "ブランドの電話番号・WhatsApp",
     "brandEmail": "ブランドの連絡用メール",
-    "brandContactHint": "ブランドの公式連絡先として公開されます。個人のメールアドレスや電話番号とは別のものです。",
+    "brandContactHint": "この連絡先は、支払い済みの予約があるお客様にのみ、利用終了まで表示されます。個人のメールアドレスや電話番号とは別のものです。",
     "officialDefault": "空欄の場合は{name}と表示されます。",
     "brandMissing": "店舗名が未設定です",
     "brandSave": "ブランド情報を保存",

@@ -47,7 +47,7 @@ test("lonceng tertutup dengan Escape", async () => {
 
 const contact = <ContactOwnerButton spaceId="s1" spaceTitle="Ruang Gema" returnTo="/spaces/ruang-gema" />;
 
-test("Hubungi Pemilik: tamu diarahkan login, customer masuk ke chat, pemilik space tidak melihatnya", async () => {
+test("Hubungi Host via Pesan: tamu diarahkan login, customer masuk ke chat, pemilik space tidak melihatnya", async () => {
   const { unmount } = render(contact);
   fireEvent.click(screen.getByRole("button"));
   expect(router.push).toHaveBeenLastCalledWith("/auth?next=%2Fspaces%2Fruang-gema");

@@ -107,12 +107,12 @@ test("space owner bisa booking space orang lain, tetapi tidak space sendiri", as
   const { unmount } = render(<><BookingPicker space={space} />{contact("o1")}</>);
   fireEvent.click(await screen.findByRole("radio", { name: /09\.00/ }).catch(() => screen.findByRole("button", { name: /09\.00/ })));
   expect(screen.queryByText(own)).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /Hubungi pemilik/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Hubungi Host via Pesan/ })).toBeInTheDocument();
   unmount();
 
   render(<><BookingPicker space={{ ...space, provider_id: "u1" }} />{contact("u1")}</>);
   expect(await screen.findByText(own)).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /Hubungi pemilik/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Hubungi Host via Pesan/ })).not.toBeInTheDocument();
 });
 
 test("dashboard owner terbuka untuk customer yang sudah naik", async () => {

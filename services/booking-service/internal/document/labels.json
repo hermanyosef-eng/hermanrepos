@@ -12,6 +12,8 @@
   "ends": {"id": "Selesai", "en": "Ends", "ja": "終了", "zh": "结束", "fr": "Fin", "de": "Ende", "ar": "النهاية"},
   "duration": {"id": "Durasi", "en": "Duration", "ja": "利用時間", "zh": "时长", "fr": "Durée", "de": "Dauer", "ar": "المدة"},
   "hours": {"id": "%d jam", "en": "%d h", "ja": "%d時間", "zh": "%d 小时", "fr": "%d h", "de": "%d Std.", "ar": "%d ساعة"},
+  "hostPhone": {"id": "Telepon host", "en": "Host phone"},
+  "hostEmail": {"id": "Email host", "en": "Host email"},
   "subtotal": {"id": "Subtotal", "en": "Subtotal", "ja": "小計", "zh": "小计", "fr": "Sous-total", "de": "Zwischensumme", "ar": "المجموع الفرعي"},
   "discount": {"id": "Diskon voucher", "en": "Voucher discount", "ja": "クーポン割引", "zh": "优惠券折扣", "fr": "Remise du bon", "de": "Gutscheinrabatt", "ar": "خصم القسيمة"},
   "adminFee": {"id": "Biaya admin", "en": "Admin fee", "ja": "事務手数料", "zh": "管理费", "fr": "Frais de gestion", "de": "Servicegebühr", "ar": "رسوم إدارية"},

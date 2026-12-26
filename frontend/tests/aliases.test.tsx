@@ -58,7 +58,7 @@ describe("profil", () => {
     expect(screen.getAllByRole("textbox")).toEqual([brand, phone, email]);
     for (const input of [phone, email]) {
       expect(input).toHaveValue(""); // Kontak pribadi tidak pernah diisikan otomatis.
-      expect(input).toHaveAccessibleDescription(/^Kontak ini tampil ke publik sebagai kontak resmi brand/);
+      expect(input).toHaveAccessibleDescription(/^Kontak ini hanya terlihat oleh customer yang booking-nya sudah dibayar/);
     }
     expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
     expect(screen.getAllByText(/Raka Wijaya/)).toHaveLength(1);

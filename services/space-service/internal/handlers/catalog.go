@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-	"slices"
 	"strings"
 	"time"
 
@@ -31,7 +30,6 @@ type Schedules interface {
 // OwnerCards mengisi kartu pemilik di detail space. host adalah nama yang diisi khusus untuk space itu, boleh kosong. Implementasinya services.Owners.
 type OwnerCards interface {
 	Get(ctx context.Context, id, host string) *models.Owner
-	Cards(ctx context.Context, ids []string) map[string]*models.Owner
 }
 
 type catalogHandler struct {
@@ -81,7 +79,7 @@ func (h *catalogHandler) search(c *gin.Context) {
 	date := c.Query("date")
 	if date == "" {
 		list, err := h.store.Search(c, f)
-		h.publish(c, list)
+		public(list)
 		reply(c, http.StatusOK, "OK", list, err)
 		return
 	}
@@ -105,21 +103,13 @@ func (h *catalogHandler) search(c *gin.Context) {
 		return
 	}
 	list = list[min(offset, len(list)):min(offset+pageSize, len(list))]
-	h.publish(c, list)
+	public(list)
 	response.OK(c, http.StatusOK, "OK", list)
 }
 
-// publish mengisi kontak publik di daftar space, dengan satu permintaan ke auth-service untuk semua pemiliknya.
-func (h *catalogHandler) publish(c *gin.Context, list []models.Space) {
-	var ids []string
-	for _, s := range list {
-		if !slices.Contains(ids, s.ProviderID) {
-			ids = append(ids, s.ProviderID)
-		}
-	}
-	owners := h.owners.Cards(c, ids)
+func public(list []models.Space) {
 	for i := range list {
-		list[i].Publish(owners[list[i].ProviderID])
+		list[i].Public()
 	}
 }
 
@@ -127,7 +117,7 @@ func (h *catalogHandler) detail(c *gin.Context) {
 	s, err := h.store.ActiveBySlug(c, c.Param("slug"), geoip.Country(c))
 	if err == nil {
 		s.Owner = h.owners.Get(c, s.ProviderID, s.HostDisplayName)
-		s.Publish(s.Owner)
+		s.Public()
 	}
 	reply(c, http.StatusOK, "OK", s, err)
 }

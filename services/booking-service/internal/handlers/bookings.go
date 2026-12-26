@@ -42,7 +42,9 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g := r.Group("/api/v1/bookings")
 	g.POST("", customer, h.create)
 	g.POST("/calculate", h.calculate)
+	g.GET("", customer, h.mine)
 	g.GET("/me", customer, h.mine)
+	g.GET("/:id", customer, validID, h.mineByID)
 	g.GET("/:id/receipt", member, validID, h.receipt)
 	g.GET("/:id/calendar.ics", member, validID, h.calendar)
 	g.GET("/:id/checkin-qr", customer, validID, h.checkinQR)
@@ -149,6 +151,19 @@ func (h *Handler) mine(c *gin.Context) {
 		return
 	}
 	response.OK(c, http.StatusOK, "OK", list)
+}
+
+func (h *Handler) mineByID(c *gin.Context) {
+	b, err := h.svc.MineByID(c, middleware.UserID(c), c.Param("id"))
+	if errors.Is(err, repository.ErrNotFound) {
+		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Booking tidak ditemukan")
+		return
+	}
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", b)
 }
 
 func (h *Handler) availability(c *gin.Context) {

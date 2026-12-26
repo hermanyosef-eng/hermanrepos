@@ -118,6 +118,7 @@ type world struct {
 	buffer        int
 	rooms         []models.Room // kosong berarti satu room default
 	paymentBroken bool
+	brandPhone, brandEmail, locationPhone string
 	refund        func(body []byte, signature string) int // status jawaban auth-service untuk /internal/refunds
 }
 
@@ -128,7 +129,11 @@ func newService(t *testing.T, w world) (*Bookings, *storeMock, bus) {
 	mux.HandleFunc("GET /internal/users", func(rw http.ResponseWriter, r *http.Request) {
 		var out []models.UserInfo
 		for _, id := range strings.Split(r.URL.Query().Get("ids"), ",") {
-			out = append(out, models.UserInfo{ID: id, Name: id, IsActive: !w.inactive[id]})
+			u := models.UserInfo{ID: id, Name: id, IsActive: !w.inactive[id]}
+			if id == "owner" {
+				u.ContactPhone, u.ContactEmail = w.brandPhone, w.brandEmail
+			}
+			out = append(out, u)
 		}
 		reply(rw, out)
 	})
@@ -160,7 +165,7 @@ func newService(t *testing.T, w world) (*Bookings, *storeMock, bus) {
 			Policy: models.Policy{RescheduleDeadlineDays: 1, CancelFreeDaysBefore: 3, LateCancelPenaltyPercent: 5000}})
 	})
 	mux.HandleFunc("GET /internal/space-summaries", func(rw http.ResponseWriter, _ *http.Request) {
-		reply(rw, []models.SpaceSummary{{ID: "s1", OwnerID: "owner", Title: "Ruang"}})
+		reply(rw, []models.SpaceSummary{{ID: "s1", OwnerID: "owner", Title: "Ruang", ContactPhone: w.locationPhone}})
 	})
 	mux.HandleFunc("POST /api/v1/charges", func(rw http.ResponseWriter, r *http.Request) {
 		if w.paymentBroken {

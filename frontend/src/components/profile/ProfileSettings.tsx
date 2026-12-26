@@ -19,7 +19,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { ModeSummary, type ProfileMode } from "./ModeSummary";
 
 /**
- * /profile mengatur nama asli dan alias, sama untuk customer dan admin. /owner/profile mengatur nama toko dan kontak publiknya.
+ * /profile mengatur nama asli dan alias, sama untuk customer dan admin. /owner/profile mengatur nama toko dan kontak brandnya.
  */
 export function ProfileSettings({ mode }: { mode: ProfileMode }) {
   const t = useTranslations();
@@ -148,7 +148,7 @@ function AliasField({ profile, kind }: { profile: Profile; kind: keyof typeof AL
   );
 }
 
-/** Nama toko dan kontak publiknya. Nama asli hanya ditampilkan; nama asli, email, dan nomor pribadi diubah di /profile. */
+/** Nama toko dan kontak brand-nya. Nama asli hanya ditampilkan; nama asli, email, dan nomor pribadi diubah di /profile. */
 function BrandForm({ profile, uploading, onSaved }: FormProps) {
   const t = useTranslations("profile");
   const [done, setDone] = useState<string | null>(null);

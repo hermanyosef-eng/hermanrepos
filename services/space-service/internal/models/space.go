@@ -54,9 +54,8 @@ type Space struct {
 	Address           string    `json:"address"`
 	// HostDisplayName kosong berarti memakai nama host di akun pemiliknya. Nama yang tampil ke publik ada di Owner.
 	HostDisplayName   string    `json:"host_display_name"`
-	// ContactPhone adalah nomor khusus lokasi ini. Kosong berarti memakai kontak brand.
-	ContactPhone string `json:"contact_phone"`
-	*PublicContact
+	// ContactPhone adalah nomor khusus lokasi ini, hanya untuk pemiliknya. Kosong berarti memakai kontak brand.
+	ContactPhone string `json:"contact_phone,omitempty"`
 	Region
 	Location
 	IsActive          bool      `json:"is_active"`
@@ -87,8 +86,6 @@ type Space struct {
 type Owner struct {
 	Name      string  `json:"name"`
 	AvatarURL *string `json:"avatar_url"`
-	// Kontak brand; dikirim ke publik lewat PublicContact.
-	ContactPhone, ContactEmail string `json:"-"`
 }
 
 // SpaceSummary dikirim ke booking-service untuk daftar booking dan dashboard owner.
@@ -101,6 +98,8 @@ type SpaceSummary struct {
 	IsAvailable bool   `json:"is_available"`
 	Views       int64  `json:"views"`
 	Address     string `json:"address"` // jalan dan kota, untuk kalender
+	// Nomor khusus lokasi ini. booking-service hanya meneruskannya ke customer yang sudah membayar.
+	ContactPhone string `json:"contact_phone"`
 }
 
 // RoomSchedule adalah room aktif beserta jam buka space-nya, untuk menghitung okupansi di booking-service.

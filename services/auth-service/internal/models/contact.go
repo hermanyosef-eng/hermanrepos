@@ -17,7 +17,7 @@ var (
 	contactPhoneRe = regexp.MustCompile(`^\+[1-9][0-9]{7,14}$`)
 )
 
-// NormalizeContactPhone mengubah nomor kontak publik menjadi format internasional tanpa spasi. Nomor lokal (0...) memakai kode negara
+// NormalizeContactPhone mengubah nomor kontak brand menjadi format internasional tanpa spasi. Nomor lokal (0...) memakai kode negara
 // itu. Beda dengan NormalizePhone, telepon kantor dan nomor negara lain juga diterima. Sama dengan di space-service.
 func NormalizeContactPhone(countryCode, phone string) (string, bool) {
 	c, _ := config.CountryByCode(countryCode)
