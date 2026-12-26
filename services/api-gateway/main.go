@@ -88,11 +88,13 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/banks", "/bank-accounts")
+			"/kyc", "/admin/kyc", "/banks", "/bank-accounts", "/config")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/admin/notifications")
+		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
+		r.Post("/payments/webhook", booking.ServeHTTP)
 		limited(r, auth, space)
 	})
 	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {

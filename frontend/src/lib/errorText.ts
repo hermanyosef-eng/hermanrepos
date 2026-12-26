@@ -1,4 +1,4 @@
-import { useMessages, useTranslations } from "next-intl";
+import { useLocale, useMessages, useTranslations } from "next-intl";
 import type en from "../../messages/en.json";
 import type { ApiError } from "./api";
 
@@ -6,7 +6,7 @@ type RuleKey = keyof typeof en.rules;
 type ErrorKey = keyof typeof en.errors;
 
 /**
- * Kalimat aturan dari backend ({a} dan {b} adalah angka) dan kunci terjemahannya di "rules".
+ * Kalimat aturan dari backend ({a} dan {b} adalah angka atau daftar kode negara) dan kunci terjemahannya di "rules".
  * tests/i18n.test.tsx mencocokkannya dengan teks di services/, jadi kalimat yang berubah di Go ketahuan di sana.
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
@@ -63,14 +63,15 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   businessName: "Nama brand atau studio harus 2 sampai 120 karakter",
   locationRequired: "Lokasi wajib diisi",
   phoneCountry: "Nomor telepon harus diawali +{a} sesuai negara akun",
-  accountCountry: "Negara akun harus ID, AU, atau JP",
+  accountCountry: "Negara akun harus {a}",
+  spaceCountry: "Negara harus {a}",
   documentAccountCountry: "Negara dokumen harus sama dengan negara akun",
   countryFixed: "Negara akun tidak bisa diganti lagi. Buat akun baru untuk negara lain",
   roomName: "Nama room harus 2 sampai 120 karakter",
   phoneRequired: "Nomor telepon wajib diisi",
   pageTitleLength: "Judul harus 1 sampai 200 karakter",
   nik: "NIK harus 16 digit angka",
-  documentCountry: "Negara dokumen harus ID, AU, atau JP",
+  documentCountry: "Negara dokumen harus {a}",
   documentType: "Jenis dokumen ini tidak diterima untuk negara yang dipilih",
   passportNumber: "Nomor paspor harus 6 sampai 9 huruf atau angka",
   auNumber: "Nomor dokumen harus 6 sampai 12 huruf atau angka",
@@ -80,14 +81,15 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   selfiePhoto: "Selfie bersama dokumen identitas wajib diupload",
   anglePhotos: "Foto 360° wajib lengkap: depan, kiri, dan kanan",
   accountDigits: "Nomor rekening bank ini harus {a} digit",
-  accountLength: "Nomor rekening harus 8 sampai 16 digit",
+  accountLength: "Nomor rekening harus {a} sampai {b} digit",
+  accountNotFound: "Rekening tidak ditemukan atau tidak aktif di bank ini",
   accountOnlyDigits: "Nomor rekening hanya boleh berisi angka",
   pageContent: "Isi halaman wajib diisi, maksimal 100.000 karakter",
 };
 
 const PATTERNS = (Object.entries(BACKEND_RULES) as [RuleKey, string][]).map(([key, text]) => ({
   key,
-  pattern: new RegExp(`^${text.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[ab]\}/g, "(\\d+)")}$`),
+  pattern: new RegExp(`^${text.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[ab]\}/g, "(\\d+|[A-Z]{2}(?:, [A-Z]{2})*)")}$`),
 }));
 
 export function matchRule(text: string): { key: RuleKey; values: { a: string; b: string } } | null {
@@ -98,6 +100,13 @@ export function matchRule(text: string): { key: RuleKey; values: { a: string; b:
   return null;
 }
 
+/** "ID, AU" menjadi "Indonesia atau Australia"; angka tidak berubah. */
+function countryNames(value: string, locale: string): string {
+  if (!/^[A-Z]/.test(value)) return value;
+  const names = new Intl.DisplayNames([locale], { type: "region" });
+  return new Intl.ListFormat(locale, { type: "disjunction" }).format(value.split(", ").map((c) => names.of(c) ?? c));
+}
+
 const MALFORMED = ["INVALID_JSON", "INVALID_BODY", "INVALID_QUERY"];
 
 /** Pesan error dalam bahasa yang dipilih. Yang tidak dikenal tampil seperti dikirim backend. */
@@ -105,9 +114,10 @@ export function useErrorText() {
   const rules = useTranslations("rules");
   const errors = useTranslations("errors");
   const known = useMessages().errors;
+  const locale = useLocale();
   const line = (text: string) => {
     const rule = matchRule(text);
-    return rule && rules(rule.key, rule.values);
+    return rule && rules(rule.key, { a: countryNames(rule.values.a, locale), b: rule.values.b });
   };
   return {
     message: (error: ApiError) => {

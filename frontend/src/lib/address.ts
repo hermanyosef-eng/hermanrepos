@@ -1,21 +1,7 @@
 import type { Space } from "./types";
 
-export const COUNTRIES = ["ID", "AU", "JP"] as const;
-export type Country = (typeof COUNTRIES)[number];
-
-/** State Australia dan zona waktu ibu kotanya. Daftarnya sama dengan yang diterima backend. */
-export const AU_STATES = {
-  NSW: "Australia/Sydney",
-  VIC: "Australia/Melbourne",
-  QLD: "Australia/Brisbane",
-  WA: "Australia/Perth",
-  SA: "Australia/Adelaide",
-  TAS: "Australia/Hobart",
-  ACT: "Australia/Sydney",
-  NT: "Australia/Darwin",
-} as const;
-
-export const isState = (s: string): s is keyof typeof AU_STATES => s in AU_STATES;
+/** Negara yang punya teks dan format sendiri. Yang aktif di satu deployment ditentukan GET /config/public. */
+export type Country = "ID" | "AU" | "JP";
 
 /** Zona waktu provinsi di Indonesia; aturannya sama dengan backend. */
 export function zoneOfProvince(name: string): string {

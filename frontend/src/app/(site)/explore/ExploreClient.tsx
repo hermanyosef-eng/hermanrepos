@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { CategoryPills } from "@/components/CategoryPills";
 import { FormError } from "@/components/FormError";
 import { RegionBadge, RegionNotice } from "@/components/Region";
+import { useRegionConfig } from "@/components/RegionConfig";
 import { SpaceTile } from "@/components/SpaceTile";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { EMPTY_FILTERS, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
@@ -39,6 +40,7 @@ export function ExploreClient(props: Props) {
 
 function Results({ region, categories, cities, initial }: Props) {
   const t = useTranslations("explore");
+  const { currency: home } = useRegionConfig();
   const [filters, setFilters] = useState(initial);
   const [spaces, setSpaces] = useState<Space[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -80,7 +82,7 @@ function Results({ region, categories, cities, initial }: Props) {
     <>
       <SearchBar filters={filters} cities={cities} onType={setSlowly} onPick={set} />
       <CategoryPills categories={categories} value={filters.category} onChange={(category) => set({ category })} className="-mx-3 mt-4 px-3 sm:mx-0 sm:px-1" />
-      <FilterPanel filters={filters} currency={region?.currency || "IDR"} onChange={setSlowly} />
+      <FilterPanel filters={filters} currency={region?.currency || home} onChange={setSlowly} />
 
       <div className="mt-6 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3">
         <p role="status" className="font-semibold">

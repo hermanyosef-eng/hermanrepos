@@ -25,7 +25,7 @@ const kyc: Kyc = {
   id: "k1", country: "ID", document_type: "KTP", id_number: "••••••••••••0001", id_document_url: "/kyc/files/ktp.jpg", selfie_with_id_url: "/kyc/files/selfie.jpg",
   photo_360_url: ["/kyc/files/d.jpg", "/kyc/files/l.jpg", "/kyc/files/r.jpg"], status: "PENDING", rejection_reason: null, submitted_at: "2026-01-02T00:00:00Z",
 };
-const account: BankAccount = { id: "b1", bank_name: "Bank Central Asia (BCA)", account_number: "••••••7890", account_holder_name: "RAKA", is_primary: true };
+const account: BankAccount = { id: "b1", bank_name: "Bank Central Asia (BCA)", account_number: "••••••7890", account_holder_name: "RAKA", is_verified: true, is_primary: true };
 const incomplete: Session = { ...customer, user: { ...customer.user, profile_completed: false } };
 const coAdmin: Session = { ...customer, user: { ...customer.user, role: "co_admin" } };
 const goTo = (path: string) => window.history.replaceState(null, "", path);
@@ -133,7 +133,7 @@ describe("wizard space owner", () => {
 
   test("langkah 1: OTP dikirim, kirim ulang dihitung mundur, lalu diverifikasi", async () => {
     const mock = start({ profile: { is_verified: false, phone_verified: false }, more: { "POST /auth/otp/send": { channel: "email", expires_in: 300, resend_in: 60 }, "POST /auth/otp/verify": { ...profile, phone_verified: false } } });
-    await screen.findByRole("heading", { name: "Verifikasi email & WhatsApp" });
+    await screen.findByRole("heading", { name: "Verifikasi email & nomor telepon" });
     expect(screen.queryByRole("textbox", { name: /^NIK/ })).not.toBeInTheDocument();
     vi.useFakeTimers();
     fireEvent.click(screen.getAllByRole("button", { name: "Kirim kode" })[0]);
@@ -154,7 +154,7 @@ describe("wizard space owner", () => {
     expect(bodyOf(mock, "/otp/verify")).toEqual({ channel: "email", code: "123456" });
     expect(getSession()?.user.is_verified).toBe(true);
     // WhatsApp belum, jadi langkahnya belum pindah.
-    expect(within(step()).getByRole("heading")).toHaveTextContent("Verifikasi email & WhatsApp");
+    expect(within(step()).getByRole("heading")).toHaveTextContent("Verifikasi email & nomor telepon");
   });
 
   test("langkah 1: nomor yang kosong diisi dulu", async () => {

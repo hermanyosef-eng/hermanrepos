@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -94,7 +95,8 @@ func (h *identityHandler) kycFile(c *gin.Context) {
 	}
 	c.Header("Cache-Control", "private, no-store")
 	c.Header("X-Content-Type-Options", "nosniff")
-	c.File(file)
+	defer file.Close()
+	http.ServeContent(c.Writer, c.Request, c.Param("name"), file.Modified, file)
 }
 
 func (h *identityHandler) submitKYC(c *gin.Context) {
@@ -145,7 +147,12 @@ func (h *identityHandler) reviewKYC(c *gin.Context) {
 }
 
 func (h *identityHandler) banks(c *gin.Context) {
-	list, err := h.identity.Banks(c)
+	country := cmp.Or(c.Query("country"), models.HomeCountry())
+	if !models.ValidCountry(country) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "country tidak dilayani di sini")
+		return
+	}
+	list, err := h.identity.Banks(c, country)
 	replyIdentity(c, http.StatusOK, "OK", list, err)
 }
 
@@ -196,9 +203,9 @@ func replyIdentity(c *gin.Context, status int, msg string, data any, err error) 
 	case errors.Is(err, services.ErrAlreadyVerified):
 		fail(http.StatusConflict, "ALREADY_VERIFIED", "Ini sudah terverifikasi")
 	case errors.Is(err, services.ErrPhoneMissing):
-		fail(http.StatusConflict, "PHONE_MISSING", "Isi nomor WhatsApp dulu")
+		fail(http.StatusConflict, "PHONE_MISSING", "Isi nomor telepon dulu")
 	case errors.Is(err, services.ErrChannelInactive):
-		fail(http.StatusServiceUnavailable, "OTP_CHANNEL_UNAVAILABLE", "Verifikasi WhatsApp belum tersedia")
+		fail(http.StatusServiceUnavailable, "OTP_CHANNEL_UNAVAILABLE", "Verifikasi nomor telepon belum tersedia")
 	case errors.Is(err, services.ErrKYCNotRequired):
 		fail(http.StatusForbidden, "KYC_NOT_REQUIRED", "Superadmin tidak perlu verifikasi identitas")
 	case errors.Is(err, services.ErrKYCFile):

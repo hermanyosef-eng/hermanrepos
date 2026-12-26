@@ -2,7 +2,6 @@
 package handlers
 
 import (
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -15,6 +14,7 @@ import (
 	"lockinspace/booking-service/internal/config"
 	"lockinspace/booking-service/internal/middleware"
 	"lockinspace/booking-service/internal/models"
+	"lockinspace/booking-service/internal/payment"
 	"lockinspace/booking-service/internal/repository"
 	"lockinspace/booking-service/internal/response"
 	"lockinspace/booking-service/internal/services"
@@ -22,13 +22,10 @@ import (
 
 var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
 
-type Handler struct {
-	svc    *services.Bookings
-	secret string
-}
+type Handler struct{ svc *services.Bookings }
 
 func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
-	h := &Handler{svc, cfg.WebhookSecret}
+	h := &Handler{svc}
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "booking-service"})
 	})
@@ -46,8 +43,12 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner.GET("/finance", h.ownerFinance)
 	owner.GET("/cancellations", h.ownerCancellations)
 	r.GET("/api/v1/admin/notifications", middleware.Auth(cfg.JWTSecret, models.Admins...), h.adminNotifications)
-	// Tidak diteruskan api-gateway; hanya bisa dipanggil dari network internal.
-	r.POST("/internal/webhooks/payment", h.webhook) // tanda tangannya diperiksa di dalam
+	// Keaslian webhook diperiksa di dalam handler. Simulasi mengirim dari network internal; gateway sungguhan lewat api-gateway.
+	if cfg.Payment.Provider == "dummy" {
+		r.POST("/internal/webhooks/payment", h.webhook)
+	} else {
+		r.POST("/api/v1/payments/webhook", h.webhook)
+	}
 	internal := r.Group("/internal", middleware.Internal(cfg.JWTSecret))
 	internal.POST("/available-spaces", h.availableSpaces)
 	internal.PUT("/users/:id/status", validID, h.userStatus)
@@ -173,12 +174,15 @@ func (h *Handler) webhook(c *gin.Context) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Body tidak terbaca")
 		return
 	}
-	if !services.VerifySignature(h.secret, body, c.GetHeader(services.SignatureHeader)) {
+	e, err := h.svc.ParseWebhook(c.Request.Header, body)
+	switch {
+	case errors.Is(err, payment.ErrSignature):
 		response.Fail(c, http.StatusUnauthorized, "INVALID_SIGNATURE", "Signature webhook tidak valid")
 		return
-	}
-	var e services.PaymentEvent
-	if err := json.Unmarshal(body, &e); err != nil || !uuidRe.MatchString(e.BookingID) {
+	case errors.Is(err, payment.ErrIgnored):
+		response.OK(c, http.StatusOK, "Webhook diterima", nil)
+		return
+	case err != nil || !uuidRe.MatchString(e.BookingID):
 		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Payload webhook tidak valid")
 		return
 	}

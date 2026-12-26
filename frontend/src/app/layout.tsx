@@ -5,7 +5,9 @@ import { headers } from "next/headers";
 import { Alexandria, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/Providers";
+import { RegionConfigProvider } from "@/components/RegionConfig";
 import { directionOf } from "@/i18n/config";
+import { getRegionConfig } from "@/lib/region-config";
 import "./globals.css";
 
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
@@ -27,7 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="ios-canvas flex min-h-screen flex-col">
         <NextIntlClientProvider messages={messages}>
           <Providers nonce={(await headers()).get("x-nonce") ?? undefined}>
-            {children}
+            <RegionConfigProvider config={await getRegionConfig()}>{children}</RegionConfigProvider>
           </Providers>
         </NextIntlClientProvider>
       </body>

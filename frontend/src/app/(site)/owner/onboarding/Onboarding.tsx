@@ -69,7 +69,7 @@ function Wizard({ next }: { next: string }) {
       done: !!kyc && kyc.status !== "REJECTED",
       body: <IdentityForm key={profile.registered_country} kyc={kyc} account={profile} onSubmitted={(k) => setData({ ...data, kyc: k })} />,
     },
-    { key: "bank", done: accounts.length > 0, body: <BankAccounts accounts={accounts} onChanged={load} /> },
+    { key: "bank", done: accounts.length > 0, body: <BankAccounts country={profile.registered_country} accounts={accounts} onChanged={load} /> },
     {
       key: "business",
       done: profile.is_spaceowner,

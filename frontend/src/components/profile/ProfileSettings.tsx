@@ -143,7 +143,6 @@ function ProfileForm({ profile, owner, uploading, onSaved }: { profile: Profile;
           name="location"
           defaultValue={profile.location ?? ""}
           maxLength={120}
-          placeholder="Jakarta Selatan"
           autoComplete="address-level2"
           className="glass-input"
         />

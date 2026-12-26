@@ -98,7 +98,7 @@ func (in *ProfileInput) Normalize() []string {
 		errs = append(errs, "Nomor telepon harus 7 sampai 20 karakter, contoh 0812 3456 7890")
 	}
 	if in.RegisteredCountry != nil && !ValidCountry(*in.RegisteredCountry) {
-		errs = append(errs, countryRule)
+		errs = append(errs, countryRule())
 	}
 	if in.Location != nil && utf8.RuneCountInString(*in.Location) > 120 {
 		errs = append(errs, "Lokasi maksimal 120 karakter")

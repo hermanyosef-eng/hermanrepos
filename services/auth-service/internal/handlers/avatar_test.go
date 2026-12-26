@@ -17,6 +17,7 @@ import (
 	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/services"
+	"lockinspace/auth-service/internal/storage"
 )
 
 func (s accounts) BecomeSpaceowner(_ context.Context, id string, in models.SpaceownerInput) (models.User, error) {
@@ -42,7 +43,9 @@ func memberRouter(t *testing.T) *gin.Engine {
 		superID: {ID: superID, Role: models.RoleSuperadmin, IsActive: true, IsSpaceowner: true},
 		custID:  {ID: custID, Role: models.RoleCustomer, IsActive: true, IsVerified: true, Phone: &phone, PhoneVerified: true, KYCStatus: &pending, KYCCountry: &country, RegisteredCountry: &country},
 	}}
-	auth, err := services.NewAuth(config.Config{JWTSecret: secret, UploadDir: t.TempDir(), PublicAPIURL: "http://api"}, store, nil)
+	files, err := storage.NewLocal(t.TempDir())
+	require.NoError(t, err)
+	auth, err := services.NewAuth(config.Config{JWTSecret: secret, PublicAPIURL: "http://api"}, store, nil, files)
 	require.NoError(t, err)
 	r := gin.New()
 	Routes(r, auth, secret, "http://app")

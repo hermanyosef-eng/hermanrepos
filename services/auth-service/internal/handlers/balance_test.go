@@ -47,7 +47,7 @@ func (w *wallet) Balance(_ context.Context, id string) (models.Balance, error) {
 func TestSaldoDanRefundInternal(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	store := &wallet{}
-	auth, err := services.NewAuth(config.Config{JWTSecret: secret}, store, nil)
+	auth, err := services.NewAuth(config.Config{JWTSecret: secret}, store, nil, nil)
 	require.NoError(t, err)
 	r := gin.New()
 	Routes(r, auth, secret, "http://app")

@@ -1,7 +1,9 @@
+"use client";
+
 import { MapPin } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { COUNTRIES } from "@/lib/address";
 import type { Region } from "@/lib/types";
+import { useRegionConfig } from "./RegionConfig";
 
 function useCountryName() {
   const names = new Intl.DisplayNames([useLocale()], { type: "region" });
@@ -30,7 +32,7 @@ export function RegionBadge({ region, className = "" }: { region: Region | null;
 export function RegionNotice({ region, className = "" }: { region: Region; className?: string }) {
   const t = useTranslations("region");
   const name = useCountryName();
-  const countries = new Intl.ListFormat(useLocale(), { type: "conjunction" }).format(COUNTRIES.map(name));
+  const countries = new Intl.ListFormat(useLocale(), { type: "conjunction" }).format(useRegionConfig().countries.map((c) => name(c.code)));
   return (
     <p role="status" className={`glass-panel max-w-2xl p-6 ${className}`}>
       {region.country ? t("unsupported", { country: name(region.country), countries }) : t("unknown")}

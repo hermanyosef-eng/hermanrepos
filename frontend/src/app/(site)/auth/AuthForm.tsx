@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { CountrySelect } from "@/components/CountrySelect";
 import { FormError } from "@/components/FormError";
 import { OAuthButtons } from "@/components/OAuthButtons";
+import { useRegionConfig } from "@/components/RegionConfig";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
 import type { Country } from "@/lib/address";
 import type { Session } from "@/lib/types";
@@ -25,7 +26,7 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [role, setRole] = useState(initialRole);
-  const [country, setCountry] = useState<Country>("ID");
+  const [country, setCountry] = useState<Country>(useRegionConfig().country);
   const register = mode === "register";
 
   async function submit(e: FormEvent<HTMLFormElement>) {

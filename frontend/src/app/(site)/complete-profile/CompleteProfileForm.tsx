@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
+import { useCountry, usePhoneLabel } from "@/components/RegionConfig";
 import { api, setSession } from "@/lib/api";
 import type { Session } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
@@ -13,6 +14,8 @@ export function CompleteProfileForm({ next }: { next: string }) {
   const t = useTranslations();
   const router = useRouter();
   const session = useSession();
+  const phoneLabel = usePhoneLabel();
+  const { phone } = useCountry();
   // Juga berlaku setelah formulirnya tersimpan.
   const complete = !!session && session.user.profile_completed !== false;
   const { error, busy, run } = useSubmit(() => undefined);
@@ -53,12 +56,12 @@ export function CompleteProfileForm({ next }: { next: string }) {
         <span className="field-hint">{t("common.usernameHint")}</span>
       </label>
       <label className="field">
-        {t("common.whatsapp")}
-        <input name="phone" type="tel" required minLength={7} maxLength={20} placeholder="0812 3456 7890" autoComplete="tel" className="glass-input" />
+        {phoneLabel}
+        <input name="phone" type="tel" required minLength={7} maxLength={20} placeholder={phone.example} autoComplete="tel" className="glass-input" />
       </label>
       <label className="field">
         {t("common.location")}
-        <input name="location" required maxLength={120} placeholder="Jakarta Selatan" autoComplete="address-level2" className="glass-input" />
+        <input name="location" required maxLength={120} autoComplete="address-level2" className="glass-input" />
       </label>
       <button className="btn" disabled={busy}>
         {t("auth.completeSave")}

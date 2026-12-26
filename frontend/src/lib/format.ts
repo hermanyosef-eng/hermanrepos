@@ -21,7 +21,6 @@ function create(locale: AppLocale) {
   const clock = date(time);
   const day = date({ day: "numeric", month: "short" });
   const medium = date({ day: "numeric", month: "short", year: "numeric" });
-  const article = date({ day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
   // Tanggal YYYY-MM-DD dibaca sebagai UTC supaya tidak bergeser di zona waktu browser.
   const plain = (options: Intl.DateTimeFormatOptions) => {
     const f = date({ ...options, timeZone: "UTC" });
@@ -51,7 +50,7 @@ function create(locale: AppLocale) {
       return d.toDateString() === new Date().toDateString() ? clock.format(d) : `${day.format(d)}, ${clock.format(d)}`;
     },
     mediumDate: (iso: string) => medium.format(new Date(iso)),
-    articleDate: (iso: string) => article.format(new Date(iso)),
+    articleDate: (iso: string, timeZone?: string) => date({ day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(iso)),
     /** Nama hari; 0 = Minggu seperti di backend. 4 Januari 1970 adalah hari Minggu. */
     dayName: (dayOfWeek: number) => weekdayLong(`1970-01-${String(4 + dayOfWeek).padStart(2, "0")}`),
     weekdayShort: plain({ weekday: "short" }),

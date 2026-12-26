@@ -17,6 +17,7 @@ import (
 	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/storage"
 )
 
 var (
@@ -56,6 +57,7 @@ type Auth struct {
 	cfg   config.Config
 	users Store
 	mail  Mailer
+	files storage.Provider // foto profil
 	oauth map[string]*oauthProvider
 	// Dibandingkan saat akun tidak ditemukan supaya waktu respons tidak membocorkan akun terdaftar.
 	dummyHash []byte
@@ -67,9 +69,9 @@ func (a *Auth) Cookie() (domain string, secure bool) {
 	return a.cfg.CookieDomain, a.cfg.Env == "production"
 }
 
-func NewAuth(cfg config.Config, users Store, sender Mailer) (*Auth, error) {
+func NewAuth(cfg config.Config, users Store, sender Mailer, files storage.Provider) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
-	return &Auth{cfg, users, sender, oauthProviders(cfg), dummy, newThrottle(maxLoginFailures, time.Minute)}, err
+	return &Auth{cfg, users, sender, files, oauthProviders(cfg), dummy, newThrottle(maxLoginFailures, time.Minute)}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {

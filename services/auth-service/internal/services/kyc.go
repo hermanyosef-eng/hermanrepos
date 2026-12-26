@@ -5,9 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
-	"os"
 	"path"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"time"
@@ -15,6 +13,7 @@ import (
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/storage"
 )
 
 const (
@@ -50,7 +49,7 @@ func (s *Identity) SaveKYCFile(ctx context.Context, userID, fileName string, r i
 	if left >= maxKYCFiles {
 		return "", ErrKYCTooManyFiles
 	}
-	return saveImage(s.cfg.KYCDir, userID+"_", fileName, r, MaxKYCBytes)
+	return saveImage(ctx, s.cfg.Files, userID+"_", fileName, r, MaxKYCBytes)
 }
 
 // pruneKYCFiles menghapus foto yang tidak dipakai pengajuan mana pun dan lebih tua dari minAge.
@@ -66,21 +65,17 @@ func (s *Identity) pruneKYCFiles(ctx context.Context, userID string, minAge time
 			used[path.Base(p)] = true
 		}
 	}
-	files, err := filepath.Glob(filepath.Join(s.cfg.KYCDir, userID+"_*"))
+	files, err := s.cfg.Files.List(ctx, userID+"_")
 	if err != nil {
 		return 0, err
 	}
 	for _, f := range files {
-		if used[filepath.Base(f)] {
+		if used[f.Name] {
 			continue
 		}
-		info, err := os.Stat(f)
-		if err != nil {
-			continue // Sudah dihapus permintaan lain.
-		}
-		if time.Since(info.ModTime()) < minAge {
+		if time.Since(f.Modified) < minAge {
 			left++
-		} else if err := os.Remove(f); err != nil {
+		} else if err := s.cfg.Files.Delete(ctx, f.Name); err != nil && !errors.Is(err, storage.ErrNotFound) {
 			slog.Warn("foto KYC lama tidak terhapus", "err", err)
 		}
 	}
@@ -114,7 +109,11 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 		if m == nil || m[1] != userID {
 			return models.KYC{}, ErrKYCFile
 		}
-		if _, err := os.Stat(filepath.Join(s.cfg.KYCDir, name)); err != nil {
+		ok, err := s.cfg.Files.Exists(ctx, name)
+		if err != nil {
+			return models.KYC{}, err
+		}
+		if !ok {
 			return models.KYC{}, ErrKYCFile
 		}
 	}
@@ -181,31 +180,31 @@ func (s *Identity) ReviewKYC(ctx context.Context, adminID, id string, d models.K
 	return k, nil
 }
 
-// KYCFile mengembalikan lokasi foto untuk pemiliknya, atau admin yang berhak memutuskan pengajuannya.
+// KYCFile membuka foto untuk pemiliknya, atau admin yang berhak memutuskan pengajuannya.
 // Untuk orang lain foto itu dianggap tidak ada.
-func (s *Identity) KYCFile(ctx context.Context, userID, name string) (string, error) {
+func (s *Identity) KYCFile(ctx context.Context, userID, name string) (storage.File, error) {
 	m := kycNameRe.FindStringSubmatch(name)
 	if m == nil {
-		return "", ErrKYCFile
+		return storage.File{}, ErrKYCFile
 	}
 	if m[1] != userID {
 		viewer, err := s.store.ByID(ctx, userID)
 		if err != nil {
-			return "", err
+			return storage.File{}, err
 		}
 		if viewer.AdminGate(time.Now()) != "" {
-			return "", ErrKYCFile
+			return storage.File{}, ErrKYCFile
 		}
 		owner, err := s.store.ByID(ctx, m[1])
 		if err != nil || !viewer.CanManage(owner) {
-			return "", ErrKYCFile
+			return storage.File{}, ErrKYCFile
 		}
 	}
-	file := filepath.Join(s.cfg.KYCDir, name)
-	if _, err := os.Stat(file); err != nil {
-		return "", ErrKYCFile
+	file, err := s.cfg.Files.Open(ctx, name)
+	if errors.Is(err, storage.ErrNotFound) {
+		err = ErrKYCFile
 	}
-	return file, nil
+	return file, err
 }
 
 // ValidKYCStatus: kosong berarti tidak difilter.

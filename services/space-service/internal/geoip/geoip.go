@@ -29,17 +29,23 @@ type Options struct {
 	TrustHeaders bool
 	// DBPath adalah file GeoLite2 (.mmdb). Kosong berarti negara tidak dicari dari IP.
 	DBPath string
+	// Fixed diisi di mode regional: semua pengunjung dianggap dari negara deployment, karena space negara lain memang tidak ada di sana.
+	Fixed string
 	// DevCountry dipakai untuk localhost dan jaringan lokal. Kosong berarti ID.
 	DevCountry string
 }
 
 type Detector struct {
+	fixed string
 	trust bool
 	dev   string
 	db    *maxminddb.Reader
 }
 
 func New(o Options) (*Detector, error) {
+	if o.Fixed != "" {
+		return &Detector{fixed: o.Fixed}, nil
+	}
 	d := &Detector{trust: o.TrustHeaders, dev: strings.ToUpper(strings.TrimSpace(o.DevCountry))}
 	if d.dev == "" {
 		d.dev = defaultCountry
@@ -67,6 +73,9 @@ func (d *Detector) Close() error {
 
 // Detect mengembalikan kode ISO dua huruf, atau kosong kalau negaranya tidak diketahui.
 func (d *Detector) Detect(r *http.Request) string {
+	if d.fixed != "" {
+		return d.fixed
+	}
 	if d.trust {
 		for _, name := range Headers {
 			// Nilai ganda berarti proxy menambahkan, bukan menimpa, jadi salah satunya bisa berasal dari klien.

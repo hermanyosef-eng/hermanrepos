@@ -16,6 +16,7 @@ import (
 	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/services"
+	"lockinspace/auth-service/internal/storage"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -47,7 +48,7 @@ func TestAreaAdminDitutupSampaiPasswordDiganti(t *testing.T) {
 			u.MustChangePassword, u.PasswordExpiresAt = tc.must, tc.expires
 			store := accounts{byID: map[string]models.User{coID: u,
 				superID: {ID: superID, Role: models.RoleSuperadmin, IsActive: true, MustChangePassword: true, PasswordExpiresAt: &past}}}
-			auth, err := services.NewAuth(config.Config{JWTSecret: secret}, store, nil)
+			auth, err := services.NewAuth(config.Config{JWTSecret: secret}, store, nil, nil)
 			require.NoError(t, err)
 			r := gin.New()
 			Routes(r, auth, secret, "http://app")
@@ -130,8 +131,10 @@ func (s kycStore) ByID(ctx context.Context, id string) (models.User, error) { re
 func TestKYCSalahFormatDijawab400(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	store := kycStore{users: accounts{byID: map[string]models.User{custID: {ID: custID, Role: models.RoleCustomer, IsActive: true}}}}
+	files, err := storage.NewLocal(t.TempDir())
+	require.NoError(t, err)
 	r := gin.New()
-	IdentityRoutes(r, services.NewIdentity(services.IdentityConfig{KYCDir: t.TempDir()}, store, nil, nil, nil), secret, openGate)
+	IdentityRoutes(r, services.NewIdentity(services.IdentityConfig{Files: files}, store, nil, nil, nil), secret, openGate)
 	phones := map[string]string{"ID": "0812 3456 7890", "AU": "0412 345 678", "JP": "090-1234-5678"}
 	submit := func(country, doc, number string) *httptest.ResponseRecorder {
 		body := fmt.Sprintf(`{"phone":%q,"country":%q,"document_type":%q,"id_number":%q,"id_document":"a.png","selfie_with_id":"b.png","photo_360":["c.png","d.png","e.png"]}`, phones[country], country, doc, number)

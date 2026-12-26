@@ -1,0 +1,90 @@
+{
+  "country": "ID",
+  "currency": "IDR",
+  "phone_prefix": "+62",
+  "default_locale": "id",
+  "deployment_mode": "regional",
+  "phone_otp_channel": "whatsapp",
+  "countries": [
+    {
+      "code": "ID",
+      "currency": "IDR",
+      "phone": {
+        "prefix": "+62",
+        "min_digits": 8,
+        "max_digits": 13,
+        "example": "0812 3456 7890"
+      },
+      "address": {
+        "fields": [
+          {
+            "name": "province_state",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "regency_district",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "subdistrict",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "address",
+            "required": true,
+            "max_length": 500
+          },
+          {
+            "name": "postal_code",
+            "required": true,
+            "max_length": 12,
+            "pattern": "\\d{5}",
+            "example": "40132"
+          },
+          {
+            "name": "po_box",
+            "required": false,
+            "max_length": 64
+          }
+        ]
+      },
+      "kyc_documents": [
+        {
+          "type": "KTP",
+          "min": 16,
+          "max": 16,
+          "digits": true,
+          "example": "3201010101900001"
+        },
+        {
+          "type": "PASSPORT",
+          "min": 6,
+          "max": 9,
+          "digits": false,
+          "example": "A1234567"
+        }
+      ],
+      "timezones": [
+        {
+          "value": "Asia/Jakarta",
+          "label": "WIB"
+        },
+        {
+          "value": "Asia/Makassar",
+          "label": "WITA"
+        },
+        {
+          "value": "Asia/Jayapura",
+          "label": "WIT"
+        }
+      ],
+      "bank_account": {
+        "min_digits": 8,
+        "max_digits": 16
+      }
+    }
+  ]
+}

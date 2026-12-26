@@ -14,6 +14,7 @@ import (
 
 	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/models"
+	"lockinspace/auth-service/internal/storage"
 )
 
 func TestBecomeSpaceowner(t *testing.T) {
@@ -174,7 +175,7 @@ func TestAvatar(t *testing.T) {
 
 	t.Run("diganti lalu dihapus", func(t *testing.T) {
 		dir := t.TempDir()
-		a, store, _ := newAuth(t, config.Config{UploadDir: dir, PublicAPIURL: "http://api.test"})
+		a, store, _ := newAuth(t, config.Config{Media: storage.Options{Dir: dir}, PublicAPIURL: "http://api.test"})
 		space := filepath.Join(dir, "fotospace.jpg")
 		require.NoError(t, os.WriteFile(space, jpeg, 0o600))
 
@@ -209,7 +210,7 @@ func TestAvatar(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
-			a, _, _ := newAuth(t, config.Config{UploadDir: dir}) // SetAvatar di store tidak boleh terpanggil.
+			a, _, _ := newAuth(t, config.Config{Media: storage.Options{Dir: dir}}) // SetAvatar di store tidak boleh terpanggil.
 			_, err := a.SetAvatar(t.Context(), "u1", tc.file, bytes.NewReader(tc.body))
 			assert.ErrorIs(t, err, tc.want)
 			assert.Empty(t, files(dir))
@@ -217,7 +218,7 @@ func TestAvatar(t *testing.T) {
 	}
 	t.Run("database gagal", func(t *testing.T) {
 		dir := t.TempDir()
-		a, store, _ := newAuth(t, config.Config{UploadDir: dir})
+		a, store, _ := newAuth(t, config.Config{Media: storage.Options{Dir: dir}})
 		store.On("SetAvatar", "u1", mock.Anything).Return(none, errors.New("putus"))
 		_, err := a.SetAvatar(t.Context(), "u1", "a.png", bytes.NewReader(png))
 		assert.Error(t, err)

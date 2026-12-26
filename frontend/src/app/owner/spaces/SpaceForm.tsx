@@ -9,13 +9,13 @@ import { AddressFields } from "@/components/AddressFields";
 import { FormError } from "@/components/FormError";
 import { LocationFields } from "@/components/LocationFields";
 import { DEFAULT_HOURS, OperatingHoursEditor } from "@/components/OperatingHoursEditor";
+import { useCountry } from "@/components/RegionConfig";
 import { emptyRoom, roomBody, RoomFields, type RoomDraft } from "@/components/RoomFields";
 import { SpaceMediaFields, useSpaceMedia } from "@/components/SpaceMedia";
 import type { Country } from "@/lib/address";
 import { api, ApiError, setSession, toApiError } from "@/lib/api";
-import { zonesOf } from "@/lib/hours";
 import { toLocation } from "@/lib/maps";
-import { CURRENCY_OF, SYMBOL } from "@/lib/money";
+import { SYMBOL } from "@/lib/money";
 import { isAdmin } from "@/lib/roles";
 import type { Category, Profile, Session, Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
@@ -81,10 +81,11 @@ function Fields({ session, categories, country, space }: { session: Session; cat
   const [kept, setKept] = useState(space?.media ?? []);
   const media = useSpaceMedia(kept);
   const [hours, setHours] = useState(space?.operating_hours ?? DEFAULT_HOURS);
-  const [timezone, setTimezone] = useState(space?.timezone ?? zonesOf(country)[0].value);
+  const config = useCountry(country);
+  const [timezone, setTimezone] = useState(space?.timezone ?? config.timezones[0].value);
   // Hanya untuk space baru; room di space yang sudah ada diatur di halamannya sendiri.
   const [rooms, setRooms] = useState<(RoomDraft & { key: number })[]>([]);
-  const currency = CURRENCY_OF[country];
+  const currency = space?.currency ?? config.currency;
   const managed = !!space && space.rooms.length > 1;
   const [location, setLocation] = useState({
     latitude: space?.latitude?.toString() ?? "",
@@ -236,7 +237,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
         </section>
         <Card title={t("cardMedia")}>
           <div className="sm:col-span-2">
-            <OperatingHoursEditor hours={hours} timezone={timezone} onHours={setHours} onTimezone={setTimezone} />
+            <OperatingHoursEditor country={country} hours={hours} timezone={timezone} onHours={setHours} onTimezone={setTimezone} />
             {space && <p className="field-hint mt-2">{t("hoursNote")}</p>}
           </div>
           <div className="sm:col-span-2">

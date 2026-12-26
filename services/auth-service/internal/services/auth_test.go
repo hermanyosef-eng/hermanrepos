@@ -1,6 +1,7 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"net/http"
@@ -16,6 +17,7 @@ import (
 	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/storage"
 )
 
 // storeMock hanya mengisi method yang dipakai test. Method lain memanggil Store yang nil, jadi langsung panic.
@@ -92,9 +94,11 @@ func hashOf(t *testing.T, s string) string {
 
 func newAuth(t *testing.T, cfg config.Config) (*Auth, *storeMock, *mailMock) {
 	t.Helper()
+	files, err := storage.NewLocal(cmp.Or(cfg.Media.Dir, t.TempDir()))
+	require.NoError(t, err)
 	cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL = "secret-khusus-unit-test-32-karakter", time.Hour, 24*time.Hour
 	store, mail := &storeMock{revoked: map[string]bool{}}, &mailMock{}
-	a, err := NewAuth(cfg, store, mail)
+	a, err := NewAuth(cfg, store, mail, files)
 	require.NoError(t, err)
 	t.Cleanup(func() { store.AssertExpectations(t); mail.AssertExpectations(t) })
 	return a, store, mail

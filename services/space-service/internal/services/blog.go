@@ -27,13 +27,13 @@ type BlogStore interface {
 	SetWordPressID(ctx context.Context, id string, wpID int64) error
 }
 
-// Blog menyimpan artikel di PostgreSQL lalu menyalinnya ke WordPress jika dikonfigurasi.
+// Blog menyimpan artikel di PostgreSQL lalu menyalinnya ke CMSProvider.
 type Blog struct {
 	store BlogStore
-	wp    *WordPress
+	cms   CMSProvider
 }
 
-func NewBlog(store BlogStore, wp *WordPress) *Blog { return &Blog{store, wp} }
+func NewBlog(store BlogStore, cms CMSProvider) *Blog { return &Blog{store, cms} }
 
 // Pengaturan bawaan goldmark membuang HTML mentah dan link javascript:, jadi hasilnya aman ditampilkan.
 // Judul halaman sudah memakai h1, jadi "# Judul" di dalam isi diturunkan menjadi h2.
@@ -133,7 +133,7 @@ func (b *Blog) Update(ctx context.Context, id string, in models.BlogInput) (p mo
 }
 
 func (b *Blog) sync(ctx context.Context, p models.BlogPost) (models.BlogPost, bool) {
-	if !b.wp.Enabled() {
+	if !b.cms.Enabled() {
 		return p, true
 	}
 	html, err := postHTML(p)
@@ -141,7 +141,7 @@ func (b *Blog) sync(ctx context.Context, p models.BlogPost) (models.BlogPost, bo
 		slog.Error("artikel gagal dirender", "post_id", p.ID, "err", err)
 		return p, false
 	}
-	id, err := b.wp.Save(ctx, p, html)
+	id, err := b.cms.Save(ctx, p, html)
 	if err == nil && (p.WPPostID == nil || *p.WPPostID != id) {
 		p.WPPostID = &id
 		err = b.store.SetWordPressID(ctx, p.ID, id)
@@ -154,10 +154,10 @@ func (b *Blog) sync(ctx context.Context, p models.BlogPost) (models.BlogPost, bo
 
 func (b *Blog) Delete(ctx context.Context, id string) (synced bool, err error) {
 	p, err := b.store.DeletePost(ctx, id)
-	if err != nil || !b.wp.Enabled() || p.WPPostID == nil {
+	if err != nil || !b.cms.Enabled() || p.WPPostID == nil {
 		return true, err
 	}
-	if err := b.wp.Delete(ctx, *p.WPPostID); err != nil {
+	if err := b.cms.Delete(ctx, *p.WPPostID); err != nil {
 		slog.Error("artikel belum terhapus di WordPress", "wp_post_id", *p.WPPostID, "err", err)
 		return false, nil
 	}

@@ -18,8 +18,10 @@ import (
 	"lockinspace/auth-service/internal/handlers"
 	"lockinspace/auth-service/internal/mail"
 	"lockinspace/auth-service/internal/middleware"
+	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
 	"lockinspace/auth-service/internal/services"
+	"lockinspace/auth-service/internal/storage"
 )
 
 func main() {
@@ -36,6 +38,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	models.UseRegion(cfg.Region)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -47,7 +50,15 @@ func run() error {
 
 	users := repository.NewUsers(pool)
 	mailer := mail.NewSender(cfg.Mail)
-	auth, err := services.NewAuth(cfg, users, mailer)
+	media, err := storage.New(ctx, cfg.Media)
+	if err != nil {
+		return err
+	}
+	kycFiles, err := storage.New(ctx, cfg.KYC)
+	if err != nil {
+		return err
+	}
+	auth, err := services.NewAuth(cfg, users, mailer, media)
 	if err != nil {
 		return err
 	}
@@ -82,14 +93,16 @@ func run() error {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
-	if err := os.MkdirAll(cfg.KYCDir, 0o700); err != nil {
-		return err
-	}
-	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, KYCDir: cfg.KYCDir, Dev: cfg.Env == "development"},
-		users, bus, mailer, services.DummyPaymentProvider{})
+	dev := cfg.Env == "development"
+	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
+	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev},
+		users, bus, otp, services.NewPaymentProvider(cfg.Payment))
+	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode,
+		"pembayaran", cfg.Payment.Provider, "otp", cfg.OTP.Provider, "storage", cfg.Media.Kind)
 	go bus.Consume(ctx, "auth-service.otp", services.OTPEvents, identity.HandleOTP)
 
 	handlers.Routes(r, auth, cfg.JWTSecret, cfg.PublicAppURL)
+	handlers.ConfigRoutes(r, cfg.Region, otp.PhoneChannel())
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	return serve(ctx, cfg.Port, r)

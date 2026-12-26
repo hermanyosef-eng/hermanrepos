@@ -15,6 +15,8 @@ type Config struct {
 	PaymentURL, PublicPaymentURL string
 	WebhookSecret, PublicAppURL  string
 	RabbitURL                    string
+	Region                       Region
+	Payment                      Payment
 	HoldDuration                 time.Duration
 }
 
@@ -24,8 +26,9 @@ func Load() (Config, error) {
 	c := Config{
 		Port: l.must("PORT"), DatabaseURL: l.must("DATABASE_URL"), JWTSecret: l.must("JWT_SECRET"),
 		SpaceServiceURL: trim("SPACE_SERVICE_URL"), AuthServiceURL: trim("AUTH_SERVICE_URL"),
-		PaymentURL:      trim("PAYMENT_GATEWAY_URL"), PublicPaymentURL: trim("PUBLIC_PAYMENT_URL"),
-		WebhookSecret: l.must("PAYMENT_WEBHOOK_SECRET"), PublicAppURL: trim("PUBLIC_APP_URL"),
+		// Hanya untuk PAYMENT_PROVIDER=dummy, jadi diperiksa di loadPayment.
+		PaymentURL: strings.TrimRight(getenv("PAYMENT_GATEWAY_URL"), "/"), PublicPaymentURL: strings.TrimRight(getenv("PUBLIC_PAYMENT_URL"), "/"),
+		WebhookSecret: getenv("PAYMENT_WEBHOOK_SECRET"), PublicAppURL: trim("PUBLIC_APP_URL"),
 		RabbitURL: l.must("RABBITMQ_URL"),
 	}
 	hold, env := l.must("BOOKING_HOLD_MINUTES"), l.must("APP_ENV")
@@ -37,5 +40,11 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("BOOKING_HOLD_MINUTES harus bilangan bulat positif")
 	}
 	c.HoldDuration = time.Duration(minutes) * time.Minute
-	return c, checkSecrets(env, c.DatabaseURL, map[string]string{"JWT_SECRET": c.JWTSecret, "PAYMENT_WEBHOOK_SECRET": c.WebhookSecret})
+	if c.Region, err = LoadRegion(); err != nil {
+		return c, err
+	}
+	if c.Payment, err = loadPayment(c.Region, env); err != nil {
+		return c, err
+	}
+	return c, checkSecrets(env, c.DatabaseURL, map[string]string{"JWT_SECRET": c.JWTSecret})
 }

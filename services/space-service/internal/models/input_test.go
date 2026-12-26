@@ -64,7 +64,7 @@ func TestAlamatPerNegara(t *testing.T) {
 		assert.Equal(t, tc.city, in.LocationCity)
 		assert.Equal(t, tc.zone, in.Timezone)
 		assert.Equal(t, tc.zip, in.PostalCode)
-		assert.False(t, in.Country != DefaultCountry && in.Subdistrict != "", "kecamatan hanya untuk Indonesia")
+		assert.False(t, in.Country != indonesia && in.Subdistrict != "", "kecamatan hanya untuk Indonesia")
 	}
 }
 

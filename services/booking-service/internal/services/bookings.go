@@ -6,12 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"slices"
 	"time"
 
 	"lockinspace/booking-service/internal/config"
 	"lockinspace/booking-service/internal/events"
 	"lockinspace/booking-service/internal/models"
+	"lockinspace/booking-service/internal/payment"
+	"lockinspace/booking-service/internal/repository"
 )
 
 // RuleError adalah pelanggaran aturan booking yang aman ditampilkan ke user.
@@ -29,10 +32,11 @@ type Bookings struct {
 	cfg  config.Config
 	repo Store
 	bus  Publisher
+	pay  payment.PaymentProvider
 }
 
-func NewBookings(cfg config.Config, repo Store, bus Publisher) *Bookings {
-	return &Bookings{cfg, repo, bus}
+func NewBookings(cfg config.Config, repo Store, bus Publisher, pay payment.PaymentProvider) *Bookings {
+	return &Bookings{cfg, repo, bus, pay}
 }
 
 // publish berjalan di belakang: RabbitMQ yang mati tidak boleh menggagalkan booking yang sudah tersimpan.
@@ -88,9 +92,12 @@ func (s *Bookings) Create(ctx context.Context, renterID, spaceID, roomID string,
 	if err != nil {
 		return Created{}, err
 	}
-	ref, path, err := s.createCharge(ctx, b)
+	charge, err := s.pay.CreateCharge(ctx, payment.Charge{
+		BookingID: b.ID, Description: fmt.Sprintf("%s, %d jam", b.SpaceTitle, b.DurationHours), Amount: b.TotalPrice, Currency: b.Currency,
+		ReturnURL: s.cfg.PublicAppURL + "/my-bookings", ExpiresIn: s.cfg.HoldDuration,
+	})
 	if err == nil {
-		err = s.repo.SetPaymentRef(ctx, b.ID, ref)
+		err = s.repo.SetPaymentRef(ctx, b.ID, charge.Ref)
 	}
 	if err != nil {
 		// Tanpa tagihan booking tidak bisa dibayar, jadi slotnya langsung dilepas.
@@ -99,30 +106,28 @@ func (s *Bookings) Create(ctx context.Context, renterID, spaceID, roomID string,
 		}
 		return Created{}, err
 	}
-	b.PaymentRefID = &ref
+	b.PaymentRefID = &charge.Ref
 	s.publish(events.BookingCreated, struct {
 		models.Booking
 		OwnerID string `json:"owner_id"`
 	}{b, space.OwnerID})
-	return Created{b, s.cfg.PublicPaymentURL + path, b.CreatedAt.Add(s.cfg.HoldDuration)}, nil
+	return Created{b, charge.URL, b.CreatedAt.Add(s.cfg.HoldDuration)}, nil
 }
 
-type PaymentEvent struct {
-	PaymentRef string `json:"payment_ref"`
-	BookingID  string `json:"booking_id"`
-	Amount     int64  `json:"amount"`
-	Currency   string `json:"currency"`
-	Status     string `json:"status"`
-}
+// ParseWebhook memeriksa webhook dengan aturan penyedia yang dipakai.
+func (s *Bookings) ParseWebhook(h http.Header, body []byte) (payment.Event, error) { return s.pay.ParseWebhook(h, body) }
 
-func (s *Bookings) ApplyPayment(ctx context.Context, e PaymentEvent) error {
-	status, ok := map[string]string{"PAID": models.StatusConfirmed, "FAILED": models.StatusCancelled}[e.Status]
+// ApplyPayment menerapkan hasil pembayaran. Uang yang masuk setelah slotnya dilepas dikembalikan ke saldo customer.
+func (s *Bookings) ApplyPayment(ctx context.Context, e payment.Event) error {
+	status, ok := map[string]string{payment.Paid: models.StatusConfirmed, payment.Failed: models.StatusCancelled}[e.Status]
 	if !ok {
 		return RuleError{"Status pembayaran tidak dikenal"}
 	}
 	b, changed, err := s.repo.ApplyPayment(ctx, e.BookingID, e.PaymentRef, e.Amount, e.Currency, status)
 	if err != nil {
-		// PAID yang ditolak berarti uang masuk tanpa booking aktif: perlu refund di gateway sungguhan.
+		if errors.Is(err, repository.ErrState) && status == models.StatusConfirmed && s.pay.ChargesMoney() {
+			return s.refundLate(ctx, b)
+		}
 		slog.Warn("webhook pembayaran ditolak", "ref", e.PaymentRef, "status", e.Status, "err", err)
 		return err
 	}
@@ -135,6 +140,19 @@ func (s *Bookings) ApplyPayment(ctx context.Context, e PaymentEvent) error {
 			Body: fmt.Sprintf("Pembayaran untuk %s (%d jam) sudah kami terima dan jadwalmu sudah dikunci.\n\nLihat detailnya di %s/my-bookings",
 				b.SpaceTitle, b.DurationHours, s.cfg.PublicAppURL),
 		})
+	}
+	return nil
+}
+
+// refundLate gagal kalau auth-service tidak menjawab; payment gateway akan mengirim webhook-nya lagi.
+func (s *Bookings) refundLate(ctx context.Context, b models.Booking) error {
+	first, err := s.pay.Refund(ctx, models.Refund{UserID: b.RenterID, BookingID: b.ID, Amount: b.TotalPrice, Currency: b.Currency, SpaceTitle: b.SpaceTitle})
+	if err != nil {
+		return err
+	}
+	if first {
+		slog.Warn("pembayaran masuk setelah slot dilepas, dikembalikan ke saldo customer", "booking_id", b.ID)
+		s.publish(events.RefundCredited, events.Refund{UserID: b.RenterID, BookingID: b.ID, SpaceTitle: b.SpaceTitle, Amount: b.TotalPrice, Currency: b.Currency})
 	}
 	return nil
 }

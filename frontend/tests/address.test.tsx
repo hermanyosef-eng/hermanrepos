@@ -2,8 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
 import { SpaceForm } from "@/app/owner/spaces/SpaceForm";
 import { setSession } from "@/lib/api";
-import { AU_STATES, fullAddress } from "@/lib/address";
-import { zonesOf } from "@/lib/hours";
+import { fullAddress } from "@/lib/address";
 import type { Country } from "@/lib/address";
 import { customer, render, space, stubApi } from "./helpers";
 
@@ -88,5 +87,4 @@ test("alamat utuh ditulis menurut kebiasaan negaranya", () => {
   );
   expect(fullAddress({ ...space, country: "AU", address: "1 King St", province_state: "NSW", regency_district: "Newtown", postal_code: "2042" })).toBe("1 King St, Newtown NSW 2042");
   expect(fullAddress({ ...space, country: "JP", address: "神南1-1", province_state: "東京都", regency_district: "渋谷区", postal_code: "150-0001" })).toBe("〒150-0001 東京都渋谷区 神南1-1");
-  expect(Object.values(AU_STATES).every((tz) => zonesOf("AU").some((z) => z.value === tz))).toBe(true);
 });

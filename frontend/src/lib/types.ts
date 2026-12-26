@@ -347,6 +347,8 @@ export interface BankAccount {
   bank_name: string;
   account_number: string;
   account_holder_name: string;
+  /** false: bank-nya belum mengonfirmasi rekening ini. */
+  is_verified: boolean;
   is_primary: boolean;
 }
 

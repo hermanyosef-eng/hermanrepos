@@ -11,6 +11,7 @@ import (
 
 	"lockinspace/booking-service/internal/events"
 	"lockinspace/booking-service/internal/models"
+	"lockinspace/booking-service/internal/payment"
 )
 
 // ledger meniru auth-service: saldo per user, satu refund per booking, dan hanya menerima request bertanda tangan.
@@ -34,7 +35,7 @@ func (l *ledger) receive(body []byte, signature string) int {
 	switch {
 	case l.down:
 		return http.StatusServiceUnavailable
-	case !VerifySignature("rahasia-internal", body, signature):
+	case !payment.VerifySignature("rahasia-internal", body, signature):
 		return http.StatusUnauthorized
 	case json.Unmarshal(body, &in) != nil:
 		return http.StatusBadRequest

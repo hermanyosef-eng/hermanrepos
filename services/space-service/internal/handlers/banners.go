@@ -72,7 +72,7 @@ func (h *bannerHandler) create(c *gin.Context) {
 		bannerReply(c, 0, "", nil, errBannerSchedule)
 		return
 	}
-	width, height, err := h.uploads.BannerSize(in.ImageURL)
+	width, height, err := h.uploads.BannerSize(c, in.ImageURL)
 	if err != nil {
 		bannerReply(c, 0, "", nil, err)
 		return
@@ -110,7 +110,7 @@ func (h *bannerHandler) update(c *gin.Context) {
 			return errBannerSchedule
 		}
 		if in.ImageURL != b.ImageURL {
-			width, height, err := h.uploads.BannerSize(in.ImageURL)
+			width, height, err := h.uploads.BannerSize(c, in.ImageURL)
 			if err != nil {
 				return err
 			}
@@ -135,7 +135,7 @@ func (h *bannerHandler) upload(c *gin.Context) {
 	if !ok {
 		return
 	}
-	img, err := h.uploads.SaveBanner(part)
+	img, err := h.uploads.SaveBanner(c, part)
 	bannerReply(c, http.StatusCreated, "Gambar diunggah", img, err)
 }
 

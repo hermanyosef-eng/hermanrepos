@@ -32,8 +32,12 @@ func (s *Sender) SendInvitation(to, inviter, link string) error {
 
 // SendNotification mengirim pesan teks biasa. Baris baru di body boleh memakai \n.
 func (s *Sender) SendNotification(to, name, subject, body string) error {
-	text := fmt.Sprintf("Halo %s,\n\n%s\n", name, body)
-	return s.send(to, subject, strings.ReplaceAll(text, "\n", "\r\n"))
+	return s.SendText(to, subject, fmt.Sprintf("Halo %s,\n\n%s\n", name, body))
+}
+
+// SendText mengirim body apa adanya, tanpa sapaan.
+func (s *Sender) SendText(to, subject, body string) error {
+	return s.send(to, subject, strings.ReplaceAll(body, "\n", "\r\n"))
 }
 
 func (s *Sender) send(to, subject, body string) error {

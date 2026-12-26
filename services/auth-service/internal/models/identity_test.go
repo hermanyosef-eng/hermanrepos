@@ -29,39 +29,46 @@ func TestAdminGate(t *testing.T) {
 }
 
 func TestNomorDokumenPerNegara(t *testing.T) {
-	const mismatch = "Jenis dokumen ini tidak diterima untuk negara yang dipilih"
+	const (
+		mismatch  = "Jenis dokumen ini tidak diterima untuk negara yang dipilih"
+		nik       = "NIK harus 16 digit angka"
+		passport  = "Nomor paspor harus 6 sampai 9 huruf atau angka"
+		au        = "Nomor dokumen harus 6 sampai 12 huruf atau angka"
+		jp        = "Nomor dokumen harus 12 digit angka"
+		residence = "Nomor kartu residen harus 12 huruf atau angka"
+	)
 	for _, tc := range []struct{ country, doc, number, want string }{
 		{"ID", DocKTP, "3201010101900001", ""},
-		{"ID", DocKTP, "320101010190000", nikFormat.rule},
-		{"ID", DocKTP, "32010101019000011", nikFormat.rule},
-		{"ID", DocKTP, "320101010190000A", nikFormat.rule},
-		{"ID", DocKTP, "3201010101900001\n", nikFormat.rule},
-		{"ID", DocKTP, "3201 0101 0190 0001", nikFormat.rule},
+		{"ID", DocKTP, "320101010190000", nik},
+		{"ID", DocKTP, "32010101019000011", nik},
+		{"ID", DocKTP, "320101010190000A", nik},
+		{"ID", DocKTP, "3201010101900001\n", nik},
+		{"ID", DocKTP, "3201 0101 0190 0001", nik},
 		{"ID", DocPassport, "A1234567", ""},
 		{"AU", DocDriverLicense, "123456", ""},
 		{"AU", DocDriverLicense, "AB1234567890", ""},
-		{"AU", DocDriverLicense, "12345", auFormat.rule},
-		{"AU", DocDriverLicense, "AB12345678901", auFormat.rule},
-		{"AU", DocDriverLicense, "1234-5678", auFormat.rule},
+		{"AU", DocDriverLicense, "12345", au},
+		{"AU", DocDriverLicense, "AB12345678901", au},
+		{"AU", DocDriverLicense, "1234-5678", au},
 		{"AU", DocPhotoID, "12345678", ""},
 		{"AU", DocPassport, "PA1234567", ""},
-		{"AU", DocPassport, "PA123", passportFormat.rule},
-		{"AU", DocPassport, "PA12345678", passportFormat.rule},
+		{"AU", DocPassport, "PA123", passport},
+		{"AU", DocPassport, "PA12345678", passport},
 		{"JP", DocMyNumber, "123456789012", ""},
-		{"JP", DocMyNumber, "12345678901", jpFormat.rule},
-		{"JP", DocMyNumber, "1234567890123", jpFormat.rule},
-		{"JP", DocMyNumber, "12345678901A", jpFormat.rule},
+		{"JP", DocMyNumber, "12345678901", jp},
+		{"JP", DocMyNumber, "1234567890123", jp},
+		{"JP", DocMyNumber, "12345678901A", jp},
 		{"JP", DocDriverLicense, "123456789012", ""},
-		{"JP", DocDriverLicense, "12345678", jpFormat.rule},
+		{"JP", DocDriverLicense, "12345678", jp},
 		{"JP", DocResidenceCard, "AB12345678CD", ""},
-		{"JP", DocResidenceCard, "AB12345678C", residenceFormat.rule},
+		{"JP", DocResidenceCard, "AB12345678C", residence},
 		{"JP", DocPassport, "TK1234567", ""},
 		{"ID", DocMyNumber, "123456789012", mismatch},
 		{"AU", DocKTP, "3201010101900001", mismatch},
 		{"JP", DocPhotoID, "12345678", mismatch},
 		{"ID", "", "3201010101900001", mismatch},
-		{"", DocKTP, "3201010101900001", "Negara dokumen harus ID, AU, atau JP"},
-		{"US", DocPassport, "A1234567", "Negara dokumen harus ID, AU, atau JP"},
+		{"", DocKTP, "3201010101900001", "Negara dokumen harus ID, AU, JP"},
+		{"US", DocPassport, "A1234567", "Negara dokumen harus ID, AU, JP"},
 	} {
 		assert.Equal(t, tc.want, checkIDNumber(tc.country, tc.doc, tc.number), "%s %s %q", tc.country, tc.doc, tc.number)
 	}

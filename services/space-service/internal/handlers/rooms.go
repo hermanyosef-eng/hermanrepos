@@ -1,12 +1,10 @@
 package handlers
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"log/slog"
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 
@@ -75,8 +73,8 @@ var countryNames = map[string]string{"ID": "Indonesia", "AU": "Australia", "JP":
 
 // countryAllowed memastikan space berada di negara akun pemiliknya. Kalau auth-service tidak menjawab, space tidak disimpan.
 func (h *spaceHandler) countryAllowed(c *gin.Context, country string) bool {
-	country = cmp.Or(strings.TrimSpace(country), models.DefaultCountry)
-	if countryNames[country] == "" {
+	country = models.CountryOr(country)
+	if !models.CountryEnabled(country) {
 		return true // Ditolak SpaceInput.Validate dengan pesan yang lebih tepat.
 	}
 	registered, err := h.accounts.Country(c, middleware.UserID(c))
@@ -146,7 +144,7 @@ func (h *spaceHandler) patchSpace(c *gin.Context) {
 func (h *spaceHandler) save(c *gin.Context, s models.Space, in models.SpaceInput) {
 	in.Rooms = nil // Room diubah lewat /rooms/:id.
 	// Space yang sudah telanjur di negara lain tetap bisa diedit; yang dikunci adalah perpindahannya.
-	if cmp.Or(strings.TrimSpace(in.Country), models.DefaultCountry) != s.Country && !h.countryAllowed(c, in.Country) {
+	if models.CountryOr(in.Country) != s.Country && !h.countryAllowed(c, in.Country) {
 		return
 	}
 	if invalid(c, in.Validate()) {

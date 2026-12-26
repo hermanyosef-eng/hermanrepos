@@ -1,0 +1,91 @@
+{
+  "country": "JP",
+  "currency": "JPY",
+  "phone_prefix": "+81",
+  "default_locale": "ja",
+  "deployment_mode": "regional",
+  "phone_otp_channel": "whatsapp",
+  "countries": [
+    {
+      "code": "JP",
+      "currency": "JPY",
+      "phone": {
+        "prefix": "+81",
+        "min_digits": 9,
+        "max_digits": 11,
+        "example": "090 1234 5678"
+      },
+      "address": {
+        "fields": [
+          {
+            "name": "province_state",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "regency_district",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "address",
+            "required": true,
+            "max_length": 500
+          },
+          {
+            "name": "postal_code",
+            "required": true,
+            "max_length": 12,
+            "pattern": "〒?\\s?\\d{3}-?\\d{4}",
+            "example": "150-0001"
+          },
+          {
+            "name": "po_box",
+            "required": false,
+            "max_length": 64
+          }
+        ]
+      },
+      "kyc_documents": [
+        {
+          "type": "MY_NUMBER",
+          "min": 12,
+          "max": 12,
+          "digits": true,
+          "example": "123456789012"
+        },
+        {
+          "type": "DRIVER_LICENSE",
+          "min": 12,
+          "max": 12,
+          "digits": true,
+          "example": "123456789012"
+        },
+        {
+          "type": "RESIDENCE_CARD",
+          "min": 12,
+          "max": 12,
+          "digits": false,
+          "example": "AB12345678CD"
+        },
+        {
+          "type": "PASSPORT",
+          "min": 6,
+          "max": 9,
+          "digits": false,
+          "example": "A1234567"
+        }
+      ],
+      "timezones": [
+        {
+          "value": "Asia/Tokyo",
+          "label": "JST"
+        }
+      ],
+      "bank_account": {
+        "min_digits": 10,
+        "max_digits": 10
+      }
+    }
+  ]
+}

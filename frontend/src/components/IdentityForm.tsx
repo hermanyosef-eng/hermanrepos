@@ -4,9 +4,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { Country } from "@/lib/address";
 import { api, ApiError } from "@/lib/api";
-import { DOCUMENTS, numberFormat, numberPattern, optionLabel } from "@/lib/identityDocs";
+import { numberPattern, optionLabel } from "@/lib/identityDocs";
 import { KYC_BADGE } from "@/lib/status";
 import { phoneCountry } from "@/lib/phone";
+import { countryConfig } from "@/lib/region-config";
 import type { DocumentType, Kyc, Profile } from "@/lib/types";
 import { MB } from "@/lib/upload";
 import { useSubmit } from "@/lib/useSubmit";
@@ -15,6 +16,7 @@ import { CountrySelect } from "./CountrySelect";
 import { FormError } from "./FormError";
 import { MediaPicker } from "./MediaPicker";
 import { PhoneInput } from "./PhoneInput";
+import { useRegionConfig } from "./RegionConfig";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ANGLES = ["front", "left", "right"] as const;
@@ -57,11 +59,13 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
   // Nama file di server untuk tiap foto yang selesai diupload.
   const [names, setNames] = useState<Partial<Record<Slot, string>>>({});
   const { error, busy, run } = useSubmit(() => undefined);
+  const region = useRegionConfig();
   // Dokumen harus dari negara akun. Akun lama yang belum punya negara memakai negara nomor teleponnya.
-  const locked = account.registered_country ?? phoneCountry(account.phone ?? "");
-  const [country, setCountry] = useState<Country>(locked ?? "ID");
-  const [type, setType] = useState<DocumentType>(DOCUMENTS[country][0]);
-  const format = numberFormat(country, type);
+  const locked = account.registered_country ?? phoneCountry(region.countries, account.phone ?? "");
+  const [country, setCountry] = useState<Country>(locked ?? region.country);
+  const documents = countryConfig(region, country).kyc_documents;
+  const [type, setType] = useState<DocumentType>(documents[0].type);
+  const format = documents.find((d) => d.type === type) ?? documents[0];
   const document = t(`document.${type}`);
   const hint = t(format.digits ? "hintDigits" : format.min === format.max ? "hintExact" : "hintRange", { min: format.min, max: format.max });
   // Nomor dan foto dokumen sebelumnya tidak ikut terbawa ke dokumen yang lain.
@@ -97,7 +101,7 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
               ? undefined
               : (next) => {
                   setCountry(next);
-                  setType(DOCUMENTS[next][0]);
+                  setType(countryConfig(region, next).kyc_documents[0].type);
                 }
           }
         >
@@ -105,10 +109,10 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
         </CountrySelect>
         <label className="field">
           {t("documentType")}
-          <select value={type} onChange={(e) => setType(DOCUMENTS[country].find((d) => d === e.target.value) ?? DOCUMENTS[country][0])} className="glass-input">
-            {DOCUMENTS[country].map((d) => (
-              <option key={d} value={d}>
-                {t(optionLabel(country, d))}
+          <select value={type} onChange={(e) => setType((documents.find((d) => d.type === e.target.value) ?? documents[0]).type)} className="glass-input">
+            {documents.map((d) => (
+              <option key={d.type} value={d.type}>
+                {t(optionLabel(country, d.type))}
               </option>
             ))}
           </select>

@@ -1,38 +1,21 @@
 package services
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"log/slog"
-	"net/http"
 	"time"
 
 	"lockinspace/booking-service/internal/events"
 	"lockinspace/booking-service/internal/models"
 )
 
-const (
-	// InternalSignatureHeader berisi HMAC-SHA256 dari body dengan JWT_SECRET, yang dimiliki bersama auth-service.
-	InternalSignatureHeader = "X-Internal-Signature"
-	refundRetry             = time.Minute
-)
+const refundRetry = time.Minute
 
-// creditRefund memasukkan refund ke saldo customer di auth-service, menandainya selesai, lalu mengabari customer.
+// creditRefund mengembalikan uang lewat PaymentProvider (saldo customer di auth-service), menandainya selesai, lalu mengabari customer.
 // Saldo dan booking ada di database berbeda, jadi urutannya: persetujuan tersimpan dulu, dan refund yang gagal
 // masuk diulang oleh RetryRefunds. auth-service menolak booking yang sama dua kali, jadi pengulangan aman.
 func (s *Bookings) creditRefund(ctx context.Context, r models.Refund) error {
-	body, err := json.Marshal(r)
-	if err != nil {
-		return err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.cfg.AuthServiceURL+"/internal/refunds", bytes.NewReader(body))
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set(InternalSignatureHeader, Sign(s.cfg.JWTSecret, body))
-	if _, err := call(req, &struct{}{}); err != nil {
+	if _, err := s.pay.Refund(ctx, r); err != nil {
 		return err
 	}
 	first, err := s.repo.MarkRefundCredited(ctx, r.CancellationID)

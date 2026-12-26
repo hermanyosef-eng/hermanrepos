@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"errors"
 	"image"
 	_ "image/jpeg"
@@ -12,6 +13,7 @@ import (
 	_ "golang.org/x/image/webp"
 
 	"lockinspace/space-service/internal/models"
+	"lockinspace/space-service/internal/storage"
 )
 
 var (
@@ -26,8 +28,8 @@ type BannerImage struct {
 }
 
 // SaveBanner menyimpan gambar banner. Tipe dan dimensinya dibaca dari isi file; SVG dan video ditolak.
-func (u *Uploads) SaveBanner(r io.Reader) (img BannerImage, err error) {
-	m, err := u.save(r, func(t fileType, f *os.File) error {
+func (u *Uploads) SaveBanner(ctx context.Context, r io.Reader) (img BannerImage, err error) {
+	m, err := u.save(ctx, r, func(t fileType, f *os.File) error {
 		if t.media != models.MediaImage {
 			return ErrFileType
 		}
@@ -39,14 +41,13 @@ func (u *Uploads) SaveBanner(r io.Reader) (img BannerImage, err error) {
 }
 
 // BannerSize mengukur ulang gambar yang sudah diupload, jadi image_url dari client tidak bisa melewati pemeriksaan ukuran.
-func (u *Uploads) BannerSize(url string) (width, height int, err error) {
+func (u *Uploads) BannerSize(ctx context.Context, url string) (width, height int, err error) {
 	name, ours := strings.CutPrefix(url, u.publicAPIURL+"/media/")
-	path, valid := u.Path(name)
-	if !ours || !valid {
+	if !ours {
 		return 0, 0, ErrNotUploaded
 	}
-	f, err := os.Open(path)
-	if errors.Is(err, os.ErrNotExist) {
+	f, err := u.Open(ctx, name)
+	if errors.Is(err, storage.ErrNotFound) {
 		return 0, 0, ErrNotUploaded
 	}
 	if err != nil {
@@ -57,7 +58,7 @@ func (u *Uploads) BannerSize(url string) (width, height int, err error) {
 }
 
 // bannerSize hanya membaca header gambar, tidak membongkar pikselnya.
-func bannerSize(f *os.File) (width, height int, err error) {
+func bannerSize(f io.ReadSeeker) (width, height int, err error) {
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return 0, 0, err
 	}

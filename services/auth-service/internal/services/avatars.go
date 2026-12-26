@@ -7,13 +7,14 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"os"
 	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 	"uuid"
+
+	"lockinspace/auth-service/internal/storage"
 )
 
 // MaxAvatarBytes adalah ukuran foto profil terbesar.
@@ -31,30 +32,30 @@ var (
 
 // SetAvatar menyimpan foto profil baru lalu menghapus file yang lama.
 func (a *Auth) SetAvatar(ctx context.Context, id, fileName string, r io.Reader) (string, error) {
-	name, err := saveImage(a.cfg.UploadDir, "avatar-", fileName, r, MaxAvatarBytes)
+	name, err := saveImage(ctx, a.files, "avatar-", fileName, r, MaxAvatarBytes)
 	if err != nil {
 		return "", err
 	}
 	url := strings.TrimRight(a.cfg.PublicAPIURL, "/") + "/media/" + name
 	old, err := a.users.SetAvatar(ctx, id, &url)
 	if err != nil {
-		a.deleteAvatarFile(&url)
+		a.deleteAvatarFile(ctx, &url)
 		return "", err
 	}
-	a.deleteAvatarFile(old)
+	a.deleteAvatarFile(ctx, old)
 	return url, nil
 }
 
 func (a *Auth) RemoveAvatar(ctx context.Context, id string) error {
 	old, err := a.users.SetAvatar(ctx, id, nil)
 	if err == nil {
-		a.deleteAvatarFile(old)
+		a.deleteAvatarFile(ctx, old)
 	}
 	return err
 }
 
 // saveImage memeriksa ekstensi dan isi file. Ekstensi yang disimpan mengikuti isinya, bukan nama dari client.
-func saveImage(dir, prefix, fileName string, r io.Reader, maxBytes int64) (name string, err error) {
+func saveImage(ctx context.Context, files storage.Provider, prefix, fileName string, r io.Reader, maxBytes int64) (name string, err error) {
 	if !slices.Contains(imageExts, strings.ToLower(filepath.Ext(fileName))) {
 		return "", ErrImageType
 	}
@@ -62,32 +63,24 @@ func saveImage(dir, prefix, fileName string, r io.Reader, maxBytes int64) (name 
 	if err != nil {
 		return "", err
 	}
-	ext, ok := imageTypes[http.DetectContentType(raw)]
+	contentType := http.DetectContentType(raw)
+	ext, ok := imageTypes[contentType]
 	if !ok {
 		return "", ErrImageType
 	}
 	if int64(len(raw)) > maxBytes {
 		return "", ErrImageSize
 	}
-	tmp, err := os.CreateTemp(dir, ".upload-*")
-	if err != nil {
-		return "", err
-	}
-	defer os.Remove(tmp.Name()) // Tidak berefek setelah rename berhasil.
-	_, err = io.Copy(tmp, bytes.NewReader(raw))
-	if err = errors.Join(err, tmp.Close()); err != nil {
-		return "", err
-	}
 	name = prefix + uuid.NewV4().String() + ext
-	return name, os.Rename(tmp.Name(), filepath.Join(dir, name))
+	return name, files.Put(ctx, name, bytes.NewReader(raw), int64(len(raw)), contentType)
 }
 
 // deleteAvatarFile hanya menghapus foto profil buatan SetAvatar. File yang gagal dihapus tidak menggagalkan request.
-func (a *Auth) deleteAvatarFile(url *string) {
+func (a *Auth) deleteAvatarFile(ctx context.Context, url *string) {
 	if url == nil || !avatarNameRe.MatchString(path.Base(*url)) {
 		return
 	}
-	if err := os.Remove(filepath.Join(a.cfg.UploadDir, path.Base(*url))); err != nil {
+	if err := a.files.Delete(context.WithoutCancel(ctx), path.Base(*url)); err != nil {
 		slog.Warn("foto profil lama tidak terhapus", "err", err)
 	}
 }

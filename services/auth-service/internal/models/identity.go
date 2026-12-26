@@ -1,7 +1,7 @@
 package models
 
 import (
-	"regexp"
+	"fmt"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -81,39 +81,22 @@ const (
 	DocResidenceCard = "RESIDENCE_CARD"
 )
 
-// idFormat adalah bentuk nomor satu jenis dokumen, dan kalimat yang menjelaskannya.
-type idFormat struct {
-	re   *regexp.Regexp
-	rule string
-}
-
-var (
-	nikFormat       = idFormat{regexp.MustCompile(`^[0-9]{16}$`), "NIK harus 16 digit angka"}
-	passportFormat  = idFormat{regexp.MustCompile(`^[A-Z0-9]{6,9}$`), "Nomor paspor harus 6 sampai 9 huruf atau angka"}
-	auFormat        = idFormat{regexp.MustCompile(`^[A-Z0-9]{6,12}$`), "Nomor dokumen harus 6 sampai 12 huruf atau angka"}
-	jpFormat        = idFormat{regexp.MustCompile(`^[0-9]{12}$`), "Nomor dokumen harus 12 digit angka"}
-	residenceFormat = idFormat{regexp.MustCompile(`^[A-Z0-9]{12}$`), "Nomor kartu residen harus 12 huruf atau angka"}
-
-	// Dokumen yang diterima per negara. Sama dengan DOCUMENTS di frontend/src/lib/identityDocs.ts.
-	idFormats = map[string]map[string]idFormat{
-		"ID": {DocKTP: nikFormat, DocPassport: passportFormat},
-		"AU": {DocDriverLicense: auFormat, DocPhotoID: auFormat, DocPassport: passportFormat},
-		"JP": {DocMyNumber: jpFormat, DocDriverLicense: jpFormat, DocResidenceCard: residenceFormat, DocPassport: passportFormat},
-	}
-)
-
 // checkIDNumber mengembalikan kalimat masalahnya, atau kosong kalau nomornya cocok dengan negara dan jenis dokumen.
-func checkIDNumber(country, docType, number string) string {
-	docs, ok := idFormats[country]
+func checkIDNumber(countryCode, docType, number string) string {
+	c, ok := country(countryCode)
 	if !ok {
-		return "Negara dokumen harus ID, AU, atau JP"
+		return fmt.Sprintf("Negara dokumen harus %s", region.EnabledCodes())
 	}
-	format, ok := docs[docType]
+	d, ok := documentFor(c, docType)
 	if !ok {
 		return "Jenis dokumen ini tidak diterima untuk negara yang dipilih"
 	}
-	if !format.re.MatchString(number) {
-		return format.rule
+	allowed := "0123456789"
+	if !d.Digits {
+		allowed += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	}
+	if len(number) < d.Min || len(number) > d.Max || strings.Trim(number, allowed) != "" {
+		return d.Rule
 	}
 	return ""
 }
@@ -209,8 +192,9 @@ func (d *KYCDecision) Normalize() []string {
 }
 
 type Bank struct {
-	Code string `json:"code"`
-	Name string `json:"name"`
+	Code    string `json:"code"`
+	Name    string `json:"name"`
+	Country string `json:"country"`
 }
 
 // BankAccount: AccountNumber lengkap hanya ada di database dan saat dikirim ke PaymentProvider.
