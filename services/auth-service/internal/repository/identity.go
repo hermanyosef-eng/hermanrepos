@@ -219,8 +219,8 @@ func (r *Users) ReviewKYC(ctx context.Context, id, reviewerID string, d models.K
 	return k, err
 }
 
-func (r *Users) Banks(ctx context.Context) ([]models.Bank, error) {
-	rows, err := r.pool.Query(ctx, `SELECT code, name FROM banks ORDER BY lower(name)`)
+func (r *Users) Banks(ctx context.Context, country string) ([]models.Bank, error) {
+	rows, err := r.pool.Query(ctx, `SELECT code, name, country FROM banks WHERE country = $1 ORDER BY lower(name)`, country)
 	if err != nil {
 		return nil, err
 	}
@@ -228,7 +228,7 @@ func (r *Users) Banks(ctx context.Context) ([]models.Bank, error) {
 }
 
 func (r *Users) Bank(ctx context.Context, code string) (b models.Bank, err error) {
-	err = r.pool.QueryRow(ctx, `SELECT code, name FROM banks WHERE code = $1`, code).Scan(&b.Code, &b.Name)
+	err = r.pool.QueryRow(ctx, `SELECT code, name, country FROM banks WHERE code = $1`, code).Scan(&b.Code, &b.Name, &b.Country)
 	return b, notFound(err)
 }
 

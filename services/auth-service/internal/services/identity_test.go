@@ -18,6 +18,7 @@ import (
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/storage"
 )
 
 const (
@@ -120,10 +121,11 @@ func (m *identityMem) ReviewKYC(_ context.Context, _, by string, d models.KYCDec
 }
 
 func (m *identityMem) Bank(_ context.Context, code string) (models.Bank, error) {
-	if code != "BCA" && code != "JAGO" {
+	country, ok := map[string]string{"BCA": "ID", "JAGO": "ID", "AU_CBA": "AU", "JP_MUFG": "JP"}[code]
+	if !ok {
 		return models.Bank{}, repository.ErrNotFound
 	}
-	return models.Bank{Code: code, Name: "Bank " + code}, nil
+	return models.Bank{Code: code, Name: "Bank " + code, Country: country}, nil
 }
 
 func (m *identityMem) LinkBankAccount(_ context.Context, _ string, b models.BankAccount) (models.BankAccount, error) {
@@ -156,7 +158,9 @@ func newIdentity(t *testing.T) (*Identity, *identityMem, *busMem) {
 		ownerID: owner, otherID: user(otherID, models.RoleCustomer, true), coID: co, superID: user(superID, models.RoleSuperadmin, true),
 	}}
 	bus := &busMem{sent: make(chan events.Event, 10)}
-	return NewIdentity(IdentityConfig{Secret: "secret-uji", KYCDir: t.TempDir(), Dev: true}, store, bus, nil, DummyPaymentProvider{}), store, bus
+	files, err := storage.NewLocal(t.TempDir())
+	require.NoError(t, err)
+	return NewIdentity(IdentityConfig{Secret: "secret-uji", Files: files, Dev: true}, store, bus, mockOTP{dev: true}, DummyPaymentProvider{}), store, bus
 }
 
 func sentCode(t *testing.T, bus *busMem, wantType string) string {
@@ -232,7 +236,7 @@ func TestOTPDitolak(t *testing.T) {
 	})
 	t.Run("WhatsApp di luar development", func(t *testing.T) {
 		s, _, _ := newIdentity(t)
-		s.cfg.Dev = false
+		s.cfg.Dev, s.otp = false, mockOTP{}
 		_, err := s.SendOTP(t.Context(), ownerID, models.ChannelWhatsApp)
 		assert.ErrorIs(t, err, ErrChannelInactive)
 	})
@@ -311,12 +315,15 @@ func TestKYCDikirimLaluDiputuskan(t *testing.T) {
 	assert.Equal(t, "••••••••••••0001", k.IDNumber, "pemiliknya pun hanya melihat empat digit terakhir")
 	assert.Equal(t, "3201010101900001", store.kyc[0].IDNumber)
 	assert.Equal(t, events.KYCSubmitted, (<-bus.sent).Type)
-	assert.NoFileExists(t, filepath.Join(s.cfg.KYCDir, unused), "foto yang tidak jadi dipakai dibuang")
+	assert.NoFileExists(t, filepath.Join(s.cfg.Files.(*storage.Local).Dir, unused), "foto yang tidak jadi dipakai dibuang")
 
 	// Pemilik dan admin bisa membuka foto; orang lain dianggap tidak menemukannya.
 	for id, want := range map[string]error{ownerID: nil, coID: nil, superID: nil, otherID: ErrKYCFile} {
-		_, err := s.KYCFile(t.Context(), id, in.IDDocument)
+		f, err := s.KYCFile(t.Context(), id, in.IDDocument)
 		assert.ErrorIs(t, err, want, id)
+		if err == nil {
+			assert.NoError(t, f.Close())
+		}
 	}
 	locked := store.users[coID]
 	locked.MustChangePassword = true
@@ -420,7 +427,7 @@ func TestFileKYC(t *testing.T) {
 	_, err = s.SaveKYCFile(t.Context(), ownerID, "ktp.png", bytes.NewReader(pngFile))
 	assert.ErrorIs(t, err, ErrKYCTooManyFiles)
 	// Foto lama yang tidak pernah dikirim tidak menghabiskan jatah.
-	files, _ := filepath.Glob(filepath.Join(s.cfg.KYCDir, "*"))
+	files, _ := filepath.Glob(filepath.Join(s.cfg.Files.(*storage.Local).Dir, "*"))
 	old := time.Now().Add(-2 * kycOrphanAge)
 	require.NoError(t, os.Chtimes(files[0], old, old))
 	_, err = s.SaveKYCFile(t.Context(), ownerID, "ktp.png", bytes.NewReader(pngFile))
@@ -459,7 +466,7 @@ func TestRekeningTerhubungLewatProviderDummy(t *testing.T) {
 
 func TestNomorWhatsApp(t *testing.T) {
 	for in, want := range map[string]string{"0812 3456 7890": "6281234567890", "+62 812-3456-7890": "6281234567890", "+81 90 1234 5678": "819012345678"} {
-		assert.Equal(t, want, waNumber(in))
+		assert.Equal(t, want, phoneDigits(in))
 	}
 }
 

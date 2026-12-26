@@ -121,3 +121,9 @@ func TestKonfigurasiSalah(t *testing.T) {
 	_, err = New(Options{DBPath: filepath.Join(t.TempDir(), "tidak-ada.mmdb")})
 	assert.ErrorContains(t, err, "GEOIP_DB_PATH")
 }
+
+func TestModeRegionalMengabaikanAsalPengunjung(t *testing.T) {
+	d, err := New(Options{Fixed: "AU", TrustHeaders: true})
+	require.NoError(t, err)
+	assert.Equal(t, "AU", d.Detect(request(indonesianIP+":1", "CF-IPCountry", "ID")))
+}

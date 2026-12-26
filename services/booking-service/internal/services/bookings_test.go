@@ -18,6 +18,7 @@ import (
 	"lockinspace/booking-service/internal/events"
 	"lockinspace/booking-service/internal/models"
 	"lockinspace/booking-service/internal/repository"
+	"lockinspace/booking-service/internal/payment"
 )
 
 // storeMock hanya mengisi method yang dipakai test. Method lain memanggil Store yang nil, jadi langsung panic.
@@ -128,7 +129,7 @@ func newService(t *testing.T, w world) (*Bookings, *storeMock, bus) {
 		assert.NoError(t, err)
 		status := http.StatusOK
 		if w.refund != nil {
-			status = w.refund(body, r.Header.Get(InternalSignatureHeader))
+			status = w.refund(body, r.Header.Get(payment.InternalSignatureHeader))
 		}
 		rw.WriteHeader(status)
 		reply(rw, map[string]bool{"credited": true})
@@ -164,8 +165,9 @@ func newService(t *testing.T, w world) (*Bookings, *storeMock, bus) {
 
 	store, events := &storeMock{}, make(bus, 10)
 	t.Cleanup(func() { store.AssertExpectations(t) })
-	return NewBookings(config.Config{SpaceServiceURL: srv.URL, AuthServiceURL: srv.URL, PaymentURL: srv.URL,
-		PublicPaymentURL: "http://pay", PublicAppURL: "http://app", WebhookSecret: "x", JWTSecret: "rahasia-internal"}, store, events), store, events
+	cfg := config.Config{SpaceServiceURL: srv.URL, AuthServiceURL: srv.URL, PaymentURL: srv.URL,
+		PublicPaymentURL: "http://pay", PublicAppURL: "http://app", WebhookSecret: "x", JWTSecret: "rahasia-internal"}
+	return NewBookings(cfg, store, events, payment.New(cfg)), store, events
 }
 
 // session mengembalikan jadwal besok lusa pukul 10.00 WIB.
@@ -308,7 +310,7 @@ func TestBentrokPerRoom(t *testing.T) {
 }
 
 func TestApplyPayment(t *testing.T) {
-	pay := PaymentEvent{PaymentRef: "PAY-1", BookingID: "b1", Amount: 300_000, Status: "PAID"}
+	pay := payment.Event{PaymentRef: "PAY-1", BookingID: "b1", Amount: 300_000, Status: "PAID"}
 	t.Run("lunas", func(t *testing.T) {
 		s, store, b := newService(t, world{})
 		store.On("ApplyPayment", "b1", "PAY-1", int64(300_000), models.StatusConfirmed).Return(models.Booking{RenterID: "cust"}, true, nil)
@@ -322,16 +324,42 @@ func TestApplyPayment(t *testing.T) {
 		require.NoError(t, s.ApplyPayment(t.Context(), pay))
 		b.none(t)
 	})
+	t.Run("uang yang masuk setelah slot lepas menjadi saldo", func(t *testing.T) {
+		late := models.Booking{ID: "b1", RenterID: "cust", TotalPrice: 300_000, Currency: "IDR", SpaceTitle: "Ruang", Status: models.StatusCancelled}
+		var sent []string
+		status := http.StatusOK
+		s, store, b := newService(t, world{refund: func(body []byte, signature string) int {
+			assert.True(t, payment.VerifySignature("rahasia-internal", body, signature))
+			sent = append(sent, string(body))
+			return status
+		}})
+		s.pay = payment.New(config.Config{AuthServiceURL: s.cfg.AuthServiceURL, JWTSecret: s.cfg.JWTSecret, Payment: config.Payment{Provider: "midtrans"}})
+		store.On("ApplyPayment", "b1", "PAY-1", int64(300_000), models.StatusConfirmed).Return(late, false, repository.ErrState)
+		require.NoError(t, s.ApplyPayment(t.Context(), pay))
+		assert.Equal(t, events.RefundCredited, b.next(t).event)
+		require.Len(t, sent, 1)
+		assert.JSONEq(t, `{"user_id":"cust","booking_id":"b1","amount":300000,"currency":"IDR","description":"Ruang"}`, sent[0])
+
+		status = http.StatusBadGateway
+		assert.Error(t, s.ApplyPayment(t.Context(), pay), "gateway harus mengirim ulang webhook-nya")
+		b.none(t)
+	})
+	t.Run("simulasi tidak menarik uang, jadi tidak ada refund", func(t *testing.T) {
+		s, store, b := newService(t, world{refund: func([]byte, string) int { t.Error("tidak boleh refund"); return http.StatusOK }})
+		store.On("ApplyPayment", "b1", "PAY-1", int64(300_000), models.StatusConfirmed).Return(models.Booking{}, false, repository.ErrState)
+		assert.ErrorIs(t, s.ApplyPayment(t.Context(), pay), repository.ErrState)
+		b.none(t)
+	})
 	t.Run("status asing", func(t *testing.T) {
 		s, _, _ := newService(t, world{})
-		assert.ErrorAs(t, s.ApplyPayment(t.Context(), PaymentEvent{Status: "LUNAS"}), &RuleError{})
+		assert.ErrorAs(t, s.ApplyPayment(t.Context(), payment.Event{Status: "LUNAS"}), &RuleError{})
 	})
 }
 
 func TestSignature(t *testing.T) {
 	body := []byte(`{"status":"PAID"}`)
-	assert.True(t, VerifySignature("kunci", body, Sign("kunci", body)))
-	assert.False(t, VerifySignature("kunci", body, Sign("kunci-lain", body)))
-	assert.False(t, VerifySignature("kunci", []byte(`{"status":"FAILED"}`), Sign("kunci", body)))
-	assert.False(t, VerifySignature("kunci", body, ""))
+	assert.True(t, payment.VerifySignature("kunci", body, payment.Sign("kunci", body)))
+	assert.False(t, payment.VerifySignature("kunci", body, payment.Sign("kunci-lain", body)))
+	assert.False(t, payment.VerifySignature("kunci", []byte(`{"status":"FAILED"}`), payment.Sign("kunci", body)))
+	assert.False(t, payment.VerifySignature("kunci", body, ""))
 }

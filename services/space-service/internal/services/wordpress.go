@@ -19,6 +19,31 @@ const WordPressMarker = "<!-- lockinspace:"
 
 var errWordPressGone = errors.New("post tidak ada di WordPress")
 
+// CMSProvider menerima salinan artikel dari /admin/blog. PostgreSQL tetap sumber utamanya.
+type CMSProvider interface {
+	// Enabled false berarti artikel hanya disimpan di PostgreSQL.
+	Enabled() bool
+	Save(ctx context.Context, p models.BlogPost, html string) (id int64, err error)
+	Delete(ctx context.Context, id int64) error
+}
+
+// LocalCMS dipakai saat CMS_PROVIDER=local: tidak ada salinan di luar PostgreSQL.
+type LocalCMS struct{}
+
+func (LocalCMS) Enabled() bool { return false }
+
+func (LocalCMS) Save(context.Context, models.BlogPost, string) (int64, error) { return 0, nil }
+
+func (LocalCMS) Delete(context.Context, int64) error { return nil }
+
+// NewCMSProvider memilih CMS. Namanya sudah diperiksa config.Load.
+func NewCMSProvider(provider, baseURL, user, password string) CMSProvider {
+	if provider == "wordpress" {
+		return NewWordPress(baseURL, user, password)
+	}
+	return LocalCMS{}
+}
+
 // WordPress menyalin artikel lewat REST API dengan Application Password.
 type WordPress struct {
 	baseURL, user, password string

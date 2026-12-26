@@ -62,6 +62,12 @@ type server struct {
 }
 
 func main() {
+	// Deployment dengan payment gateway sungguhan tetap memakai docker-compose yang sama; di sana service ini hanya menjawab /health.
+	if p := os.Getenv("PAYMENT_PROVIDER"); p != "" && p != "dummy" {
+		slog.Info("simulasi pembayaran nonaktif", "penyedia", p)
+		listen(http.NewServeMux())
+		return
+	}
 	// Siapa pun yang membuka halaman ini bisa menandai tagihan lunas, jadi tidak boleh hidup di production.
 	if mustEnv("APP_ENV") == "production" {
 		slog.Error("payment-mock-service hanya untuk development; sambungkan payment gateway sungguhan untuk production")
@@ -75,13 +81,16 @@ func main() {
 		client:     &http.Client{Timeout: 10 * time.Second},
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": "payment-mock-service"})
-	})
 	mux.HandleFunc("POST /api/v1/charges", s.createCharge)
 	mux.HandleFunc("GET /checkout/{ref}", s.checkout)
 	mux.HandleFunc("POST /checkout/{ref}", s.complete)
+	listen(mux)
+}
 
+func listen(mux *http.ServeMux) {
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": "payment-mock-service"})
+	})
 	srv := &http.Server{Addr: os.Getenv("HOST") + ":" + mustEnv("PORT"), Handler: secure(mux), ReadHeaderTimeout: 5 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

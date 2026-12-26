@@ -9,15 +9,16 @@ import (
 
 	"lockinspace/space-service/internal/response"
 	"lockinspace/space-service/internal/services"
+	"lockinspace/space-service/internal/storage"
 )
 
-// uploadMedia menerima satu file per request (multipart, field "file") dan langsung mengalirkannya ke disk.
+// uploadMedia menerima satu file per request (multipart, field "file") dan langsung mengalirkannya ke penyimpanan.
 func (h *Handler) uploadMedia(c *gin.Context) {
 	part, ok := filePart(c, services.MaxVideoBytes)
 	if !ok {
 		return
 	}
-	m, err := h.uploads.Save(part)
+	m, err := h.uploads.Save(c, part)
 	var tooLarge *http.MaxBytesError
 	switch {
 	case err == nil:
@@ -48,12 +49,17 @@ func filePart(c *gin.Context, limit int64) (*multipart.Part, bool) {
 }
 
 func (h *Handler) serveMedia(c *gin.Context) {
-	path, ok := h.uploads.Path(c.Param("name"))
-	if !ok {
+	file, err := h.uploads.Open(c, c.Param("name"))
+	if errors.Is(err, storage.ErrNotFound) {
 		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "File tidak ditemukan")
 		return
 	}
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	defer file.Close()
 	c.Header("X-Content-Type-Options", "nosniff")
 	c.Header("Cache-Control", "public, max-age=31536000, immutable")
-	c.File(path) // Mendukung Range, jadi video bisa di-seek.
+	http.ServeContent(c.Writer, c.Request, c.Param("name"), file.Modified, file) // Mendukung Range, jadi video bisa di-seek.
 }

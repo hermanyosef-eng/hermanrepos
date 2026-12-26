@@ -19,11 +19,11 @@ func deref(s *string) string {
 }
 
 // savedPhone adalah nomor yang tersimpan di akun. Nomor lokal (08...) berasal dari sebelum negara akun ada,
-// dan sejak dulu dikirimi OTP sebagai nomor Indonesia.
+// jadi dianggap nomor negara deployment ini.
 func savedPhone(u models.User) string {
 	phone := deref(u.Phone)
 	if strings.HasPrefix(phone, "0") {
-		if normalized, problem := models.NormalizePhone("ID", phone); problem == "" {
+		if normalized, problem := models.NormalizePhone(models.HomeCountry(), phone); problem == "" {
 			return normalized
 		}
 	}

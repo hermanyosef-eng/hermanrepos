@@ -10,6 +10,7 @@ import { render, space } from "./helpers";
 
 // lib/wordpress membaca alamatnya saat dimuat, jadi harus diisi sebelum import.
 vi.hoisted(() => {
+  process.env.CMS_PROVIDER = "wordpress";
   process.env.WORDPRESS_INTERNAL_API_URL = "http://wp.test/wp-json/wp/v2";
 });
 

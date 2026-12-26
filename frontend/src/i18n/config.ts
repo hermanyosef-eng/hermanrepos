@@ -11,7 +11,6 @@ export const LOCALES = [
 
 export type AppLocale = (typeof LOCALES)[number]["code"];
 
-export const DEFAULT_LOCALE: AppLocale = "en";
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 export const isLocale = (value: unknown): value is AppLocale => LOCALES.some((l) => l.code === value);

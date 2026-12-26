@@ -2,7 +2,9 @@ import { render as renderPlain, type RenderOptions } from "@testing-library/reac
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { vi } from "vitest";
+import { RegionConfigProvider } from "@/components/RegionConfig";
 import type { AppLocale } from "@/i18n/config";
+import type { RegionConfig } from "@/lib/region-config";
 import ar from "../messages/ar.json";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -10,6 +12,9 @@ import fr from "../messages/fr.json";
 import id from "../messages/id.json";
 import ja from "../messages/ja.json";
 import zh from "../messages/zh.json";
+import regionAU from "./fixtures/region-AU.json";
+import regionGlobal from "./fixtures/region-global.json";
+import regionJP from "./fixtures/region-JP.json";
 import type { Availability, Session, Space } from "@/lib/types";
 
 /** Router palsu yang dipakai semua komponen di test. */
@@ -17,9 +22,13 @@ export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 
 export const MESSAGES: Record<AppLocale, typeof en> = { en, id, ja, zh, fr, de, ar };
 
-export const inLocale = (locale: AppLocale, ui: ReactElement) => (
+/** Isi GET /config/public, ditulis dan dijaga tetap sama oleh TestConfigPublic di auth-service. */
+export const REGIONS = { AU: regionAU, JP: regionJP, global: regionGlobal } as Record<"AU" | "JP" | "global", RegionConfig>;
+
+/** Tanpa region, ketiga negara aktif, jadi test bisa memakai akun dari negara mana pun. */
+export const inLocale = (locale: AppLocale, ui: ReactElement, region: RegionConfig = REGIONS.global) => (
   <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="Asia/Jakarta">
-    {ui}
+    <RegionConfigProvider config={region}>{ui}</RegionConfigProvider>
   </NextIntlClientProvider>
 );
 

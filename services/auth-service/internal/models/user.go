@@ -73,7 +73,7 @@ type RegisterInput struct {
 	Email    string `json:"email" binding:"max=254"`
 	Password string `json:"password" binding:"max=1024"`
 	Role     string `json:"role" binding:"max=20"`
-	// Hanya untuk PROVIDER. Kosong berarti ID.
+	// Hanya untuk PROVIDER. Kosong berarti negara deployment ini.
 	RegisteredCountry string `json:"registered_country" binding:"max=8"`
 }
 
@@ -102,10 +102,10 @@ func (in *RegisterInput) Normalize() []string {
 	case "PROVIDER", RoleSpaceowner:
 		in.Role = RoleSpaceowner
 		if in.RegisteredCountry == "" {
-			in.RegisteredCountry = "ID"
+			in.RegisteredCountry = HomeCountry()
 		}
 		if !ValidCountry(in.RegisteredCountry) {
-			errs = append(errs, countryRule)
+			errs = append(errs, countryRule())
 		}
 	default:
 		errs = append(errs, "Role harus RENTER atau PROVIDER")

@@ -1,36 +1,30 @@
 package models
 
 import (
+	"cmp"
 	"fmt"
 	"regexp"
 	"slices"
 	"strings"
+
+	"lockinspace/space-service/internal/config"
 )
 
-const DefaultCountry = "ID"
+// Indonesia punya aturan sendiri: kecamatan, tiga zona waktu, dan space lama tanpa alamat rinci.
+const indonesia = "ID"
 
-type country struct {
-	timezones    []string // yang pertama dipakai kalau pengirim tidak memilih
-	postalDigits int
-	currency     string
-	states       map[string]string // state dan zona waktunya; kosong berarti ditulis bebas
-}
+// region adalah wilayah deployment ini. Diisi UseRegion sekali saat start; awalnya semua negara, supaya semua aturan bisa diuji.
+var region = config.Region{Country: indonesia, Mode: config.ModeGlobal}
+
+func UseRegion(r config.Region) { region = r }
+
+// CountryOr mengembalikan negara yang diisi, atau negara deployment ini kalau kosong.
+func CountryOr(country string) string { return cmp.Or(strings.TrimSpace(country), region.Country) }
+
+// CountryEnabled: space di negara ini boleh didaftarkan di deployment ini.
+func CountryEnabled(country string) bool { return region.Allows(country) }
 
 var (
-	countries = map[string]country{
-		DefaultCountry: {timezones: []string{DefaultTimezone, "Asia/Makassar", "Asia/Jayapura"}, postalDigits: 5, currency: "IDR"}, // WIB, WITA, WIT
-		"AU": {
-			timezones: []string{"Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Adelaide",
-				"Australia/Darwin", "Australia/Perth", "Australia/Hobart"},
-			postalDigits: 4,
-			currency:     "AUD",
-			states: map[string]string{
-				"NSW": "Australia/Sydney", "ACT": "Australia/Sydney", "VIC": "Australia/Melbourne", "QLD": "Australia/Brisbane",
-				"SA": "Australia/Adelaide", "NT": "Australia/Darwin", "WA": "Australia/Perth", "TAS": "Australia/Hobart",
-			},
-		},
-		"JP": {timezones: []string{"Asia/Tokyo"}, postalDigits: 7, currency: "JPY"},
-	}
 	postalNoise = strings.NewReplacer(" ", "", "-", "", "〒", "")
 	digitsRe    = regexp.MustCompile(`^[0-9]+$`)
 	witaRe      = regexp.MustCompile(`(?i)\b(bali|nusa tenggara|ntb|ntt|sulawesi|gorontalo|kalimantan (selatan|timur|utara))\b`)
@@ -53,14 +47,12 @@ func (r *Region) Validate() []string {
 	for _, s := range []*string{&r.Country, &r.ProvinceState, &r.RegencyDistrict, &r.Subdistrict, &r.PostalCode, &r.POBox} {
 		*s = strings.TrimSpace(*s)
 	}
-	if r.Country == "" {
-		r.Country = DefaultCountry
+	r.Country = CountryOr(r.Country)
+	rules, ok := config.CountryByCode(r.Country)
+	if !ok || !region.Allows(r.Country) {
+		return []string{fmt.Sprintf("Negara harus %s", region.EnabledCodes())}
 	}
-	rules, ok := countries[r.Country]
-	if !ok {
-		return []string{"Negara harus ID, AU, atau JP"}
-	}
-	if r.Country != DefaultCountry {
+	if r.Country != indonesia {
 		r.Subdistrict = ""
 	} else if r.ProvinceState+r.Subdistrict+r.PostalCode == "" {
 		return nil
@@ -73,11 +65,12 @@ func (r *Region) Validate() []string {
 	}
 	check(r.ProvinceState != "", "Provinsi, state, atau prefecture wajib diisi")
 	check(r.RegencyDistrict != "", "Kota wajib diisi")
-	check(r.Country != DefaultCountry || r.Subdistrict != "", "Kecamatan wajib diisi")
-	check(r.ProvinceState == "" || rules.states == nil || rules.states[r.ProvinceState] != "", "State harus NSW, VIC, QLD, WA, SA, TAS, ACT, atau NT")
+	check(r.Country != indonesia || r.Subdistrict != "", "Kecamatan wajib diisi")
+	check(r.ProvinceState == "" || len(stateZones(rules)) == 0 || stateZones(rules)[r.ProvinceState] != "", "State harus NSW, VIC, QLD, WA, SA, TAS, ACT, atau NT")
 	postal := postalNoise.Replace(r.PostalCode)
-	if len(postal) != rules.postalDigits || !digitsRe.MatchString(postal) {
-		return append(errs, fmt.Sprintf("Kode pos harus %d digit", rules.postalDigits))
+	digits := rules.Address.PostalDigits
+	if len(postal) != digits || !digitsRe.MatchString(postal) {
+		return append(errs, fmt.Sprintf("Kode pos harus %d digit", digits))
 	}
 	if r.Country == "JP" {
 		postal = postal[:3] + "-" + postal[3:]
@@ -88,7 +81,7 @@ func (r *Region) Validate() []string {
 
 // city adalah nama kota untuk kartu dan filter Explore. "Kota Bandung" dan "Bandung" menjadi satu pilihan.
 func (r Region) city() string {
-	if name, ok := strings.CutPrefix(r.RegencyDistrict, "Kota "); ok && r.Country == DefaultCountry {
+	if name, ok := strings.CutPrefix(r.RegencyDistrict, "Kota "); ok && r.Country == indonesia {
 		return strings.TrimSpace(name)
 	}
 	return r.RegencyDistrict
@@ -96,22 +89,41 @@ func (r Region) city() string {
 
 // timezone adalah zona waktu setempat menurut negara dan provinsi atau state-nya.
 func (r Region) timezone() string {
-	c, ok := countries[r.Country]
+	c, ok := config.CountryByCode(r.Country)
 	switch {
 	case !ok:
 		return ""
-	case c.states[r.ProvinceState] != "":
-		return c.states[r.ProvinceState]
-	case r.Country == DefaultCountry && witaRe.MatchString(r.ProvinceState):
+	case stateZones(c)[r.ProvinceState] != "":
+		return stateZones(c)[r.ProvinceState]
+	case r.Country == indonesia && witaRe.MatchString(r.ProvinceState):
 		return "Asia/Makassar"
-	case r.Country == DefaultCountry && witRe.MatchString(r.ProvinceState):
+	case r.Country == indonesia && witRe.MatchString(r.ProvinceState):
 		return "Asia/Jayapura"
 	}
-	return c.timezones[0]
+	return c.Timezones[0].Value
+}
+
+// stateZones adalah pilihan state beserta zona waktunya; kosong berarti provinsi ditulis bebas.
+func stateZones(c config.Country) map[string]string {
+	out := map[string]string{}
+	for _, f := range c.Address.Fields {
+		if f.Name == "province_state" {
+			for _, o := range f.Options {
+				out[o.Value] = o.Timezone
+			}
+		}
+	}
+	return out
 }
 
 // Currency adalah mata uang harga di negara ini. Angkanya dipakai apa adanya, tidak pernah dikonversi.
-func Currency(country string) string { return countries[country].currency }
+func Currency(country string) string {
+	c, _ := config.CountryByCode(country)
+	return c.Currency
+}
 
 // ValidTimezone memeriksa zona waktu terhadap negara space.
-func ValidTimezone(country, tz string) bool { return slices.Contains(countries[country].timezones, tz) }
+func ValidTimezone(country, tz string) bool {
+	c, _ := config.CountryByCode(country)
+	return slices.ContainsFunc(c.Timezones, func(z config.Timezone) bool { return z.Value == tz })
+}

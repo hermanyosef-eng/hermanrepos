@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import type { Country } from "@/lib/address";
 import { useFormat } from "@/lib/format";
-import { DAYS, zonesLike } from "@/lib/hours";
+import { DAYS, zoneLabel } from "@/lib/hours";
 import type { OperatingHours } from "@/lib/types";
+import { useCountry } from "./RegionConfig";
 
 const HOURS = Array.from({ length: 25 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
 
 export const DEFAULT_HOURS: OperatingHours[] = DAYS.map((day) => ({ day_of_week: day, open_time: "09:00", close_time: "21:00" }));
 
 interface Props {
+  country: Country;
   hours: OperatingHours[];
   timezone: string;
   onHours: (hours: OperatingHours[]) => void;
@@ -28,10 +31,12 @@ function useNow() {
 }
 
 /** Jadwal mingguan. Hari yang tidak dicentang berarti tutup. */
-export function OperatingHoursEditor({ hours, timezone, onHours, onTimezone }: Props) {
+export function OperatingHoursEditor({ country, hours, timezone, onHours, onTimezone }: Props) {
   const t = useTranslations();
   const f = useFormat();
   const now = useNow();
+  const { timezones } = useCountry(country);
+  const zones = timezones.some((z) => z.value === timezone) ? timezones : [{ value: timezone, label: zoneLabel(timezone) }, ...timezones];
   const patch = (day: number, change: Partial<OperatingHours>) =>
     onHours(hours.map((h) => (h.day_of_week === day ? { ...h, ...change } : h)));
 
@@ -41,7 +46,7 @@ export function OperatingHoursEditor({ hours, timezone, onHours, onTimezone }: P
       <label className="flex items-center gap-3">
         {t("spaces.timezone")}
         <select value={timezone} onChange={(e) => onTimezone(e.target.value)} className="glass-input w-auto py-2">
-          {zonesLike(timezone).map((t) => (
+          {zones.map((t) => (
             <option key={t.value} value={t.value}>
               {t.label}
             </option>

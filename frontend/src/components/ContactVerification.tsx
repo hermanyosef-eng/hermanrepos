@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { COUNTRIES, type Country } from "@/lib/address";
+import type { Country } from "@/lib/address";
 import { api, ApiError, patchSessionUser } from "@/lib/api";
 import { normalizePhone, phoneCountry } from "@/lib/phone";
 import type { Profile } from "@/lib/types";
@@ -11,6 +11,7 @@ import { useSubmit } from "@/lib/useSubmit";
 import { CountrySelect } from "./CountrySelect";
 import { FormError } from "./FormError";
 import { PhoneInput } from "./PhoneInput";
+import { useCountry, usePhoneLabel, useRegionConfig } from "./RegionConfig";
 
 interface Props {
   profile: Profile;
@@ -19,11 +20,14 @@ interface Props {
   onChanged: (p: Profile) => void;
 }
 
-/** Verifikasi email dan nomor WhatsApp dengan kode 6 digit. */
+/** Verifikasi email dan nomor telepon dengan kode 6 digit. */
 export function ContactVerification({ profile, countryLocked, onChanged }: Props) {
   const t = useTranslations();
   const [editing, setEditing] = useState(false);
-  const [country, setCountry] = useState<Country>(profile.registered_country ?? phoneCountry(profile.phone ?? "") ?? COUNTRIES[0]);
+  const { countries } = useRegionConfig();
+  const phoneLabel = usePhoneLabel();
+  const [country, setCountry] = useState<Country>(profile.registered_country ?? phoneCountry(countries, profile.phone ?? "") ?? countries[0].code);
+  const { phone: format } = useCountry(country);
   const { error, busy, run } = useSubmit(() => setEditing(false));
 
   function verified(p: Profile) {
@@ -32,7 +36,7 @@ export function ContactVerification({ profile, countryLocked, onChanged }: Props
   }
 
   // Nomor lama hanya ditawarkan lagi kalau memang milik negara yang dipilih.
-  const savedPhone = profile.phone && normalizePhone(country, profile.phone) && phoneCountry(profile.phone) === country ? profile.phone : "";
+  const savedPhone = profile.phone && normalizePhone(format, profile.phone) && phoneCountry(countries, profile.phone) === country ? profile.phone : "";
 
   function savePhone(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,7 +54,7 @@ export function ContactVerification({ profile, countryLocked, onChanged }: Props
       </Contact>
       {profile.phone && !editing ? (
         <Contact
-          label={t("common.whatsapp")}
+          label={phoneLabel}
           value={profile.phone}
           verified={profile.phone_verified}
           action={
@@ -69,7 +73,7 @@ export function ContactVerification({ profile, countryLocked, onChanged }: Props
             <span className="field-hint">{t("auth.countryHint")}</span>
           </CountrySelect>
           <div className="flex flex-wrap items-end gap-3">
-            <PhoneInput key={country} label={t("common.whatsapp")} country={country} defaultValue={savedPhone} required className="min-w-0 flex-1 basis-56" />
+            <PhoneInput key={country} label={phoneLabel} country={country} defaultValue={savedPhone} required className="min-w-0 flex-1 basis-56" />
             <button className="btn-quiet px-6 py-3" disabled={busy}>
               {t("onboarding.savePhone")}
             </button>
@@ -120,6 +124,7 @@ function useCountdown(until: number): number {
 const RESEND_SECONDS = 60; // Sama dengan OTPCooldown di auth-service.
 
 interface OtpProps {
+  /** "whatsapp" berarti nomor telepon; backend yang memilih WhatsApp atau SMS. */
   channel: "email" | "whatsapp";
   target: string;
   onVerified: (p: Profile) => void;

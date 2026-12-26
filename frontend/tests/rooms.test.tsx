@@ -7,8 +7,9 @@ import { RoomManager } from "@/app/owner/spaces/[id]/rooms/RoomManager";
 import { SpaceForm } from "@/app/owner/spaces/SpaceForm";
 import { setSession } from "@/lib/api";
 import { normalizePhone, phoneCountry } from "@/lib/phone";
+import { countryConfig } from "@/lib/region-config";
 import type { Room, Space } from "@/lib/types";
-import { availability, customer, render, router, space, stubApi } from "./helpers";
+import { REGIONS, availability, customer, render, router, space, stubApi } from "./helpers";
 
 const a: Room = { ...space.rooms[0], id: "ra", name: "Room A", category: "podcast", capacity: 4, price_per_hour: 50000 };
 const b: Room = { ...space.rooms[0], id: "rb", name: "Room B", capacity: 12, price_per_hour: 80000, min_duration_hours: 2 };
@@ -127,14 +128,15 @@ describe("kelola room", () => {
 
 describe("negara akun", () => {
   test("nomor telepon dinormalkan dan harus dari negara akun", () => {
-    expect(normalizePhone("ID", "0812-3456 7890")).toBe("+6281234567890");
-    expect(normalizePhone("ID", "62 812 3456 7890")).toBe("+6281234567890");
-    expect(normalizePhone("AU", "+61 (0)412 345 678")).toBe("+61412345678");
-    expect(normalizePhone("JP", "090-1234-5678")).toBe("+819012345678");
-    expect(normalizePhone("JP", "+62 812 3456 7890")).toBeNull();
-    expect(normalizePhone("ID", "+61412345678")).toBeNull();
-    expect(normalizePhone("AU", "0412")).toBeNull();
-    expect([phoneCountry("0812"), phoneCountry("+61412"), phoneCountry("+8190"), phoneCountry("+1")]).toEqual(["ID", "AU", "JP", undefined]);
+    const phone = (code: string) => countryConfig(REGIONS.global, code).phone;
+    expect(normalizePhone(phone("ID"), "0812-3456 7890")).toBe("+6281234567890");
+    expect(normalizePhone(phone("ID"), "62 812 3456 7890")).toBe("+6281234567890");
+    expect(normalizePhone(phone("AU"), "+61 (0)412 345 678")).toBe("+61412345678");
+    expect(normalizePhone(phone("JP"), "090-1234-5678")).toBe("+819012345678");
+    expect(normalizePhone(phone("JP"), "+62 812 3456 7890")).toBeNull();
+    expect(normalizePhone(phone("ID"), "+61412345678")).toBeNull();
+    expect(normalizePhone(phone("AU"), "0412")).toBeNull();
+    expect([phoneCountry(REGIONS.global.countries, "0812"), phoneCountry(REGIONS.global.countries, "+61412"), phoneCountry(REGIONS.global.countries, "+8190"), phoneCountry(REGIONS.global.countries, "+1")]).toEqual(["ID", "AU", "JP", undefined]);
   });
 
   test("penyedia tempat memilih negara saat mendaftar, penyewa tidak", async () => {

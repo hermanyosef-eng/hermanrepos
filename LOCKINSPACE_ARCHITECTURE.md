@@ -85,7 +85,7 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 | `payment.succeeded` | `booking-service`, setelah webhook pembayaran tervalidasi | Belum ada |
 | `notification.send` | `booking-service` | `auth-service`, mengirim email ke user |
 | `otp.email.send` | `auth-service` | `auth-service`, mengirim kode OTP lewat email |
-| `otp.whatsapp.send` | `auth-service` | `auth-service`, mencatat kode di log. Hanya di development, belum ada penyedia WhatsApp |
+| `otp.whatsapp.send` | `auth-service` | `auth-service`, mengirim kode ke nomor telepon lewat `OTP_PROVIDER` |
 | `kyc.submitted` | `auth-service` | `auth-service`, menyimpan notifikasi untuk admin yang boleh memeriksa |
 | `kyc.reviewed` | `auth-service` | `auth-service`, menyimpan notifikasi untuk pengirim KYC |
 | `cancellation.requires_admin` | `booking-service` | `auth-service`, mengirim email dan menyimpan notifikasi untuk semua admin aktif |
@@ -97,23 +97,24 @@ Email memakai queue `auth-service.notifications`, notifikasi navbar memakai `aut
 
 Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika RabbitMQ mati, booking dan chat tetap berjalan tetapi event selama itu hilang.
 
-**Negara pengunjung (Geo-IP):** halaman publik hanya menampilkan space di negara asal pengunjung. `internal/geoip` di `space-service` menentukannya dengan urutan:
+**Negara pengunjung (Geo-IP), hanya untuk `APP_DEPLOYMENT_MODE=global`:** halaman publik hanya menampilkan space di negara asal pengunjung. `internal/geoip` di `space-service` menentukannya dengan urutan:
 
 1. Header `CF-IPCountry`, `X-Vercel-IP-Country`, lalu `X-Geo-Country`, hanya kalau `TRUST_PROXY_HEADERS=true`. Tanpa itu `api-gateway` membuang ketiga header.
 2. Database MaxMind GeoLite2 di `GEOIP_DB_PATH`, kalau diisi. IP-nya dari `X-Forwarded-For` yang ditulis ulang `api-gateway`.
-3. `DEV_DEFAULT_COUNTRY` (bawaan `ID`), hanya untuk localhost dan jaringan lokal.
+3. `DEV_DEFAULT_COUNTRY` (bawaan `APP_COUNTRY`), hanya untuk localhost dan jaringan lokal.
 
 Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong dan detail space `404`.
 
 | Endpoint | Perilaku |
 | :--- | :--- |
+| `GET /config/public` | Publik, tidak tergantung pengunjung: negara, mata uang, awalan telepon, bahasa, mode, serta format alamat, dokumen KYC, zona waktu, dan panjang rekening tiap negara yang dilayani |
 | `GET /geo/me` | `{country, supported, currency}`. `country` kosong kalau tidak diketahui |
 | `GET /spaces`, `/cities`, `/landing/tiles` | Hanya negara pengunjung. Parameter `?country=` diabaikan |
 | `GET /spaces/:slug`, `GET /spaces/:id/rooms` | `404` untuk space di negara lain, juga bagi pemilik dan admin |
 | `/admin/*`, `/provider/*`, `/bookings/*` | Tidak disaring |
 | `GET /banners/active`, `GET /highlights` | Sama untuk semua negara |
 
-`TRUST_PROXY_HEADERS=true` wajib di production, karena halaman yang dirender server memanggil API dari container `frontend`; tanpa itu semua orang dianggap berada di `DEV_DEFAULT_COUNTRY`. Syaratnya: port `frontend` dan `api-gateway` tertutup dari internet, dan proxy menimpa atau menghapus ketiga header di atas dari request pengunjung.
+`TRUST_PROXY_HEADERS=true` wajib untuk mode global di production, karena halaman yang dirender server memanggil API dari container `frontend`; tanpa itu semua orang dianggap berada di `DEV_DEFAULT_COUNTRY`. Syaratnya: port `frontend` dan `api-gateway` tertutup dari internet, dan proxy menimpa atau menghapus ketiga header di atas dari request pengunjung.
 
 **Pencarian space** (publik, awalan `/api/v1`):
 
@@ -178,8 +179,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /kyc/files/:name` | Pemilik foto dan admin yang boleh memeriksanya |
 | `POST /kyc/submit` `{country, document_type, id_number, id_document, selfie_with_id, photo_360: [depan, kiri, kanan]}`. Data yang tidak sesuai dijawab `400`, `GET /kyc/me`. `country` harus sama dengan negara akun; `phone` wajib kalau akun belum punya nomor. Nomor harus `+62` (`ID`), `+61` (`AU`), atau `+81` (`JP`) | Semua user login kecuali `superadmin` |
 | `GET /admin/kyc?status=`, `PATCH /admin/kyc/:id/review` `{status, reason}` | Admin. KYC milik `co_admin` hanya untuk `superadmin` |
-| `GET /banks` | Publik |
-| `POST /bank-accounts/link` `{bank_code, account_number}`, `GET /bank-accounts/me`, `DELETE /bank-accounts/:id` | Pemilik rekening. Pengecekan rekening masih simulasi (`PaymentProvider` di auth-service) |
+| `GET /banks?country=` | Publik. Tanpa `country` memakai `APP_COUNTRY` |
+| `POST /bank-accounts/link` `{bank_code, account_number}`, `GET /bank-accounts/me`, `DELETE /bank-accounts/:id` | Pemilik rekening. Bank harus dari negara akun. Pengecekannya mengikuti `PAYMENT_PROVIDER` |
 | `GET /auth/oauth/:provider?challenge=`, `GET` atau `POST /auth/oauth/:provider/callback`, `POST /auth/oauth/exchange` `{code, verifier}` | Publik. `provider`: `google` atau `apple` |
 | `POST /users/me/complete-profile` `{username, phone, location}` | Akun baru dari Google atau Apple |
 
@@ -203,7 +204,7 @@ Percakapan atau tiket milik orang lain dijawab `404`. Balasan admin mengubah tik
 ```text
 lockinspace/
 ├── docker-compose.yml
-├── .env.example
+├── .env.example                     # Sama dengan .env.example.id; ada juga .au dan .jp
 ├── Makefile
 ├── database/migrations/             # Skema database `lockinspace`, jalan otomatis di volume kosong
 ├── services/
@@ -287,7 +288,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `kyc_verifications` (`id`, `user_id`, `country` [`ID`, `AU`, `JP`], `document_type`, `id_number`, `id_document_url`, `selfie_with_id_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
   * `users.registered_country`: `ID`, `AU`, `JP`, atau NULL kalau belum dipilih
   * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256
-  * `banks` dan `user_bank_accounts`: satu rekening utama per user
+  * `banks` (`code`, `name`, `country`) dan `user_bank_accounts`: satu rekening utama per user
   * `revoked_tokens` (`token_hash` [SHA-256], `expires_at`): token yang sudah logout
   * `customer_balances` (`user_id`, `currency`, `balance`) dan `balance_transactions` (`user_id`, `type`, `amount`, `currency`, `booking_id`, `description`, `balance_after`); kolom lama `users.customer_balance` tidak dipakai lagi: saldo customer dari refund, terpisah dari finance space owner yang dihitung dari `bookings`
   * Refund: pembatalan `APPROVED` di `booking_db` memanggil `POST /internal/refunds` di auth-service (HMAC `JWT_SECRET`, satu kali per booking), lalu mengisi `booking_cancellations.refund_credited_at` dan mengirim event `refund.credited`. Yang belum masuk diulang tiap menit.
@@ -305,7 +306,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*
   * `highlights` (`id`, `title`, `content`, `banner_url`, `is_published`, `created_at`) — *Diatur Admin.*
   * `space_views` (`id`, `space_id`, `viewer_id` [NULL jika belum login], `ip_hash`, `viewed_at`)
-  * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `WORDPRESS_APP_*` diisi.*
+  * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `CMS_PROVIDER=wordpress` dan `WORDPRESS_APP_*` diisi.*
   * `home_banners` (`id`, `title`, `category` [`seasonal`, `promo`, `announcement`, `other`], `image_url`, `image_width`, `image_height`, `link_url` [NULL berarti tidak bisa diklik], `open_in_new_tab`, `display_order`, `is_active`, `starts_at`, `ends_at`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diatur Admin.*
   * `site_pages` (`id`, `slug` [`faqs`, `about-us`, `privacy`], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
@@ -329,137 +330,50 @@ Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainy
 | CSP | Skrip hanya jalan dengan nonce yang berbeda di setiap halaman. Sumber baru (iframe, API) ditambahkan di sini. | `frontend/src/lib/csp.ts`, `frontend/src/proxy.ts` |
 | Upload | Tipe ditentukan dari isi file, nama diganti menjadi UUID, SVG ditolak. File KYC ada di `KYC_DIR` dan hanya dibuka lewat endpoint yang memeriksa pemilik. | `uploads.go`, `avatars.go`, `kyc.go` |
 | `/internal/*` | Tidak diteruskan gateway, dan mewajibkan `X-Internal-Token` (turunan `JWT_SECRET`) atau tanda tangan HMAC. | `internal/middleware/security.go` |
-| Production | Service tidak mau start kalau secret masih contoh atau pendek, `SEED_DEMO_DATA=true`, atau origin bukan https. `payment-mock-service` menolak jalan. | `internal/config/production.go` |
+| Production | Service tidak mau start kalau secret masih contoh atau pendek, `SEED_DEMO_DATA=true`, atau origin bukan https. `PAYMENT_PROVIDER=dummy` ditolak; `payment-mock-service` hanya menjawab `/health`. | `internal/config/production.go` |
 
 Batas rate limit disimpan di memori tiap proses. Kalau gateway atau auth-service dijalankan lebih dari satu, pindahkan ke Redis. Kalau gateway berada di belakang load balancer, IP klien harus dibaca dari header tepercaya milik load balancer itu.
 
-## 6. Environment Variables (`.env.example`)
+## 6. Environment Variables
 
-Dirancang agar mudah dimuat langsung di *cloud service* (Railway, Render, Fly.io, AWS ECS, atau Kubernetes ConfigMap/Secrets).
+Daftar lengkap beserta penjelasannya ada di `.env.example.id`, `.env.example.au`, dan `.env.example.jp`; salin satu menjadi `.env`. `.env.example` sama dengan versi Indonesia. Test di `auth-service/internal/config/envfile_test.go` menjaga isi keempatnya tetap sejalan.
 
-```env
-# ================================
-# GENERAL & CLOUD CONFIG
-# ================================
-APP_ENV=development
-LOG_LEVEL=debug
+### Wilayah
 
-# ================================
-# DATABASE (PostgreSQL)
-# ================================
-POSTGRES_USER=lockin
-POSTGRES_PASSWORD=lockin123
-# Database untuk database/migrations (001 dan seterusnya)
-POSTGRES_DB=lockinspace
-POSTGRES_HOST=postgres
-POSTGRES_PORT=5432
-# Tiap service membaca DATABASE_URL; docker-compose mengisinya dari tiga nilai di bawah.
-# Saat deploy ke cloud, isi DATABASE_URL langsung di masing-masing service.
-AUTH_DB_URL=postgres://lockin:lockin123@postgres:5432/auth_db?sslmode=disable
-SPACE_DB_URL=postgres://lockin:lockin123@postgres:5432/space_db?sslmode=disable
-BOOKING_DB_URL=postgres://lockin:lockin123@postgres:5432/booking_db?sslmode=disable
+| Variabel | Nilai | Bawaan |
+| :--- | :--- | :--- |
+| `APP_COUNTRY` | `ID`, `AU`, `JP` | `ID` |
+| `APP_CURRENCY` | `IDR`, `AUD`, `JPY` | Mengikuti negara |
+| `APP_PHONE_PREFIX` | `+62`, `+61`, `+81` | Mengikuti negara |
+| `APP_DEFAULT_LOCALE` | Salah satu dari tujuh bahasa | Mengikuti negara (`id`, `en`, `ja`) |
+| `APP_DEPLOYMENT_MODE` | `regional`, `global` | `regional` |
 
-# ================================
-# RABBITMQ
-# ================================
-RABBITMQ_USER=lockin
-RABBITMQ_PASS=lockin123
-RABBITMQ_URL=amqp://lockin:lockin123@rabbitmq:5672/
+Mata uang atau awalan telepon yang tidak cocok dengan negaranya membuat service berhenti saat start.
 
-# ================================
-# SECURITY & JWT
-# ================================
-# Minimal 32 karakter. Contoh generate: openssl rand -hex 32
-JWT_SECRET=change_this_to_a_long_random_secret_in_production
-JWT_EXPIRES_IN=24h
-JWT_REFRESH_EXPIRES_IN=168h
-# Admin pertama, dibuat di semua environment. Ganti password-nya sebelum production.
-ADMIN_SEED_EMAIL=admin@lockinspace.com
-ADMIN_SEED_PASSWORD=change_this_admin_password
+* **`regional`**: akun, dokumen, bank, dan space hanya dari `APP_COUNTRY`. Geo-IP tidak dipakai; semua pengunjung melihat space di negara itu.
+* **`global`**: `ID`, `AU`, dan `JP` sekaligus, dengan penyaringan Geo-IP.
 
-# Akun default KHUSUS local/dev. Diabaikan bila APP_ENV bukan "development".
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=admin
-SPACEOWNER_USERNAME=spaceowner
-SPACEOWNER_PASSWORD=spaceowner123
-CUSTOMER_USERNAME=customer
-CUSTOMER_PASSWORD=customer123
+Aturan per negara ada di `internal/config/region.go`, sama persis di `auth-service`, `space-service`, dan `booking-service` (dijaga `TestRegionSamaDiSemuaService`). Frontend tidak menyimpan salinan aturannya: `lib/region-config.ts` membaca `GET /config/public` paling sering sekali semenit.
 
-# ================================
-# LOGIN GOOGLE & APPLE (opsional)
-# ================================
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-# Services ID, dan JWT dari private key Apple (berlaku paling lama 6 bulan)
-APPLE_CLIENT_ID=
-APPLE_CLIENT_SECRET=
+**Menambah negara:** isi satu entri di `region.go` dan salin ke ketiga service, tambahkan bank di `auth-service/internal/db/schema.sql`, perluas `CHECK` kolom `country` dan `registered_country`, lalu di frontend tambahkan tipe `Country`, `Currency`, urutan di `fullAddress`, dan label `spaces.address<KODE>`. Terakhir jalankan `UPDATE_GOLDEN=1 go test ./internal/handlers -run TestConfigPublic` di `auth-service`.
 
-# ================================
-# MAIL ENVIRONMENT (SMTP / Mailhog for Dev)
-# ================================
-MAIL_HOST=mailhog
-MAIL_PORT=1025
-MAIL_USERNAME=
-MAIL_PASSWORD=
-# none | tls (STARTTLS, biasanya port 587) | ssl (TLS implisit, port 465)
-MAIL_ENCRYPTION=none
-MAIL_FROM_ADDRESS=noreply@lockinspace.com
-MAIL_FROM_NAME=LockinSpace
+### Penyedia layanan
 
-# ================================
-# SERVICE URLS & PAYMENT MOCK
-# ================================
-AUTH_SERVICE_URL=http://auth-service:8001
-SPACE_SERVICE_URL=http://space-service:8002
-BOOKING_SERVICE_URL=http://booking-service:8003
-PAYMENT_GATEWAY_URL=http://payment-mock-service:8004
-PAYMENT_WEBHOOK_SECRET=dummy_webhook_secret_key
-PUBLIC_PAYMENT_URL=http://localhost:8004
+| Interface | Variabel | Pilihan | Lokasi |
+| :--- | :--- | :--- | :--- |
+| `PaymentProvider` (tagihan, webhook, refund) | `PAYMENT_PROVIDER` | `dummy`, `midtrans`, `xendit`, `stripe` | `booking-service/internal/payment` |
+| `PaymentProvider` (rekening bank) | `PAYMENT_PROVIDER` | Sama | `auth-service/internal/services/bank_providers.go` |
+| `OTPProvider` | `OTP_PROVIDER` | `mock`, `whatsapp`, `twilio` | `auth-service/internal/services/otp_providers.go` |
+| `storage.Provider` | `STORAGE_PROVIDER` | `local`, `s3`, `minio`, `gcs` | `internal/storage` di `auth-service` dan `space-service` |
+| `CMSProvider` | `CMS_PROVIDER` | `local`, `wordpress` | `space-service/internal/services/wordpress.go` |
 
-# ================================
-# API GATEWAY & BOOKING RULES
-# ================================
-# Dipisah koma, tanpa wildcard; production wajib https
-ALLOWED_ORIGINS=http://localhost:3000
-# Kosong di local. Isi domain induk kalau frontend dan API beda subdomain
-COOKIE_DOMAIN=
-RATE_LIMIT_PER_MINUTE=300
-# Lama slot ditahan untuk booking yang belum dibayar
-BOOKING_HOLD_MINUTES=15
-# Isi akun dan space demo dari docs/seed saat start. Matikan di production.
-SEED_DEMO_DATA=true
-
-# ================================
-# FRONTEND (Next.js)
-# ================================
-# NEXT_PUBLIC_* ditanam saat build: ubah nilainya lalu build ulang image frontend.
-NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-# Dipakai server Next.js (SSR) dari dalam network Docker
-INTERNAL_API_URL=http://api-gateway:8000/api/v1
-# Opsional: key Google Maps Embed API. Kosong berarti peta memakai embed standar tanpa key.
-# Key ini terlihat di browser, jadi batasi ke domain kamu di Google Cloud Console.
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
-
-# ================================
-# WORDPRESS (Headless CMS)
-# ================================
-WORDPRESS_DB_USER=lockin_wp
-WORDPRESS_DB_PASSWORD=lockinwp123
-WORDPRESS_DB_NAME=wordpress
-# Admin WordPress (http://localhost:8085/wp-admin), hanya dipakai saat instalasi pertama.
-WORDPRESS_ADMIN_USER=lockin
-WORDPRESS_ADMIN_PASSWORD=change_this_wordpress_password
-WORDPRESS_ADMIN_EMAIL=wordpress@lockinspace.test
-NEXT_PUBLIC_WORDPRESS_API_URL=http://localhost:8085/wp-json/wp/v2
-# Dipakai server Next.js (SSR) dari dalam network Docker
-WORDPRESS_INTERNAL_API_URL=http://wordpress/wp-json/wp/v2
-# Opsional: salin artikel dari /admin/blog ke WordPress. Buat Application Password di wp-admin > Users > Profile.
-# Kosong berarti artikel hanya disimpan di PostgreSQL.
-WORDPRESS_APP_USER=
-WORDPRESS_APP_PASSWORD=
-WP_ENVIRONMENT_TYPE=local
-```
+* Service berhenti saat start kalau kunci penyedia yang dipilih kosong atau masih contoh (`your_...`).
+* `midtrans` dan `xendit` hanya diterima kalau semua negara yang dilayani memakai rupiah.
+* **Webhook** penyedia sungguhan: `POST /api/v1/payments/webhook`. Midtrans diperiksa dengan `signature_key`, Stripe dengan `Stripe-Signature`, Xendit dengan `X-Callback-Token`. Rute ini tidak ada saat `PAYMENT_PROVIDER=dummy`; simulasi memakai `/internal/webhooks/payment` di network internal.
+* **Refund** semua penyedia masuk ke `customer_balance`. Pembayaran yang datang setelah slotnya dilepas juga masuk ke sana.
+* **Rekening:** hanya Midtrans (Iris) yang mengambil nama pemilik dari bank. Dengan `xendit` dan `stripe`, rekening tersimpan dengan `is_verified = false`.
+* **Dokumen KYC** memakai bucket sendiri (`S3_KYC_BUCKET`) dan tetap hanya dibuka lewat endpoint yang memeriksa pemilik.
+* Container WordPress hanya jalan dengan `COMPOSE_PROFILES=wordpress`.
 
 ## Testing
 * `make test-unit` (atau `npm run test:unit`): unit test kelima service Go dan frontend (Vitest), tanpa Docker.

@@ -9,7 +9,8 @@ import { DEFAULT_POSTS, SITE_PAGES } from "./infoPages";
 import type { BlogCategory, PublicSitePage } from "./types";
 
 // Khusus server. Di dalam Docker, WordPress dijangkau lewat nama service, bukan localhost.
-const baseURL = process.env.WORDPRESS_INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_WORDPRESS_API_URL;
+// CMS_PROVIDER=local tidak menghubunginya sama sekali.
+const baseURL = process.env.CMS_PROVIDER === "wordpress" ? process.env.WORDPRESS_INTERNAL_API_URL || process.env.NEXT_PUBLIC_WORDPRESS_API_URL : undefined;
 const PER_PAGE = 12;
 // Ada di setiap salinan artikel yang dikirim space-service (WordPressMarker). Sumber utamanya PostgreSQL, jadi salinannya dilewati.
 const MIRROR_MARKER = "<!-- lockinspace:";

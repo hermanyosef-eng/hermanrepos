@@ -17,8 +17,10 @@ import (
 	"lockinspace/space-service/internal/geoip"
 	"lockinspace/space-service/internal/handlers"
 	"lockinspace/space-service/internal/middleware"
+	"lockinspace/space-service/internal/models"
 	"lockinspace/space-service/internal/repository"
 	"lockinspace/space-service/internal/services"
+	"lockinspace/space-service/internal/storage"
 )
 
 func main() {
@@ -35,6 +37,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	models.UseRegion(cfg.Region)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -43,7 +46,7 @@ func run() error {
 		return err
 	}
 	defer geo.Close()
-	if cfg.Production && !cfg.Geo.TrustHeaders {
+	if cfg.Production && cfg.Region.Mode == config.ModeGlobal && !cfg.Geo.TrustHeaders {
 		slog.Warn("TRUST_PROXY_HEADERS belum aktif: halaman yang dirender server frontend memakai DEV_DEFAULT_COUNTRY untuk semua pengunjung")
 	}
 
@@ -55,7 +58,9 @@ func run() error {
 	repo := repository.New(pool)
 
 	seedOnly := len(os.Args) > 1 && os.Args[1] == "seed"
-	if seedOnly || cfg.SeedDemo {
+	if (seedOnly || cfg.SeedDemo) && !models.CountryEnabled("ID") {
+		slog.Warn("space demo dilewati: isinya hanya ada untuk Indonesia", "negara", cfg.Region.Country)
+	} else if seedOnly || cfg.SeedDemo {
 		if err := services.Seed(ctx, repo, cfg.SeedFile); err != nil {
 			return err
 		}
@@ -71,12 +76,20 @@ func run() error {
 	r := gin.New()
 	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath), geoip.GeoIPMiddleware(geo))
 	internal := middleware.InternalToken(cfg.JWTSecret)
-	uploads := services.NewUploads(cfg.UploadDir, cfg.PublicAPIURL)
+	media, err := storage.New(ctx, cfg.Media)
+	if err != nil {
+		return err
+	}
+	uploads := services.NewUploads(media, cfg.PublicAPIURL)
+	cms := services.NewCMSProvider(cfg.CMSProvider, cfg.WordPressURL, cfg.WordPressUser, cfg.WordPressAppPassword)
+	if cfg.CMSProvider == "wordpress" && !cms.Enabled() {
+		slog.Warn("WORDPRESS_APP_USER atau WORDPRESS_APP_PASSWORD kosong: artikel dari /admin/blog tidak disalin ke WordPress")
+	}
 	owners := services.NewOwners(cfg.AuthServiceURL, internal)
 	handlers.Routes(r, repo, uploads, cfg.JWTSecret)
 	handlers.CatalogRoutes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal), owners)
 	handlers.SpaceRoutes(r, repo, owners, cfg.JWTSecret)
-	handlers.BlogRoutes(r, services.NewBlog(repo, services.NewWordPress(cfg.WordPressURL, cfg.WordPressUser, cfg.WordPressAppPassword)), cfg.JWTSecret)
+	handlers.BlogRoutes(r, services.NewBlog(repo, cms), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)
 	handlers.BannerRoutes(r, repo, uploads, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)

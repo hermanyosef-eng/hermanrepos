@@ -23,6 +23,7 @@ import (
 	"lockinspace/space-service/internal/models"
 	"lockinspace/space-service/internal/repository"
 	"lockinspace/space-service/internal/services"
+	"lockinspace/space-service/internal/storage"
 )
 
 type memBanners struct{ list []models.Banner }
@@ -77,7 +78,9 @@ type bannerApp struct {
 func newBannerApp(t *testing.T) *bannerApp {
 	gin.SetMode(gin.TestMode)
 	a := &bannerApp{t, &memBanners{}, gin.New(), t.TempDir()}
-	BannerRoutes(a.r, a.store, services.NewUploads(a.dir, bannerAPI), pageSecret)
+	files, err := storage.NewLocal(a.dir)
+	require.NoError(t, err)
+	BannerRoutes(a.r, a.store, services.NewUploads(files, bannerAPI), pageSecret)
 	return a
 }
 

@@ -145,7 +145,7 @@ function HoursForm({ space, onSaved }: { space: Space; onSaved: () => Promise<vo
         });
       }}
     >
-      <OperatingHoursEditor hours={hours} timezone={timezone} onHours={setHours} onTimezone={setTimezone} />
+      <OperatingHoursEditor country={space.country} hours={hours} timezone={timezone} onHours={setHours} onTimezone={setTimezone} />
       <p>{t("hoursNote")}</p>
       <FormError error={error} />
       <button className="btn justify-self-start" disabled={busy}>

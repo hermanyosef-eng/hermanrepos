@@ -71,7 +71,7 @@ func TestStatusDanEditDijagaRole(t *testing.T) {
 		coID:    {ID: coID, Role: models.RoleCoAdmin, IsActive: true, KYCStatus: &pending},
 		custID:  {ID: custID, Role: models.RoleCustomer, IsActive: true},
 	}}
-	auth, err := services.NewAuth(config.Config{JWTSecret: secret, SpaceServiceURL: other.URL, BookingServiceURL: other.URL}, store, nil)
+	auth, err := services.NewAuth(config.Config{JWTSecret: secret, SpaceServiceURL: other.URL, BookingServiceURL: other.URL}, store, nil, nil)
 	require.NoError(t, err)
 	r := gin.New()
 	Routes(r, auth, secret, "http://app")

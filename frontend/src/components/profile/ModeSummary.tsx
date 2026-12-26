@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { api, toApiError, type ApiError } from "@/lib/api";
+import { usePhoneLabel, useRegionConfig } from "@/components/RegionConfig";
 import { useFormat } from "@/lib/format";
 import { isAdmin } from "@/lib/roles";
 import { KYC_BADGE } from "@/lib/status";
@@ -76,8 +77,10 @@ function OwnerSummary({ profile }: { profile: Profile }) {
 function CustomerSummary({ profile }: { profile: Profile }) {
   const t = useTranslations();
   const f = useFormat();
+  const phoneLabel = usePhoneLabel();
+  const { currency: home } = useRegionConfig();
   const { data, error } = useLoad<Balance>("/users/me/balance");
-  const balances = data && (data.balances.length > 0 ? data.balances : [{ currency: "IDR" as const, balance: 0 }]);
+  const balances = data && (data.balances.length > 0 ? data.balances : [{ currency: home, balance: 0 }]);
   return (
     <>
       <Facts>
@@ -91,7 +94,7 @@ function CustomerSummary({ profile }: { profile: Profile }) {
         <Fact label={t("common.email")}>
           <Confirmed done={profile.is_verified} />
         </Fact>
-        <Fact label={t("common.whatsapp")}>
+        <Fact label={phoneLabel}>
           <Confirmed done={profile.phone_verified} />
         </Fact>
       </Facts>

@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Country } from "@/lib/address";
-import { normalizePhone, PHONES } from "@/lib/phone";
+import { normalizePhone } from "@/lib/phone";
+import { useCountry } from "./RegionConfig";
 
 interface Props {
   label: string;
@@ -20,9 +21,9 @@ export function PhoneInput({ label, country, defaultValue = "", required, classN
   const [value, setValue] = useState(defaultValue);
   const input = useRef<HTMLInputElement>(null);
   const hintId = useId();
-  const code = country && PHONES[country].code;
-  const wrong = !!country && !!value.trim() && value !== defaultValue && !normalizePhone(country, value);
-  const problem = wrong && code ? rules("phoneCountry", { a: code, b: "" }) : "";
+  const { phone } = useCountry(country);
+  const wrong = !!country && !!value.trim() && value !== defaultValue && !normalizePhone(phone, value);
+  const problem = wrong ? rules("phoneCountry", { a: phone.prefix.slice(1), b: "" }) : "";
   // Browser menahan formulirnya selama nomornya salah.
   useEffect(() => input.current?.setCustomValidity(problem), [problem]);
   return (
@@ -38,7 +39,7 @@ export function PhoneInput({ label, country, defaultValue = "", required, classN
           required={required}
           minLength={7}
           maxLength={20}
-          placeholder={PHONES[country ?? "ID"].example}
+          placeholder={phone.example}
           autoComplete="tel"
           dir="ltr"
           aria-invalid={wrong}

@@ -1,19 +1,21 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useRegionConfig } from "@/components/RegionConfig";
 import { useFormat } from "@/lib/format";
 import { PAYOUT_BADGE } from "@/lib/status";
 import type { Finance } from "@/lib/types";
 import { Stats, TABLE } from "./Stats";
 
-const NOTHING: Finance["totals"][number] = { currency: "IDR", total_revenue: 0, pending_payout: 0, total_refunded: 0 };
+const NOTHING = { total_revenue: 0, pending_payout: 0, total_refunded: 0 };
 
 export function FinanceTab({ data }: { data: Finance }) {
   const t = useTranslations("owner");
   const common = useTranslations("common");
   const f = useFormat();
+  const { currency: home } = useRegionConfig();
   return (
     <div className="grid gap-5">
-      {(data.totals.length > 0 ? data.totals : [NOTHING]).map((x) => (
+      {(data.totals.length > 0 ? data.totals : [{ ...NOTHING, currency: home }]).map((x) => (
         <Stats
           key={x.currency}
           items={[

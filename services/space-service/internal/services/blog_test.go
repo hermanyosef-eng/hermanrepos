@@ -109,10 +109,11 @@ func TestSinkronWordPressSalinanHilang(t *testing.T) {
 func TestArtikelTetapTersimpanTanpaWordPress(t *testing.T) {
 	srv, _, _ := wpServer(t, false)
 	for name, tc := range map[string]struct {
-		wp     *WordPress
+		wp     CMSProvider
 		synced bool
 	}{
 		"tidak dikonfigurasi": {NewWordPress(srv.URL, "", ""), true},
+		"CMS_PROVIDER=local":  {NewCMSProvider("local", srv.URL, "editor", "app pass"), true},
 		"password salah":      {NewWordPress(srv.URL, "editor", "salah"), false},
 		"server mati":         {NewWordPress("http://127.0.0.1:1", "editor", "app pass"), false},
 	} {

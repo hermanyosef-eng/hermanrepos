@@ -16,6 +16,7 @@ import (
 	"lockinspace/booking-service/internal/events"
 	"lockinspace/booking-service/internal/handlers"
 	"lockinspace/booking-service/internal/middleware"
+	"lockinspace/booking-service/internal/payment"
 	"lockinspace/booking-service/internal/repository"
 	"lockinspace/booking-service/internal/services"
 )
@@ -49,7 +50,8 @@ func run() error {
 	}
 	defer bus.Close()
 
-	bookings := services.NewBookings(cfg, repository.NewBookings(pool, cfg.HoldDuration), bus)
+	bookings := services.NewBookings(cfg, repository.NewBookings(pool, cfg.HoldDuration), bus, payment.New(cfg))
+	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode, "pembayaran", cfg.Payment.Provider)
 	go bookings.RetryRefunds(ctx)
 
 	gin.SetMode(gin.ReleaseMode)

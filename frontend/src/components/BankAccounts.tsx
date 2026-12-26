@@ -3,18 +3,22 @@
 import { X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import type { Country } from "@/lib/address";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import type { Bank, BankAccount } from "@/lib/types";
 import { useSubmit } from "@/lib/useSubmit";
 import { FormError } from "./FormError";
+import { useCountry } from "./RegionConfig";
 
 interface Props {
+  /** Negara akun; hanya bank di negara ini yang bisa dihubungkan. */
+  country: Country | null;
   accounts: BankAccount[];
   onChanged: () => Promise<void>;
 }
 
 /** Rekening penerima payout. Nomor lengkapnya tidak pernah dikirim balik oleh backend. */
-export function BankAccounts({ accounts, onChanged }: Props) {
+export function BankAccounts({ country, accounts, onChanged }: Props) {
   const t = useTranslations("onboarding");
   const [adding, setAdding] = useState(false);
   const { error, busy, run } = useSubmit(() => undefined);
@@ -37,6 +41,7 @@ export function BankAccounts({ accounts, onChanged }: Props) {
                 <p className="text-sm text-zinc-600 dark:text-zinc-300">
                   <bdi>{a.account_holder_name}</bdi>
                 </p>
+                {!a.is_verified && <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">{t("bankUnverified")}</p>}
                 {a.is_primary && accounts.length > 1 && <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">{t("primary")}</p>}
               </div>
               <button
@@ -55,6 +60,7 @@ export function BankAccounts({ accounts, onChanged }: Props) {
       <FormError error={error} />
       {accounts.length === 0 || adding ? (
         <LinkForm
+          country={country}
           onLinked={async () => {
             await onChanged();
             setAdding(false);
@@ -69,16 +75,17 @@ export function BankAccounts({ accounts, onChanged }: Props) {
   );
 }
 
-function LinkForm({ onLinked }: { onLinked: () => Promise<void> }) {
+function LinkForm({ country, onLinked }: Pick<Props, "country"> & { onLinked: () => Promise<void> }) {
   const t = useTranslations("onboarding");
+  const { code, bank_account } = useCountry(country);
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const { error, busy, run } = useSubmit(() => undefined);
   useEffect(() => {
-    api<Bank[]>("/banks")
+    api<Bank[]>(`/banks?country=${code}`)
       .then(setBanks)
       .catch((err: unknown) => setLoadError(toApiError(err)));
-  }, []);
+  }, [code]);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -108,6 +115,7 @@ function LinkForm({ onLinked }: { onLinked: () => Promise<void> }) {
       <label className="field">
         {t("accountNumber")}
         <input name="account_number" required inputMode="numeric" maxLength={24} autoComplete="off" dir="ltr" className="glass-input rtl:text-end" />
+        {code !== "ID" && <span className="field-hint">{t(`accountHint${code}`, { min: bank_account.min_digits, max: bank_account.max_digits })}</span>}
       </label>
       <div className="grid gap-4 sm:col-span-2">
         <FormError error={error ?? loadError} />

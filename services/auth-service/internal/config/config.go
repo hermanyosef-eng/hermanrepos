@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"lockinspace/auth-service/internal/storage"
 )
 
 type Mail struct {
@@ -32,8 +34,11 @@ type Config struct {
 	PublicAPIURL, PublicAppURL string
 	RabbitURL                  string
 	SpaceServiceURL            string
-	UploadDir                  string
-	KYCDir                     string // folder privat, tidak pernah disajikan sebagai file publik
+	Region                     Region
+	Media                      storage.Options
+	KYC                        storage.Options // privat, tidak pernah disajikan sebagai file publik
+	Payment                    Payment
+	OTP                        OTP
 	Google, Apple              OAuthClient
 	BookingServiceURL          string
 	DefaultAccounts            []DefaultAccount
@@ -48,8 +53,6 @@ func Load() (Config, error) {
 		AdminEmail: l.must("ADMIN_SEED_EMAIL"), AdminPassword: l.must("ADMIN_SEED_PASSWORD"),
 		PublicAPIURL: l.must("PUBLIC_API_URL"), PublicAppURL: l.must("PUBLIC_APP_URL"),
 		RabbitURL:         l.must("RABBITMQ_URL"),
-		UploadDir:         l.must("UPLOAD_DIR"),
-		KYCDir:            l.must("KYC_DIR"),
 		Google:            OAuthClient{os.Getenv("GOOGLE_CLIENT_ID"), os.Getenv("GOOGLE_CLIENT_SECRET")},
 		Apple:             OAuthClient{os.Getenv("APPLE_CLIENT_ID"), os.Getenv("APPLE_CLIENT_SECRET")},
 		SpaceServiceURL:   strings.TrimRight(l.must("SPACE_SERVICE_URL"), "/"),
@@ -89,8 +92,23 @@ func Load() (Config, error) {
 			return c, fmt.Errorf("SEED_DEMO_DATA harus false saat APP_ENV=production, karena password akun demo tertulis di repositori")
 		}
 	}
-	if filepath.Clean(c.KYCDir) == filepath.Clean(c.UploadDir) {
-		return c, fmt.Errorf("KYC_DIR harus berbeda dari UPLOAD_DIR, karena UPLOAD_DIR bisa dibuka publik")
+	if c.Region, err = LoadRegion(); err != nil {
+		return c, err
+	}
+	if c.Media, err = storage.FromEnv("UPLOAD_DIR", "S3_BUCKET"); err != nil {
+		return c, err
+	}
+	if c.KYC, err = storage.FromEnv("KYC_DIR", "S3_KYC_BUCKET"); err != nil {
+		return c, err
+	}
+	if c.KYC.Kind == "local" && filepath.Clean(c.KYC.Dir) == filepath.Clean(c.Media.Dir) || c.KYC.Kind != "local" && c.KYC.Bucket == c.Media.Bucket {
+		return c, fmt.Errorf("KYC_DIR dan S3_KYC_BUCKET harus berbeda dari UPLOAD_DIR dan S3_BUCKET, karena isi yang kedua bisa dibuka publik")
+	}
+	if c.Payment, err = loadPayment(c.Region, c.Env); err != nil {
+		return c, err
+	}
+	if c.OTP, err = loadOTP(); err != nil {
+		return c, err
 	}
 	switch c.Mail.Encryption {
 	case "none", "tls", "ssl":

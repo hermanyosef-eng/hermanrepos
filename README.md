@@ -33,9 +33,11 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 Yang dibutuhkan: Docker dengan Compose. Go dan Node.js hanya perlu untuk menjalankan test.
 
 ```bash
-cp .env.example .env
+cp .env.example.id .env      # atau .env.example.au, .env.example.jp
 docker compose up -d --build --wait
 ```
+
+Satu deployment melayani satu negara, sesuai `APP_COUNTRY` di `.env`: mata uang, format alamat, dokumen KYC, bank, dan bahasa awal mengikuti negara itu. Pakai server dan database terpisah untuk tiap negara.
 
 Ganti nilai rahasia di `.env` sebelum dipakai di luar komputer sendiri, terutama `JWT_SECRET`, `PAYMENT_WEBHOOK_SECRET`, dan semua password. Akun demo untuk mode development juga diatur di file itu.
 
@@ -51,14 +53,22 @@ make seed
 | http://localhost:8000 | API gateway, semua endpoint di `/api/v1` |
 | http://localhost:8001 sampai 8004 | auth, space, booking, payment mock |
 | http://localhost:8025 | Mailhog, email yang dikirim saat development |
-| http://localhost:8085 | WordPress |
+| http://localhost:8085 | WordPress, hanya dengan `COMPOSE_PROFILES=wordpress` |
 | http://localhost:15672 | RabbitMQ Management |
 
 Setiap service punya `GET /health`.
 
+### Mengganti penyedia
+
+Pembayaran, kode verifikasi, penyimpanan file, dan blog dipilih lewat `PAYMENT_PROVIDER`, `OTP_PROVIDER`, `STORAGE_PROVIDER`, dan `CMS_PROVIDER`. Bawaannya simulasi dan penyimpanan lokal, jadi tidak perlu akun apa pun. Untuk layanan sungguhan, isi kuncinya di `.env`; service menolak start kalau ada yang belum diisi. Rinciannya di [arsitektur](LOCKINSPACE_ARCHITECTURE.md).
+
+```bash
+curl http://localhost:8000/api/v1/config/public
+```
+
 ### Negara pengunjung
 
-Dari localhost Anda dianggap berada di Indonesia. Untuk mencoba negara lain, isi `DEV_DEFAULT_COUNTRY=AU` atau `JP` di `.env`, lalu jalankan `docker compose up -d` lagi.
+Bagian ini hanya untuk `APP_DEPLOYMENT_MODE=global`, saat satu deployment melayani Indonesia, Australia, dan Jepang sekaligus. Dari localhost Anda dianggap berada di Indonesia. Untuk mencoba negara lain, isi `DEV_DEFAULT_COUNTRY=AU` atau `JP` di `.env`, lalu jalankan `docker compose up -d` lagi.
 
 Di production, jalankan di belakang proxy yang mengisi negara pengunjung (misalnya Cloudflare) dan isi `TRUST_PROXY_HEADERS=true`. Syarat dan pilihan database MaxMind ada di `.env.example`.
 

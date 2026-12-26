@@ -1,42 +1,19 @@
 package services
 
 import (
+	"cmp"
 	"context"
-	"crypto/rand"
 	"errors"
-	"fmt"
 	"strings"
 
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
 )
 
-// BankCheck adalah hasil pemeriksaan rekening oleh payment gateway.
-type BankCheck struct{ HolderName, Ref string }
-
-// PaymentProvider memeriksa rekening bank. Implementasi sungguhan (misalnya Xendit atau Midtrans) cukup memenuhi interface ini
-// lalu dipasang di cmd/main.go. Nomor yang ditolak dikembalikan sebagai InvalidError.
-type PaymentProvider interface {
-	VerifyBankAccount(ctx context.Context, bankCode, accountNumber, ownerName string) (BankCheck, error)
+// Banks mengembalikan bank di satu negara.
+func (s *Identity) Banks(ctx context.Context, country string) ([]models.Bank, error) {
+	return s.store.Banks(ctx, country)
 }
-
-// DummyPaymentProvider tidak menghubungi bank mana pun: hanya memeriksa panjang nomor dan memakai nama akun sebagai nama pemilik.
-type DummyPaymentProvider struct{}
-
-// Panjang nomor rekening bank yang formatnya tetap.
-var accountDigits = map[string]int{"BCA": 10, "BNI": 10, "BRI": 15, "BSI": 10, "MANDIRI": 13}
-
-func (DummyPaymentProvider) VerifyBankAccount(_ context.Context, bankCode, number, ownerName string) (BankCheck, error) {
-	if want, ok := accountDigits[bankCode]; ok && len(number) != want {
-		return BankCheck{}, InvalidError{fmt.Sprintf("Nomor rekening bank ini harus %d digit", want)}
-	}
-	if len(number) < 8 || len(number) > 16 {
-		return BankCheck{}, InvalidError{"Nomor rekening harus 8 sampai 16 digit"}
-	}
-	return BankCheck{HolderName: strings.ToUpper(ownerName), Ref: "dummy_" + rand.Text()}, nil
-}
-
-func (s *Identity) Banks(ctx context.Context) ([]models.Bank, error) { return s.store.Banks(ctx) }
 
 // LinkBankAccount memeriksa rekening lewat payment gateway, lalu menyimpannya sebagai rekening utama.
 func (s *Identity) LinkBankAccount(ctx context.Context, userID, bankCode, number string) (models.BankAccount, error) {
@@ -55,12 +32,20 @@ func (s *Identity) LinkBankAccount(ctx context.Context, userID, bankCode, number
 	if err != nil {
 		return models.BankAccount{}, err
 	}
-	check, err := s.payments.VerifyBankAccount(ctx, bank.Code, number, u.FullName)
+	// Rekening harus di negara akunnya, karena payout mengikuti mata uang space-nya.
+	country := cmp.Or(deref(u.RegisteredCountry), models.HomeCountry())
+	if bank.Country != country {
+		return models.BankAccount{}, ErrBankUnknown
+	}
+	if problem := models.CheckAccountNumber(country, bank.Code, number); problem != "" {
+		return models.BankAccount{}, InvalidError{problem}
+	}
+	check, err := s.payments.VerifyBankAccount(ctx, BankQuery{country, bank.Code, number, u.FullName})
 	if err != nil {
 		return models.BankAccount{}, err
 	}
 	saved, err := s.store.LinkBankAccount(ctx, userID, models.BankAccount{BankCode: bank.Code, BankName: bank.Name,
-		AccountNumber: number, HolderName: check.HolderName, IsVerified: true, ProviderRef: check.Ref})
+		AccountNumber: number, HolderName: check.HolderName, IsVerified: check.Verified, ProviderRef: check.Ref})
 	return saved.Masked(), err
 }
 

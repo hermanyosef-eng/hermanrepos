@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import { useRegionConfig } from "@/components/RegionConfig";
 import { useFormat } from "@/lib/format";
 import type { Balance, BalanceTransaction } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
@@ -13,6 +14,7 @@ import { useSession } from "@/lib/useSession";
 export function MyBalance() {
   const t = useTranslations("balance");
   const f = useFormat();
+  const { currency: home } = useRegionConfig();
   const session = useSession();
   const signedIn = !!session;
   const [data, setData] = useState<Balance | null>(null);
@@ -47,7 +49,7 @@ export function MyBalance() {
             <h2 id="saldo" className="text-base font-semibold text-zinc-600 dark:text-zinc-300">
               {t("current")}
             </h2>
-            {(data.balances.length > 0 ? data.balances : [{ currency: "IDR" as const, balance: 0 }]).map((b) => (
+            {(data.balances.length > 0 ? data.balances : [{ currency: home, balance: 0 }]).map((b) => (
               <p key={b.currency} className="text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-6xl">
                 <bdi dir="ltr">{f.money(b.balance, b.currency)}</bdi>
               </p>

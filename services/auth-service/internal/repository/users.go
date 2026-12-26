@@ -83,7 +83,7 @@ func (r *Users) MarkVerified(ctx context.Context, id, email string) error {
 func (r *Users) SeedUser(ctx context.Context, id, name, email, hash, role string) error {
 	_, err := r.pool.Exec(ctx,
 		`INSERT INTO users (id, full_name, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner, registered_country)
-		 VALUES ($1, $2, $3, $4, $5, true, now(), true, $5::text <> 'customer', CASE WHEN $5::text <> 'customer' THEN 'ID' END) ON CONFLICT DO NOTHING`, id, name, email, hash, role)
+		 VALUES ($1, $2, $3, $4, $5, true, now(), true, $5::text <> 'customer', CASE WHEN $5::text <> 'customer' THEN $6 END) ON CONFLICT DO NOTHING`, id, name, email, hash, role, models.HomeCountry())
 	return err
 }
 
@@ -91,7 +91,7 @@ func (r *Users) SeedUser(ctx context.Context, id, name, email, hash, role string
 func (r *Users) SeedAccount(ctx context.Context, name, username, email, hash, role string) (bool, error) {
 	tag, err := r.pool.Exec(ctx,
 		`INSERT INTO users (full_name, username, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner, registered_country)
-		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, true, now(), true, $5::text <> 'customer', CASE WHEN $5::text <> 'customer' THEN 'ID' END) ON CONFLICT DO NOTHING`, name, username, email, hash, role)
+		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, true, now(), true, $5::text <> 'customer', CASE WHEN $5::text <> 'customer' THEN $6 END) ON CONFLICT DO NOTHING`, name, username, email, hash, role, models.HomeCountry())
 	return tag.RowsAffected() == 1, err
 }
 

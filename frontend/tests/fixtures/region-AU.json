@@ -1,0 +1,142 @@
+{
+  "country": "AU",
+  "currency": "AUD",
+  "phone_prefix": "+61",
+  "default_locale": "en",
+  "deployment_mode": "regional",
+  "phone_otp_channel": "whatsapp",
+  "countries": [
+    {
+      "code": "AU",
+      "currency": "AUD",
+      "phone": {
+        "prefix": "+61",
+        "min_digits": 8,
+        "max_digits": 10,
+        "example": "0412 345 678"
+      },
+      "address": {
+        "fields": [
+          {
+            "name": "province_state",
+            "required": true,
+            "max_length": 120,
+            "options": [
+              {
+                "value": "NSW",
+                "timezone": "Australia/Sydney"
+              },
+              {
+                "value": "VIC",
+                "timezone": "Australia/Melbourne"
+              },
+              {
+                "value": "QLD",
+                "timezone": "Australia/Brisbane"
+              },
+              {
+                "value": "WA",
+                "timezone": "Australia/Perth"
+              },
+              {
+                "value": "SA",
+                "timezone": "Australia/Adelaide"
+              },
+              {
+                "value": "TAS",
+                "timezone": "Australia/Hobart"
+              },
+              {
+                "value": "ACT",
+                "timezone": "Australia/Sydney"
+              },
+              {
+                "value": "NT",
+                "timezone": "Australia/Darwin"
+              }
+            ]
+          },
+          {
+            "name": "regency_district",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "address",
+            "required": true,
+            "max_length": 500
+          },
+          {
+            "name": "postal_code",
+            "required": true,
+            "max_length": 12,
+            "pattern": "\\d{4}",
+            "example": "2042"
+          },
+          {
+            "name": "po_box",
+            "required": false,
+            "max_length": 64
+          }
+        ]
+      },
+      "kyc_documents": [
+        {
+          "type": "DRIVER_LICENSE",
+          "min": 6,
+          "max": 12,
+          "digits": false,
+          "example": "12345678"
+        },
+        {
+          "type": "PASSPORT",
+          "min": 6,
+          "max": 9,
+          "digits": false,
+          "example": "A1234567"
+        },
+        {
+          "type": "PHOTO_ID",
+          "min": 6,
+          "max": 12,
+          "digits": false,
+          "example": "12345678"
+        }
+      ],
+      "timezones": [
+        {
+          "value": "Australia/Sydney",
+          "label": "Sydney"
+        },
+        {
+          "value": "Australia/Melbourne",
+          "label": "Melbourne"
+        },
+        {
+          "value": "Australia/Brisbane",
+          "label": "Brisbane"
+        },
+        {
+          "value": "Australia/Adelaide",
+          "label": "Adelaide"
+        },
+        {
+          "value": "Australia/Darwin",
+          "label": "Darwin"
+        },
+        {
+          "value": "Australia/Perth",
+          "label": "Perth"
+        },
+        {
+          "value": "Australia/Hobart",
+          "label": "Hobart"
+        }
+      ],
+      "bank_account": {
+        "min_digits": 11,
+        "max_digits": 16
+      }
+    }
+  ]
+}

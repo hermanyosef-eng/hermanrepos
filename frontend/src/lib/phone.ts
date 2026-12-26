@@ -1,27 +1,13 @@
 import type { Country } from "./address";
-
-interface PhoneFormat {
-  code: string;
-  /** Jumlah digit setelah kode negara. */
-  min: number;
-  max: number;
-  example: string;
-}
-
-/** Nomor telepon per negara akun. Aturannya sama dengan models/country.go di auth-service. */
-export const PHONES: Record<Country, PhoneFormat> = {
-  ID: { code: "62", min: 8, max: 13, example: "0812 3456 7890" },
-  AU: { code: "61", min: 8, max: 10, example: "0412 345 678" },
-  JP: { code: "81", min: 9, max: 11, example: "090 1234 5678" },
-};
+import type { CountryConfig, PhoneFormat } from "./region-config";
 
 /** Format internasional tanpa spasi, atau null kalau nomornya bukan milik negara itu. */
-export function normalizePhone(country: Country, phone: string): string | null {
-  const { code, min, max } = PHONES[country];
-  const digits = phone.trim().replace(/[ ()-]/g, "").replace(new RegExp(`^(?:\\+?${code}0?|0)`), `+${code}`);
-  return new RegExp(`^\\+${code}\\d{${min},${max}}$`).test(digits) ? digits : null;
+export function normalizePhone({ prefix, min_digits, max_digits }: PhoneFormat, phone: string): string | null {
+  const code = prefix.slice(1);
+  const digits = phone.trim().replace(/[ ()-]/g, "").replace(new RegExp(`^(?:\\+?${code}0?|0)`), prefix);
+  return new RegExp(`^\\+${code}\\d{${min_digits},${max_digits}}$`).test(digits) ? digits : null;
 }
 
 /** Negara asal nomor yang tersimpan. Nomor lokal (08...) berasal dari akun lama Indonesia. */
-export const phoneCountry = (phone: string): Country | undefined =>
-  (["ID", "AU", "JP"] as const).find((c) => phone.startsWith(`+${PHONES[c].code}`)) ?? (phone.startsWith("0") ? "ID" : undefined);
+export const phoneCountry = (countries: CountryConfig[], phone: string): Country | undefined =>
+  countries.find((c) => phone.startsWith(c.phone.prefix) || (c.code === "ID" && phone.startsWith("0")))?.code;

@@ -1,11 +1,7 @@
 package services
 
 import (
-	"bytes"
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,24 +14,11 @@ import (
 	"lockinspace/booking-service/internal/models"
 )
 
-const SignatureHeader = "X-Webhook-Signature"
-
 var (
 	ErrSpaceNotFound = errors.New("space tidak ditemukan")
 	ErrSpaceInactive = errors.New("space sedang tidak aktif")
 	httpClient       = &http.Client{Timeout: 5 * time.Second}
 )
-
-// Sign menghasilkan HMAC-SHA256 dari body, dipakai dua arah dengan payment gateway.
-func Sign(secret string, body []byte) string {
-	m := hmac.New(sha256.New, []byte(secret))
-	m.Write(body)
-	return hex.EncodeToString(m.Sum(nil))
-}
-
-func VerifySignature(secret string, body []byte, signature string) bool {
-	return hmac.Equal([]byte(Sign(secret, body)), []byte(signature))
-}
 
 // call mengirim request dan membuka envelope {"data": ...} ke out.
 func call(req *http.Request, out any) (int, error) {
@@ -111,29 +94,4 @@ func joinIDs(ids []string) string {
 	ids = slices.DeleteFunc(slices.Clone(ids), func(id string) bool { return id == "" })
 	slices.Sort(ids)
 	return strings.Join(slices.Compact(ids), ",")
-}
-
-func (s *Bookings) createCharge(ctx context.Context, b models.Booking) (ref, path string, err error) {
-	body, err := json.Marshal(map[string]any{
-		"booking_id": b.ID, "amount": b.TotalPrice, "currency": b.Currency,
-		"description": fmt.Sprintf("%s, %d jam", b.SpaceTitle, b.DurationHours),
-		"return_url":  s.cfg.PublicAppURL + "/my-bookings",
-	})
-	if err != nil {
-		return "", "", err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.cfg.PaymentURL+"/api/v1/charges", bytes.NewReader(body))
-	if err != nil {
-		return "", "", err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set(SignatureHeader, Sign(s.cfg.WebhookSecret, body))
-	var out struct {
-		PaymentRef   string `json:"payment_ref"`
-		CheckoutPath string `json:"checkout_path"`
-	}
-	if _, err = call(req, &out); err == nil && out.PaymentRef == "" {
-		err = errors.New("payment gateway tidak mengembalikan payment_ref")
-	}
-	return out.PaymentRef, out.CheckoutPath, err
 }

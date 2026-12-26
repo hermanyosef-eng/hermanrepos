@@ -14,9 +14,11 @@ import (
 	"strings"
 	"time"
 
+	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/storage"
 )
 
 const (
@@ -56,17 +58,17 @@ type IdentityStore interface {
 	KYCQueue(ctx context.Context, status string) ([]models.KYCReview, error)
 	ReviewKYC(ctx context.Context, id, reviewerID string, d models.KYCDecision) (models.KYC, error)
 
-	Banks(ctx context.Context) ([]models.Bank, error)
+	Banks(ctx context.Context, country string) ([]models.Bank, error)
 	Bank(ctx context.Context, code string) (models.Bank, error)
 	LinkBankAccount(ctx context.Context, userID string, b models.BankAccount) (models.BankAccount, error)
 	BankAccounts(ctx context.Context, userID string) ([]models.BankAccount, error)
 	DeleteBankAccount(ctx context.Context, userID, id string) error
 }
 
-// IdentityConfig: Dev menyalakan log kode OTP dan WhatsApp simulasi.
+// IdentityConfig: Dev menyalakan log kode OTP.
 type IdentityConfig struct {
 	Secret string
-	KYCDir string // folder privat, terpisah dari folder yang disajikan /media
+	Files  storage.Provider // privat, terpisah dari file yang disajikan /media
 	Dev    bool
 }
 
@@ -75,12 +77,12 @@ type Identity struct {
 	cfg      IdentityConfig
 	store    IdentityStore
 	bus      Publisher
-	mail     Mailer
+	otp      OTPProvider
 	payments PaymentProvider
 }
 
-func NewIdentity(cfg IdentityConfig, store IdentityStore, bus Publisher, mail Mailer, payments PaymentProvider) *Identity {
-	return &Identity{cfg, store, bus, mail, payments}
+func NewIdentity(cfg IdentityConfig, store IdentityStore, bus Publisher, otp OTPProvider, payments PaymentProvider) *Identity {
+	return &Identity{cfg, store, bus, otp, payments}
 }
 
 // OTPSent memberi tahu client kapan kode habis dan kapan boleh meminta lagi.
@@ -102,7 +104,7 @@ func (s *Identity) SendOTP(ctx context.Context, userID, channel string) (OTPSent
 		if u.Phone == nil {
 			return OTPSent{}, ErrPhoneMissing
 		}
-		if !s.cfg.Dev { // Belum ada penyedia WhatsApp. Lebih baik ditolak daripada mengaku terkirim.
+		if s.otp.PhoneChannel() == "" { // Lebih baik ditolak daripada mengaku terkirim.
 			return OTPSent{}, ErrChannelInactive
 		}
 		target, event, verified = *u.Phone, events.OTPWhatsApp, u.PhoneVerified
@@ -172,7 +174,7 @@ func (s *Identity) VerifyOTP(ctx context.Context, userID, channel, code string) 
 var OTPEvents = []string{events.OTPEmail, events.OTPWhatsApp}
 
 // HandleOTP mengantar kode ke tujuannya. Kode yang keburu kedaluwarsa di antrean tidak dikirim.
-func (s *Identity) HandleOTP(_ context.Context, e events.Event) error {
+func (s *Identity) HandleOTP(ctx context.Context, e events.Event) error {
 	var o events.OTP
 	if err := json.Unmarshal(e.Data, &o); err != nil {
 		return err
@@ -181,16 +183,13 @@ func (s *Identity) HandleOTP(_ context.Context, e events.Event) error {
 		return nil
 	}
 	if e.Type == events.OTPWhatsApp {
-		// Ganti dengan panggilan ke penyedia WhatsApp Business. Sampai itu ada, SendOTP hanya menerima kanal ini di development.
-		slog.Info("WhatsApp simulasi, tidak ada pesan yang benar-benar dikirim", "nomor", waNumber(o.Target))
-		return nil
+		return s.otp.SendPhone(ctx, phoneDigits(o.Target), o.Code)
 	}
-	return s.mail.SendNotification(o.Target, o.Name, "Kode verifikasi LockinSpace",
-		"Kode verifikasi kamu: "+o.Code+"\n\nBerlaku 5 menit. Jangan berikan kode ini ke siapa pun, termasuk yang mengaku dari LockinSpace.")
+	return s.otp.SendEmail(ctx, o.Target, o.Name, o.Code)
 }
 
-// waNumber mengubah nomor lokal menjadi format internasional tanpa tanda baca: 0812 3456 7890 menjadi 6281234567890.
-func waNumber(phone string) string {
+// phoneDigits mengubah nomor menjadi format internasional tanpa tanda baca: 0812 3456 7890 di Indonesia menjadi 6281234567890.
+func phoneDigits(phone string) string {
 	digits := strings.Map(func(r rune) rune {
 		if r < '0' || r > '9' {
 			return -1
@@ -198,7 +197,8 @@ func waNumber(phone string) string {
 		return r
 	}, phone)
 	if local, ok := strings.CutPrefix(digits, "0"); ok {
-		return "62" + local
+		home, _ := config.CountryByCode(models.HomeCountry())
+		return strings.TrimPrefix(home.Phone.Prefix, "+") + local
 	}
 	return digits
 }
