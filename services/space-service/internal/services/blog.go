@@ -99,10 +99,15 @@ func (b *Blog) PublishedBySlug(ctx context.Context, slug string) (models.PublicP
 // All mengembalikan daftar artikel tanpa isinya; isi satu artikel diambil lewat Get.
 func (b *Blog) All(ctx context.Context) ([]models.BlogPost, error) {
 	list, err := b.store.Posts(ctx)
-	for i := range list {
-		list[i].Content = ""
+	if err != nil {
+		return nil, err
 	}
-	return list, err
+	out := make([]models.BlogPost, len(list)) // Tabel kosong dikirim sebagai [], bukan null.
+	for i, p := range list {
+		p.Content = ""
+		out[i] = p
+	}
+	return out, nil
 }
 
 // Get mengembalikan artikel untuk editor. Artikel Markdown lama dikirim sebagai HTML.

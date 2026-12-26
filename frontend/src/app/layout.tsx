@@ -22,8 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
-  // Artikel bawaan dirender di server, jadi tidak ikut dikirim ke browser.
-  const { posts: _posts, ...messages } = await getMessages();
+  const messages = await getMessages();
   return (
     // next-themes mengubah class <html> sebelum hydration.
     <html lang={locale} dir={directionOf(locale)} suppressHydrationWarning className={`${body.variable} ${arabic.variable}`}>

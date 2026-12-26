@@ -32,6 +32,8 @@ var (
 	gatewayURL, authURL, bookingURL    string
 	rabbitURL                          string
 	bookingDSN                         string // hanya untuk memundurkan jadwal booking
+	schemaDSN                          func(schema string) string
+	runSeed                            func(service, dsn, file string) error
 	mailbox                            = &smtpSink{}
 	webhookSecret                      = "webhook-khusus-integration-test"
 	showLogs                           bool // log service hanya dicetak saat ada test yang gagal
@@ -61,7 +63,7 @@ func run(m *testing.M) (int, error) {
 	if err != nil {
 		return 1, fmt.Errorf("PostgreSQL (sudah menjalankan docker compose up -d postgres rabbitmq?): %w", err)
 	}
-	bookingDSN = dbURL("booking")
+	bookingDSN, schemaDSN = dbURL("booking"), dbURL
 	if err := resetVhost(ctx); err != nil {
 		return 1, fmt.Errorf("RabbitMQ: %w", err)
 	}
@@ -269,15 +271,28 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 			return stop, err
 		}
 	}
+	environ := func(n string) []string {
+		out := []string{"PORT=" + ports[n], "SYSTEMROOT=" + os.Getenv("SYSTEMROOT"), "TEMP=" + dir, "TMP=" + dir}
+		for _, vars := range []map[string]string{common, own[n]} {
+			for k, v := range vars {
+				out = append(out, k+"="+v)
+			}
+		}
+		return out
+	}
+	// Menjalankan "server seed" seperti make seed, dengan database dan file yang diminta.
+	runSeed = func(service, dsn, file string) error {
+		cmd := exec.Command(bin(service), "seed")
+		cmd.Env = append(environ(service), "DATABASE_URL="+dsn, "SEED_FILE="+filepath.Join(root, "docs", "seed", file))
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("seed %s: %w\n%s", service, err, out)
+		}
+		return nil
+	}
 	for _, n := range names {
 		p := &process{name: n, url: base[n], cmd: exec.Command(bin(n)), log: &bytes.Buffer{}}
 		p.cmd.Stdout, p.cmd.Stderr = p.log, p.log
-		p.cmd.Env = []string{"PORT=" + ports[n], "SYSTEMROOT=" + os.Getenv("SYSTEMROOT"), "TEMP=" + dir, "TMP=" + dir}
-		for _, vars := range []map[string]string{common, own[n]} {
-			for k, v := range vars {
-				p.cmd.Env = append(p.cmd.Env, k+"="+v)
-			}
-		}
+		p.cmd.Env = environ(n)
 		if err := p.cmd.Start(); err != nil {
 			return stop, err
 		}

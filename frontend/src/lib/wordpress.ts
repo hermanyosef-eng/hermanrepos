@@ -6,16 +6,13 @@ import type en from "../../messages/en.json";
 import { api, ApiError } from "./api";
 import { INFO_CATEGORIES } from "./blog";
 import { FAQ_DEFAULT_CATEGORY, type FaqEntry } from "./faqs";
-import { DEFAULT_POSTS, SITE_PAGES } from "./infoPages";
+import { SITE_PAGES } from "./infoPages";
 import type { BlogCategory, PublicFaq, PublicSitePage } from "./types";
 
 // Khusus server. Di dalam Docker, WordPress dijangkau lewat nama service, bukan localhost.
 // CMS_PROVIDER=local tidak menghubunginya sama sekali.
 const baseURL = process.env.CMS_PROVIDER === "wordpress" ? process.env.WORDPRESS_INTERNAL_API_URL || process.env.NEXT_PUBLIC_WORDPRESS_API_URL : undefined;
 const PER_PAGE = 12;
-// Ada di setiap salinan artikel yang dikirim space-service (WordPressMarker). Sumber utamanya PostgreSQL, jadi salinannya dilewati.
-const MIRROR_MARKER = "<!-- lockinspace:";
-
 export interface WpPage {
   slug: string;
   title: string;
@@ -35,14 +32,9 @@ export interface WpPost extends WpPage {
 
 interface RawPage {
   slug: string;
-  date_gmt: string;
   title: { rendered: string };
   excerpt?: { rendered: string };
   content: { rendered: string };
-  _embedded?: {
-    "wp:featuredmedia"?: { source_url?: string; alt_text?: string }[];
-    "wp:term"?: { name: string; taxonomy: string }[][];
-  };
 }
 
 const plain = (html: string) => decodeHTML(sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })).replace(/\s+/g, " ").trim();
@@ -92,48 +84,18 @@ function toPage(raw: RawPage): WpPage {
   };
 }
 
-function toPost(raw: RawPage): WpPost {
-  const media = raw._embedded?.["wp:featuredmedia"]?.[0];
-  const category = raw._embedded?.["wp:term"]?.flat().find((t) => t.taxonomy === "category");
-  return {
-    ...toPage(raw),
-    date: `${raw.date_gmt}Z`,
-    category: category ? plain(category.name) : null,
-    image: media?.source_url ? { url: media.source_url, alt: media.alt_text ?? "" } : null,
-  };
-}
-
 type Messages = typeof en;
 
-interface DefaultText {
-  title: string;
-  intro: string;
-  sections: { heading: string; body: string }[];
-}
-
-function defaultPage(slug: string, p: DefaultText): WpPage {
-  const sections = p.sections.map((s) => `<h2>${s.heading}</h2><p>${s.body}</p>`).join("");
-  return { slug, title: p.title, excerpt: p.intro, html: clean(`<p>${p.intro}</p>${sections}`) };
-}
-
-const defaultPost = (p: (typeof DEFAULT_POSTS)[number], messages: Messages): WpPost => ({
-  ...defaultPage(p.slug, messages.posts[p.slug]),
-  date: p.date,
-  category: messages.blog[`category-${p.category}`],
-  image: null,
-});
-
-/** null berarti WordPress tidak bisa dihubungi atau belum terpasang; pemanggil memakai konten default. */
-async function fetchList(path: string): Promise<{ items: RawPage[]; totalPages: number } | null> {
+/** Halaman /info tambahan yang ditulis di WordPress. null berarti tidak ada atau WordPress tidak bisa dihubungi. */
+async function fetchPage(slug: string): Promise<RawPage | null> {
   if (!baseURL) return null;
   try {
-    const res = await fetch(`${baseURL}${path}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${baseURL}/pages?slug=${encodeURIComponent(slug)}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
     if (!res.ok) return null;
     const items: unknown = await res.json();
-    if (!Array.isArray(items)) return null;
-    return { items: items as RawPage[], totalPages: Number(res.headers.get("X-WP-TotalPages")) || 1 };
+    return Array.isArray(items) ? ((items as RawPage[])[0] ?? null) : null;
   } catch (err) {
-    console.warn("WordPress tidak bisa dihubungi, memakai konten default:", err instanceof Error ? err.message : err);
+    console.warn("WordPress tidak bisa dihubungi:", err instanceof Error ? err.message : err);
     return null;
   }
 }
@@ -144,7 +106,7 @@ const basePage = async (slug: string): Promise<WpPage | null> => {
     const html = clean(page.html);
     return { slug, title: page.title, excerpt: summary(html), html, locale: page.locale };
   }
-  const raw = (await fetchList(`/pages?slug=${encodeURIComponent(slug)}`))?.items[0];
+  const raw = await fetchPage(slug);
   return raw?.content.rendered.trim() ? toPage(raw) : null;
 };
 
@@ -194,34 +156,29 @@ const localPost = (p: LocalPost, messages: Messages): WpPost => {
   };
 };
 
+const publishedPosts = (category: string) => api<LocalPost[]>(`/blog/posts?category=${category}`);
+
+/** Pelengkap halaman /info: isi utamanya tetap tampil walau artikelnya gagal dimuat. */
 async function localPosts(category: string): Promise<LocalPost[]> {
   try {
-    return await api<LocalPost[]>(`/blog/posts?category=${category}`);
+    return await publishedPosts(category);
   } catch (err) {
     console.warn("Artikel dari database tidak bisa dimuat:", err instanceof Error ? err.message : err);
     return [];
   }
 }
 
-/** Artikel dari database digabung dengan artikel yang ditulis langsung di WordPress, masing-masing maksimal 100 terbaru. */
+/** Artikel /blog hanya dari blog_posts, sama dengan daftar di /admin/blog. Melempar error kalau API mati, supaya tidak terlihat seperti blog kosong. */
 export async function getPosts(page = 1): Promise<{ posts: WpPost[]; totalPages: number }> {
-  const [local, wp, messages] = await Promise.all([localPosts("artikel,pemberitahuan"), fetchList("/posts?_embed=1&per_page=100"), getMessages()]);
-  const slugs = new Set(local.map((p) => p.slug));
-  const external = (wp?.items ?? []).filter((p) => !p.content.rendered.includes(MIRROR_MARKER) && !slugs.has(p.slug));
-  const all = [...local.map((p) => localPost(p, messages)), ...external.map(toPost)].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-  const posts = all.length ? all : DEFAULT_POSTS.map((p) => defaultPost(p, messages));
-  return { posts: posts.slice((page - 1) * PER_PAGE, page * PER_PAGE), totalPages: Math.ceil(posts.length / PER_PAGE) };
+  const [list, messages] = await Promise.all([publishedPosts("artikel,pemberitahuan"), getMessages()]);
+  return { posts: list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((p) => localPost(p, messages)), totalPages: Math.ceil(list.length / PER_PAGE) };
 }
 
 export const getPostBySlug = cache(async (slug: string): Promise<WpPost | null> => {
   try {
-    const post = await api<LocalPost>(`/blog/posts/${encodeURIComponent(slug)}`);
-    return localPost(post, await getMessages());
+    return localPost(await api<LocalPost>(`/blog/posts/${encodeURIComponent(slug)}`), await getMessages());
   } catch (err) {
-    if (!(err instanceof ApiError && err.status === 404)) console.warn("Artikel dari database tidak bisa dimuat:", err instanceof Error ? err.message : err);
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
   }
-  const raw = (await fetchList(`/posts?_embed=1&slug=${encodeURIComponent(slug)}`))?.items[0];
-  if (raw && !raw.content.rendered.includes(MIRROR_MARKER)) return toPost(raw);
-  const fallback = DEFAULT_POSTS.find((p) => p.slug === slug);
-  return fallback ? defaultPost(fallback, await getMessages()) : null;
 });

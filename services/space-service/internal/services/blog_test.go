@@ -149,3 +149,22 @@ func TestRenderMarkdownAman(t *testing.T) {
 	assert.NotContains(t, out, "<script>")
 	assert.NotContains(t, out, "javascript:")
 }
+
+// emptyBlog adalah tabel blog_posts yang kosong.
+type emptyBlog struct{ BlogStore }
+
+func (emptyBlog) Posts(context.Context) ([]models.BlogPost, error) { return nil, nil }
+func (emptyBlog) PublishedPosts(context.Context, []string) ([]models.BlogPost, error) { return nil, nil }
+
+func TestBlogKosong(t *testing.T) {
+	b := NewBlog(emptyBlog{}, LocalCMS{})
+	all, err := b.All(t.Context())
+	require.NoError(t, err)
+	published, err := b.Published(t.Context(), []string{"artikel"})
+	require.NoError(t, err)
+	for _, list := range []any{all, published} {
+		body, err := json.Marshal(list)
+		require.NoError(t, err)
+		assert.Equal(t, "[]", string(body))
+	}
+}

@@ -126,7 +126,7 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 | **`booking-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8003` | Logika ketersediaan slot jam, *locking* jadwal agar tidak *double-booking*, kalkulasi harga berdasarkan durasi jam yang dipilih customer, dan status pesanan. |
 | **`payment-mock-service`** | Golang + HTML/Tailwind (Standalone) | `:8004` | **Simulasi Website Pembayaran Pihak Ke-3 (Dummy Gateway)**. Menyediakan UI halaman bayar eksternal (simulasi QRIS / Virtual Account / E-Wallet) dan mengirim **Webhook callback** ke `booking-service` saat user klik "Bayar Sekarang". |
 | **`frontend`** | Next.js (App Router) + Tailwind CSS | `:3000` | Aplikasi web utama (Landing Metro UI, Explore, Space Detail, Auth, Dashboard Provider, Admin Portal). |
-| **`wordpress`** | WordPress + MariaDB 11 | `:8085` | Headless CMS opsional untuk blog. Dipasang otomatis oleh `wordpress-init`. |
+| **`wordpress`** | WordPress + MariaDB 11 | `:8085` | Salinan blog opsional; website hanya membaca `blog_posts`. Dipasang otomatis oleh `wordpress-init`. |
 | **`rabbitmq`** | RabbitMQ 3 + Management UI | `:5672`, `:15672` | Message broker antar service. |
 
 **Event RabbitMQ** (exchange topic `lockinspace.events`, helper di `internal/events/rabbitmq.go`):
@@ -360,7 +360,7 @@ lockinspace/
         │   ├── info/faqs/               # FAQ & Help: pencarian, kategori, accordion (faq_items + artikel FAQ/Help)
         │   ├── info/[slug]/             # About, Privacy (site_pages + editor blog)
         │   ├── careers/                 # Lowongan kerja (career_jobs); /info/career dialihkan ke sini
-        │   └── blog/                    # Artikel & pemberitahuan (PostgreSQL + WordPress)
+        │   └── blog/                    # Artikel & pemberitahuan, hanya dari blog_posts
         ├── components/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
         │   ├── AccountPanel.tsx         # Isi dropdown profil di semua navbar: pindah mode menurut role, profil, keluar

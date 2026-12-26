@@ -775,6 +775,10 @@
   },
   "blog": {
     "title": "Blog",
+    "empty": "Noch keine Artikel",
+    "emptyBody": "Neue Artikel und Ankündigungen erscheinen hier.",
+    "explore": "Raum suchen",
+    "failed": "Artikel können gerade nicht geladen werden. Lade die Seite gleich neu.",
     "emptyPage": "Auf dieser Seite gibt es keine Artikel.",
     "latest": "Neueste ansehen",
     "pages": "Blogseiten",
@@ -1296,50 +1300,6 @@
     "saved": "{name} gespeichert",
     "deleteTitle": "Kategorie löschen?",
     "deleteNote": "{name} wird endgültig gelöscht. Eine noch genutzte Kategorie lässt sich nur deaktivieren."
-  },
-  "posts": {
-    "cara-booking-ruang": {
-      "title": "So buchst du einen Raum bei LockinSpace",
-      "intro": "Von der Suche bis zum gesicherten Termin: So geht’s.",
-      "sections": [
-        {
-          "heading": "Such das Passende",
-          "body": "Öffne Entdecken und filter nach Kategorie, Dauer und Kapazität. Schau dir das Video an, bevor du dich entscheidest."
-        },
-        {
-          "heading": "Wähl eine Zeit",
-          "body": "Leg Datum und Dauer fest und wähl eine freie Startzeit. Der Gesamtpreis erscheint sofort."
-        },
-        {
-          "heading": "Bezahl",
-          "body": "Der Termin wird gehalten, während du bezahlst. Nach Zahlungseingang bekommst du eine Bestätigung per E-Mail."
-        }
-      ]
-    },
-    "menyiapkan-foto-dan-video-ruang": {
-      "title": "Fotos und Video von deinem Raum vorbereiten",
-      "intro": "Jeder Raum braucht ein Video und mindestens fünf Fotos. So helfen sie den Mietern wirklich weiter.",
-      "sections": [
-        {
-          "heading": "Video",
-          "body": "Film einen langsamen Gang vom Eingang bis zur hintersten Ecke, damit die Größe spürbar wird."
-        },
-        {
-          "heading": "Fotos",
-          "body": "Fotografier aus mehreren Ecken bei eingeschaltetem Licht. Zeig auch die Ausstattung und den Eingang."
-        }
-      ]
-    },
-    "kategori-rooftop-dibuka": {
-      "title": "Die Kategorie Dachterrasse ist da",
-      "intro": "Anbieter können jetzt Dachterrassen eintragen.",
-      "sections": [
-        {
-          "heading": "So trägst du sie ein",
-          "body": "Melde dich als Anbieter an, öffne das Dashboard und wähl beim Ausfüllen die Kategorie Dachterrasse."
-        }
-      ]
-    }
   },
   "rooms": {
     "title": "Räume in diesem Space",

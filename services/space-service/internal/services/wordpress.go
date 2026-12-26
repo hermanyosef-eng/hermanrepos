@@ -13,8 +13,8 @@ import (
 	"lockinspace/space-service/internal/models"
 )
 
-// WordPressMarker ada di setiap salinan artikel. Frontend melewati post yang memuatnya, karena sumber
-// utamanya adalah blog_posts. Nilainya harus sama dengan MIRROR_MARKER di frontend/src/lib/wordpress.ts.
+// WordPressMarker ada di setiap salinan artikel. Salinannya searah: website hanya
+// menampilkan artikel dari blog_posts.
 const WordPressMarker = "<!-- lockinspace:"
 
 var errWordPressGone = errors.New("post tidak ada di WordPress")

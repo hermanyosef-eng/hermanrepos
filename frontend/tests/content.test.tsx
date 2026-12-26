@@ -3,7 +3,8 @@ import { expect, test, vi } from "vitest";
 import { LocationCard } from "@/components/LocationCard";
 import { postHref, slugify } from "@/lib/blog";
 import { embedUrl, mapsLink, parseMapsUrl, parsePair } from "@/lib/maps";
-import { getFaqs, getPageBySlug, getPosts } from "@/lib/wordpress";
+import BlogPage from "@/app/(site)/blog/page";
+import { getFaqs, getPageBySlug, getPostBySlug, getPosts } from "@/lib/wordpress";
 import { render, space } from "./helpers";
 
 // lib/wordpress membaca alamatnya saat dimuat, jadi harus diisi sebelum import.
@@ -60,20 +61,41 @@ function stubContent(local: unknown[], wp: unknown[]) {
     vi.fn(async (input: string) =>
       input.includes("/api/v1/")
         ? Response.json({ success: true, message: "OK", data: input.includes("/pages/") ? sitePage : local, error: null })
-        : Response.json(input.includes("/posts") ? wp : [], { headers: { "X-WP-TotalPages": "1" } }),
+        : Response.json(input.includes("/posts") ? wp : []),
     ),
   );
 }
 
-test("/blog menggabungkan database dan WordPress tanpa menampilkan salinannya dua kali", async () => {
+const blog = async (page?: string) => render(await BlogPage({ searchParams: Promise.resolve({ page }) }));
+
+test("/blog hanya menampilkan artikel dari database, tanpa artikel WordPress", async () => {
   stubContent(
     [{ title: "Lokal", slug: "lokal", category: "pemberitahuan", html: "<p>Isi</p>", cover_url: "", published_at: "2026-12-02T00:00:00Z" }],
-    [wpPost("asli-wp", "2026-12-03T00:00:00", "<p>WP</p>"), wpPost("lokal-2", "2026-12-04T00:00:00", "<!-- lockinspace:p1 -->\n<p>Salinan</p>")],
+    [wpPost("asli-wp", "2026-12-03T00:00:00", "<p>WP</p>")],
   );
   const { posts, totalPages } = await getPosts();
-  expect(posts.map((p) => p.slug)).toEqual(["asli-wp", "lokal"]);
-  expect(posts[1].category).toBe("Pemberitahuan");
+  expect(posts.map((p) => [p.slug, p.category])).toEqual([["lokal", "Pemberitahuan"]]);
   expect(totalPages).toBe(1);
+  await blog("9");
+  expect(screen.getByRole("link", { name: "Lihat yang terbaru" })).toHaveAttribute("href", "/blog");
+});
+
+test("/blog kosong saat blog_posts kosong, tanpa artikel contoh", async () => {
+  stubContent([], [wpPost("asli-wp", "2026-12-03T00:00:00", "<p>WP</p>")]);
+  expect(await getPosts()).toEqual({ posts: [], totalPages: 0 });
+  await blog();
+  expect(screen.getByRole("heading", { name: "Belum ada artikel" })).toBeInTheDocument();
+  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+});
+
+test("artikel yang sudah dihapus menjadi 404, dan API mati tidak terlihat seperti blog kosong", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: false, message: "", data: null, error: { code: "NOT_FOUND" } }, { status: 404 })));
+  await expect(getPostBySlug("cara-booking-ruang")).resolves.toBeNull();
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+  await expect(getPostBySlug("lokal")).rejects.toThrow();
+  await blog();
+  expect(screen.getByRole("status")).toHaveTextContent("Artikel belum bisa dimuat");
+  expect(screen.queryByRole("heading", { name: "Belum ada artikel" })).not.toBeInTheDocument();
 });
 
 test("/info/privacy menampilkan artikel kategori Privacy di bawah isi dari database", async () => {
