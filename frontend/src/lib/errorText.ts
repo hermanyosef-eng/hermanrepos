@@ -88,6 +88,18 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   faqAnswer: "Jawaban wajib diisi, maksimal 20.000 karakter",
   faqSearch: "Kata kunci maksimal 100 karakter",
   pageContent: "Isi halaman wajib diisi, maksimal 100.000 karakter",
+  currencyServed: "Mata uang ini tidak dilayani di sini",
+  voucherCode: "Kode voucher harus 3 sampai 32 karakter: huruf, angka, strip, atau garis bawah",
+  voucherName: "Nama voucher wajib diisi, maksimal 120 karakter",
+  voucherPercent: "Diskon harus lebih dari 0 dan paling besar 100 persen",
+  voucherMax: "Batas diskon harus lebih dari 0",
+  voucherMin: "Minimum transaksi tidak boleh negatif",
+  voucherQuota: "Kuota harus lebih dari 0",
+  voucherPeriod: "Waktu berakhir harus setelah waktu mulai",
+  voucherSpace: "Space ini tidak ada di akunmu",
+  tierRows: "Tier harus 1 sampai 10 baris dan dimulai dari pendapatan 0",
+  tierOrder: "Pendapatan minimum tiap tier harus lebih besar dari tier sebelumnya",
+  tierRate: "Komisi harus antara 10 dan 25 persen dan tidak boleh naik di tier berikutnya",
 };
 
 const PATTERNS = (Object.entries(BACKEND_RULES) as [RuleKey, string][]).map(([key, text]) => ({

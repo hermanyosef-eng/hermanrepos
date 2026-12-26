@@ -18,8 +18,6 @@ var (
 const (
 	cancelColumns = `c.id::text, c.booking_id::text, c.requested_by::text, c.requester_role, c.reason, c.status,
 	c.owner_approved, c.customer_approved, c.admin_resolved_by::text, c.created_at, c.updated_at`
-	bookingColumns = `b.id::text, b.space_id::text, COALESCE(b.room_id, b.space_id)::text, b.space_title, b.renter_id::text, b.start_time, b.end_time,
-	b.duration_hours, b.total_price, b.currency, b.timezone, b.status, b.payment_ref_id, b.created_at`
 	isPending = `c.status IN ('PENDING_OWNER', 'PENDING_CUSTOMER', 'PENDING_ADMIN')`
 )
 
@@ -29,14 +27,12 @@ func cancelDest(c *models.Cancellation) []any {
 }
 
 func scanDetail(row pgx.CollectableRow) (d models.CancellationDetail, err error) {
-	b := &d.Booking
-	err = row.Scan(append(cancelDest(&d.Cancellation), &b.ID, &b.SpaceID, &b.RoomID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
-		&b.DurationHours, &b.TotalPrice, &b.Currency, &b.Timezone, &b.Status, &b.PaymentRefID, &b.CreatedAt)...)
+	err = row.Scan(append(cancelDest(&d.Cancellation), bookingDest(&d.Booking)...)...)
 	return d, err
 }
 
 func (r *Bookings) details(ctx context.Context, tail string, args ...any) ([]models.CancellationDetail, error) {
-	rows, err := r.pool.Query(ctx, `SELECT `+cancelColumns+`, `+bookingColumns+`
+	rows, err := r.pool.Query(ctx, `SELECT `+cancelColumns+`, `+columns+`
 		FROM booking_cancellations c JOIN bookings b ON b.id = c.booking_id `+tail, args...)
 	if err != nil {
 		return nil, err
@@ -45,7 +41,7 @@ func (r *Bookings) details(ctx context.Context, tail string, args ...any) ([]mod
 }
 
 func (r *Bookings) ByID(ctx context.Context, id string) (models.Booking, error) {
-	return scan(r.pool.QueryRow(ctx, `SELECT `+columns+` FROM bookings WHERE id = $1`, id))
+	return scan(r.pool.QueryRow(ctx, `SELECT `+columns+` FROM bookings b WHERE id = $1`, id))
 }
 
 func (r *Bookings) Cancellation(ctx context.Context, id string) (models.CancellationDetail, error) {
@@ -151,7 +147,7 @@ func (r *Bookings) EscalateFor(ctx context.Context, userID string, ownedSpaces [
 		`UPDATE booking_cancellations c SET status = 'PENDING_ADMIN', updated_at = now() FROM bookings b
 		 WHERE b.id = c.booking_id AND ((c.status = 'PENDING_CUSTOMER' AND b.renter_id = $1)
 		    OR (c.status = 'PENDING_OWNER' AND b.space_id = ANY($2::uuid[])))
-		 RETURNING `+cancelColumns+`, `+bookingColumns, userID, ownedSpaces)
+		 RETURNING `+cancelColumns+`, `+columns, userID, ownedSpaces)
 	if err != nil {
 		return nil, err
 	}

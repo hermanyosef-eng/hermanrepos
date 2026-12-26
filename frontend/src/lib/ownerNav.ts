@@ -1,19 +1,19 @@
-import { CalendarDays, ChartNoAxesColumn, House, Wallet } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, House, TicketPercent, Wallet } from "lucide-react";
 
 /** Menu sidebar space owner. Labelnya ada di messages: owner.tab-<id>. */
 export const OWNER_NAV = [
   { id: "overview", href: "/owner/dashboard", icon: ChartNoAxesColumn },
   { id: "spaces", href: "/owner/spaces", icon: House },
   { id: "bookings", href: "/owner/dashboard?tab=bookings", icon: CalendarDays },
-  { id: "finance", href: "/owner/dashboard?tab=finance", icon: Wallet },
+  { id: "vouchers", href: "/owner/vouchers", icon: TicketPercent },
+  { id: "finance", href: "/owner/finance", icon: Wallet },
 ] as const;
 
 export type OwnerNavId = (typeof OWNER_NAV)[number]["id"];
 
-/** Menu yang sedang dibuka, atau null di halaman profil yang tidak ada di sidebar. Tiga bagian dashboard dibedakan lewat ?tab=. */
+/** Menu yang sedang dibuka, atau null di halaman profil yang tidak ada di sidebar. Dua bagian dashboard dibedakan lewat ?tab=. */
 export function ownerNavId(pathname: string, params: URLSearchParams): OwnerNavId | null {
   if (pathname === "/owner/profile") return null;
-  if (pathname.startsWith("/owner/spaces")) return "spaces";
-  const tab = params.get("tab");
-  return tab === "bookings" || tab === "finance" ? tab : "overview";
+  for (const id of ["spaces", "vouchers", "finance"] as const) if (pathname.startsWith(`/owner/${id}`)) return id;
+  return params.get("tab") === "bookings" ? "bookings" : "overview";
 }

@@ -9,7 +9,7 @@ import { ForcePasswordChange } from "@/app/(site)/admin/force-password-change/Fo
 import { VerifyIdentity } from "@/app/(site)/admin/verify-identity/VerifyIdentity";
 import { AdminShell } from "@/app/admin/AdminShell";
 import { KycReviews } from "@/app/admin/kyc/KycReviews";
-import { FinanceTab } from "@/app/owner/dashboard/FinanceTab";
+import { OwnerFinance } from "@/app/owner/finance/OwnerFinance";
 import { ProfileGate } from "@/components/ProfileGate";
 import { Providers } from "@/components/Providers";
 import { api, getSession, setSession } from "@/lib/api";
@@ -264,7 +264,9 @@ describe("wizard space owner", () => {
   test("keuangan: payout yang ditahan mengarah ke wizard", async () => {
     setSession(customer);
     const finance: Finance = { totals: [], kyc_verified: false, transactions: [] };
-    render(<FinanceTab data={finance} />);
+    const now = new Date();
+    stubApi({ "GET /owner/finance": finance, "GET /owner/reports/finance": { year: now.getFullYear(), month: now.getMonth() + 1, totals: [], transactions: [], tiers: [] } });
+    render(<OwnerFinance />);
     expect(await screen.findByRole("link", { name: "Lihat verifikasi" })).toHaveAttribute("href", "/owner/onboarding");
   });
 });

@@ -49,6 +49,34 @@ func TestLoadRegion(t *testing.T) {
 	}
 }
 
+func TestBiayaAdminDanPajakPerNegara(t *testing.T) {
+	t.Cleanup(func() { _ = loadFees() })
+	fees := func() (out [][2]float64) {
+		for _, code := range []string{"ID", "AU", "JP"} {
+			c, _ := CountryByCode(code)
+			out = append(out, [2]float64{float64(c.CustomerAdminFee), c.TaxRate})
+		}
+		return out
+	}
+	_, err := regionFrom(t, nil)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]float64{{5000, 0.11}, {2, 0.10}, {200, 0.10}}, fees())
+
+	t.Setenv("CUSTOMER_ADMIN_FEE_ID", "7500")
+	t.Setenv("TAX_RATE_JP", "0.08")
+	_, err = regionFrom(t, nil)
+	require.NoError(t, err)
+	assert.Equal(t, [][2]float64{{7500, 0.11}, {2, 0.10}, {200, 0.08}}, fees())
+
+	for key, value := range map[string]string{"CUSTOMER_ADMIN_FEE_ID": "-1", "CUSTOMER_ADMIN_FEE_AU": "2.5", "TAX_RATE_ID": "11", "TAX_RATE_AU": "NaN"} {
+		t.Run(key, func(t *testing.T) {
+			t.Setenv(key, value)
+			_, err := regionFrom(t, nil)
+			assert.ErrorContains(t, err, key)
+		})
+	}
+}
+
 func TestNegaraYangDilayani(t *testing.T) {
 	regional, global := Region{Country: "AU", Mode: ModeRegional}, Region{Country: "AU", Mode: ModeGlobal}
 	assert.Equal(t, "AU", regional.EnabledCodes())

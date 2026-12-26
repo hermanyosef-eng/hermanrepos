@@ -13,6 +13,8 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 - **Negara pengunjung:** listing, kota, dan mata uang mengikuti negara asal IP (Indonesia, Australia, Jepang). Space di negara lain tidak bisa dibuka.
 - **Space owner:** banyak space per akun di satu negara, banyak room per space, pendaftaran space (minimal 1 video dan 5 foto), jam operasional, dan dashboard. Customer bisa menyewakan ruang tanpa membuat akun baru.
 - **Akun:** login email, Google, atau Apple, verifikasi OTP email dan WhatsApp, KYC, dan rekening payout. Google, Apple, WhatsApp, dan cek rekening disimulasikan sampai kredensialnya diisi atau penyedianya dipasang.
+- **Voucher dan komisi:** voucher platform (ditanggung LockinSpace) dan voucher owner, komisi 10–25% menurut pendapatan 30 hari terakhir, biaya admin dan pajak per negara.
+- **Laporan dan E-Receipt:** laporan keuangan dan pajak bulanan untuk admin dan space owner (CSV, PDF), E-Receipt PDF untuk customer dalam 7 bahasa.
 - **Pembatalan dan refund:** disetujui pihak lawan, lalu dana masuk ke My Balance.
 - **Bantuan:** tiket untuk guest dan user login, chat customer dengan pemilik space, notifikasi.
 - **Admin:** moderasi space, kelola user, undangan co-admin, verifikasi identitas (Indonesia, Australia, Jepang), tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.

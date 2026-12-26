@@ -9,7 +9,7 @@ function create(locale: AppLocale) {
   const tag = locale === "ar" ? "ar-u-nu-latn" : locale;
   const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag, options);
   const number = new Intl.NumberFormat(tag, { maximumFractionDigits: 2 });
-  const percent = new Intl.NumberFormat(tag, { style: "percent" });
+  const percent = new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 2 });
   const megabyte = new Intl.NumberFormat(tag, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 });
   const kilobyte = new Intl.NumberFormat(tag, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 });
   // Spasi sempit pemisah ribuan Prancis tidak terlihat di Plus Jakarta Sans.
@@ -26,6 +26,7 @@ function create(locale: AppLocale) {
     const f = date({ ...options, timeZone: "UTC" });
     return (ymd: string) => f.format(new Date(`${ymd}T00:00:00Z`));
   };
+  const monthLong = plain({ month: "long" });
   const weekdayLong = plain({ weekday: "long" });
   const digits = date({ day: "numeric", timeZone: "UTC" });
 
@@ -53,6 +54,8 @@ function create(locale: AppLocale) {
     articleDate: (iso: string, timeZone?: string) => date({ day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(iso)),
     /** Nama hari; 0 = Minggu seperti di backend. 4 Januari 1970 adalah hari Minggu. */
     dayName: (dayOfWeek: number) => weekdayLong(`1970-01-${String(4 + dayOfWeek).padStart(2, "0")}`),
+    /** 1 sampai 12. */
+    monthName: (month: number) => monthLong(`1970-${String(month).padStart(2, "0")}-01`),
     weekdayShort: plain({ weekday: "short" }),
     // Bahasa Jepang dan Mandarin menambahkan 日 di belakang angka; di lingkaran tanggal cukup angkanya.
     dayNumber: (ymd: string) => digits.formatToParts(new Date(`${ymd}T00:00:00Z`)).find((p) => p.type === "day")?.value ?? "",

@@ -1,0 +1,75 @@
+package document
+
+import (
+	"fmt"
+	"strings"
+
+	"lockinspace/booking-service/internal/models"
+)
+
+// Receipt membuat E-Receipt satu booking lunas.
+func Receipt(r models.Receipt, lang string) ([]byte, error) {
+	p := newPage("P", lang, *r.InvoiceNumber)
+	p.AddPage()
+	p.header(p.t("receipt"), *r.InvoiceNumber)
+
+	label, value := style{9, false, muted}, style{11, true, ink}
+	y := 46.0
+	field := func(offset float64, name, text string, width float64) {
+		p.start(offset, y, name, label)
+		p.start(offset, y+6, p.fit(text, value, width), value)
+	}
+	half := (p.width - 2*p.margin) / 2
+	status := p.t("statusPaid")
+	if r.Status == models.StatusCancelled {
+		status = p.t("statusRefunded")
+	}
+	ref := "-"
+	if r.PaymentRefID != nil {
+		ref = *r.PaymentRefID
+	}
+	field(p.margin, p.t("customer"), r.CustomerName, half-6)
+	field(p.margin+half, p.t("status"), status, half)
+	y += 16
+	field(p.margin, p.t("paidAt"), dateTime(*r.PaidAt, r.Timezone), half-6)
+	field(p.margin+half, p.t("paymentRef"), ref, half)
+	y += 16
+	p.rule(y - 5)
+	y += 4
+	field(p.margin, p.t("space"), r.SpaceTitle, 2*half)
+	y += 16
+	field(p.margin, p.t("starts"), dateTime(r.StartTime, r.Timezone), half-6)
+	field(p.margin+half, p.t("ends"), dateTime(r.EndTime, r.Timezone), half)
+	y += 16
+	field(p.margin, p.t("duration"), fmt.Sprintf(p.t("hours"), r.DurationHours), half)
+	y += 18
+
+	row := style{10.5, false, ink}
+	rows := [][2]string{{p.t("subtotal"), p.money(r.SubtotalAmount, r.Currency)}}
+	if r.DiscountAmount > 0 {
+		name := p.t("discount")
+		if r.VoucherCode != nil {
+			name += " (" + *r.VoucherCode + ")"
+		}
+		rows = append(rows, [2]string{name, "-" + p.money(r.DiscountAmount, r.Currency)})
+	}
+	rows = append(rows, [2]string{p.t("adminFee"), p.money(r.AdminFeeAmount, r.Currency)},
+		[2]string{fmt.Sprintf("%s %s", p.taxName(r.Currency), p.percent(r.TaxRate)), p.money(r.TaxAmount, r.Currency)})
+	p.fill(p.margin, y-4, p.width-2*p.margin, float64(len(rows))*8+20, soft)
+	inner := p.margin + 6
+	y += 4
+	for _, x := range rows {
+		p.start(inner, y, x[0], row)
+		p.end(inner, y, x[1], row)
+		y += 8
+	}
+	total := style{14, true, brand}
+	p.rule(y - 3)
+	p.start(inner, y+5, p.t("total"), total)
+	p.end(inner, y+5, p.money(r.TotalPaidAmount, r.Currency), total)
+
+	for i, note := range strings.Split(p.t("receiptNote"), "\n") {
+		p.start(p.margin, p.height-22+float64(i)*5, note, label)
+	}
+	return p.output(*r.PaidAt)
+}

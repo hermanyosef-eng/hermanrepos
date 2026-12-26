@@ -2,10 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { Check } from "@/components/Check";
 import { FormError } from "@/components/FormError";
 import { MediaPicker } from "@/components/MediaPicker";
 import { Modal } from "@/components/Modal";
 import { api, ApiError } from "@/lib/api";
+import { fromInput, toInput } from "@/lib/inputTime";
 import { BANNER_CATEGORIES, type AdminBanner } from "@/lib/types";
 import { checkBanner, checkBannerSize } from "@/lib/upload";
 import { useSubmit } from "@/lib/useSubmit";
@@ -31,7 +33,6 @@ export function BannerForm({ banner, full, onClose, onSaved }: Props) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const text = (name: string) => String(form.get(name) ?? "").trim();
-    const time = (name: string) => (text(name) ? new Date(text(name)).toISOString() : null);
     void run(async () => {
       if (!image) throw new ApiError("", 422, [], "BANNER_IMAGE_REQUIRED");
       await api(banner ? `/admin/banners/${banner.id}` : "/admin/banners", {
@@ -43,8 +44,8 @@ export function BannerForm({ banner, full, onClose, onSaved }: Props) {
           link_url: link.trim() || null,
           open_in_new_tab: link.trim() !== "" && form.has("open_in_new_tab"),
           is_active: form.has("is_active"),
-          starts_at: time("starts_at"),
-          ends_at: time("ends_at"),
+          starts_at: fromInput(text("starts_at")),
+          ends_at: fromInput(text("ends_at")),
         },
       });
       return "";
@@ -105,20 +106,4 @@ export function BannerForm({ banner, full, onClose, onSaved }: Props) {
       </form>
     </Modal>
   );
-}
-
-function Check({ name, label, on }: { name: string; label: string; on: boolean }) {
-  return (
-    <label className="flex items-center gap-3 font-semibold sm:col-span-2">
-      <input type="checkbox" name={name} defaultChecked={on} className="size-5 accent-brand" />
-      {label}
-    </label>
-  );
-}
-
-/** Waktu UTC dari backend menjadi isi datetime-local, menurut jam di perangkat admin. */
-function toInput(iso?: string | null): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }

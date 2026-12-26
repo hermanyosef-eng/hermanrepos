@@ -27,6 +27,10 @@ export interface CountryConfig {
   kyc_documents: IdentityDocument[];
   timezones: { value: string; label: string }[];
   bank_account: { min_digits: number; max_digits: number };
+  /** Biaya admin per booking yang dibayar customer. */
+  customer_admin_fee: number;
+  /** Pecahan, misalnya 0.11. */
+  tax_rate: number;
 }
 
 export interface PhoneFormat {

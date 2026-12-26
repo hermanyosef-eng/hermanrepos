@@ -22,10 +22,19 @@ import (
 
 var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
 
-type Handler struct{ svc *services.Bookings }
+type Handler struct {
+	svc    *services.Bookings
+	locale string         // bahasa dokumen kalau ?lang= kosong
+	home   *time.Location // menentukan "bulan ini" di laporan
+}
 
 func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
-	h := &Handler{svc}
+	h := &Handler{svc, cfg.Region.DefaultLocale, time.UTC}
+	if zones := cfg.Region.Enabled()[0].Timezones; len(zones) > 0 {
+		if loc, err := time.LoadLocation(zones[0].Value); err == nil {
+			h.home = loc
+		}
+	}
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "booking-service"})
 	})
@@ -34,7 +43,9 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	member, customer := middleware.Auth(cfg.JWTSecret), middleware.Auth(cfg.JWTSecret, models.RoleCustomer)
 	g := r.Group("/api/v1/bookings")
 	g.POST("", customer, h.create)
+	g.POST("/calculate", h.calculate)
 	g.GET("/me", customer, h.mine)
+	g.GET("/:id/receipt", member, validID, h.receipt)
 	g.POST("/:id/cancel-request", member, validID, h.requestCancel)
 	r.POST("/api/v1/cancellations/:id/respond", member, validID, h.respondCancel)
 
@@ -42,6 +53,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner.GET("/analytics", h.ownerAnalytics)
 	owner.GET("/finance", h.ownerFinance)
 	owner.GET("/cancellations", h.ownerCancellations)
+	h.financeRoutes(r, cfg.JWTSecret)
 	r.GET("/api/v1/admin/notifications", middleware.Auth(cfg.JWTSecret, models.Admins...), h.adminNotifications)
 	// Keaslian webhook diperiksa di dalam handler. Simulasi mengirim dari network internal; gateway sungguhan lewat api-gateway.
 	if cfg.Payment.Provider == "dummy" {
@@ -54,22 +66,52 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	internal.PUT("/users/:id/status", validID, h.userStatus)
 }
 
-func (h *Handler) create(c *gin.Context) {
+// order membaca jadwal dari body. false berarti jawabannya sudah dikirim.
+func order(c *gin.Context) (services.Order, bool) {
 	var in struct {
-		SpaceID   string    `json:"space_id" binding:"required,max=36"`
-		RoomID    string    `json:"room_id" binding:"max=36"` // boleh kosong kalau space-nya punya satu room
-		StartTime time.Time `json:"start_time"`
-		EndTime   time.Time `json:"end_time"`
+		SpaceID     string    `json:"space_id" binding:"required,max=36"`
+		RoomID      string    `json:"room_id" binding:"max=36"` // boleh kosong kalau space-nya punya satu room
+		StartTime   time.Time `json:"start_time"`
+		EndTime     time.Time `json:"end_time"`
+		VoucherCode string    `json:"voucher_code" binding:"max=64"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil || !uuidRe.MatchString(in.SpaceID) || !optionalID(in.RoomID) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "space_id, start_time, dan end_time (RFC 3339) wajib diisi")
+		return services.Order{}, false
+	}
+	return services.Order{SpaceID: in.SpaceID, RoomID: in.RoomID, Start: in.StartTime, End: in.EndTime, VoucherCode: in.VoucherCode}, true
+}
+
+func (h *Handler) create(c *gin.Context) {
+	o, ok := order(c)
+	if !ok {
 		return
 	}
-	out, err := h.svc.Create(c, middleware.UserID(c), in.SpaceID, in.RoomID, in.StartTime, in.EndTime)
+	out, err := h.svc.Create(c, middleware.UserID(c), o)
+	if err != nil {
+		failFinance(c, err)
+		return
+	}
+	response.OK(c, http.StatusCreated, "Slot dikunci. Selesaikan pembayaran.", out)
+}
+
+// calculate menghitung harga tanpa mengunci slot. Boleh tanpa login, supaya total bayarnya terlihat sejak awal.
+func (h *Handler) calculate(c *gin.Context) {
+	o, ok := order(c)
+	if !ok {
+		return
+	}
+	out, err := h.svc.Calculate(c, o)
+	if err != nil {
+		failFinance(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", out)
+}
+
+func failBooking(c *gin.Context, err error) {
 	var rule services.RuleError
 	switch {
-	case err == nil:
-		response.OK(c, http.StatusCreated, "Slot dikunci. Selesaikan pembayaran.", out)
 	case errors.As(err, &rule):
 		response.Fail(c, http.StatusUnprocessableEntity, "BOOKING_RULE", rule.Msg)
 	case errors.Is(err, services.ErrSpaceNotFound):
@@ -124,23 +166,11 @@ func (h *Handler) availability(c *gin.Context) {
 		return
 	}
 	out, err := h.svc.Availability(c, id, roomID, c.Query("date"), hours)
-	var rule services.RuleError
-	switch {
-	case err == nil:
-		response.OK(c, http.StatusOK, "OK", out)
-	case errors.As(err, &rule):
-		response.Fail(c, http.StatusUnprocessableEntity, "BOOKING_RULE", rule.Msg)
-	case errors.Is(err, services.ErrSpaceNotFound):
-		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
-	case errors.Is(err, services.ErrSpaceInactive):
-		response.Fail(c, http.StatusForbidden, "SPACE_INACTIVE", "Space sedang tidak aktif")
-	case errors.Is(err, models.ErrRoomNotFound):
-		response.Fail(c, http.StatusNotFound, "ROOM_NOT_FOUND", "Room tidak ditemukan atau sudah dinonaktifkan")
-	case errors.Is(err, models.ErrRoomRequired):
-		response.Fail(c, http.StatusUnprocessableEntity, "ROOM_REQUIRED", "Space ini punya beberapa room. Pilih salah satu dulu.")
-	default:
-		response.Internal(c, err)
+	if err != nil {
+		failBooking(c, err)
+		return
 	}
+	response.OK(c, http.StatusOK, "OK", out)
 }
 
 func optionalID(id string) bool { return id == "" || uuidRe.MatchString(id) }

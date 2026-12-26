@@ -56,19 +56,72 @@ type Created struct {
 	ExpiresAt  time.Time      `json:"expires_at"`
 }
 
-// Create: ambil aturan space dan room -> validasi durasi dan jam operasional -> kunci slot -> buat tagihan.
-func (s *Bookings) Create(ctx context.Context, renterID, spaceID, roomID string, start, end time.Time) (Created, error) {
-	space, err := s.fetchSpace(ctx, spaceID)
-	if err != nil {
-		return Created{}, err
+// Order adalah jadwal yang diminta customer. VoucherCode boleh kosong.
+type Order struct {
+	SpaceID, RoomID string
+	Start, End      time.Time
+	VoucherCode     string
+}
+
+// checked adalah Order yang sudah lolos aturan space, dan siap dihitung harganya.
+type checked struct {
+	space, room models.SpaceRules
+	hours       int
+	price       models.PriceInput
+}
+
+// check: ambil aturan space dan room -> validasi durasi dan jam operasional -> siapkan harga sewa dan biaya di negara space-nya.
+func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) {
+	if out.space, err = s.fetchSpace(ctx, o.SpaceID); err != nil {
+		return out, err
 	}
-	if space.OwnerID == renterID {
+	if out.room, err = out.space.ForRoom(o.RoomID); err != nil {
+		return out, err
+	}
+	if out.hours, err = models.DurationHours(o.Start, o.End, time.Now(), out.room); err != nil {
+		return out, RuleError{err.Error()}
+	}
+	if err = out.room.CheckOpen(o.Start, o.End); err != nil {
+		return out, RuleError{err.Error()}
+	}
+	country, ok := config.CountryByCurrency(out.space.Currency)
+	if !ok {
+		return out, fmt.Errorf("mata uang space %s tidak dikenal: %q", out.space.ID, out.space.Currency)
+	}
+	out.price = models.PriceInput{
+		OwnerID: out.space.OwnerID, SpaceID: out.space.ID, Currency: out.space.Currency,
+		Subtotal: models.Subtotal(out.hours, out.room.PricePerHour), VoucherCode: models.CleanCode(o.VoucherCode),
+		Fees: models.Fees{Admin: country.CustomerAdminFee, Tax: models.Fraction(country.TaxRate)},
+	}
+	return out, nil
+}
+
+// Quote adalah jawaban POST /bookings/calculate. Slotnya belum dikunci.
+type Quote struct {
+	Currency      string `json:"currency"`
+	DurationHours int    `json:"duration_hours"`
+	models.Price
+}
+
+func (s *Bookings) Calculate(ctx context.Context, o Order) (Quote, error) {
+	v, err := s.check(ctx, o)
+	if err != nil {
+		return Quote{}, err
+	}
+	p, err := s.repo.Quote(ctx, v.price)
+	return Quote{v.space.Currency, v.hours, p}, err
+}
+
+// Create: periksa jadwal -> kunci slot dan voucher -> buat tagihan.
+func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Created, error) {
+	v, err := s.check(ctx, o)
+	if v.space.OwnerID == renterID && v.space.OwnerID != "" {
 		return Created{}, ErrOwnSpace
 	}
-	room, err := space.ForRoom(roomID)
 	if err != nil {
 		return Created{}, err
 	}
+	space, room := v.space, v.room
 	// Sesi yang baru dinonaktifkan bisa lolos dari gateway selama beberapa detik, jadi statusnya dicek lagi di sini.
 	renter, err := s.users(ctx, renterID)
 	if err != nil {
@@ -77,18 +130,10 @@ func (s *Bookings) Create(ctx context.Context, renterID, spaceID, roomID string,
 	if !renter[renterID].IsActive {
 		return Created{}, ErrRenterInactive
 	}
-	hours, err := models.DurationHours(start, end, time.Now(), room)
-	if err != nil {
-		return Created{}, RuleError{err.Error()}
-	}
-	if err := room.CheckOpen(start, end); err != nil {
-		return Created{}, RuleError{err.Error()}
-	}
 	b, err := s.repo.Create(ctx, models.Booking{
-		SpaceID: space.ID, RoomID: room.ID, SpaceTitle: room.Title, RenterID: renterID, StartTime: start, EndTime: end,
-		DurationHours: hours, TotalPrice: models.TotalPrice(hours, room.PricePerHour),
-		Currency: space.Currency, Timezone: space.Timezone,
-	}, room.Buffer())
+		SpaceID: space.ID, RoomID: room.ID, SpaceTitle: room.Title, RenterID: renterID, StartTime: o.Start, EndTime: o.End,
+		DurationHours: v.hours, Currency: space.Currency, Timezone: space.Timezone,
+	}, v.price, room.Buffer())
 	if err != nil {
 		return Created{}, err
 	}
@@ -195,7 +240,7 @@ type Availability struct {
 	OpenTime      string              `json:"open_time,omitempty"`
 	CloseTime     string              `json:"close_time,omitempty"`
 	DurationHours int                 `json:"duration_hours"`
-	TotalPrice    int64               `json:"total_price"`
+	TotalPrice    int64               `json:"total_price"` // harga sewa, sebelum biaya admin dan pajak
 	Currency      string              `json:"currency"`
 	Slots         []models.SlotOption `json:"slots"`
 }
@@ -222,7 +267,7 @@ func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date strin
 	}
 	out := Availability{
 		SpaceID: space.ID, RoomID: room.ID, Date: date, Timezone: space.Timezone, IsClosed: true, DurationHours: hours,
-		TotalPrice: models.TotalPrice(hours, room.PricePerHour), Currency: space.Currency, Slots: slots[room.ID],
+		TotalPrice: models.Subtotal(hours, room.PricePerHour), Currency: space.Currency, Slots: slots[room.ID],
 	}
 	day, _ := time.Parse(time.DateOnly, date) // Sudah divalidasi di s.slots.
 	if h := space.HoursOn(day); h != nil {

@@ -10,7 +10,7 @@ import { Avatar, initials } from "@/components/Avatar";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { getSession, setSession } from "@/lib/api";
 import type { Profile, Session } from "@/lib/types";
-import { availability, customer, render, router, space, stubApi, stubXHR } from "./helpers";
+import { availability, customer, price, render, router, space, stubApi, stubXHR } from "./helpers";
 
 const owner: Session = { ...customer, user: { ...customer.user, is_spaceowner: true, business_name: "Studio Raka" } };
 const profile: Profile = {
@@ -113,7 +113,7 @@ test("profil: foto diunggah dengan preview, ikut berubah di sesi, lalu dihapus",
 
 test("space owner bisa booking space orang lain, tetapi tidak space sendiri", async () => {
   setSession(owner);
-  stubApi({ "GET /spaces/s1/availability": availability });
+  stubApi({ "GET /spaces/s1/availability": availability, "POST /bookings/calculate": price });
   const contact = (ownerId: string) => <ContactOwnerButton spaceId="s1" spaceTitle="Ruang Gema" ownerId={ownerId} returnTo="/x" />;
   const own = "Ini space milikmu sendiri, jadi tidak bisa kamu booking.";
   const { unmount } = render(<><BookingPicker space={space} />{contact("o1")}</>);

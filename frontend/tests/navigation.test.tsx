@@ -2,7 +2,6 @@ import { fireEvent, render as renderPlain, screen, waitFor, within } from "@test
 import { beforeEach, expect, test, vi } from "vitest";
 import { AdminShell } from "@/app/admin/AdminShell";
 import { MyBalance } from "@/app/(site)/my-balance/MyBalance";
-import { OwnerDashboard } from "@/app/owner/dashboard/OwnerDashboard";
 import { OwnerShell } from "@/app/owner/OwnerShell";
 import { AccountMenu } from "@/components/AccountMenu";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -62,23 +61,23 @@ test("dropdown akun dikelompokkan, tanpa Pesan dan Tiket bantuan", () => {
 });
 
 test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
-  goTo("/owner/dashboard?tab=finance");
+  goTo("/owner/finance");
   setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } });
   stubApi({ ...OWNER_API, "GET /owner/cancellations": [{ id: "c1", status: "PENDING_OWNER" }] });
-  const { unmount } = render(<Providers><OwnerShell><OwnerDashboard /></OwnerShell></Providers>);
+  const { unmount } = render(<Providers><OwnerShell>Isi</OwnerShell></Providers>);
 
   const nav = await screen.findByRole("navigation", { name: MESSAGES.id.owner.sections });
   expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(
-    ["/owner/dashboard", "/owner/spaces", "/owner/dashboard?tab=bookings", "/owner/dashboard?tab=finance"],
+    ["/owner/dashboard", "/owner/spaces", "/owner/dashboard?tab=bookings", "/owner/vouchers", "/owner/finance"],
   );
-  expect(within(nav).getByRole("link", { current: "page" })).toHaveTextContent("Keuangan");
-  expect(screen.getByRole("heading", { level: 1, name: "Keuangan" })).toBeInTheDocument();
+  expect(within(nav).getByRole("link", { current: "page" })).toHaveTextContent("Keuangan & pajak");
+  expect(screen.getByRole("heading", { level: 1, name: "Keuangan & pajak" })).toBeInTheDocument();
   expect(await within(nav).findByLabelText("1 perlu dijawab")).toBeInTheDocument();
   const aside = screen.getByRole("complementary");
   expect(aside).toHaveClass("glass-panel", "sticky");
   expect(aside.parentElement!.firstElementChild).toBe(aside);
   // Selain logo, isi sidebar hanya menu modul.
-  expect(within(aside).getAllByRole("link")).toHaveLength(5);
+  expect(within(aside).getAllByRole("link")).toHaveLength(6);
   expect(within(aside).queryByRole("button")).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));

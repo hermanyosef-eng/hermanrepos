@@ -68,7 +68,7 @@ type Transaction struct {
 	StartTime          time.Time `json:"start_time"`
 	EndTime            time.Time `json:"end_time"`
 	DurationHours      int       `json:"duration_hours"`
-	Amount             int64     `json:"amount"`
+	Amount             int64     `json:"amount"` // pendapatan bersih owner
 	Currency           string    `json:"currency"`
 	Timezone           string    `json:"timezone"`
 	PaymentRef         *string   `json:"payment_ref"`
@@ -77,7 +77,7 @@ type Transaction struct {
 	CreatedAt          time.Time `json:"created_at"`
 }
 
-// Totals adalah uang owner dalam satu mata uang. TotalRevenue tidak termasuk refund, dan PendingPayout adalah bagiannya yang masih ditahan.
+// Totals adalah pendapatan bersih owner dalam satu mata uang. TotalRevenue tidak termasuk refund, dan PendingPayout adalah bagiannya yang masih ditahan.
 type Totals struct {
 	Currency      string `json:"currency"`
 	TotalRevenue  int64  `json:"total_revenue"`

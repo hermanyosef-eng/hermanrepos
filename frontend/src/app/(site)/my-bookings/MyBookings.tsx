@@ -1,19 +1,22 @@
 "use client";
 
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CancelRequestModal } from "@/components/CancelRequestModal";
 import { CancelResponse } from "@/components/CancelResponse";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { FormError } from "@/components/FormError";
 import { InactiveButton } from "@/components/InactiveButton";
 import { Success } from "@/components/Success";
+import { download } from "@/lib/download";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { BOOKING_BADGE } from "@/lib/status";
 import type { MyBooking } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
+import { useSubmit } from "@/lib/useSubmit";
 
 export function MyBookings() {
   const t = useTranslations();
@@ -86,6 +89,9 @@ export function MyBookings() {
 function BookingCard({ booking: b, onCancel, onDone }: { booking: MyBooking; onCancel: () => void; onDone: (m: string) => void }) {
   const t = useTranslations();
   const f = useFormat();
+  const locale = useLocale();
+  const receipt = useSubmit(() => undefined);
+  const paid = (b.status === "CONFIRMED" || b.status === "COMPLETED") && !!b.invoice_number;
   const c = b.cancellation;
   const waiting = !!c?.status.startsWith("PENDING");
   const canCancel = b.status === "CONFIRMED" && !waiting && new Date(b.end_time) > new Date();
@@ -105,6 +111,11 @@ function BookingCard({ booking: b, onCancel, onDone }: { booking: MyBooking; onC
           </h2>
           <p className="text-zinc-500 dark:text-zinc-400">{f.localTime(b.start_time, b.timezone)}, {t("common.hours", { count: b.duration_hours })}</p>
           <p className="font-semibold">{f.money(b.total_price, b.currency)}</p>
+          {b.invoice_number && (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <bdi>{b.invoice_number}</bdi>
+            </p>
+          )}
         </div>
         <span className={BOOKING_BADGE[b.status]}>{t(`bookings.status${b.status}`)}</span>
       </div>
@@ -126,12 +137,30 @@ function BookingCard({ booking: b, onCancel, onDone }: { booking: MyBooking; onC
           <InactiveButton className="relative z-10 px-5 py-2" />
         )}
         {b.space_available && <ContactOwnerButton spaceId={b.space_id} spaceTitle={b.space_title} returnTo="/my-bookings" className="relative z-10" />}
+        {paid && (
+          <button
+            type="button"
+            className="btn-quiet relative z-10 gap-2"
+            aria-label={t("bookings.receiptAria", { space: b.space_title })}
+            disabled={receipt.busy}
+            onClick={() =>
+              void receipt.run(async () => {
+                await download(`/bookings/${b.id}/receipt?lang=${locale}`, `${b.invoice_number}.pdf`);
+                return "";
+              })
+            }
+          >
+            <Download className="size-4.5" strokeWidth={1.75} aria-hidden />
+            {t("bookings.receipt")}
+          </button>
+        )}
         {canCancel && (
           <button type="button" className="btn-quiet relative z-10" aria-label={t("cancellation.requestAria", { space: b.space_title })} onClick={onCancel}>
             {t("cancellation.request")}
           </button>
         )}
       </div>
+      <FormError error={receipt.error} />
     </li>
   );
 }

@@ -33,9 +33,9 @@ func TestBookingPerRoom(t *testing.T) {
 
 	// Jam yang sama di dua room berbeda berhasil, di room yang sama ditolak.
 	first := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, roomBooking(s, a, 10, 12)))
-	assert.EqualValues(t, 100_000, first.Booking.TotalPrice)
+	assert.EqualValues(t, 116_000, first.Booking.TotalPrice)
 	second := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", other.Token, roomBooking(s, b, 10, 12)))
-	assert.EqualValues(t, 160_000, second.Booking.TotalPrice)
+	assert.EqualValues(t, 182_600, second.Booking.TotalPrice)
 	assert.Equal(t, "SLOT_TAKEN", call(t, http.StatusConflict, http.MethodPost, "/bookings", other.Token, roomBooking(s, a, 11, 13)).code())
 	assert.Equal(t, "ROOM_REQUIRED", call(t, http.StatusUnprocessableEntity, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 15, 16)).code())
 	assert.Equal(t, "ROOM_NOT_FOUND", call(t, http.StatusNotFound, http.MethodPost, "/bookings", customer.Token, roomBooking(s, room{ID: owner.User.ID}, 15, 16)).code())

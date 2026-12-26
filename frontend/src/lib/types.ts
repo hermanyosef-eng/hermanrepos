@@ -211,7 +211,97 @@ export interface Cancellation {
   created_at: string;
 }
 
+/** Rincian harga satu booking dari backend. Semua angka dalam satuan utuh mata uang space. */
+export interface Price {
+  subtotal_amount: number;
+  discount_amount: number;
+  admin_fee_amount: number;
+  /** Persen, misalnya 11. */
+  tax_rate: number;
+  tax_amount: number;
+  total_paid_amount: number;
+  voucher_code: string | null;
+}
+
+export interface Voucher {
+  id: string;
+  code: string;
+  name: string;
+  discount_percent: number;
+  max_discount_amount: number | null;
+  min_transaction: number;
+  currency: Currency;
+  usage_limit: number | null;
+  used_count: number;
+  /** null berarti semua space owner. */
+  space_id: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  is_active: boolean;
+  /** Jumlah owner yang memakai voucher platform ini. */
+  activations: number;
+  /** Owner yang sedang login memakainya. */
+  activated: boolean;
+}
+
+export interface CommissionTier {
+  currency: Currency;
+  min_monthly_revenue: number;
+  max_monthly_revenue: number | null;
+  /** Persen, 10 sampai 25. */
+  commission_rate: number;
+}
+
+export interface FinanceReport {
+  year: number;
+  month: number;
+  /** Satu baris per mata uang. Booking yang di-refund hanya masuk ke refunds dan refunded_amount. */
+  totals: {
+    currency: Currency;
+    transactions: number;
+    subtotal_amount: number;
+    platform_discount: number;
+    owner_discount: number;
+    admin_fee_amount: number;
+    tax_amount: number;
+    commission_amount: number;
+    owner_net_amount: number;
+    refunds: number;
+    refunded_amount: number;
+  }[];
+  /** Dibatasi 200 baris; file unduhan memuat semuanya. */
+  transactions: {
+    booking_id: string;
+    invoice_number: string;
+    paid_at: string;
+    space_title: string;
+    currency: Currency;
+    timezone: string;
+    subtotal_amount: number;
+    platform_discount: number;
+    owner_discount: number;
+    admin_fee_amount: number;
+    tax_amount: number;
+    total_paid_amount: number;
+    commission_rate: number;
+    commission_amount: number;
+    owner_net_amount: number;
+    payout_status: Transaction["payout_status"];
+  }[];
+  /** Hanya untuk owner. */
+  tiers?: {
+    currency: Currency;
+    revenue_30_days: number;
+    commission_rate: number;
+    min_monthly_revenue: number;
+    /** Kosong di tier terakhir. */
+    next: CommissionTier | null;
+  }[];
+}
+
 export interface MyBooking extends Booking {
+  /** Terisi setelah booking dibayar. */
+  invoice_number: string | null;
   /** Kosong jika halaman space tidak bisa dibuka. */
   space_slug: string;
   space_available: boolean;

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -37,6 +38,11 @@ type Country struct {
 	Documents   []Document  `json:"kyc_documents"` // yang pertama menjadi pilihan awal
 	Timezones   []Timezone  `json:"timezones"`     // yang pertama dipakai kalau pengirim tidak memilih
 	BankAccount BankAccount `json:"bank_account"`
+	// CustomerAdminFee ditagihkan ke customer untuk setiap booking, dalam satuan utuh mata uangnya. TaxRate adalah pecahan: 0.11 = 11%.
+	// Keduanya bisa ditimpa env, misalnya CUSTOMER_ADMIN_FEE_ID dan TAX_RATE_ID.
+	CustomerAdminFee int64   `json:"customer_admin_fee"`
+	TaxRate          float64 `json:"tax_rate"`
+
 	Locale      string      `json:"-"` // bahasa awal kalau APP_DEFAULT_LOCALE kosong
 }
 
@@ -107,6 +113,7 @@ var poBox = AddressField{Name: "po_box", MaxLen: 64}
 var Countries = []Country{
 	{
 		Code: "ID", Currency: "IDR", Locale: "id",
+		CustomerAdminFee: 5000, TaxRate: 0.11, // PPN
 		Phone: Phone{"+62", 8, 13, "0812 3456 7890"},
 		Address: Address{PostalDigits: 5, Fields: []AddressField{
 			text("province_state", 120), text("regency_district", 120), text("subdistrict", 120), text("address", 500),
@@ -118,6 +125,7 @@ var Countries = []Country{
 	},
 	{
 		Code: "AU", Currency: "AUD", Locale: "en",
+		CustomerAdminFee: 2, TaxRate: 0.10, // GST
 		Phone: Phone{"+61", 8, 10, "0412 345 678"},
 		Address: Address{PostalDigits: 4, Fields: []AddressField{
 			{Name: "province_state", Required: true, MaxLen: 120, Options: []AddressOption{
@@ -134,6 +142,7 @@ var Countries = []Country{
 	},
 	{
 		Code: "JP", Currency: "JPY", Locale: "ja",
+		CustomerAdminFee: 200, TaxRate: 0.10, // Consumption Tax
 		Phone: Phone{"+81", 9, 11, "090 1234 5678"},
 		Address: Address{PostalDigits: 7, Fields: []AddressField{
 			text("province_state", 120), text("regency_district", 120), text("address", 500),
@@ -146,12 +155,44 @@ var Countries = []Country{
 	},
 }
 
+// shipped adalah nilai bawaan Countries sebelum ditimpa env.
+var shipped = slices.Clone(Countries)
+
+// loadFees mengisi biaya admin dan pajak tiap negara dari env, atau dari nilai bawaannya.
+func loadFees() error {
+	for i, c := range shipped {
+		fee, tax := c.CustomerAdminFee, c.TaxRate
+		var err error
+		if v := strings.TrimSpace(os.Getenv("CUSTOMER_ADMIN_FEE_" + c.Code)); v != "" {
+			if fee, err = strconv.ParseInt(v, 10, 64); err != nil || fee < 0 || fee > 1e9 {
+				return fmt.Errorf("CUSTOMER_ADMIN_FEE_%s harus bilangan bulat dari 0, dalam %s", c.Code, c.Currency)
+			}
+		}
+		if v := strings.TrimSpace(os.Getenv("TAX_RATE_" + c.Code)); v != "" {
+			if tax, err = strconv.ParseFloat(v, 64); err != nil || !(tax >= 0 && tax < 1) {
+				return fmt.Errorf("TAX_RATE_%s harus pecahan dari 0 sampai di bawah 1, misalnya 0.11 untuk 11%%", c.Code)
+			}
+		}
+		Countries[i].CustomerAdminFee, Countries[i].TaxRate = fee, tax
+	}
+	return nil
+}
+
 // locales sama dengan LOCALES di frontend/src/i18n/config.ts.
 var locales = []string{"id", "en", "ja", "zh", "fr", "de", "ar"}
 
 // CountryByCode mencari di semua negara yang dikenal, termasuk yang tidak dilayani deployment ini.
 func CountryByCode(code string) (Country, bool) {
 	i := slices.IndexFunc(Countries, func(c Country) bool { return c.Code == code })
+	if i < 0 {
+		return Country{}, false
+	}
+	return Countries[i], true
+}
+
+// CountryByCurrency mencari negara pemilik mata uang.
+func CountryByCurrency(currency string) (Country, bool) {
+	i := slices.IndexFunc(Countries, func(c Country) bool { return c.Currency == currency })
 	if i < 0 {
 		return Country{}, false
 	}
@@ -179,7 +220,7 @@ func LoadRegion() (Region, error) {
 	case r.Mode != ModeRegional && r.Mode != ModeGlobal:
 		return r, fmt.Errorf("APP_DEPLOYMENT_MODE harus regional atau global")
 	}
-	return r, nil
+	return r, loadFees()
 }
 
 // Enabled adalah negara yang dilayani deployment ini, dimulai dari negaranya sendiri.

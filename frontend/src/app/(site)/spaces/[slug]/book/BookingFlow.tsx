@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { PriceSummary } from "@/components/PriceSummary";
 import { RoomSelector } from "@/components/RoomSelector";
 import { SlotPicker } from "@/components/SlotPicker";
 import type { Space } from "@/lib/types";
@@ -31,6 +32,7 @@ export function BookingFlow({ space }: { space: Space }) {
           refreshKey={booking.refreshKey}
           columns="grid-cols-4 sm:grid-cols-6"
         />
+        <PriceSummary booking={booking} currency={space.currency} />
       </section>
       <SessionCard space={space} booking={booking} />
     </>

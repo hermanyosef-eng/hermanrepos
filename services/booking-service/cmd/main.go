@@ -52,7 +52,7 @@ func run() error {
 
 	bookings := services.NewBookings(cfg, repository.NewBookings(pool, cfg.HoldDuration), bus, payment.New(cfg))
 	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode, "pembayaran", cfg.Payment.Provider)
-	go bookings.RetryRefunds(ctx)
+	go bookings.Maintain(ctx)
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()

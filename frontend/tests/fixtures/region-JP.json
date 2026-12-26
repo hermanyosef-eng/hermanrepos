@@ -85,7 +85,9 @@
       "bank_account": {
         "min_digits": 10,
         "max_digits": 10
-      }
+      },
+      "customer_admin_fee": 200,
+      "tax_rate": 0.1
     }
   ]
 }
