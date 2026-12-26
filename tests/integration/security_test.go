@@ -84,11 +84,11 @@ func TestUploadPalsuDitolak(t *testing.T) {
 	for name, content := range map[string]string{
 		"foto.jpg": "ini teks biasa", "gambar.jpg": `<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>`, "video.mp4": "<html><script>alert(1)</script></html>",
 	} {
-		status, _ := uploadFile(t, "/provider/media", owner.Token, name, []byte(content))
+		status, _ := uploadFile(t, gatewayURL, "/provider/media", owner.Token, name, []byte(content))
 		assert.Equal(t, http.StatusUnsupportedMediaType, status, name)
 	}
 	png := append([]byte("\x89PNG\x0D\x0A\x1A\x0A"), make([]byte, 100)...)
-	status, e := uploadFile(t, "/provider/media", owner.Token, "../../etc/passwd.png", png)
+	status, e := uploadFile(t, gatewayURL, "/provider/media", owner.Token, "../../etc/passwd.png", png)
 	require.Equal(t, http.StatusCreated, status, e.Message)
 	assert.Regexp(t, `/media/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.png$`, decode[struct{ URL string }](t, e).URL)
 }

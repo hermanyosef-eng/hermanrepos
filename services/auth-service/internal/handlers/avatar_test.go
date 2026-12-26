@@ -37,10 +37,10 @@ func (s accounts) SetAvatar(_ context.Context, id string, url *string) (*string,
 func memberRouter(t *testing.T) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
-	phone, pending := "081234567890", models.KYCPending
+	phone, pending, country := "081234567890", models.KYCPending, "ID"
 	store := accounts{byID: map[string]models.User{
 		superID: {ID: superID, Role: models.RoleSuperadmin, IsActive: true, IsSpaceowner: true},
-		custID:  {ID: custID, Role: models.RoleCustomer, IsActive: true, IsVerified: true, Phone: &phone, PhoneVerified: true, KYCStatus: &pending},
+		custID:  {ID: custID, Role: models.RoleCustomer, IsActive: true, IsVerified: true, Phone: &phone, PhoneVerified: true, KYCStatus: &pending, KYCCountry: &country, RegisteredCountry: &country},
 	}}
 	auth, err := services.NewAuth(config.Config{JWTSecret: secret, UploadDir: t.TempDir(), PublicAPIURL: "http://api"}, store, nil)
 	require.NoError(t, err)

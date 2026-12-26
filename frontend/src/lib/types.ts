@@ -93,6 +93,8 @@ export interface Space {
   subdistrict: string;
   postal_code: string;
   po_box: string;
+  /** Room yang aktif; selalu ada minimal satu. Harga, kapasitas, dan durasi minimal di atas adalah ringkasannya. */
+  rooms: Room[];
   is_active: boolean;
   /** null berarti belum pernah disetujui admin. */
   approved_at: string | null;
@@ -106,6 +108,23 @@ export interface Space {
   google_maps_url: string;
   /** Hanya ada di halaman detail. */
   owner?: { name: string; avatar_url: string | null };
+}
+
+/** Ruangan yang dibooking. Alamat, jam operasional, dan mata uangnya mengikuti space. */
+export interface Room {
+  id: string;
+  space_id: string;
+  name: string;
+  /** Slug kategori. */
+  category: string;
+  description: string;
+  area_sqm: number | null;
+  capacity: number;
+  price_per_hour: number;
+  min_duration_hours: number;
+  duration_step_hours: number;
+  buffer_minutes: number;
+  is_active: boolean;
 }
 
 export interface City {
@@ -283,6 +302,8 @@ export interface Profile extends UserView {
   kyc_status: KycStatus | null;
   /** Hanya terisi untuk co_admin. */
   password_expires_at: string | null;
+  /** null berarti belum dipilih. */
+  registered_country: Country | null;
 }
 
 export type DocumentType = "KTP" | "PASSPORT" | "DRIVER_LICENSE" | "PHOTO_ID" | "MY_NUMBER" | "RESIDENCE_CARD";

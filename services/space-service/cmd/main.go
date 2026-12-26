@@ -65,6 +65,7 @@ func run() error {
 	owners := services.NewOwners(cfg.AuthServiceURL, internal)
 	handlers.Routes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal),
 		uploads, owners, cfg.JWTSecret)
+	handlers.SpaceRoutes(r, repo, owners, cfg.JWTSecret)
 	handlers.BlogRoutes(r, services.NewBlog(repo, services.NewWordPress(cfg.WordPressURL, cfg.WordPressUser, cfg.WordPressAppPassword)), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)
 	handlers.BannerRoutes(r, repo, uploads, cfg.JWTSecret)

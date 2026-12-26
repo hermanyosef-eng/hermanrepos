@@ -30,6 +30,7 @@ type userInfo struct {
 	Name         string  `json:"name"`
 	BusinessName string  `json:"business_name"`
 	AvatarURL    *string `json:"avatar_url"`
+	Country      string  `json:"registered_country"`
 }
 
 // Get mengembalikan nil kalau auth-service tidak menjawab: detail space tetap berguna tanpa kartu pemilik.
@@ -43,6 +44,18 @@ func (o *Owners) Get(ctx context.Context, id string) *models.Owner {
 		return nil
 	}
 	return &models.Owner{Name: cmp.Or(users[0].BusinessName, users[0].Name), AvatarURL: users[0].AvatarURL}
+}
+
+// Country mengembalikan negara tempat akun terdaftar, atau kosong kalau belum dipilih.
+func (o *Owners) Country(ctx context.Context, id string) (string, error) {
+	users, err := o.fetch(ctx, id)
+	if err == nil && len(users) == 0 {
+		err = fmt.Errorf("akun tidak ada")
+	}
+	if err != nil {
+		return "", err
+	}
+	return users[0].Country, nil
 }
 
 // Names memetakan ID user ke nama orangnya. Hasilnya kosong kalau auth-service tidak menjawab.

@@ -89,7 +89,7 @@ func (a *Auth) Register(ctx context.Context, in models.RegisterInput) (Session, 
 	if err != nil {
 		return Session{}, err
 	}
-	u, err := a.users.Create(ctx, in.FullName, in.Username, in.Email, string(hash), in.Role)
+	u, err := a.users.Create(ctx, in.FullName, in.Username, in.Email, string(hash), in.Role, in.RegisteredCountry)
 	if err != nil {
 		return Session{}, err
 	}

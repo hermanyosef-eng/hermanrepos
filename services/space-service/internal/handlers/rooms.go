@@ -1,0 +1,234 @@
+package handlers
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+
+	"lockinspace/space-service/internal/middleware"
+	"lockinspace/space-service/internal/models"
+	"lockinspace/space-service/internal/repository"
+	"lockinspace/space-service/internal/response"
+)
+
+// SpaceStore menyimpan space dan room-nya. Implementasinya repository.Repo. providerID kosong berarti admin.
+type SpaceStore interface {
+	CreateSpace(ctx context.Context, providerID, slug string, active bool, in models.SpaceInput) (models.Space, error)
+	UpdateSpace(ctx context.Context, id, providerID string, in models.SpaceInput) (models.Space, error)
+	OwnedBy(ctx context.Context, id, providerID string) (models.Space, error)
+	ActiveByID(ctx context.Context, id string) (models.Space, error)
+
+	Rooms(ctx context.Context, spaceID string) ([]models.Room, error)
+	Room(ctx context.Context, id string) (models.Room, error)
+	CreateRoom(ctx context.Context, spaceID, providerID string, in models.RoomInput) (models.Room, error)
+	UpdateRoom(ctx context.Context, room models.Room, providerID string, in models.RoomInput) (models.Room, error)
+}
+
+// Accounts tahu negara tempat akun terdaftar. Implementasinya services.Owners.
+type Accounts interface {
+	// Country kosong berarti akunnya belum memilih negara.
+	Country(ctx context.Context, userID string) (string, error)
+}
+
+type spaceHandler struct {
+	store    SpaceStore
+	accounts Accounts
+}
+
+// SpaceRoutes memasang pendaftaran dan perubahan space beserta room-nya.
+func SpaceRoutes(r *gin.Engine, store SpaceStore, accounts Accounts, jwtSecret string) {
+	h := &spaceHandler{store, accounts}
+	v1, owner := r.Group("/api/v1"), middleware.Owner(jwtSecret)
+	v1.POST("/spaces", owner, h.createSpace)
+	v1.PATCH("/spaces/:id", owner, validID, h.patchSpace)
+	v1.POST("/provider/spaces", owner, h.createSpace)
+	v1.PUT("/provider/spaces/:id", owner, validID, h.updateSpace)
+
+	// Nama parameternya mengikuti /spaces/:slug, tetapi isinya ID space.
+	v1.GET("/spaces/:slug/rooms", spaceID, h.publicRooms)
+	v1.POST("/spaces/:slug/rooms", owner, spaceID, h.createRoom)
+	v1.GET("/provider/spaces/:id/rooms", owner, validID, h.ownerRooms)
+	v1.PATCH("/rooms/:id", owner, validID, h.updateRoom)
+	v1.DELETE("/rooms/:id", owner, validID, h.deactivateRoom)
+}
+
+func spaceID(c *gin.Context) {
+	c.Params = append(c.Params, gin.Param{Key: "id", Value: c.Param("slug")})
+	validID(c)
+}
+
+// manager adalah pemilik yang boleh mengubah datanya; kosong untuk admin, yang boleh mengubah space siapa pun.
+func manager(c *gin.Context) string {
+	if middleware.IsAdmin(c) {
+		return ""
+	}
+	return middleware.UserID(c)
+}
+
+var countryNames = map[string]string{"ID": "Indonesia", "AU": "Australia", "JP": "Jepang"}
+
+// countryAllowed memastikan space berada di negara akun pemiliknya. Kalau auth-service tidak menjawab, space tidak disimpan.
+func (h *spaceHandler) countryAllowed(c *gin.Context, country string) bool {
+	country = cmp.Or(strings.TrimSpace(country), models.DefaultCountry)
+	if countryNames[country] == "" {
+		return true // Ditolak SpaceInput.Validate dengan pesan yang lebih tepat.
+	}
+	registered, err := h.accounts.Country(c, middleware.UserID(c))
+	switch {
+	case err != nil:
+		slog.Error("negara akun tidak bisa dicek", "err", err)
+		response.Fail(c, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Layanan sedang tidak tersedia, coba lagi sebentar lagi")
+	case registered == "":
+		response.Fail(c, http.StatusForbidden, "COUNTRY_UNSET", "Pilih negara akun dan kirim identitas dulu sebelum mendaftarkan space")
+	case registered != country:
+		response.Fail(c, http.StatusForbidden, "COUNTRY_LOCKED", "Akun Space Owner Anda terdaftar di "+countryNames[registered]+
+			". Untuk mendaftarkan space di luar negeri, silakan buat akun baru sesuai negara tersebut.")
+	default:
+		return true
+	}
+	return false
+}
+
+func (h *spaceHandler) createSpace(c *gin.Context) {
+	var in models.SpaceInput
+	if !bind(c, &in) || !h.countryAllowed(c, in.Country) || invalid(c, in.Validate()) {
+		return
+	}
+	// Space milik admin langsung tayang: yang menyetujuinya memang admin juga.
+	live, msg := middleware.IsAdmin(c), "Space dikirim. Tayang setelah disetujui admin."
+	if live {
+		msg = "Space sudah tayang"
+	}
+	s, err := h.store.CreateSpace(c, middleware.UserID(c), makeSlug(in.Title), live, in)
+	reply(c, http.StatusCreated, msg, s, err)
+}
+
+func (h *spaceHandler) updateSpace(c *gin.Context) {
+	var in models.SpaceInput
+	if !bind(c, &in) {
+		return
+	}
+	s, err := h.store.OwnedBy(c, c.Param("id"), middleware.UserID(c))
+	if err != nil {
+		reply(c, 0, "", nil, err)
+		return
+	}
+	h.save(c, s, in)
+}
+
+// patchSpace mengubah kolom yang dikirim saja; sisanya tetap. Hasil akhirnya diperiksa dengan aturan pendaftaran.
+func (h *spaceHandler) patchSpace(c *gin.Context) {
+	s, err := h.store.OwnedBy(c, c.Param("id"), middleware.UserID(c))
+	if err != nil {
+		reply(c, 0, "", nil, err)
+		return
+	}
+	in := s.Input()
+	in.Media, in.OperatingHours = nil, nil // Daftar diganti utuh, bukan digabung per item.
+	if !bind(c, &in) {
+		return
+	}
+	if in.Media == nil {
+		in.Media = s.Media
+	}
+	if in.OperatingHours == nil {
+		in.OperatingHours = s.OperatingHours
+	}
+	h.save(c, s, in)
+}
+
+func (h *spaceHandler) save(c *gin.Context, s models.Space, in models.SpaceInput) {
+	in.Rooms = nil // Room diubah lewat /rooms/:id.
+	// Space yang sudah telanjur di negara lain tetap bisa diedit; yang dikunci adalah perpindahannya.
+	if cmp.Or(strings.TrimSpace(in.Country), models.DefaultCountry) != s.Country && !h.countryAllowed(c, in.Country) {
+		return
+	}
+	if invalid(c, in.Validate()) {
+		return
+	}
+	s, err := h.store.UpdateSpace(c, s.ID, s.ProviderID, in)
+	reply(c, http.StatusOK, "Space disimpan", s, err)
+}
+
+func (h *spaceHandler) publicRooms(c *gin.Context) {
+	s, err := h.store.ActiveByID(c, c.Param("id"))
+	reply(c, http.StatusOK, "OK", s.Rooms, err)
+}
+
+func (h *spaceHandler) ownerRooms(c *gin.Context) {
+	s, err := h.store.OwnedBy(c, c.Param("id"), manager(c))
+	if err != nil {
+		reply(c, 0, "", nil, err)
+		return
+	}
+	list, err := h.store.Rooms(c, s.ID)
+	reply(c, http.StatusOK, "OK", list, err)
+}
+
+func (h *spaceHandler) createRoom(c *gin.Context) {
+	s, err := h.store.OwnedBy(c, c.Param("id"), manager(c))
+	if err != nil {
+		reply(c, 0, "", nil, err)
+		return
+	}
+	var in models.RoomInput
+	if !bind(c, &in) || invalid(c, in.Validate(s.OperatingHours)) {
+		return
+	}
+	room, err := h.store.CreateRoom(c, s.ID, manager(c), in)
+	replyRoom(c, http.StatusCreated, "Room ditambahkan", room, err)
+}
+
+// ownedRoom memuat room beserta space-nya. false berarti error sudah dikirim; room milik orang lain dianggap tidak ada.
+func (h *spaceHandler) ownedRoom(c *gin.Context) (models.Room, models.Space, bool) {
+	room, err := h.store.Room(c, c.Param("id"))
+	var s models.Space
+	if err == nil {
+		s, err = h.store.OwnedBy(c, room.SpaceID, manager(c))
+	}
+	if err != nil {
+		reply(c, 0, "", nil, err)
+	}
+	return room, s, err == nil
+}
+
+// updateRoom mengubah kolom yang dikirim saja; sisanya tetap.
+func (h *spaceHandler) updateRoom(c *gin.Context) {
+	room, s, ok := h.ownedRoom(c)
+	if !ok {
+		return
+	}
+	in := room.Input()
+	if !bind(c, &in) || invalid(c, in.Validate(s.OperatingHours)) {
+		return
+	}
+	room, err := h.store.UpdateRoom(c, room, manager(c), in)
+	replyRoom(c, http.StatusOK, "Room disimpan", room, err)
+}
+
+func (h *spaceHandler) deactivateRoom(c *gin.Context) {
+	room, _, ok := h.ownedRoom(c)
+	if !ok {
+		return
+	}
+	in, off := room.Input(), false
+	in.IsActive = &off
+	room, err := h.store.UpdateRoom(c, room, manager(c), in)
+	replyRoom(c, http.StatusOK, "Room dinonaktifkan", room, err)
+}
+
+func replyRoom(c *gin.Context, status int, msg string, room models.Room, err error) {
+	switch {
+	case errors.Is(err, repository.ErrLastRoom):
+		response.Fail(c, http.StatusConflict, "LAST_ROOM", "Space harus punya minimal satu room aktif")
+	case errors.Is(err, repository.ErrRoomLimit):
+		response.Fail(c, http.StatusConflict, "ROOM_LIMIT", "Satu space maksimal punya 50 room")
+	default:
+		reply(c, status, msg, room, err)
+	}
+}

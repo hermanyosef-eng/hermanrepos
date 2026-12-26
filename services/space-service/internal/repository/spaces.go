@@ -56,7 +56,13 @@ const selectSpace = `
 	                 FROM space_operating_hours h WHERE h.space_id = s.id), '[]'),
 	       ` + available + `, s.latitude, s.longitude, s.google_maps_url, s.approved_at,
 	       COALESCE(s.country, 'ID'), COALESCE(s.province_state, ''), COALESCE(s.regency_district, ''), COALESCE(s.subdistrict, ''),
-	       COALESCE(s.postal_code, ''), COALESCE(s.po_box, '')
+	       COALESCE(s.postal_code, ''), COALESCE(s.po_box, ''),
+	       COALESCE((SELECT json_agg(json_build_object('id', r.id, 'space_id', r.space_id, 'name', r.name, 'category', r.category,
+	                 'description', COALESCE(r.description, ''), 'area_sqm', r.area_sqm, 'capacity', r.capacity,
+	                 'price_per_hour', r.price_per_hour, 'min_duration_hours', r.min_duration_hours,
+	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active,
+	                 'created_at', r.created_at, 'updated_at', r.updated_at) ORDER BY r.created_at, r.id)
+	                 FROM rooms r WHERE r.space_id = s.id AND r.is_active), '[]')
 	FROM spaces s JOIN categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
@@ -64,7 +70,7 @@ func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 		&s.Description, &s.AreaSqm, &s.MaxCapacity, &s.PricePerHour, &s.MinDurationHours, &s.DurationStepHours, &s.BufferMinutes,
 		&s.LocationCity, &s.Address, &s.IsActive, &s.CreatedAt, &s.Media, &s.Timezone, &s.OperatingHours, &s.IsAvailable,
 		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
-		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox)
+		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox, &s.Rooms)
 	s.Currency = models.Currency(s.Country)
 	return s, err
 }
@@ -149,13 +155,15 @@ func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
 		WHERE `+available+`
 		  AND ($1 = '' OR strpos(lower(concat_ws(' ', s.title, s.description, s.location_city, s.address,
 		                                              s.province_state, s.regency_district, s.subdistrict, c.name)), lower($1)) > 0)
-		  AND ($2 = '' OR c.slug = $2)
-		  AND s.max_capacity >= $3
-		  AND ($4 = 0 OR ($4 >= s.min_duration_hours AND ($4 - s.min_duration_hours) % s.duration_step_hours = 0))
+		  -- Satu room yang sama harus memenuhi semua syaratnya.
+		  AND EXISTS (SELECT 1 FROM rooms r WHERE r.space_id = s.id AND r.is_active
+		    AND ($2 = '' OR c.slug = $2 OR r.category = $2)
+		    AND r.capacity >= $3
+		    AND ($4 = 0 OR ($4 >= r.min_duration_hours AND ($4 - r.min_duration_hours) % r.duration_step_hours = 0))
+		    AND r.price_per_hour >= $6
+		    AND ($7::bigint = 0 OR r.price_per_hour <= $7)
+		    AND ($8 = 0 OR r.min_duration_hours <= $8))
 		  AND ($5 = '' OR lower(s.location_city) = lower($5))
-		  AND s.price_per_hour >= $6
-		  AND ($7::bigint = 0 OR s.price_per_hour <= $7)
-		  AND ($8 = 0 OR s.min_duration_hours <= $8)
 		  AND ($11 = '' OR s.country = $11)
 		ORDER BY `+cmp.Or(orderBy[f.Sort], orderBy[SortNewest])+` LIMIT $9 OFFSET $10`,
 		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset, f.Country)
@@ -179,7 +187,7 @@ func (r *Repo) AllForAdmin(ctx context.Context) ([]models.Space, error) {
 	return r.spaces(ctx, `ORDER BY s.is_active, s.created_at DESC LIMIT 200`)
 }
 
-// CreateSpace menyimpan space dan seluruh medianya dalam satu transaksi.
+// CreateSpace menyimpan space, seluruh medianya, dan room-nya dalam satu transaksi.
 func (r *Repo) CreateSpace(ctx context.Context, providerID, slug string, active bool, in models.SpaceInput) (models.Space, error) {
 	var id string
 	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
@@ -197,6 +205,7 @@ func (r *Repo) CreateSpace(ctx context.Context, providerID, slug string, active 
 			return err
 		}
 		batch := &pgx.Batch{}
+		queueRooms(batch, id, in)
 		queueMedia(batch, id, in.Media)
 		queueHours(batch, id, in.OperatingHours)
 		return tx.SendBatch(ctx, batch).Close()
@@ -208,7 +217,8 @@ func (r *Repo) CreateSpace(ctx context.Context, providerID, slug string, active 
 }
 
 // UpdateSpace mengganti seluruh isi space milik providerID. Slug dan status persetujuannya tetap,
-// jadi tautan yang sudah dibagikan masih bisa dibuka.
+// jadi tautan yang sudah dibagikan masih bisa dibuka. Kalau room aktifnya hanya satu, room itu mengikuti isian space;
+// kalau lebih, harga dan kapasitas space dihitung lagi dari room-nya.
 func (r *Repo) UpdateSpace(ctx context.Context, id, providerID string, in models.SpaceInput) (models.Space, error) {
 	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
@@ -229,6 +239,11 @@ func (r *Repo) UpdateSpace(ctx context.Context, id, providerID string, in models
 			return ErrNotFound
 		}
 		batch := &pgx.Batch{}
+		batch.Queue(`UPDATE rooms r SET category = c.slug, area_sqm = s.area_sqm, capacity = s.max_capacity, price_per_hour = s.price_per_hour,
+			min_duration_hours = s.min_duration_hours, duration_step_hours = s.duration_step_hours, buffer_minutes = s.buffer_minutes, updated_at = now()
+			FROM spaces s JOIN categories c ON c.id = s.category_id
+			WHERE r.space_id = $1 AND r.is_active AND s.id = $1 AND (SELECT count(*) FROM rooms WHERE space_id = $1 AND is_active) = 1`, id)
+		batch.Queue(syncSpace, id)
 		batch.Queue(`DELETE FROM space_media WHERE space_id = $1`, id)
 		batch.Queue(`DELETE FROM space_operating_hours WHERE space_id = $1`, id)
 		queueMedia(batch, id, in.Media)
@@ -294,8 +309,9 @@ func (r *Repo) BackfillHours(ctx context.Context) error {
 	return err
 }
 
+// OwnedBy: providerID kosong berarti admin, yang boleh membuka space siapa pun.
 func (r *Repo) OwnedBy(ctx context.Context, id, providerID string) (models.Space, error) {
-	return r.one(ctx, `WHERE s.id = $1 AND s.provider_id = $2`, id, providerID)
+	return r.one(ctx, `WHERE s.id = $1 AND ($2 = '' OR s.provider_id = NULLIF($2, '')::uuid)`, id, providerID)
 }
 
 func (r *Repo) BySlug(ctx context.Context, slug string) (models.Space, error) {

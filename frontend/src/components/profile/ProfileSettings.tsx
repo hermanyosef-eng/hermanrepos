@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { PasswordForm } from "@/components/PasswordForm";
+import { PhoneInput } from "@/components/PhoneInput";
 import { Success } from "@/components/Success";
 import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
 import { canOwnSpaces } from "@/lib/roles";
@@ -135,18 +136,7 @@ function ProfileForm({ profile, owner, uploading, onSaved }: { profile: Profile;
         <input name="email" type="email" defaultValue={profile.email} required autoComplete="email" className="glass-input" />
         {!profile.is_verified && <span className="field-hint">{t("profile.unverified")}</span>}
       </label>
-      <label className="field">
-        {t("common.phone")}
-        <input
-          name="phone"
-          type="tel"
-          defaultValue={profile.phone ?? ""}
-          maxLength={20}
-          placeholder="0812 3456 7890"
-          autoComplete="tel"
-          className="glass-input"
-        />
-      </label>
+      <PhoneInput label={t("common.phone")} country={profile.registered_country} defaultValue={profile.phone ?? ""} />
       <label className="field">
         {t("common.location")}
         <input

@@ -19,7 +19,7 @@ import { customer, render, router, stubApi, stubXHR } from "./helpers";
 const profile: Profile = {
   id: "u1", name: "Raka", username: "raka", email: "raka@test.local", location: "Bandung", phone: "0812000111", role: "customer",
   is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
-  phone_verified: true, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null,
+  phone_verified: true, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: "ID",
 };
 const kyc: Kyc = {
   id: "k1", country: "ID", document_type: "KTP", id_number: "••••••••••••0001", id_document_url: "/kyc/files/ktp.jpg", selfie_with_id_url: "/kyc/files/selfie.jpg",
@@ -158,11 +158,16 @@ describe("wizard space owner", () => {
   });
 
   test("langkah 1: nomor yang kosong diisi dulu", async () => {
-    const mock = start({ profile: { phone: null, phone_verified: false }, more: { "PATCH /users/me": { ...profile, phone_verified: false } } });
+    const mock = start({ profile: { phone: null, phone_verified: false }, more: { "PATCH /users/me": { ...profile, phone: "+62812000111", phone_verified: false } } });
+    expect(await screen.findByRole("combobox", { name: "Negara akun" })).toHaveValue("ID");
+    // Awalan nomor diperiksa saat diketik.
+    fireEvent.change(screen.getByRole("textbox", { name: "Nomor WhatsApp" }), { target: { value: "+81 90 1234 5678" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("Nomor telepon harus diawali +62 sesuai negara akun");
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: /^Nomor WhatsApp/ }).checkValidity()).toBe(false);
     fireEvent.change(await screen.findByRole("textbox", { name: "Nomor WhatsApp" }), { target: { value: "0812000111" } });
     fireEvent.click(screen.getByRole("button", { name: "Simpan nomor" }));
     expect(await screen.findByRole("button", { name: "Kirim kode" })).toBeInTheDocument();
-    expect(mock.mock.calls.some(([, init]) => init?.method === "PATCH" && init.body === JSON.stringify({ phone: "0812000111" }))).toBe(true);
+    expect(mock.mock.calls.some(([, init]) => init?.method === "PATCH" && init.body === JSON.stringify({ phone: "0812000111", registered_country: "ID" }))).toBe(true);
   });
 
   test("langkah 2: kelima foto wajib selesai diupload sebelum bisa dikirim", async () => {
@@ -192,7 +197,7 @@ describe("wizard space owner", () => {
 
   test("langkah 2: negara menentukan jenis dokumen, nomor, dan label foto", async () => {
     const sent = stubXHR();
-    start({});
+    start({ profile: { phone: null, registered_country: null, phone_verified: true, is_verified: true } });
     const country = await screen.findByRole("combobox", { name: "Negara penerbit dokumen" });
     const doc = screen.getByRole("combobox", { name: "Jenis dokumen" });
     const options = () => within(doc).getAllByRole("option").map((o) => o.textContent);
@@ -338,7 +343,7 @@ describe("admin", () => {
 
   test("verifikasi identitas co_admin membuka portal setelah terkirim", async () => {
     setSession(coAdmin);
-    stubApi({ "GET /kyc/me": kyc });
+    stubApi({ "GET /kyc/me": kyc, "GET /users/me": profile });
     render(<VerifyIdentity />);
     expect(await screen.findByRole("link", { name: "Buka portal admin" })).toHaveAttribute("href", "/admin");
   });

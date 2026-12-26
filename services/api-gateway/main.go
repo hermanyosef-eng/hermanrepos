@@ -90,7 +90,7 @@ func main() {
 			"/kyc", "/admin/kyc", "/banks", "/bank-accounts")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
-		mount(r, space, "/categories", "/cities", "/spaces", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/admin")
+		mount(r, space, "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/admin/notifications")
 		limited(r, auth, space)
 	})
@@ -264,8 +264,10 @@ func isPrivate(r *http.Request) bool {
 			return true
 		}
 	}
-	// Membuat dan mengubah space butuh login; membaca space dan mencatat kunjungan tidak.
-	return r.Method == http.MethodPatch && strings.HasPrefix(p, "/spaces/") || r.Method == http.MethodPost && strings.TrimSuffix(p, "/") == "/spaces"
+	// Membuat dan mengubah space atau room butuh login; membaca space dan mencatat kunjungan tidak.
+	p = strings.TrimSuffix(p, "/")
+	return strings.HasPrefix(p, "/rooms/") || r.Method == http.MethodPatch && strings.HasPrefix(p, "/spaces/") ||
+		r.Method == http.MethodPost && (p == "/spaces" || strings.HasPrefix(p, "/spaces/") && strings.HasSuffix(p, "/rooms"))
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

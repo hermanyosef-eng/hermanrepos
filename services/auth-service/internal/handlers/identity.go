@@ -108,6 +108,10 @@ func (h *identityHandler) submitKYC(c *gin.Context) {
 		response.Fail(c, http.StatusBadRequest, "VALIDATION", "Data belum memenuhi syarat", invalid...)
 		return
 	}
+	if errors.As(err, new(services.CountryError)) {
+		failUser(c, err)
+		return
+	}
 	replyIdentity(c, http.StatusCreated, "Data identitas dikirim", k, err)
 }
 

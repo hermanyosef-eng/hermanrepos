@@ -24,6 +24,13 @@ func TestRegisterRoleLama(t *testing.T) {
 	if errs := in.Normalize(); len(errs) != 0 || in.Role != RoleSpaceowner {
 		t.Fatalf("PROVIDER harus menjadi spaceowner: %v %q", errs, in.Role)
 	}
+	if in.RegisteredCountry != "ID" {
+		t.Fatalf("negara bawaan harus ID, dapat %q", in.RegisteredCountry)
+	}
+	in.RegisteredCountry = "US"
+	if errs := in.Normalize(); len(errs) != 1 {
+		t.Fatalf("negara di luar daftar harus ditolak: %v", errs)
+	}
 }
 
 func TestCanManage(t *testing.T) {

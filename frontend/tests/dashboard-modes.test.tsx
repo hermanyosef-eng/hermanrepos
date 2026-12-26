@@ -86,7 +86,7 @@ test("di ponsel bahasa dan tema ada di drawer", async () => {
 const base: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: "0812 3456 7890", role: "customer",
   is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
-  phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null,
+  phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: null,
 };
 
 /** Membuka profil dan mengembalikan kartu identitasnya. */

@@ -1,5 +1,6 @@
 {
   "meta": {
+    "ownerSpaceRooms": "Rooms",
     "home": "LockinSpace: book studios and creative spaces by the hour",
     "homeDescription": "Book music studios, photo studios, meeting rooms, stages and podcast rooms by the hour.",
     "auth": "Sign in or sign up",
@@ -298,6 +299,8 @@
     "declined": "Cancellation of {space} declined. The booking still stands."
   },
   "auth": {
+    "country": "Account country",
+    "countryHint": "Your phone number, ID document and spaces must all be from this country.",
     "signIn": "Sign in",
     "signUp": "Create account",
     "registerAs": "Sign up as",
@@ -518,6 +521,7 @@
     "kycAction": "Check your verification"
   },
   "spaces": {
+    "countryLocked": "Locked to your account country ({country}). Want to list a space in another country? Create a new overseas account.",
     "register": "List a space",
     "name": "Space name",
     "description": "Description",
@@ -791,6 +795,12 @@
     "faqs": "FAQ & Help"
   },
   "errors": {
+    "ROOM_NOT_FOUND": "This room is no longer available. Choose another room.",
+    "ROOM_REQUIRED": "Choose a room first",
+    "LAST_ROOM": "A space needs at least one active room",
+    "ROOM_LIMIT": "A space can have up to 50 rooms",
+    "COUNTRY_LOCKED": "You can only list spaces in your account’s country. To list a space abroad, create a new account for that country.",
+    "COUNTRY_UNSET": "Choose your account country and submit your ID before listing a space",
     "BANNER_SCHEDULE": "The expiration date must be after the start time",
     "BANNER_TOO_SMALL": "Banner images must be at least 1200 × 400 px",
     "BANNER_TYPE": "Banner images must be JPG, PNG or WebP",
@@ -868,6 +878,11 @@
     "PROFILE_COMPLETED": "This profile is already complete"
   },
   "rules": {
+    "phoneCountry": "The phone number must start with +{a} to match your account country",
+    "accountCountry": "The account country must be Indonesia, Australia or Japan",
+    "documentAccountCountry": "The document must be from the same country as your account",
+    "countryFixed": "The account country can’t be changed any more. Create a new account for another country.",
+    "roomName": "The room name must be 2 to 120 characters",
     "bannerTitle": "Banner title must be 1 to 160 characters",
     "bannerLink": "The link must start with https://, http:// or /",
     "coAdminLimit": "Co-admins can’t manage other admin accounts. Ask a superadmin to do it.",
@@ -938,6 +953,8 @@
     "accountOnlyDigits": "The account number can only contain digits"
   },
   "onboarding": {
+    "phone": "Phone number",
+    "countryLocked": "Follows your account country.",
     "intro": "Four steps before you can rent out your space. You can leave and come back; finished steps stay saved.",
     "introOwner": "Finish these steps to receive payouts from your bookings.",
     "loading": "Loading your progress…",
@@ -1116,5 +1133,32 @@
         }
       ]
     }
+  },
+  "rooms": {
+    "title": "Rooms in this space",
+    "intro": "Only one room? Leave this empty. Add rooms here if each one is booked separately, or do it later under Manage rooms.",
+    "sharedRules": "The duration and gap rules above apply to every room. You can change them per room later.",
+    "managedNote": "Add rooms or change each room’s price and capacity.",
+    "add": "Add room",
+    "name": "Room name",
+    "nameExample": "Room A - Podcast",
+    "number": "Room {number}",
+    "area": "Area (m², optional)",
+    "description": "Description (optional)",
+    "count": "{count, plural, one {# Room} other {# Rooms}}",
+    "from": "From {price}/hour",
+    "manage": "Manage rooms",
+    "manageOf": "Manage rooms of {title}",
+    "loading": "Loading rooms…",
+    "choose": "Choose a room",
+    "active": "Active",
+    "inactive": "Inactive",
+    "deactivate": "Deactivate",
+    "deactivateItem": "Deactivate {name}",
+    "activate": "Activate",
+    "activateItem": "Activate {name}",
+    "saved": "{name} is saved.",
+    "deactivated": "{name} can’t be booked any more. Existing bookings stay.",
+    "activated": "{name} can be booked again."
   }
 }

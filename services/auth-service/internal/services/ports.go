@@ -9,7 +9,7 @@ import (
 
 // Store adalah penyimpanan akun dan undangan. Implementasinya repository.Users; unit test memakai mock.
 type Store interface {
-	Create(ctx context.Context, name, username, email, hash, role string) (models.User, error)
+	Create(ctx context.Context, name, username, email, hash, role, country string) (models.User, error)
 	SeedUser(ctx context.Context, id, name, email, hash, role string) error
 	SeedAccount(ctx context.Context, name, username, email, hash, role string) (bool, error)
 	ByLogin(ctx context.Context, login string) (models.User, error)

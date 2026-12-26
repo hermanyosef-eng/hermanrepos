@@ -74,11 +74,11 @@ func TestCustomerMenjadiSpaceowner(t *testing.T) {
 
 func uploadAvatar(t *testing.T, token, name string, content []byte) (int, envelope) {
 	t.Helper()
-	return uploadFile(t, "/users/me/avatar", token, name, content)
+	return uploadFile(t, gatewayURL, "/users/me/avatar", token, name, content)
 }
 
-// uploadFile mengirim satu file lewat gateway.
-func uploadFile(t *testing.T, path, token, name string, content []byte) (int, envelope) {
+// uploadFile mengirim satu file ke gateway atau langsung ke service-nya.
+func uploadFile(t *testing.T, base, path, token, name string, content []byte) (int, envelope) {
 	t.Helper()
 	var buf bytes.Buffer
 	form := multipart.NewWriter(&buf)
@@ -86,7 +86,7 @@ func uploadFile(t *testing.T, path, token, name string, content []byte) (int, en
 	require.NoError(t, err)
 	_, _ = part.Write(content)
 	require.NoError(t, form.Close())
-	req, err := http.NewRequest(http.MethodPost, gatewayURL+"/api/v1"+path, &buf)
+	req, err := http.NewRequest(http.MethodPost, base+"/api/v1"+path, &buf)
 	require.NoError(t, err)
 	req.Header.Set("Content-Type", form.FormDataContentType())
 	req.Header.Set("Authorization", "Bearer "+token)

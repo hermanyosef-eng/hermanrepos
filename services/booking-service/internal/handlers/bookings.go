@@ -56,14 +56,15 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 func (h *Handler) create(c *gin.Context) {
 	var in struct {
 		SpaceID   string    `json:"space_id" binding:"required,max=36"`
+		RoomID    string    `json:"room_id" binding:"max=36"` // boleh kosong kalau space-nya punya satu room
 		StartTime time.Time `json:"start_time"`
 		EndTime   time.Time `json:"end_time"`
 	}
-	if err := c.ShouldBindJSON(&in); err != nil || !uuidRe.MatchString(in.SpaceID) {
+	if err := c.ShouldBindJSON(&in); err != nil || !uuidRe.MatchString(in.SpaceID) || !optionalID(in.RoomID) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "space_id, start_time, dan end_time (RFC 3339) wajib diisi")
 		return
 	}
-	out, err := h.svc.Create(c, middleware.UserID(c), in.SpaceID, in.StartTime, in.EndTime)
+	out, err := h.svc.Create(c, middleware.UserID(c), in.SpaceID, in.RoomID, in.StartTime, in.EndTime)
 	var rule services.RuleError
 	switch {
 	case err == nil:
@@ -74,6 +75,10 @@ func (h *Handler) create(c *gin.Context) {
 		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
 	case errors.Is(err, services.ErrSpaceInactive):
 		response.Fail(c, http.StatusForbidden, "SPACE_INACTIVE", "Space sedang tidak aktif")
+	case errors.Is(err, models.ErrRoomNotFound):
+		response.Fail(c, http.StatusNotFound, "ROOM_NOT_FOUND", "Room tidak ditemukan atau sudah dinonaktifkan")
+	case errors.Is(err, models.ErrRoomRequired):
+		response.Fail(c, http.StatusUnprocessableEntity, "ROOM_REQUIRED", "Space ini punya beberapa room. Pilih salah satu dulu.")
 	case errors.Is(err, services.ErrOwnSpace):
 		response.Fail(c, http.StatusForbidden, "OWN_SPACE", "Ini space milikmu sendiri")
 	case errors.Is(err, services.ErrRenterInactive):
@@ -112,7 +117,12 @@ func (h *Handler) availability(c *gin.Context) {
 		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
 		return
 	}
-	out, err := h.svc.Availability(c, id, c.Query("date"), hours)
+	roomID := c.Query("room_id")
+	if !optionalID(roomID) {
+		response.Fail(c, http.StatusNotFound, "ROOM_NOT_FOUND", "Room tidak ditemukan atau sudah dinonaktifkan")
+		return
+	}
+	out, err := h.svc.Availability(c, id, roomID, c.Query("date"), hours)
 	var rule services.RuleError
 	switch {
 	case err == nil:
@@ -123,12 +133,18 @@ func (h *Handler) availability(c *gin.Context) {
 		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
 	case errors.Is(err, services.ErrSpaceInactive):
 		response.Fail(c, http.StatusForbidden, "SPACE_INACTIVE", "Space sedang tidak aktif")
+	case errors.Is(err, models.ErrRoomNotFound):
+		response.Fail(c, http.StatusNotFound, "ROOM_NOT_FOUND", "Room tidak ditemukan atau sudah dinonaktifkan")
+	case errors.Is(err, models.ErrRoomRequired):
+		response.Fail(c, http.StatusUnprocessableEntity, "ROOM_REQUIRED", "Space ini punya beberapa room. Pilih salah satu dulu.")
 	default:
 		response.Internal(c, err)
 	}
 }
 
-// availableSpaces dipakai space-service untuk menyaring hasil pencarian per tanggal.
+func optionalID(id string) bool { return id == "" || uuidRe.MatchString(id) }
+
+// availableSpaces dipakai space-service untuk menyaring hasil pencarian per tanggal. Tiap entri di spaces adalah satu room.
 func (h *Handler) availableSpaces(c *gin.Context) {
 	var in struct {
 		Date     string              `json:"date"`
@@ -140,7 +156,7 @@ func (h *Handler) availableSpaces(c *gin.Context) {
 		return
 	}
 	if in.Duration > models.MaxDurationHours {
-		response.OK(c, http.StatusOK, "OK", gin.H{"space_ids": []string{}})
+		response.OK(c, http.StatusOK, "OK", gin.H{"room_ids": []string{}})
 		return
 	}
 	ids, err := h.svc.AvailableSpaces(c, in.Spaces, in.Date, in.Duration)
@@ -148,7 +164,7 @@ func (h *Handler) availableSpaces(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
-	response.OK(c, http.StatusOK, "OK", gin.H{"space_ids": ids})
+	response.OK(c, http.StatusOK, "OK", gin.H{"room_ids": ids})
 }
 
 func (h *Handler) webhook(c *gin.Context) {

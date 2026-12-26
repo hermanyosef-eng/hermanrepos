@@ -52,14 +52,18 @@ type Created struct {
 	ExpiresAt  time.Time      `json:"expires_at"`
 }
 
-// Create: ambil aturan space -> validasi durasi dan jam operasional -> kunci slot -> buat tagihan.
-func (s *Bookings) Create(ctx context.Context, renterID, spaceID string, start, end time.Time) (Created, error) {
+// Create: ambil aturan space dan room -> validasi durasi dan jam operasional -> kunci slot -> buat tagihan.
+func (s *Bookings) Create(ctx context.Context, renterID, spaceID, roomID string, start, end time.Time) (Created, error) {
 	space, err := s.fetchSpace(ctx, spaceID)
 	if err != nil {
 		return Created{}, err
 	}
 	if space.OwnerID == renterID {
 		return Created{}, ErrOwnSpace
+	}
+	room, err := space.ForRoom(roomID)
+	if err != nil {
+		return Created{}, err
 	}
 	// Sesi yang baru dinonaktifkan bisa lolos dari gateway selama beberapa detik, jadi statusnya dicek lagi di sini.
 	renter, err := s.users(ctx, renterID)
@@ -69,18 +73,18 @@ func (s *Bookings) Create(ctx context.Context, renterID, spaceID string, start, 
 	if !renter[renterID].IsActive {
 		return Created{}, ErrRenterInactive
 	}
-	hours, err := models.DurationHours(start, end, time.Now(), space)
+	hours, err := models.DurationHours(start, end, time.Now(), room)
 	if err != nil {
 		return Created{}, RuleError{err.Error()}
 	}
-	if err := space.CheckOpen(start, end); err != nil {
+	if err := room.CheckOpen(start, end); err != nil {
 		return Created{}, RuleError{err.Error()}
 	}
 	b, err := s.repo.Create(ctx, models.Booking{
-		SpaceID: space.ID, SpaceTitle: space.Title, RenterID: renterID, StartTime: start, EndTime: end,
-		DurationHours: hours, TotalPrice: models.TotalPrice(hours, space.PricePerHour),
+		SpaceID: space.ID, RoomID: room.ID, SpaceTitle: room.Title, RenterID: renterID, StartTime: start, EndTime: end,
+		DurationHours: hours, TotalPrice: models.TotalPrice(hours, room.PricePerHour),
 		Currency: space.Currency, Timezone: space.Timezone,
-	}, space.Buffer())
+	}, room.Buffer())
 	if err != nil {
 		return Created{}, err
 	}
@@ -166,6 +170,7 @@ func (s *Bookings) Mine(ctx context.Context, renterID string) ([]models.MyBookin
 // Availability adalah jawaban GET /spaces/:id/availability. Jam buka kosong berarti tutup.
 type Availability struct {
 	SpaceID       string              `json:"space_id"`
+	RoomID        string              `json:"room_id"`
 	Date          string              `json:"date"`
 	Timezone      string              `json:"timezone"`
 	IsClosed      bool                `json:"is_closed"`
@@ -177,25 +182,29 @@ type Availability struct {
 	Slots         []models.SlotOption `json:"slots"`
 }
 
-// Availability menyusun slot satu space. hours 0 berarti durasi minimal space.
-func (s *Bookings) Availability(ctx context.Context, spaceID, date string, hours int) (Availability, error) {
+// Availability menyusun slot satu room. roomID boleh kosong kalau space-nya punya satu room, dan hours 0 berarti durasi minimalnya.
+func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date string, hours int) (Availability, error) {
 	space, err := s.fetchSpace(ctx, spaceID)
 	if err != nil {
 		return Availability{}, err
 	}
-	if hours == 0 {
-		hours = space.MinDurationHours
+	room, err := space.ForRoom(roomID)
+	if err != nil {
+		return Availability{}, err
 	}
-	if err := space.CheckDuration(hours); err != nil {
+	if hours == 0 {
+		hours = room.MinDurationHours
+	}
+	if err := room.CheckDuration(hours); err != nil {
 		return Availability{}, RuleError{err.Error()}
 	}
-	slots, err := s.slots(ctx, []models.SpaceRules{space}, date, hours)
+	slots, err := s.slots(ctx, []models.SpaceRules{room}, date, hours)
 	if err != nil {
 		return Availability{}, err
 	}
 	out := Availability{
-		SpaceID: space.ID, Date: date, Timezone: space.Timezone, IsClosed: true, DurationHours: hours,
-		TotalPrice: models.TotalPrice(hours, space.PricePerHour), Currency: space.Currency, Slots: slots[space.ID],
+		SpaceID: space.ID, RoomID: room.ID, Date: date, Timezone: space.Timezone, IsClosed: true, DurationHours: hours,
+		TotalPrice: models.TotalPrice(hours, room.PricePerHour), Currency: space.Currency, Slots: slots[room.ID],
 	}
 	day, _ := time.Parse(time.DateOnly, date) // Sudah divalidasi di s.slots.
 	if h := space.HoursOn(day); h != nil {
@@ -204,7 +213,7 @@ func (s *Bookings) Availability(ctx context.Context, spaceID, date string, hours
 	return out, nil
 }
 
-// AvailableSpaces mengembalikan ID space yang masih punya minimal satu slot kosong pada date.
+// AvailableSpaces mengembalikan ID yang masih punya minimal satu slot kosong pada date. space-service mengirim satu entri per room, dengan ID room.
 func (s *Bookings) AvailableSpaces(ctx context.Context, spaces []models.SpaceRules, date string, hours int) ([]string, error) {
 	slots, err := s.slots(ctx, spaces, date, hours)
 	if err != nil {

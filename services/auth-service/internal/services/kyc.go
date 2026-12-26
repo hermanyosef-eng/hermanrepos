@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"os"
@@ -13,6 +14,7 @@ import (
 
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
+	"lockinspace/auth-service/internal/repository"
 )
 
 const (
@@ -94,6 +96,19 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 	if errs := in.Normalize(); len(errs) > 0 {
 		return models.KYC{}, InvalidError(errs)
 	}
+	if in.Phone == "" {
+		in.Phone = savedPhone(u)
+	}
+	if in.Phone == "" {
+		return models.KYC{}, InvalidError{models.PhoneRequired}
+	}
+	if c := deref(u.RegisteredCountry); c != "" && c != in.Country {
+		return models.KYC{}, CountryError(models.DocCountryRule)
+	}
+	phone, unchanged, err := phoneFor(in.Country, in.Phone, u)
+	if err != nil {
+		return models.KYC{}, err
+	}
 	for _, name := range in.Files() {
 		m := kycNameRe.FindStringSubmatch(name)
 		if m == nil || m[1] != userID {
@@ -108,7 +123,9 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 	for _, name := range in.Photo360 {
 		k.Photo360URL = append(k.Photo360URL, KYCFilePath+name)
 	}
-	if k, err = s.store.CreateKYC(ctx, k); err != nil {
+	if k, err = s.store.CreateKYC(ctx, k, phone, unchanged); errors.Is(err, repository.ErrCountryChanged) {
+		return k, CountryError(models.DocCountryRule)
+	} else if err != nil {
 		return k, err
 	}
 	if _, err := s.pruneKYCFiles(ctx, userID, 0); err != nil {

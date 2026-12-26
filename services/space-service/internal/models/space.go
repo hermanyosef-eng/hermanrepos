@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -73,6 +74,9 @@ type Space struct {
 	// ApprovedAt kosong berarti belum pernah disetujui. Kalau terisi tetapi IsActive false, space diturunkan admin.
 	ApprovedAt *time.Time `json:"approved_at"`
 
+	// Rooms berisi room yang aktif. Harga, kapasitas, dan durasi minimal di atas adalah yang termurah, terbesar, dan tersingkat.
+	Rooms []Room `json:"rooms"`
+
 	// Owner hanya diisi di halaman detail, dan kosong kalau auth-service tidak menjawab.
 	Owner *Owner `json:"owner,omitempty"`
 }
@@ -118,6 +122,9 @@ type SpaceInput struct {
 
 	Timezone       string           `json:"timezone" binding:"max=40"`
 	OperatingHours []OperatingHours `json:"operating_hours" binding:"max=50,dive"`
+
+	// Rooms hanya dibaca saat space didaftarkan. Kalau kosong, satu room default dibuat dari isian di atas.
+	Rooms []RoomInput `json:"rooms" binding:"max=20,dive"`
 }
 
 // Input adalah isi space sekarang dalam bentuk formulir, dasar untuk perubahan sebagian.
@@ -141,6 +148,16 @@ func (in *SpaceInput) Validate() []string {
 	for _, s := range []*string{&in.Title, &in.Description, &in.LocationCity, &in.Address} {
 		*s = strings.TrimSpace(*s)
 	}
+	for i := range in.Rooms {
+		for _, msg := range in.Rooms[i].Validate(in.OperatingHours) {
+			if !slices.Contains(errs, msg) {
+				errs = append(errs, msg)
+			}
+		}
+	}
+	if len(in.Rooms) > 0 {
+		in.summarize()
+	}
 	if in.DurationStepHours == 0 {
 		in.DurationStepHours = 1
 	}
@@ -155,18 +172,18 @@ func (in *SpaceInput) Validate() []string {
 	check(n >= 3 && n <= 100, "Judul harus 3 sampai 100 karakter")
 	check(in.Description != "", "Deskripsi wajib diisi")
 	check(IsUUID(in.CategoryID), "Kategori wajib dipilih")
-	check(in.AreaSqm > 0 && in.AreaSqm < 1_000_000, "Luas ruangan (m²) harus lebih dari 0")
-	check(in.MaxCapacity > 0 && in.MaxCapacity <= 100_000, "Kapasitas harus 1 sampai 100.000 orang")
-	check(in.PricePerHour > 0 && in.PricePerHour <= 1_000_000_000, "Harga per jam harus lebih dari 0 dan maksimal 1 miliar")
-	check(in.MinDurationHours >= 1 && in.MinDurationHours <= 24, "Durasi minimal harus 1 sampai 24 jam")
-	check(in.DurationStepHours >= 1 && in.DurationStepHours <= 24, "Kelipatan durasi harus 1 sampai 24 jam")
-	check(in.BufferMinutes >= 0 && in.BufferMinutes <= MaxBufferMinutes, "Jeda antar booking harus 0 sampai 240 menit")
+	check(validArea(in.AreaSqm), areaRule)
+	if len(in.Rooms) == 0 { // Dengan daftar room, nilainya sudah diperiksa per room.
+		errs = append(errs, bookingRules(in.MaxCapacity, in.PricePerHour, in.MinDurationHours, in.DurationStepHours, in.BufferMinutes)...)
+	}
 	errs = append(errs, region...)
 	check(in.LocationCity != "" || len(region) > 0, "Kota wajib diisi")
 	check(in.Address != "", "Alamat wajib diisi")
 	errs = append(errs, in.Location.Validate()...)
 	check(ValidTimezone(in.Country, in.Timezone), "Zona waktu tidak sesuai dengan negara space")
-	errs = append(errs, ValidateHours(in.OperatingHours, in.MinDurationHours)...)
+	if len(in.Rooms) == 0 {
+		errs = append(errs, ValidateHours(in.OperatingHours, in.MinDurationHours)...)
+	}
 	return append(errs, ValidateMedia(in.Media)...)
 }
 

@@ -23,28 +23,32 @@ type Users struct{ pool *pgxpool.Pool }
 func NewUsers(pool *pgxpool.Pool) *Users { return &Users{pool} }
 
 // latestKYC hanya bisa dipakai di query yang memuat tabel users tanpa alias.
-const latestKYC = `(SELECT k.status FROM kyc_verifications k WHERE k.user_id = users.id ORDER BY k.submitted_at DESC LIMIT 1)`
+const (
+	latestKYC        = `(SELECT k.status FROM kyc_verifications k WHERE k.user_id = users.id ORDER BY k.submitted_at DESC LIMIT 1)`
+	latestKYCCountry = `(SELECT k.country FROM kyc_verifications k WHERE k.user_id = users.id ORDER BY k.submitted_at DESC LIMIT 1)`
+)
 
 const columns = `id::text, full_name, username, email, password_hash, role, is_verified, created_at,
 	phone, location, password_changed_at, is_active, is_spaceowner, business_name, avatar_url,
-	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, ` + latestKYC
+	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, registered_country, ` + latestKYC + `, ` + latestKYCCountry
 
 func scan(row pgx.Row) (models.User, error) {
 	var u models.User
 	err := row.Scan(&u.ID, &u.FullName, &u.Username, &u.Email, &u.PasswordHash, &u.Role, &u.IsVerified, &u.CreatedAt,
 		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.BusinessName, &u.AvatarURL,
-		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.KYCStatus)
+		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
 	return u, err
 }
 
-func (r *Users) Create(ctx context.Context, name, username, email, hash, role string) (models.User, error) {
+// Create: country kosong berarti belum dipilih.
+func (r *Users) Create(ctx context.Context, name, username, email, hash, role, country string) (models.User, error) {
 	u, err := scan(r.pool.QueryRow(ctx,
-		`INSERT INTO users (full_name, username, email, password_hash, role, is_spaceowner, profile_completed)
-		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, $5::text <> 'customer', true) RETURNING `+columns,
-		name, username, email, hash, role))
+		`INSERT INTO users (full_name, username, email, password_hash, role, is_spaceowner, profile_completed, registered_country)
+		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, $5::text <> 'customer', true, NULLIF($6, '')) RETURNING `+columns,
+		name, username, email, hash, role, country))
 	return u, uniqueErr(err)
 }
 
@@ -78,16 +82,16 @@ func (r *Users) MarkVerified(ctx context.Context, id, email string) error {
 // SeedUser membuat akun demo dengan ID tetap. Akun yang sudah ada tidak diubah.
 func (r *Users) SeedUser(ctx context.Context, id, name, email, hash, role string) error {
 	_, err := r.pool.Exec(ctx,
-		`INSERT INTO users (id, full_name, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner)
-		 VALUES ($1, $2, $3, $4, $5, true, now(), true, $5::text <> 'customer') ON CONFLICT DO NOTHING`, id, name, email, hash, role)
+		`INSERT INTO users (id, full_name, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner, registered_country)
+		 VALUES ($1, $2, $3, $4, $5, true, now(), true, $5::text <> 'customer', CASE WHEN $5::text <> 'customer' THEN 'ID' END) ON CONFLICT DO NOTHING`, id, name, email, hash, role)
 	return err
 }
 
 // SeedAccount membuat akun jika email dan username-nya belum ada. Akun yang sudah ada tidak diubah.
 func (r *Users) SeedAccount(ctx context.Context, name, username, email, hash, role string) (bool, error) {
 	tag, err := r.pool.Exec(ctx,
-		`INSERT INTO users (full_name, username, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner)
-		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, true, now(), true, $5::text <> 'customer') ON CONFLICT DO NOTHING`, name, username, email, hash, role)
+		`INSERT INTO users (full_name, username, email, password_hash, role, is_verified, email_verified_at, profile_completed, is_spaceowner, registered_country)
+		 VALUES ($1, NULLIF($2, ''), $3, $4, $5, true, now(), true, $5::text <> 'customer', CASE WHEN $5::text <> 'customer' THEN 'ID' END) ON CONFLICT DO NOTHING`, name, username, email, hash, role)
 	return tag.RowsAffected() == 1, err
 }
 
@@ -119,9 +123,11 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 		   username    = CASE WHEN $6::text IS NULL THEN username ELSE NULLIF($6, '') END,
 		   is_spaceowner = CASE WHEN COALESCE($7, role) = role THEN is_spaceowner ELSE $7 <> 'customer' END,
 		   role        = COALESCE($7, role),
-		   business_name = CASE WHEN $8::text IS NULL THEN business_name ELSE NULLIF($8, '') END
+		   business_name = CASE WHEN $8::text IS NULL THEN business_name ELSE NULLIF($8, '') END,
+		   -- Spaceowner selalu punya negara; default-nya ID, sama dengan pendaftaran lewat API.
+		   registered_country = COALESCE($9, registered_country, CASE WHEN $7 = 'spaceowner' THEN 'ID' END)
 		 WHERE id = $1 RETURNING `+columns,
-		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.BusinessName))
+		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.BusinessName, in.RegisteredCountry))
 	return u, uniqueErr(err)
 }
 
@@ -129,9 +135,10 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 func (r *Users) BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (models.User, error) {
 	return scan(r.pool.QueryRow(ctx,
 		`UPDATE users SET is_spaceowner = true, business_name = $2,
-		   phone_verified_at = CASE WHEN phone = COALESCE(NULLIF($4, ''), phone) THEN phone_verified_at END,
+		   phone_verified_at = CASE WHEN $5 THEN phone_verified_at END,
+		   registered_country = COALESCE(registered_country, `+latestKYCCountry+`),
 		   location = COALESCE(NULLIF($3, ''), location), phone = COALESCE(NULLIF($4, ''), phone)
-		 WHERE id = $1 AND is_active RETURNING `+columns, id, in.BusinessName, in.Location, in.Phone))
+		 WHERE id = $1 AND is_active RETURNING `+columns, id, in.BusinessName, in.Location, in.Phone, in.PhoneUnchanged))
 }
 
 // SetAvatar mengganti foto profil (nil berarti dihapus) dan mengembalikan URL yang lama.
@@ -169,7 +176,7 @@ func (r *Users) SetActive(ctx context.Context, id string, active bool, sync func
 // Lookup mengembalikan data ringkas untuk service lain. ID yang tidak ada dilewati.
 func (r *Users) Lookup(ctx context.Context, ids []string) ([]models.UserSummary, error) {
 	rows, err := r.pool.Query(ctx, `SELECT id::text, full_name, is_active, business_name, avatar_url,
-		   role = 'superadmin' OR COALESCE(`+latestKYC+` = 'VERIFIED', false) FROM users WHERE id = ANY($1::uuid[])`, ids)
+		   role = 'superadmin' OR COALESCE(`+latestKYC+` = 'VERIFIED', false), registered_country FROM users WHERE id = ANY($1::uuid[])`, ids)
 	if err != nil {
 		return nil, err
 	}

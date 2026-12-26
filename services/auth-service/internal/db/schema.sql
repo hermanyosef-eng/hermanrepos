@@ -218,6 +218,19 @@ CREATE INDEX IF NOT EXISTS kyc_verifications_status_idx ON kyc_verifications (st
 -- Pengajuan baru hanya boleh setelah yang lama ditolak.
 CREATE UNIQUE INDEX IF NOT EXISTS kyc_verifications_one_active ON kyc_verifications (user_id) WHERE status <> 'REJECTED';
 
+-- Negara akun mengunci nomor telepon, dokumen identitas, dan semua space miliknya. NULL berarti belum dipilih.
+-- Isian awal hanya sekali: akun space owner memakai negara KYC terakhirnya, atau ID.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'registered_country') THEN
+        ALTER TABLE users ADD COLUMN registered_country varchar(8) CHECK (registered_country IN ('ID', 'AU', 'JP'));
+        UPDATE users u SET registered_country = COALESCE(
+            (SELECT k.country FROM kyc_verifications k WHERE k.user_id = u.id ORDER BY k.status = 'REJECTED', k.submitted_at DESC LIMIT 1), 'ID')
+        WHERE u.is_spaceowner OR EXISTS (SELECT 1 FROM kyc_verifications k WHERE k.user_id = u.id AND k.status <> 'REJECTED');
+    END IF;
+END $$;
+
 -- code_hash adalah HMAC-SHA256. Hash biasa untuk 6 digit bisa ditebak dari isi database.
 CREATE TABLE IF NOT EXISTS otp_verifications (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),

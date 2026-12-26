@@ -17,12 +17,13 @@ import (
 )
 
 func TestBecomeSpaceowner(t *testing.T) {
-	phone, city := "0812 3456 7890", "Bandung"
-	full := models.SpaceownerInput{BusinessName: "Studio Raka", Location: city, Phone: phone}
+	phone, city, indonesia, japan := "0812 3456 7890", "Bandung", "ID", "JP"
+	full := models.SpaceownerInput{BusinessName: "Studio Raka", Location: city, Phone: "+6281234567890", PhoneUnchanged: true}
 
 	pending := models.KYCPending
 	ready := user("u1", models.RoleCustomer, true)
 	ready.Phone, ready.IsVerified, ready.PhoneVerified, ready.KYCStatus = &phone, true, true, &pending
+	ready.RegisteredCountry, ready.KYCCountry = &indonesia, &indonesia
 
 	t.Run("customer naik tanpa kehilangan role customer", func(t *testing.T) {
 		a, store, _ := newAuth(t, config.Config{})
@@ -49,7 +50,7 @@ func TestBecomeSpaceowner(t *testing.T) {
 		a, store, _ := newAuth(t, config.Config{})
 		in := models.SpaceownerInput{BusinessName: "Studio Raka"}
 		store.On("ByID", "u1").Return(saved, nil)
-		store.On("BecomeSpaceowner", "u1", in).Return(saved, nil)
+		store.On("BecomeSpaceowner", "u1", models.SpaceownerInput{BusinessName: "Studio Raka", Phone: "+6281234567890", PhoneUnchanged: true}).Return(saved, nil)
 		_, err := a.BecomeSpaceowner(t.Context(), "u1", in)
 		assert.NoError(t, err)
 	})
@@ -93,12 +94,56 @@ func TestBecomeSpaceowner(t *testing.T) {
 			assert.ErrorIs(t, err, tc.want)
 		})
 	}
+	for name, change := range map[string]func(*models.User){
+		"nomor +62 di akun Jepang":     func(u *models.User) { u.RegisteredCountry, u.KYCCountry = &japan, &japan },
+		"dokumen Jepang di akun ID": func(u *models.User) { u.KYCCountry = &japan },
+	} {
+		t.Run(name, func(t *testing.T) {
+			a, store, _ := newAuth(t, config.Config{})
+			u := saved
+			change(&u)
+			store.On("ByID", "u1").Return(u, nil)
+			_, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{BusinessName: "Studio"})
+			assert.ErrorAs(t, err, new(CountryError))
+		})
+	}
 	t.Run("akun nonaktif", func(t *testing.T) {
 		a, store, _ := newAuth(t, config.Config{})
 		store.On("ByID", "u1").Return(user("u1", models.RoleCustomer, false), nil)
 		_, err := a.BecomeSpaceowner(t.Context(), "u1", full)
 		assert.ErrorIs(t, err, ErrInactive)
 	})
+}
+
+func TestNegaraAkunDiProfil(t *testing.T) {
+	p := func(s string) *string { return &s }
+	pending := models.KYCPending
+	for name, tc := range map[string]struct {
+		user      models.User
+		in        models.ProfileInput
+		wantPhone *string
+		rejected  bool
+	}{
+		"memilih negara dan nomor":     {models.User{}, models.ProfileInput{RegisteredCountry: p("AU"), Phone: p("0412 345 678")}, p("+61412345678"), false},
+		"nomor negara lain":            {models.User{}, models.ProfileInput{RegisteredCountry: p("JP"), Phone: p("+62 812 3456 7890")}, nil, true},
+		"nomor lama tidak cocok":       {models.User{Phone: p("0812 3456 7890")}, models.ProfileInput{RegisteredCountry: p("AU")}, nil, true},
+		"ganti sebelum kirim dokumen":  {models.User{RegisteredCountry: p("ID")}, models.ProfileInput{RegisteredCountry: p("JP"), Phone: p("09012345678")}, p("+819012345678"), false},
+		"ganti setelah kirim dokumen":  {models.User{RegisteredCountry: p("ID"), KYCStatus: &pending}, models.ProfileInput{RegisteredCountry: p("JP")}, nil, true},
+		"ganti setelah jadi owner":     {models.User{RegisteredCountry: p("ID"), IsSpaceowner: true}, models.ProfileInput{RegisteredCountry: p("JP")}, nil, true},
+		"nomor sama, penulisan beda":   {models.User{RegisteredCountry: p("ID"), Phone: p("0812 3456 7890")}, models.ProfileInput{Phone: p("+62 812-3456-7890")}, nil, false},
+		"nomor lama dikirim apa adanya": {models.User{RegisteredCountry: p("ID"), Phone: p("+1 555 0100 22")}, models.ProfileInput{Phone: p("+1 555 0100 22")}, p("+1 555 0100 22"), false},
+		"customer tanpa negara bebas":  {models.User{}, models.ProfileInput{Phone: p("+1 555 0100 22")}, p("+1 555 0100 22"), false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := lockProfile(tc.user, &tc.in)
+			if tc.rejected {
+				assert.ErrorAs(t, err, new(CountryError))
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantPhone, tc.in.Phone)
+		})
+	}
 }
 
 func TestCheckAccessModeSpaceowner(t *testing.T) {

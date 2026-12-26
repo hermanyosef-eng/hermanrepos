@@ -80,7 +80,7 @@ test("space baru: media diupload, dikirim, lalu kembali ke daftar dengan toast",
   const sent = stubXHR();
   URL.createObjectURL = vi.fn(() => "blob:x");
   URL.revokeObjectURL = vi.fn();
-  const api = stubApi({ ...SHELL, "GET /categories": categories, "POST /provider/spaces": space });
+  const api = stubApi({ ...SHELL, "GET /categories": categories, "GET /users/me": { registered_country: "ID" }, "POST /provider/spaces": space });
   render(<Providers><OwnerShell><SpaceForm /></OwnerShell></Providers>);
   expect(await screen.findByRole("link", { name: "Kembali ke Spaces saya" })).toHaveAttribute("href", "/owner/spaces");
   for (const name of ["Informasi dasar", "Lokasi & alamat", "Kapasitas, harga & aturan", "Jam operasional & media"]) {
@@ -88,7 +88,7 @@ test("space baru: media diupload, dikirim, lalu kembali ke daftar dengan toast",
   }
   const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
   fill("Nama space", "Ruang Baru");
-  fill("Kategori", "k1");
+  fireEvent.change(screen.getAllByLabelText("Kategori")[0], { target: { value: "k1" } });
   fill("Deskripsi", "Studio");
   fill("Provinsi", "Jawa Barat");
   fill("Kabupaten / Kota", "Kota Bandung");
@@ -98,6 +98,23 @@ test("space baru: media diupload, dikirim, lalu kembali ke daftar dengan toast",
   fill("Luas (m²)", "20");
   fill("Kapasitas (orang)", "6");
   fill("Harga per jam (Rp)", "90000");
+  // Room pertama menggantikan kapasitas dan harga space.
+  const add = screen.getByRole("button", { name: "Tambah room" });
+  fireEvent.click(add);
+  expect(screen.getAllByLabelText("Kapasitas (orang)")).toHaveLength(1);
+  fill("Nama room", "Room A");
+  fill("Kapasitas (orang)", "4");
+  fill("Luas (m², opsional)", "12.5");
+  fill("Harga per jam (Rp)", "50000");
+  fireEvent.click(add);
+  const second = screen.getByRole("group", { name: "Room 2" });
+  fireEvent.change(within(second).getByLabelText("Nama room"), { target: { value: "Room B" } });
+  fireEvent.change(within(second).getByLabelText("Kategori"), { target: { value: "music-studio" } });
+  fireEvent.change(within(second).getByLabelText("Kapasitas (orang)"), { target: { value: "10" } });
+  fireEvent.change(within(second).getByLabelText("Harga per jam (Rp)"), { target: { value: "90000" } });
+  fireEvent.click(add);
+  fireEvent.click(screen.getByRole("button", { name: "Hapus Room 3" }));
+  fill("Durasi minimal (jam)", "2");
   const submit = screen.getByRole("button", { name: "Daftarkan space" });
   fireEvent.submit(submit.closest("form")!);
   expect(await screen.findByText("Pilih 1 video tour")).toBeInTheDocument();
@@ -115,11 +132,16 @@ test("space baru: media diupload, dikirim, lalu kembali ke daftar dengan toast",
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/spaces"));
   expect(screen.getByText("Space dikirim. Tayang setelah disetujui admin.")).toBeInTheDocument();
   const post = api.mock.calls.find(([, init]) => init?.method === "POST")!;
-  expect(JSON.parse(String(post[1]?.body))).toMatchObject({ title: "Ruang Baru", category_id: "k1", price_per_hour: 90000, duration_step_hours: 1, country: "ID", regency_district: "Kota Bandung", subdistrict: "Coblong", postal_code: "40132", po_box: "" });
+  expect(JSON.parse(String(post[1]?.body))).toMatchObject({ title: "Ruang Baru", category_id: "k1", duration_step_hours: 1, country: "ID", regency_district: "Kota Bandung", subdistrict: "Coblong", postal_code: "40132", po_box: "",
+    rooms: [
+      { name: "Room A", category: "rooftop", capacity: 4, area_sqm: 12.5, price_per_hour: 50000, min_duration_hours: 2, duration_step_hours: 1, buffer_minutes: 0 },
+      { name: "Room B", category: "music-studio", capacity: 10, area_sqm: null, price_per_hour: 90000, min_duration_hours: 2 },
+    ],
+  });
 });
 
 test("edit space: terisi data lama dan dikirim dengan PUT; id orang lain memicu notFound", async () => {
-  const api = stubApi({ "GET /categories": categories, "GET /provider/spaces": mine, "PUT /provider/spaces/s1": space });
+  const api = stubApi({ "GET /categories": categories, "GET /users/me": { registered_country: "ID" }, "GET /provider/spaces": mine, "PUT /provider/spaces/s1": space });
   render(<SpaceForm id="s1" />);
   expect(await screen.findByLabelText("Nama space")).toHaveValue("Ruang Gema");
   expect(screen.getByLabelText("Kategori")).toHaveValue("k1");

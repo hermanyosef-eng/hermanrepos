@@ -62,12 +62,12 @@ function Wizard({ next }: { next: string }) {
     {
       key: "contact",
       done: profile.is_verified && profile.phone_verified,
-      body: <ContactVerification profile={profile} onChanged={(p) => setData({ ...data, profile: p })} />,
+      body: <ContactVerification profile={profile} countryLocked={profile.is_spaceowner || !!kyc} onChanged={(p) => setData({ ...data, profile: p })} />,
     },
     {
       key: "identity",
       done: !!kyc && kyc.status !== "REJECTED",
-      body: <IdentityForm kyc={kyc} onSubmitted={(k) => setData({ ...data, kyc: k })} />,
+      body: <IdentityForm key={profile.registered_country} kyc={kyc} account={profile} onSubmitted={(k) => setData({ ...data, kyc: k })} />,
     },
     { key: "bank", done: accounts.length > 0, body: <BankAccounts accounts={accounts} onChanged={load} /> },
     {
@@ -96,7 +96,8 @@ function Wizard({ next }: { next: string }) {
       <FormError error={error} />
       <ol aria-label={t("onboarding.steps")} className="glass-panel px-5 sm:px-8">
         {steps.map(({ key, done, body }, i) => {
-          const open = i === current || (done && key !== "contact");
+          // Kontak masih bisa diganti sampai identitas dikirim, karena keduanya harus dari negara yang sama.
+          const open = i === current || (done && (key !== "contact" || !kyc));
           return (
             <li key={key} aria-current={i === current ? "step" : undefined} className="border-zinc-900/10 py-6 not-first:border-t dark:border-white/10">
               <div className="flex items-center gap-3">

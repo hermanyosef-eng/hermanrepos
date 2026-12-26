@@ -8,7 +8,7 @@ const PATH = "GET /spaces/s1/availability";
 
 function show(data: unknown, onChange = vi.fn()) {
   const request = stubApi({ [PATH]: data });
-  render(<SlotPicker spaceId="s1" date="2030-01-07" duration={1} value={null} onChange={onChange} />);
+  render(<SlotPicker spaceId="s1" roomId="r2" date="2030-01-07" duration={1} value={null} onChange={onChange} />);
   return { onChange, request };
 }
 
@@ -29,7 +29,7 @@ test("klik slot kosong mengirim slot itu", async () => {
   expect(free).toBeEnabled();
   await userEvent.click(free);
   expect(onChange).toHaveBeenCalledExactlyOnceWith(availability.slots[0]);
-  expect(String(request.mock.calls[0][0])).toContain("?date=2030-01-07&duration=1");
+  expect(String(request.mock.calls[0][0])).toContain("?room_id=r2&date=2030-01-07&duration=1");
 });
 
 test("menampilkan jam buka", async () => {

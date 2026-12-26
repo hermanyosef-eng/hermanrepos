@@ -4,6 +4,7 @@ package models
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -20,7 +21,8 @@ const MaxDurationHours = 72
 type Booking struct {
 	ID            string    `json:"id"`
 	SpaceID       string    `json:"space_id"`
-	SpaceTitle    string    `json:"space_title"`
+	RoomID        string    `json:"room_id"`
+	SpaceTitle    string    `json:"space_title"` // ditambah nama room kalau space-nya punya lebih dari satu
 	RenterID      string    `json:"renter_id"`
 	StartTime     time.Time `json:"start_time"`
 	EndTime       time.Time `json:"end_time"`
@@ -55,6 +57,44 @@ type SpaceRules struct {
 
 	// false jika pemilik space nonaktif. Tidak diisi di /internal/available-spaces.
 	IsAvailable bool `json:"is_available"`
+
+	// Rooms berisi room yang aktif. Tidak diisi di /internal/available-spaces.
+	Rooms []Room `json:"rooms,omitempty"`
+}
+
+// Room adalah aturan booking satu room. Jam operasional, zona waktu, dan mata uangnya mengikuti space.
+type Room struct {
+	ID                string `json:"id"`
+	Name              string `json:"name"`
+	PricePerHour      int64  `json:"price_per_hour"`
+	MinDurationHours  int    `json:"min_duration_hours"`
+	DurationStepHours int    `json:"duration_step_hours"`
+	BufferMinutes     int    `json:"buffer_minutes"`
+}
+
+var (
+	ErrRoomNotFound = errors.New("room tidak ditemukan")
+	ErrRoomRequired = errors.New("room belum dipilih")
+)
+
+// ForRoom mengembalikan aturan untuk satu room, dengan ID berisi ID room. roomID kosong hanya boleh kalau space-nya
+// punya satu room, supaya customer tidak membayar room yang tidak dipilihnya.
+func (rules SpaceRules) ForRoom(roomID string) (SpaceRules, error) {
+	if roomID == "" && len(rules.Rooms) > 1 {
+		return rules, ErrRoomRequired
+	}
+	for _, room := range rules.Rooms {
+		if roomID != "" && !strings.EqualFold(room.ID, roomID) {
+			continue
+		}
+		if len(rules.Rooms) > 1 {
+			rules.Title += ", " + room.Name
+		}
+		rules.ID, rules.PricePerHour, rules.BufferMinutes = room.ID, room.PricePerHour, room.BufferMinutes
+		rules.MinDurationHours, rules.DurationStepHours, rules.Rooms = room.MinDurationHours, room.DurationStepHours, nil
+		return rules, nil
+	}
+	return rules, ErrRoomNotFound
 }
 
 // Buffer adalah jeda wajib di antara dua booking.

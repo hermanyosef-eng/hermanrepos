@@ -1,5 +1,6 @@
 {
   "meta": {
+    "ownerSpaceRooms": "Räume",
     "home": "LockinSpace: Studios und kreative Räume stundenweise buchen",
     "homeDescription": "Musikstudios, Fotostudios, Meetingräume, Bühnen und Podcast-Räume stundenweise buchen.",
     "auth": "Anmelden oder registrieren",
@@ -298,6 +299,8 @@
     "declined": "Stornierung für {space} abgelehnt. Die Buchung bleibt bestehen."
   },
   "auth": {
+    "country": "Land des Kontos",
+    "countryHint": "Telefonnummer, Ausweis und Spaces müssen alle aus diesem Land sein.",
     "signIn": "Anmelden",
     "signUp": "Konto erstellen",
     "registerAs": "Registrieren als",
@@ -518,6 +521,7 @@
     "kycAction": "Prüfstatus ansehen"
   },
   "spaces": {
+    "countryLocked": "Auf das Land deines Kontos ({country}) festgelegt. Space in einem anderen Land? Erstell dafür ein neues Konto.",
     "register": "Raum eintragen",
     "name": "Name des Raums",
     "description": "Beschreibung",
@@ -791,6 +795,12 @@
     "faqs": "FAQ & Hilfe"
   },
   "errors": {
+    "ROOM_NOT_FOUND": "Dieser Raum ist nicht mehr verfügbar. Wähl einen anderen.",
+    "ROOM_REQUIRED": "Wähl zuerst einen Raum",
+    "LAST_ROOM": "Ein Space braucht mindestens einen aktiven Raum",
+    "ROOM_LIMIT": "Ein Space kann höchstens 50 Räume haben",
+    "COUNTRY_LOCKED": "Du kannst nur Spaces im Land deines Kontos eintragen. Für Spaces im Ausland erstell ein neues Konto für das Land.",
+    "COUNTRY_UNSET": "Wähl das Land deines Kontos und reich deinen Ausweis ein, bevor du einen Space einträgst",
     "BANNER_SCHEDULE": "Das Ablaufdatum muss nach dem Beginn liegen",
     "BANNER_TOO_SMALL": "Bannerbilder müssen mindestens 1200 × 400 px groß sein",
     "BANNER_TYPE": "Bannerbilder müssen JPG, PNG oder WebP sein",
@@ -868,6 +878,11 @@
     "PROFILE_COMPLETED": "Dieses Profil ist bereits vollständig"
   },
   "rules": {
+    "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
+    "accountCountry": "Das Land des Kontos muss Indonesien, Australien oder Japan sein",
+    "documentAccountCountry": "Der Ausweis muss aus demselben Land wie dein Konto stammen",
+    "countryFixed": "Das Land des Kontos lässt sich nicht mehr ändern. Erstell für ein anderes Land ein neues Konto.",
+    "roomName": "Der Raumname muss 2 bis 120 Zeichen lang sein",
     "bannerTitle": "Der Bannertitel muss 1 bis 160 Zeichen lang sein",
     "bannerLink": "Der Link muss mit https://, http:// oder / beginnen",
     "coAdminLimit": "Co-Admins können andere Admin-Konten nicht verwalten. Bitte einen Superadmin darum.",
@@ -938,6 +953,8 @@
     "accountOnlyDigits": "Die Kontonummer darf nur Ziffern enthalten"
   },
   "onboarding": {
+    "phone": "Telefonnummer",
+    "countryLocked": "Entspricht dem Land deines Kontos.",
     "intro": "Vier Schritte, bevor du deinen Raum vermieten kannst. Du kannst jederzeit pausieren, fertige Schritte bleiben gespeichert.",
     "introOwner": "Schließe diese Schritte ab, um Auszahlungen aus deinen Buchungen zu erhalten.",
     "loading": "Fortschritt wird geladen…",
@@ -1116,5 +1133,32 @@
         }
       ]
     }
+  },
+  "rooms": {
+    "title": "Räume in diesem Space",
+    "intro": "Nur ein Raum? Dann lass das leer. Füg Räume hinzu, wenn sie einzeln gebucht werden, oder später unter Räume verwalten.",
+    "sharedRules": "Die Regeln zu Dauer und Pause oben gelten für alle Räume. Später kannst du sie pro Raum ändern.",
+    "managedNote": "Füg Räume hinzu oder ändere Preis und Kapazität pro Raum.",
+    "add": "Raum hinzufügen",
+    "name": "Raumname",
+    "nameExample": "Raum A - Podcast",
+    "number": "Raum {number}",
+    "area": "Fläche (m², optional)",
+    "description": "Beschreibung (optional)",
+    "count": "{count, plural, one {# Raum} other {# Räume}}",
+    "from": "Ab {price}/Stunde",
+    "manage": "Räume verwalten",
+    "manageOf": "Räume von {title} verwalten",
+    "loading": "Räume werden geladen…",
+    "choose": "Raum wählen",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "deactivate": "Deaktivieren",
+    "deactivateItem": "{name} deaktivieren",
+    "activate": "Aktivieren",
+    "activateItem": "{name} aktivieren",
+    "saved": "{name} ist gespeichert.",
+    "deactivated": "{name} ist nicht mehr buchbar. Bestehende Buchungen bleiben gültig.",
+    "activated": "{name} ist wieder buchbar."
   }
 }

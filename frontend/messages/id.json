@@ -1,5 +1,6 @@
 {
   "meta": {
+    "ownerSpaceRooms": "Kelola Rooms",
     "home": "LockinSpace: booking studio & ruang kreatif per jam",
     "homeDescription": "Booking studio musik, studio foto, ruang meeting, panggung, dan ruang podcast per jam.",
     "auth": "Masuk atau daftar",
@@ -298,6 +299,8 @@
     "declined": "Pembatalan {space} ditolak. Booking tetap berlaku."
   },
   "auth": {
+    "country": "Negara akun",
+    "countryHint": "Nomor telepon, dokumen identitas, dan space kamu harus dari negara ini.",
     "signIn": "Masuk",
     "signUp": "Buat akun",
     "registerAs": "Daftar sebagai",
@@ -518,6 +521,7 @@
     "kycAction": "Lihat verifikasi"
   },
   "spaces": {
+    "countryLocked": "Terkunci ke negara akun Anda ({country}). Ingin mendaftarkan space di negara lain? Buat akun overseas baru.",
     "register": "Daftarkan space",
     "name": "Nama space",
     "description": "Deskripsi",
@@ -791,6 +795,12 @@
     "faqs": "FAQ & Help"
   },
   "errors": {
+    "ROOM_NOT_FOUND": "Room ini sudah tidak tersedia. Pilih room lain.",
+    "ROOM_REQUIRED": "Pilih room dulu",
+    "LAST_ROOM": "Space harus punya minimal satu room aktif",
+    "ROOM_LIMIT": "Satu space maksimal punya 50 room",
+    "COUNTRY_LOCKED": "Akun Space Owner Anda hanya bisa mendaftarkan space di negara akunnya. Untuk mendaftarkan space di luar negeri, silakan buat akun baru sesuai negara tersebut.",
+    "COUNTRY_UNSET": "Pilih negara akun dan kirim identitas dulu sebelum mendaftarkan space",
     "BANNER_SCHEDULE": "Tanggal kedaluwarsa harus setelah waktu mulai tampil",
     "BANNER_TOO_SMALL": "Ukuran gambar banner minimal 1200 × 400 px",
     "BANNER_TYPE": "Gambar banner harus JPG, PNG, atau WebP",
@@ -868,6 +878,11 @@
     "PROFILE_COMPLETED": "Profil ini sudah lengkap"
   },
   "rules": {
+    "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
+    "accountCountry": "Negara akun harus Indonesia, Australia, atau Jepang",
+    "documentAccountCountry": "Negara dokumen harus sama dengan negara akun",
+    "countryFixed": "Negara akun tidak bisa diganti lagi. Buat akun baru untuk negara lain.",
+    "roomName": "Nama room harus 2 sampai 120 karakter",
     "bannerTitle": "Judul banner harus 1 sampai 160 karakter",
     "bannerLink": "Link harus diawali https://, http://, atau /",
     "coAdminLimit": "Co-admin tidak bisa mengelola akun admin lain. Minta superadmin melakukannya.",
@@ -938,6 +953,8 @@
     "accountOnlyDigits": "Nomor rekening hanya boleh berisi angka"
   },
   "onboarding": {
+    "phone": "Nomor telepon",
+    "countryLocked": "Mengikuti negara akunmu.",
     "intro": "Empat langkah sebelum kamu bisa menyewakan space. Boleh ditinggal dulu, langkah yang selesai tetap tersimpan.",
     "introOwner": "Selesaikan langkah ini supaya payout dari booking bisa kamu terima.",
     "loading": "Memuat progresmu…",
@@ -1116,5 +1133,32 @@
         }
       ]
     }
+  },
+  "rooms": {
+    "title": "Rooms di Space Ini",
+    "intro": "Kalau ruangannya cuma satu, bagian ini boleh dikosongkan. Tambah room kalau tiap ruangan disewakan terpisah, atau nanti lewat Kelola Rooms.",
+    "sharedRules": "Aturan durasi dan jeda di atas berlaku untuk semua room. Nanti bisa diubah per room.",
+    "managedNote": "Tambah room, atau ubah harga dan kapasitas tiap room.",
+    "add": "Tambah room",
+    "name": "Nama room",
+    "nameExample": "Room A - Podcast",
+    "number": "Room {number}",
+    "area": "Luas (m², opsional)",
+    "description": "Deskripsi (opsional)",
+    "count": "{count, plural, =1 {# Room} other {# Rooms}}",
+    "from": "Mulai {price}/jam",
+    "manage": "Kelola Rooms",
+    "manageOf": "Kelola Rooms {title}",
+    "loading": "Memuat room…",
+    "choose": "Pilih room",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "deactivate": "Nonaktifkan",
+    "deactivateItem": "Nonaktifkan {name}",
+    "activate": "Aktifkan",
+    "activateItem": "Aktifkan {name}",
+    "saved": "{name} disimpan.",
+    "deactivated": "{name} tidak bisa dibooking lagi. Booking yang sudah ada tetap berlaku.",
+    "activated": "{name} bisa dibooking lagi."
   }
 }

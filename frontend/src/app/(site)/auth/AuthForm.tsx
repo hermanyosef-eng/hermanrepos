@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { CountrySelect } from "@/components/CountrySelect";
 import { FormError } from "@/components/FormError";
 import { OAuthButtons } from "@/components/OAuthButtons";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import type { Country } from "@/lib/address";
 import type { Session } from "@/lib/types";
 
 type Mode = "login" | "register";
@@ -22,11 +24,16 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
   const [mode, setMode] = useState(initialMode);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState(initialRole);
+  const [country, setCountry] = useState<Country>("ID");
   const register = mode === "register";
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const body = Object.fromEntries(new FormData(e.currentTarget));
+    const body = {
+      ...Object.fromEntries(new FormData(e.currentTarget)),
+      ...(register && role === "PROVIDER" ? { registered_country: country } : {}),
+    };
     setBusy(true);
     setError(null);
     try {
@@ -52,12 +59,17 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
                 key={r.value}
                 className="cursor-pointer rounded-2xl border border-white/60 bg-white/50 p-4 transition-all duration-300 active:scale-[0.98] has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-3 dark:border-white/10 dark:not-has-checked:bg-white/10"
               >
-                <input type="radio" name="role" value={r.value} defaultChecked={r.value === initialRole} className="sr-only" />
+                <input type="radio" name="role" value={r.value} checked={r.value === role} onChange={() => setRole(r.value)} className="sr-only" />
                 <span className="block font-semibold">{t(r.title)}</span>
                 <span className="block text-sm">{t(r.desc)}</span>
               </label>
             ))}
           </fieldset>
+          {role === "PROVIDER" && (
+            <CountrySelect label={t("auth.country")} value={country} onChange={setCountry}>
+              <span className="field-hint">{t("auth.countryHint")}</span>
+            </CountrySelect>
+          )}
           <label className="field">
             {t("common.fullName")}
             <input name="full_name" required minLength={2} maxLength={100} autoComplete="name" className="glass-input" />

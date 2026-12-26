@@ -17,7 +17,7 @@ const minutes = (clock: string) => {
 export function SessionCard({ space, booking }: { space: Space; booking: ReturnType<typeof useBooking> }) {
   const t = useTranslations("booking");
   const f = useFormat();
-  const { date, hours, slot, error, blocked, canBook, action, book } = booking;
+  const { room, date, hours, slot, error, blocked, canBook, action, book } = booking;
   // Isi terakhir tetap tampil selama kartu menutup.
   const [shown, setShown] = useState({ slot, date, hours });
   useEffect(() => {
@@ -47,6 +47,11 @@ export function SessionCard({ space, booking }: { space: Space; booking: ReturnT
         <div className="overflow-hidden" aria-live="polite">
           {view.slot && (
             <div className="pb-5">
+              {space.rooms.length > 1 && (
+                <p dir="auto" className="font-semibold wrap-anywhere">
+                  {room.name}
+                </p>
+              )}
               <p className="text-zinc-400">{f.longDate(view.date)}</p>
               <p className="mt-1 text-3xl font-semibold tracking-[-0.02em]">
                 {f.clockIn(space.timezone, view.slot.start_time)} – {f.clockIn(space.timezone, view.slot.end_time)}{" "}
@@ -79,7 +84,7 @@ export function SessionCard({ space, booking }: { space: Space; booking: ReturnT
       )}
       <div className="flex flex-wrap items-center gap-3">
         <p className="leading-tight">
-          <span className="block text-xl font-semibold">{f.money(slot ? hours * space.price_per_hour : space.price_per_hour, space.currency)}</span>
+          <span className="block text-xl font-semibold">{f.money(slot ? hours * room.price_per_hour : room.price_per_hour, space.currency)}</span>
           <span className="text-sm text-zinc-400">{slot ? t("forHours", { count: hours }) : t("perHour")}</span>
         </p>
         <button

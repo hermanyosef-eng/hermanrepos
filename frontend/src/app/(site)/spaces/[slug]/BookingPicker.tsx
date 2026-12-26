@@ -3,18 +3,19 @@
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { InactiveButton } from "@/components/InactiveButton";
+import { RoomSelector } from "@/components/RoomSelector";
 import { SlotPicker } from "@/components/SlotPicker";
 import { useFormat } from "@/lib/format";
 import { zoneLabel } from "@/lib/hours";
 import type { Space } from "@/lib/types";
 import { useBooking } from "@/lib/useBooking";
 
-function Price({ space }: { space: Space }) {
+function Price({ amount, currency }: { amount: number; currency: Space["currency"] }) {
   const t = useTranslations("common");
   const f = useFormat();
   return (
     <p className="text-3xl font-semibold">
-      {t.rich("perHourRich", { price: f.money(space.price_per_hour, space.currency), unit: (text) => <span className="text-lg text-zinc-500 dark:text-zinc-400">{text}</span> })}
+      {t.rich("perHourRich", { price: f.money(amount, currency), unit: (text) => <span className="text-lg text-zinc-500 dark:text-zinc-400">{text}</span> })}
     </p>
   );
 }
@@ -24,25 +25,26 @@ export function BookingUnavailable({ space }: { space: Space }) {
   const t = useTranslations();
   return (
     <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24">
-      <Price space={space} />
+      <Price amount={space.price_per_hour} currency={space.currency} />
       <p>{t("booking.unavailable")}</p>
       <InactiveButton />
     </section>
   );
 }
 
-/** Panel booking: tanggal, durasi, slot, lalu lanjut ke pembayaran. */
+/** Panel booking: room, tanggal, durasi, slot, lalu lanjut ke pembayaran. */
 export function BookingPicker({ space }: { space: Space }) {
   const t = useTranslations();
   const f = useFormat();
-  const { today, date, hours, slot, durations, refreshKey, error, blocked, pickDate, pickHours, pickSlot, book, canBook, action } = useBooking(
+  const { room, today, date, hours, slot, durations, refreshKey, error, blocked, pickRoom, pickDate, pickHours, pickSlot, book, canBook, action } = useBooking(
     space,
     `/spaces/${space.slug}`,
   );
 
   return (
     <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24">
-      <Price space={space} />
+      <Price amount={room.price_per_hour} currency={space.currency} />
+      <RoomSelector space={space} value={room} onChange={pickRoom} />
       <label className="field">
         {t("booking.date")}
         <input
@@ -67,13 +69,13 @@ export function BookingPicker({ space }: { space: Space }) {
           ))}
         </select>
       </label>
-      <SlotPicker spaceId={space.id} date={date} duration={hours} value={slot} onChange={pickSlot} refreshKey={refreshKey} />
+      <SlotPicker spaceId={space.id} roomId={room.id} date={date} duration={hours} value={slot} onChange={pickSlot} refreshKey={refreshKey} />
       {slot && (
         <p className="flex justify-between gap-3 text-lg font-semibold" aria-live="polite">
           <span>
             {f.clockIn(space.timezone, slot.start_time)} – {f.clockIn(space.timezone, slot.end_time)} {zoneLabel(space.timezone)}
           </span>
-          <span>{f.money(hours * space.price_per_hour, space.currency)}</span>
+          <span>{f.money(hours * room.price_per_hour, space.currency)}</span>
         </p>
       )}
       {blocked && <p>{blocked}</p>}

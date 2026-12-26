@@ -169,3 +169,30 @@ CREATE TABLE IF NOT EXISTS home_banners (
     CHECK (ends_at > starts_at)
 );
 CREATE INDEX IF NOT EXISTS home_banners_active_idx ON home_banners (display_order, created_at DESC) WHERE is_active;
+
+-- Room adalah ruangan yang dibooking; satu space bisa punya banyak. category berisi slug kategori.
+CREATE TABLE IF NOT EXISTS rooms (
+    id                  uuid           PRIMARY KEY DEFAULT gen_random_uuid(),
+    space_id            uuid           NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
+    name                varchar(120)   NOT NULL,
+    category            varchar(64)    NOT NULL REFERENCES categories (slug),
+    description         text,
+    area_sqm            numeric(10, 2) CHECK (area_sqm > 0),
+    capacity            int            NOT NULL CHECK (capacity > 0),
+    price_per_hour      bigint         NOT NULL CHECK (price_per_hour > 0), -- dalam mata uang space
+    min_duration_hours  int            NOT NULL DEFAULT 1 CHECK (min_duration_hours > 0),
+    duration_step_hours int            NOT NULL DEFAULT 1 CHECK (duration_step_hours > 0),
+    buffer_minutes      int            NOT NULL DEFAULT 0 CHECK (buffer_minutes BETWEEN 0 AND 240),
+    is_active           boolean        NOT NULL DEFAULT true,
+    created_at          timestamptz    NOT NULL DEFAULT now(),
+    updated_at          timestamptz    NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS rooms_space_idx ON rooms (space_id, created_at);
+
+-- Space lama mendapat satu room default. ID-nya sama dengan ID space, supaya booking lama di
+-- booking_db bisa diisi tanpa membaca database ini.
+INSERT INTO rooms (id, space_id, name, category, area_sqm, capacity, price_per_hour, min_duration_hours, duration_step_hours, buffer_minutes)
+SELECT s.id, s.id, s.title, c.slug, s.area_sqm, s.max_capacity, s.price_per_hour, s.min_duration_hours, s.duration_step_hours, s.buffer_minutes
+FROM spaces s JOIN categories c ON c.id = s.category_id
+WHERE NOT EXISTS (SELECT 1 FROM rooms r WHERE r.space_id = s.id)
+ON CONFLICT (id) DO NOTHING;

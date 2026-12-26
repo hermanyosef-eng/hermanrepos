@@ -3,20 +3,27 @@
 import { Check } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { COUNTRIES, type Country } from "@/lib/address";
 import { api, ApiError, patchSessionUser } from "@/lib/api";
+import { normalizePhone, phoneCountry } from "@/lib/phone";
 import type { Profile } from "@/lib/types";
 import { useSubmit } from "@/lib/useSubmit";
+import { CountrySelect } from "./CountrySelect";
 import { FormError } from "./FormError";
+import { PhoneInput } from "./PhoneInput";
 
 interface Props {
   profile: Profile;
+  /** Negara akun tidak bisa diganti lagi setelah identitas dikirim atau mode space owner aktif. */
+  countryLocked: boolean;
   onChanged: (p: Profile) => void;
 }
 
 /** Verifikasi email dan nomor WhatsApp dengan kode 6 digit. */
-export function ContactVerification({ profile, onChanged }: Props) {
+export function ContactVerification({ profile, countryLocked, onChanged }: Props) {
   const t = useTranslations();
   const [editing, setEditing] = useState(false);
+  const [country, setCountry] = useState<Country>(profile.registered_country ?? phoneCountry(profile.phone ?? "") ?? COUNTRIES[0]);
   const { error, busy, run } = useSubmit(() => setEditing(false));
 
   function verified(p: Profile) {
@@ -24,9 +31,12 @@ export function ContactVerification({ profile, onChanged }: Props) {
     onChanged(p);
   }
 
+  // Nomor lama hanya ditawarkan lagi kalau memang milik negara yang dipilih.
+  const savedPhone = profile.phone && normalizePhone(country, profile.phone) && phoneCountry(profile.phone) === country ? profile.phone : "";
+
   function savePhone(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const body = Object.fromEntries(new FormData(e.currentTarget));
+    const body = { ...Object.fromEntries(new FormData(e.currentTarget)), registered_country: country };
     void run(async () => {
       onChanged(await api<Profile>("/users/me", { method: "PATCH", body }));
       return "";
@@ -44,7 +54,7 @@ export function ContactVerification({ profile, onChanged }: Props) {
           value={profile.phone}
           verified={profile.phone_verified}
           action={
-            !profile.phone_verified && (
+            !(profile.phone_verified && countryLocked) && (
               <button type="button" className="text-sm underline underline-offset-4" onClick={() => setEditing(true)}>
                 {t("onboarding.changePhone")}
               </button>
@@ -55,21 +65,11 @@ export function ContactVerification({ profile, onChanged }: Props) {
         </Contact>
       ) : (
         <form onSubmit={savePhone} className="grid gap-3">
+          <CountrySelect label={t("auth.country")} value={country} onChange={countryLocked && profile.registered_country ? undefined : setCountry}>
+            <span className="field-hint">{t("auth.countryHint")}</span>
+          </CountrySelect>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="field min-w-0 flex-1 basis-56">
-              {t("common.whatsapp")}
-              <input
-                name="phone"
-                type="tel"
-                defaultValue={profile.phone ?? ""}
-                required
-                minLength={7}
-                maxLength={20}
-                placeholder="0812 3456 7890"
-                autoComplete="tel"
-                className="glass-input"
-              />
-            </label>
+            <PhoneInput key={country} label={t("common.whatsapp")} country={country} defaultValue={savedPhone} required className="min-w-0 flex-1 basis-56" />
             <button className="btn-quiet px-6 py-3" disabled={busy}>
               {t("onboarding.savePhone")}
             </button>
@@ -97,9 +97,8 @@ function Contact({ label, value, verified, action, children }: { label: string; 
             <Check className="size-4" strokeWidth={1.75} aria-hidden />
             {t("confirmed")}
           </span>
-        ) : (
-          action
-        )}
+        ) : null}
+        {action}
       </div>
       {!verified && children}
     </div>

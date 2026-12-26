@@ -1,5 +1,6 @@
 {
   "meta": {
+    "ownerSpaceRooms": "Salles",
     "home": "LockinSpace : réserve studios et espaces créatifs à l’heure",
     "homeDescription": "Réserve à l’heure studios de musique, studios photo, salles de réunion, scènes et studios de podcast.",
     "auth": "Connexion ou inscription",
@@ -298,6 +299,8 @@
     "declined": "Annulation de {space} refusée. La réservation est maintenue."
   },
   "auth": {
+    "country": "Pays du compte",
+    "countryHint": "Ton numéro, ta pièce d’identité et tes espaces doivent tous être de ce pays.",
     "signIn": "Connexion",
     "signUp": "Créer un compte",
     "registerAs": "S’inscrire comme",
@@ -518,6 +521,7 @@
     "kycAction": "Voir ta vérification"
   },
   "spaces": {
+    "countryLocked": "Verrouillé sur le pays de ton compte ({country}). Un espace dans un autre pays ? Crée un nouveau compte pour ce pays.",
     "register": "Ajouter un espace",
     "name": "Nom de l’espace",
     "description": "Description",
@@ -791,6 +795,12 @@
     "faqs": "FAQ et aide"
   },
   "errors": {
+    "ROOM_NOT_FOUND": "Cette salle n’est plus disponible. Choisis-en une autre.",
+    "ROOM_REQUIRED": "Choisis d’abord une salle",
+    "LAST_ROOM": "Un espace doit garder au moins une salle active",
+    "ROOM_LIMIT": "Un espace peut avoir 50 salles au maximum",
+    "COUNTRY_LOCKED": "Tu peux seulement proposer des espaces dans le pays de ton compte. Pour l’étranger, crée un nouveau compte pour ce pays.",
+    "COUNTRY_UNSET": "Choisis le pays de ton compte et envoie ta pièce d’identité avant de proposer un espace",
     "BANNER_SCHEDULE": "La date d’expiration doit être après le début d’affichage",
     "BANNER_TOO_SMALL": "L’image de la bannière doit faire au moins 1200 × 400 px",
     "BANNER_TYPE": "L’image de la bannière doit être au format JPG, PNG ou WebP",
@@ -868,6 +878,11 @@
     "PROFILE_COMPLETED": "Ce profil est déjà complet"
   },
   "rules": {
+    "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
+    "accountCountry": "Le pays du compte doit être l’Indonésie, l’Australie ou le Japon",
+    "documentAccountCountry": "Le document doit venir du même pays que ton compte",
+    "countryFixed": "Le pays du compte ne peut plus être changé. Crée un nouveau compte pour un autre pays.",
+    "roomName": "Le nom de la salle doit faire entre 2 et 120 caractères",
     "bannerTitle": "Le titre de la bannière doit contenir 1 à 160 caractères",
     "bannerLink": "Le lien doit commencer par https://, http:// ou /",
     "coAdminLimit": "Un co-admin ne peut pas gérer les autres comptes admin. Demande à un superadmin.",
@@ -938,6 +953,8 @@
     "accountOnlyDigits": "Le numéro de compte ne contient que des chiffres"
   },
   "onboarding": {
+    "phone": "Numéro de téléphone",
+    "countryLocked": "Identique au pays de ton compte.",
     "intro": "Quatre étapes avant de louer ton espace. Tu peux partir et revenir : les étapes terminées restent enregistrées.",
     "introOwner": "Termine ces étapes pour recevoir les versements de tes réservations.",
     "loading": "Chargement de ta progression…",
@@ -1116,5 +1133,32 @@
         }
       ]
     }
+  },
+  "rooms": {
+    "title": "Salles de cet espace",
+    "intro": "Une seule salle ? Laisse vide. Ajoute des salles si chacune se réserve séparément, ou fais-le plus tard dans Gérer les salles.",
+    "sharedRules": "Les règles de durée et de pause ci-dessus valent pour toutes les salles. Tu pourras les changer salle par salle.",
+    "managedNote": "Ajoute des salles ou change le prix et la capacité de chacune.",
+    "add": "Ajouter une salle",
+    "name": "Nom de la salle",
+    "nameExample": "Salle A - Podcast",
+    "number": "Salle {number}",
+    "area": "Surface (m², facultatif)",
+    "description": "Description (facultatif)",
+    "count": "{count, plural, one {# salle} other {# salles}}",
+    "from": "Dès {price}/heure",
+    "manage": "Gérer les salles",
+    "manageOf": "Gérer les salles de {title}",
+    "loading": "Chargement des salles…",
+    "choose": "Choisis une salle",
+    "active": "Active",
+    "inactive": "Inactive",
+    "deactivate": "Désactiver",
+    "deactivateItem": "Désactiver {name}",
+    "activate": "Activer",
+    "activateItem": "Activer {name}",
+    "saved": "{name} est enregistrée.",
+    "deactivated": "{name} n’est plus réservable. Les réservations existantes restent valables.",
+    "activated": "{name} est de nouveau réservable."
   }
 }

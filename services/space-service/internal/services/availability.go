@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"time"
 
 	"lockinspace/space-service/internal/middleware"
@@ -22,9 +23,9 @@ func NewAvailability(baseURL, token string) *Availability {
 	return &Availability{baseURL, token, &http.Client{Timeout: 5 * time.Second}}
 }
 
-// Filter menyisakan space yang masih punya slot kosong pada date (YYYY-MM-DD, waktu lokal tiap space).
-// hours 0 berarti memakai durasi minimal masing-masing space.
-func (a *Availability) Filter(ctx context.Context, spaces []models.Space, date string, hours int) ([]models.Space, error) {
+// Filter menyisakan space yang salah satu room-nya cocok dan masih punya slot kosong pada date (YYYY-MM-DD, waktu lokal
+// tiap space). hours 0 berarti memakai durasi minimal masing-masing room.
+func (a *Availability) Filter(ctx context.Context, spaces []models.Space, date string, hours, minCapacity int) ([]models.Space, error) {
 	out := []models.Space{}
 	if len(spaces) == 0 {
 		return out, nil
@@ -37,9 +38,13 @@ func (a *Availability) Filter(ctx context.Context, spaces []models.Space, date s
 		Timezone          string                  `json:"timezone"`
 		OperatingHours    []models.OperatingHours `json:"operating_hours"`
 	}
-	list := make([]rules, len(spaces))
-	for i, s := range spaces {
-		list[i] = rules{s.ID, s.MinDurationHours, s.DurationStepHours, s.BufferMinutes, s.Timezone, s.OperatingHours}
+	list := []rules{}
+	for _, s := range spaces {
+		for _, r := range s.Rooms {
+			if r.Matches(minCapacity, hours) {
+				list = append(list, rules{r.ID, r.MinDurationHours, r.DurationStepHours, r.BufferMinutes, s.Timezone, s.OperatingHours})
+			}
+		}
 	}
 	payload, err := json.Marshal(map[string]any{"date": date, "duration": hours, "spaces": list})
 	if err != nil {
@@ -61,18 +66,18 @@ func (a *Availability) Filter(ctx context.Context, spaces []models.Space, date s
 	}
 	var body struct {
 		Data struct {
-			SpaceIDs []string `json:"space_ids"`
+			RoomIDs []string `json:"room_ids"`
 		} `json:"data"`
 	}
 	if err := json.NewDecoder(res.Body).Decode(&body); err != nil {
 		return nil, err
 	}
 	free := map[string]bool{}
-	for _, id := range body.Data.SpaceIDs {
+	for _, id := range body.Data.RoomIDs {
 		free[id] = true
 	}
 	for _, s := range spaces {
-		if free[s.ID] {
+		if slices.ContainsFunc(s.Rooms, func(r models.Room) bool { return free[r.ID] }) {
 			out = append(out, s)
 		}
 	}
