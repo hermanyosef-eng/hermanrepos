@@ -19,6 +19,7 @@ type Store interface {
 	IDsByEmail(ctx context.Context, emails []string) (map[string]string, error)
 	ActiveAdmins(ctx context.Context) ([]models.User, error)
 	Update(ctx context.Context, id string, in models.AdminUserInput) (models.User, error)
+	UpdateBrand(ctx context.Context, id string, in models.BrandInput) (models.User, error)
 	MarkVerified(ctx context.Context, id, email string) error
 	BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (models.User, error)
 	SetAvatar(ctx context.Context, id string, url *string) (old *string, err error)

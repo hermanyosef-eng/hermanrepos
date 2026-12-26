@@ -244,7 +244,10 @@
     "contact": "Hubungi Pemilik",
     "contactAria": "Hubungi pemilik {space}",
     "categoryIn": "{category} di {city}",
-    "ownedBy": "Host"
+    "ownedBy": "Host",
+    "contactPhone": "Telepon",
+    "contactEmail": "Email",
+    "contactWhatsapp": "Chat WhatsApp"
   },
   "booking": {
     "label": "Booking",
@@ -412,10 +415,13 @@
     "aliasHint": "Nama ini yang terlihat di ulasan, chat, dan balasan tiket bantuan. Nama aslimu tidak ditampilkan ke publik.",
     "ownerAlias": "Nama Toko / Brand Studio",
     "ownerAliasHint": "Nama ini yang dilihat penyewa di halaman space, balasan ulasan, dan chat, bukan nama aslimu.",
+    "brandPhone": "No. Telepon / WhatsApp Brand",
+    "brandEmail": "Email Kontak Brand",
+    "brandContactHint": "Kontak ini tampil ke publik sebagai kontak resmi brand (terpisah dari email & nomor HP pribadimu).",
     "officialDefault": "Kalau kosong, yang tampil {name}.",
     "brandMissing": "Nama toko belum diisi",
-    "brandSave": "Simpan nama toko",
-    "brandSaved": "Nama toko disimpan.",
+    "brandSave": "Simpan profil brand",
+    "brandSaved": "Profil brand disimpan.",
     "legalShort": "Nama asli: {name}",
     "legalManage": "Kelola nama asli dan alias di Profil & akun"
   },
@@ -554,6 +560,8 @@
   "spaces": {
     "hostName": "Nama host tampil di publik",
     "hostNameHint": "Opsional. Kosongkan untuk memakai nama toko di profilmu.",
+    "contactPhone": "No. Telepon Lokasi (opsional)",
+    "contactPhoneHint": "Kosongkan jika sama dengan nomor kontak utama brand.",
     "hostNameAdminHint": "Nama ini yang dilihat customer. Akun adminmu tidak pernah tampil.",
     "countryLocked": "Terkunci ke negara akun Anda ({country}). Ingin mendaftarkan space di negara lain? Buat akun overseas baru.",
     "register": "Daftarkan space",
@@ -1023,6 +1031,7 @@
     "usernameFormat": "Username harus 3 sampai 30 karakter: huruf, angka, titik, atau garis bawah",
     "emailFormat": "Format email tidak valid",
     "phoneLength": "Nomor telepon harus 7 sampai 20 karakter, contoh 0812 3456 7890",
+    "contactPhone": "Nomor kontak harus diawali 0 atau kode negara, contoh +62 812 3456 7890",
     "locationLength": "Lokasi maksimal 120 karakter",
     "passwordLength": "Password harus 8 sampai 72 karakter",
     "newPasswordLength": "Password baru harus 8 sampai 72 karakter",

@@ -77,6 +77,7 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodGet, "/api/v1/owner/vouchers", "", http.StatusUnauthorized},
 		{http.MethodPost, "/api/v1/owner/checkin/verify", "", http.StatusUnauthorized},
 		{http.MethodPost, "/api/v1/owner/reviews/x/reply", "", http.StatusUnauthorized},
+		{http.MethodPatch, "/api/v1/owner/profile", "", http.StatusUnauthorized},
 		{http.MethodPost, "/api/v1/bookings/x/review", "", http.StatusUnauthorized},
 		{http.MethodGet, "/api/v1/spaces/x/reviews", "", http.StatusOK},
 		{http.MethodGet, "/api/v1/faqs", "", http.StatusOK},

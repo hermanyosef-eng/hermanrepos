@@ -32,7 +32,7 @@ const zones = () => within(screen.getByLabelText("Zona waktu")).getAllByRole("op
 test("negara terkunci ke negara akun dan field alamatnya mengikuti: ID, AU, lalu JP", async () => {
   let view = await open("ID");
   expect(within(screen.getByLabelText("Negara")).getAllByRole("option").map((o) => o.textContent)).toEqual(["Indonesia", "Australia", "Jepang"]);
-  expect(labels()).toEqual(["Provinsi", "Kabupaten / Kota", "Kecamatan", "Alamat lengkap", "Kode pos", "PO Box (opsional)"]);
+  expect(labels()).toEqual(["Provinsi", "Kabupaten / Kota", "Kecamatan", "Alamat lengkap", "Kode pos", "PO Box (opsional)", "No. Telepon Lokasi (opsional)"]);
   expect(screen.getByLabelText("Kecamatan")).toBeRequired();
   expect(screen.getByLabelText("PO Box (opsional)")).not.toBeRequired();
   expect(zones()).toEqual(["WIB", "WITA", "WIT"]);
@@ -47,7 +47,7 @@ test("negara terkunci ke negara akun dan field alamatnya mengikuti: ID, AU, lalu
   view = await open("AU");
   expect(screen.getByLabelText("Zona waktu")).toHaveValue("Australia/Sydney");
   expect(screen.getByLabelText("Harga per jam (A$)")).toBeInTheDocument();
-  expect(labels()).toEqual(["State / Territory", "Suburb / Kota", "Alamat jalan", "Postcode", "PO Box (opsional)"]);
+  expect(labels()).toEqual(["State / Territory", "Suburb / Kota", "Alamat jalan", "Postcode", "PO Box (opsional)", "No. Telepon Lokasi (opsional)"]);
   const state = screen.getByLabelText("State / Territory");
   expect(within(state).getAllByRole("option").slice(1).map((o) => o.textContent)).toEqual(["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]);
   expect(screen.getByLabelText("Postcode")).toHaveValue("");
@@ -59,7 +59,7 @@ test("negara terkunci ke negara akun dan field alamatnya mengikuti: ID, AU, lalu
   view.unmount();
   await open("JP");
   expect(screen.getByLabelText("Harga per jam (¥)")).toBeInTheDocument();
-  expect(labels()).toEqual(["Prefektur (都道府県)", "Kota / Distrik (市区町村)", "Jalan / Gedung", "Kode pos (〒)", "PO Box (opsional)"]);
+  expect(labels()).toEqual(["Prefektur (都道府県)", "Kota / Distrik (市区町村)", "Jalan / Gedung", "Kode pos (〒)", "PO Box (opsional)", "No. Telepon Lokasi (opsional)"]);
   expect(screen.queryByLabelText("Kecamatan")).not.toBeInTheDocument();
   expect(zones()).toEqual(["JST"]);
 });

@@ -50,6 +50,8 @@ type noOwners struct{}
 
 func (noOwners) Get(context.Context, string, string) *models.Owner { return nil }
 
+func (noOwners) Cards(context.Context, []string) map[string]*models.Owner { return nil }
+
 func visitorFrom(t *testing.T, o geoip.Options) gin.HandlerFunc {
 	t.Helper()
 	d, err := geoip.New(o)

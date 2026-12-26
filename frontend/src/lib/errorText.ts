@@ -19,6 +19,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   usernameFormat: "Username harus 3 sampai 30 karakter: huruf, angka, titik, atau garis bawah",
   emailFormat: "Format email tidak valid",
   phoneLength: "Nomor telepon harus 7 sampai 20 karakter, contoh 0812 3456 7890",
+  contactPhone: "Nomor kontak harus diawali 0 atau kode negara, contoh +62 812 3456 7890",
   locationLength: "Lokasi maksimal 120 karakter",
   passwordLength: "Password harus 8 sampai 72 karakter",
   newPasswordLength: "Password baru harus 8 sampai 72 karakter",

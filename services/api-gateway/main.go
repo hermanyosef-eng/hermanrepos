@@ -93,7 +93,7 @@ func main() {
 			checkJWT(secret, newSessions(authURL), cookies{os.Getenv("COOKIE_DOMAIN"), production}))
 
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
-		mount(r, auth, "/auth", "/users", "/profile", "/admin/users", "/admin/invitations",
+		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
 			"/kyc", "/admin/kyc", "/banks", "/bank-accounts", "/config")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.

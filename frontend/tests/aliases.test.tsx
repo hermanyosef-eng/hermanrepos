@@ -11,7 +11,7 @@ vi.mock("@/app/owner/OwnerShell", () => ({ useOwner: () => ({ toast: vi.fn() }) 
 
 const profile: Profile = {
   id: "u1", name: "Raka Wijaya", username: null, email: "raka@test.local", location: "Bandung", phone: null, role: "customer",
-  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: true, display_name: null, owner_display_name: "Studio Senja", avatar_url: null,
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: true, display_name: null, owner_display_name: "Studio Senja", owner_contact_phone: null, owner_contact_email: null, avatar_url: null,
   phone_verified: false, profile_completed: true, has_password: false, kyc_status: "VERIFIED", password_expires_at: null, registered_country: "ID",
 };
 const login = (role: Role) => setSession({ ...customer, user: { ...customer.user, role, is_spaceowner: true } });
@@ -45,26 +45,35 @@ describe("profil", () => {
     expect(await legal()).not.toHaveAttribute("readonly");
   });
 
-  test("profil space owner hanya mengubah nama toko; nama asli cuma ditampilkan", async () => {
+  test("profil space owner hanya mengubah nama toko dan kontak brand; nama asli cuma ditampilkan", async () => {
     const api = stubApi({
       "GET /users/me": { ...profile, has_password: true }, "GET /bank-accounts/me": [],
-      "PATCH /users/me": { ...profile, owner_display_name: "Kemang Creative Hub" },
+      "PATCH /owner/profile": { ...profile, owner_display_name: "Kemang Creative Hub", owner_contact_phone: "+6281234567801", owner_contact_email: "halo@kemang.test" },
     });
     render(<ProfileSettings mode="owner" />);
     const brand = await screen.findByLabelText("Nama Toko / Brand Studio");
     expect(brand).toHaveValue("Studio Senja");
-    expect(screen.getAllByRole("textbox")).toEqual([brand]);
+    const phone = screen.getByLabelText("No. Telepon / WhatsApp Brand");
+    const email = screen.getByLabelText("Email Kontak Brand");
+    expect(screen.getAllByRole("textbox")).toEqual([brand, phone, email]);
+    for (const input of [phone, email]) {
+      expect(input).toHaveValue(""); // Kontak pribadi tidak pernah diisikan otomatis.
+      expect(input).toHaveAccessibleDescription(/^Kontak ini tampil ke publik sebagai kontak resmi brand/);
+    }
     expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
     expect(screen.getAllByText(/Raka Wijaya/)).toHaveLength(1);
     expect(screen.getByText("Nama asli: Raka Wijaya")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Kelola nama asli dan alias di Profil & akun" })).toHaveAttribute("href", "/profile");
 
     fireEvent.change(brand, { target: { value: "Kemang Creative Hub" } });
+    fireEvent.change(phone, { target: { value: "0812 3456 7801" } });
+    fireEvent.change(email, { target: { value: "halo@kemang.test" } });
     fireEvent.submit(brand.closest("form")!);
     expect(await screen.findByRole("heading", { name: "Kemang Creative Hub" })).toBeInTheDocument();
-    expect(screen.getByText("Nama toko disimpan.")).toBeInTheDocument();
+    expect(screen.getByText("Profil brand disimpan.")).toBeInTheDocument();
     const body = JSON.parse(String(api.mock.calls.find(([, init]) => init?.method === "PATCH")![1]?.body));
-    expect(body).toEqual({ owner_display_name: "Kemang Creative Hub" });
+    expect(body).toEqual({ owner_display_name: "Kemang Creative Hub", owner_contact_phone: "0812 3456 7801", owner_contact_email: "halo@kemang.test" });
+    expect(screen.getByLabelText("No. Telepon / WhatsApp Brand")).toHaveValue("+6281234567801");
   });
 
   test.each(["customer", "admin"] as const)("alias di /profile sama untuk %s, tanpa input nama toko", async (mode) => {

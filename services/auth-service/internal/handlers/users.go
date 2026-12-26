@@ -62,6 +62,27 @@ func (h *Handler) updateProfile(c *gin.Context) {
 	response.OK(c, http.StatusOK, msg, u.Profile())
 }
 
+// updateBrand mengubah nama toko dan kontak publik. Kolom lain di body, termasuk phone dan email pribadi, diabaikan.
+func (h *Handler) updateBrand(c *gin.Context) {
+	var in models.BrandInput
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
+		return
+	}
+	u, err := h.auth.UpdateBrand(c, middleware.UserID(c), in)
+	var invalid services.InvalidError
+	switch {
+	case errors.As(err, &invalid):
+		response.Fail(c, http.StatusBadRequest, "VALIDATION", "Profil brand belum bisa disimpan", invalid...)
+	case errors.Is(err, services.ErrNotSpaceowner):
+		response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Hanya space owner yang punya profil brand")
+	case err != nil:
+		failUser(c, err)
+	default:
+		response.OK(c, http.StatusOK, "Profil brand disimpan", u.Profile())
+	}
+}
+
 func (h *Handler) changePassword(c *gin.Context) {
 	var in struct {
 		Current string `json:"current_password" binding:"required,max=1024"`

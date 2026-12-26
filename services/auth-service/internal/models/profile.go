@@ -23,6 +23,8 @@ type UserView struct {
 	IsSpaceowner        bool    `json:"is_spaceowner"`
 	DisplayName *string `json:"display_name"`
 	OwnerDisplayName    *string `json:"owner_display_name"`
+	OwnerContactPhone   *string `json:"owner_contact_phone"`
+	OwnerContactEmail   *string `json:"owner_contact_email"`
 	AvatarURL           *string `json:"avatar_url"`
 
 	RegisteredCountry *string `json:"registered_country"`
@@ -39,11 +41,18 @@ type UserSummary struct {
 	IsActive          bool    `json:"is_active"`
 	KYCVerified       bool    `json:"kyc_verified"`       // syarat menerima payout; superadmin tidak perlu KYC
 	RegisteredCountry *string `json:"registered_country"` // space-nya harus di negara ini
+	// Kontak brand untuk publik; kosong untuk akun nonaktif. Telepon dan email pribadi sengaja tidak dikirim ke service lain.
+	ContactPhone string `json:"contact_phone"`
+	ContactEmail string `json:"contact_email"`
 }
 
 func (u User) Summary() UserSummary {
-	return UserSummary{u.ID, u.FullName, u.PublicName(), u.HostName(""), u.PublicAvatar(), u.IsActive,
-		u.Role == RoleSuperadmin || deref(u.KYCStatus) == KYCVerified, u.RegisteredCountry}
+	s := UserSummary{u.ID, u.FullName, u.PublicName(), u.HostName(""), u.PublicAvatar(), u.IsActive,
+		u.Role == RoleSuperadmin || deref(u.KYCStatus) == KYCVerified, u.RegisteredCountry, "", ""}
+	if u.IsActive {
+		s.ContactPhone, s.ContactEmail = deref(u.OwnerContactPhone), deref(u.OwnerContactEmail)
+	}
+	return s
 }
 
 // Profile adalah UserView milik user yang sedang login.
@@ -60,7 +69,7 @@ type Profile struct {
 
 func (u User) View() UserView {
 	return UserView{u.ID, u.FullName, u.Username, u.Email, u.Location, u.Phone, u.Role, u.IsActive, u.CreatedAt,
-		u.IsSpaceowner, u.DisplayName, u.OwnerDisplayName, u.AvatarURL, u.RegisteredCountry}
+		u.IsSpaceowner, u.DisplayName, u.OwnerDisplayName, u.OwnerContactPhone, u.OwnerContactEmail, u.AvatarURL, u.RegisteredCountry}
 }
 
 func (u User) Profile() Profile {

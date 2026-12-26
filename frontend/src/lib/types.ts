@@ -109,6 +109,13 @@ export interface Space extends BookingPolicy {
   address: string;
   /** Nama host khusus space ini. Kosong: nama host di akun pemiliknya. Yang tampil ke publik ada di owner. */
   host_display_name: string;
+  /** Nomor khusus lokasi ini. Kosong: memakai kontak brand. */
+  contact_phone: string;
+  /** Kontak brand, hanya ada di endpoint publik. */
+  owner_contact_phone?: string;
+  owner_contact_email?: string;
+  /** Nomor yang ditampilkan: contact_phone, lalu owner_contact_phone. */
+  public_phone?: string;
   country: "ID" | "AU" | "JP";
   province_state: string;
   regency_district: string;
@@ -511,6 +518,9 @@ export interface UserView {
   display_name: string | null;
   /** Nama publik sebagai space owner. null: Host LockinSpace. */
   owner_display_name: string | null;
+  /** Kontak brand yang tampil ke publik, terpisah dari phone dan email pribadi. */
+  owner_contact_phone: string | null;
+  owner_contact_email: string | null;
   avatar_url: string | null;
 }
 

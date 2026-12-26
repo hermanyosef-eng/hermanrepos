@@ -104,6 +104,7 @@
 **Nama asli dan nama publik:** `users.full_name` adalah nama asli. Yang boleh melihatnya hanya pemilik akun, admin, dan space owner untuk booking di space miliknya; KYC, invoice, pajak, dan payout juga memakainya. Setelah KYC `VERIFIED`, hanya admin yang bisa mengubahnya. User lain melihat nama publik, yang dihitung di `auth-service/internal/models/alias.go`:
 
 * **Host** (halaman space dan chat): `spaces.host_display_name`, lalu `users.owner_display_name`, lalu `Host LockinSpace`. Untuk akun admin urutannya sama, tetapi nama bawaannya `LockinSpace Official` dan fotonya tidak ditampilkan. Balasan ulasan memakai nama yang sama.
+* **Kontak publik:** `GET /spaces` dan `GET /spaces/:slug` memuat `owner_contact_phone`, `owner_contact_email`, `contact_phone` (nomor lokasi), dan `public_phone` (nomor lokasi, lalu nomor brand). Nomor disimpan dalam format internasional. `users.phone` dan `users.email` tidak pernah dikirim ke `space-service`, dan kontak brand tidak tampil kalau akunnya nonaktif.
 * **Alias pribadi** (ulasan, chat, notifikasi pesan, dan balasan tiket dari admin): `users.display_name`, sama untuk customer dan admin. Kalau kosong: nama asli yang disingkat (`Andi Saputra` menjadi `Andi S.`, nama satu kata menjadi `S***`), atau `LockinSpace Official` untuk admin.
 
 Nama asli dan alias hanya diubah di `/profile`, untuk semua role; `/admin/profile` mengalihkan ke sana. Nama toko hanya diubah di `/owner/profile`. Admin yang turun menjadi user biasa kehilangan alias dan nama tokonya.
@@ -226,6 +227,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | Endpoint | Akses |
 | :--- | :--- |
 | `PATCH /profile` (sama dengan `PATCH /users/me`) `{name, display_name, owner_display_name, email, phone, location}` | Semua akun. String kosong menghapus alias. `403 NAME_LOCKED` kalau `name` diganti setelah KYC `VERIFIED` |
+| `PATCH /owner/profile` `{owner_display_name, owner_contact_phone, owner_contact_email}` | Space owner dan admin, selain itu `403`. Kolom kosong dihapus, kolom lain diabaikan. `400` kalau format telepon atau email salah |
 | `POST /users/me/become-spaceowner` `{owner_display_name, location, phone}` | Customer aktif. `location` dan `phone` boleh kosong kalau sudah ada di profil |
 | `POST /users/me/avatar` (multipart, field `file`) | Semua akun. JPG, PNG, atau WebP, maksimal 5 MB, diperiksa dari ekstensi dan isinya |
 | `DELETE /users/me/avatar` | Semua akun |
@@ -380,7 +382,7 @@ lockinspace/
 Setiap service idealnya memiliki schema/database terpisah di dalam instance PostgreSQL (atau multi-database dalam satu container saat development).
 
 * **`auth_db`**:
-  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `display_name`, `owner_display_name`, `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
+  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `display_name`, `owner_display_name`, `owner_contact_phone`, `owner_contact_email` [kontak brand untuk publik], `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
   * `kyc_verifications` (`id`, `user_id`, `country` [`ID`, `AU`, `JP`], `document_type`, `id_number`, `id_document_url`, `selfie_with_id_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
   * `users.registered_country`: `ID`, `AU`, `JP`, atau NULL kalau belum dipilih
   * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256
@@ -396,7 +398,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `ticket_messages` (`id`, `ticket_id`, `sender_id` [NULL untuk tamu], `sender_role`, `body`, `created_at`)
 * **`space_db`**:
   * `space_categories` (`id`, `slug`, `name`, `icon`, `is_highlighted`, `is_active`, `display_order`, `created_at`, `updated_at`): sumber tunggal kategori. `rooms.category` merujuk `slug`, jadi slug tidak pernah berubah. `other` (Lainnya) selalu aktif dan selalu terakhir
-  * `spaces` (`id`, `provider_id`, `host_display_name` [opsional], `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `reschedule_deadline_days`, `cancel_free_days_before`, `late_cancel_penalty_percent`, `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `avg_rating` dan `review_count` (salinan ringkas dari `space_reviews`), `is_active`, `created_at`)
+  * `spaces` (`id`, `provider_id`, `host_display_name` [opsional], `contact_phone` [opsional], `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `reschedule_deadline_days`, `cancel_free_days_before`, `late_cancel_penalty_percent`, `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `avg_rating` dan `review_count` (salinan ringkas dari `space_reviews`), `is_active`, `created_at`)
   * `space_reviews` (`id`, `booking_id` [UNIQUE, ID di `booking_db`], `space_id`, `room_id`, `user_id`, `rating` [1 sampai 5], `comment`, `photo_urls` [maksimal 3], `owner_reply`, `owner_replied_at`, `created_at`, `updated_at`)
   * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `ical_feed_token` [UNIQUE], `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*

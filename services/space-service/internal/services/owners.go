@@ -32,6 +32,9 @@ type userInfo struct {
 	HostName   string  `json:"host_name"`
 	AvatarURL  *string `json:"public_avatar_url"`
 	Country    string  `json:"registered_country"`
+	// Kontak brand yang boleh dilihat publik.
+	ContactPhone string `json:"contact_phone"`
+	ContactEmail string `json:"contact_email"`
 }
 
 // Get mengisi nama host dengan urutan: nama khusus space itu, nama host di akun pemiliknya, lalu nama bawaan dari auth-service.
@@ -45,7 +48,27 @@ func (o *Owners) Get(ctx context.Context, id, host string) *models.Owner {
 		slog.Warn("data pemilik space tidak bisa dimuat", "owner_id", id, "err", err)
 		return nil
 	}
-	return &models.Owner{Name: cmp.Or(host, users[0].HostName), AvatarURL: users[0].AvatarURL}
+	return users[0].card(host)
+}
+
+func (u userInfo) card(host string) *models.Owner {
+	return &models.Owner{Name: cmp.Or(host, u.HostName), AvatarURL: u.AvatarURL, ContactPhone: u.ContactPhone, ContactEmail: u.ContactEmail}
+}
+
+// Cards memetakan ID pemilik ke kartunya untuk daftar space. Kosong kalau auth-service tidak menjawab.
+func (o *Owners) Cards(ctx context.Context, ids []string) map[string]*models.Owner {
+	out := map[string]*models.Owner{}
+	if len(ids) == 0 {
+		return out
+	}
+	users, err := o.fetch(ctx, ids...)
+	if err != nil {
+		slog.Warn("kontak pemilik space tidak bisa dimuat", "err", err)
+	}
+	for _, u := range users {
+		out[u.ID] = u.card("")
+	}
+	return out
 }
 
 // Country mengembalikan negara tempat akun terdaftar, atau kosong kalau belum dipilih.

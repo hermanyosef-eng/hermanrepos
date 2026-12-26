@@ -100,6 +100,7 @@ export const space: Space = {
     },
   ],
   host_display_name: "",
+  contact_phone: "",
   avg_rating: 0,
   review_count: 0,
   is_active: true,
