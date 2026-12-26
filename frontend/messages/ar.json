@@ -238,13 +238,10 @@
     "today": "{day} (اليوم)",
     "open24": "مفتوح 24 ساعة",
     "inactive": "المساحة غير متاحة حاليًا",
-    "contact": "تواصل مع المالك",
-    "contactAria": "تواصل مع مالك {space}",
+    "contact": "مراسلة المضيف",
+    "contactAria": "مراسلة المضيف، {space}",
     "categoryIn": "{category} في {city}",
-    "ownedBy": "المضيف",
-    "contactPhone": "الهاتف",
-    "contactEmail": "البريد الإلكتروني",
-    "contactWhatsapp": "مراسلة عبر واتساب"
+    "ownedBy": "المضيف"
   },
   "booking": {
     "label": "الحجز",
@@ -315,7 +312,11 @@
     "icsAria": "تنزيل ملف التقويم (.ics) لحجز {space}",
     "refunded": "المبلغ المعاد إلى رصيدك: {amount}",
     "penalized": "غرامة الإلغاء المتأخر: {amount}",
-    "statusCHECKED_IN": "تم تسجيل الوصول"
+    "statusCHECKED_IN": "تم تسجيل الوصول",
+    "contactPhone": "الهاتف",
+    "contactEmail": "البريد الإلكتروني",
+    "contactWhatsapp": "مراسلة عبر واتساب",
+    "hostContact": "بيانات تواصل المضيف"
   },
   "cancellation": {
     "title": "إلغاء حجز {space}؟",
@@ -414,7 +415,7 @@
     "ownerAliasHint": "يرى العملاء هذا الاسم في صفحات مساحاتك وردودك على التقييمات والمحادثات، وليس اسمك القانوني.",
     "brandPhone": "هاتف العلامة / واتساب",
     "brandEmail": "بريد التواصل للعلامة",
-    "brandContactHint": "يظهر للجميع كجهة التواصل الرسمية لعلامتك، بشكل منفصل عن بريدك ورقم هاتفك الشخصيين.",
+    "brandContactHint": "لا يرى بيانات التواصل هذه إلا العملاء الذين دفعوا حجزهم، حتى انتهاء الجلسة. وهي منفصلة عن بريدك ورقم هاتفك الشخصيين.",
     "officialDefault": "إذا تركته فارغًا فسيظهر {name}.",
     "brandMissing": "لم يُضف اسم المتجر بعد",
     "brandSave": "حفظ ملف العلامة",

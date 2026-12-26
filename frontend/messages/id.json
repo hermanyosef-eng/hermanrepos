@@ -238,13 +238,10 @@
     "today": "{day} (hari ini)",
     "open24": "Buka 24 jam",
     "inactive": "Space sedang tidak aktif",
-    "contact": "Hubungi Pemilik",
-    "contactAria": "Hubungi pemilik {space}",
+    "contact": "Hubungi Host via Pesan",
+    "contactAria": "Hubungi Host via Pesan, {space}",
     "categoryIn": "{category} di {city}",
-    "ownedBy": "Host",
-    "contactPhone": "Telepon",
-    "contactEmail": "Email",
-    "contactWhatsapp": "Chat WhatsApp"
+    "ownedBy": "Host"
   },
   "booking": {
     "label": "Booking",
@@ -315,7 +312,11 @@
     "icsAria": "Download file kalender (.ics) untuk {space}",
     "refunded": "Dikembalikan ke saldomu: {amount}",
     "penalized": "Denda pembatalan: {amount}",
-    "statusCHECKED_IN": "Checked-in"
+    "statusCHECKED_IN": "Checked-in",
+    "contactPhone": "Telepon",
+    "contactEmail": "Email",
+    "contactWhatsapp": "Chat WhatsApp",
+    "hostContact": "Kontak host"
   },
   "cancellation": {
     "title": "Batalkan booking {space}?",
@@ -414,7 +415,7 @@
     "ownerAliasHint": "Nama ini yang dilihat penyewa di halaman space, balasan ulasan, dan chat, bukan nama aslimu.",
     "brandPhone": "No. Telepon / WhatsApp Brand",
     "brandEmail": "Email Kontak Brand",
-    "brandContactHint": "Kontak ini tampil ke publik sebagai kontak resmi brand (terpisah dari email & nomor HP pribadimu).",
+    "brandContactHint": "Kontak ini hanya terlihat oleh customer yang booking-nya sudah dibayar, sampai sesinya selesai (terpisah dari email & nomor HP pribadimu).",
     "officialDefault": "Kalau kosong, yang tampil {name}.",
     "brandMissing": "Nama toko belum diisi",
     "brandSave": "Simpan profil brand",

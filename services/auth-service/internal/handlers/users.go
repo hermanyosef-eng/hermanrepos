@@ -62,7 +62,7 @@ func (h *Handler) updateProfile(c *gin.Context) {
 	response.OK(c, http.StatusOK, msg, u.Profile())
 }
 
-// updateBrand mengubah nama toko dan kontak publik. Kolom lain di body, termasuk phone dan email pribadi, diabaikan.
+// updateBrand mengubah nama toko dan kontak brand. Kolom lain di body, termasuk phone dan email pribadi, diabaikan.
 func (h *Handler) updateBrand(c *gin.Context) {
 	var in models.BrandInput
 	if err := c.ShouldBindJSON(&in); err != nil {

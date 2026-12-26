@@ -4,7 +4,6 @@ import { Avatar } from "@/components/Avatar";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { LocationCard } from "@/components/LocationCard";
 import { OperatingHoursTable } from "@/components/OperatingHoursTable";
-import { PublicContact } from "@/components/PublicContact";
 import { Rating } from "@/components/Rating";
 import { fullAddress } from "@/lib/address";
 import { categoryStyle } from "@/lib/categories";
@@ -91,7 +90,6 @@ function SpaceDetail({ space }: { space: Space }) {
           {space.is_available && (
             <ContactOwnerButton spaceId={space.id} spaceTitle={space.title} ownerId={space.provider_id} returnTo={`/spaces/${space.slug}`} />
           )}
-          <PublicContact space={space} />
         </section>
         <div className="mt-4">
           <OperatingHoursTable space={space} />

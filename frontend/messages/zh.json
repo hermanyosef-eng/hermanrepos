@@ -238,13 +238,10 @@
     "today": "{day}（今天）",
     "open24": "24 小时营业",
     "inactive": "空间暂停开放",
-    "contact": "联系场地主",
-    "contactAria": "联系 {space} 的场地主",
+    "contact": "给场地主发消息",
+    "contactAria": "给场地主发消息，{space}",
     "categoryIn": "{city}的{category}",
-    "ownedBy": "场地主",
-    "contactPhone": "电话",
-    "contactEmail": "邮箱",
-    "contactWhatsapp": "WhatsApp 联系"
+    "ownedBy": "场地主"
   },
   "booking": {
     "label": "预订",
@@ -315,7 +312,11 @@
     "icsAria": "下载{space}的日历文件（.ics）",
     "refunded": "退回余额：{amount}",
     "penalized": "取消违约金：{amount}",
-    "statusCHECKED_IN": "已签到"
+    "statusCHECKED_IN": "已签到",
+    "contactPhone": "电话",
+    "contactEmail": "邮箱",
+    "contactWhatsapp": "WhatsApp 联系",
+    "hostContact": "场地主联系方式"
   },
   "cancellation": {
     "title": "取消 {space} 的预订？",
@@ -414,7 +415,7 @@
     "ownerAliasHint": "租客会在空间页面、评价回复和聊天中看到此名称，而不是你的真实姓名。",
     "brandPhone": "品牌电话／WhatsApp",
     "brandEmail": "品牌联系邮箱",
-    "brandContactHint": "将作为品牌的官方联系方式公开显示，与你的个人邮箱和手机号分开。",
+    "brandContactHint": "只有已付款预订的客户能看到此联系方式，直到使用结束。它与你的个人邮箱和手机号分开。",
     "officialDefault": "留空时显示 {name}。",
     "brandMissing": "尚未填写店铺名称",
     "brandSave": "保存品牌资料",

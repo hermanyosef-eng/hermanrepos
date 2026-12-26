@@ -238,13 +238,10 @@
     "today": "{day} (today)",
     "open24": "Open 24 hours",
     "inactive": "Space currently inactive",
-    "contact": "Contact owner",
-    "contactAria": "Contact the owner of {space}",
+    "contact": "Message the host",
+    "contactAria": "Message the host of {space}",
     "categoryIn": "{category} in {city}",
-    "ownedBy": "Hosted by",
-    "contactPhone": "Phone",
-    "contactEmail": "Email",
-    "contactWhatsapp": "Chat on WhatsApp"
+    "ownedBy": "Hosted by"
   },
   "booking": {
     "label": "Booking",
@@ -315,7 +312,11 @@
     "icsAria": "Download the calendar file (.ics) for {space}",
     "refunded": "Refunded to your balance: {amount}",
     "penalized": "Late cancellation penalty: {amount}",
-    "statusCHECKED_IN": "Checked in"
+    "statusCHECKED_IN": "Checked in",
+    "contactPhone": "Phone",
+    "contactEmail": "Email",
+    "contactWhatsapp": "Chat on WhatsApp",
+    "hostContact": "Host contact"
   },
   "cancellation": {
     "title": "Cancel the booking for {space}?",
@@ -414,7 +415,7 @@
     "ownerAliasHint": "Renters see this name on your spaces, review replies and chat, not your legal name.",
     "brandPhone": "Brand phone / WhatsApp",
     "brandEmail": "Brand contact email",
-    "brandContactHint": "Shown publicly as your brand’s official contact, separate from your personal email and phone number.",
+    "brandContactHint": "Only customers with a paid booking see this contact, until the session is over. It’s separate from your personal email and phone number.",
     "officialDefault": "If left empty, people see {name}.",
     "brandMissing": "No store name yet",
     "brandSave": "Save brand profile",

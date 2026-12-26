@@ -2,10 +2,12 @@ package services
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strings"
@@ -117,6 +119,31 @@ func (s *Bookings) users(ctx context.Context, ids ...string) (map[string]models.
 		out[u.ID] = u
 	}
 	return out, err
+}
+
+// hostContacts memetakan ID booking ke kontak host-nya, hanya untuk booking yang boleh melihatnya. Kalau auth-service tidak menjawab,
+// nomor lokasinya tetap ada.
+func (s *Bookings) hostContacts(ctx context.Context, list []models.Booking, spaces map[string]models.SpaceSummary) map[string]*models.HostContact {
+	owner := func(b models.Booking) string { return cmp.Or(b.OwnerID, spaces[b.SpaceID].OwnerID) }
+	var owners []string
+	for _, b := range list {
+		if b.ShowsContact() {
+			owners = append(owners, owner(b))
+		}
+	}
+	users, err := s.users(ctx, owners...)
+	if err != nil {
+		slog.Warn("kontak host tidak bisa dimuat", "err", err)
+	}
+	out := map[string]*models.HostContact{}
+	for _, b := range list {
+		brand := users[owner(b)]
+		c := models.HostContact{Phone: cmp.Or(spaces[b.SpaceID].ContactPhone, brand.ContactPhone), Email: brand.ContactEmail}
+		if b.ShowsContact() && c != (models.HostContact{}) {
+			out[b.ID] = &c
+		}
+	}
+	return out
 }
 
 // reviewedBookings berisi booking milik renterID yang sudah diulas. Hanya ditanyakan kalau ada booking yang sudah selesai.

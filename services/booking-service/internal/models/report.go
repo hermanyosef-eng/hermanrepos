@@ -60,4 +60,5 @@ const ReportPreview = 200
 type Receipt struct {
 	Booking
 	CustomerName string
+	HostContact  *HostContact // nil kalau tidak boleh dilihat atau tidak diisi
 }

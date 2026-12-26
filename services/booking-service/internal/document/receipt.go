@@ -39,7 +39,16 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 	field(p.margin, p.t("starts"), dateTime(r.StartTime, r.Timezone), half-6)
 	field(p.margin+half, p.t("ends"), dateTime(r.EndTime, r.Timezone), half)
 	y += 16
-	field(p.margin, p.t("duration"), fmt.Sprintf(p.t("hours"), r.DurationHours), half)
+	field(p.margin, p.t("duration"), fmt.Sprintf(p.t("hours"), r.DurationHours), half-6)
+	if c := r.HostContact; c != nil {
+		if c.Phone != "" {
+			field(p.margin+half, p.t("hostPhone"), c.Phone, half)
+		}
+		if c.Email != "" {
+			y += 16
+			field(p.margin, p.t("hostEmail"), c.Email, 2*half)
+		}
+	}
 	y += 18
 
 	row := style{10.5, false, ink}

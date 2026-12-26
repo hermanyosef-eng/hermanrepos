@@ -4,46 +4,67 @@ package integration
 
 import (
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-// Kontak brand dan nomor lokasi tampil ke publik; telepon dan email pribadi pemiliknya tidak pernah.
-func TestKontakPublikBrand(t *testing.T) {
-	type contact struct {
-		Phone    string `json:"owner_contact_phone"`
-		Email    string `json:"owner_contact_email"`
-		Location string `json:"contact_phone"`
-		Shown    string `json:"public_phone"`
-	}
+// Kontak host tidak pernah ada di endpoint publik, dan baru terbuka untuk penyewa setelah booking-nya dibayar.
+func TestKontakHostSetelahBayar(t *testing.T) {
 	type me struct {
 		Email string  `json:"email"`
 		Phone *string `json:"phone"`
 	}
-	owner := verifiedOwner(t)
+	type contact struct {
+		Phone string `json:"phone"`
+		Email string `json:"email"`
+	}
+	type mine struct {
+		ID      string   `json:"id"`
+		Contact *contact `json:"host_contact"`
+	}
+	owner, customer := verifiedOwner(t), register(t, "RENTER")
 	s := newSpace(t, owner, 0)
-	path := "/spaces/" + s.Slug
 	before := get[me](t, "/users/me", owner.Token)
-	assert.Equal(t, contact{}, get[contact](t, path, ""))
 
 	call(t, http.StatusBadRequest, http.MethodPatch, "/owner/profile", owner.Token, map[string]string{"owner_contact_email": "bukan-email"})
-	call(t, http.StatusForbidden, http.MethodPatch, "/owner/profile", register(t, "RENTER").Token, map[string]string{"owner_contact_email": "halo@brand.test"})
+	call(t, http.StatusForbidden, http.MethodPatch, "/owner/profile", customer.Token, map[string]string{"owner_contact_email": "halo@brand.test"})
 	call(t, http.StatusUnauthorized, http.MethodPatch, "/owner/profile", "", map[string]string{"owner_contact_email": "halo@brand.test"})
 	call(t, http.StatusOK, http.MethodPatch, "/owner/profile", owner.Token, map[string]string{
 		"owner_contact_phone": "021 555 0101", "owner_contact_email": "halo@brand.test", "phone": "081200000000", "email": "lain@brand.test"})
 	assert.Equal(t, before, get[me](t, "/users/me", owner.Token), "kontak pribadi tidak berubah")
-	assert.Equal(t, contact{"+62215550101", "halo@brand.test", "", "+62215550101"}, get[contact](t, path, ""))
-
 	call(t, http.StatusOK, http.MethodPatch, "/spaces/"+s.ID, owner.Token, map[string]string{"contact_phone": "022 555 0202"})
-	assert.Equal(t, contact{"+62215550101", "halo@brand.test", "+62225550202", "+62225550202"}, get[contact](t, path, ""))
-	for _, p := range []string{path, "/spaces"} {
-		private(t, p, "", owner)
-		if before.Phone != nil {
-			assert.NotContains(t, string(call(t, http.StatusOK, http.MethodGet, p, "", nil).Data), *before.Phone, p)
+
+	hidden := func(token string) {
+		t.Helper()
+		for _, p := range []string{"/spaces/" + s.Slug, "/spaces", "/spaces/" + s.ID + "/rooms", "/spaces/" + s.ID + "/reviews"} {
+			private(t, p, token, owner)
+			raw := string(call(t, http.StatusOK, http.MethodGet, p, token, nil).Data)
+			for _, secret := range []string{"contact", "5550101", "5550202", "halo@brand.test"} {
+				assert.NotContains(t, raw, secret, p)
+			}
 		}
 	}
+	hidden("")
 
-	call(t, http.StatusOK, http.MethodPatch, "/owner/profile", owner.Token, map[string]string{"owner_contact_phone": "", "owner_contact_email": ""})
-	assert.Equal(t, contact{"", "", "+62225550202", "+62225550202"}, get[contact](t, path, ""))
+	b := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 9, 10)))
+	path := "/bookings/" + b.Booking.ID
+	assert.Nil(t, get[mine](t, path, customer.Token).Contact, "belum dibayar")
+	res, err := http.PostForm(b.PaymentURL, url.Values{"result": {"success"}, "method": {"QRIS"}})
+	require.NoError(t, err)
+	res.Body.Close()
+	require.Equal(t, http.StatusOK, res.StatusCode)
+	want := &contact{"+62225550202", "halo@brand.test"}
+	assert.Equal(t, want, get[mine](t, path, customer.Token).Contact)
+	for _, p := range []string{"/bookings", "/bookings/me"} {
+		assert.Equal(t, []mine{{b.Booking.ID, want}}, get[[]mine](t, p, customer.Token))
+	}
+	hidden(customer.Token) // Halaman publik tetap tanpa kontak, juga untuk yang sudah membayar.
+	call(t, http.StatusNotFound, http.MethodGet, path, register(t, "RENTER").Token, nil)
+	call(t, http.StatusUnauthorized, http.MethodGet, path, "", nil)
+
+	call(t, http.StatusOK, http.MethodPost, path+"/cancel", customer.Token, map[string]string{"reason": "Jadwal bentrok"})
+	assert.Nil(t, get[mine](t, path, customer.Token).Contact, "tertutup lagi setelah dibatalkan")
 }

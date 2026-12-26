@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	"lockinspace/booking-service/internal/models"
@@ -28,7 +29,15 @@ func (s *Bookings) Receipt(ctx context.Context, actor Actor, bookingID string) (
 	if err != nil {
 		return models.Receipt{}, err
 	}
-	return models.Receipt{Booking: b, CustomerName: users[b.RenterID].Name}, nil
+	r := models.Receipt{Booking: b, CustomerName: users[b.RenterID].Name}
+	if b.ShowsContact() {
+		spaces, err := s.spacesByID(ctx, []string{b.SpaceID})
+		if err != nil { // Receipt tetap sah tanpa kontak host.
+			slog.Warn("data space tidak bisa dimuat", "err", err)
+		}
+		r.HostContact = s.hostContacts(ctx, []models.Booking{b}, spaces)[b.ID]
+	}
+	return r, nil
 }
 
 // Report menyusun laporan satu bulan. ownerID kosong berarti laporan admin untuk seluruh platform. limit 0 memuat semua baris.

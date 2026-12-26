@@ -108,45 +108,18 @@ func TestHanyaAdminBolehMemakaiNamaResmi(t *testing.T) {
 	assert.Equal(t, "Rooftop Kemang", store.spaces[1].HostDisplayName)
 }
 
-func TestKontakPublik(t *testing.T) {
-	const brand, location = "+62215550101", "+62225550202"
-	for name, tc := range map[string]struct {
-		owner, contact        string
-		available             bool
-		phone, email, display string
-	}{
-		"nomor lokasi didahulukan":  {"u-owner", location, true, brand, "halo@kreatif.test", location},
-		"tanpa nomor lokasi":        {"u-owner", "", true, brand, "halo@kreatif.test", brand},
-		"brand tanpa kontak":        {"admin", "", true, "", "", ""},
-		"hanya nomor lokasi":        {"admin", location, true, "", "", location},
-		"pemiliknya nonaktif":       {"u-owner", location, false, "", "", ""},
-		"akun pemilik tidak dimuat": {"u-hilang", location, true, "", "", location},
-	} {
-		t.Run(name, func(t *testing.T) {
-			r := newPublicApp(t, tc.owner, "", func(s *models.Space) { s.ContactPhone, s.IsAvailable = tc.contact, tc.available })
-			var detail struct{ Data map[string]any }
-			var list struct{ Data []map[string]any }
-			for path, out := range map[string]any{"/spaces/aula": &detail, "/spaces": &list} {
-				w := httptest.NewRecorder()
-				r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1"+path, nil))
-				require.Equal(t, http.StatusOK, w.Code, w.Body.String())
-				require.NoError(t, json.Unmarshal(w.Body.Bytes(), out))
-				for _, secret := range []string{"rahasia.test", "+628"} {
-					assert.NotContains(t, w.Body.String(), secret, path)
-				}
+// Kontak brand dan nomor lokasi hanya untuk customer yang sudah membayar, jadi kuncinya pun tidak ada di endpoint publik.
+func TestKontakTidakAdaDiEndpointPublik(t *testing.T) {
+	for _, available := range []bool{true, false} {
+		r := newPublicApp(t, "u-owner", "", func(s *models.Space) { s.ContactPhone, s.IsAvailable = "+62225550202", available })
+		for _, path := range []string{"/spaces", "/spaces/aula", "/spaces/" + ratedID + "/reviews"} {
+			w := httptest.NewRecorder()
+			r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1"+path, nil))
+			require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+			for _, secret := range []string{"contact", "phone", "+62", "kreatif.test"} {
+				assert.NotContains(t, w.Body.String(), secret, path)
 			}
-			require.Len(t, list.Data, 1)
-			for _, got := range []map[string]any{detail.Data, list.Data[0]} {
-				assert.Equal(t, tc.phone, got["owner_contact_phone"])
-				assert.Equal(t, tc.email, got["owner_contact_email"])
-				assert.Equal(t, tc.display, got["public_phone"])
-				if tc.available {
-					assert.Equal(t, tc.contact, got["contact_phone"])
-				} else {
-					assert.Empty(t, got["contact_phone"])
-				}
-			}
-		})
+		}
 	}
 }
 

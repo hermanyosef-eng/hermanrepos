@@ -285,5 +285,5 @@ ALTER TABLE spaces
 -- Nama host khusus untuk space ini. NULL berarti memakai nama host di akun pemiliknya.
 ALTER TABLE spaces ADD COLUMN IF NOT EXISTS host_display_name varchar(100);
 
--- Nomor telepon khusus lokasi ini, tampil ke publik. NULL berarti memakai kontak brand di akun pemiliknya.
+-- Nomor telepon khusus lokasi ini, hanya untuk customer yang booking-nya sudah dibayar. NULL berarti memakai kontak brand di akun pemiliknya.
 ALTER TABLE spaces ADD COLUMN IF NOT EXISTS contact_phone varchar(32);

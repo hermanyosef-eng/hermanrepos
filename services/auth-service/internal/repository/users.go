@@ -144,7 +144,7 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 	return u, uniqueErr(err)
 }
 
-// UpdateBrand mengubah nama toko dan kontak publiknya saja. Field nil tidak diubah.
+// UpdateBrand mengubah nama toko dan kontak brand-nya saja. Field nil tidak diubah.
 func (r *Users) UpdateBrand(ctx context.Context, id string, in models.BrandInput) (models.User, error) {
 	return scan(r.pool.QueryRow(ctx,
 		`UPDATE users SET

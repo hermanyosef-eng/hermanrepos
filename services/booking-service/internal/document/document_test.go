@@ -72,6 +72,11 @@ func TestPDFSemuaBahasa(t *testing.T) {
 			require.NoError(t, err)
 			assert.True(t, bytes.HasPrefix(body, []byte("%PDF-")))
 			save(t, "receipt-"+lang+".pdf", body)
+			kontak := receipt("Studio")
+			kontak.HostContact = &models.HostContact{Phone: "+6281234567801", Email: "halo@kemang.example"}
+			body, err = Receipt(kontak, lang)
+			require.NoError(t, err)
+			save(t, "receipt-kontak-"+lang+".pdf", body)
 			batal := receipt("Studio")
 			batal.Status, batal.CancelPenaltyAmount, batal.RefundAmount = models.StatusCancelled, 180_000, 180_000
 			body, err = Receipt(batal, lang)

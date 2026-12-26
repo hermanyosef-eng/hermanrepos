@@ -29,7 +29,7 @@ func (r *Repo) AddView(ctx context.Context, slug, viewerID, ipHash string) error
 
 const selectSummary = `SELECT s.id::text, s.provider_id::text, s.title, s.slug, s.is_active, ` + available + `,
 	(SELECT count(*) FROM space_views v WHERE v.space_id = s.id),
-	concat_ws(', ', s.address, s.location_city) FROM spaces s `
+	concat_ws(', ', s.address, s.location_city), COALESCE(s.contact_phone, '') FROM spaces s `
 
 func (r *Repo) SummariesByID(ctx context.Context, ids []string) ([]models.SpaceSummary, error) {
 	return r.summaries(ctx, `WHERE s.id = ANY($1::uuid[])`, ids)

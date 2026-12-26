@@ -56,7 +56,7 @@ type User struct {
 	// Nama yang dilihat user lain. FullName hanya untuk pemiliknya, admin, dan dokumen resmi.
 	DisplayName *string `json:"display_name"`
 	OwnerDisplayName    *string `json:"owner_display_name"`
-	// Kontak brand yang tampil ke publik. Phone dan Email di atas pribadi.
+	// Kontak brand untuk customer yang sudah membayar. Phone dan Email di atas pribadi.
 	OwnerContactPhone *string `json:"-"`
 	OwnerContactEmail *string `json:"-"`
 	AvatarURL    *string   `json:"avatar_url"`

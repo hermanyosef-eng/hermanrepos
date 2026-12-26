@@ -109,13 +109,8 @@ export interface Space extends BookingPolicy {
   address: string;
   /** Nama host khusus space ini. Kosong: nama host di akun pemiliknya. Yang tampil ke publik ada di owner. */
   host_display_name: string;
-  /** Nomor khusus lokasi ini. Kosong: memakai kontak brand. */
-  contact_phone: string;
-  /** Kontak brand, hanya ada di endpoint publik. */
-  owner_contact_phone?: string;
-  owner_contact_email?: string;
-  /** Nomor yang ditampilkan: contact_phone, lalu owner_contact_phone. */
-  public_phone?: string;
+  /** Nomor khusus lokasi ini, hanya dikirim ke pemiliknya. */
+  contact_phone?: string;
   country: "ID" | "AU" | "JP";
   province_state: string;
   regency_district: string;
@@ -368,6 +363,8 @@ export interface MyBooking extends Booking, BookingPolicy {
   /** Kosong jika halaman space tidak bisa dibuka. */
   space_slug: string;
   space_available: boolean;
+  /** null kalau belum dibayar, sudah selesai, dibatalkan, atau host tidak mengisinya. */
+  host_contact: { phone: string; email: string } | null;
   cancellation: Cancellation | null;
 }
 
@@ -518,7 +515,7 @@ export interface UserView {
   display_name: string | null;
   /** Nama publik sebagai space owner. null: Host LockinSpace. */
   owner_display_name: string | null;
-  /** Kontak brand yang tampil ke publik, terpisah dari phone dan email pribadi. */
+  /** Kontak brand untuk customer yang sudah membayar, terpisah dari phone dan email pribadi. */
   owner_contact_phone: string | null;
   owner_contact_email: string | null;
   avatar_url: string | null;

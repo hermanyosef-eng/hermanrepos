@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CancelResponse } from "@/components/CancelResponse";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { FormError } from "@/components/FormError";
+import { HostContact } from "@/components/HostContact";
 import { InactiveButton } from "@/components/InactiveButton";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { download } from "@/lib/download";
@@ -154,6 +155,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
           </button>
         )}
       </div>
+      {b.host_contact && <HostContact contact={b.host_contact} />}
       {b.cancel_quote && !b.can_reschedule && (
         <p id={`deadline-${b.id}`} className="text-sm text-zinc-600 dark:text-zinc-300">
           {b.space_available ? t("reschedule.closed", { count: b.reschedule_deadline_days }) : t("reschedule.inactive")}

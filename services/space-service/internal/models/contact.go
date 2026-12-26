@@ -1,7 +1,6 @@
 package models
 
 import (
-	"cmp"
 	"regexp"
 	"strings"
 
@@ -15,7 +14,7 @@ var (
 	contactPhoneRe = regexp.MustCompile(`^\+[1-9][0-9]{7,14}$`)
 )
 
-// NormalizeContactPhone mengubah nomor kontak publik menjadi format internasional tanpa spasi. Nomor lokal (0...) memakai kode negara
+// NormalizeContactPhone mengubah nomor kontak menjadi format internasional tanpa spasi. Nomor lokal (0...) memakai kode negara
 // space-nya. Telepon kantor dan nomor negara lain juga diterima. Sama dengan di auth-service.
 func NormalizeContactPhone(countryCode, phone string) (string, bool) {
 	c, _ := config.CountryByCode(countryCode)
@@ -29,25 +28,6 @@ func NormalizeContactPhone(countryCode, phone string) (string, bool) {
 	return s, contactPhoneRe.MatchString(s)
 }
 
-// PublicContact hanya ada di endpoint publik. Isinya kontak yang sengaja dipublikasikan brand; telepon dan email pribadi
-// pemiliknya tidak pernah sampai ke service ini.
-type PublicContact struct {
-	OwnerContactPhone string `json:"owner_contact_phone"`
-	OwnerContactEmail string `json:"owner_contact_email"`
-	// PublicPhone adalah nomor yang ditampilkan: nomor lokasi, lalu nomor brand kalau lokasinya tidak punya.
-	PublicPhone string `json:"public_phone"`
-}
-
-// Publish melengkapi space dengan kontak publiknya. Space yang tidak bisa dibooking, misalnya karena pemiliknya nonaktif,
-// tidak menampilkan kontak apa pun. owner nil kalau auth-service tidak menjawab.
-func (s *Space) Publish(owner *Owner) {
-	s.PublicContact = &PublicContact{}
-	if !s.IsAvailable {
-		s.ContactPhone = ""
-		return
-	}
-	if owner != nil {
-		s.OwnerContactPhone, s.OwnerContactEmail = owner.ContactPhone, owner.ContactEmail
-	}
-	s.PublicPhone = cmp.Or(s.ContactPhone, s.OwnerContactPhone)
-}
+// Public menghapus nomor lokasi sebelum space dikirim ke publik. Customer baru melihatnya di booking yang sudah dibayar,
+// supaya transaksinya tidak pindah ke luar LockinSpace.
+func (s *Space) Public() { s.ContactPhone = "" }
