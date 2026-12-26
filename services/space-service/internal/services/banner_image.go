@@ -21,27 +21,48 @@ var (
 	ErrNotUploaded = errors.New("gambar bukan hasil upload")
 )
 
-type BannerImage struct {
+// UploadedImage adalah gambar banner atau gambar panduan FAQ yang baru disimpan.
+type UploadedImage struct {
 	ImageURL    string `json:"image_url"`
 	ImageWidth  int    `json:"image_width"`
 	ImageHeight int    `json:"image_height"`
 }
 
-// SaveBanner menyimpan gambar banner. Tipe dan dimensinya dibaca dari isi file; SVG dan video ditolak.
-func (u *Uploads) SaveBanner(ctx context.Context, r io.Reader) (img BannerImage, err error) {
+// SaveImage menyimpan satu gambar. Tipe dan dimensinya dibaca dari isi file; SVG dan video ditolak.
+func (u *Uploads) SaveImage(ctx context.Context, r io.Reader) (UploadedImage, error) {
+	return u.saveImage(ctx, r, imageSize)
+}
+
+// SaveBanner seperti SaveImage, dengan ukuran minimum banner.
+func (u *Uploads) SaveBanner(ctx context.Context, r io.Reader) (UploadedImage, error) {
+	return u.saveImage(ctx, r, bannerSize)
+}
+
+type measure func(io.ReadSeeker) (width, height int, err error)
+
+func (u *Uploads) saveImage(ctx context.Context, r io.Reader, size measure) (img UploadedImage, err error) {
 	m, err := u.save(ctx, r, func(t fileType, f *os.File) error {
 		if t.media != models.MediaImage {
 			return ErrFileType
 		}
-		img.ImageWidth, img.ImageHeight, err = bannerSize(f)
+		img.ImageWidth, img.ImageHeight, err = size(f)
 		return err
 	})
 	img.ImageURL = m.URL
 	return img, err
 }
 
-// BannerSize mengukur ulang gambar yang sudah diupload, jadi image_url dari client tidak bisa melewati pemeriksaan ukuran.
+// ImageSize mengukur ulang gambar yang sudah diupload. ErrNotUploaded berarti url dari client bukan hasil upload ke sini.
+func (u *Uploads) ImageSize(ctx context.Context, url string) (width, height int, err error) {
+	return u.uploadedSize(ctx, url, imageSize)
+}
+
+// BannerSize seperti ImageSize, dengan ukuran minimum banner.
 func (u *Uploads) BannerSize(ctx context.Context, url string) (width, height int, err error) {
+	return u.uploadedSize(ctx, url, bannerSize)
+}
+
+func (u *Uploads) uploadedSize(ctx context.Context, url string, size measure) (width, height int, err error) {
 	name, ours := strings.CutPrefix(url, u.publicAPIURL+"/media/")
 	if !ours {
 		return 0, 0, ErrNotUploaded
@@ -54,11 +75,11 @@ func (u *Uploads) BannerSize(ctx context.Context, url string) (width, height int
 		return 0, 0, err
 	}
 	defer f.Close()
-	return bannerSize(f)
+	return size(f)
 }
 
-// bannerSize hanya membaca header gambar, tidak membongkar pikselnya.
-func bannerSize(f io.ReadSeeker) (width, height int, err error) {
+// imageSize hanya membaca header gambar, tidak membongkar pikselnya.
+func imageSize(f io.ReadSeeker) (width, height int, err error) {
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return 0, 0, err
 	}
@@ -66,8 +87,13 @@ func bannerSize(f io.ReadSeeker) (width, height int, err error) {
 	if err != nil {
 		return 0, 0, ErrFileType
 	}
-	if cfg.Width < models.MinBannerWidth || cfg.Height < models.MinBannerHeight {
-		return 0, 0, ErrImageSize
-	}
 	return cfg.Width, cfg.Height, nil
+}
+
+func bannerSize(f io.ReadSeeker) (width, height int, err error) {
+	width, height, err = imageSize(f)
+	if err == nil && (width < models.MinBannerWidth || height < models.MinBannerHeight) {
+		err = ErrImageSize
+	}
+	return width, height, err
 }

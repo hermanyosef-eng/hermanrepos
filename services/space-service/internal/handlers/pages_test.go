@@ -70,7 +70,7 @@ func pageServer(t *testing.T) (memPages, func(method, path, role, body string) *
 	}
 }
 
-const faqBody = `{"locale":"id","title":" Tanya Jawab ","content":"# Refund\n\n**Tiga** hari"}`
+const pageBody = `{"locale":"id","title":" Tanya Jawab ","content":"# Refund\n\n**Tiga** hari"}`
 
 func TestHanyaAdminMengubahHalaman(t *testing.T) {
 	for role, want := range map[string]int{
@@ -82,14 +82,14 @@ func TestHanyaAdminMengubahHalaman(t *testing.T) {
 	} {
 		t.Run("role "+role, func(t *testing.T) {
 			store, call := pageServer(t)
-			w := call(http.MethodPut, "/admin/pages/faqs", role, faqBody)
+			w := call(http.MethodPut, "/admin/pages/privacy", role, pageBody)
 			assert.Equal(t, want, w.Code, w.Body.String())
 			assert.Equal(t, want, call(http.MethodGet, "/admin/pages", role, "").Code)
 			if want != http.StatusOK {
 				assert.Empty(t, store)
 				return
 			}
-			saved := store["faqs/id"]
+			saved := store["privacy/id"]
 			assert.Equal(t, "Tanya Jawab", saved.Title)
 			assert.Equal(t, "u-"+role, *saved.UpdatedBy, "updated_by berasal dari JWT")
 		})
@@ -105,18 +105,18 @@ func TestIsianHalaman(t *testing.T) {
 		`{"locale":"id","title":"` + strings.Repeat("a", 201) + `","content":"B"}`: http.StatusUnprocessableEntity,
 		`bukan json`: http.StatusBadRequest,
 	} {
-		assert.Equal(t, want, call(http.MethodPut, "/admin/pages/faqs", "superadmin", body).Code, body)
+		assert.Equal(t, want, call(http.MethodPut, "/admin/pages/privacy", "superadmin", body).Code, body)
 	}
-	assert.Equal(t, http.StatusNotFound, call(http.MethodPut, "/admin/pages/career", "superadmin", faqBody).Code)
+	assert.Equal(t, http.StatusNotFound, call(http.MethodPut, "/admin/pages/faqs", "superadmin", pageBody).Code)
 	assert.Empty(t, store)
 }
 
 func TestHalamanPublik(t *testing.T) {
 	_, call := pageServer(t)
 	xss := `{"locale":"id","title":"FAQ","content":"# Refund\n\n<script>alert(1)</script><img src=x onerror=alert(1)>\n\n[klik](javascript:alert(1)) **aman**"}`
-	require.Equal(t, http.StatusOK, call(http.MethodPut, "/admin/pages/faqs", "superadmin", xss).Code)
+	require.Equal(t, http.StatusOK, call(http.MethodPut, "/admin/pages/privacy", "superadmin", xss).Code)
 
-	w := call(http.MethodGet, "/pages/faqs", "", "")
+	w := call(http.MethodGet, "/pages/privacy", "", "")
 	require.Equal(t, http.StatusOK, w.Code)
 	var out struct{ Data map[string]any }
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &out))

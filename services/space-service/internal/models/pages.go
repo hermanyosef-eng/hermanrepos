@@ -7,9 +7,9 @@ import (
 	"unicode/utf8"
 )
 
-// Halaman /info yang bisa diedit admin dan bahasa yang didukung frontend. Slug yang sama ada di CHECK tabel site_pages.
+// Halaman /info yang bisa diedit admin dan bahasa yang didukung frontend. FAQ & Help ada di tabel faq_items.
 var (
-	PageSlugs = []string{"faqs", "about-us", "privacy"}
+	PageSlugs = []string{"about-us", "privacy"}
 	Locales   = []string{"en", "id", "ja", "zh", "fr", "de", "ar"}
 )
 

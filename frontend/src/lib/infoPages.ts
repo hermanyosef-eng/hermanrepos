@@ -1,9 +1,9 @@
 import type { BlogCategory } from "./types";
 
-/** Halaman yang isinya disimpan di database dan diedit di /admin/pages. */
-export const SITE_PAGES = ["faqs", "about-us", "privacy"] as const;
+/** Halaman Markdown yang diedit di /admin/pages. FAQ & Help juga diedit di sana, tetapi sebagai daftar pertanyaan. */
+export const SITE_PAGES = ["about-us", "privacy"] as const;
 
-/** Halaman di footer. Career tidak ada di SITE_PAGES: isinya dari WordPress, atau dari messages (info.career). */
+/** Halaman di footer. Isi career dari WordPress, atau dari messages (info.career). */
 export const INFO_SLUGS = ["about-us", "faqs", "career", "privacy"] as const;
 
 /** Tampil di /blog selama belum ada artikel. Isinya di messages: posts.*. */

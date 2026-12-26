@@ -33,7 +33,8 @@ func (r *Repo) onePage(ctx context.Context, sql string, args ...any) (models.Adm
 }
 
 func (r *Repo) SitePages(ctx context.Context) ([]models.AdminPage, error) {
-	return r.pages(ctx, `SELECT `+pageColumns+` FROM site_pages ORDER BY slug, locale`)
+	// Baris 'faqs' adalah arsip; isinya sudah dipindah ke faq_items.
+	return r.pages(ctx, `SELECT `+pageColumns+` FROM site_pages WHERE slug = ANY ($1) ORDER BY slug, locale`, models.PageSlugs)
 }
 
 // SitePage memakai versi Inggris, lalu Indonesia, kalau bahasa yang diminta belum ada.

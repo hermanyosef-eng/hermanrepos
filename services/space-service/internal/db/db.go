@@ -16,7 +16,10 @@ var schema string
 //go:embed site_pages.sql
 var sitePages string
 
-// Connect mencoba ulang selama ±30 detik, lalu menjalankan schema.sql dan site_pages.sql (idempotent).
+//go:embed faq_items.sql
+var faqItems string
+
+// Connect mencoba ulang selama ±30 detik, lalu menjalankan schema.sql, site_pages.sql, dan faq_items.sql (idempotent).
 func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
@@ -37,7 +40,7 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 		}
 		time.Sleep(2 * time.Second)
 	}
-	if _, err = pool.Exec(ctx, schema+sitePages); err != nil {
+	if _, err = pool.Exec(ctx, schema+sitePages+faqItems); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("menerapkan skema: %w", err)
 	}

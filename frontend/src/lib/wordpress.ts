@@ -5,8 +5,9 @@ import sanitizeHtml from "sanitize-html";
 import type en from "../../messages/en.json";
 import { api, ApiError } from "./api";
 import { INFO_CATEGORIES } from "./blog";
+import { FAQ_DEFAULT_CATEGORY, type FaqEntry } from "./faqs";
 import { DEFAULT_POSTS, SITE_PAGES } from "./infoPages";
-import type { BlogCategory, PublicSitePage } from "./types";
+import type { BlogCategory, PublicFaq, PublicSitePage } from "./types";
 
 // Khusus server. Di dalam Docker, WordPress dijangkau lewat nama service, bukan localhost.
 // CMS_PROVIDER=local tidak menghubunginya sama sekali.
@@ -151,7 +152,7 @@ const basePage = async (slug: string): Promise<WpPage | null> => {
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * Halaman /info. Artikel /admin/blog berkategori Help, FAQ, atau Privacy ditambahkan di bawah isi utamanya, mulai dari
+ * Halaman /info. Artikel /admin/blog berkategori Privacy ditambahkan di bawah isi utamanya, mulai dari
  * yang terlama. Melempar error kalau API mati. cache(): generateMetadata dan halamannya berbagi satu request.
  */
 export const getPageBySlug = cache(async (slug: string): Promise<WpPage | null> => {
@@ -161,6 +162,15 @@ export const getPageBySlug = cache(async (slug: string): Promise<WpPage | null> 
   const extra = posts.toReversed().map((p) => `<h2>${escapeHtml(p.title)}</h2>${clean(p.html)}`);
   return { ...base, html: [base.html, ...extra].join("") };
 });
+
+/** Pertanyaan dari /admin/pages, lalu artikel /admin/blog berkategori FAQ atau Help mulai dari yang terlama. Melempar error kalau API mati. */
+export async function getFaqs(): Promise<FaqEntry[]> {
+  const [items, posts] = await Promise.all([api<PublicFaq[]>(`/faqs?locale=${await getLocale()}`), localPosts((INFO_CATEGORIES.faqs ?? []).join())]);
+  return [
+    ...items.map(({ id, category, question, answer, html, image_url, locale }) => ({ id, category, question, html: clean(html), text: answer, image_url, locale })),
+    ...posts.toReversed().map((p) => ({ id: p.slug, category: FAQ_DEFAULT_CATEGORY, question: p.title, html: clean(p.html), text: plain(p.html), image_url: null })),
+  ];
+}
 
 /** Artikel terbit dari /admin/blog. */
 interface LocalPost {

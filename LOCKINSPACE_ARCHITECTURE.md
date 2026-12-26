@@ -144,7 +144,10 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /admin/tickets?status=&category=`, `PATCH /admin/tickets/:id/status` | Admin |
 | `GET /blog/posts?category=`, `GET /blog/posts/:slug` | Publik, hanya artikel terbit |
 | `GET` dan `POST /admin/blog/posts`, `GET`, `PUT`, dan `DELETE /admin/blog/posts/:id`, `POST /admin/blog/preview` | Admin. `content` berupa HTML dan disanitasi backend. |
-| `GET /pages/:slug?locale=` | Publik. Slug: `faqs` (FAQ & Help), `about-us`, `privacy`. Bahasa yang belum ada memakai `en`, lalu `id`. |
+| `GET /faqs?locale=&q=&category=` | Publik. Pertanyaan aktif, urut `display_order` lalu yang terlama. `q` mencari setiap kata di pertanyaan dan jawaban. Bahasa yang belum punya pertanyaan memakai `en`, lalu `id`. |
+| `GET /admin/faqs?locale=` (termasuk yang nonaktif) dan `POST /admin/faqs`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/faqs/:id` | `superadmin` dan `co_admin`; selain itu `404` |
+| `POST /admin/faqs/image` (multipart `file`) | Sama. JPG/PNG/WebP, maksimal 10 MB. `image_url` di `POST` dan `PATCH` harus hasil upload ini. |
+| `GET /pages/:slug?locale=` | Publik. Slug: `about-us`, `privacy`. Bahasa yang belum ada memakai `en`, lalu `id`. |
 | `GET /admin/pages`, `PUT /admin/pages/:slug` | `superadmin` dan `co_admin` |
 | `GET /banners/active` | Publik. Maksimal 5 banner aktif yang sedang dalam jadwal tayang, urut `display_order` lalu yang terbaru. |
 | `GET` dan `POST /admin/banners`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/banners/:id` | `superadmin` dan `co_admin`; selain itu `404`. Banner aktif keenam dijawab `409`; yang sudah kedaluwarsa (`ends_at` lewat) tidak dihitung. `ends_at` yang tidak setelah `starts_at` dijawab `400`. |
@@ -261,12 +264,13 @@ lockinspace/
         │   ├── admin/users/             # Daftar user (admin)
         │   ├── admin/tickets/           # Tiket masuk (admin)
         │   ├── admin/blog/              # Daftar artikel; new/ dan [id]/edit/ berisi editor TipTap (admin)
-        │   ├── admin/pages/             # Editor FAQ & Help, About Us, Privacy dalam 7 bahasa (admin)
+        │   ├── admin/pages/             # Daftar pertanyaan FAQ & Help, editor About Us dan Privacy, dalam 7 bahasa (admin)
         │   ├── messages/                # Chat customer dan pemilik space
         │   ├── help/                    # Kirim tiket (publik); tickets/ berisi percakapan tiket milik user
         │   ├── admin/invite/            # Menerima undangan co-admin
         │   ├── profile/                 # Edit profil & ganti password
-        │   ├── info/[slug]/             # About, FAQ & Help, Privacy (site_pages + editor blog); Career (WordPress)
+        │   ├── info/faqs/               # FAQ & Help: pencarian, kategori, accordion (faq_items + artikel FAQ/Help)
+        │   ├── info/[slug]/             # About, Privacy (site_pages + editor blog); Career (WordPress)
         │   └── blog/                    # Artikel & pemberitahuan (PostgreSQL + WordPress)
         ├── components/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
@@ -309,7 +313,8 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `space_views` (`id`, `space_id`, `viewer_id` [NULL jika belum login], `ip_hash`, `viewed_at`)
   * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `CMS_PROVIDER=wordpress` dan `WORDPRESS_APP_*` diisi.*
   * `home_banners` (`id`, `title`, `category` [`seasonal`, `promo`, `announcement`, `other`], `image_url`, `image_width`, `image_height`, `link_url` [NULL berarti tidak bisa diklik], `open_in_new_tab`, `display_order`, `is_active`, `starts_at`, `ends_at`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diatur Admin.*
-  * `site_pages` (`id`, `slug` [`faqs`, `about-us`, `privacy`], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
+  * `faq_items` (`id`, `locale`, `category` [`Booking`, `Payment`, `Cancellation & Refund`, `Space Owner`, `Account & KYC`, `General`], `question`, `answer` [Markdown], `image_url`, `display_order`, `is_active`, `updated_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diisi sekali dari baris `faqs` di `site_pages` saat tabelnya dibuat.*
+  * `site_pages` (`id`, `slug` [`about-us`, `privacy`; `faqs` hanya arsip], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
 * **`booking_db`**:
   * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`)

@@ -15,10 +15,11 @@ const TOOLS = [
 interface Props extends Pick<ComponentProps<"textarea">, "rows" | "maxLength" | "lang" | "dir"> {
   value: string;
   onChange: (value: string) => void;
+  label?: string;
 }
 
 /** Kolom isi Markdown dengan tombol format. Hanya satu per halaman. */
-export function MarkdownField({ value, onChange, ...rest }: Props) {
+export function MarkdownField({ value, onChange, label, ...rest }: Props) {
   const t = useTranslations("editor");
   const area = useRef<HTMLTextAreaElement>(null);
 
@@ -41,7 +42,7 @@ export function MarkdownField({ value, onChange, ...rest }: Props) {
   return (
     <div className="grid gap-1.5">
       <label htmlFor="isi-markdown" className="field-label">
-        {t("content")}
+        {label ?? t("content")}
       </label>
       <div role="group" aria-label={t("format")} className="flex flex-wrap gap-1">
         {TOOLS.map((tool) => (

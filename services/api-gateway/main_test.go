@@ -29,7 +29,8 @@ func TestRuteRawanDibatasi(t *testing.T) {
 		{http.MethodPost, "/tickets", ticketsPerMinute},
 		{http.MethodPost, "/users/me/avatar", photosPerMinute},
 		{http.MethodPost, "/kyc/files", 0},
-		{http.MethodPost, "/admin/banners/image", bannersPerMinute},
+		{http.MethodPost, "/admin/banners/image", imagesPerMinute},
+		{http.MethodPost, "/admin/faqs/image", 0},
 		{http.MethodPost, "/provider/media", mediaPerMinute},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
@@ -64,6 +65,9 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodGet, "/api/v1/admin/banners", "", http.StatusNotFound},
 		{http.MethodDelete, "/api/v1/admin/banners/x", "", http.StatusNotFound},
 		{http.MethodGet, "/api/v1/banners/active", "", http.StatusOK},
+		{http.MethodGet, "/api/v1/admin/faqs", "", http.StatusNotFound},
+		{http.MethodPost, "/api/v1/admin/faqs/image", "", http.StatusNotFound},
+		{http.MethodGet, "/api/v1/faqs", "", http.StatusOK},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, nil)
 		if tc.auth != "" {

@@ -84,6 +84,9 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   accountLength: "Nomor rekening harus {a} sampai {b} digit",
   accountNotFound: "Rekening tidak ditemukan atau tidak aktif di bank ini",
   accountOnlyDigits: "Nomor rekening hanya boleh berisi angka",
+  faqQuestion: "Pertanyaan harus 1 sampai 300 karakter",
+  faqAnswer: "Jawaban wajib diisi, maksimal 20.000 karakter",
+  faqSearch: "Kata kunci maksimal 100 karakter",
   pageContent: "Isi halaman wajib diisi, maksimal 100.000 karakter",
 };
 
