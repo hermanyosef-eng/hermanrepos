@@ -2,77 +2,19 @@ package handlers
 
 import (
 	"crypto/rand"
-	"log/slog"
 	"net/http"
 	"regexp"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
 
 	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/models"
-	"lockinspace/space-service/internal/repository"
-	"lockinspace/space-service/internal/response"
 )
 
 func (h *Handler) categories(c *gin.Context) {
 	list, err := h.repo.Categories(c)
 	reply(c, http.StatusOK, "OK", list, err)
-}
-
-// cities mengisi pilihan lokasi di Explore.
-func (h *Handler) cities(c *gin.Context) {
-	list, err := h.repo.Cities(c)
-	reply(c, http.StatusOK, "OK", list, err)
-}
-
-// maxDateCandidates membatasi jumlah space yang dicek ketersediaannya dalam satu pencarian.
-const maxDateCandidates = 1000
-
-func (h *Handler) search(c *gin.Context) {
-	const pageSize = 24
-	query := c.Request.URL.Query()
-	f, ok := searchFilter(query)
-	if !ok {
-		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "sort harus "+strings.Join(repository.Sorts(), ", "))
-		return
-	}
-	f.Limit, f.Offset = pageSize, (max(number(query, "page", maxCount), 1)-1)*pageSize
-	date := c.Query("date")
-	if date == "" {
-		list, err := h.repo.Search(c, f)
-		reply(c, http.StatusOK, "OK", list, err)
-		return
-	}
-	if _, err := time.Parse(time.DateOnly, date); err != nil {
-		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "date harus berformat YYYY-MM-DD")
-		return
-	}
-	// Ketersediaan disaring sebelum dibagi per halaman, jadi ambil semua kandidat dulu.
-	offset := f.Offset
-	f.Limit, f.Offset = maxDateCandidates, 0
-	list, err := h.repo.Search(c, f)
-	if err != nil {
-		response.Internal(c, err)
-		return
-	}
-	list, err = h.avail.Filter(c, list, date, f.Hours, f.MinCapacity)
-	if err != nil {
-		// Lebih baik gagal daripada menampilkan space penuh sebagai tersedia.
-		slog.Error("cek ketersediaan gagal", "err", err)
-		response.Fail(c, http.StatusServiceUnavailable, "AVAILABILITY_UNAVAILABLE", "Ketersediaan tanggal belum bisa dicek. Coba lagi, atau cari tanpa tanggal.")
-		return
-	}
-	response.OK(c, http.StatusOK, "OK", list[min(offset, len(list)):min(offset+pageSize, len(list))])
-}
-
-func (h *Handler) detail(c *gin.Context) {
-	s, err := h.repo.ActiveBySlug(c, c.Param("slug"))
-	if err == nil {
-		s.Owner = h.owners.Get(c, s.ProviderID)
-	}
-	reply(c, http.StatusOK, "OK", s, err)
 }
 
 func (h *Handler) internalSpace(c *gin.Context) {

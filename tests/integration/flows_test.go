@@ -347,13 +347,12 @@ func TestFilterDanUrutanSpace(t *testing.T) {
 	assert.NotContains(t, cityNames(t), "Kota Uji Lain", "kota tanpa space tayang tidak ditawarkan")
 }
 
-// cityNames berisi kota di Indonesia. Daftarnya dikelompokkan per negara, jadi hanya urut abjad di dalam satu negara.
+// cityNames berisi kota di Indonesia, karena test berjalan dari localhost.
 func cityNames(t *testing.T) (names []string) {
 	t.Helper()
 	for _, c := range get[[]struct{ Name, Country string }](t, "/cities", "") {
-		if c.Country == "ID" {
-			names = append(names, c.Name)
-		}
+		assert.Equal(t, "ID", c.Country)
+		names = append(names, c.Name)
 	}
 	return names
 }

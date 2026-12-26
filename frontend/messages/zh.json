@@ -159,6 +159,11 @@
     "failed": "搜索失败",
     "clear": "清除搜索"
   },
+  "region": {
+    "label": "您所在的地区:",
+    "unsupported": "LockinSpace 暂未在{country}开放。目前可在{countries}预订空间。",
+    "unknown": "无法识别您所在的国家或地区，因此未显示任何空间。请关闭 VPN 或更换网络，然后刷新页面。"
+  },
   "landing": {
     "failed": "暂时无法加载空间列表，请稍后刷新页面。",
     "hostTitle": "有闲置的空间？",
@@ -182,7 +187,6 @@
     "minCapacity": "最少容量",
     "minPrice": "最低价（{currency}/小时）",
     "maxPrice": "最高价（{currency}/小时）",
-    "allIn": "{country}全境",
     "priceOrder": "最高价低于最低价。",
     "atLeast": "至少 {value}",
     "showing": "{count, plural, other {显示 # 个空间}}",

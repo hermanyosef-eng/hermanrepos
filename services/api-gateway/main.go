@@ -56,9 +56,10 @@ func main() {
 		fatal(err.Error())
 	}
 	authURL := mustEnv("AUTH_SERVICE_URL")
-	auth := newProxy(authURL)
-	space := newProxy(mustEnv("SPACE_SERVICE_URL"))
-	booking := newProxy(mustEnv("BOOKING_SERVICE_URL"))
+	trustProxy := os.Getenv("TRUST_PROXY_HEADERS") == "true"
+	auth := newProxy(authURL, trustProxy)
+	space := newProxy(mustEnv("SPACE_SERVICE_URL"), trustProxy)
+	booking := newProxy(mustEnv("BOOKING_SERVICE_URL"), trustProxy)
 
 	limit, err := strconv.Atoi(mustEnv("RATE_LIMIT_PER_MINUTE"))
 	if err != nil || limit < 1 {
@@ -90,7 +91,7 @@ func main() {
 			"/kyc", "/admin/kyc", "/banks", "/bank-accounts")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
-		mount(r, space, "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/admin")
+		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/admin/notifications")
 		limited(r, auth, space)
 	})
@@ -128,7 +129,7 @@ func mount(r chi.Router, h http.Handler, prefixes ...string) {
 	}
 }
 
-func newProxy(target string) *httputil.ReverseProxy {
+func newProxy(target string, trustProxy bool) *httputil.ReverseProxy {
 	u, err := url.Parse(target)
 	if err != nil || u.Host == "" {
 		fatal("URL service tidak valid: " + target)
@@ -137,6 +138,7 @@ func newProxy(target string) *httputil.ReverseProxy {
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			pr.SetURL(u)
 			pr.SetXForwarded()
+			forwardVisitor(pr, trustProxy)
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			var tooLarge *http.MaxBytesError

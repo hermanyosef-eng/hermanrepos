@@ -102,10 +102,10 @@ func (r *Repo) Categories(ctx context.Context) ([]models.Category, error) {
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Category])
 }
 
-// Filter: nilai nol berarti tidak difilter.
+// Filter: nilai nol berarti tidak difilter, kecuali Country yang wajib. Country kosong tidak cocok dengan space mana pun.
 type Filter struct {
 	Query, Category, City string
-	Country               string // ID, AU, atau JP
+	Country               string
 	MinPrice, MaxPrice    int
 	// MinDuration: lama sewa paling sedikit yang diinginkan customer. Space dengan sewa minimum di atasnya tidak ikut.
 	MinDuration int
@@ -116,18 +116,14 @@ type Filter struct {
 	Limit, Offset int
 }
 
-const (
-	SortNewest = "newest"
-	byCountry  = `s.country <> 'ID', s.country, `
-)
+const SortNewest = "newest"
 
 // orderBy ditempel langsung ke SQL, jadi isinya hanya boleh dari sini. s.id membuat urutan tetap sama antar halaman.
 var orderBy = map[string]string{
 	// Kata kunci yang cocok di nama space tampil lebih dulu.
 	SortNewest:      `($1 <> '' AND strpos(lower(s.title), lower($1)) > 0) DESC, s.created_at DESC, s.id`,
-	// Harga antar mata uang tidak sebanding, jadi diurutkan di dalam negaranya masing-masing, Indonesia lebih dulu.
-	"price_asc":     byCountry + `s.price_per_hour ASC, s.created_at DESC, s.id`,
-	"price_desc":    byCountry + `s.price_per_hour DESC, s.created_at DESC, s.id`,
+	"price_asc":     `s.price_per_hour ASC, s.created_at DESC, s.id`,
+	"price_desc":    `s.price_per_hour DESC, s.created_at DESC, s.id`,
 	"capacity_asc":  `s.max_capacity ASC, s.created_at DESC, s.id`,
 	"capacity_desc": `s.max_capacity DESC, s.created_at DESC, s.id`,
 }
@@ -139,11 +135,11 @@ func ValidSort(sort string) bool {
 
 func Sorts() []string { return slices.Sorted(maps.Keys(orderBy)) }
 
-// Cities mengembalikan kota yang punya space tayang. Beda huruf besar-kecil dianggap kota yang sama.
-func (r *Repo) Cities(ctx context.Context) ([]models.City, error) {
+// Cities mengembalikan kota di satu negara yang punya space tayang. Beda huruf besar-kecil dianggap kota yang sama.
+func (r *Repo) Cities(ctx context.Context, country string) ([]models.City, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT min(s.location_city COLLATE "C"), s.country FROM spaces s WHERE `+available+`
-		GROUP BY lower(s.location_city), s.country ORDER BY s.country <> 'ID', s.country, lower(s.location_city)`)
+		SELECT min(s.location_city COLLATE "C"), s.country FROM spaces s WHERE `+available+` AND s.country = $1
+		GROUP BY lower(s.location_city), s.country ORDER BY lower(s.location_city)`, country)
 	if err != nil {
 		return nil, err
 	}
@@ -164,15 +160,15 @@ func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
 		    AND ($7::bigint = 0 OR r.price_per_hour <= $7)
 		    AND ($8 = 0 OR r.min_duration_hours <= $8))
 		  AND ($5 = '' OR lower(s.location_city) = lower($5))
-		  AND ($11 = '' OR s.country = $11)
+		  AND s.country = $11
 		ORDER BY `+cmp.Or(orderBy[f.Sort], orderBy[SortNewest])+` LIMIT $9 OFFSET $10`,
 		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset, f.Country)
 }
 
 // ActiveBySlug juga mengembalikan space milik akun nonaktif (is_available false), supaya customer yang
-// sudah booking tetap bisa membuka detailnya. Space yang belum atau tidak lagi disetujui admin tidak ditemukan.
-func (r *Repo) ActiveBySlug(ctx context.Context, slug string) (models.Space, error) {
-	return r.one(ctx, `WHERE s.slug = $1 AND s.is_active`, slug)
+// sudah booking tetap bisa membuka detailnya. Space yang belum atau tidak lagi disetujui admin, dan yang ada di negara lain, tidak ditemukan.
+func (r *Repo) ActiveBySlug(ctx context.Context, slug, country string) (models.Space, error) {
+	return r.one(ctx, `WHERE s.slug = $1 AND s.is_active AND s.country = $2`, slug, country)
 }
 
 func (r *Repo) ActiveByID(ctx context.Context, id string) (models.Space, error) {

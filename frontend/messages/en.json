@@ -159,6 +159,11 @@
     "failed": "Search failed",
     "clear": "Clear search"
   },
+  "region": {
+    "label": "Your region:",
+    "unsupported": "LockinSpace is not available in {country} yet. For now you can book spaces from {countries}.",
+    "unknown": "We could not tell which country you are in, so no spaces are shown. Turn off your VPN or try another network, then reload the page."
+  },
   "landing": {
     "failed": "Spaces can’t be loaded right now. Reload the page shortly.",
     "hostTitle": "Got a room sitting empty?",
@@ -182,7 +187,6 @@
     "minCapacity": "Minimum capacity",
     "minPrice": "Lowest price ({currency}/hour)",
     "maxPrice": "Highest price ({currency}/hour)",
-    "allIn": "All of {country}",
     "priceOrder": "The highest price is below the lowest price.",
     "atLeast": "Min. {value}",
     "showing": "{count, plural, one {Showing # space} other {Showing # spaces}}",

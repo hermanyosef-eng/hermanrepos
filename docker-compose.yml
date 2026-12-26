@@ -129,6 +129,9 @@ services:
       SEED_FILE: /seed/seed_data.json
       PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
       UPLOAD_DIR: /data/uploads
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+      GEOIP_DB_PATH: ${GEOIP_DB_PATH:-}
+      DEV_DEFAULT_COUNTRY: ${DEV_DEFAULT_COUNTRY:-ID}
       # Opsional: artikel blog disalin ke WordPress kalau user dan Application Password diisi.
       WORDPRESS_API_URL: ${WORDPRESS_INTERNAL_API_URL}
       WORDPRESS_APP_USER: ${WORDPRESS_APP_USER:-}
@@ -136,6 +139,7 @@ services:
     volumes:
       - uploads:/data/uploads
       - ./docs/seed:/seed:ro
+      - ./geoip:/geoip:ro
     ports:
       - "127.0.0.1:8002:8002"
     depends_on:
@@ -254,6 +258,7 @@ services:
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-${CORS_ALLOWED_ORIGINS:-}}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
     ports:
       - "8000:8000"
     depends_on:
@@ -276,6 +281,7 @@ services:
     environment:
       PORT: "3000"
       INTERNAL_API_URL: ${INTERNAL_API_URL}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
       # Halaman private memeriksa sesi langsung ke sini sebelum dirender.
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       WORDPRESS_INTERNAL_API_URL: ${WORDPRESS_INTERNAL_API_URL}

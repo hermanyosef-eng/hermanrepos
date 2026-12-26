@@ -29,9 +29,10 @@ interface Options {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
+  headers?: Record<string, string>;
 }
 
-export async function api<T>(path: string, { method = "GET", body, signal }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { method = "GET", body, signal, headers }: Options = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(baseURL + path, {
@@ -39,7 +40,7 @@ export async function api<T>(path: string, { method = "GET", body, signal }: Opt
       signal,
       cache: "no-store",
       credentials: "include", // Cookie login HttpOnly dikirim browser, bukan dipasang dari sini.
-      headers: body !== undefined && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {},
+      headers: { ...(body !== undefined && !(body instanceof FormData) && { "Content-Type": "application/json" }), ...headers },
       body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (err) {

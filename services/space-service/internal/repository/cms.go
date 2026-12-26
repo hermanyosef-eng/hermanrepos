@@ -8,12 +8,12 @@ import (
 	"lockinspace/space-service/internal/models"
 )
 
-// Tiles mengembalikan tile landing. Untuk publik hanya yang visible dan space-nya aktif.
-func (r *Repo) Tiles(ctx context.Context, admin bool) ([]models.LandingTile, error) {
+// Tiles mengembalikan tile landing. Untuk publik hanya yang visible, space-nya aktif, dan ada di negara pengunjung.
+func (r *Repo) Tiles(ctx context.Context, country string, admin bool) ([]models.LandingTile, error) {
 	rows, err := r.pool.Query(ctx, `
 		SELECT t.id::text, t.space_id::text, t.title_override, t.col_span, t.row_span, t.order_index, t.is_visible
 		FROM landing_tiles t JOIN spaces s ON s.id = t.space_id
-		WHERE $1 OR (t.is_visible AND `+available+`) ORDER BY t.order_index, t.id`, admin)
+		WHERE $1 OR (t.is_visible AND `+available+` AND s.country = $2) ORDER BY t.order_index, t.id`, admin, country)
 	if err != nil {
 		return nil, err
 	}

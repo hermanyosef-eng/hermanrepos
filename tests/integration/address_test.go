@@ -34,20 +34,19 @@ func TestAlamatTigaNegara(t *testing.T) {
 			"subdistrict": want.Subdistrict, "postal_code": want.Postal, "po_box": want.POBox, "timezone": want.Timezone,
 		})
 		want.ID, want.Title = s.ID, "Ruang Uji"
-		got := get[region](t, "/spaces/"+s.Slug, "")
+		got := getFrom[region](t, want.Country, "/spaces/"+s.Slug)
 		assert.Len(t, got.Media, 6)
 		got.Media = nil
 		assert.Equal(t, want, got)
 
 		found := false
-		for _, x := range get[[]region](t, "/spaces?country="+want.Country, "") {
+		for _, x := range getFrom[[]region](t, want.Country, "/spaces") {
 			assert.Equal(t, want.Country, x.Country)
 			found = found || x.ID == s.ID
 		}
-		assert.True(t, found, "filter country=%s", want.Country)
-		assert.Len(t, get[[]region](t, "/spaces?country="+want.Country+"&q="+want.Postal+"%27%20OR%201=1", ""), 0)
+		assert.True(t, found, "pengunjung dari %s", want.Country)
+		assert.Len(t, getFrom[[]region](t, want.Country, "/spaces?q="+want.Postal+"%27%20OR%201=1"), 0)
 	}
-	assert.Empty(t, get[[]region](t, "/spaces?country=%27%20OR%201=1%20--", ""))
 }
 
 func TestPatchSpace(t *testing.T) {
@@ -76,7 +75,7 @@ func TestPatchSpace(t *testing.T) {
 
 	japan := registerIn(t, "PROVIDER", "JP")
 	s = newSpace(t, japan, 0, map[string]any{"country": "JP", "province_state": "大阪府", "regency_district": "大阪市北区", "postal_code": "5300001"})
-	assert.Equal(t, "530-0001", get[region](t, "/spaces/"+s.Slug, "").Postal)
+	assert.Equal(t, "530-0001", getFrom[region](t, "JP", "/spaces/"+s.Slug).Postal)
 	call(t, http.StatusUnprocessableEntity, http.MethodPut, "/provider/spaces/"+s.ID+"/operating-hours", japan.Token, map[string]any{
 		"timezone": "Asia/Jakarta", "operating_hours": []map[string]any{{"day_of_week": 1, "open_time": "09:00", "close_time": "21:00"}}})
 }

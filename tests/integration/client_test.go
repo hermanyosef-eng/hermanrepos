@@ -73,6 +73,26 @@ func get[T any](t *testing.T, path, token string) T {
 	return decode[T](t, call(t, http.StatusOK, http.MethodGet, path, token, nil))
 }
 
+// callFrom memanggil API publik seperti pengunjung dari negara tertentu, misalnya lewat VPN.
+func callFrom(t *testing.T, country string, want int, path string) envelope {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, gatewayURL+"/api/v1"+path, nil)
+	require.NoError(t, err)
+	req.Header.Set("CF-IPCountry", country)
+	res, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	defer res.Body.Close()
+	var e envelope
+	require.NoError(t, json.NewDecoder(res.Body).Decode(&e))
+	require.Equal(t, want, res.StatusCode, "%s dari %s: %s", path, country, e.Message)
+	return e
+}
+
+func getFrom[T any](t *testing.T, country, path string) T {
+	t.Helper()
+	return decode[T](t, callFrom(t, country, http.StatusOK, path))
+}
+
 func decode[T any](t *testing.T, e envelope) T {
 	t.Helper()
 	var v T
