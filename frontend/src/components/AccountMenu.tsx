@@ -61,7 +61,7 @@ export function AccountMenu({ user }: { user: User }) {
             </span>
           )}
         </span>
-        <span className="hidden max-w-32 truncate lg:block">{user.full_name}</span>
+        <span className="hidden max-w-32 truncate lg:block">{user.display_name ?? user.full_name}</span>
         <ChevronDown strokeWidth={1.5} className={`hidden size-4 shrink-0 transition-transform min-[360px]:block duration-300 ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
@@ -108,7 +108,7 @@ export function AccountMenu({ user }: { user: User }) {
               </Group>
             )}
             <Group label={t("nav.groupAccount")}>
-              <Link href={isAdmin(user.role) ? "/admin/profile" : "/profile"} className={ITEM} onClick={close}>
+              <Link href="/profile" className={ITEM} onClick={close}>
                 {t("meta.profile")}
               </Link>
               <button type="button" className={`${ITEM} disabled:opacity-45`} disabled={busy} onClick={logout}>

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { AuthForm } from "@/app/(site)/auth/AuthForm";
 import { SpaceForm } from "@/app/owner/spaces/SpaceForm";
 import { ProfileSettings } from "@/components/profile/ProfileSettings";
-import { setSession } from "@/lib/api";
+import { getSession, setSession } from "@/lib/api";
 import type { Profile, Role } from "@/lib/types";
 import { customer, render, router, space, stubApi } from "./helpers";
 
@@ -11,7 +11,7 @@ vi.mock("@/app/owner/OwnerShell", () => ({ useOwner: () => ({ toast: vi.fn() }) 
 
 const profile: Profile = {
   id: "u1", name: "Raka Wijaya", username: null, email: "raka@test.local", location: "Bandung", phone: null, role: "customer",
-  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: true, customer_display_name: null, owner_display_name: "Studio Senja", avatar_url: null,
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: true, display_name: null, owner_display_name: "Studio Senja", avatar_url: null,
   phone_verified: false, profile_completed: true, has_password: false, kyc_status: "VERIFIED", password_expires_at: null, registered_country: "ID",
 };
 const login = (role: Role) => setSession({ ...customer, user: { ...customer.user, role, is_spaceowner: true } });
@@ -23,19 +23,19 @@ describe("profil", () => {
   test("KYC terverifikasi: nama asli terkunci, alias customer tetap bisa diganti", async () => {
     const api = stubApi({
       "GET /users/me": profile, "GET /users/me/balance": { balances: [], transactions: [] },
-      "PATCH /users/me": { ...profile, customer_display_name: "Raka Drum" },
+      "PATCH /users/me": { ...profile, display_name: "Raka Drum" },
     });
     render(<ProfileSettings mode="customer" />);
     expect(await legal()).toHaveAttribute("readonly");
     expect(await legal()).toHaveAccessibleDescription(/^Terkunci/);
-    const alias = screen.getByLabelText("Nama alias customer (tampil publik)");
-    expect(alias).toHaveAccessibleDescription(/^Nama ini yang terlihat saat kamu memberi ulasan/);
+    const alias = screen.getByLabelText("Nama alias (tampil publik)");
+    expect(alias).toHaveAccessibleDescription(/^Nama ini yang terlihat di ulasan/);
     expect(screen.queryByLabelText(/^Nama Toko/)).not.toBeInTheDocument();
     fireEvent.change(alias, { target: { value: "Raka Drum" } });
     fireEvent.submit(alias.closest("form")!);
     expect(await screen.findByRole("heading", { name: "Raka Drum" })).toBeInTheDocument();
     const body = JSON.parse(String(api.mock.calls.find(([, init]) => init?.method === "PATCH")![1]?.body));
-    expect(body).toMatchObject({ customer_display_name: "Raka Drum", name: "Raka Wijaya" });
+    expect(body).toMatchObject({ display_name: "Raka Drum", name: "Raka Wijaya" });
     expect(body).not.toHaveProperty("owner_display_name"); // Alias mode lain tidak ikut terhapus.
   });
 
@@ -57,7 +57,7 @@ describe("profil", () => {
     expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
     expect(screen.getAllByText(/Raka Wijaya/)).toHaveLength(1);
     expect(screen.getByText("Nama asli: Raka Wijaya")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Kelola identitas legal di Profil Customer" })).toHaveAttribute("href", "/profile");
+    expect(screen.getByRole("link", { name: "Kelola nama asli dan alias di Profil & akun" })).toHaveAttribute("href", "/profile");
 
     fireEvent.change(brand, { target: { value: "Kemang Creative Hub" } });
     fireEvent.submit(brand.closest("form")!);
@@ -67,19 +67,34 @@ describe("profil", () => {
     expect(body).toEqual({ owner_display_name: "Kemang Creative Hub" });
   });
 
-  test("admin: nama asli dan nama brand di profil admin, dan hanya nama brand di area space owner", async () => {
+  test.each(["customer", "admin"] as const)("alias di /profile sama untuk %s, tanpa input nama toko", async (mode) => {
+    const role = mode === "admin" ? "superadmin" : "customer";
+    login(role);
+    const mine = { ...profile, role } as Profile;
+    const api = stubApi({
+      "GET /users/me": mine, "GET /users/me/balance": { balances: [], transactions: [] },
+      "PATCH /users/me": { ...mine, display_name: "Kak Raka" },
+    });
+    render(<ProfileSettings mode={mode} />);
+    expect(await legal()).toHaveValue("Raka Wijaya");
+    expect(screen.queryByLabelText(/^Nama Toko/)).not.toBeInTheDocument();
+    const alias = screen.getByLabelText("Nama alias (tampil publik)");
+    fireEvent.change(alias, { target: { value: "Kak Raka" } });
+    fireEvent.submit(alias.closest("form")!);
+    expect(await screen.findByRole("heading", { name: "Kak Raka" })).toBeInTheDocument();
+    expect(getSession()?.user.display_name).toBe("Kak Raka");
+    const body = JSON.parse(String(api.mock.calls.find(([, init]) => init?.method === "PATCH")![1]?.body));
+    expect(body).toMatchObject({ display_name: "Kak Raka", name: "Raka Wijaya" });
+    expect(body).not.toHaveProperty("owner_display_name");
+  });
+
+  test("admin tanpa nama toko tampil sebagai LockinSpace Official di area space owner", async () => {
     login("superadmin");
     stubApi({ "GET /users/me": { ...profile, role: "superadmin", kyc_status: null, owner_display_name: null } });
-    const { unmount } = render(<ProfileSettings mode="admin" />);
-    expect(await legal()).toHaveValue("Raka Wijaya");
-    expect(screen.getByLabelText("Nama Toko / Brand Studio")).toHaveAccessibleDescription(/yang tampil LockinSpace Official/);
-    expect(screen.queryByLabelText(/^Nama alias customer/)).not.toBeInTheDocument();
-    unmount();
-
     render(<ProfileSettings mode="owner" />);
     expect(await screen.findByRole("heading", { name: "LockinSpace Official" })).toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Nama asli/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Kelola identitas legal di Profil Admin" })).toHaveAttribute("href", "/admin/profile");
+    expect(screen.getByLabelText(/^Nama Toko/)).toHaveAccessibleDescription(/yang tampil LockinSpace Official/);
+    expect(screen.queryByLabelText(/^Nama (asli|alias)/)).not.toBeInTheDocument();
   });
 });
 

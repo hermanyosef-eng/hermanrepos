@@ -26,13 +26,13 @@ beforeEach(() => {
 });
 
 test.each([
-  ["admin", admin, "/admin/profile", { role: "co_admin" }, "Co-Admin", "Admin", "Lihat website"],
+  ["admin", admin, "/admin", { role: "co_admin" }, "Co-Admin", "Admin", "Lihat website"],
   ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Space Owner", "Space Owner", null],
   // Badge mengikuti mode yang dibuka, bukan role akunnya.
   ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", null],
-] as const)("top bar %s: bahasa, tema, dan menu akun", async (mode, ui, profile, user, sidebarBadge, badge, exit) => {
-  const label = mode === "owner" ? "Profil toko" : "Profil & keamanan";
-  goTo(profile);
+] as const)("top bar %s: bahasa, tema, dan menu akun", async (mode, ui, path, user, sidebarBadge, badge, exit) => {
+  const label = mode === "owner" ? "Profil toko" : "Ringkasan";
+  goTo(path);
   login(user);
   stubApi(SHELL_API);
   const { container } = render(ui);
@@ -41,7 +41,7 @@ test.each([
   expect(aside).toHaveTextContent(sidebarBadge);
   expect(aside.parentElement!.firstElementChild).toBe(aside);
   if (exit) expect(within(aside).getByRole("link", { name: exit })).toHaveAttribute("href", "/");
-  expect(within(aside).queryByRole("link", { current: "page" })).not.toBeInTheDocument();
+  expect(within(aside).getByRole("link", { current: "page" })).toHaveAttribute("href", path);
 
   const bar = within(screen.getByRole("banner"));
   expect(bar.getByRole("heading", { level: 1, name: label })).toBeInTheDocument();
@@ -53,7 +53,7 @@ test.each([
   const menu = document.getElementById("menu-akun")!;
   expect(menu).toHaveTextContent("raka@test.local");
   expect(within(menu).getByText(badge)).toHaveClass("badge-brand");
-  expect(within(menu).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([[label, profile], ...(exit ? [[exit, "/"]] : [])]);
+  expect(within(menu).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Profil & akun", "/profile"], ...(exit ? [[exit, "/"]] : [])]);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(document.getElementById("menu-akun")).toBeNull();
 });
@@ -86,7 +86,7 @@ test("di ponsel bahasa dan tema ada di drawer", async () => {
 
 const base: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: "0812 3456 7890", role: "customer",
-  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, customer_display_name: null, owner_display_name: null, avatar_url: null,
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, display_name: null, owner_display_name: null, avatar_url: null,
   phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: null,
 };
 
@@ -163,7 +163,7 @@ test("menu akun mengikuti ketujuh bahasa", async () => {
   for (const locale of Object.keys(MESSAGES) as (keyof typeof MESSAGES)[]) {
     const { unmount } = renderPlain(inLocale(locale, admin));
     fireEvent.click(await screen.findByRole("button", { name: MESSAGES[locale].nav.accountMenu.replace("{name}", "Raka") }));
-    expect(screen.getByRole("link", { name: MESSAGES[locale].meta.profileSecurity })).toHaveAttribute("href", "/admin/profile");
+    expect(screen.getByRole("link", { name: MESSAGES[locale].meta.profile })).toHaveAttribute("href", "/profile");
     unmount();
   }
 });

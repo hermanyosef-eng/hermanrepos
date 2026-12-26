@@ -18,8 +18,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { ModeSummary, type ProfileMode } from "./ModeSummary";
 
 /**
- * Satu akun, satu nama asli. Customer dan admin mengelola identitas akunnya di profil masing-masing;
- * profil space owner hanya berisi nama toko.
+ * /profile mengatur nama asli dan alias, sama untuk customer dan admin. /owner/profile hanya mengatur nama toko.
  */
 export function ProfileSettings({ mode }: { mode: ProfileMode }) {
   const t = useTranslations();
@@ -46,15 +45,15 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
   useEffect(() => void load(), [load]);
 
   if (session === undefined) return null;
-  const customer = mode === "customer";
+  const account = mode !== "owner";
   const brand = profile?.owner_display_name ?? null;
   const badge = { customer: "nav.groupCustomer", owner: "nav.groupOwner", admin: "nav.groupAdmin" } as const;
   return (
-    <div className={`grid max-w-3xl grid-cols-1 gap-5 ${customer ? "mx-auto" : ""}`}>
-      {/* Di area admin dan space owner judulnya sudah ada di top bar. */}
-      {customer && <h1>{t("profile.title")}</h1>}
+    <div className={`grid max-w-3xl grid-cols-1 gap-5 ${account ? "mx-auto w-full" : ""}`}>
+      {/* Di area space owner judulnya sudah ada di top bar. */}
+      {account && <h1>{t("profile.title")}</h1>}
       <FormError error={error} />
-      {session === null && customer && (
+      {session === null && account && (
         <Link href="/auth?next=/profile" className="btn justify-self-start">
           {t("profile.signIn")}
         </Link>
@@ -64,23 +63,21 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
         <>
           <AvatarEditor
             profile={profile}
-            {...{
-              customer: { title: profile.customer_display_name ?? profile.name, subtitle: profile.customer_display_name ? profile.name : undefined, initialsFrom: profile.name },
-              owner: { title: brand ?? (isAdmin(profile.role) ? OFFICIAL_HOST : t("profile.brandMissing")), initialsFrom: brand ?? profile.name },
-              admin: { title: profile.name, initialsFrom: profile.name },
-            }[mode]}
+            {...(account
+              ? { title: profile.display_name ?? profile.name, subtitle: profile.display_name ? profile.name : undefined, initialsFrom: profile.name }
+              : { title: brand ?? (isAdmin(profile.role) ? OFFICIAL_HOST : t("profile.brandMissing")), initialsFrom: brand ?? profile.name })}
             badge={t(badge[mode])}
             onChanged={(avatar_url) => setProfile((p) => p && { ...p, avatar_url })}
             onBusy={setUploading}
           >
             <ModeSummary mode={mode} profile={profile} />
           </AvatarEditor>
-          {customer && <OwnerMode session={session} brand={brand} />}
+          {mode === "customer" && <OwnerMode session={session} brand={brand} />}
           {mode === "owner" ? (
             <BrandForm profile={profile} uploading={uploading} onSaved={setProfile} />
           ) : (
             <>
-              <ProfileForm profile={profile} mode={mode} uploading={uploading} onSaved={setProfile} />
+              <ProfileForm profile={profile} uploading={uploading} onSaved={setProfile} />
               {/* Password baru memperpanjang masa berlakunya untuk co_admin. */}
               {profile.has_password && <PasswordForm onChanged={() => void load()} />}
               {!isAdmin(session.user.role) && <DeleteAccount hasPassword={profile.has_password} />}
@@ -116,7 +113,7 @@ function OwnerMode({ session, brand }: { session: Session; brand: string | null 
 }
 
 const ALIAS = {
-  customer: { name: "customer_display_name", label: "customerAlias", hint: "customerAliasHint", max: 80, autoComplete: "nickname" },
+  personal: { name: "display_name", label: "alias", hint: "aliasHint", max: 80, autoComplete: "nickname" },
   owner: { name: "owner_display_name", label: "ownerAlias", hint: "ownerAliasHint", max: 100, autoComplete: "organization" },
 } as const;
 
@@ -128,14 +125,14 @@ interface FormProps {
 
 async function saveProfile(body: object): Promise<Profile> {
   const saved = await api<Profile>("/users/me", { method: "PATCH", body });
-  patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, phone_verified: saved.phone_verified, customer_display_name: saved.customer_display_name, owner_display_name: saved.owner_display_name });
+  patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, phone_verified: saved.phone_verified, display_name: saved.display_name, owner_display_name: saved.owner_display_name });
   return saved;
 }
 
-/** Nama publik untuk mode ini. Backend memeriksa isinya. */
-function AliasField({ profile, mode }: { profile: Profile; mode: "customer" | "owner" }) {
+/** Nama publik: alias pribadi atau nama toko. Backend memeriksa isinya. */
+function AliasField({ profile, kind }: { profile: Profile; kind: keyof typeof ALIAS }) {
   const t = useTranslations("profile");
-  const alias = ALIAS[mode];
+  const alias = ALIAS[kind];
   return (
     <div className="grid gap-1.5">
       <label className="field">
@@ -151,18 +148,17 @@ function AliasField({ profile, mode }: { profile: Profile; mode: "customer" | "o
         />
       </label>
       <p id="alias-hint" className="field-hint text-zinc-600 dark:text-zinc-300">
-        {t(alias.hint)} {mode === "owner" && isAdmin(profile.role) && t("brandDefault", { name: OFFICIAL_HOST })}
+        {t(alias.hint)} {isAdmin(profile.role) && t("officialDefault", { name: OFFICIAL_HOST })}
       </p>
     </div>
   );
 }
 
-/** Nama toko saja. Nama asli hanya ditampilkan, dan diubah di profil customer atau admin. */
+/** Nama toko saja. Nama asli hanya ditampilkan, dan diubah di /profile. */
 function BrandForm({ profile, uploading, onSaved }: FormProps) {
   const t = useTranslations("profile");
   const [done, setDone] = useState<string | null>(null);
   const { error, busy, run } = useSubmit(setDone);
-  const admin = isAdmin(profile.role);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -176,7 +172,7 @@ function BrandForm({ profile, uploading, onSaved }: FormProps) {
 
   return (
     <form onSubmit={submit} className="glass-panel grid gap-5 p-6 sm:p-8">
-      <AliasField profile={profile} mode="owner" />
+      <AliasField profile={profile} kind="owner" />
       <FormError error={error} />
       <Success>{done}</Success>
       <button className="btn justify-self-start" disabled={busy || uploading}>
@@ -184,15 +180,15 @@ function BrandForm({ profile, uploading, onSaved }: FormProps) {
       </button>
       <div className="flex flex-wrap items-center gap-x-4 border-t border-zinc-900/10 pt-4 text-sm dark:border-white/10">
         <p className="wrap-anywhere text-zinc-600 dark:text-zinc-300">{t("legalShort", { name: profile.name })}</p>
-        <Link href={admin ? "/admin/profile" : "/profile"} className="inline-flex min-h-11 items-center underline underline-offset-4">
-          {t(admin ? "legalManageAdmin" : "legalManage")}
+        <Link href="/profile" className="inline-flex min-h-11 items-center underline underline-offset-4">
+          {t("legalManage")}
         </Link>
       </div>
     </form>
   );
 }
 
-function ProfileForm({ profile, mode, uploading, onSaved }: FormProps & { mode: "customer" | "admin" }) {
+function ProfileForm({ profile, uploading, onSaved }: FormProps) {
   const t = useTranslations();
   const [error, setError] = useState<ApiError | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -223,9 +219,8 @@ function ProfileForm({ profile, mode, uploading, onSaved }: FormProps & { mode: 
         <h2>{t("profile.edit")}</h2>
         {profile.username && <p className="mt-1">{t("profile.usernameIs", { username: profile.username })}</p>}
       </div>
-      {/* Admin tidak punya alias customer; yang tampil hanya nama brand-nya sebagai host. */}
       <div className="sm:col-span-2">
-        <AliasField profile={profile} mode={mode === "admin" ? "owner" : "customer"} />
+        <AliasField profile={profile} kind="personal" />
       </div>
       <div className="grid content-start gap-1.5">
         <label className="field">

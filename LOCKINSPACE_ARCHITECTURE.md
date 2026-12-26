@@ -103,11 +103,10 @@
 
 **Nama asli dan nama publik:** `users.full_name` adalah nama asli. Yang boleh melihatnya hanya pemilik akun, admin, dan space owner untuk booking di space miliknya; KYC, invoice, pajak, dan payout juga memakainya. Setelah KYC `VERIFIED`, hanya admin yang bisa mengubahnya. User lain melihat nama publik, yang dihitung di `auth-service/internal/models/alias.go`:
 
-* **Host** (halaman space dan chat): `spaces.host_display_name`, lalu `users.owner_display_name`, lalu `Host LockinSpace`. Untuk akun admin urutannya sama, tetapi nama bawaannya `LockinSpace Official` dan fotonya tidak ditampilkan. Admin yang turun menjadi user biasa kehilangan nama brand-nya.
-* **Customer** (ulasan, chat, notifikasi pesan): `users.customer_display_name`, lalu nama asli yang disingkat (`Andi Saputra` menjadi `Andi S.`, nama satu kata menjadi `S***`).
-* **Balasan tiket dari admin** tampil sebagai `LockinSpace Official` bagi pembuat tiket.
+* **Host** (halaman space dan chat): `spaces.host_display_name`, lalu `users.owner_display_name`, lalu `Host LockinSpace`. Untuk akun admin urutannya sama, tetapi nama bawaannya `LockinSpace Official` dan fotonya tidak ditampilkan. Balasan ulasan memakai nama yang sama.
+* **Alias pribadi** (ulasan, chat, notifikasi pesan, dan balasan tiket dari admin): `users.display_name`, sama untuk customer dan admin. Kalau kosong: nama asli yang disingkat (`Andi Saputra` menjadi `Andi S.`, nama satu kata menjadi `S***`), atau `LockinSpace Official` untuk admin.
 
-Nama asli hanya diubah di `/profile` (customer dan space owner) atau `/admin/profile` (admin). `/owner/profile` hanya berisi nama toko.
+Nama asli dan alias hanya diubah di `/profile`, untuk semua role; `/admin/profile` mengalihkan ke sana. Nama toko hanya diubah di `/owner/profile`. Admin yang turun menjadi user biasa kehilangan alias dan nama tokonya.
 
 Alias tidak boleh berisi `<` atau `>`, dan hanya admin yang boleh memakai nama LockinSpace. Antar service, `GET /internal/users` mengirim `name` (asli) terpisah dari `public_name` dan `host_name`; endpoint publik hanya meneruskan dua yang terakhir.
 
@@ -226,7 +225,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 
 | Endpoint | Akses |
 | :--- | :--- |
-| `PATCH /profile` (sama dengan `PATCH /users/me`) `{name, customer_display_name, owner_display_name, email, phone, location}` | Semua akun. String kosong menghapus alias. `403 NAME_LOCKED` kalau `name` diganti setelah KYC `VERIFIED` |
+| `PATCH /profile` (sama dengan `PATCH /users/me`) `{name, display_name, owner_display_name, email, phone, location}` | Semua akun. String kosong menghapus alias. `403 NAME_LOCKED` kalau `name` diganti setelah KYC `VERIFIED` |
 | `POST /users/me/become-spaceowner` `{owner_display_name, location, phone}` | Customer aktif. `location` dan `phone` boleh kosong kalau sudah ada di profil |
 | `POST /users/me/avatar` (multipart, field `file`) | Semua akun. JPG, PNG, atau WebP, maksimal 5 MB, diperiksa dari ekstensi dan isinya |
 | `DELETE /users/me/avatar` | Semua akun |
@@ -379,7 +378,7 @@ lockinspace/
 Setiap service idealnya memiliki schema/database terpisah di dalam instance PostgreSQL (atau multi-database dalam satu container saat development).
 
 * **`auth_db`**:
-  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `customer_display_name`, `owner_display_name`, `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
+  * `users` (`id`, `full_name`, `username` [unik, opsional], `email`, `password_hash`, `role` [`superadmin`, `co_admin`, `spaceowner`, `customer`], `is_verified`, `phone`, `location`, `password_changed_at`, `created_at`, `is_active`, `is_spaceowner`, `display_name`, `owner_display_name`, `avatar_url`, `oauth_provider`, `oauth_id`, `email_verified_at`, `phone_verified_at`, `profile_completed`, `must_change_password`, `password_expires_at`)
   * `kyc_verifications` (`id`, `user_id`, `country` [`ID`, `AU`, `JP`], `document_type`, `id_number`, `id_document_url`, `selfie_with_id_url`, `photo_360_url`, `status` [`PENDING`, `VERIFIED`, `REJECTED`], `rejection_reason`, waktu): satu yang aktif per user
   * `users.registered_country`: `ID`, `AU`, `JP`, atau NULL kalau belum dipilih
   * `otp_verifications`: kode hanya disimpan sebagai HMAC-SHA256

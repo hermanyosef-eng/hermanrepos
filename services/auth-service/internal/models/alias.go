@@ -7,29 +7,29 @@ import (
 )
 
 const (
-	// OfficialName dipakai admin di depan publik, kecuali sebagai host kalau nama brand-nya diisi. Nama asli dan foto admin tidak pernah ditampilkan.
+	// OfficialName dipakai admin yang belum mengisi alias atau nama tokonya. Nama asli dan foto admin tidak pernah ditampilkan.
 	OfficialName = "LockinSpace Official"
 	// DefaultHost dipakai space owner yang belum mengisi nama host.
 	DefaultHost = "Host LockinSpace"
 
-	maxCustomerAlias = 80
+	maxAlias = 80
 	maxHostAlias     = 100
 )
 
 const (
-	customerAliasRule = "Nama alias customer harus 2 sampai 80 karakter"
+	aliasRule = "Nama alias harus 2 sampai 80 karakter"
 	hostAliasRule     = "Nama host harus 2 sampai 100 karakter"
 	aliasMarkupRule   = "Nama alias tidak boleh berisi tanda < atau >"
 	aliasReservedRule = "Nama alias tidak boleh memakai nama LockinSpace"
 )
 
-// PublicName adalah nama user sebagai customer di mata user lain. Nama aslinya disingkat kalau aliasnya belum diisi.
+// PublicName adalah alias pribadi user, sama untuk customer dan admin. Kalau kosong, nama asli customer disingkat.
 func (u User) PublicName() string {
 	switch {
+	case deref(u.DisplayName) != "":
+		return *u.DisplayName
 	case IsAdmin(u.Role):
 		return OfficialName
-	case deref(u.CustomerDisplayName) != "":
-		return *u.CustomerDisplayName
 	case u.FullName == DeletedName:
 		return DeletedName
 	}

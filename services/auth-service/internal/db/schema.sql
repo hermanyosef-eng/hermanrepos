@@ -45,7 +45,13 @@ DO $$ BEGIN
         ALTER TABLE users ALTER COLUMN owner_display_name TYPE varchar(100) USING trim(left(owner_display_name, 100));
     END IF;
 END $$;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_display_name varchar(80);
+-- Satu alias pribadi untuk customer dan admin.
+DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'customer_display_name') THEN
+        ALTER TABLE users RENAME COLUMN customer_display_name TO display_name;
+    END IF;
+END $$;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name varchar(80);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS owner_display_name varchar(100);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url text;
 

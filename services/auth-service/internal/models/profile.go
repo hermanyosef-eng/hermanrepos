@@ -21,7 +21,7 @@ type UserView struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	IsSpaceowner        bool    `json:"is_spaceowner"`
-	CustomerDisplayName *string `json:"customer_display_name"`
+	DisplayName *string `json:"display_name"`
 	OwnerDisplayName    *string `json:"owner_display_name"`
 	AvatarURL           *string `json:"avatar_url"`
 
@@ -60,7 +60,7 @@ type Profile struct {
 
 func (u User) View() UserView {
 	return UserView{u.ID, u.FullName, u.Username, u.Email, u.Location, u.Phone, u.Role, u.IsActive, u.CreatedAt,
-		u.IsSpaceowner, u.CustomerDisplayName, u.OwnerDisplayName, u.AvatarURL, u.RegisteredCountry}
+		u.IsSpaceowner, u.DisplayName, u.OwnerDisplayName, u.AvatarURL, u.RegisteredCountry}
 }
 
 func (u User) Profile() Profile {
@@ -78,13 +78,13 @@ type ProfileInput struct {
 	Email    *string `json:"email" binding:"omitempty,max=254"`
 	Phone    *string `json:"phone" binding:"omitempty,max=100"`
 	Location *string `json:"location" binding:"omitempty,max=1000"`
-	// Nama di ulasan dan chat sebagai customer. Kalau kosong, yang tampil nama asli yang disingkat.
-	CustomerDisplayName *string `json:"customer_display_name" binding:"omitempty,max=1000"`
+	// Alias pribadi di ulasan, chat, dan balasan tiket. Kalau kosong, lihat User.PublicName.
+	DisplayName *string `json:"display_name" binding:"omitempty,max=1000"`
 	// Nama di halaman space, balasan ulasan, dan chat sebagai pemilik space. Kalau kosong, yang tampil DefaultHost, atau OfficialName untuk admin.
 	OwnerDisplayName *string `json:"owner_display_name" binding:"omitempty,max=1000"`
 	// Tidak bisa diganti lagi setelah identitas dikirim.
 	RegisteredCountry *string `json:"registered_country" binding:"omitempty,max=8"`
-	// Diisi handler: pemilik profilnya admin, jadi nama brand-nya boleh memuat LockinSpace.
+	// Diisi handler: pemilik profilnya admin, jadi alias dan nama tokonya boleh memuat LockinSpace.
 	Official bool `json:"-"`
 }
 
@@ -98,7 +98,7 @@ func (in *ProfileInput) Normalize() []string {
 			*p = strings.TrimSpace(*p)
 		}
 	}
-	for _, p := range []*string{in.CustomerDisplayName, in.OwnerDisplayName} {
+	for _, p := range []*string{in.DisplayName, in.OwnerDisplayName} {
 		if p != nil {
 			*p = CleanAlias(*p)
 		}
@@ -121,7 +121,7 @@ func (in *ProfileInput) Normalize() []string {
 	if in.Location != nil && utf8.RuneCountInString(*in.Location) > 120 {
 		errs = append(errs, "Lokasi maksimal 120 karakter")
 	}
-	errs = append(errs, checkAlias(deref(in.CustomerDisplayName), maxCustomerAlias, customerAliasRule, false)...)
+	errs = append(errs, checkAlias(deref(in.DisplayName), maxAlias, aliasRule, in.Official)...)
 	return append(errs, checkAlias(deref(in.OwnerDisplayName), maxHostAlias, hostAliasRule, in.Official)...)
 }
 

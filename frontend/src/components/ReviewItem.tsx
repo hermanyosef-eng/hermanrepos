@@ -7,8 +7,8 @@ import type { Review } from "@/lib/types";
 import { ImageLightbox } from "./ImageLightbox";
 import { Stars } from "./Rating";
 
-/** Satu ulasan beserta foto dan balasan pemilik space. children adalah aksi di bawahnya. */
-export function ReviewItem({ review: r, title, children }: { review: Review; title?: ReactNode; children?: ReactNode }) {
+/** Satu ulasan beserta foto dan balasan pemilik space. host adalah nama toko pembalasnya. children adalah aksi di bawahnya. */
+export function ReviewItem({ review: r, host, title, children }: { review: Review; host?: string; title?: ReactNode; children?: ReactNode }) {
   const t = useTranslations("reviews");
   const f = useFormat();
   const [open, setOpen] = useState<number | null>(null);
@@ -50,7 +50,7 @@ export function ReviewItem({ review: r, title, children }: { review: Review; tit
       {r.owner_reply && (
         <div className="grid gap-1 rounded-2xl bg-zinc-900/[0.05] p-4 dark:bg-white/10">
           <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <span className="font-semibold">{t("ownerReply")}</span>
+            <span className="font-semibold">{host ? t("replyFrom", { name: host }) : t("ownerReply")}</span>
             {r.owner_replied_at && (
               <time dateTime={r.owner_replied_at} className="text-sm text-zinc-600 dark:text-zinc-300">
                 {f.articleDate(r.owner_replied_at)}

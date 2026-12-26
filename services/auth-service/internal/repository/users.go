@@ -29,13 +29,13 @@ const (
 )
 
 const columns = `id::text, full_name, username, email, password_hash, role, is_verified, created_at,
-	phone, location, password_changed_at, is_active, is_spaceowner, customer_display_name, owner_display_name, avatar_url,
+	phone, location, password_changed_at, is_active, is_spaceowner, display_name, owner_display_name, avatar_url,
 	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, registered_country, ` + latestKYC + `, ` + latestKYCCountry
 
 func scan(row pgx.Row) (models.User, error) {
 	var u models.User
 	err := row.Scan(&u.ID, &u.FullName, &u.Username, &u.Email, &u.PasswordHash, &u.Role, &u.IsVerified, &u.CreatedAt,
-		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.CustomerDisplayName, &u.OwnerDisplayName, &u.AvatarURL,
+		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.DisplayName, &u.OwnerDisplayName, &u.AvatarURL,
 		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
@@ -83,11 +83,11 @@ func (r *Users) MarkVerified(ctx context.Context, id, email string) error {
 func (r *Users) SeedAccount(ctx context.Context, a models.SeedAccount, hash string) (bool, error) {
 	tag, err := r.pool.Exec(ctx,
 		`INSERT INTO users (id, full_name, username, email, password_hash, role, is_verified, email_verified_at, profile_completed,
-		   is_spaceowner, registered_country, owner_display_name, customer_display_name)
+		   is_spaceowner, registered_country, owner_display_name, display_name)
 		 VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, NULLIF($3, ''), $4, $5, $6, true, now(), true,
 		   $7, CASE WHEN $7 THEN $8 END, NULLIF($9, ''), NULLIF($10, '')) ON CONFLICT DO NOTHING`,
 		a.ID, a.FullName, a.Username, a.Email, hash, a.Role, a.OwnerDisplayName != "" || models.IsAdmin(a.Role), models.HomeCountry(),
-		a.OwnerDisplayName, a.CustomerDisplayName)
+		a.OwnerDisplayName, a.DisplayName)
 	return tag.RowsAffected() == 1, err
 }
 
@@ -96,9 +96,9 @@ func (r *Users) SeedAccount(ctx context.Context, a models.SeedAccount, hash stri
 func (r *Users) RenameSeed(ctx context.Context, a models.SeedAccount) error {
 	_, err := r.pool.Exec(ctx,
 		`UPDATE users SET full_name = $2, owner_display_name = COALESCE(owner_display_name, NULLIF($3, '')),
-		   customer_display_name = COALESCE(customer_display_name, NULLIF($4, ''))
+		   display_name = COALESCE(display_name, NULLIF($4, ''))
 		 WHERE email = $1 AND full_name = $5 AND `+latestKYC+` IS DISTINCT FROM 'VERIFIED'`,
-		a.Email, a.FullName, a.OwnerDisplayName, a.CustomerDisplayName, a.OldFullName)
+		a.Email, a.FullName, a.OwnerDisplayName, a.DisplayName, a.OldFullName)
 	return err
 }
 
@@ -117,7 +117,7 @@ func (r *Users) List(ctx context.Context, search, role string) ([]models.User, e
 
 // Update hanya mengubah field yang tidak nil. Email dan telepon yang berganti menjadi belum terverifikasi.
 // Role spaceowner mengaktifkan mode space owner dan role customer mencabutnya; keduanya tersimpan sebagai customer.
-// Admin yang turun menjadi user biasa kehilangan nama brand-nya, karena isinya boleh memuat nama LockinSpace.
+// Admin yang turun menjadi user biasa kehilangan alias dan nama tokonya, karena isinya boleh memuat nama LockinSpace.
 func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput) (models.User, error) {
 	u, err := scan(r.pool.QueryRow(ctx,
 		`UPDATE users SET
@@ -133,11 +133,12 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 		   role        = CASE $7::text WHEN 'spaceowner' THEN 'customer' ELSE COALESCE($7, role) END,
 		   owner_display_name    = CASE WHEN role IN ('superadmin', 'co_admin') AND $7::text IN ('customer', 'spaceowner') THEN NULL
 		                              WHEN $8::text IS NULL THEN owner_display_name ELSE NULLIF($8, '') END,
-		   customer_display_name = CASE WHEN $10::text IS NULL THEN customer_display_name ELSE NULLIF($10, '') END,
+		   display_name = CASE WHEN role IN ('superadmin', 'co_admin') AND $7::text IN ('customer', 'spaceowner') THEN NULL
+		                       WHEN $10::text IS NULL THEN display_name ELSE NULLIF($10, '') END,
 		   -- Spaceowner selalu punya negara; default-nya ID, sama dengan pendaftaran lewat API.
 		   registered_country = COALESCE($9, registered_country, CASE WHEN $7 = 'spaceowner' THEN 'ID' END)
 		 WHERE id = $1 AND deleted_at IS NULL RETURNING `+columns,
-		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.OwnerDisplayName, in.RegisteredCountry, in.CustomerDisplayName))
+		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.OwnerDisplayName, in.RegisteredCountry, in.DisplayName))
 	return u, uniqueErr(err)
 }
 

@@ -348,7 +348,7 @@ func TestNotifikasiRefundMasuk(t *testing.T) {
 }
 
 func TestNamaAdminTidakTerlihatPembuatTiket(t *testing.T) {
-	creator, admin := "cust", "super"
+	creator, admin, alias := "cust", "super", "Kak Bud"
 	for role, want := range map[string]string{models.RoleCustomer: models.OfficialName, models.RoleCoAdmin: "Budi Rahasia"} {
 		t.Run(role, func(t *testing.T) {
 			s, store, _, _ := newInbox(t, nil)
@@ -360,11 +360,16 @@ func TestNamaAdminTidakTerlihatPembuatTiket(t *testing.T) {
 			store.On("ReadNotificationsFor", viewer, link).Return(nil)
 			store.On("TicketMessages", "t1").Return([]models.TicketMessage{
 				{SenderID: &creator, SenderName: "Andi Saputra", SenderRole: models.RoleCustomer},
-				{SenderID: &admin, SenderName: "Budi Rahasia", SenderRole: models.RoleSuperadmin}}, nil)
+				{SenderID: &admin, SenderName: "Budi Rahasia", SenderRole: models.RoleSuperadmin},
+				{SenderID: &admin, SenderName: "Budi Rahasia", SenderRole: models.RoleSuperadmin, SenderAlias: &alias}}, nil)
 			got, err := s.Ticket(t.Context(), viewer, role, "t1")
 			require.NoError(t, err)
 			assert.Equal(t, "Andi Saputra", got.Messages[0].SenderName)
 			assert.Equal(t, want, got.Messages[1].SenderName)
+			if !models.IsAdmin(role) {
+				want = alias
+			}
+			assert.Equal(t, want, got.Messages[2].SenderName)
 		})
 	}
 }

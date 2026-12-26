@@ -55,7 +55,7 @@ func (s *Inbox) Ticket(ctx context.Context, userID, role, id string) (models.Tic
 	if !models.IsAdmin(role) {
 		for i, m := range msgs {
 			if models.IsAdmin(m.SenderRole) {
-				msgs[i].SenderName = models.OfficialName // Nama asli admin hanya untuk sesama admin.
+				msgs[i].SenderName = models.User{Role: m.SenderRole, DisplayName: m.SenderAlias}.PublicName() // Nama asli admin hanya untuk sesama admin.
 			}
 		}
 	}

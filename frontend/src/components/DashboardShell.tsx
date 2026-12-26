@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Menu } from "lucide-react";
 import Link from "next/link";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { DashboardMenu } from "./DashboardMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -19,13 +19,14 @@ interface Props {
   title: string;
   /** Tautan ke halaman induk, sebaris dengan judul. */
   back?: { href: string; label: string };
-  menu: Pick<ComponentProps<typeof DashboardMenu>, "badge" | "profileHref" | "profileLabel">;
+  /** Mode yang sedang dipakai, tampil di menu akun. */
+  badge: string;
   sidebar: Omit<SidebarProps, "onNavigate">;
   children: ReactNode;
 }
 
 /** Kerangka area kerja: sidebar di sisi awal, top bar, lalu isi. Di layar kecil sidebar menjadi drawer. */
-export function DashboardShell({ mode, title, back, menu, sidebar, children }: Props) {
+export function DashboardShell({ mode, title, back, badge, sidebar, children }: Props) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   // Di ponsel tombol pindah mode memakai tempat judul, jadi judulnya turun ke baris kedua.
@@ -70,7 +71,7 @@ export function DashboardShell({ mode, title, back, menu, sidebar, children }: P
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
-          <DashboardMenu {...menu} back={sidebar.back} />
+          <DashboardMenu badge={badge} back={sidebar.back} />
         </header>
         <main className="min-w-0 pb-6">{children}</main>
       </div>

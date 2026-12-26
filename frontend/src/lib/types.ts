@@ -13,7 +13,7 @@ export interface User {
   /** Boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer. */
   is_spaceowner: boolean;
   /** Nama publik sebagai customer. null: nama asli yang disingkat. */
-  customer_display_name: string | null;
+  display_name: string | null;
   /** Nama publik sebagai space owner. null: Host LockinSpace. */
   owner_display_name: string | null;
   avatar_url: string | null;
@@ -508,7 +508,7 @@ export interface UserView {
   created_at: string;
   is_spaceowner: boolean;
   /** Nama publik sebagai customer. null: nama asli yang disingkat. */
-  customer_display_name: string | null;
+  display_name: string | null;
   /** Nama publik sebagai space owner. null: Host LockinSpace. */
   owner_display_name: string | null;
   avatar_url: string | null;

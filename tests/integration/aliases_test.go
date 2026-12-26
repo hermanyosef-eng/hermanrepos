@@ -39,7 +39,7 @@ func TestNamaAliasPublik(t *testing.T) {
 	assert.Equal(t, "NAME_LOCKED", call(t, http.StatusForbidden, http.MethodPatch, "/profile", owner.Token, map[string]string{"name": "Orang Lain"}).code())
 	call(t, http.StatusOK, http.MethodPatch, "/profile", owner.Token, map[string]string{"owner_display_name": "Studio Senja"})
 	assert.Equal(t, "Studio Senja", host(s.Slug))
-	call(t, http.StatusOK, http.MethodPatch, "/profile", customer.Token, map[string]string{"customer_display_name": "Andi Drum"})
+	call(t, http.StatusOK, http.MethodPatch, "/profile", customer.Token, map[string]string{"display_name": "Andi Drum"})
 
 	chat := func(slugID string) {
 		t.Helper()
@@ -98,4 +98,39 @@ func TestDaftarSpaceOwner(t *testing.T) {
 	assert.Equal(t, "customer", me.Role)
 	assert.True(t, me.IsSpaceowner)
 	confirmedBooking(t, owner, newSpace(t, other, 0), 9, 10)
+}
+
+// Alias pribadi dan nama toko tidak saling mengubah, dan alias admin dipakai saat menjawab tiket.
+func TestAliasDanNamaTokoTerpisah(t *testing.T) {
+	type names struct {
+		Name    string  `json:"name"`
+		Display *string `json:"display_name"`
+		Owner   *string `json:"owner_display_name"`
+	}
+	owner, admin := register(t, "PROVIDER"), superadmin(t)
+	s := newSpace(t, owner, 0)
+	call(t, http.StatusOK, http.MethodPatch, "/profile", owner.Token, map[string]string{"display_name": "Raka P."})
+	call(t, http.StatusOK, http.MethodPatch, "/profile", owner.Token, map[string]string{"owner_display_name": "Kemang Creative Hub"})
+	assert.Equal(t, "Kemang Creative Hub", get[hosted](t, "/spaces/"+s.Slug, "").Owner.Name)
+	me := get[names](t, "/users/me", owner.Token)
+	assert.Equal(t, "PROVIDER Uji", me.Name)
+	assert.Equal(t, "Raka P.", *me.Display)
+	assert.Equal(t, "Kemang Creative Hub", *me.Owner)
+
+	ticket := decode[struct{ ID string }](t, call(t, http.StatusCreated, http.MethodPost, "/tickets", owner.Token,
+		map[string]string{"subject": "Tanya voucher", "category": "other", "body": "Bagaimana cara membuat voucher?"}))
+	call(t, http.StatusCreated, http.MethodPost, "/tickets/"+ticket.ID+"/messages", admin.Token, map[string]string{"body": "Lewat menu Voucher."})
+	sender := func() string {
+		msgs := get[struct {
+			Messages []struct {
+				Sender string `json:"sender_name"`
+			} `json:"messages"`
+		}](t, "/tickets/"+ticket.ID, owner.Token).Messages
+		require.Len(t, msgs, 2)
+		return msgs[1].Sender
+	}
+	assert.Equal(t, "LockinSpace Official", sender())
+	call(t, http.StatusOK, http.MethodPatch, "/profile", admin.Token, map[string]string{"display_name": "Kak Bud"})
+	t.Cleanup(func() { call(t, http.StatusOK, http.MethodPatch, "/profile", admin.Token, map[string]string{"display_name": ""}) })
+	assert.Equal(t, "Kak Bud", sender())
 }

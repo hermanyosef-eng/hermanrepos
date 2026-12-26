@@ -53,7 +53,7 @@ test("dropdown akun dikelompokkan, tanpa Pesan dan Tiket bantuan", () => {
   const owner = groups({ role: "spaceowner", is_spaceowner: true });
   expect(owner.out).toEqual({ Akun: ["/profile", "Keluar"] });
   const admin = groups({ role: "superadmin", is_spaceowner: true });
-  expect(admin.out).toEqual({ Admin: ["/admin"], Akun: ["/admin/profile", "Keluar"] });
+  expect(admin.out).toEqual({ Admin: ["/admin"], Akun: ["/profile", "Keluar"] });
   for (const { links } of [plain, upgraded, owner, admin]) {
     expect(links).not.toContain("/messages");
     expect(links).not.toContain("/help/tickets");
@@ -68,7 +68,7 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
 
   const nav = await screen.findByRole("navigation", { name: MESSAGES.id.owner.sections });
   expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(
-    ["/owner/dashboard", "/owner/analytics", "/owner/spaces", "/owner/dashboard?tab=bookings", "/owner/checkin", "/owner/reviews", "/owner/vouchers", "/owner/finance"],
+    ["/owner/dashboard", "/owner/analytics", "/owner/spaces", "/owner/dashboard?tab=bookings", "/owner/checkin", "/owner/reviews", "/owner/vouchers", "/owner/finance", "/owner/profile"],
   );
   expect(within(nav).getByRole("link", { current: "page" })).toHaveTextContent("Keuangan & pajak");
   expect(screen.getByRole("heading", { level: 1, name: "Keuangan & pajak" })).toBeInTheDocument();
@@ -77,7 +77,7 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   expect(aside).toHaveClass("glass-panel", "sticky");
   expect(aside.parentElement!.firstElementChild).toBe(aside);
   // Selain logo, isi sidebar hanya menu modul.
-  expect(within(aside).getAllByRole("link")).toHaveLength(9);
+  expect(within(aside).getAllByRole("link")).toHaveLength(10);
   expect(within(aside).queryByRole("button")).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
