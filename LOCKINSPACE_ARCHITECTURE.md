@@ -270,7 +270,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /owner/analytics`, `GET /admin/analytics` | Space owner (miliknya sendiri); admin, selain itu `404` |
 | `POST /profile/delete-account` `{current_password, confirm}` | Pemilik akun. `confirm`: `DELETE` atau `HAPUS`. `422 WRONG_PASSWORD`, `409 ACTIVE_BOOKINGS`, `409 OPEN_PAYOUT`, `403 REAUTH_REQUIRED` |
 
-* **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/owner/onboarding`.
+* **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/become-spaceowner`; yang sudah menjadi space owner dialihkan ke `/owner/spaces` dan mengurus verifikasi serta rekeningnya di `/owner/onboarding`. `/register?intent=spaceowner` membuka formulir daftar dengan pilihan space owner.
 * **Waktu:** semua waktu disimpan dan dikirim API dalam UTC (`timestamptz`, sesi database UTC). Frontend menampilkan jadwal dalam zona waktu kota space, bukan zona browser. Jam operasional adalah jam dinding setempat, jadi tetap `time` tanpa zona dan dibaca bersama `spaces.timezone`.
 * **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` dibaca dalam mata uang negara pengunjung.
 * **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner. Saldo yang bisa ditarik adalah pendapatan bersih dari booking yang sudah selesai dikurangi `owner_wallets.withdrawn`. Baris `owner_wallets` dikunci `FOR UPDATE` selama penarikan, jadi dua permintaan bersamaan tidak bisa memakai saldo yang sama. Alur status: `PENDING` → `PROCESSING` → `PAID`, atau `REJECTED` dari keduanya (saldo kembali dalam transaksi yang sama). Rekening disalin saat pengajuan. Transfernya dilakukan admin di luar aplikasi.
@@ -363,7 +363,8 @@ lockinspace/
         │   └── blog/                    # Artikel & pemberitahuan (PostgreSQL + WordPress)
         ├── components/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
-        │   ├── ModeSwitch.tsx           # Tombol pindah mode customer/space owner, di kiri ikon Pesan pada navbar dan top bar owner
+        │   ├── AccountPanel.tsx         # Isi dropdown profil di semua navbar: pindah mode menurut role, profil, keluar
+        │   ├── OwnerCta.tsx             # Ajakan menyewakan space di landing page, sesuai status login
         │   ├── DashboardShell.tsx       # Kerangka sidebar kiri (start) untuk admin dan space owner; warna per mode lewat data-mode di globals.css
         │   ├── ThemeToggle.tsx          # Light / Dark Mode Switch
         │   ├── HomeBannerCarousel.tsx   # Banner di atas halaman utama

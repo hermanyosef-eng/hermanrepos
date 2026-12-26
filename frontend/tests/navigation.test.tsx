@@ -3,12 +3,12 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { AdminShell } from "@/app/admin/AdminShell";
 import { MyBalance } from "@/app/(site)/my-balance/MyBalance";
 import { OwnerShell } from "@/app/owner/OwnerShell";
-import { AccountMenu } from "@/components/AccountMenu";
+import { MetroGrid } from "@/components/MetroGrid";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { setSession } from "@/lib/api";
-import type { Balance, User } from "@/lib/types";
+import type { Balance, Session, User } from "@/lib/types";
 import { customer, inLocale, MESSAGES, render, stubApi } from "./helpers";
 
 const INBOX = { "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [] };
@@ -27,37 +27,62 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () { this.open = false; };
 });
 
-/** Isi dropdown per grup: { "Customer": ["Booking saya", ...] }. */
-function groups(user: Partial<User>) {
-  stubApi({ "GET /admin/notifications": { count: 0, cancellations: [] } });
-  const { container, unmount } = render(<AccountMenu user={{ ...customer.user, ...user }} />);
+/** Membuka dropdown profil di navbar publik dan mengembalikan isinya per grup, dipisah garis. */
+async function publicMenu(user: Partial<User>) {
+  setSession({ ...customer, user: { ...customer.user, ...user } });
+  stubApi({ ...INBOX, "GET /admin/notifications": { count: 0, cancellations: [] } });
+  render(<Providers><SiteHeader /></Providers>);
+  await screen.findByRole("link", { name: "Pesan" });
+  expect(screen.queryByRole("link", { name: /Space Owner|Customer View|Admin Panel/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
-  const out = Object.fromEntries(
-    screen.getAllByRole("group").map((g) => [
-      document.getElementById(g.getAttribute("aria-labelledby")!)!.textContent,
-      [...g.querySelectorAll("a, button")].map((x) => x.getAttribute("href") ?? x.textContent),
-    ]),
-  );
-  const links = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-  const heading = screen.getByText("Akun");
-  unmount();
-  return { out, links, heading };
+  return menuGroups();
 }
 
-test("dropdown akun dikelompokkan, tanpa Pesan dan Tiket bantuan", () => {
-  const plain = groups({ role: "customer" });
-  expect(plain.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], "Space Owner": ["/owner/onboarding"], Akun: ["/profile", "Keluar"] });
-  expect(plain.heading).toHaveClass("text-[11px]", "uppercase", "tracking-wider", "text-zinc-400");
-  const upgraded = groups({ role: "customer", is_spaceowner: true });
-  expect(upgraded.out).toEqual({ Customer: ["/my-bookings", "/my-balance"], Akun: ["/profile", "Keluar"] });
-  const owner = groups({ role: "spaceowner", is_spaceowner: true });
-  expect(owner.out).toEqual({ Akun: ["/profile", "Keluar"] });
-  const admin = groups({ role: "superadmin", is_spaceowner: true });
-  expect(admin.out).toEqual({ Admin: ["/admin"], Akun: ["/profile", "Keluar"] });
-  for (const { links } of [plain, upgraded, owner, admin]) {
-    expect(links).not.toContain("/messages");
-    expect(links).not.toContain("/help/tickets");
-  }
+function menuGroups() {
+  const menu = document.getElementById("menu-akun")!;
+  expect(menu).toHaveClass("glass-panel", "end-0");
+  const [info, ...groups] = [...menu.children];
+  expect(info).toHaveTextContent("raka@test.local");
+  for (const g of groups) expect(g).toHaveClass("border-t");
+  expect(groups[0]).toBe(screen.getByRole("group", { name: "Switch Mode" }));
+  return groups.map((g) => [...g.querySelectorAll("a, button")].map((x) => (x instanceof HTMLAnchorElement ? `${x.textContent} ${x.getAttribute("href")}` : x.textContent)));
+}
+
+const RESPONSIVE = ["Explore /explore", "Blog /blog"]; // Hanya tampil di ponsel sempit.
+const CUSTOMER = [...RESPONSIVE, "Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile"];
+
+test.each<[string, Partial<User>, string[], string[]]>([
+  ["customer", { is_spaceowner: false }, ["Upgrade ke Space Owner /become-spaceowner"], CUSTOMER],
+  ["customer yang juga space owner", { is_spaceowner: true }, ["Beralih ke Space Owner /owner/spaces"], CUSTOMER],
+  ["superadmin", { role: "superadmin" }, ["Admin Panel /admin", "Space Owner View /owner/spaces", "Customer View /explore"], [...RESPONSIVE, "Profil & akun /profile"]],
+  ["co-admin", { role: "co_admin" }, ["Admin Panel /admin", "Space Owner View /owner/spaces", "Customer View /explore"], [...RESPONSIVE, "Profil & akun /profile"]],
+])("navbar publik: pindah mode hanya di dropdown profil untuk %s", async (_name, user, modes, account) => {
+  goTo("/explore");
+  expect(await publicMenu(user)).toEqual([modes, account, ["Keluar"]]);
+});
+
+test("menu pindah mode menandai area admin yang sedang dibuka", async () => {
+  goTo("/explore");
+  await publicMenu({ role: "superadmin" });
+  expect(screen.getByRole("link", { name: "Customer View" })).toHaveAttribute("aria-current", "true");
+  expect(screen.getByRole("link", { name: "Admin Panel" })).not.toHaveAttribute("aria-current");
+});
+
+test("CTA landing page mengikuti status login", async () => {
+  const cta = async (session: Session | null) => {
+    setSession(session);
+    const { unmount } = render(<MetroGrid tiles={[]} highlights={[]} />);
+    const link = await screen.findByRole("link");
+    const out = [link.textContent, link.getAttribute("href")];
+    expect(link).not.toHaveClass("invisible");
+    unmount();
+    return out;
+  };
+  const as = (user: Partial<User>) => ({ ...customer, user: { ...customer.user, ...user } });
+  expect(await cta(null)).toEqual(["Daftarkan Space Anda", "/register?intent=spaceowner"]);
+  expect(await cta(customer)).toEqual(["Upgrade ke Space Owner", "/become-spaceowner"]);
+  expect(await cta(as({ is_spaceowner: true }))).toEqual(["Buka Dashboard Space Owner", "/owner/spaces"]);
+  expect(await cta(as({ role: "superadmin" }))).toEqual(["Buka Dashboard Space Owner", "/owner/spaces"]);
 });
 
 test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
@@ -84,7 +109,7 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   const drawer = screen.getByRole("dialog", { name: MESSAGES.id.owner.sections });
   expect(drawer).toHaveClass("start-0");
   expect(drawer).not.toHaveClass("end-0");
-  expect(within(drawer).queryByRole("link", { name: "Customer View" })).not.toBeInTheDocument();
+  expect(within(drawer).queryByRole("link", { name: /Customer View/ })).not.toBeInTheDocument();
   fireEvent.click(within(drawer).getByRole("link", { name: "Spaces saya" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   unmount();
@@ -99,45 +124,21 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   expect(screen.getByRole("dialog")).toHaveClass("start-0");
 });
 
-/** Tombol pindah mode harus tepat sebelum garis pemisah, lalu Pesan, lalu lonceng. */
-function expectBesideMailbox(button: HTMLElement) {
-  const divider = button.nextElementSibling!;
-  expect(divider).toHaveClass("h-5", "w-px", "bg-zinc-300/60", "dark:bg-white/15", "mx-1");
-  expect(divider.nextElementSibling).toBe(screen.getByRole("link", { name: "Pesan" }));
-  expect(divider.nextElementSibling!.nextElementSibling).toContainElement(screen.getByRole("button", { name: "Notifikasi" }));
-}
-
-test.each<[string, Partial<User>, boolean]>([
-  ["customer", { is_spaceowner: false }, false],
-  ["customer yang juga space owner", { is_spaceowner: true }, true],
-  ["superadmin", { role: "superadmin" }, true],
-  ["co-admin", { role: "co_admin" }, true],
-])("navbar publik: tombol Space Owner untuk %s", async (_name, user, shown) => {
-  setSession({ ...customer, user: { ...customer.user, ...user } });
-  stubApi({ ...INBOX, "GET /admin/notifications": { count: 0, cancellations: [] } });
+test("navbar publik: tamu tidak melihat menu pindah mode", () => {
   render(<Providers><SiteHeader /></Providers>);
-  await screen.findByRole("link", { name: "Pesan" });
-  const button = screen.queryByRole("link", { name: "Space Owner" });
-  if (!shown) return expect(button).toBeNull();
-  expect(button).toHaveAttribute("href", "/owner/dashboard");
-  expect(button).toHaveClass("glass-pill");
-  expectBesideMailbox(button!);
+  expect(screen.queryByRole("link", { name: /Space Owner/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Menu akun/ })).not.toBeInTheDocument();
 });
 
-test("navbar publik: tamu tidak melihat tombol pindah mode", () => {
-  render(<Providers><SiteHeader /></Providers>);
-  expect(screen.queryByRole("link", { name: "Space Owner" })).not.toBeInTheDocument();
-});
-
-test.each(["/owner/dashboard", "/owner/analytics", "/owner/spaces", "/owner/spaces/new", "/owner/profile"])("top bar %s: Customer View mengarah ke /", async (path) => {
+test.each(["/owner/dashboard", "/owner/spaces/new", "/owner/profile"])("top bar %s: Customer View hanya di dropdown profil", async (path) => {
   goTo(path);
   setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } });
   stubApi(OWNER_API);
   render(<Providers><OwnerShell>Isi</OwnerShell></Providers>);
-  const button = await screen.findByRole("link", { name: "Customer View" });
-  expect(button).toHaveAttribute("href", "/");
-  expect(button.closest("header")).not.toBeNull();
-  expectBesideMailbox(button);
+  const trigger = await screen.findByRole("button", { name: "Menu akun Raka" });
+  expect(screen.queryByRole("link", { name: /Customer View/ })).not.toBeInTheDocument();
+  fireEvent.click(trigger);
+  expect(menuGroups()).toEqual([["Beralih ke Customer View /explore"], ["Profil & akun /profile"], ["Keluar"]]);
 });
 
 const wallet: Balance = {

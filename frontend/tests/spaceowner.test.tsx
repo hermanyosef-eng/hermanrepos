@@ -5,7 +5,6 @@ import { Messages } from "@/app/(site)/messages/Messages";
 import { OwnerDashboard } from "@/app/owner/dashboard/OwnerDashboard";
 import { ProfileSettings } from "@/components/profile/ProfileSettings";
 import { BookingPicker } from "@/app/(site)/spaces/[slug]/BookingPicker";
-import { AccountMenu } from "@/components/AccountMenu";
 import { Avatar, initials } from "@/components/Avatar";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { getSession, setSession } from "@/lib/api";
@@ -43,25 +42,14 @@ test("avatar: foto, inisial saat kosong, dan inisial saat fotonya rusak", () => 
   expect(container).toHaveTextContent("RP");
 });
 
-test("menu akun: ajakan menjadi space owner hanya untuk customer", () => {
-  const { unmount } = render(<AccountMenu user={customer.user} />);
-  fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
-  expect(screen.queryByRole("link", { name: "Space Owner Dashboard" })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", "/owner/onboarding");
-  unmount();
-
-  render(<AccountMenu user={owner.user} />);
-  fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
-  expect(screen.queryByRole("link", { name: "Space Owner Dashboard" })).not.toBeInTheDocument(); // Ada di navbar.
-  expect(screen.getByRole("link", { name: "Booking saya" })).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
-});
-
-test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space owner", async () => {
+test("profil: ajakan upgrade hanya untuk customer yang belum menjadi space owner", async () => {
   setSession(customer);
   stubApi({ "GET /users/me": profile, "GET /users/me/balance": NO_BALANCE });
   const { unmount } = render(<ProfileSettings mode="customer" />);
-  expect(await screen.findByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", "/owner/onboarding");
+  const upgrade = await screen.findByRole("link", { name: "Upgrade Sekarang" });
+  expect(upgrade).toHaveAttribute("href", "/become-spaceowner");
+  expect(upgrade.closest("section")).toHaveClass("glass-panel");
+  expect(upgrade.closest("section")).toHaveTextContent("Punya studio atau ruang kosong?Upgrade akunmu menjadi Space Owner untuk mulai menyewakan.");
   expect(screen.getByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
   expect(screen.queryByRole("textbox", { name: /^Nama Toko/ })).not.toBeInTheDocument();
   unmount();
@@ -69,8 +57,8 @@ test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space
   setSession(owner);
   stubApi({ "GET /users/me": { ...profile, is_spaceowner: true, owner_display_name: "Studio Raka", has_password: false }, "GET /users/me/balance": NO_BALANCE });
   render(<ProfileSettings mode="customer" />);
-  expect(await screen.findByRole("link", { name: "Space Owner Dashboard" })).toHaveAttribute("href", "/owner/dashboard");
-  expect(screen.getByRole("heading", { name: "Studio Raka" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Raka Putra" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Upgrade Sekarang" })).not.toBeInTheDocument();
   // Brand diedit di /owner/profile.
   expect(screen.queryByRole("textbox", { name: /^Nama Toko/ })).not.toBeInTheDocument();
   // Akun dari Google atau Apple tidak punya password untuk diganti.
