@@ -1,5 +1,7 @@
 {
-  "provider_id": "00000000-0000-4000-8000-000000000001",
+  "owner": "admin@lockinspace.test",
+  "old_provider_id": "00000000-0000-4000-8000-000000000001",
+  "description_prefix": "Ini ruang contoh, bukan tempat sungguhan. ",
   "spaces": [
     {
       "slug": "ruang-gema",

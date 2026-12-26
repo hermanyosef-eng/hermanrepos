@@ -2,6 +2,7 @@
   "name": "lockinspace",
   "private": true,
   "scripts": {
+    "seed": "docker compose exec -T auth-service ./server seed && docker compose exec -T space-service ./server seed && docker compose exec -T booking-service ./server seed",
     "test:unit": "node scripts/test.mjs unit",
     "test:integration": "docker compose up -d --wait postgres rabbitmq && node scripts/test.mjs integration"
   }

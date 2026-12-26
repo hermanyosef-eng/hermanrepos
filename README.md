@@ -51,11 +51,27 @@ Satu deployment melayani satu negara, sesuai `APP_COUNTRY` di `.env`: mata uang,
 
 Ganti nilai rahasia di `.env` sebelum dipakai di luar komputer sendiri, terutama `JWT_SECRET`, `PAYMENT_WEBHOOK_SECRET`, dan semua password. Akun demo untuk mode development juga diatur di file itu.
 
-Akun dan space contoh dimuat saat start jika `SEED_DEMO_DATA` aktif. Untuk memuatnya manual:
+Akun dan space contoh dimuat saat start jika `SEED_DEMO_DATA` aktif. Untuk memuatnya manual, lengkap dengan data simulasi untuk mencoba semua alur:
 
 ```bash
-make seed
+make seed      # atau: npm run seed
 ```
+
+Delapan space contoh milik `admin@lockinspace.test`, dan deskripsinya diawali keterangan bahwa itu contoh.
+
+Akun untuk testing, semuanya dengan password `LockinTest123!`:
+
+| Peran | Username | Email | Halaman login |
+| --- | --- | --- | --- |
+| Superadmin | `admin` | `admin@lockinspace.test` | `/admin/login` |
+| Space owner, Kemang Creative Hub | `owner.kemang` | `owner.kemang@lockinspace.test` | Masuk di website |
+| Space owner, Dago Studio Collective | `owner.bandung` | `owner.bandung@lockinspace.test` | Masuk di website |
+| Customer | `customer1` | `customer1@lockinspace.test` | Masuk di website |
+| Customer | `customer2` | `customer2@lockinspace.test` | Masuk di website |
+
+`ADMIN_*`, `SPACEOWNER_*`, dan `CUSTOMER_*` di `.env` berisi akun yang sama. Password ini ada di repo publik, jadi jangan dipakai di luar komputer sendiri; service menolaknya sebagai `ADMIN_SEED_PASSWORD` di production.
+
+Data simulasi ada di `docs/seed/simulation.json`: lima akun beserta password-nya, dua space dengan lima room milik dua space owner, dua voucher, lima booking, satu payout, banner, artikel, FAQ, dan lowongan. Harga, komisi, dan nomor invoice dihitung aplikasi, bukan ditulis di file itu. Perintahnya aman diulang: data yang sudah ada tidak digandakan dan tidak ditimpa, termasuk yang sudah kamu ubah. Tanggal booking dihitung dari hari seed pertama kali dijalankan. Data simulasi hanya untuk `APP_COUNTRY=ID` dan ditolak di production.
 
 | Alamat | Isi |
 | --- | --- |

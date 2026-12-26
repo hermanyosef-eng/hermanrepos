@@ -78,7 +78,7 @@ func run() error {
 		}
 	}
 	if seedOnly {
-		return nil
+		return auth.SeedSimulation(ctx, users)
 	}
 
 	bus, err := events.New(cfg.RabbitURL)

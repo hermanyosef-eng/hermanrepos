@@ -14,8 +14,11 @@ import (
 )
 
 type seedFile struct {
-	ProviderID string `json:"provider_id"`
-	Spaces     []struct {
+	Owner string `json:"owner"` // email
+	// Space demo dari versi lama masih milik akun ini, dan dipindahkan ke Owner.
+	OldProviderID string `json:"old_provider_id"`
+	Prefix        string `json:"description_prefix"` // keterangan di awal semua deskripsi
+	Spaces        []struct {
 		Slug         string `json:"slug"`
 		CategorySlug string `json:"category_slug"`
 		models.SpaceInput
@@ -26,7 +29,7 @@ type seedFile struct {
 
 // Seed memuat data demo. Aman diulang: space dengan slug yang sudah ada dilewati,
 // dan highlight hanya diisi saat tabelnya kosong.
-func Seed(ctx context.Context, repo *repository.Repo, path string) error {
+func Seed(ctx context.Context, repo *repository.Repo, path, authURL, token string) error {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -43,19 +46,27 @@ func Seed(ctx context.Context, repo *repository.Repo, path string) error {
 	for _, c := range cats {
 		catID[c.Slug] = c.ID
 	}
+	ids, err := userIDs(ctx, authURL, token, []string{f.Owner})
+	if err != nil {
+		return err
+	}
 	added := 0
 	for _, s := range f.Spaces {
+		s.Description = f.Prefix + s.Description
 		s.CategoryID = catID[s.CategorySlug]
 		// Data demo tunduk pada aturan yang sama dengan listing provider.
 		if errs := s.Validate(); len(errs) > 0 {
 			return fmt.Errorf("seed %q: %v", s.Slug, errs)
 		}
-		space, err := repo.CreateSpace(ctx, f.ProviderID, s.Slug, true, s.SpaceInput)
+		space, err := repo.CreateSpace(ctx, ids[f.Owner], s.Slug, true, s.SpaceInput)
 		if errors.Is(err, repository.ErrDuplicate) {
 			// Space demo dari versi sebelum ada jam operasional: lengkapi jadwalnya saja.
 			old, err := repo.BySlug(ctx, s.Slug)
 			if err != nil {
 				return err
+			}
+			if err := repo.MoveDemoSpace(ctx, old.ID, f.OldProviderID, ids[f.Owner], f.Prefix); err != nil {
+				return fmt.Errorf("seed pemilik %q: %w", s.Slug, err)
 			}
 			if len(old.OperatingHours) == 0 {
 				if err := repo.ReplaceHours(ctx, old.ID, s.Timezone, s.OperatingHours); err != nil {

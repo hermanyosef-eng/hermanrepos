@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,28 +21,24 @@ func readSeed(t *testing.T, name string, out any) {
 	require.NoError(t, json.Unmarshal(raw, out))
 }
 
-// Pemilik space demo harus akun demo space owner, dan setiap space lolos aturan yang sama dengan listing biasa.
+// Pemilik space demo harus superadmin dari simulation.json, dan setiap space lolos aturan yang sama dengan listing biasa.
 // Room, is_spaceowner, dan negara akun di database diperiksa TestSeedDemo di tests/integration.
 func TestSeedPunyaPemilik(t *testing.T) {
 	var data seedFile
 	readSeed(t, "seed_data.json", &data)
 	var accounts struct {
 		Users []struct {
-			ID    string `json:"id"`
+			Email string `json:"email"`
 			Role  string `json:"role"`
-			Brand string `json:"owner_display_name"`
 		} `json:"users"`
 	}
-	readSeed(t, "seed_users.json", &accounts)
-	found := false
+	readSeed(t, SimulationFile, &accounts)
+	owner := false
 	for _, u := range accounts.Users {
-		if u.ID == data.ProviderID {
-			found = true
-			assert.Equal(t, "PROVIDER", u.Role)
-			assert.NotEmpty(t, u.Brand)
-		}
+		owner = owner || u.Email == data.Owner && u.Role == "superadmin"
 	}
-	assert.True(t, found, "provider_id tidak ada di seed_users.json")
+	assert.True(t, owner, "pemilik space demo tidak ada di simulation.json")
+	assert.NotEmpty(t, data.Prefix)
 
 	require.NotEmpty(t, data.Spaces)
 	slugs := map[string]bool{}
@@ -53,4 +50,32 @@ func TestSeedPunyaPemilik(t *testing.T) {
 		assert.Equal(t, "ID", s.Country, s.Slug)
 	}
 	assert.True(t, models.CountryEnabled("ID"))
+}
+
+// Semua isi simulasi lolos aturan formulirnya, room-nya memakai kategori yang tersedia, dan banner serta lowongannya memuat contoh kedaluwarsa.
+func TestSimulasiValid(t *testing.T) {
+	now := time.Date(2030, 1, 10, 0, 0, 0, 0, time.UTC)
+	f, err := readSimulation(seedDir+SimulationFile, now)
+	require.NoError(t, err)
+	require.Len(t, f.Spaces, 2)
+	known := map[string]bool{}
+	for _, k := range f.Categories {
+		known[k.Slug] = true
+	}
+	for _, s := range f.Spaces {
+		assert.True(t, known[s.CategorySlug], s.Slug)
+		assert.NotNil(t, s.Latitude, s.Slug)
+		for _, r := range s.Rooms {
+			assert.True(t, known[r.Category], r.Name)
+		}
+	}
+	require.Len(t, f.Banners, 3)
+	assert.True(t, f.Banners[0].EndsAt.After(now))
+	assert.True(t, f.Banners[2].EndsAt.Before(now))
+	require.Len(t, f.Careers, 2)
+	assert.True(t, f.Careers[1].ExpiresAt.Before(now))
+	for _, b := range f.Banners {
+		_, err := os.Stat("../../../../frontend/public" + b.ImageURL)
+		assert.NoError(t, err, b.Title)
+	}
 }

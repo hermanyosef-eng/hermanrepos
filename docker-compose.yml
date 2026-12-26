@@ -183,6 +183,7 @@ services:
       - "127.0.0.1:8002:8002"
     depends_on:
       postgres: { condition: service_healthy }
+      auth-service: { condition: service_healthy } # pemilik space demo
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8002/health"]
@@ -212,6 +213,9 @@ services:
       PUBLIC_PAYMENT_URL: ${PUBLIC_PAYMENT_URL:-}
       PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
       BOOKING_HOLD_MINUTES: ${BOOKING_HOLD_MINUTES}
+      SEED_FILE: /seed/simulation.json
+    volumes:
+      - ./docs/seed:/seed:ro
     ports:
       - "127.0.0.1:8003:8003"
     depends_on:
