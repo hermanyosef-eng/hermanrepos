@@ -2,7 +2,6 @@ package models
 
 import (
 	"net/url"
-	"regexp"
 	"strings"
 )
 
@@ -28,20 +27,17 @@ func (l *Location) Validate() []string {
 	return errs
 }
 
-var googleHostRe = regexp.MustCompile(`^(www\.|maps\.)?google\.(com|co\.id)$`)
-
-// ValidMapsURL menolak alamat selain Google Maps, karena link ini dibuka langsung oleh customer.
+// ValidMapsURL hanya menerima https://www.google.com/maps... dan https://maps.app.goo.gl/..., karena link ini dibuka langsung oleh customer.
 func ValidMapsURL(raw string) bool {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.User != nil || len(raw) > 2048 {
 		return false
 	}
-	switch host := strings.ToLower(u.Host); {
-	case host == "maps.app.goo.gl":
-		return true
-	case host == "goo.gl", googleHostRe.MatchString(host) && !strings.HasPrefix(host, "maps."):
+	switch strings.ToLower(u.Host) {
+	case "www.google.com":
 		return u.Path == "/maps" || strings.HasPrefix(u.Path, "/maps/")
-	default:
-		return googleHostRe.MatchString(host)
+	case "maps.app.goo.gl":
+		return len(u.Path) > 1
 	}
+	return false
 }

@@ -5,16 +5,15 @@ import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AddressFields } from "@/components/AddressFields";
+import { AddressFields, addressOf, timezoneFor, type AddressValues } from "@/components/AddressFields";
 import { FormError } from "@/components/FormError";
-import { LocationFields } from "@/components/LocationFields";
+import { LocationMapPicker, type LocationChange, type LocationValue } from "@/components/LocationMapPicker";
 import { DEFAULT_HOURS, OperatingHoursEditor } from "@/components/OperatingHoursEditor";
 import { useCountry } from "@/components/RegionConfig";
 import { emptyRoom, roomBody, RoomFields, type RoomDraft } from "@/components/RoomFields";
 import { SpaceMediaFields, useSpaceMedia } from "@/components/SpaceMedia";
 import type { Country } from "@/lib/address";
 import { api, ApiError, setSession, toApiError } from "@/lib/api";
-import { toLocation } from "@/lib/maps";
 import { SYMBOL } from "@/lib/money";
 import { isAdmin } from "@/lib/roles";
 import type { Category, Profile, Session, Space } from "@/lib/types";
@@ -95,15 +94,27 @@ function Fields({ session, categories, country, space }: { session: Session; cat
   const [rooms, setRooms] = useState<(RoomDraft & { key: number })[]>([]);
   const currency = space?.currency ?? config.currency;
   const managed = !!space && space.rooms.length > 1;
-  const [location, setLocation] = useState({
-    latitude: space?.latitude?.toString() ?? "",
-    longitude: space?.longitude?.toString() ?? "",
+  const [location, setLocation] = useState<LocationValue>({
+    latitude: space?.latitude ?? null,
+    longitude: space?.longitude ?? null,
     google_maps_url: space?.google_maps_url ?? "",
   });
+  const [address, setAddress] = useState(() => addressOf(space));
   const { error, busy, run } = useSubmit((message) => {
     toast(message);
     router.push(LIST);
   });
+
+  function editAddress(patch: Partial<AddressValues>) {
+    setAddress((a) => ({ ...a, ...patch }));
+    const zone = patch.province_state && timezoneFor(country, config.address.fields, patch.province_state);
+    if (zone) setTimezone(zone);
+  }
+
+  function moveTo({ latitude, longitude, google_maps_url, ...found }: LocationChange) {
+    setLocation({ latitude, longitude, google_maps_url });
+    editAddress(found);
+  }
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -146,7 +157,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
           media: media.media.map(({ media_type, url }) => ({ media_type, url })),
           timezone,
           operating_hours: hours,
-          ...toLocation(location),
+          ...location,
         },
       });
       if (space) return t("updated", { title: text("title") });
@@ -182,10 +193,10 @@ function Fields({ session, categories, country, space }: { session: Session; cat
           </label>
         </Card>
         <Card title={t("cardPlace")}>
-          <AddressFields space={space} country={country} onTimezone={setTimezone} />
-          <div className="sm:col-span-2">
-            <LocationFields value={location} onChange={setLocation} />
+          <div className="min-w-0 sm:col-span-2">
+            <LocationMapPicker country={country} value={location} onLocationChange={moveTo} fillsAddress />
           </div>
+          <AddressFields space={space} country={country} value={address} onChange={(name, value) => editAddress({ [name]: value })} />
         </Card>
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:col-span-5">

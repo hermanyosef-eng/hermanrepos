@@ -39,3 +39,6 @@ afterEach(() => {
   router.refresh.mockClear();
   window.history.replaceState(null, "", "/");
 });
+
+// Leaflet butuh ukuran elemen yang tidak ada di jsdom; petanya diperiksa di browser.
+vi.mock("@/components/map/OsmMap", () => ({ default: () => null }));

@@ -274,3 +274,17 @@
     background-color: var(--color-ink);
   }
 }
+
+/* Petak peta OpenStreetMap hanya punya versi terang. */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+.dark .leaflet-bar a,
+.dark .leaflet-container .leaflet-control-attribution {
+  background-color: #18181b;
+  border-color: #3f3f46;
+  color: #f4f4f5;
+}
+.leaflet-container {
+  font-family: inherit;
+}

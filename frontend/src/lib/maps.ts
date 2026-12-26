@@ -1,13 +1,6 @@
 import { fullAddress } from "./address";
 import type { Space } from "./types";
 
-/** Isian formulir lokasi, masih berupa teks. */
-export interface LocationText {
-  latitude: string;
-  longitude: string;
-  google_maps_url: string;
-}
-
 export interface Point {
   lat: number;
   lng: number;
@@ -41,15 +34,8 @@ export function parseMapsUrl(url: string): Point | null {
   return null;
 }
 
-export function parsePoint({ latitude, longitude }: LocationText): Point | null {
-  return latitude.trim() && longitude.trim() ? point(Number(latitude), Number(longitude)) : null;
-}
-
-/** Isi request API. Teks kosong menjadi null; teks yang bukan angka dikirim apa adanya supaya backend menolaknya. */
-export function toLocation(l: LocationText) {
-  const num = (s: string) => (s.trim() ? Number(s) : null);
-  return { latitude: num(l.latitude), longitude: num(l.longitude), google_maps_url: l.google_maps_url.trim() };
-}
+/** Tautan yang disimpan bersama titik pilihan owner. */
+export const mapsUrl = ({ lat, lng }: Point) => `https://www.google.com/maps?q=${lat},${lng}`;
 
 export function embedUrl({ lat, lng }: Point): string {
   const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;

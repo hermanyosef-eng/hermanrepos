@@ -1,10 +1,8 @@
-import { fireEvent, screen } from "@testing-library/react";
-import { useState } from "react";
+import { screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { LocationCard } from "@/components/LocationCard";
-import { EMPTY_LOCATION, LocationFields } from "@/components/LocationFields";
 import { postHref, slugify } from "@/lib/blog";
-import { embedUrl, mapsLink, parseMapsUrl, parsePair, parsePoint, toLocation } from "@/lib/maps";
+import { embedUrl, mapsLink, parseMapsUrl, parsePair } from "@/lib/maps";
 import { getFaqs, getPageBySlug, getPosts } from "@/lib/wordpress";
 import { render, space } from "./helpers";
 
@@ -23,8 +21,6 @@ test("koordinat dibaca dari teks dan tautan Google Maps", () => {
   expect(parseMapsUrl("https://www.google.com/maps/@-6.1,106.1,17z")).toEqual({ lat: -6.1, lng: 106.1 });
   expect(parseMapsUrl("https://maps.google.com/?q=-6.2,106.8")).toEqual({ lat: -6.2, lng: 106.8 });
   expect(parseMapsUrl("https://maps.app.goo.gl/abc")).toBeNull();
-  expect(parsePoint({ ...EMPTY_LOCATION, latitude: "0", longitude: "0" })).toEqual({ lat: 0, lng: 0 });
-  expect(toLocation(EMPTY_LOCATION)).toEqual({ latitude: null, longitude: null, google_maps_url: "" });
 });
 
 test("alamat embed memakai API key hanya jika ada", () => {
@@ -44,20 +40,6 @@ test("kartu lokasi: peta hanya tampil jika koordinatnya ada", () => {
   expect(screen.queryByTitle(/Peta lokasi/)).not.toBeInTheDocument();
   expect(mapsLink(blank)).toContain(encodeURIComponent("Jl. Uji 1"));
   expect(mapsLink({ ...space, google_maps_url: "https://maps.app.goo.gl/abc" })).toBe("https://maps.app.goo.gl/abc");
-});
-
-test("formulir lokasi: tempel koordinat mengisi dua kolom dan memunculkan preview", async () => {
-  function Form() {
-    const [value, setValue] = useState(EMPTY_LOCATION);
-    return <LocationFields value={value} onChange={setValue} />;
-  }
-  render(<Form />);
-  fireEvent.change(screen.getByLabelText("Latitude"), { target: { value: "-6.2, 106.8" } });
-  expect(screen.getByLabelText("Longitude")).toHaveValue("106.8");
-  expect(await screen.findByTitle("Preview lokasi")).toBeInTheDocument();
-  // Tautan tidak menimpa koordinat yang sudah diisi.
-  fireEvent.change(screen.getByLabelText(/Tautan Google Maps/), { target: { value: "https://www.google.com/maps/@1,2,17z" } });
-  expect(screen.getByLabelText("Latitude")).toHaveValue("-6.2");
 });
 
 test("slug dan alamat artikel", () => {

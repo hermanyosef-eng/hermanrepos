@@ -9,15 +9,19 @@ export function contentSecurityPolicy(nonce: string, dev = false): string {
   const wordpress = origin(process.env.NEXT_PUBLIC_WORDPRESS_API_URL);
   const https = origin(process.env.NEXT_PUBLIC_APP_URL).startsWith("https:");
   // Foto space dan sampul artikel boleh dari alamat mana pun yang diisi pemiliknya, jadi yang dibatasi hanya skemanya.
+  // Peta di formulir space: OpenStreetMap selalu diizinkan karena dipakai juga saat key Google ditolak.
+  const google = !!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const googleApis = google ? ["https://*.googleapis.com", "https://*.google.com", "https://*.gstatic.com", "data:", "blob:"] : [];
   const media = ["'self'", "blob:", "https:", https ? "" : "http:", api, wordpress];
   const rules: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", dev ? "'unsafe-eval'" : ""],
-    "style-src": ["'self'", "'unsafe-inline'"], // Atribut style dipakai React dan warna teks di artikel.
-    "font-src": ["'self'"],
+    "style-src": ["'self'", "'unsafe-inline'", google ? "https://fonts.googleapis.com" : ""], // Atribut style dipakai React dan warna teks di artikel.
+    "font-src": ["'self'", google ? "https://fonts.gstatic.com" : ""],
     "img-src": ["data:", ...media],
     "media-src": media,
-    "connect-src": ["'self'", api, dev ? "ws:" : ""],
+    "connect-src": ["'self'", api, "https://nominatim.openstreetmap.org", ...googleApis, dev ? "ws:" : ""],
+    ...(google && { "worker-src": ["'self'", "blob:"] }),
     "frame-src": ["https://www.google.com", "https://maps.google.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://player.vimeo.com"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

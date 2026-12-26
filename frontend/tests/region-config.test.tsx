@@ -63,7 +63,7 @@ describe("formulir mengikuti negara deployment", () => {
     show(region, <SpaceForm />);
     expect(await screen.findByLabelText(price)).toBeInTheDocument();
     const card = screen.getByRole("heading", { name: "Lokasi & alamat" }).closest("section")!;
-    expect([...card.querySelectorAll("label")].map((l) => l.childNodes[0].textContent).slice(0, -3)).toEqual(address);
+    expect([...card.querySelectorAll("label")].map((l) => l.childNodes[0].textContent)).toEqual(address);
     expect(options("Zona waktu")).toEqual(zones);
     expect(screen.queryByLabelText("Negara")).not.toBeInTheDocument();
     expect(screen.queryByText(/Buat akun overseas/)).not.toBeInTheDocument();

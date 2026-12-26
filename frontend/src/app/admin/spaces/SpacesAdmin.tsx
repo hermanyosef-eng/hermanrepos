@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
-import { LocationForm } from "@/components/LocationFields";
+import { LocationForm } from "@/components/LocationForm";
 import { Modal } from "@/components/Modal";
 import { MediaForm } from "@/components/SpaceMedia";
 import { api } from "@/lib/api";

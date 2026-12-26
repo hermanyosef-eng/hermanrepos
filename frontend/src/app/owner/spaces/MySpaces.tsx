@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
-import { LocationForm } from "@/components/LocationFields";
+import { LocationForm } from "@/components/LocationForm";
 import { Modal } from "@/components/Modal";
 import { OperatingHoursEditor } from "@/components/OperatingHoursEditor";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
