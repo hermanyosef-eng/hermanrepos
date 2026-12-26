@@ -30,7 +30,7 @@ export function InviteForm() {
       </div>
       <FormError error={error} />
       <label className="field">
-        {t("common.fullName")}
+        {t("profile.legalName")}
         <input name="full_name" required minLength={2} maxLength={100} autoComplete="name" className="glass-input" />
       </label>
       <label className="field">

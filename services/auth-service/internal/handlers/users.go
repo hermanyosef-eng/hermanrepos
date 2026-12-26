@@ -45,6 +45,7 @@ func (h *Handler) updateProfile(c *gin.Context) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
 		return
 	}
+	in.Official = models.IsAdmin(middleware.Role(c))
 	if errs := in.Normalize(); len(errs) > 0 {
 		response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Profil belum bisa disimpan", errs...)
 		return

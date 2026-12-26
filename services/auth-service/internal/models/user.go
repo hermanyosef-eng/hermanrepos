@@ -9,6 +9,7 @@ import (
 
 const (
 	RoleCustomer   = "customer"
+	// RoleSpaceowner hanya dipakai sebagai masukan dan filter: akunnya disimpan sebagai customer dengan IsSpaceowner = true.
 	RoleSpaceowner = "spaceowner"
 	RoleCoAdmin    = "co_admin"
 	RoleSuperadmin = "superadmin"
@@ -70,13 +71,17 @@ type User struct {
 }
 
 type RegisterInput struct {
-	FullName string `json:"full_name" binding:"max=500"`
+	FullName string `json:"full_name" binding:"max=500"` // nama asli
 	Username string `json:"username" binding:"max=254"` // opsional
 	Email    string `json:"email" binding:"max=254"`
 	Password string `json:"password" binding:"max=1024"`
 	Role     string `json:"role" binding:"max=20"`
 	// Hanya untuk PROVIDER. Kosong berarti negara deployment ini.
 	RegisteredCountry string `json:"registered_country" binding:"max=8"`
+	// Nama toko atau brand studio. Wajib untuk PROVIDER, diabaikan untuk RENTER.
+	OwnerDisplayName string `json:"owner_display_name" binding:"max=1000"`
+	// Diisi Normalize dari Role.
+	IsSpaceowner bool `json:"-"`
 }
 
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
@@ -100,9 +105,15 @@ func (in *RegisterInput) Normalize() []string {
 	// Admin sengaja tidak bisa mendaftar di sini: superadmin dari seed, co_admin dari undangan.
 	switch in.Role {
 	case "RENTER", RoleCustomer:
-		in.Role, in.RegisteredCountry = RoleCustomer, "" // Dipilih saat onboarding.
+		in.Role, in.IsSpaceowner = RoleCustomer, false
+		in.RegisteredCountry, in.OwnerDisplayName = "", "" // Dipilih saat onboarding.
 	case "PROVIDER", RoleSpaceowner:
-		in.Role = RoleSpaceowner
+		// Satu akun untuk dua peran: tetap customer supaya bisa booking, dengan nama asli yang sama.
+		in.Role, in.IsSpaceowner = RoleCustomer, true
+		if in.OwnerDisplayName = CleanAlias(in.OwnerDisplayName); in.OwnerDisplayName == "" {
+			errs = append(errs, hostAliasRule)
+		}
+		errs = append(errs, checkAlias(in.OwnerDisplayName, maxHostAlias, hostAliasRule, false)...)
 		if in.RegisteredCountry == "" {
 			in.RegisteredCountry = HomeCountry()
 		}
@@ -113,6 +124,20 @@ func (in *RegisterInput) Normalize() []string {
 		errs = append(errs, "Role harus RENTER atau PROVIDER")
 	}
 	return errs
+}
+
+// SeedAccount adalah akun bawaan untuk development.
+type SeedAccount struct {
+	ID       string // kosong berarti dibuatkan
+	FullName string
+	Username string
+	Email    string
+	Role     string
+	// Terisi berarti akunnya juga space owner.
+	OwnerDisplayName    string
+	CustomerDisplayName string
+	// Nama asli di seed versi lama. Akun yang masih memakainya ikut diperbarui.
+	OldFullName string
 }
 
 // NormalizeLogin merapikan email atau username; keduanya disimpan dalam huruf kecil.

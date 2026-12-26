@@ -38,7 +38,7 @@ export function EditUserModal({ user, isSelf, onClose, onSaved }: Props & { isSe
     <Modal title={t("users.editTitle")} onClose={onClose}>
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         <label className="field">
-          {t("common.name")}
+          {t("profile.legalName")}
           <input name="name" defaultValue={user.name} required minLength={2} maxLength={100} className="glass-input" />
         </label>
         <label className="field">
@@ -69,7 +69,7 @@ export function EditUserModal({ user, isSelf, onClose, onSaved }: Props & { isSe
         <label className="field sm:col-span-2">
           {t("common.role")}
           {/* Select yang disabled tidak ikut terkirim, jadi role akun sendiri tidak berubah. */}
-          <select name="role" defaultValue={user.role} disabled={isSelf} className="glass-input disabled:opacity-60">
+          <select name="role" defaultValue={!isAdmin(user.role) && user.is_spaceowner ? "spaceowner" : user.role} disabled={isSelf} className="glass-input disabled:opacity-60">
             <option value="customer">{t("roles.customer")}</option>
             <option value="spaceowner">{t("roles.spaceowner")}</option>
             {/* Admin baru hanya lewat undangan, jadi role admin cuma muncul untuk yang sudah admin. */}

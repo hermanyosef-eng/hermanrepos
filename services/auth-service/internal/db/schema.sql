@@ -35,6 +35,8 @@ ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('superadmin', 
 -- Boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer, jadi tetap bisa booking.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_spaceowner boolean NOT NULL DEFAULT false;
 UPDATE users SET is_spaceowner = true WHERE role IN ('spaceowner', 'superadmin', 'co_admin') AND NOT is_spaceowner;
+-- Pendaftaran lewat jalur space owner dulu memakai role sendiri yang tidak bisa booking. Sekarang satu akun untuk dua peran.
+UPDATE users SET role = 'customer' WHERE role = 'spaceowner';
 -- Nama yang dilihat user lain. full_name adalah nama asli: hanya untuk pemiliknya, admin, KYC, invoice, pajak, dan payout.
 -- Versi lama menyimpan nama brand di business_name; isinya menjadi owner_display_name.
 DO $$ BEGIN

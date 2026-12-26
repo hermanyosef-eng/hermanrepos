@@ -16,7 +16,7 @@ import { SpaceMediaFields, useSpaceMedia } from "@/components/SpaceMedia";
 import type { Country } from "@/lib/address";
 import { api, ApiError, setSession, toApiError } from "@/lib/api";
 import { SYMBOL } from "@/lib/money";
-import { isAdmin } from "@/lib/roles";
+import { OFFICIAL_HOST, isAdmin } from "@/lib/roles";
 import type { Category, Profile, Session, Space } from "@/lib/types";
 import { useCategories } from "@/lib/useCategories";
 import { useSession } from "@/lib/useSession";
@@ -26,7 +26,6 @@ import { useOwner } from "../OwnerShell";
 const LIST = "/owner/spaces";
 
 /** Sama dengan OfficialName di auth-service. */
-const OFFICIAL_HOST = "LockinSpace Official";
 
 /** Kebijakan reschedule dan pembatalan; batasnya sama dengan PolicyInput di space-service. */
 const RULES = [
@@ -199,7 +198,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
                 required={admin}
                 minLength={2}
                 maxLength={100}
-                defaultValue={space?.host_display_name || (admin ? OFFICIAL_HOST : "")}
+                defaultValue={space?.host_display_name || (admin ? session.user.owner_display_name || OFFICIAL_HOST : "")}
                 aria-describedby="host-hint"
                 className="glass-input"
               />

@@ -2,7 +2,10 @@
   "users": [
     {
       "id": "00000000-0000-4000-8000-000000000001",
-      "full_name": "Penyedia Demo",
+      "full_name": "Sinta Maharani",
+      "customer_display_name": "Sinta M.",
+      "owner_display_name": "Kemang Creative Hub",
+      "old_full_name": "Penyedia Demo",
       "email": "provider@lockinspace.test",
       "password": "ProviderDemo123",
       "role": "PROVIDER"

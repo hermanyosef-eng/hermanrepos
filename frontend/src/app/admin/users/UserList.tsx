@@ -146,7 +146,10 @@ export function UserList() {
                     <td className="px-2 py-3 font-semibold wrap-anywhere">
                       <span className="flex items-center gap-3">
                         <Avatar name={u.name} url={u.avatar_url} />
-                        {u.name}
+                        <span>
+                          {u.name}
+                          {u.owner_display_name && <span className="block font-normal text-zinc-600 dark:text-zinc-300">{u.owner_display_name}</span>}
+                        </span>
                       </span>
                     </td>
                     <td className="px-2 py-4">{u.username ?? "-"}</td>
@@ -182,6 +185,7 @@ export function UserList() {
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                   {[
                     [t("common.role"), roleText(u)],
+                    [t("profile.ownerAlias"), u.owner_display_name],
                     [t("common.username"), u.username],
                     [t("common.email"), u.email],
                     [t("common.location"), u.location],

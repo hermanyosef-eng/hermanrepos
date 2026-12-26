@@ -101,7 +101,7 @@ func TestModeRegionalMengunciNegara(t *testing.T) {
 	models.UseRegion(config.Region{Country: "AU", Mode: config.ModeRegional})
 	t.Cleanup(func() { models.UseRegion(config.Region{Country: before, Mode: config.ModeGlobal}) })
 
-	in := models.RegisterInput{FullName: "Sam Lee", Email: "sam@test.local", Password: "rahasia-uji-123", Role: "PROVIDER"}
+	in := models.RegisterInput{FullName: "Sam Lee", Email: "sam@test.local", Password: "rahasia-uji-123", Role: "PROVIDER", OwnerDisplayName: "Studio Sam"}
 	assert.Empty(t, in.Normalize())
 	assert.Equal(t, "AU", in.RegisteredCountry, "tanpa registered_country memakai negara deployment")
 	in.RegisteredCountry, in.Role = "ID", "PROVIDER"

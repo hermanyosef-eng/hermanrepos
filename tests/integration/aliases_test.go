@@ -31,7 +31,9 @@ func TestNamaAliasPublik(t *testing.T) {
 	owner, customer, admin := verifiedOwner(t), register(t, "RENTER"), superadmin(t)
 	s := newSpace(t, owner, 0)
 	host := func(slug string) string { return get[hosted](t, "/spaces/"+slug, "").Owner.Name }
-	assert.Equal(t, "Host LockinSpace", host(s.Slug), "belum ada alias, dan nama aslinya tidak dipakai")
+	assert.Equal(t, "Toko PROVIDER", host(s.Slug), "nama toko dari pendaftaran")
+	call(t, http.StatusOK, http.MethodPatch, "/profile", owner.Token, map[string]string{"owner_display_name": ""})
+	assert.Equal(t, "Host LockinSpace", host(s.Slug), "belum ada nama toko, dan nama aslinya tidak dipakai")
 
 	// Identitas owner sudah terverifikasi: alias bebas diganti, nama asli tidak.
 	assert.Equal(t, "NAME_LOCKED", call(t, http.StatusForbidden, http.MethodPatch, "/profile", owner.Token, map[string]string{"name": "Orang Lain"}).code())
@@ -62,6 +64,9 @@ func TestNamaAliasPublik(t *testing.T) {
 	got := get[hosted](t, "/spaces/"+official.Slug, "")
 	assert.Equal(t, "LockinSpace Official", got.Owner.Name)
 	assert.Nil(t, got.Owner.AvatarURL)
+	call(t, http.StatusOK, http.MethodPatch, "/profile", admin.Token, map[string]string{"owner_display_name": "LockinSpace Studio"})
+	assert.Equal(t, "LockinSpace Studio", host(official.Slug), "admin boleh memakai nama brand sendiri")
+	call(t, http.StatusOK, http.MethodPatch, "/profile", admin.Token, map[string]string{"owner_display_name": ""})
 	chat(official.ID)
 	assert.Equal(t, "LockinSpace Official", get[[]conversation](t, "/conversations", customer.Token)[0].OtherName)
 
@@ -77,4 +82,20 @@ func TestNamaAliasPublik(t *testing.T) {
 	confirmedBooking(t, customer, s, 9, 10)
 	users := get[[]struct{ ID, Name string }](t, "/admin/users", admin.Token)
 	require.Contains(t, users, struct{ ID, Name string }{customer.User.ID, "RENTER Uji"})
+}
+
+// Mendaftar sebagai space owner membuat satu akun yang juga bisa booking, dengan nama asli dan nama toko terpisah.
+func TestDaftarSpaceOwner(t *testing.T) {
+	owner, other := register(t, "PROVIDER"), register(t, "PROVIDER")
+	me := get[struct {
+		Name         string `json:"name"`
+		Role         string `json:"role"`
+		IsSpaceowner bool   `json:"is_spaceowner"`
+		OwnerName    string `json:"owner_display_name"`
+	}](t, "/users/me", owner.Token)
+	assert.Equal(t, "PROVIDER Uji", me.Name)
+	assert.Equal(t, "Toko PROVIDER", me.OwnerName)
+	assert.Equal(t, "customer", me.Role)
+	assert.True(t, me.IsSpaceowner)
+	confirmedBooking(t, owner, newSpace(t, other, 0), 9, 10)
 }

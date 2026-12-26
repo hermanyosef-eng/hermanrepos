@@ -1,10 +1,11 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { AuthForm } from "@/app/(site)/auth/AuthForm";
 import { SpaceForm } from "@/app/owner/spaces/SpaceForm";
 import { ProfileSettings } from "@/components/profile/ProfileSettings";
 import { setSession } from "@/lib/api";
 import type { Profile, Role } from "@/lib/types";
-import { customer, render, space, stubApi } from "./helpers";
+import { customer, render, router, space, stubApi } from "./helpers";
 
 vi.mock("@/app/owner/OwnerShell", () => ({ useOwner: () => ({ toast: vi.fn() }) }));
 
@@ -29,7 +30,7 @@ describe("profil", () => {
     expect(await legal()).toHaveAccessibleDescription(/^Terkunci/);
     const alias = screen.getByLabelText("Nama alias customer (tampil publik)");
     expect(alias).toHaveAccessibleDescription(/^Nama ini yang terlihat saat kamu memberi ulasan/);
-    expect(screen.queryByLabelText(/^Nama alias host/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Nama Toko/)).not.toBeInTheDocument();
     fireEvent.change(alias, { target: { value: "Raka Drum" } });
     fireEvent.submit(alias.closest("form")!);
     expect(await screen.findByRole("heading", { name: "Raka Drum" })).toBeInTheDocument();
@@ -38,20 +39,67 @@ describe("profil", () => {
     expect(body).not.toHaveProperty("owner_display_name"); // Alias mode lain tidak ikut terhapus.
   });
 
-  test("belum terverifikasi: nama asli masih bisa diganti; mode owner menampilkan alias host", async () => {
-    stubApi({ "GET /users/me": { ...profile, kyc_status: "PENDING" }, "GET /bank-accounts/me": [] });
-    render(<ProfileSettings mode="owner" />);
+  test("belum terverifikasi: nama asli masih bisa diganti di profil customer", async () => {
+    stubApi({ "GET /users/me": { ...profile, kyc_status: "PENDING" }, "GET /users/me/balance": { balances: [], transactions: [] } });
+    render(<ProfileSettings mode="customer" />);
     expect(await legal()).not.toHaveAttribute("readonly");
-    expect(screen.getByLabelText("Nama alias host atau brand studio")).toHaveValue("Studio Senja");
-    expect(screen.queryByLabelText(/^Nama alias customer/)).not.toBeInTheDocument();
   });
 
-  test("admin tidak punya alias", async () => {
-    login("superadmin");
-    stubApi({ "GET /users/me": { ...profile, role: "superadmin" } });
+  test("profil space owner hanya mengubah nama toko; nama asli cuma ditampilkan", async () => {
+    const api = stubApi({
+      "GET /users/me": { ...profile, has_password: true }, "GET /bank-accounts/me": [],
+      "PATCH /users/me": { ...profile, owner_display_name: "Kemang Creative Hub" },
+    });
     render(<ProfileSettings mode="owner" />);
-    await legal();
-    expect(screen.queryByLabelText(/^Nama alias/)).not.toBeInTheDocument();
+    const brand = await screen.findByLabelText("Nama Toko / Brand Studio");
+    expect(brand).toHaveValue("Studio Senja");
+    expect(screen.getAllByRole("textbox")).toEqual([brand]);
+    expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Raka Wijaya/)).toHaveLength(1);
+    expect(screen.getByText("Nama asli: Raka Wijaya")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Kelola identitas legal di Profil Customer" })).toHaveAttribute("href", "/profile");
+
+    fireEvent.change(brand, { target: { value: "Kemang Creative Hub" } });
+    fireEvent.submit(brand.closest("form")!);
+    expect(await screen.findByRole("heading", { name: "Kemang Creative Hub" })).toBeInTheDocument();
+    expect(screen.getByText("Nama toko disimpan.")).toBeInTheDocument();
+    const body = JSON.parse(String(api.mock.calls.find(([, init]) => init?.method === "PATCH")![1]?.body));
+    expect(body).toEqual({ owner_display_name: "Kemang Creative Hub" });
+  });
+
+  test("admin: nama asli dan nama brand di profil admin, dan hanya nama brand di area space owner", async () => {
+    login("superadmin");
+    stubApi({ "GET /users/me": { ...profile, role: "superadmin", kyc_status: null, owner_display_name: null } });
+    const { unmount } = render(<ProfileSettings mode="admin" />);
+    expect(await legal()).toHaveValue("Raka Wijaya");
+    expect(screen.getByLabelText("Nama Toko / Brand Studio")).toHaveAccessibleDescription(/yang tampil LockinSpace Official/);
+    expect(screen.queryByLabelText(/^Nama alias customer/)).not.toBeInTheDocument();
+    unmount();
+
+    render(<ProfileSettings mode="owner" />);
+    expect(await screen.findByRole("heading", { name: "LockinSpace Official" })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Nama asli/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Kelola identitas legal di Profil Admin" })).toHaveAttribute("href", "/admin/profile");
+  });
+});
+
+describe("daftar akun", () => {
+  test("space owner mengisi nama asli dan nama toko; penyewa hanya nama asli", async () => {
+    setSession(null);
+    const api = stubApi({ "POST /auth/register": { ...customer, user: { ...customer.user, is_spaceowner: true } } });
+    render(<AuthForm initialMode="register" initialRole="RENTER" />);
+    const field = screen.getByLabelText(/^Nama asli/);
+    expect(field).toBeRequired();
+    expect(screen.queryByLabelText(/^Nama Toko/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /Penyedia tempat/ }));
+    const brand = screen.getByLabelText(/^Nama Toko/);
+    expect(brand).toBeRequired();
+    fireEvent.change(field, { target: { value: "Raka Pratama" } });
+    fireEvent.change(brand, { target: { value: "Studio Ruang Kreatif" } });
+    fireEvent.submit(field.closest("form")!);
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/onboarding"));
+    const body = JSON.parse(String(api.mock.calls.find(([, init]) => init?.method === "POST")![1]?.body));
+    expect(body).toMatchObject({ role: "PROVIDER", full_name: "Raka Pratama", owner_display_name: "Studio Ruang Kreatif" });
   });
 });
 

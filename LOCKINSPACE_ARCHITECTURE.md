@@ -95,7 +95,7 @@
 * **Kuota voucher** dikunci dengan `SELECT ... FOR UPDATE` di transaksi pembuatan booking. Booking yang batal atau tidak dibayar mengembalikan kuotanya.
 * **Invoice** (`INV-ID-202612-0001`) diberi nomor saat pembayaran diterima, urut per negara dan bulan menurut zona waktu space.
 
-**Nama role:** database dan JWT memakai `superadmin`, `co_admin`, `spaceowner`, `customer`. Endpoint registrasi menerima `RENTER` (menjadi `customer`) dan `PROVIDER` (menjadi `spaceowner`).
+**Nama role:** akun disimpan sebagai `superadmin`, `co_admin`, atau `customer`. Space owner adalah `customer` dengan `is_spaceowner = true`, jadi satu akun bisa menyewa dan menyewakan. Endpoint registrasi menerima `RENTER` dan `PROVIDER`; `PROVIDER` wajib mengirim `full_name` (nama asli) dan `owner_display_name` (nama toko), dan langsung mendapat `is_spaceowner = true`. Di `PATCH /admin/users/:id` dan filter daftar user, `spaceowner` berarti customer dengan mode itu aktif, dan mengirim `customer` mencabutnya. Akun lama ber-role `spaceowner` diubah otomatis saat auth-service mulai.
 
 **Mode space owner:** customer bisa menyewakan space tanpa membuat akun baru. `POST /users/me/become-spaceowner` mengisi `users.is_spaceowner = true` dan mengembalikan JWT dengan claim `is_spaceowner: true`, sedangkan `role` tetap `customer` supaya booking tetap jalan. Endpoint `/owner/*`, `/provider/*`, dan `POST /spaces` menerima claim itu atau role `spaceowner`, `co_admin`, `superadmin`. Membooking space sendiri ditolak dengan `OWN_SPACE`.
 
@@ -103,9 +103,11 @@
 
 **Nama asli dan nama publik:** `users.full_name` adalah nama asli. Yang boleh melihatnya hanya pemilik akun, admin, dan space owner untuk booking di space miliknya; KYC, invoice, pajak, dan payout juga memakainya. Setelah KYC `VERIFIED`, hanya admin yang bisa mengubahnya. User lain melihat nama publik, yang dihitung di `auth-service/internal/models/alias.go`:
 
-* **Host** (halaman space dan chat): `spaces.host_display_name`, lalu `users.owner_display_name`, lalu `Host LockinSpace`. Untuk akun admin: `spaces.host_display_name`, lalu `LockinSpace Official`, dan fotonya tidak ditampilkan.
+* **Host** (halaman space dan chat): `spaces.host_display_name`, lalu `users.owner_display_name`, lalu `Host LockinSpace`. Untuk akun admin urutannya sama, tetapi nama bawaannya `LockinSpace Official` dan fotonya tidak ditampilkan. Admin yang turun menjadi user biasa kehilangan nama brand-nya.
 * **Customer** (ulasan, chat, notifikasi pesan): `users.customer_display_name`, lalu nama asli yang disingkat (`Andi Saputra` menjadi `Andi S.`, nama satu kata menjadi `S***`).
 * **Balasan tiket dari admin** tampil sebagai `LockinSpace Official` bagi pembuat tiket.
+
+Nama asli hanya diubah di `/profile` (customer dan space owner) atau `/admin/profile` (admin). `/owner/profile` hanya berisi nama toko.
 
 Alias tidak boleh berisi `<` atau `>`, dan hanya admin yang boleh memakai nama LockinSpace. Antar service, `GET /internal/users` mengirim `name` (asli) terpisah dari `public_name` dan `host_name`; endpoint publik hanya meneruskan dua yang terakhir.
 

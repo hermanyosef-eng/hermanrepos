@@ -137,7 +137,7 @@ func register(t *testing.T, role string) account {
 func registerIn(t *testing.T, role, country string) account {
 	t.Helper()
 	status, e, err := send(http.MethodPost, authURL+"/api/v1/auth/register", "", map[string]string{
-		"full_name": role + " Uji", "email": strings.ToLower(role + "-" + rand.Text() + "@test.local"), "password": password, "role": role, "registered_country": country,
+		"full_name": role + " Uji", "email": strings.ToLower(role + "-" + rand.Text() + "@test.local"), "password": password, "role": role, "registered_country": country, "owner_display_name": "Toko " + role,
 	})
 	require.NoError(t, err)
 	require.Equal(t, http.StatusCreated, status, e.Message)

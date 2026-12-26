@@ -3,6 +3,9 @@ import type { Role, TicketRole, User } from "./types";
 // Labelnya ada di messages: roles.*. Hanya untuk tampilan. Hak akses sebenarnya ditegakkan backend.
 export const ROLES: Role[] = ["customer", "spaceowner", "co_admin", "superadmin"];
 
+/** Nama host akun admin yang nama brand-nya kosong. Sama dengan OfficialName di auth-service. */
+export const OFFICIAL_HOST = "LockinSpace Official";
+
 export const isAdmin = (role?: TicketRole) => role === "superadmin" || role === "co_admin";
 
 /** Pemilik space, admin, dan customer yang sudah mengaktifkan mode space owner. Sesi lama belum punya is_spaceowner. */

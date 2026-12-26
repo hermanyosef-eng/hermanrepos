@@ -2,9 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -20,17 +21,24 @@ import (
 // Jawaban auth-service sengaja memuat semua data pribadi, untuk memastikan tidak satu pun diteruskan ke publik.
 const authUsers = `{"data":[
 	{"id":"admin","name":"Budi Rahasia","full_name":"Budi Rahasia","email":"budi@rahasia.test","phone":"+628111","public_name":"LockinSpace Official","host_name":"LockinSpace Official","public_avatar_url":null},
+	{"id":"u-owner","name":"Raka Pratama","full_name":"Raka Pratama","email":"raka@rahasia.test","phone":"+628333","public_name":"Raka P.","host_name":"Studio Ruang Kreatif","public_avatar_url":null},
 	{"id":"u-customer","name":"Andi Saputra","full_name":"Andi Saputra","email":"andi@rahasia.test","phone":"+628222","public_name":"Andi Drum","host_name":"Host LockinSpace"}]}`
 
-func newPublicApp(t *testing.T, host string) *gin.Engine {
+func newPublicApp(t *testing.T, owner, host string) *gin.Engine {
 	gin.SetMode(gin.TestMode)
-	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, authUsers) }))
+	var all struct{ Data []map[string]any }
+	require.NoError(t, json.Unmarshal([]byte(authUsers), &all))
+	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		ids := strings.Split(req.URL.Query().Get("ids"), ",")
+		found := slices.DeleteFunc(slices.Clone(all.Data), func(u map[string]any) bool { return !slices.Contains(ids, u["id"].(string)) })
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": found})
+	}))
 	t.Cleanup(auth.Close)
 	owners := services.NewOwners(auth.URL, "")
 	files, err := storage.NewLocal(t.TempDir())
 	require.NoError(t, err)
 
-	s := models.Space{ID: ratedID, ProviderID: "admin", Slug: "aula", Title: "Aula", HostDisplayName: host, Region: models.Region{Country: "ID"}, IsActive: true}
+	s := models.Space{ID: ratedID, ProviderID: owner, Slug: "aula", Title: "Aula", HostDisplayName: host, Region: models.Region{Country: "ID"}, IsActive: true}
 	r := gin.New()
 	r.Use(func(c *gin.Context) { c.Set("detected_country", "ID") })
 	CatalogRoutes(r, &memSpaces{spaces: []models.Space{s}}, nil, owners)
@@ -40,17 +48,18 @@ func newPublicApp(t *testing.T, host string) *gin.Engine {
 }
 
 func TestEndpointPublikTanpaDataPribadi(t *testing.T) {
-	for name, tc := range map[string]struct{ host, want string }{
-		"admin tanpa nama host":  {"", "LockinSpace Official"},
-		"admin dengan nama host": {"Aula Kota", "Aula Kota"},
+	for name, tc := range map[string]struct{ owner, host, want string }{
+		"admin tanpa nama host":  {"admin", "", "LockinSpace Official"},
+		"admin dengan nama host": {"admin", "Aula Kota", "Aula Kota"},
+		"space owner":            {"u-owner", "", "Studio Ruang Kreatif"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			r := newPublicApp(t, tc.host)
+			r := newPublicApp(t, tc.owner, tc.host)
 			for _, path := range []string{"/spaces", "/spaces/aula", "/spaces/" + ratedID + "/reviews"} {
 				w := httptest.NewRecorder()
 				r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1"+path, nil))
 				require.Equal(t, http.StatusOK, w.Code, w.Body.String())
-				for _, secret := range []string{"full_name", "Budi", "Andi Saputra", "rahasia.test", "+628", `"email"`, `"phone"`} {
+				for _, secret := range []string{"full_name", "Budi", "Raka", "Andi Saputra", "rahasia.test", "+628", `"email"`, `"phone"`} {
 					assert.NotContains(t, w.Body.String(), secret, path)
 				}
 				switch path {

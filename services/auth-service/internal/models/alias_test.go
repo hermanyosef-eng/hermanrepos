@@ -24,7 +24,8 @@ func TestNamaPublik(t *testing.T) {
 		"nama satu kata":           {User{FullName: "Suharti", Role: RoleCustomer}, "", "S***", DefaultHost, nil},
 		"nama tanpa spasi":         {User{FullName: "田中太郎", Role: RoleCustomer}, "", "田***", DefaultHost, nil},
 		"nama host khusus":         {User{FullName: "Andi Saputra", Role: RoleSpaceowner, OwnerDisplayName: ptr("Studio Senja")}, "Rooftop Kemang", "Andi S.", "Rooftop Kemang", nil},
-		"superadmin":               {User{FullName: "Budi Rahasia", Role: RoleSuperadmin, CustomerDisplayName: ptr("Budi"), OwnerDisplayName: ptr("Budi Studio"), AvatarURL: photo}, "", OfficialName, OfficialName, nil},
+		"superadmin":               {User{FullName: "Budi Rahasia", Role: RoleSuperadmin, CustomerDisplayName: ptr("Budi"), AvatarURL: photo}, "", OfficialName, OfficialName, nil},
+		"superadmin dengan brand":  {User{FullName: "Budi Rahasia", Role: RoleSuperadmin, OwnerDisplayName: ptr("LockinSpace Studio"), AvatarURL: photo}, "", OfficialName, "LockinSpace Studio", nil},
 		"co_admin dengan nama host": {User{FullName: "Budi Rahasia", Role: RoleCoAdmin, AvatarURL: photo}, "Aula Kota", OfficialName, "Aula Kota", nil},
 		"akun dihapus":             {User{FullName: DeletedName, Role: RoleCustomer}, "", DeletedName, DefaultHost, nil},
 	} {
@@ -64,5 +65,7 @@ func TestValidasiAlias(t *testing.T) {
 			assert.Equal(t, tc.want, *in.OwnerDisplayName)
 		})
 	}
+	official := ProfileInput{OwnerDisplayName: ptr(OfficialName), Official: true}
+	assert.Empty(t, official.Normalize(), "admin boleh memakai nama resmi")
 	assert.Equal(t, []string{customerAliasRule}, (&ProfileInput{CustomerDisplayName: ptr(strings.Repeat("a", 81))}).Normalize())
 }

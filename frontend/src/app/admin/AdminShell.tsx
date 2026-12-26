@@ -42,7 +42,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
     <DashboardShell
       mode="admin"
       title={t(title)}
-      menu={{ badge: t("nav.groupAdmin"), profileHref: "/admin/profile" }}
+      menu={{ badge: t("nav.groupAdmin"), profileHref: "/admin/profile", profileLabel: t("meta.profileSecurity") }}
       sidebar={{
         label: t("nav.adminMenu"),
         home: { href: "/admin", label: t("nav.adminPortal") },
