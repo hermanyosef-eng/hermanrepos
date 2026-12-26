@@ -48,17 +48,18 @@ function menuGroups() {
   return groups.map((g) => [...g.querySelectorAll("a, button")].map((x) => (x instanceof HTMLAnchorElement ? `${x.textContent} ${x.getAttribute("href")}` : x.textContent)));
 }
 
-const RESPONSIVE = ["Explore /explore", "Blog /blog"]; // Hanya tampil di ponsel sempit.
-const CUSTOMER = [...RESPONSIVE, "Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile"];
+// Sama untuk semua akun dan semua layout. Blog hanya tampil di ponsel sempit.
+const ACCOUNT = ["Blog /blog", "Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile"];
 
-test.each<[string, Partial<User>, string[], string[]]>([
-  ["customer", { is_spaceowner: false }, ["Upgrade ke Space Owner /become-spaceowner"], CUSTOMER],
-  ["customer yang juga space owner", { is_spaceowner: true }, ["Beralih ke Space Owner /owner/spaces"], CUSTOMER],
-  ["superadmin", { role: "superadmin" }, ["Admin Panel /admin", "Space Owner View /owner/spaces", "Customer View /explore"], [...RESPONSIVE, "Profil & akun /profile"]],
-  ["co-admin", { role: "co_admin" }, ["Admin Panel /admin", "Space Owner View /owner/spaces", "Customer View /explore"], [...RESPONSIVE, "Profil & akun /profile"]],
-])("navbar publik: pindah mode hanya di dropdown profil untuk %s", async (_name, user, modes, account) => {
+test.each<[string, Partial<User>, string[]]>([
+  ["customer", { is_spaceowner: false }, ["Upgrade ke Space Owner /become-spaceowner", "Customer View /explore"]],
+  ["customer yang juga space owner", { is_spaceowner: true }, ["Space Owner /owner/spaces", "Customer View /explore"]],
+  ["superadmin", { role: "superadmin" }, ["Admin Panel /admin", "Space Owner /owner/spaces", "Customer View /explore"]],
+  ["co-admin", { role: "co_admin" }, ["Admin Panel /admin", "Space Owner /owner/spaces", "Customer View /explore"]],
+])("navbar publik: pindah mode hanya di dropdown profil untuk %s", async (_name, user, modes) => {
   goTo("/explore");
-  expect(await publicMenu(user)).toEqual([modes, account, ["Keluar"]]);
+  expect(await publicMenu(user)).toEqual([modes, ACCOUNT, ["Keluar"]]);
+  expect(screen.getByRole("link", { name: "Customer View" })).toHaveAttribute("aria-current", "true");
 });
 
 test("menu pindah mode menandai area admin yang sedang dibuka", async () => {
@@ -138,7 +139,8 @@ test.each(["/owner/dashboard", "/owner/spaces/new", "/owner/profile"])("top bar 
   const trigger = await screen.findByRole("button", { name: "Menu akun Raka" });
   expect(screen.queryByRole("link", { name: /Customer View/ })).not.toBeInTheDocument();
   fireEvent.click(trigger);
-  expect(menuGroups()).toEqual([["Beralih ke Customer View /explore"], ["Profil & akun /profile"], ["Keluar"]]);
+  expect(menuGroups()).toEqual([["Space Owner /owner/spaces", "Customer View /explore"], ACCOUNT, ["Keluar"]]);
+  expect(screen.getByRole("link", { name: "Space Owner" })).toHaveAttribute("aria-current", "true");
 });
 
 const wallet: Balance = {

@@ -70,7 +70,6 @@ export function OwnerShell({ children }: { children: ReactNode }) {
       mode="owner"
       title={title}
       back={pathname.startsWith("/owner/spaces/") ? { href: "/owner/spaces", label: t("spaces.backToList") } : undefined}
-      badge={t("nav.groupOwner")}
       sidebar={{
         label: t("owner.sections"),
         home: { href: "/owner/dashboard", label: t("nav.ownerDashboard") },

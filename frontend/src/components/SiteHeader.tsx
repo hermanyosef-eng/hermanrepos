@@ -4,11 +4,11 @@ import { Compass, LogIn, Newspaper } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useSession } from "@/lib/useSession";
-import { AccountMenu } from "./AccountMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LogoLockinSpace } from "./LogoLockinSpace";
 import { MessageBox } from "./MessageBox";
 import { NotificationBell } from "./NotificationBell";
+import { ProfileDropdown } from "./ProfileDropdown";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
@@ -37,9 +37,7 @@ export function SiteHeader() {
           <Newspaper className="size-6 sm:hidden" strokeWidth={1.5} aria-hidden />
           <span className="max-sm:hidden">{t("meta.blog")}</span>
         </Link>
-        {session ? (
-          <AccountMenu user={session.user} />
-        ) : (
+        {!session && (
           <Link href="/auth" aria-label={t("common.signIn")} className={`inline-flex ${link}`}>
             <LogIn className="size-6 min-[360px]:hidden rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
             <span className="max-[359px]:hidden">{t("common.signIn")}</span>
@@ -51,6 +49,8 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
+        {/* Di ujung, sama dengan top bar admin dan space owner. */}
+        <ProfileDropdown />
       </nav>
     </header>
   );
