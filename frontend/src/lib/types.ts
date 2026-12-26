@@ -703,6 +703,30 @@ export interface AdminFaq extends PublicFaq {
   is_active: boolean;
 }
 
+export type EmploymentType = "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERNSHIP";
+export type CareerStatus = "active" | "expired" | "inactive";
+
+/** Lowongan di /careers. Semua isinya teks biasa. */
+export interface Career {
+  id: string;
+  title: string;
+  department: string | null;
+  location: string | null;
+  employment_type: EmploymentType;
+  description: string | null;
+  /** Satu poin per baris. */
+  requirements: string;
+  /** https://, http://, atau mailto: */
+  apply_url: string | null;
+  /** null berarti tanpa batas waktu. */
+  expires_at: string | null;
+}
+
+export interface AdminCareer extends Career {
+  is_active: boolean;
+  status: CareerStatus;
+}
+
 export interface PublicSitePage extends Pick<SitePage, "slug" | "locale" | "title" | "content" | "updated_at"> {
   html: string;
 }

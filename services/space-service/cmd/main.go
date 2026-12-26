@@ -94,6 +94,7 @@ func run() error {
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)
 	handlers.BannerRoutes(r, repo, uploads, cfg.JWTSecret)
 	handlers.FAQRoutes(r, repo, uploads, cfg.JWTSecret)
+	handlers.CareerRoutes(r, repo, cfg.JWTSecret)
 	handlers.ReviewRoutes(r, repo, services.NewBookings(cfg.BookingServiceURL, internal), owners, uploads, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)
 }

@@ -47,7 +47,8 @@
     "adminPayouts": "Payouts",
     "adminCategories": "Space categories",
     "ownerCheckin": "Scan check-in",
-    "ownerReviews": "Reviews"
+    "ownerReviews": "Reviews",
+    "adminCareers": "Careers"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -1097,7 +1098,14 @@
     "customerAlias": "Customer alias must be 2 to 80 characters",
     "hostAlias": "Host name must be 2 to 100 characters",
     "aliasMarkup": "Public names can’t contain angle brackets",
-    "aliasReserved": "Public names can’t use the LockinSpace name"
+    "aliasReserved": "Public names can’t use the LockinSpace name",
+    "careerTitle": "Job title must be 2 to 150 characters",
+    "careerDepartment": "Department can be up to 80 characters",
+    "careerLocation": "Location can be up to 100 characters",
+    "careerType": "Choose an employment type",
+    "careerDescription": "The job description can be up to 10,000 characters",
+    "careerRequirements": "Add the requirements, up to 10,000 characters",
+    "careerLink": "The application link must start with https:// or http://, or be an email address"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1275,18 +1283,6 @@
     "saved": "{name} saved",
     "deleteTitle": "Delete category?",
     "deleteNote": "{name} will be removed for good. A category that spaces or rooms still use can only be turned off."
-  },
-  "info": {
-    "career": {
-      "title": "Career",
-      "intro": "There are no open positions right now.",
-      "sections": [
-        {
-          "heading": "Future openings",
-          "body": "New positions will be announced on this page."
-        }
-      ]
-    }
   },
   "posts": {
     "cara-booking-ruang": {
@@ -1704,5 +1700,51 @@
     "replyLabel": "Your reply to {name}",
     "saveReply": "Post reply",
     "replySaved": "Reply posted."
+  },
+  "careers": {
+    "title": "Careers",
+    "intro": "Open positions at LockinSpace.",
+    "search": "Search jobs",
+    "searchPlaceholder": "Search positions or requirements…",
+    "results": "{count, plural, one {# position} other {# positions}}",
+    "none": "No open positions right now",
+    "noneNote": "New positions will be announced on this page.",
+    "noMatchNote": "Try another word, such as a skill or a city.",
+    "allDepartments": "Search all departments",
+    "department": "Department",
+    "type-FULL_TIME": "Full-time",
+    "type-PART_TIME": "Part-time",
+    "type-CONTRACT": "Contract",
+    "type-INTERNSHIP": "Internship",
+    "validUntil": "Open until {date}",
+    "expiredAt": "Expired {date}, no longer on the Careers page",
+    "noDeadline": "No expiration date",
+    "description": "About the job",
+    "requirements": "Requirements",
+    "apply": "Apply now",
+    "applyFor": "Apply now: {title}",
+    "applyByHelp": "To apply, <link>write to our team</link>.",
+    "filter": "Filter by status",
+    "add": "Add job",
+    "editTitle": "Edit job",
+    "empty": "No jobs yet. Add one to show it on the Careers page.",
+    "emptyTab": "No jobs with this status.",
+    "show": "Show {title} on the Careers page",
+    "extend": "Republish or extend",
+    "extendItem": "Republish or extend: {title}",
+    "extendTitle": "Republish {title}",
+    "extendNote": "The job goes back on the Careers page as soon as you save a new date.",
+    "newDeadline": "New expiration date",
+    "extendAction": "Republish",
+    "jobTitle": "Job title",
+    "departmentField": "Department (optional)",
+    "locationField": "Location (optional)",
+    "employmentType": "Employment type",
+    "descriptionField": "About the job (optional)",
+    "requirementsHint": "One point per line.",
+    "applyLink": "Application link or email (optional)",
+    "applyHint": "If empty, applicants are sent to the Help page.",
+    "deleteTitle": "Delete this job?",
+    "deleteNote": "“{title}” can’t be restored. To hide it for a while, turn it off instead."
   }
 }

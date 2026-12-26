@@ -47,7 +47,8 @@
     "adminPayouts": "Payouts",
     "adminCategories": "Kategori space",
     "ownerCheckin": "Scan check-in",
-    "ownerReviews": "Ulasan"
+    "ownerReviews": "Ulasan",
+    "adminCareers": "Careers"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -1097,7 +1098,14 @@
     "customerAlias": "Nama alias customer harus 2 sampai 80 karakter",
     "hostAlias": "Nama host harus 2 sampai 100 karakter",
     "aliasMarkup": "Nama alias tidak boleh berisi tanda kurung sudut",
-    "aliasReserved": "Nama alias tidak boleh memakai nama LockinSpace"
+    "aliasReserved": "Nama alias tidak boleh memakai nama LockinSpace",
+    "careerTitle": "Judul lowongan harus 2 sampai 150 karakter",
+    "careerDepartment": "Departemen maksimal 80 karakter",
+    "careerLocation": "Lokasi maksimal 100 karakter",
+    "careerType": "Pilih tipe pekerjaannya",
+    "careerDescription": "Deskripsi maksimal 10.000 karakter",
+    "careerRequirements": "Isi requirements, maksimal 10.000 karakter",
+    "careerLink": "Link lamar harus diawali https:// atau http://, atau berupa alamat email"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1275,18 +1283,6 @@
     "saved": "{name} disimpan",
     "deleteTitle": "Hapus kategori?",
     "deleteNote": "{name} akan dihapus permanen. Kategori yang masih dipakai space atau room hanya bisa dinonaktifkan."
-  },
-  "info": {
-    "career": {
-      "title": "Career",
-      "intro": "Belum ada lowongan yang dibuka saat ini.",
-      "sections": [
-        {
-          "heading": "Lowongan berikutnya",
-          "body": "Posisi baru akan diumumkan di halaman ini."
-        }
-      ]
-    }
   },
   "posts": {
     "cara-booking-ruang": {
@@ -1704,5 +1700,51 @@
     "replyLabel": "Balasanmu untuk {name}",
     "saveReply": "Kirim balasan",
     "replySaved": "Balasan sudah tayang."
+  },
+  "careers": {
+    "title": "Karier",
+    "intro": "Lowongan yang sedang dibuka di LockinSpace.",
+    "search": "Cari lowongan",
+    "searchPlaceholder": "Cari posisi atau requirement…",
+    "results": "{count, plural, other {# lowongan}}",
+    "none": "Belum ada lowongan yang dibuka",
+    "noneNote": "Posisi baru akan diumumkan di halaman ini.",
+    "noMatchNote": "Coba kata lain, misalnya nama skill atau kota.",
+    "allDepartments": "Cari di semua departemen",
+    "department": "Departemen",
+    "type-FULL_TIME": "Full-time",
+    "type-PART_TIME": "Part-time",
+    "type-CONTRACT": "Kontrak",
+    "type-INTERNSHIP": "Magang",
+    "validUntil": "Berlaku hingga {date}",
+    "expiredAt": "Kedaluwarsa {date}, tidak tampil lagi di halaman Karier",
+    "noDeadline": "Tanpa batas waktu",
+    "description": "Deskripsi",
+    "requirements": "Requirements",
+    "apply": "Lamar Sekarang",
+    "applyFor": "Lamar Sekarang: {title}",
+    "applyByHelp": "Untuk melamar, <link>tulis ke tim kami</link>.",
+    "filter": "Filter status",
+    "add": "Tambah Lowongan",
+    "editTitle": "Edit lowongan",
+    "empty": "Belum ada lowongan. Tambahkan satu supaya tampil di halaman Karier.",
+    "emptyTab": "Tidak ada lowongan dengan status ini.",
+    "show": "Tampilkan {title} di halaman Karier",
+    "extend": "Tampilkan Ulang / Perpanjang",
+    "extendItem": "Tampilkan Ulang / Perpanjang: {title}",
+    "extendTitle": "Tampilkan ulang {title}",
+    "extendNote": "Lowongan ini langsung tayang lagi di halaman Karier setelah tanggal barunya disimpan.",
+    "newDeadline": "Tanggal kedaluwarsa baru",
+    "extendAction": "Tampilkan Ulang",
+    "jobTitle": "Job title",
+    "departmentField": "Departemen (opsional)",
+    "locationField": "Lokasi (opsional)",
+    "employmentType": "Tipe pekerjaan",
+    "descriptionField": "Deskripsi (opsional)",
+    "requirementsHint": "Satu poin per baris.",
+    "applyLink": "Link atau email lamar (opsional)",
+    "applyHint": "Kalau kosong, pelamar diarahkan ke halaman Help.",
+    "deleteTitle": "Hapus lowongan ini?",
+    "deleteNote": "“{title}” tidak bisa dikembalikan. Kalau hanya mau disembunyikan, nonaktifkan saja."
   }
 }

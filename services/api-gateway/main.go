@@ -101,7 +101,7 @@ func main() {
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
 		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /bookings/* dan /owner/*.
 		mount(r, space, "/bookings/{id}/review", "/owner/reviews")
-		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/admin")
+		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
 		r.Post("/payments/webhook", booking.ServeHTTP)
@@ -203,7 +203,7 @@ func limitBody(next http.Handler) http.Handler {
 
 // isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
 func isHidden(path string) bool {
-	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/categories", "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers",
+	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/careers", "/api/v1/admin/categories", "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers",
 		"/api/v1/admin/payouts", "/api/v1/admin/analytics"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 

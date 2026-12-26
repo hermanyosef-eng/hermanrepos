@@ -47,7 +47,8 @@
     "adminPayouts": "出金",
     "adminCategories": "スペースのカテゴリ",
     "ownerCheckin": "チェックイン受付",
-    "ownerReviews": "レビュー"
+    "ownerReviews": "レビュー",
+    "adminCareers": "採用情報"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -1097,7 +1098,14 @@
     "customerAlias": "利用者としての表示名は2〜80文字で入力してください",
     "hostAlias": "ホスト名は2〜100文字で入力してください",
     "aliasMarkup": "公開名に山括弧は使えません",
-    "aliasReserved": "公開名に「LockinSpace」は使えません"
+    "aliasReserved": "公開名に「LockinSpace」は使えません",
+    "careerTitle": "職種名は2〜150文字で入力してください",
+    "careerDepartment": "部署は80文字以内で入力してください",
+    "careerLocation": "勤務地は100文字以内で入力してください",
+    "careerType": "雇用形態を選択してください",
+    "careerDescription": "仕事内容は10,000文字以内で入力してください",
+    "careerRequirements": "応募条件を10,000文字以内で入力してください",
+    "careerLink": "応募リンクは https:// か http:// で始まるURL、またはメールアドレスにしてください"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1275,18 +1283,6 @@
     "saved": "{name}を保存しました",
     "deleteTitle": "カテゴリを削除しますか？",
     "deleteNote": "{name}は完全に削除されます。スペースやルームで使用中のカテゴリは無効にすることしかできません。"
-  },
-  "info": {
-    "career": {
-      "title": "採用情報",
-      "intro": "現在募集中の職種はありません。",
-      "sections": [
-        {
-          "heading": "今後の募集",
-          "body": "新しい募集はこのページでお知らせします。"
-        }
-      ]
-    }
   },
   "posts": {
     "cara-booking-ruang": {
@@ -1704,5 +1700,51 @@
     "replyLabel": "{name}さんへの返信",
     "saveReply": "返信を投稿",
     "replySaved": "返信を投稿しました。"
+  },
+  "careers": {
+    "title": "採用情報",
+    "intro": "LockinSpaceで募集中の職種です。",
+    "search": "求人を検索",
+    "searchPlaceholder": "職種や応募条件を検索…",
+    "results": "{count, plural, other {#件の求人}}",
+    "none": "現在募集中の職種はありません",
+    "noneNote": "新しい募集はこのページでお知らせします。",
+    "noMatchNote": "スキルや都市名など、別の言葉で試してください。",
+    "allDepartments": "すべての部署で検索",
+    "department": "部署",
+    "type-FULL_TIME": "正社員",
+    "type-PART_TIME": "パートタイム",
+    "type-CONTRACT": "契約社員",
+    "type-INTERNSHIP": "インターン",
+    "validUntil": "{date}まで募集",
+    "expiredAt": "{date}に期限切れ、採用ページには非表示",
+    "noDeadline": "期限なし",
+    "description": "仕事内容",
+    "requirements": "応募条件",
+    "apply": "応募する",
+    "applyFor": "応募する：{title}",
+    "applyByHelp": "応募するには、<link>お問い合わせ</link>ください。",
+    "filter": "ステータスで絞り込む",
+    "add": "求人を追加",
+    "editTitle": "求人を編集",
+    "empty": "求人はまだありません。追加すると採用ページに表示されます。",
+    "emptyTab": "このステータスの求人はありません。",
+    "show": "{title}を採用ページに表示",
+    "extend": "再掲載・延長",
+    "extendItem": "再掲載・延長：{title}",
+    "extendTitle": "{title}を再掲載",
+    "extendNote": "新しい日付を保存すると、すぐに採用ページに再表示されます。",
+    "newDeadline": "新しい期限",
+    "extendAction": "再掲載する",
+    "jobTitle": "職種名",
+    "departmentField": "部署（任意）",
+    "locationField": "勤務地（任意）",
+    "employmentType": "雇用形態",
+    "descriptionField": "仕事内容（任意）",
+    "requirementsHint": "1行に1項目ずつ入力してください。",
+    "applyLink": "応募リンクまたはメール（任意）",
+    "applyHint": "空欄の場合、応募者はヘルプページに案内されます。",
+    "deleteTitle": "この求人を削除しますか？",
+    "deleteNote": "「{title}」は元に戻せません。一時的に隠すだけなら、オフにしてください。"
   }
 }

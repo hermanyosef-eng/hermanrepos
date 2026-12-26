@@ -203,6 +203,24 @@ CREATE TABLE IF NOT EXISTS home_banners (
 );
 CREATE INDEX IF NOT EXISTS home_banners_active_idx ON home_banners (display_order, created_at DESC) WHERE is_active;
 
+-- Lowongan kerja di /careers. Yang lewat expires_at tetap tersimpan supaya bisa ditayangkan ulang.
+CREATE TABLE IF NOT EXISTS career_jobs (
+    id              uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    title           varchar(150) NOT NULL,
+    department      varchar(80),
+    location        varchar(100),
+    employment_type varchar(32)  NOT NULL DEFAULT 'FULL_TIME' CHECK (employment_type IN ('FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERNSHIP')),
+    description     text,
+    requirements    text         NOT NULL, -- teks biasa, satu poin per baris
+    apply_url       text,                  -- https://, http://, atau mailto:
+    expires_at      timestamptz,           -- NULL berarti tanpa batas waktu
+    is_active       boolean      NOT NULL DEFAULT true,
+    created_by      uuid,                  -- user di auth_db, jadi tanpa foreign key
+    created_at      timestamptz  NOT NULL DEFAULT now(),
+    updated_at      timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS career_jobs_public_idx ON career_jobs (expires_at, created_at DESC) WHERE is_active;
+
 -- Room adalah ruangan yang dibooking; satu space bisa punya banyak. category berisi slug kategori.
 CREATE TABLE IF NOT EXISTS rooms (
     id                  uuid           PRIMARY KEY DEFAULT gen_random_uuid(),

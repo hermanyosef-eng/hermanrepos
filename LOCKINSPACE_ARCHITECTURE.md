@@ -49,6 +49,7 @@
    * Di `/admin/highlights`: mengatur **Landing Page Tiles** (memilih *space* atau foto mana yang tampil di grid Metro UI depan).
    * Di `/admin/highlights`: mengatur **Highlight & Info Page** (promo, artikel, pengumuman kategori baru).
    * Di `/admin/banners`: mengatur **Header Banner** di atas halaman utama (maksimal 5 aktif, bisa dijadwalkan, link opsional).
+   * Di `/admin/careers`: mengatur **lowongan kerja** di `/careers`. Lowongan yang kedaluwarsa tayang lagi setelah `expires_at` diganti ke tanggal mendatang.
    * Di `/admin/spaces`: moderasi/approval *space* baru sebelum tayang.
    * Di `/admin/vouchers`: membuat voucher platform dan mengatur tier komisi (10–25%).
    * Di `/admin/analytics`: GMV, jumlah booking, subsidi, dan konversi voucher.
@@ -124,7 +125,7 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 | **`booking-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8003` | Logika ketersediaan slot jam, *locking* jadwal agar tidak *double-booking*, kalkulasi harga berdasarkan durasi jam yang dipilih customer, dan status pesanan. |
 | **`payment-mock-service`** | Golang + HTML/Tailwind (Standalone) | `:8004` | **Simulasi Website Pembayaran Pihak Ke-3 (Dummy Gateway)**. Menyediakan UI halaman bayar eksternal (simulasi QRIS / Virtual Account / E-Wallet) dan mengirim **Webhook callback** ke `booking-service` saat user klik "Bayar Sekarang". |
 | **`frontend`** | Next.js (App Router) + Tailwind CSS | `:3000` | Aplikasi web utama (Landing Metro UI, Explore, Space Detail, Auth, Dashboard Provider, Admin Portal). |
-| **`wordpress`** | WordPress + MariaDB 11 | `:8085` | Headless CMS opsional untuk blog dan halaman Career. Dipasang otomatis oleh `wordpress-init`. |
+| **`wordpress`** | WordPress + MariaDB 11 | `:8085` | Headless CMS opsional untuk blog. Dipasang otomatis oleh `wordpress-init`. |
 | **`rabbitmq`** | RabbitMQ 3 + Management UI | `:5672`, `:15672` | Message broker antar service. |
 
 **Event RabbitMQ** (exchange topic `lockinspace.events`, helper di `internal/events/rabbitmq.go`):
@@ -199,6 +200,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /faqs?locale=&q=&category=` | Publik. Pertanyaan aktif, urut `display_order` lalu yang terlama. `q` mencari setiap kata di pertanyaan dan jawaban. Bahasa yang belum punya pertanyaan memakai `en`, lalu `id`. |
 | `GET /admin/faqs?locale=` (termasuk yang nonaktif) dan `POST /admin/faqs`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/faqs/:id` | `superadmin` dan `co_admin`; selain itu `404` |
 | `POST /admin/faqs/image` (multipart `file`) | Sama. JPG/PNG/WebP, maksimal 10 MB. `image_url` di `POST` dan `PATCH` harus hasil upload ini. |
+| `GET /careers?q=&department=` | Publik. Lowongan aktif yang belum lewat `expires_at`, yang paling dekat batasnya lebih dulu. Setiap kata di `q` harus ada di judul, requirements, atau lokasi. |
+| `GET /admin/careers?status=all\|active\|expired\|inactive` dan `POST /admin/careers`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/careers/:id` | `superadmin` dan `co_admin`; selain itu `404`. Lowongan nonaktif selalu berstatus `inactive`, walau tanggalnya juga sudah lewat. |
 | `GET /pages/:slug?locale=` | Publik. Slug: `about-us`, `privacy`. Bahasa yang belum ada memakai `en`, lalu `id`. |
 | `GET /admin/pages`, `PUT /admin/pages/:slug` | `superadmin` dan `co_admin` |
 | `GET /banners/active` | Publik. Maksimal 5 banner aktif yang sedang dalam jadwal tayang, urut `display_order` lalu yang terbaru. |
@@ -340,6 +343,7 @@ lockinspace/
         │   ├── admin/                   # Ringkasan + layout sidebar kiri, aksen indigo/amber (menu di lib/adminNav.ts)
         │   ├── admin/highlights/        # Highlight & tile landing page
         │   ├── admin/banners/           # Header banner halaman utama
+        │   ├── admin/careers/           # Lowongan kerja
         │   ├── admin/spaces/            # Persetujuan & lokasi space
         │   ├── admin/invitations/       # Mengundang co-admin
         │   ├── admin/cancellations/     # Keputusan refund
@@ -353,7 +357,8 @@ lockinspace/
         │   ├── admin/invite/            # Menerima undangan co-admin
         │   ├── profile/                 # Edit profil & ganti password
         │   ├── info/faqs/               # FAQ & Help: pencarian, kategori, accordion (faq_items + artikel FAQ/Help)
-        │   ├── info/[slug]/             # About, Privacy (site_pages + editor blog); Career (WordPress)
+        │   ├── info/[slug]/             # About, Privacy (site_pages + editor blog)
+        │   ├── careers/                 # Lowongan kerja (career_jobs); /info/career dialihkan ke sini
         │   └── blog/                    # Artikel & pemberitahuan (PostgreSQL + WordPress)
         ├── components/
         │   ├── LogoLockinSpace.tsx      # SVG Monogram Rolls-Royce inspired
@@ -397,6 +402,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `space_views` (`id`, `space_id`, `viewer_id` [NULL jika belum login], `ip_hash`, `viewed_at`)
   * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `CMS_PROVIDER=wordpress` dan `WORDPRESS_APP_*` diisi.*
   * `home_banners` (`id`, `title`, `category` [`seasonal`, `promo`, `announcement`, `other`], `image_url`, `image_width`, `image_height`, `link_url` [NULL berarti tidak bisa diklik], `open_in_new_tab`, `display_order`, `is_active`, `starts_at`, `ends_at`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diatur Admin.*
+  * `career_jobs` (`id`, `title`, `department`, `location`, `employment_type` [`FULL_TIME`, `PART_TIME`, `CONTRACT`, `INTERNSHIP`], `description`, `requirements` [satu poin per baris], `apply_url` [`https://`, `http://`, `mailto:`], `expires_at` [NULL berarti tanpa batas], `is_active`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Teks biasa; tag HTML dibuang saat disimpan.*
   * `faq_items` (`id`, `locale`, `category` [`Booking`, `Payment`, `Cancellation & Refund`, `Space Owner`, `Account & KYC`, `General`], `question`, `answer` [Markdown], `image_url`, `display_order`, `is_active`, `updated_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diisi sekali dari baris `faqs` di `site_pages` saat tabelnya dibuat.*
   * `site_pages` (`id`, `slug` [`about-us`, `privacy`; `faqs` hanya arsip], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
