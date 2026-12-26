@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/httputil"
+	"net/netip"
 	"net/url"
 	"strings"
 	"time"
@@ -134,4 +136,25 @@ func logRequests(next http.Handler) http.Handler {
 		}()
 		next.ServeHTTP(ww, r)
 	})
+}
+
+// countryHeaders diisi CDN atau reverse proxy; space-service memakainya untuk memilih space yang boleh dilihat pengunjung.
+var countryHeaders = []string{"CF-IPCountry", "X-Vercel-IP-Country", "X-Geo-Country"}
+
+// forwardVisitor meneruskan asal pengunjung ke service. Tanpa trustProxy, header negara dari klien dibuang dan
+// X-Forwarded-For hanya berisi alamat yang terhubung langsung ke gateway.
+func forwardVisitor(pr *httputil.ProxyRequest, trustProxy bool) {
+	if !trustProxy {
+		for _, name := range countryHeaders {
+			pr.Out.Header.Del(name)
+		}
+		return
+	}
+	// Alamat terakhir ditulis proxy terdekat; yang di depannya bisa dikarang pengunjung.
+	if v := pr.In.Header.Values("X-Forwarded-For"); len(v) > 0 {
+		hops := strings.Split(v[len(v)-1], ",")
+		if ip, err := netip.ParseAddr(strings.TrimSpace(hops[len(hops)-1])); err == nil {
+			pr.Out.Header.Set("X-Forwarded-For", ip.String())
+		}
+	}
 }

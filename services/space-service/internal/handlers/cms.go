@@ -5,12 +5,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/space-service/internal/geoip"
 	"lockinspace/space-service/internal/models"
 )
 
 func (h *Handler) tiles(admin bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		list, err := h.repo.Tiles(c, admin)
+		list, err := h.repo.Tiles(c, geoip.Country(c), admin)
 		reply(c, http.StatusOK, "OK", list, err)
 	}
 }

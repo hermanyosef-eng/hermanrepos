@@ -159,6 +159,11 @@
     "failed": "La recherche a échoué",
     "clear": "Effacer la recherche"
   },
+  "region": {
+    "label": "Votre région :",
+    "unsupported": "LockinSpace n’est pas encore disponible dans votre pays ({country}). Pour l’instant, la réservation est ouverte dans ces pays : {countries}.",
+    "unknown": "Votre pays n’a pas pu être identifié, aucun espace n’est donc affiché. Désactivez votre VPN ou changez de réseau, puis rechargez la page."
+  },
   "landing": {
     "failed": "Impossible de charger les espaces. Recharge la page dans un instant.",
     "hostTitle": "Une salle qui dort ?",
@@ -182,7 +187,6 @@
     "minCapacity": "Capacité minimale",
     "minPrice": "Prix minimum ({currency}/heure)",
     "maxPrice": "Prix maximum ({currency}/heure)",
-    "allIn": "Tout : {country}",
     "priceOrder": "Le prix maximum est inférieur au prix minimum.",
     "atLeast": "Min. {value}",
     "showing": "{count, plural, one {# espace affiché} other {# espaces affichés}}",

@@ -215,6 +215,7 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 	common := map[string]string{
 		"HOST": "127.0.0.1", "APP_ENV": "development", "LOG_LEVEL": "info", "JWT_SECRET": jwtSecret, "RABBITMQ_URL": rabbitURL,
 		"PAYMENT_WEBHOOK_SECRET": webhookSecret, "AUTH_SERVICE_URL": auth, "SPACE_SERVICE_URL": space, "BOOKING_SERVICE_URL": booking,
+		"TRUST_PROXY_HEADERS": "true", // getFrom meniru proxy; tanpa header, 127.0.0.1 dianggap Indonesia
 		"PAYMENT_GATEWAY_URL": pay, "PUBLIC_PAYMENT_URL": pay, "PUBLIC_API_URL": gateway + "/api/v1", "PUBLIC_APP_URL": "http://app.test",
 	}
 	own := map[string]map[string]string{

@@ -159,6 +159,11 @@
     "failed": "Suche fehlgeschlagen",
     "clear": "Suche zurücksetzen"
   },
+  "region": {
+    "label": "Ihre Region:",
+    "unsupported": "LockinSpace ist in Ihrem Land ({country}) noch nicht verfügbar. Buchen können Sie derzeit in folgenden Ländern: {countries}.",
+    "unknown": "Ihr Land konnte nicht erkannt werden, daher werden keine Räume angezeigt. Schalten Sie Ihr VPN aus oder wechseln Sie das Netzwerk und laden Sie die Seite neu."
+  },
   "landing": {
     "failed": "Räume können gerade nicht geladen werden. Lade die Seite gleich neu.",
     "hostTitle": "Steht bei dir ein Raum leer?",
@@ -182,7 +187,6 @@
     "minCapacity": "Mindestkapazität",
     "minPrice": "Mindestpreis ({currency}/Std.)",
     "maxPrice": "Höchstpreis ({currency}/Std.)",
-    "allIn": "Ganz {country}",
     "priceOrder": "Der Höchstpreis liegt unter dem Mindestpreis.",
     "atLeast": "Mind. {value}",
     "showing": "{count, plural, one {# Raum angezeigt} other {# Räume angezeigt}}",

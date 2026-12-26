@@ -159,6 +159,11 @@
     "failed": "検索できませんでした",
     "clear": "検索をクリア"
   },
+  "region": {
+    "label": "現在の地域:",
+    "unsupported": "LockinSpaceは{country}ではまだご利用いただけません。現在ご予約いただけるのは{countries}からです。",
+    "unknown": "国を確認できなかったため、スペースを表示していません。VPNをオフにするか別のネットワークに切り替えて、ページを再読み込みしてください。"
+  },
   "landing": {
     "failed": "スペース一覧を読み込めません。しばらくしてからページを再読み込みしてください。",
     "hostTitle": "空いている部屋はありませんか？",
@@ -182,7 +187,6 @@
     "minCapacity": "最低定員",
     "minPrice": "最低料金（{currency}/時間）",
     "maxPrice": "最高料金（{currency}/時間）",
-    "allIn": "{country}全域",
     "priceOrder": "最高料金が最低料金を下回っています。",
     "atLeast": "{value}以上",
     "showing": "{count, plural, other {#件を表示中}}",

@@ -10,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/space-service/internal/geoip"
 	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/models"
 	"lockinspace/space-service/internal/repository"
@@ -50,7 +51,7 @@ func SpaceRoutes(r *gin.Engine, store SpaceStore, accounts Accounts, jwtSecret s
 	v1.PUT("/provider/spaces/:id", owner, validID, h.updateSpace)
 
 	// Nama parameternya mengikuti /spaces/:slug, tetapi isinya ID space.
-	v1.GET("/spaces/:slug/rooms", spaceID, h.publicRooms)
+	v1.GET("/spaces/:slug/rooms", perCountry, spaceID, h.publicRooms)
 	v1.POST("/spaces/:slug/rooms", owner, spaceID, h.createRoom)
 	v1.GET("/provider/spaces/:id/rooms", owner, validID, h.ownerRooms)
 	v1.PATCH("/rooms/:id", owner, validID, h.updateRoom)
@@ -157,6 +158,9 @@ func (h *spaceHandler) save(c *gin.Context, s models.Space, in models.SpaceInput
 
 func (h *spaceHandler) publicRooms(c *gin.Context) {
 	s, err := h.store.ActiveByID(c, c.Param("id"))
+	if err == nil && s.Country != geoip.Country(c) {
+		err = repository.ErrNotFound
+	}
 	reply(c, http.StatusOK, "OK", s.Rooms, err)
 }
 

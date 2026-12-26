@@ -14,11 +14,11 @@ func parse(t *testing.T, raw string) (repository.Filter, bool) {
 	t.Helper()
 	q, err := url.ParseQuery(raw)
 	require.NoError(t, err)
-	return searchFilter(q)
+	return searchFilter(q, "ID")
 }
 
 func TestSearchFilterLengkap(t *testing.T) {
-	f, ok := parse(t, "q=+drum+&category=music-studio&city=+Bandung+&country=id&min_price=100000&max_price=250000&min_duration=2&min_capacity=5&hours=3&sort=price_asc")
+	f, ok := parse(t, "q=+drum+&category=music-studio&city=+Bandung+&min_price=100000&max_price=250000&min_duration=2&min_capacity=5&hours=3&sort=price_asc")
 	assert.True(t, ok)
 	assert.Equal(t, repository.Filter{
 		Query: "drum", Category: "music-studio", City: "Bandung", Country: "ID", MinPrice: 100_000, MaxPrice: 250_000,
@@ -29,7 +29,7 @@ func TestSearchFilterLengkap(t *testing.T) {
 func TestSearchFilterKosong(t *testing.T) {
 	f, ok := parse(t, "")
 	assert.True(t, ok)
-	assert.Equal(t, repository.Filter{Sort: repository.SortNewest}, f)
+	assert.Equal(t, repository.Filter{Country: "ID", Sort: repository.SortNewest}, f)
 }
 
 func TestSearchFilterHarga(t *testing.T) {
@@ -59,9 +59,9 @@ func TestSearchFilterSort(t *testing.T) {
 	}
 }
 
-func TestRentangHargaTanpaLokasiBerartiRupiah(t *testing.T) {
-	for raw, want := range map[string]string{"max_price=100": "ID", "max_price=100&country=AU": "AU", "max_price=100&city=Sydney": "", "q=x": ""} {
+func TestNegaraDariKlienDiabaikan(t *testing.T) {
+	for _, raw := range []string{"country=AU", "country=jp&max_price=100", "country=", "country=ID&country=AU", "city=Sydney"} {
 		f, _ := parse(t, raw)
-		assert.Equal(t, want, f.Country, raw)
+		assert.Equal(t, "ID", f.Country, raw)
 	}
 }

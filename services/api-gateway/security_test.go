@@ -103,7 +103,7 @@ func TestSecurityHeaders(t *testing.T) {
 	defer service.Close()
 	get := func(production bool, path string) http.Header {
 		w := httptest.NewRecorder()
-		securityHeaders(production)(newProxy(service.URL)).ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		securityHeaders(production)(newProxy(service.URL, false)).ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
 		return w.Header()
 	}
 	h := get(false, "/x")
@@ -123,5 +123,39 @@ func TestSecurityHeaders(t *testing.T) {
 	}
 	if get(true, "/x").Get("Strict-Transport-Security") == "" {
 		t.Error("HSTS wajib ada saat production")
+	}
+}
+
+func TestAsalPengunjungTidakBisaDipalsukan(t *testing.T) {
+	var got http.Header
+	service := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { got = r.Header }))
+	defer service.Close()
+	send := func(trustProxy bool) {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/spaces", nil) // dari 192.0.2.1
+		for _, name := range countryHeaders {
+			req.Header.Set(name, "AU")
+		}
+		req.Header.Set("X-Forwarded-For", "1.128.0.1, 36.64.0.1")
+		newProxy(service.URL, trustProxy).ServeHTTP(httptest.NewRecorder(), req)
+	}
+
+	send(false)
+	for _, name := range countryHeaders {
+		if v := got.Get(name); v != "" {
+			t.Errorf("%s dari klien diteruskan: %q", name, v)
+		}
+	}
+	if v := got.Get("X-Forwarded-For"); v != "192.0.2.1" {
+		t.Errorf("X-Forwarded-For = %q, seharusnya alamat yang terhubung langsung", v)
+	}
+
+	send(true)
+	for _, name := range countryHeaders {
+		if v := got.Get(name); v != "AU" {
+			t.Errorf("%s dari proxy tepercaya hilang", name)
+		}
+	}
+	if v := got.Get("X-Forwarded-For"); v != "36.64.0.1" {
+		t.Errorf("X-Forwarded-For = %q, seharusnya alamat yang ditulis proxy terdekat", v)
 	}
 }

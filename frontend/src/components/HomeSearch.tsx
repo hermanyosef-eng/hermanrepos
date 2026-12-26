@@ -3,15 +3,16 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { api, toApiError, type ApiError } from "@/lib/api";
-import type { Category, Space } from "@/lib/types";
+import type { Category, Region, Space } from "@/lib/types";
 import { FloatingSpaceSearch, type SpaceSearchParams } from "./FloatingSpaceSearch";
 import { FormError } from "./FormError";
+import { RegionBadge, RegionNotice } from "./Region";
 import { SpaceTile } from "./SpaceTile";
 
 type State = { status: "idle" | "loading" } | { status: "done"; spaces: Space[] } | { status: "error"; error: ApiError };
 
 /** Search di atas Home. Setelah tombol Cari diklik, hasilnya menggantikan `children` (grid landing). */
-export function HomeSearch({ categories, children }: { categories: Category[]; children: ReactNode }) {
+export function HomeSearch({ region, categories, children }: { region: Region | null; categories: Category[]; children: ReactNode }) {
   const t = useTranslations("search");
   const [state, setState] = useState<State>({ status: "idle" });
   const pending = useRef<AbortController>(null);
@@ -42,8 +43,9 @@ export function HomeSearch({ categories, children }: { categories: Category[]; c
   return (
     <>
       <section aria-label={t("label")} className="pt-4 pb-10 sm:pt-10">
-        <h1 className="mb-8 text-center">{t("heading")}</h1>
-        <FloatingSpaceSearch categories={categories} onSearch={search} />
+        <h1 className="mb-4 text-center">{t("heading")}</h1>
+        <RegionBadge region={region} className="mb-6 text-center" />
+        {region?.supported === false ? <RegionNotice region={region} className="mx-auto" /> : <FloatingSpaceSearch categories={categories} onSearch={search} />}
       </section>
       {state.status === "idle" ? (
         children

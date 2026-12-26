@@ -4,6 +4,8 @@ package config
 import (
 	"os"
 	"strings"
+
+	"lockinspace/space-service/internal/geoip"
 )
 
 type Config struct {
@@ -13,6 +15,8 @@ type Config struct {
 	BookingServiceURL            string
 	AuthServiceURL               string
 	PublicAPIURL, UploadDir      string
+	Production                   bool
+	Geo                          geoip.Options
 	// Opsional. Kalau ketiganya diisi, artikel blog disalin ke WordPress.
 	WordPressURL, WordPressUser, WordPressAppPassword string
 }
@@ -26,6 +30,9 @@ func Load() (Config, error) {
 		BookingServiceURL: strings.TrimRight(l.must("BOOKING_SERVICE_URL"), "/"),
 		AuthServiceURL:    strings.TrimRight(l.must("AUTH_SERVICE_URL"), "/"),
 		PublicAPIURL:      strings.TrimRight(l.must("PUBLIC_API_URL"), "/"), UploadDir: l.must("UPLOAD_DIR"),
+		Production: env == "production",
+		Geo: geoip.Options{TrustHeaders: os.Getenv("TRUST_PROXY_HEADERS") == "true", DBPath: os.Getenv("GEOIP_DB_PATH"),
+			DevCountry: os.Getenv("DEV_DEFAULT_COUNTRY")},
 		WordPressURL:  strings.TrimRight(os.Getenv("WORDPRESS_API_URL"), "/"),
 		WordPressUser: os.Getenv("WORDPRESS_APP_USER"), WordPressAppPassword: os.Getenv("WORDPRESS_APP_PASSWORD"),
 	}

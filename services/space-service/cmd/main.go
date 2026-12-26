@@ -14,6 +14,7 @@ import (
 
 	"lockinspace/space-service/internal/config"
 	"lockinspace/space-service/internal/db"
+	"lockinspace/space-service/internal/geoip"
 	"lockinspace/space-service/internal/handlers"
 	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/repository"
@@ -37,6 +38,15 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	geo, err := geoip.New(cfg.Geo)
+	if err != nil {
+		return err
+	}
+	defer geo.Close()
+	if cfg.Production && !cfg.Geo.TrustHeaders {
+		slog.Warn("TRUST_PROXY_HEADERS belum aktif: halaman yang dirender server frontend memakai DEV_DEFAULT_COUNTRY untuk semua pengunjung")
+	}
+
 	pool, err := db.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
@@ -59,12 +69,12 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath))
+	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath), geoip.GeoIPMiddleware(geo))
 	internal := middleware.InternalToken(cfg.JWTSecret)
 	uploads := services.NewUploads(cfg.UploadDir, cfg.PublicAPIURL)
 	owners := services.NewOwners(cfg.AuthServiceURL, internal)
-	handlers.Routes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal),
-		uploads, owners, cfg.JWTSecret)
+	handlers.Routes(r, repo, uploads, cfg.JWTSecret)
+	handlers.CatalogRoutes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal), owners)
 	handlers.SpaceRoutes(r, repo, owners, cfg.JWTSecret)
 	handlers.BlogRoutes(r, services.NewBlog(repo, services.NewWordPress(cfg.WordPressURL, cfg.WordPressUser, cfg.WordPressAppPassword)), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)

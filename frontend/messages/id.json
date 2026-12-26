@@ -159,6 +159,11 @@
     "failed": "Pencarian gagal",
     "clear": "Hapus pencarian"
   },
+  "region": {
+    "label": "Wilayah Anda:",
+    "unsupported": "LockinSpace belum tersedia di {country}. Saat ini ruang bisa dipesan dari {countries}.",
+    "unknown": "Negara Anda tidak bisa dikenali, jadi belum ada ruang yang ditampilkan. Matikan VPN atau coba jaringan lain, lalu muat ulang halaman."
+  },
   "landing": {
     "failed": "Daftar ruang belum bisa dimuat. Muat ulang halaman sebentar lagi.",
     "hostTitle": "Punya ruang nganggur?",
@@ -182,7 +187,6 @@
     "minCapacity": "Kapasitas minimum",
     "minPrice": "Harga terendah ({currency}/jam)",
     "maxPrice": "Harga tertinggi ({currency}/jam)",
-    "allIn": "Seluruh {country}",
     "priceOrder": "Harga tertinggi lebih kecil dari harga terendah.",
     "atLeast": "Min. {value}",
     "showing": "{count, plural, other {Menampilkan # ruang}}",

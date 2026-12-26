@@ -85,7 +85,7 @@ func TestMataUangSpaceSydney(t *testing.T) {
 	jakarta := newSpace(t, owner, 0)
 	sydney := newSpace(t, australian, 0, map[string]any{"country": "AU", "province_state": "NSW", "regency_district": "Sydney",
 		"postal_code": "2000", "price_per_hour": 90, "operating_hours": allDay()})
-	detail := get[struct{ Currency, Timezone string }](t, "/spaces/"+sydney.Slug, "")
+	detail := getFrom[struct{ Currency, Timezone string }](t, "AU", "/spaces/"+sydney.Slug)
 	assert.Equal(t, "AUD", detail.Currency)
 	assert.Equal(t, "Australia/Sydney", detail.Timezone, "diisi dari state-nya")
 
@@ -108,10 +108,10 @@ func TestMataUangSpaceSydney(t *testing.T) {
 	assert.EqualValues(t, 180, get[finance](t, "/owner/finance", australian.Token).total("AUD").TotalRefunded)
 	assert.EqualValues(t, pricePerHour, get[finance](t, "/owner/finance", owner.Token).total("IDR").TotalRefunded)
 
-	// 100 berarti Rp100 tanpa lokasi, dan A$100 di Australia.
+	// 100 berarti Rp100 untuk pengunjung Indonesia, dan A$100 untuk pengunjung Australia.
 	assert.Empty(t, get[[]space](t, "/spaces?max_price=100", ""))
-	assert.NotEmpty(t, get[[]space](t, "/spaces?max_price=100&country=AU", ""))
-	assert.NotEmpty(t, get[[]space](t, "/spaces?max_price=100&city=sydney", ""))
+	assert.NotEmpty(t, getFrom[[]space](t, "AU", "/spaces?max_price=100"))
+	assert.NotEmpty(t, getFrom[[]space](t, "AU", "/spaces?max_price=100&city=sydney"))
 }
 
 func allDay() (hours []map[string]any) {

@@ -127,6 +127,13 @@ export interface Room {
   is_active: boolean;
 }
 
+/** Jawaban GET /geo/me. country kosong kalau tidak dikenali; currency kosong kalau LockinSpace belum ada di sana. */
+export interface Region {
+  country: string;
+  supported: boolean;
+  currency: Currency | "";
+}
+
 export interface City {
   name: string;
   country: Space["country"];

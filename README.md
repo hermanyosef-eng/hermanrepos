@@ -10,6 +10,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 ## Fitur
 
 - **Explore dan booking:** filter dan sorting, slot per jam sesuai jam buka, pencegahan double booking di PostgreSQL, harga dihitung di backend.
+- **Negara pengunjung:** listing, kota, dan mata uang mengikuti negara asal IP (Indonesia, Australia, Jepang). Space di negara lain tidak bisa dibuka.
 - **Space owner:** banyak space per akun di satu negara, banyak room per space, pendaftaran space (minimal 1 video dan 5 foto), jam operasional, dan dashboard. Customer bisa menyewakan ruang tanpa membuat akun baru.
 - **Akun:** login email, Google, atau Apple, verifikasi OTP email dan WhatsApp, KYC, dan rekening payout. Google, Apple, WhatsApp, dan cek rekening disimulasikan sampai kredensialnya diisi atau penyedianya dipasang.
 - **Pembatalan dan refund:** disetujui pihak lawan, lalu dana masuk ke My Balance.
@@ -54,6 +55,12 @@ make seed
 | http://localhost:15672 | RabbitMQ Management |
 
 Setiap service punya `GET /health`.
+
+### Negara pengunjung
+
+Dari localhost Anda dianggap berada di Indonesia. Untuk mencoba negara lain, isi `DEV_DEFAULT_COUNTRY=AU` atau `JP` di `.env`, lalu jalankan `docker compose up -d` lagi.
+
+Di production, jalankan di belakang proxy yang mengisi negara pengunjung (misalnya Cloudflare) dan isi `TRUST_PROXY_HEADERS=true`. Syarat dan pilihan database MaxMind ada di `.env.example`.
 
 ## Test
 

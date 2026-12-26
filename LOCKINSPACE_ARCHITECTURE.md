@@ -97,16 +97,33 @@ Email memakai queue `auth-service.notifications`, notifikasi navbar memakai `aut
 
 Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika RabbitMQ mati, booking dan chat tetap berjalan tetapi event selama itu hilang.
 
+**Negara pengunjung (Geo-IP):** halaman publik hanya menampilkan space di negara asal pengunjung. `internal/geoip` di `space-service` menentukannya dengan urutan:
+
+1. Header `CF-IPCountry`, `X-Vercel-IP-Country`, lalu `X-Geo-Country`, hanya kalau `TRUST_PROXY_HEADERS=true`. Tanpa itu `api-gateway` membuang ketiga header.
+2. Database MaxMind GeoLite2 di `GEOIP_DB_PATH`, kalau diisi. IP-nya dari `X-Forwarded-For` yang ditulis ulang `api-gateway`.
+3. `DEV_DEFAULT_COUNTRY` (bawaan `ID`), hanya untuk localhost dan jaringan lokal.
+
+Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong dan detail space `404`.
+
+| Endpoint | Perilaku |
+| :--- | :--- |
+| `GET /geo/me` | `{country, supported, currency}`. `country` kosong kalau tidak diketahui |
+| `GET /spaces`, `/cities`, `/landing/tiles` | Hanya negara pengunjung. Parameter `?country=` diabaikan |
+| `GET /spaces/:slug`, `GET /spaces/:id/rooms` | `404` untuk space di negara lain, juga bagi pemilik dan admin |
+| `/admin/*`, `/provider/*`, `/bookings/*` | Tidak disaring |
+| `GET /banners/active`, `GET /highlights` | Sama untuk semua negara |
+
+`TRUST_PROXY_HEADERS=true` wajib di production, karena halaman yang dirender server memanggil API dari container `frontend`; tanpa itu semua orang dianggap berada di `DEV_DEFAULT_COUNTRY`. Syaratnya: port `frontend` dan `api-gateway` tertutup dari internet, dan proxy menimpa atau menghapus ketiga header di atas dari request pengunjung.
+
 **Pencarian space** (publik, awalan `/api/v1`):
 
-* `GET /cities`: daftar kota (`name`, `country`) yang punya space tayang, dikelompokkan per negara.
+* `GET /cities`: daftar kota (`name`, `country`) yang punya space tayang di negara pengunjung.
 * `GET /spaces`: semua parameter opsional, 24 hasil per `page`.
 
 | Parameter | Arti |
 | :--- | :--- |
 | `q` | Dicari di nama, deskripsi, kota, alamat, dan kategori |
 | `category`, `city` | Slug kategori, nama kota (huruf besar-kecil diabaikan) |
-| `country` | `ID`, `AU`, atau `JP` |
 | `min_price`, `max_price` | Rentang harga per jam, termasuk batasnya |
 | `min_duration` | Customer menyewa minimal N jam; space dengan sewa minimum di atas N disaring |
 | `min_capacity` | Space muat minimal N orang |
@@ -168,7 +185,7 @@ Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika R
 
 * **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/owner/onboarding`.
 * **Waktu:** semua waktu disimpan dan dikirim API dalam UTC (`timestamptz`, sesi database UTC). Frontend menampilkan jadwal dalam zona waktu kota space, bukan zona browser. Jam operasional adalah jam dinding setempat, jadi tetap `time` tanpa zona dan dibaca bersama `spaces.timezone`.
-* **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` tanpa `country` atau `city` berarti Rupiah, dan urutan harga berlaku di dalam satu negara.
+* **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` dibaca dalam mata uang negara pengunjung.
 * **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner.
 * **`co_admin`:** wajib ganti password saat pertama masuk dan setiap 30 hari (`PASSWORD_CHANGE_REQUIRED`), lalu mengirim KYC (`KYC_REQUIRED`). Sebelum itu semua `/api/v1/admin/*` dijawab `403`, dan `/admin` mengalihkan ke `/admin/force-password-change` atau `/admin/verify-identity`. `superadmin` dikecualikan.
 * **Dokumen KYC per negara:** `ID` menerima KTP (16 digit) dan paspor; `AU` SIM, Photo ID (6–12 huruf atau angka), dan paspor; `JP` My Number Card dan SIM (12 digit), kartu residen (12 huruf atau angka), dan paspor. Nomor paspor 6–9 huruf atau angka. Aturannya di `models/identity.go` dan `lib/identityDocs.ts`.

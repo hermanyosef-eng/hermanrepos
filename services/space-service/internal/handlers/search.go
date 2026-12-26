@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"strings"
 
-	"lockinspace/space-service/internal/models"
 	"lockinspace/space-service/internal/repository"
 )
 
@@ -15,22 +14,19 @@ const (
 )
 
 // searchFilter membaca query GET /spaces. ok bernilai false kalau sort tidak dikenal.
-func searchFilter(q url.Values) (f repository.Filter, ok bool) {
+// Negaranya dari IP pengunjung; ?country= sengaja tidak dibaca supaya tidak bisa dipakai melihat negara lain.
+func searchFilter(q url.Values, country string) (f repository.Filter, ok bool) {
 	f = repository.Filter{
 		Query:       strings.TrimSpace(q.Get("q")),
 		Category:    q.Get("category"),
 		City:        strings.TrimSpace(q.Get("city")),
-		Country:     strings.ToUpper(strings.TrimSpace(q.Get("country"))),
+		Country:     country,
 		MinPrice:    number(q, "min_price", maxPrice),
 		MaxPrice:    number(q, "max_price", maxPrice),
 		MinDuration: number(q, "min_duration", maxCount),
 		MinCapacity: number(q, "min_capacity", maxCount),
 		Hours:       number(q, "hours", maxCount),
 		Sort:        q.Get("sort"),
-	}
-	// Rentang harga tanpa lokasi dibaca sebagai Rupiah, supaya 100 dolar tidak dianggap lebih murah dari Rp50.000.
-	if f.Country == "" && f.City == "" && (f.MinPrice > 0 || f.MaxPrice > 0) {
-		f.Country = models.DefaultCountry
 	}
 	if f.Sort == "" {
 		f.Sort = repository.SortNewest

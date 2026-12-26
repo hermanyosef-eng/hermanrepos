@@ -114,6 +114,7 @@ func newSpaceApp(t *testing.T, accounts countries) (*bannerApp, *memSpaces) {
 	gin.SetMode(gin.TestMode)
 	store := &memSpaces{}
 	a := &bannerApp{t: t, r: gin.New()}
+	a.r.Use(func(c *gin.Context) { c.Set("detected_country", "ID") })
 	SpaceRoutes(a.r, store, accounts, pageSecret)
 	return a, store
 }

@@ -4,21 +4,23 @@ import { HomeSearch } from "@/components/HomeSearch";
 import { MetroGrid } from "@/components/MetroGrid";
 import { api } from "@/lib/api";
 import type { Banner, Category, Highlight, LandingTile } from "@/lib/types";
+import { getRegion, visitorApi } from "@/lib/visitor";
 
 // Isi grid diatur admin, jadi dirender per request.
 export const dynamic = "force-dynamic";
 
 export default async function LandingPage() {
-  const [banners, tiles, highlights, categories] = await Promise.all([
+  const [region, banners, tiles, highlights, categories] = await Promise.all([
+    getRegion(),
     api<Banner[]>("/banners/active").catch(() => []),
-    api<LandingTile[]>("/landing/tiles").catch(() => null),
+    visitorApi<LandingTile[]>("/landing/tiles").catch(() => null),
     api<Highlight[]>("/highlights").catch(() => []),
     api<Category[]>("/categories").catch(() => []),
   ]);
   return (
     <>
       <HomeBannerCarousel banners={banners} />
-      <HomeSearch categories={categories}>
+      <HomeSearch region={region} categories={categories}>
         <MetroGrid tiles={tiles ?? []} highlights={highlights} />
         {tiles === null && (
           <p role="status" className="glass-panel mt-4 p-5">

@@ -3,18 +3,20 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ExploreClient } from "@/app/(site)/explore/ExploreClient";
 import { EMPTY_FILTERS, fromParams, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
-import type { City } from "@/lib/types";
+import type { City, Region } from "@/lib/types";
 import { render, space, stubApi } from "./helpers";
 
 const categories = [{ id: "1", name: "Studio Musik", slug: "music-studio", icon: "music" }];
 const cities: City[] = ["Bandung", "Jakarta", "Surabaya"].map((name) => ({ name, country: "ID" }));
+
+const region: Region = { country: "ID", supported: true, currency: "IDR" };
 
 type Request = ReturnType<typeof stubApi>;
 const queries = (request: Request) => request.mock.calls.map(([url]) => new URL(url).search);
 
 function show(initial: Partial<Filters> = {}, spaces: unknown[] = [space]) {
   const request = stubApi({ "GET /spaces": spaces });
-  render(<ExploreClient categories={categories} cities={cities} initial={{ ...EMPTY_FILTERS, ...initial }} />);
+  render(<ExploreClient region={region} categories={categories} cities={cities} initial={{ ...EMPTY_FILTERS, ...initial }} />);
   return request;
 }
 
@@ -42,21 +44,18 @@ describe("lokasi", () => {
   });
 });
 
-test("memilih Sydney memakai dolar, dan rentang harga lama dikosongkan", async () => {
+test("pengunjung dari Australia melihat kota Australia dan harga dolar", async () => {
   const request = stubApi({ "GET /spaces": [{ ...space, country: "AU", currency: "AUD", price_per_hour: 90 }] });
-  render(<ExploreClient categories={categories} cities={[...cities, { name: "Sydney", country: "AU" }]} initial={{ ...EMPTY_FILTERS, min_price: 150000 }} />);
+  render(<ExploreClient region={{ country: "AU", supported: true, currency: "AUD" }} categories={categories} cities={[{ name: "Sydney", country: "AU" }]} initial={EMPTY_FILTERS} />);
   await settle();
+  expect(screen.getByText("AU · Australia")).toBeInTheDocument();
   expect(screen.getByText(/A\$90/)).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Harga terendah (A$/jam)" })).toBeInTheDocument();
   const select = screen.getByLabelText("Lokasi");
-  expect(within(select).getAllByRole("group").map((g) => g.getAttribute("label"))).toEqual(["Indonesia", "Australia"]);
+  expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Semua Lokasi", "Sydney"]);
   fireEvent.change(select, { target: { value: "Sydney" } });
   await settle();
   expect(queries(request).at(-1)).toBe("?city=Sydney");
-  expect(screen.getByRole("textbox", { name: "Harga terendah (A$/jam)" })).toHaveValue("");
-  fireEvent.change(select, { target: { value: "AU" } });
-  await settle();
-  expect(queries(request).at(-1)).toBe("?country=AU");
-  expect(select).toHaveDisplayValue("Seluruh Australia");
 });
 
 describe("urutan", () => {
@@ -164,7 +163,7 @@ test("jawaban lama tidak menimpa hasil filter yang lebih baru", async () => {
     "fetch",
     vi.fn(() => new Promise((resolve) => pending.push((title) => resolve(Response.json({ success: true, message: "OK", data: [{ ...space, title }], error: null }))))),
   );
-  render(<ExploreClient categories={categories} cities={cities} initial={EMPTY_FILTERS} />);
+  render(<ExploreClient region={region} categories={categories} cities={cities} initial={EMPTY_FILTERS} />);
   await settle();
   fireEvent.change(screen.getByLabelText("Lokasi"), { target: { value: "Bandung" } });
   await settle();
@@ -175,10 +174,11 @@ test("jawaban lama tidak menimpa hasil filter yang lebih baru", async () => {
 });
 
 test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
-  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", country: "", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, sort: "price_desc" };
+  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, sort: "price_desc" };
   expect(fromParams(Object.fromEntries(toQuery(filters)), cities)).toEqual(filters);
   expect(fromParams({ city: "bandung" }, cities).city).toBe("Bandung");
   expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });
+  expect(fromParams({ country: "AU" }, cities)).toEqual(EMPTY_FILTERS);
   expect(isFiltered(EMPTY_FILTERS)).toBe(false);
   expect(isFiltered({ ...EMPTY_FILTERS, sort: "price_asc" })).toBe(true);
 });
