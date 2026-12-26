@@ -35,6 +35,8 @@ func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	owner.DELETE("/vouchers/platform/:id", validID, h.activateVoucher(false))
 	h.voucherRoutes(owner, models.VoucherByOwner)
 	owner.GET("/reports/finance", h.report(false))
+	admin.GET("/analytics", h.adminAnalytics)
+	h.payoutRoutes(admin, owner)
 }
 
 // voucherRoutes: role menentukan voucher mana yang terlihat, jadi owner tidak pernah bisa menyentuh voucher admin atau owner lain.
@@ -76,6 +78,15 @@ func (h *Handler) voucherRoutes(g *gin.RouterGroup, role string) {
 		}
 		response.OK(c, http.StatusOK, "Voucher dihapus", nil)
 	})
+}
+
+func (h *Handler) adminAnalytics(c *gin.Context) {
+	list, err := h.svc.PlatformAnalytics(c)
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", list)
 }
 
 func (h *Handler) saveVoucher(c *gin.Context, role, id string, in models.VoucherInput) {

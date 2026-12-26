@@ -68,7 +68,7 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
 
   const nav = await screen.findByRole("navigation", { name: MESSAGES.id.owner.sections });
   expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(
-    ["/owner/dashboard", "/owner/spaces", "/owner/dashboard?tab=bookings", "/owner/vouchers", "/owner/finance"],
+    ["/owner/dashboard", "/owner/analytics", "/owner/spaces", "/owner/dashboard?tab=bookings", "/owner/vouchers", "/owner/finance"],
   );
   expect(within(nav).getByRole("link", { current: "page" })).toHaveTextContent("Keuangan & pajak");
   expect(screen.getByRole("heading", { level: 1, name: "Keuangan & pajak" })).toBeInTheDocument();
@@ -77,7 +77,7 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   expect(aside).toHaveClass("glass-panel", "sticky");
   expect(aside.parentElement!.firstElementChild).toBe(aside);
   // Selain logo, isi sidebar hanya menu modul.
-  expect(within(aside).getAllByRole("link")).toHaveLength(6);
+  expect(within(aside).getAllByRole("link")).toHaveLength(7);
   expect(within(aside).queryByRole("button")).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
@@ -129,7 +129,7 @@ test("navbar publik: tamu tidak melihat tombol pindah mode", () => {
   expect(screen.queryByRole("link", { name: "Space Owner" })).not.toBeInTheDocument();
 });
 
-test.each(["/owner/dashboard", "/owner/spaces", "/owner/spaces/new", "/owner/profile"])("top bar %s: Customer View mengarah ke /", async (path) => {
+test.each(["/owner/dashboard", "/owner/analytics", "/owner/spaces", "/owner/spaces/new", "/owner/profile"])("top bar %s: Customer View mengarah ke /", async (path) => {
   goTo(path);
   setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } });
   stubApi(OWNER_API);

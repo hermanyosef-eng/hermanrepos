@@ -99,7 +99,7 @@ func (r *Users) SeedAccount(ctx context.Context, name, username, email, hash, ro
 func (r *Users) List(ctx context.Context, search, role string) ([]models.User, error) {
 	rows, err := r.pool.Query(ctx,
 		`SELECT `+columns+` FROM users
-		 WHERE ($1 = '' OR strpos(lower(concat_ws(E'\n', full_name, username, email, location)), lower($1)) > 0)
+		 WHERE deleted_at IS NULL AND ($1 = '' OR strpos(lower(concat_ws(E'\n', full_name, username, email, location)), lower($1)) > 0)
 		   AND ($2 = '' OR role = $2 OR ($2 = 'spaceowner' AND role = 'customer' AND is_spaceowner))
 		 ORDER BY created_at DESC, id`, search, role)
 	if err != nil {
@@ -126,7 +126,7 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 		   business_name = CASE WHEN $8::text IS NULL THEN business_name ELSE NULLIF($8, '') END,
 		   -- Spaceowner selalu punya negara; default-nya ID, sama dengan pendaftaran lewat API.
 		   registered_country = COALESCE($9, registered_country, CASE WHEN $7 = 'spaceowner' THEN 'ID' END)
-		 WHERE id = $1 RETURNING `+columns,
+		 WHERE id = $1 AND deleted_at IS NULL RETURNING `+columns,
 		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.BusinessName, in.RegisteredCountry))
 	return u, uniqueErr(err)
 }
@@ -164,7 +164,7 @@ func (r *Users) SetPassword(ctx context.Context, id, hash string) error {
 // tidak pernah tertinggal dari database ini.
 func (r *Users) SetActive(ctx context.Context, id string, active bool, sync func() error) (u models.User, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
-		u, err = scan(tx.QueryRow(ctx, `UPDATE users SET is_active = $2 WHERE id = $1 RETURNING `+columns, id, active))
+		u, err = scan(tx.QueryRow(ctx, `UPDATE users SET is_active = $2 WHERE id = $1 AND deleted_at IS NULL RETURNING `+columns, id, active))
 		if err != nil {
 			return err
 		}

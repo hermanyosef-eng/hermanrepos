@@ -62,6 +62,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	auth.UseKYCFiles(kycFiles)
 	if err := auth.SeedAdmin(ctx); err != nil {
 		return err
 	}

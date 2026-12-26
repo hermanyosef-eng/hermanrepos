@@ -21,15 +21,10 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at timestamptz;
 -- false berarti akun dinonaktifkan admin: tetap tampil di daftar, tetapi tidak bisa login.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true;
 
--- Versi lama menandai akun terhapus dengan deleted_at; sekarang akun itu menjadi nonaktif.
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM information_schema.columns
-               WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'deleted_at') THEN
-        UPDATE users SET is_active = false WHERE deleted_at IS NOT NULL;
-        ALTER TABLE users DROP COLUMN deleted_at;
-    END IF;
-END $$;
+-- Terisi berarti pemiliknya menghapus akun: data pribadinya sudah dianonimkan dan akunnya tidak bisa diaktifkan lagi.
+-- Versi lama memakai kolom ini untuk akun yang dihapus admin tanpa dianonimkan; akun seperti itu menjadi nonaktif biasa.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+UPDATE users SET is_active = false, deleted_at = NULL WHERE deleted_at IS NOT NULL AND email NOT LIKE 'deleted\_%@invalid.local';
 
 -- Versi lama memakai RENTER, PROVIDER, dan ADMIN. Admin lama punya akses penuh, jadi menjadi superadmin.
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;

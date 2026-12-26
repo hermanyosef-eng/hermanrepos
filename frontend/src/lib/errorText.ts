@@ -11,6 +11,9 @@ type ErrorKey = keyof typeof en.errors;
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
   coAdminLimit: "Co-admin tidak bisa mengelola akun admin lain. Minta superadmin melakukannya.",
+  payoutStatus: "Status harus PROCESSING, PAID, atau REJECTED",
+  payoutNoteLength: "Catatan maksimal 500 karakter",
+  payoutNoteRequired: "Tulis alasan penolakan di catatan",
   notYourTurn: "Permintaan ini menunggu jawaban pihak lain",
   nameLength: "Nama harus 2 sampai 100 karakter",
   usernameFormat: "Username harus 3 sampai 30 karakter: huruf, angka, titik, atau garis bawah",

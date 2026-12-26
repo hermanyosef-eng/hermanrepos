@@ -46,6 +46,11 @@ func (h *Handler) summaries(c *gin.Context) {
 	reply(c, http.StatusOK, "OK", list, err)
 }
 
+func (h *Handler) roomSchedules(c *gin.Context) {
+	list, err := h.repo.RoomSchedules(c, c.Param("id"))
+	reply(c, http.StatusOK, "OK", list, err)
+}
+
 // addView dipanggil browser saat halaman detail dibuka.
 func (h *Handler) addView(c *gin.Context) {
 	m := hmac.New(sha256.New, []byte(h.secret))

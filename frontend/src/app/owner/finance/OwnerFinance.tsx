@@ -11,6 +11,7 @@ import { useFormat } from "@/lib/format";
 import type { Finance } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { Stats } from "../dashboard/Stats";
+import { PayoutCard } from "./PayoutCard";
 
 const NOTHING = { total_revenue: 0, pending_payout: 0, total_refunded: 0 };
 
@@ -48,6 +49,7 @@ export function OwnerFinance() {
             />
           ))}
       </section>
+      <PayoutCard />
       <section className="grid grid-cols-1 gap-5">
         <h2>{reports("title")}</h2>
         <FinanceReport role="owner" />

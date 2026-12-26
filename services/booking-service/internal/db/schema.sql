@@ -208,3 +208,30 @@ BEGIN
         WHERE status = 'CANCELLED' AND paid_at IS NOT NULL;
     END IF;
 END $$;
+
+-- Saldo owner = pendapatan bersih dari booking yang sudah selesai (dihitung dari bookings) dikurangi withdrawn. Baris ini dikunci
+-- FOR UPDATE setiap kali saldo ditarik atau dikembalikan, jadi dua permintaan bersamaan tidak bisa memakai uang yang sama.
+CREATE TABLE IF NOT EXISTS owner_wallets (
+    owner_id  uuid   NOT NULL,
+    currency  text   NOT NULL CHECK (currency IN ('IDR', 'AUD', 'JPY')),
+    withdrawn bigint NOT NULL DEFAULT 0 CHECK (withdrawn >= 0),
+    PRIMARY KEY (owner_id, currency)
+);
+-- Rekening disalin saat pengajuan dibuat, jadi mengganti rekening tidak mengubah tujuan payout yang sedang diproses.
+-- owner_id dan processed_by tanpa foreign key karena tabel users ada di auth_db.
+CREATE TABLE IF NOT EXISTS payout_requests (
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id       uuid         NOT NULL,
+    bank_name      varchar(64)  NOT NULL,
+    account_number varchar(64)  NOT NULL,
+    account_holder varchar(120) NOT NULL,
+    currency       text         NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'AUD', 'JPY')),
+    amount         bigint       NOT NULL CHECK (amount > 0),
+    status         varchar(20)  NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PROCESSING', 'PAID', 'REJECTED')),
+    admin_note     text,
+    processed_by   uuid,
+    processed_at   timestamptz,
+    created_at     timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS payout_requests_owner_idx ON payout_requests (owner_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS payout_requests_status_idx ON payout_requests (status, created_at);

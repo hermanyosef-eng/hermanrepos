@@ -30,6 +30,7 @@ func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, jwt
 	internal := r.Group("/internal", middleware.Internal(jwtSecret))
 	internal.GET("/spaces/:id", validID, h.internalSpace)
 	internal.GET("/space-summaries", h.summaries)
+	internal.GET("/users/:id/room-schedules", validID, h.roomSchedules)
 	internal.PUT("/users/:id/status", validID, h.setUserStatus)
 
 	v1 := r.Group("/api/v1")

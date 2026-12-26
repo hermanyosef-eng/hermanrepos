@@ -16,6 +16,9 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 - **Voucher dan komisi:** voucher platform (ditanggung LockinSpace) dan voucher owner, komisi 10–25% menurut pendapatan 30 hari terakhir, biaya admin dan pajak per negara.
 - **Laporan dan invoice:** laporan keuangan dan pajak bulanan untuk admin dan space owner (CSV, PDF), invoice PDF untuk customer dalam 7 bahasa.
 - **Reschedule dan pembatalan:** booking paling cepat untuk besok. Batas reschedule, batas bebas denda, dan persen denda diatur per space. Refund masuk ke My Balance.
+- **Payout:** space owner menarik saldo dari `/owner/finance`, admin memprosesnya di `/admin/payouts`. Transfernya dilakukan admin di luar aplikasi.
+- **Analitik:** `/owner/analytics` (pendapatan, okupansi, jam ramai) dan `/admin/analytics` (GMV, booking, voucher).
+- **Privasi:** pilihan cookie, dan penghapusan akun sendiri dari halaman profil. Catatan keuangan tetap ada tanpa identitas pemiliknya.
 - **Kalender:** tambah booking ke Google Calendar atau unduh `.ics`, dan URL iCal pribadi per room untuk owner.
 - **Bantuan:** tiket untuk guest dan user login, chat customer dengan pemilik space, notifikasi.
 - **Admin:** moderasi space, kelola user, undangan co-admin, verifikasi identitas (Indonesia, Australia, Jepang), tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.

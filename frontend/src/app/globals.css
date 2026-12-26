@@ -9,11 +9,18 @@
   --brand: #6d28d9;
   --brand-hover: #5b21b6;
   --on-brand: #ffffff;
+  /* Grafik: warna batal, dan celah di antara batang yang bertumpuk. */
+  --chart-cancelled: #e11d48;
+  --chart-muted: #8b8b95;
+  --chart-gap: #fafafc;
 }
 .dark {
   --brand: #ccff00;
   --brand-hover: #d9ff4d;
   --on-brand: #09090b;
+  --chart-cancelled: #fb7185;
+  --chart-muted: #71717a;
+  --chart-gap: #131316;
 }
 
 /* Warna aksi per mode, dipasang DashboardShell. Area space owner teal/emerald, admin indigo/amber. */

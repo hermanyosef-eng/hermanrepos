@@ -1,0 +1,135 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"lockinspace/booking-service/internal/models"
+)
+
+var ErrPayoutNotFound = errors.New("payout tidak ditemukan")
+
+const payoutColumns = `id::text, owner_id::text, bank_name, account_number, account_holder, currency, amount, status,
+	admin_note, processed_by::text, processed_at, created_at`
+
+func payout(row pgx.CollectableRow) (p models.Payout, err error) {
+	err = row.Scan(&p.ID, &p.OwnerID, &p.BankName, &p.AccountNumber, &p.AccountHolder, &p.Currency, &p.Amount, &p.Status,
+		&p.AdminNote, &p.ProcessedBy, &p.ProcessedAt, &p.CreatedAt)
+	return p, err
+}
+
+// earned menjumlahkan pendapatan bersih yang sudah siap dibayarkan, dengan syarat yang sama seperti status READY di halaman Finance.
+const earned = `WITH paid AS (` + paidRows + `AND b.owner_id = $1::uuid)
+	SELECT currency, COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'READY'), 0)::bigint AS total FROM paid GROUP BY currency`
+
+func (r *Bookings) PayoutBalances(ctx context.Context, ownerID string) ([]models.PayoutBalance, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT e.currency, greatest(e.total - COALESCE(w.withdrawn, 0), 0)::bigint FROM (`+earned+`) e
+		LEFT JOIN owner_wallets w ON w.owner_id = $1::uuid AND w.currency = e.currency ORDER BY e.currency`, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.PayoutBalance])
+}
+
+// lockWallet mengunci dompet sampai transaksinya selesai.
+func lockWallet(ctx context.Context, tx pgx.Tx, ownerID, currency string) (w models.Wallet, err error) {
+	if _, err = tx.Exec(ctx, `INSERT INTO owner_wallets (owner_id, currency) VALUES ($1, $2) ON CONFLICT DO NOTHING`, ownerID, currency); err != nil {
+		return w, err
+	}
+	if err = tx.QueryRow(ctx, `SELECT withdrawn FROM owner_wallets WHERE owner_id = $1 AND currency = $2 FOR UPDATE`, ownerID, currency).Scan(&w.Withdrawn); err != nil {
+		return w, err
+	}
+	err = tx.QueryRow(ctx, `SELECT COALESCE((SELECT total FROM (`+earned+`) e WHERE currency = $2), 0)`, ownerID, currency).Scan(&w.Earned)
+	return w, err
+}
+
+func saveWallet(ctx context.Context, tx pgx.Tx, ownerID, currency string, w models.Wallet) error {
+	_, err := tx.Exec(ctx, `UPDATE owner_wallets SET withdrawn = $3 WHERE owner_id = $1 AND currency = $2`, ownerID, currency, w.Withdrawn)
+	return err
+}
+
+// CreatePayout mengurangi saldo dan mencatat pengajuannya dalam satu transaksi.
+func (r *Bookings) CreatePayout(ctx context.Context, p models.Payout) (out models.Payout, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		w, err := lockWallet(ctx, tx, p.OwnerID, p.Currency)
+		if err != nil {
+			return err
+		}
+		if w, err = w.Withdraw(p.Amount); err != nil {
+			return err
+		}
+		if err := saveWallet(ctx, tx, p.OwnerID, p.Currency, w); err != nil {
+			return err
+		}
+		rows, err := tx.Query(ctx, `INSERT INTO payout_requests (owner_id, bank_name, account_number, account_holder, currency, amount)
+			VALUES ($1, $2, $3, $4, $5, $6) RETURNING `+payoutColumns,
+			p.OwnerID, p.BankName, p.AccountNumber, p.AccountHolder, p.Currency, p.Amount)
+		if err != nil {
+			return err
+		}
+		out, err = pgx.CollectExactlyOneRow(rows, payout)
+		return err
+	})
+	return out, err
+}
+
+// DecidePayout menyimpan keputusan admin. Baris payout dikunci lebih dulu, jadi dua admin yang memproses bersamaan tidak
+// bisa mengembalikan saldo dua kali.
+func (r *Bookings) DecidePayout(ctx context.Context, id, adminID string, d models.PayoutDecision) (out models.Payout, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT `+payoutColumns+` FROM payout_requests WHERE id = $1 FOR UPDATE`, id)
+		if err != nil {
+			return err
+		}
+		p, err := pgx.CollectExactlyOneRow(rows, payout)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrPayoutNotFound
+		}
+		if err != nil {
+			return err
+		}
+		w, err := lockWallet(ctx, tx, p.OwnerID, p.Currency)
+		if err != nil {
+			return err
+		}
+		if w, err = p.Decide(w, d.Status); err != nil {
+			return err
+		}
+		if err := saveWallet(ctx, tx, p.OwnerID, p.Currency, w); err != nil {
+			return err
+		}
+		rows, err = tx.Query(ctx, `UPDATE payout_requests SET status = $2, admin_note = COALESCE(NULLIF($3, ''), admin_note),
+			processed_by = $4, processed_at = now() WHERE id = $1 RETURNING `+payoutColumns, id, d.Status, d.Note, adminID)
+		if err != nil {
+			return err
+		}
+		out, err = pgx.CollectExactlyOneRow(rows, payout)
+		return err
+	})
+	return out, err
+}
+
+// Payouts: ownerID dan status kosong berarti semuanya. Antrean admin menaruh yang belum selesai di atas, dari yang paling lama menunggu.
+func (r *Bookings) Payouts(ctx context.Context, ownerID, status string) ([]models.Payout, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+payoutColumns+` FROM payout_requests
+		WHERE ($1::text = '' OR owner_id::text = $1::text) AND ($2::text = '' OR status = $2::text)
+		ORDER BY CASE WHEN $1::text = '' AND status IN ('PENDING', 'PROCESSING') THEN created_at END, created_at DESC, id LIMIT 200`, ownerID, status)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, payout)
+}
+
+// Obligations menghitung booking yang belum selesai, sebagai penyewa maupun pemilik space, dan payout yang belum diputuskan.
+func (r *Bookings) Obligations(ctx context.Context, userID string) (o models.Obligations, err error) {
+	err = r.pool.QueryRow(ctx, `
+		SELECT (SELECT count(*) FROM bookings WHERE (renter_id = $1 OR owner_id = $1)
+		          AND (status = 'CONFIRMED' AND end_time > now() OR status = 'PENDING_PAYMENT' AND created_at > $2)),
+		       (SELECT count(*) FROM payout_requests WHERE owner_id = $1 AND status IN ('PENDING', 'PROCESSING'))`,
+		userID, time.Now().Add(-r.hold)).Scan(&o.ActiveBookings, &o.OpenPayouts)
+	return o, err
+}

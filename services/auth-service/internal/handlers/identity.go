@@ -42,6 +42,13 @@ func IdentityRoutes(r *gin.Engine, identity *services.Identity, jwtSecret string
 	v1.POST("/bank-accounts/link", member, h.linkBank)
 	v1.GET("/bank-accounts/me", member, h.bankAccounts)
 	v1.DELETE("/bank-accounts/:id", member, pathID, h.deleteBank)
+	// Dipakai booking-service saat owner menarik saldo; tidak diteruskan api-gateway.
+	r.GET("/internal/users/:id/bank-account", middleware.Internal(jwtSecret), pathID, h.payoutAccount)
+}
+
+func (h *identityHandler) payoutAccount(c *gin.Context) {
+	account, err := h.identity.PayoutAccount(c, c.Param("id"))
+	replyIdentity(c, http.StatusOK, "OK", account, err)
 }
 
 var otpCodeRe = regexp.MustCompile(`^[0-9]{6}$`)

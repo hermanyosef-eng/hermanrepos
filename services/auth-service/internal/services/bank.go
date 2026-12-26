@@ -57,6 +57,17 @@ func (s *Identity) BankAccounts(ctx context.Context, userID string) ([]models.Ba
 	return list, err
 }
 
+// PayoutAccount mengembalikan rekening utama dengan nomor lengkap, hanya untuk booking-service. nil berarti belum ada rekening.
+func (s *Identity) PayoutAccount(ctx context.Context, userID string) (*models.BankAccount, error) {
+	list, err := s.store.BankAccounts(ctx, userID)
+	for i := range list {
+		if list[i].IsPrimary {
+			return &list[i], err
+		}
+	}
+	return nil, err
+}
+
 func (s *Identity) DeleteBankAccount(ctx context.Context, userID, id string) error {
 	return s.store.DeleteBankAccount(ctx, userID, id)
 }

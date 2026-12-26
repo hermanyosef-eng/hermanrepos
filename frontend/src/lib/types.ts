@@ -362,6 +362,51 @@ interface SpaceStats {
 export interface Analytics extends SpaceStats {
   total_views: number;
   spaces: (SpaceStats & { space_id: string; title: string; slug: string; views: number })[];
+  /** Pendapatan bersih, satu entri per mata uang. month berbentuk "2026-12". */
+  revenue: { currency: Currency; this_month: number; months: { month: string; revenue: number }[] }[];
+  /** Okupansi dan jam terbooking dihitung untuk bulan berjalan. */
+  occupancy_percent: number;
+  booked_hours: number;
+  rooms: { room_id: string; name: string; space_title: string; booked_hours: number; open_hours: number; occupancy_percent: number }[];
+  peak_hours: { hour: number; bookings: number }[];
+}
+
+export interface PlatformAnalytics {
+  currency: Currency;
+  gmv: number;
+  success: number;
+  /** Dibatalkan setelah dibayar. */
+  cancelled: number;
+  voucher_subsidy: number;
+  voucher_attempts: number;
+  voucher_success: number;
+  voucher_conversion_percent: number;
+  months: { month: string; gmv: number; success: number; cancelled: number }[];
+  vouchers: { code: string; funded_by: "admin" | "spaceowner" | ""; attempts: number; success: number; conversion_percent: number }[];
+}
+
+export type PayoutStatus = "PENDING" | "PROCESSING" | "PAID" | "REJECTED";
+
+export interface Payout {
+  id: string;
+  bank_name: string;
+  /** Untuk owner hanya empat angka terakhirnya yang terlihat. */
+  account_number: string;
+  account_holder: string;
+  currency: Currency;
+  amount: number;
+  status: PayoutStatus;
+  admin_note: string | null;
+  processed_at: string | null;
+  created_at: string;
+  owner_name?: string;
+}
+
+export interface OwnerPayouts {
+  balances: { currency: Currency; available: number }[];
+  kyc_verified: boolean;
+  bank_account: { bank_name: string; account_number: string; account_holder_name: string; is_verified: boolean } | null;
+  payouts: Payout[];
 }
 
 export interface Transaction {

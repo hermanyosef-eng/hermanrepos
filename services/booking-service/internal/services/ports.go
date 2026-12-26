@@ -37,6 +37,19 @@ type Store interface {
 	SpacesWithoutOwner(ctx context.Context) ([]string, error)
 	SetOwner(ctx context.Context, spaceID, ownerID string) error
 
+	PayoutBalances(ctx context.Context, ownerID string) ([]models.PayoutBalance, error)
+	CreatePayout(ctx context.Context, p models.Payout) (models.Payout, error)
+	DecidePayout(ctx context.Context, id, adminID string, d models.PayoutDecision) (models.Payout, error)
+	Payouts(ctx context.Context, ownerID, status string) ([]models.Payout, error)
+	Obligations(ctx context.Context, userID string) (models.Obligations, error)
+
+	OwnerMonths(ctx context.Context, ownerID, firstMonth string) ([]models.CurrencyMonth, error)
+	BookedHours(ctx context.Context, ownerID string) (map[string]float64, error)
+	StartHours(ctx context.Context, ownerID, firstMonth string) (map[int]int64, error)
+	PlatformTotals(ctx context.Context) ([]models.PlatformTotals, error)
+	PlatformMonths(ctx context.Context, firstMonth string) ([]models.PlatformMonth, error)
+	TopVouchers(ctx context.Context, limit int) ([]models.VoucherUse, error)
+
 	Vouchers(ctx context.Context, role, userID string) ([]models.Voucher, error)
 	Voucher(ctx context.Context, role, userID, id string) (models.Voucher, error)
 	SaveVoucher(ctx context.Context, role, userID, id string, in models.VoucherInput) (models.Voucher, error)

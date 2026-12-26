@@ -32,7 +32,8 @@ func (s *Bookings) Analytics(ctx context.Context, ownerID string) (models.Analyt
 		out.ActiveBookings += st.ActiveBookings
 		out.PendingCancellations += st.PendingCancellations
 	}
-	return out, nil
+	out.Performance, err = s.performance(ctx, ownerID)
+	return out, err
 }
 
 // holdPayouts menahan semua payout yang sudah siap, karena identitas owner belum terverifikasi.

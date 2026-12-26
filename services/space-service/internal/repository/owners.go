@@ -39,6 +39,20 @@ func (r *Repo) SummariesByOwner(ctx context.Context, ownerID string) ([]models.S
 	return r.summaries(ctx, `WHERE s.provider_id = $1 ORDER BY s.created_at DESC`, ownerID)
 }
 
+func (r *Repo) RoomSchedules(ctx context.Context, ownerID string) ([]models.RoomSchedule, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT r.id::text, r.name, s.title, s.timezone, r.created_at,
+		       COALESCE((SELECT json_agg(json_build_object('day_of_week', h.day_of_week, 'open_time', left(h.open_time::text, 5),
+		                 'close_time', left(h.close_time::text, 5)) ORDER BY h.day_of_week)
+		                 FROM space_operating_hours h WHERE h.space_id = s.id), '[]')
+		FROM rooms r JOIN spaces s ON s.id = r.space_id
+		WHERE s.provider_id = $1 AND s.is_active AND r.is_active ORDER BY s.created_at, r.created_at, r.id`, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.RoomSchedule])
+}
+
 func (r *Repo) summaries(ctx context.Context, tail string, arg any) ([]models.SpaceSummary, error) {
 	rows, err := r.pool.Query(ctx, selectSummary+tail, arg)
 	if err != nil {
