@@ -156,7 +156,8 @@ func newService(t *testing.T, w world) (*Bookings, *storeMock, bus) {
 			rooms = []models.Room{{ID: "s1", Name: "Ruang", PricePerHour: 100_000, MinDurationHours: 1, DurationStepHours: 1, BufferMinutes: w.buffer}}
 		}
 		reply(rw, models.SpaceRules{ID: "s1", OwnerID: "owner", Title: "Ruang", PricePerHour: 100_000, MinDurationHours: 1, DurationStepHours: 1,
-			BufferMinutes: w.buffer, Currency: "IDR", Timezone: "Asia/Jakarta", OperatingHours: hours, IsAvailable: !w.spaceDown, Rooms: rooms})
+			BufferMinutes: w.buffer, Currency: "IDR", Timezone: "Asia/Jakarta", OperatingHours: hours, IsAvailable: !w.spaceDown, Rooms: rooms,
+			Policy: models.Policy{RescheduleDeadlineDays: 1, CancelFreeDaysBefore: 3, LateCancelPenaltyPercent: 5000}})
 	})
 	mux.HandleFunc("GET /internal/space-summaries", func(rw http.ResponseWriter, _ *http.Request) {
 		reply(rw, []models.SpaceSummary{{ID: "s1", OwnerID: "owner", Title: "Ruang"}})
@@ -227,6 +228,22 @@ func TestCreate(t *testing.T) {
 		store.AssertNotCalled(t, "Create", mock.Anything, mock.Anything)
 		b.none(t)
 	})
+	t.Run("hari ini dan yang sudah lewat", func(t *testing.T) {
+		s, store, b := newService(t, world{})
+		for _, days := range []int{-2, -3} {
+			_, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", Start: start.AddDate(0, 0, days), End: end.AddDate(0, 0, days)})
+			assert.ErrorIs(t, err, models.ErrTooSoon)
+		}
+		store.AssertNotCalled(t, "Create", mock.Anything, mock.Anything)
+		b.none(t)
+	})
+	t.Run("kebijakan space disalin ke booking", func(t *testing.T) {
+		s, store, _ := newService(t, world{})
+		store.On("Create", mock.MatchedBy(func(b models.Booking) bool { return b.Policy == models.Policy{RescheduleDeadlineDays: 1, CancelFreeDaysBefore: 3, LateCancelPenaltyPercent: 5000} }), mock.Anything).Return(nil)
+		store.On("SetPaymentRef", "b1", "PAY-1").Return(nil)
+		_, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", Start: start, End: end})
+		require.NoError(t, err)
+	})
 	t.Run("di luar jam buka", func(t *testing.T) {
 		s, _, _ := newService(t, world{})
 		_, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start.Add(9*time.Hour), End: end.Add(9*time.Hour)})
@@ -269,9 +286,12 @@ func (m *roomStore) Create(_ context.Context, b models.Booking, in models.PriceI
 
 func (m *roomStore) SetPaymentRef(context.Context, string, string) error { return nil }
 
-func (m *roomStore) Busy(_ context.Context, ids []string, _, _ time.Time) (map[string][]models.Slot, error) {
+func (m *roomStore) Busy(_ context.Context, ids []string, _, _ time.Time, except string) (map[string][]models.Slot, error) {
 	out := map[string][]models.Slot{}
 	for _, b := range m.saved {
+		if b.ID == except {
+			continue
+		}
 		out[b.RoomID] = append(out[b.RoomID], models.Slot{StartTime: b.StartTime, EndTime: b.EndTime})
 	}
 	return out, nil
@@ -297,7 +317,7 @@ func TestBentrokPerRoom(t *testing.T) {
 	assert.Len(t, store.saved, 2)
 
 	free := func(room string) (hours []int) {
-		out, err := s.Availability(t.Context(), "s1", room, start.Format(time.DateOnly), 0)
+		out, err := s.Availability(t.Context(), "s1", room, start.Format(time.DateOnly), 0, "")
 		require.NoError(t, err)
 		assert.Equal(t, room, out.RoomID)
 		for _, x := range out.Slots {
@@ -309,6 +329,14 @@ func TestBentrokPerRoom(t *testing.T) {
 	}
 	assert.Equal(t, []int{9, 12, 13, 14, 15, 16, 17, 18, 19, 20}, free("a"))
 	assert.Equal(t, []int{12, 13, 14, 15, 16, 17, 18, 19}, free("b"), "durasi minimalnya 2 jam")
+	moving, err := s.Availability(t.Context(), "s1", "a", start.Format(time.DateOnly), 0, "ba")
+	require.NoError(t, err)
+	assert.True(t, moving.Slots[1].Available, "jam booking yang sedang dipindah dihitung kosong")
+	today, err := s.Availability(t.Context(), "s1", "a", start.AddDate(0, 0, -2).Format(time.DateOnly), 0, "")
+	require.NoError(t, err)
+	for _, x := range today.Slots {
+		assert.False(t, x.Available, "hari ini tidak bisa dibooking")
+	}
 
 	_, err = s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start, End: end})
 	assert.ErrorIs(t, err, models.ErrRoomRequired, "harganya berbeda, jadi tidak ditebak")

@@ -49,12 +49,12 @@ func TestRefundMasukSaldoCustomer(t *testing.T) {
 	cancel(second, "approve")
 
 	b := get[balance](t, "/users/me/balance", customer.Token)
-	assert.Equal(t, []money{{"IDR", paid(2) + paid(3)}}, b.Balances, "termasuk pajak dan biaya admin")
+	assert.Equal(t, []money{{"IDR", refund(2) + refund(3)}}, b.Balances, "termasuk pajak, tanpa biaya admin")
 	require.Len(t, b.Transactions, 2)
 	for i, want := range []struct {
 		id            string
 		amount, after int64
-	}{{second, paid(3), paid(2) + paid(3)}, {first, paid(2), paid(2)}} {
+	}{{second, refund(3), refund(2) + refund(3)}, {first, refund(2), refund(2)}} {
 		x := b.Transactions[i]
 		assert.Equal(t, "REFUND_CREDIT", x.Type)
 		assert.Equal(t, want.id, x.BookingID)
@@ -67,7 +67,7 @@ func TestRefundMasukSaldoCustomer(t *testing.T) {
 	// Terpisah dari uang space owner.
 	f := get[finance](t, "/owner/finance", owner.Token)
 	assert.Equal(t, share(1), f.total("IDR").TotalRevenue)
-	assert.Equal(t, share(5), f.total("IDR").TotalRefunded)
+	assert.Equal(t, refund(5), f.total("IDR").TotalRefunded)
 	assert.Empty(t, get[balance](t, "/users/me/balance", owner.Token).Balances)
 
 	call(t, http.StatusUnauthorized, http.MethodGet, "/users/me/balance", "", nil)
@@ -104,9 +104,9 @@ func TestMataUangSpaceSydney(t *testing.T) {
 		c := decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+id+"/cancel-request", customer.Token, map[string]string{"reason": "Jadwal berubah"}))
 		call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": "approve"})
 	}
-	assert.ElementsMatch(t, []money{{"IDR", paid(1)}, {"AUD", 200}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
-	assert.EqualValues(t, 135, get[finance](t, "/owner/finance", australian.Token).total("AUD").TotalRefunded)
-	assert.Equal(t, share(1), get[finance](t, "/owner/finance", owner.Token).total("IDR").TotalRefunded)
+	assert.ElementsMatch(t, []money{{"IDR", refund(1)}, {"AUD", 198}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
+	assert.EqualValues(t, 198, get[finance](t, "/owner/finance", australian.Token).total("AUD").TotalRefunded)
+	assert.Equal(t, refund(1), get[finance](t, "/owner/finance", owner.Token).total("IDR").TotalRefunded)
 
 	// 100 berarti Rp100 untuk pengunjung Indonesia, dan A$100 untuk pengunjung Australia.
 	assert.Empty(t, get[[]space](t, "/spaces?max_price=100", ""))

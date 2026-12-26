@@ -8,7 +8,11 @@ type MyBooking struct {
 	// Kosong jika space tidak bisa dibuka (diturunkan admin) atau space-service sedang tidak merespons.
 	SpaceSlug      string        `json:"space_slug"`
 	SpaceAvailable bool          `json:"space_available"`
+	SpaceAddress   string        `json:"space_address"`
 	Cancellation   *Cancellation `json:"cancellation"`
+	// CanReschedule dan CancelQuote dihitung saat daftar ini dimuat. CancelQuote kosong kalau booking tidak bisa dibatalkan sendiri.
+	CanReschedule bool        `json:"can_reschedule"`
+	CancelQuote   *Settlement `json:"cancel_quote"`
 }
 
 // SpaceSummary adalah data ringkas space dari space-service.
@@ -20,6 +24,7 @@ type SpaceSummary struct {
 	IsActive    bool   `json:"is_active"`
 	IsAvailable bool   `json:"is_available"`
 	Views       int64  `json:"views"`
+	Address     string `json:"address"`
 }
 
 // UserInfo adalah nama dan status akun dari auth-service.
@@ -55,7 +60,7 @@ type Analytics struct {
 const (
 	PayoutHeld     = "HELD"     // sesi belum selesai, pembatalannya belum diputuskan, atau identitas owner belum terverifikasi
 	PayoutReady    = "READY"    // sesi selesai, uang menjadi hak owner
-	PayoutRefunded = "REFUNDED" // dibatalkan dan dikembalikan ke customer
+	PayoutRefunded = "REFUNDED" // dibatalkan tanpa denda, jadi tidak ada bagian owner
 )
 
 // Transaction adalah satu booking yang pernah dibayar.
@@ -68,7 +73,8 @@ type Transaction struct {
 	StartTime          time.Time `json:"start_time"`
 	EndTime            time.Time `json:"end_time"`
 	DurationHours      int       `json:"duration_hours"`
-	Amount             int64     `json:"amount"` // pendapatan bersih owner
+	Amount             int64     `json:"amount"` // pendapatan bersih owner, atau uang yang dikembalikan kalau REFUNDED
+	Penalty            int64     `json:"cancel_penalty_amount"` // lebih dari 0 berarti booking batal dan Amount adalah dendanya
 	Currency           string    `json:"currency"`
 	Timezone           string    `json:"timezone"`
 	PaymentRef         *string   `json:"payment_ref"`
@@ -77,7 +83,7 @@ type Transaction struct {
 	CreatedAt          time.Time `json:"created_at"`
 }
 
-// Totals adalah pendapatan bersih owner dalam satu mata uang. TotalRevenue tidak termasuk refund, dan PendingPayout adalah bagiannya yang masih ditahan.
+// Totals adalah pendapatan bersih owner dalam satu mata uang, termasuk denda pembatalan. TotalRefunded adalah uang yang kembali ke customer, dan PendingPayout adalah bagiannya yang masih ditahan.
 type Totals struct {
 	Currency      string `json:"currency"`
 	TotalRevenue  int64  `json:"total_revenue"`

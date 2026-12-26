@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	ReasonPast   = "PAST"          // jam sudah lewat
+	ReasonPast   = "PAST"          // hari ini atau sudah lewat; booking paling cepat besok
 	ReasonClosed = "OUTSIDE_HOURS" // selesai setelah tempat tutup
 	ReasonBooked = "BOOKED"        // bentrok dengan booking lain
 )
@@ -77,7 +77,7 @@ func (rules SpaceRules) Slots(date time.Time, hours int, busy []Slot, now time.T
 	for start := open; start.Before(close); start = start.Add(time.Hour) {
 		s := SlotOption{StartTime: start, EndTime: start.Add(time.Duration(hours) * time.Hour)}
 		switch {
-		case !s.StartTime.After(now):
+		case CheckLead(s.StartTime, now, date.Location()) != nil:
 			s.Reason = ReasonPast
 		case !rules.covers(s.StartTime, s.EndTime):
 			s.Reason = ReasonClosed

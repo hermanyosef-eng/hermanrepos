@@ -10,7 +10,7 @@ import (
 
 // UncreditedRefunds berisi refund yang sudah disetujui tetapi belum masuk ke saldo customer, yang terlama lebih dulu.
 func (r *Bookings) UncreditedRefunds(ctx context.Context) ([]models.Refund, error) {
-	rows, err := r.pool.Query(ctx, `SELECT c.id::text, b.renter_id::text, b.id::text, b.total_price, b.currency, b.space_title
+	rows, err := r.pool.Query(ctx, `SELECT c.id::text, b.renter_id::text, b.id::text, b.refund_amount, b.currency, b.space_title
 		FROM booking_cancellations c JOIN bookings b ON b.id = c.booking_id
 		WHERE c.status = 'APPROVED' AND c.refund_credited_at IS NULL ORDER BY c.updated_at LIMIT 100`)
 	if err != nil {

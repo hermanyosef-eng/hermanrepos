@@ -75,6 +75,12 @@ func (in *RoomInput) Validate(hours []OperatingHours) []string {
 	return append(errs, ValidateHours(hours, in.MinDurationHours)...)
 }
 
+// RoomCalendar adalah data room untuk feed iCal.
+type RoomCalendar struct {
+	Title    string `json:"title"` // nama space, ditambah nama room kalau room-nya lebih dari satu
+	Location string `json:"location"`
+}
+
 const areaRule = "Luas ruangan (m²) harus lebih dari 0"
 
 func validArea(sqm float64) bool { return sqm > 0 && sqm < 1_000_000 }

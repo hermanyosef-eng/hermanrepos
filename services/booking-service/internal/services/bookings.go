@@ -78,7 +78,15 @@ func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) 
 	if out.room, err = out.space.ForRoom(o.RoomID); err != nil {
 		return out, err
 	}
-	if out.hours, err = models.DurationHours(o.Start, o.End, time.Now(), out.room); err != nil {
+	loc, err := out.room.Location()
+	if err != nil {
+		return out, err
+	}
+	now := time.Now()
+	if err = models.CheckLead(o.Start, now, loc); err != nil {
+		return out, err
+	}
+	if out.hours, err = models.DurationHours(o.Start, o.End, now, out.room); err != nil {
 		return out, RuleError{err.Error()}
 	}
 	if err = out.room.CheckOpen(o.Start, o.End); err != nil {
@@ -132,7 +140,7 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 	}
 	b, err := s.repo.Create(ctx, models.Booking{
 		SpaceID: space.ID, RoomID: room.ID, SpaceTitle: room.Title, RenterID: renterID, StartTime: o.Start, EndTime: o.End,
-		DurationHours: v.hours, Currency: space.Currency, Timezone: space.Timezone,
+		DurationHours: v.hours, Currency: space.Currency, Timezone: space.Timezone, Policy: space.Policy,
 	}, v.price, room.Buffer())
 	if err != nil {
 		return Created{}, err
@@ -219,10 +227,12 @@ func (s *Bookings) Mine(ctx context.Context, renterID string) ([]models.MyBookin
 	if err != nil { // Daftar booking tetap berguna tanpa link ke space.
 		slog.Warn("data space tidak bisa dimuat", "err", err)
 	}
+	now := time.Now()
 	out := make([]models.MyBooking, len(list))
 	for i, b := range list {
 		sp := info[b.SpaceID]
-		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, Cancellation: cancellations[b.ID]}
+		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID]}
+		s.addActions(&out[i], now)
 		if sp.IsActive {
 			out[i].SpaceSlug = sp.Slug
 		}
@@ -246,7 +256,8 @@ type Availability struct {
 }
 
 // Availability menyusun slot satu room. roomID boleh kosong kalau space-nya punya satu room, dan hours 0 berarti durasi minimalnya.
-func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date string, hours int) (Availability, error) {
+// except adalah booking yang akan dipindah, jadi jamnya sendiri dihitung kosong.
+func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date string, hours int, except string) (Availability, error) {
 	space, err := s.fetchSpace(ctx, spaceID)
 	if err != nil {
 		return Availability{}, err
@@ -261,7 +272,7 @@ func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date strin
 	if err := room.CheckDuration(hours); err != nil {
 		return Availability{}, RuleError{err.Error()}
 	}
-	slots, err := s.slots(ctx, []models.SpaceRules{room}, date, hours)
+	slots, err := s.slots(ctx, []models.SpaceRules{room}, date, hours, except)
 	if err != nil {
 		return Availability{}, err
 	}
@@ -278,7 +289,7 @@ func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date strin
 
 // AvailableSpaces mengembalikan ID yang masih punya minimal satu slot kosong pada date. space-service mengirim satu entri per room, dengan ID room.
 func (s *Bookings) AvailableSpaces(ctx context.Context, spaces []models.SpaceRules, date string, hours int) ([]string, error) {
-	slots, err := s.slots(ctx, spaces, date, hours)
+	slots, err := s.slots(ctx, spaces, date, hours, "")
 	if err != nil {
 		return nil, err
 	}
@@ -291,7 +302,7 @@ func (s *Bookings) AvailableSpaces(ctx context.Context, spaces []models.SpaceRul
 	return ids, nil
 }
 
-func (s *Bookings) slots(ctx context.Context, spaces []models.SpaceRules, date string, hours int) (map[string][]models.SlotOption, error) {
+func (s *Bookings) slots(ctx context.Context, spaces []models.SpaceRules, date string, hours int, except string) (map[string][]models.SlotOption, error) {
 	day, err := time.Parse(time.DateOnly, date)
 	if err != nil {
 		return nil, RuleError{"date harus berformat YYYY-MM-DD"}
@@ -301,7 +312,7 @@ func (s *Bookings) slots(ctx context.Context, spaces []models.SpaceRules, date s
 		ids[i] = sp.ID
 	}
 	// Rentang dilebihkan supaya mencakup semua zona waktu dan slot yang melewati tengah malam.
-	busy, err := s.repo.Busy(ctx, ids, day.AddDate(0, 0, -1), day.Add(48*time.Hour+models.MaxDurationHours*time.Hour))
+	busy, err := s.repo.Busy(ctx, ids, day.AddDate(0, 0, -1), day.Add(48*time.Hour+models.MaxDurationHours*time.Hour), except)
 	if err != nil {
 		return nil, err
 	}

@@ -15,7 +15,7 @@ import zh from "../messages/zh.json";
 import regionAU from "./fixtures/region-AU.json";
 import regionGlobal from "./fixtures/region-global.json";
 import regionJP from "./fixtures/region-JP.json";
-import type { Availability, Price, Session, Space } from "@/lib/types";
+import type { Availability, MyBooking, Price, Session, Space } from "@/lib/types";
 
 /** Router palsu yang dipakai semua komponen di test. */
 export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
@@ -82,6 +82,9 @@ export const space: Space = {
   min_duration_hours: 1,
   buffer_minutes: 0,
   duration_step_hours: 1,
+  reschedule_deadline_days: 1,
+  cancel_free_days_before: 3,
+  late_cancel_penalty_percent: 50,
   location_city: "Jakarta",
   address: "Jl. Uji 1",
   country: "ID",
@@ -105,6 +108,34 @@ export const space: Space = {
   latitude: -6.2615,
   longitude: 106.8106,
   google_maps_url: "",
+};
+
+/** Booking lunas 2 jam yang masih jauh: bebas denda dan bisa dipindah. */
+export const booking: MyBooking = {
+  id: "b1",
+  space_id: "s1",
+  room_id: "r1",
+  space_title: "Ruang Gema",
+  space_slug: "ruang-gema",
+  space_address: "Jl. Uji 1, Jakarta",
+  space_available: true,
+  start_time: "2030-01-07T02:00:00Z",
+  end_time: "2030-01-07T04:00:00Z",
+  duration_hours: 2,
+  total_price: 393500,
+  currency: "IDR",
+  timezone: "Asia/Jakarta",
+  invoice_number: "INV-ID-202612-0001",
+  status: "CONFIRMED",
+  cancellation: null,
+  reschedule_deadline_days: 1,
+  cancel_free_days_before: 3,
+  late_cancel_penalty_percent: 50,
+  can_reschedule: true,
+  cancel_quote: { days_before: 10, is_late: false, cancel_penalty_amount: 0, refund_amount: 350000, admin_fee_amount: 5000, tax_amount: 38500 },
+  reschedule_count: 0,
+  cancel_penalty_amount: 0,
+  refund_amount: 0,
 };
 
 // 02.00 UTC adalah 09.00 WIB.

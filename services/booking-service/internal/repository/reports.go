@@ -11,10 +11,23 @@ import (
 
 // Bulan laporan mengikuti tanggal setempat di kota space, sama dengan bulan di nomor invoice. Syarat paid_at tanpa zona hanya
 // supaya indeksnya terpakai. $1 dan $2 adalah awal bulan ini dan bulan berikutnya, $3 pemilik space; kosong berarti semua.
+//
+// kept menyisakan uang yang benar-benar diterima. Untuk booking yang batal: harga sewa dan diskonnya hilang, sedangkan biaya admin dan
+// pajaknya adalah bagian pembayaran yang tidak dikembalikan dan bukan denda.
 const reportRows = `WITH paid AS (` + paidRows + `
 	AND b.paid_at >= $1::timestamp - interval '1 day' AND b.paid_at < $2::timestamp + interval '1 day'
 	AND b.paid_at AT TIME ZONE b.timezone >= $1::timestamp AND b.paid_at AT TIME ZONE b.timezone < $2::timestamp
-	AND ($3::text = '' OR b.owner_id::text = $3::text)) `
+	AND ($3::text = '' OR b.owner_id::text = $3::text)),
+	kept AS (
+		SELECT *, status = 'CANCELLED' AS gone, total_paid_amount - refund_amount AS paid_kept,
+		       CASE WHEN status = 'CANCELLED' THEN 0 ELSE subtotal_amount END AS rent,
+		       CASE WHEN status <> 'CANCELLED' AND voucher_funded_by = 'admin' THEN discount_amount ELSE 0 END AS platform_discount,
+		       CASE WHEN status <> 'CANCELLED' AND voucher_funded_by = 'spaceowner' THEN discount_amount ELSE 0 END AS owner_discount,
+		       CASE WHEN status = 'CANCELLED' THEN least(admin_fee_amount, total_paid_amount - refund_amount - cancel_penalty_amount)
+		            ELSE admin_fee_amount END AS fee,
+		       CASE WHEN status = 'CANCELLED' THEN greatest(total_paid_amount - refund_amount - cancel_penalty_amount - admin_fee_amount, 0)
+		            ELSE tax_amount END AS tax
+		FROM paid) `
 
 func reportArgs(ownerID string, month time.Time) []any {
 	first := time.Date(month.Year(), month.Month(), 1, 0, 0, 0, 0, time.UTC)
@@ -23,18 +36,10 @@ func reportArgs(ownerID string, month time.Time) []any {
 
 func (r *Bookings) ReportTotals(ctx context.Context, ownerID string, month time.Time) ([]models.ReportTotals, error) {
 	rows, err := r.pool.Query(ctx, reportRows+`
-		SELECT currency, count(*) FILTER (WHERE kept),
-		       COALESCE(sum(subtotal_amount) FILTER (WHERE kept), 0)::bigint,
-		       COALESCE(sum(discount_amount) FILTER (WHERE kept AND voucher_funded_by = 'admin'), 0)::bigint,
-		       COALESCE(sum(discount_amount) FILTER (WHERE kept AND voucher_funded_by = 'spaceowner'), 0)::bigint,
-		       COALESCE(sum(admin_fee_amount) FILTER (WHERE kept), 0)::bigint,
-		       COALESCE(sum(tax_amount) FILTER (WHERE kept), 0)::bigint,
-		       COALESCE(sum(total_paid_amount) FILTER (WHERE kept), 0)::bigint,
-		       COALESCE(sum(commission_amount) FILTER (WHERE kept), 0)::bigint,
-		       COALESCE(sum(owner_net_amount) FILTER (WHERE kept), 0)::bigint,
-		       count(*) FILTER (WHERE NOT kept),
-		       COALESCE(sum(total_paid_amount) FILTER (WHERE NOT kept), 0)::bigint
-		FROM (SELECT *, payout <> 'REFUNDED' AS kept FROM paid) x GROUP BY currency ORDER BY currency`, reportArgs(ownerID, month)...)
+		SELECT currency, count(*) FILTER (WHERE NOT gone), sum(rent)::bigint, sum(platform_discount)::bigint, sum(owner_discount)::bigint,
+		       sum(fee)::bigint, sum(tax)::bigint, sum(paid_kept)::bigint, sum(commission_amount)::bigint, sum(cancel_penalty_amount)::bigint,
+		       sum(owner_net_amount)::bigint, count(*) FILTER (WHERE gone), sum(refund_amount)::bigint
+		FROM kept GROUP BY currency ORDER BY currency`, reportArgs(ownerID, month)...)
 	if err != nil {
 		return nil, err
 	}
@@ -44,12 +49,10 @@ func (r *Bookings) ReportTotals(ctx context.Context, ownerID string, month time.
 // ReportRows mengurutkan dari yang terbaru. limit 0 berarti semuanya.
 func (r *Bookings) ReportRows(ctx context.Context, ownerID string, month time.Time, limit int) ([]models.ReportRow, error) {
 	rows, err := r.pool.Query(ctx, reportRows+`
-		SELECT id::text, COALESCE(invoice_number, ''), paid_at, space_title, currency, timezone, subtotal_amount,
-		       CASE WHEN voucher_funded_by = 'admin' THEN discount_amount ELSE 0 END,
-		       CASE WHEN voucher_funded_by = 'spaceowner' THEN discount_amount ELSE 0 END,
-		       admin_fee_amount, (tax_rate * 100)::bigint, tax_amount, total_paid_amount,
-		       (commission_rate * 100)::bigint, commission_amount, owner_net_amount, payout
-		FROM paid ORDER BY paid_at DESC, id LIMIT NULLIF($4::int, 0)`, append(reportArgs(ownerID, month), limit)...)
+		SELECT id::text, COALESCE(invoice_number, ''), paid_at, space_title, currency, timezone, rent, platform_discount, owner_discount,
+		       fee, (tax_rate * 100)::bigint, tax, paid_kept, (commission_rate * 100)::bigint, commission_amount,
+		       cancel_penalty_amount, owner_net_amount, refund_amount, gone, payout
+		FROM kept ORDER BY paid_at DESC, id LIMIT NULLIF($4::int, 0)`, append(reportArgs(ownerID, month), limit)...)
 	if err != nil {
 		return nil, err
 	}

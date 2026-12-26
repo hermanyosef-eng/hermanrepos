@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"regexp"
 	"os"
 	"os/signal"
 	"strconv"
@@ -95,6 +96,7 @@ func main() {
 			"/kyc", "/admin/kyc", "/banks", "/bank-accounts", "/config")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
+		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers")
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
@@ -274,9 +276,14 @@ func isNewTicket(r *http.Request) bool {
 	return r.Method == http.MethodPost && r.URL.Path == "/api/v1/tickets"
 }
 
+var calendarFeed = regexp.MustCompile(`^/rooms/[^/]+/calendar\.ics$`)
+
 func isPrivate(r *http.Request) bool {
 	p := strings.TrimPrefix(r.URL.Path, "/api/v1")
 	if r.Method == http.MethodPost && p == "/bookings/calculate" { // Hanya menghitung harga.
+		return false
+	}
+	if r.Method == http.MethodGet && calendarFeed.MatchString(p) { // Dibuka aplikasi kalender; booking-service memeriksa token di URL.
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/cancellations", "/users", "/provider", "/owner", "/vouchers", "/admin",

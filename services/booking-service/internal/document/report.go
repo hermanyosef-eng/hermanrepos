@@ -23,12 +23,13 @@ type column struct {
 var (
 	colDate    = column{key: "date", width: 1.5, text: func(r models.ReportRow) string { return local(r.PaidAt, r.Timezone).Format(time.DateOnly) }}
 	colInvoice = column{key: "invoice", width: 2.6, text: func(r models.ReportRow) string { return r.InvoiceNumber }}
-	colSpace   = column{key: "space", width: 3, text: func(r models.ReportRow) string { return r.SpaceTitle }}
-	colGross   = column{key: "gross", width: 1.7, amount: func(r models.ReportRow) int64 { return r.Subtotal }, total: func(t models.ReportTotals) int64 { return t.Subtotal }}
+	colSpace   = column{key: "space", width: 2.6, text: func(r models.ReportRow) string { return r.SpaceTitle }}
+	colGross   = column{key: "gross", width: 2.1, amount: func(r models.ReportRow) int64 { return r.Subtotal }, total: func(t models.ReportTotals) int64 { return t.Subtotal }}
 	colOwner   = column{key: "ownerDiscount", width: 1.7, amount: func(r models.ReportRow) int64 { return r.OwnerDiscount }, total: func(t models.ReportTotals) int64 { return t.OwnerDiscount }}
 	colSubsidy = column{key: "subsidy", width: 1.7, amount: func(r models.ReportRow) int64 { return r.PlatformDiscount }, total: func(t models.ReportTotals) int64 { return t.PlatformDiscount }}
 	colRate    = column{key: "rate", width: 1.1, text: func(r models.ReportRow) string { return r.CommissionRate.String() + "%" }}
 	colFee     = column{key: "commission", width: 1.7, amount: func(r models.ReportRow) int64 { return r.Commission }, total: func(t models.ReportTotals) int64 { return t.Commission }}
+	colPenalty = column{key: "penalty", width: 1.5, amount: func(r models.ReportRow) int64 { return r.Penalty }, total: func(t models.ReportTotals) int64 { return t.Penalty }}
 	colNet     = column{key: "net", width: 1.7, amount: func(r models.ReportRow) int64 { return r.OwnerNet }, total: func(t models.ReportTotals) int64 { return t.OwnerNet }}
 	colAdmin   = column{key: "adminFee", width: 1.5, amount: func(r models.ReportRow) int64 { return r.AdminFee }, total: func(t models.ReportTotals) int64 { return t.AdminFee }}
 	colTax     = column{key: "tax", width: 1.5, amount: func(r models.ReportRow) int64 { return r.Tax }, total: func(t models.ReportTotals) int64 { return t.Tax }}
@@ -38,9 +39,9 @@ var (
 // columnsFor: owner tidak melihat biaya admin dan subsidi, karena keduanya bukan uangnya.
 func columnsFor(admin bool) []column {
 	if admin {
-		return []column{colDate, colInvoice, colSpace, colGross, colSubsidy, colOwner, colFee, colAdmin, colTax, colPaid}
+		return []column{colDate, colInvoice, colSpace, colGross, colSubsidy, colOwner, colFee, colPenalty, colAdmin, colTax, colPaid}
 	}
-	return []column{colDate, colInvoice, colSpace, colGross, colOwner, colRate, colFee, colNet, colTax}
+	return []column{colDate, colInvoice, colSpace, colGross, colOwner, colRate, colFee, colPenalty, colNet, colTax}
 }
 
 // safeCell mencegah nama space seperti "=HYPERLINK(...)" dijalankan sebagai rumus saat CSV dibuka di spreadsheet.
@@ -51,9 +52,18 @@ func safeCell(s string) string {
 	return s
 }
 
-func refunded(r models.ReportRow) bool { return r.PayoutStatus == models.PayoutRefunded }
+// statusLabel dipakai laporan dan invoice.
+func statusLabel(cancelled bool, penalty int64) string {
+	switch {
+	case !cancelled:
+		return "statusPaid"
+	case penalty > 0:
+		return "statusCancelled"
+	}
+	return "statusRefunded"
+}
 
-// CSV memuat angka polos tanpa pemisah ribuan. Baris TOTAL di akhir tidak menghitung booking yang di-refund.
+// CSV memuat angka polos tanpa pemisah ribuan. Baris TOTAL di akhir adalah jumlah semua baris di atasnya.
 func CSV(r models.Report, admin bool, lang string) ([]byte, error) {
 	w, cols := words{lang}, columnsFor(admin)
 	return render(func(out *bytes.Buffer) error {
@@ -73,11 +83,7 @@ func CSV(r models.Report, admin bool, lang string) ([]byte, error) {
 					line = append(line, safeCell(col.text(row)))
 				}
 			}
-			status := "statusPaid"
-			if refunded(row) {
-				status = "statusRefunded"
-			}
-			_ = c.Write(append(line, row.Currency, row.TaxRate.String()+"%", w.t(status)))
+			_ = c.Write(append(line, row.Currency, row.TaxRate.String()+"%", w.t(statusLabel(row.Cancelled, row.Penalty))))
 		}
 		for _, t := range r.Totals {
 			line := []string{}
@@ -166,14 +172,14 @@ func PDF(r models.Report, admin bool, lang string, now time.Time) ([]byte, error
 			head()
 		}
 		s := cell
-		if refunded(row) {
+		if row.Cancelled {
 			s.color = muted
 		}
 		draw(s, func(c column) string {
 			if c.amount != nil {
 				return p.money(c.amount(row), row.Currency)
 			}
-			if c.key == "invoice" && refunded(row) {
+			if c.key == "invoice" && row.Cancelled {
 				return c.text(row) + " *"
 			}
 			return c.text(row)

@@ -57,6 +57,7 @@ const selectSpace = `
 	       ` + available + `, s.latitude, s.longitude, s.google_maps_url, s.approved_at,
 	       COALESCE(s.country, 'ID'), COALESCE(s.province_state, ''), COALESCE(s.regency_district, ''), COALESCE(s.subdistrict, ''),
 	       COALESCE(s.postal_code, ''), COALESCE(s.po_box, ''),
+	       s.reschedule_deadline_days, s.cancel_free_days_before, s.late_cancel_penalty_percent::float8,
 	       COALESCE((SELECT json_agg(json_build_object('id', r.id, 'space_id', r.space_id, 'name', r.name, 'category', r.category,
 	                 'description', COALESCE(r.description, ''), 'area_sqm', r.area_sqm, 'capacity', r.capacity,
 	                 'price_per_hour', r.price_per_hour, 'min_duration_hours', r.min_duration_hours,
@@ -70,7 +71,8 @@ func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 		&s.Description, &s.AreaSqm, &s.MaxCapacity, &s.PricePerHour, &s.MinDurationHours, &s.DurationStepHours, &s.BufferMinutes,
 		&s.LocationCity, &s.Address, &s.IsActive, &s.CreatedAt, &s.Media, &s.Timezone, &s.OperatingHours, &s.IsAvailable,
 		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
-		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox, &s.Rooms)
+		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox,
+		&s.RescheduleDeadlineDays, &s.CancelFreeDaysBefore, &s.LateCancelPenaltyPercent, &s.Rooms)
 	s.Currency = models.Currency(s.Country)
 	return s, err
 }
@@ -191,13 +193,13 @@ func (r *Repo) CreateSpace(ctx context.Context, providerID, slug string, active 
 			INSERT INTO spaces (provider_id, category_id, title, slug, description, area_sqm, max_capacity, price_per_hour,
 			                    min_duration_hours, duration_step_hours, location_city, address, is_active, timezone, buffer_minutes,
 			                    latitude, longitude, google_maps_url, country, province_state, regency_district, subdistrict,
-			                    postal_code, po_box, approved_at)
+			                    postal_code, po_box, approved_at, reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, NULLIF($20, ''),
-			        NULLIF($21, ''), NULLIF($22, ''), NULLIF($23, ''), NULLIF($24, ''), CASE WHEN $13 THEN now() END) RETURNING id::text`,
+			        NULLIF($21, ''), NULLIF($22, ''), NULLIF($23, ''), NULLIF($24, ''), CASE WHEN $13 THEN now() END, $25, $26, $27::float8) RETURNING id::text`,
 			providerID, in.CategoryID, in.Title, slug, in.Description, in.AreaSqm, in.MaxCapacity, in.PricePerHour,
 			in.MinDurationHours, in.DurationStepHours, in.LocationCity, in.Address, active, in.Timezone, in.BufferMinutes,
 			in.Latitude, in.Longitude, in.GoogleMapsURL, in.Country, in.ProvinceState, in.RegencyDistrict, in.Subdistrict,
-			in.PostalCode, in.POBox).Scan(&id); err != nil {
+			in.PostalCode, in.POBox, in.RescheduleDeadlineDays, in.CancelFreeDaysBefore, in.LateCancelPenaltyPercent).Scan(&id); err != nil {
 			return err
 		}
 		batch := &pgx.Batch{}
@@ -222,12 +224,13 @@ func (r *Repo) UpdateSpace(ctx context.Context, id, providerID string, in models
 			                  min_duration_hours = $9, duration_step_hours = $10, location_city = $11, address = $12, timezone = $13,
 			                  buffer_minutes = $14, latitude = $15, longitude = $16, google_maps_url = $17, country = $18,
 			                  province_state = NULLIF($19, ''), regency_district = NULLIF($20, ''), subdistrict = NULLIF($21, ''),
-			                  postal_code = NULLIF($22, ''), po_box = NULLIF($23, '')
+			                  postal_code = NULLIF($22, ''), po_box = NULLIF($23, ''), reschedule_deadline_days = $24,
+			                  cancel_free_days_before = $25, late_cancel_penalty_percent = $26::float8
 			WHERE id = $1 AND provider_id = $2`,
 			id, providerID, in.CategoryID, in.Title, in.Description, in.AreaSqm, in.MaxCapacity, in.PricePerHour,
 			in.MinDurationHours, in.DurationStepHours, in.LocationCity, in.Address, in.Timezone, in.BufferMinutes,
 			in.Latitude, in.Longitude, in.GoogleMapsURL, in.Country, in.ProvinceState, in.RegencyDistrict, in.Subdistrict,
-			in.PostalCode, in.POBox)
+			in.PostalCode, in.POBox, in.RescheduleDeadlineDays, in.CancelFreeDaysBefore, in.LateCancelPenaltyPercent)
 		if err != nil {
 			return err
 		}

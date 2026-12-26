@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { InactiveButton } from "@/components/InactiveButton";
+import { PolicyNote } from "@/components/PolicyNote";
 import { PriceSummary } from "@/components/PriceSummary";
 import { RoomSelector } from "@/components/RoomSelector";
 import { SlotPicker } from "@/components/SlotPicker";
@@ -38,7 +39,7 @@ export function BookingPicker({ space }: { space: Space }) {
   const t = useTranslations();
   const f = useFormat();
   const booking = useBooking(space, `/spaces/${space.slug}`);
-  const { room, today, date, hours, slot, durations, refreshKey, error, blocked, pickRoom, pickDate, pickHours, pickSlot, book, canBook, action } = booking;
+  const { room, earliest, date, hours, slot, durations, refreshKey, error, blocked, pickRoom, pickDate, pickHours, pickSlot, book, canBook, action } = booking;
 
   return (
     <section aria-label={t("booking.label")} className="glass-panel grid gap-5 p-6 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
@@ -50,7 +51,7 @@ export function BookingPicker({ space }: { space: Space }) {
           <input
             type="date"
             value={date}
-            min={today}
+            min={earliest}
             onChange={(e) => e.target.value && pickDate(e.target.value)}
             className="glass-input"
           />
@@ -77,6 +78,7 @@ export function BookingPicker({ space }: { space: Space }) {
         </p>
       )}
       <PriceSummary booking={booking} currency={space.currency} />
+      <PolicyNote policy={space} />
       {blocked && <p>{blocked}</p>}
       <FormError error={error} />
       <button type="button" className="btn" disabled={!canBook} onClick={book}>

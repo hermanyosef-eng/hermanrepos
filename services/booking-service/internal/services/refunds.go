@@ -15,8 +15,10 @@ const refundRetry = time.Minute
 // Saldo dan booking ada di database berbeda, jadi urutannya: persetujuan tersimpan dulu, dan refund yang gagal
 // masuk diulang oleh Maintain. auth-service menolak booking yang sama dua kali, jadi pengulangan aman.
 func (s *Bookings) creditRefund(ctx context.Context, r models.Refund) error {
-	if _, err := s.pay.Refund(ctx, r); err != nil {
-		return err
+	if r.Amount > 0 {
+		if _, err := s.pay.Refund(ctx, r); err != nil {
+			return err
+		}
 	}
 	first, err := s.repo.MarkRefundCredited(ctx, r.CancellationID)
 	if err == nil && first {

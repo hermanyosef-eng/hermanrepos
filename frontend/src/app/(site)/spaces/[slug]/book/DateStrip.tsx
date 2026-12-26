@@ -9,19 +9,19 @@ import type { OperatingHours } from "@/lib/types";
 const DAYS_SHOWN = 14;
 
 interface Props {
-  /** Kosong sampai komponen terpasang di browser. */
-  today: string;
+  /** Tanggal pertama yang bisa dibooking; kosong sampai komponen terpasang di browser. */
+  earliest: string;
   value: string;
   hours: OperatingHours[];
   timezone: string;
   onChange: (date: string) => void;
 }
 
-/** Dua minggu ke depan dalam satu baris. Tanggal yang lebih jauh dibuka lewat kalender bawaan perangkat. */
-export function DateStrip({ today, value, hours, timezone, onChange }: Props) {
+/** Hari ini dan dua minggu ke depan dalam satu baris. Hari ini tampil tetapi tidak bisa dipilih. Tanggal yang lebih jauh dibuka lewat kalender bawaan perangkat. */
+export function DateStrip({ earliest, value, hours, timezone, onChange }: Props) {
   const t = useTranslations();
   const f = useFormat();
-  const days = today ? Array.from({ length: DAYS_SHOWN }, (_, i) => dateIn(timezone, i)) : [];
+  const days = earliest ? Array.from({ length: DAYS_SHOWN + 1 }, (_, i) => dateIn(timezone, i)) : [];
   return (
     <div role="radiogroup" aria-labelledby="date-label" className="min-w-0">
       <div className="flex items-center justify-between gap-3">
@@ -35,7 +35,7 @@ export function DateStrip({ today, value, hours, timezone, onChange }: Props) {
             type="date"
             aria-label={t("booking.otherDate")}
             value={value}
-            min={today}
+            min={earliest}
             onClick={(e) => e.currentTarget.showPicker?.()}
             onChange={(e) => e.target.value && onChange(e.target.value)}
             className="absolute inset-0 size-full cursor-pointer opacity-0"
@@ -44,7 +44,8 @@ export function DateStrip({ today, value, hours, timezone, onChange }: Props) {
       </div>
       <div className="no-scrollbar -mx-5 mt-3 flex min-h-20 snap-x scroll-px-5 gap-1 overflow-x-auto px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8">
         {days.map((d) => {
-          const closed = !hoursOn(hours, d);
+          const early = d < earliest;
+          const closed = early || !hoursOn(hours, d);
           return (
             <label
               key={d}
@@ -57,7 +58,7 @@ export function DateStrip({ today, value, hours, timezone, onChange }: Props) {
                 checked={d === value}
                 disabled={closed}
                 onChange={() => onChange(d)}
-                aria-label={closed ? t("booking.dateClosed", { date: f.longDate(d) }) : f.longDate(d)}
+                aria-label={early ? t("booking.dateEarly", { date: f.longDate(d) }) : closed ? t("booking.dateClosed", { date: f.longDate(d) }) : f.longDate(d)}
                 className="peer absolute inset-0 opacity-0"
               />
               <span aria-hidden className="text-sm whitespace-nowrap text-zinc-500 rtl:text-xs dark:text-zinc-400">

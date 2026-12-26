@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { BookingFlow } from "@/app/(site)/spaces/[slug]/book/BookingFlow";
+import { dateIn } from "@/lib/hours";
 import { availability, price, render, router, space, stubApi } from "./helpers";
 
 test("hari tutup tidak bisa dipilih dan tanggal awal jatuh di hari buka", async () => {
@@ -9,6 +10,13 @@ test("hari tutup tidak bisa dipilih dan tanggal awal jatuh di hari buka", async 
   render(<BookingFlow space={space} />); // Hanya buka hari Senin.
   expect(await screen.findByRole("radio", { checked: true, name: /^Senin/ })).toBeEnabled();
   for (const day of screen.getAllByRole("radio", { name: /, tutup$/ })) expect(day).toBeDisabled();
+  // Tidak ada booking di hari yang sama.
+  const [today, tomorrow] = screen.getAllByRole("radio", { name: /\d/ });
+  expect(today).toHaveAttribute("value", dateIn(space.timezone));
+  expect(today).toBeDisabled();
+  expect(today).toHaveAccessibleName(/booking paling cepat untuk besok$/);
+  expect(tomorrow).toHaveAttribute("value", dateIn(space.timezone, 1));
+  expect(screen.getByLabelText("Pilih tanggal lain")).toHaveAttribute("min", dateIn(space.timezone, 1));
 });
 
 test("mengganti durasi mengosongkan jam, memilih jam menampilkan total", async () => {

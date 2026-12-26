@@ -243,7 +243,6 @@
     "openHours": "Ouvert {hours} {zone}",
     "slot": "Début à {time}",
     "slotStatus": "Début à {time}, {status}",
-    "reasonPAST": "déjà passé",
     "reasonOUTSIDE_HOURS": "dépasse l’heure de fermeture",
     "reasonBOOKED": "déjà réservé",
     "loading": "Chargement des horaires…",
@@ -271,7 +270,9 @@
     "perHour": "par heure",
     "backTo": "Retour à {space}",
     "ownSpace": "C’est ton propre espace, tu ne peux pas le réserver.",
-    "totalFor": "total pour {count, plural, one {# heure} other {# heures}}"
+    "totalFor": "total pour {count, plural, one {# heure} other {# heures}}",
+    "reasonPAST": "réservable à partir de demain",
+    "dateEarly": "{date}, réservable à partir de demain"
   },
   "bookings": {
     "title": "Mes réservations",
@@ -291,11 +292,15 @@
     "reason": "Motif : {reason}",
     "again": "Réserver à nouveau",
     "againAria": "Réserver à nouveau {space}",
-    "cancelByOwner": "La réservation est annulée une fois que le propriétaire accepte. D’ici là, ton créneau reste bloqué.",
-    "cancelByAdmin": "Cet espace est inactif, un admin va donc décider. D’ici là, ton créneau reste bloqué.",
     "cancelAPPROVED": "Annulation approuvée. Le paiement revient sur ton solde.",
-    "receipt": "Télécharger le reçu (PDF)",
-    "receiptAria": "Télécharger le reçu (PDF) pour {space}"
+    "statusRESCHEDULED": "Reportée",
+    "invoice": "Télécharger la facture (PDF)",
+    "invoiceAria": "Télécharger la facture (PDF) pour {space}",
+    "google": "Ajouter à Google Agenda",
+    "googleAria": "Ajouter {space} à Google Agenda",
+    "icsAria": "Télécharger le fichier d’agenda (.ics) pour {space}",
+    "refunded": "Remboursé sur ton solde : {amount}",
+    "penalized": "Pénalité d’annulation tardive : {amount}"
   },
   "cancellation": {
     "title": "Annuler la réservation de {space} ?",
@@ -311,7 +316,20 @@
     "decline": "Refuser",
     "declineAria": "Refuser l’annulation de {space}",
     "approved": "Annulation de {space} acceptée. La réservation est annulée.",
-    "declined": "Annulation de {space} refusée. La réservation est maintenue."
+    "declined": "Annulation de {space} refusée. La réservation est maintenue.",
+    "open": "Annuler la réservation",
+    "openAria": "Annuler la réservation de {space}",
+    "free": "Tu peux encore annuler sans pénalité.",
+    "late": "L’annulation gratuite s’arrêtait {count, plural, one {# jour} other {# jours}} avant la réservation.",
+    "paid": "Tu as payé",
+    "adminFee": "Frais de gestion",
+    "tax": "Taxe",
+    "nonRefundable": "Non remboursable",
+    "penalty": "Pénalité d’annulation tardive",
+    "penaltyNote": "{percent} du loyer, versés au propriétaire",
+    "refund": "Remboursement sur ton solde",
+    "keep": "Garder la réservation",
+    "done": "La réservation de {space} est annulée. {amount} sont de retour sur ton solde."
   },
   "auth": {
     "country": "Pays du compte",
@@ -533,7 +551,8 @@
     "tab-vouchers": "Bons de réduction",
     "tab-finance": "Finances et taxes",
     "revenue": "Revenu net",
-    "revenueNote": "Après commission, hors remboursements"
+    "revenueNote": "Après commission, hors remboursements",
+    "cancelledByCustomer": "Annulée par le client"
   },
   "spaces": {
     "countryLocked": "Verrouillé sur le pays de ton compte ({country}). Un espace dans un autre pays ? Crée un nouveau compte pour ce pays.",
@@ -900,7 +919,12 @@
     "VOUCHER_ZERO": "Ce bon ramènerait le total à zéro, il ne peut pas être utilisé ici.",
     "VOUCHER_CODE_TAKEN": "Ce code existe déjà. Choisissez-en un autre.",
     "TIERS_CHANGED": "Un autre admin vient de modifier les paliers. Rechargez la page.",
-    "BOOKING_UNPAID": "Le reçu est disponible une fois la réservation payée."
+    "BOOKING_TOO_SOON": "Réservation possible à partir de demain. Choisis une autre date.",
+    "RESCHEDULE_TOO_LATE": "Le délai de report de cette réservation est dépassé.",
+    "BOOKING_NOT_CHANGEABLE": "Seules les réservations payées et pas encore commencées peuvent être modifiées.",
+    "BOOKING_CHANGED": "Les détails de cette réservation viennent de changer. Vérifie-les avant de continuer.",
+    "CALENDAR_UNAVAILABLE": "Le fichier d’agenda n’existe que pour les réservations actives.",
+    "BOOKING_UNPAID": "La facture est disponible une fois la réservation payée."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -992,7 +1016,11 @@
     "voucherSpace": "Cet espace n’est pas dans votre compte",
     "tierRows": "Il faut 1 à 10 paliers, à partir d’un revenu de 0",
     "tierOrder": "Chaque palier doit commencer plus haut que le précédent",
-    "tierRate": "La commission doit être de 10 à 25 % et ne pas augmenter d’un palier à l’autre"
+    "tierRate": "La commission doit être de 10 à 25 % et ne pas augmenter d’un palier à l’autre",
+    "rescheduleRange": "La limite de report doit être de 1 à 60 jours avant",
+    "freeCancelRange": "L’annulation gratuite doit être de 0 à 60 jours avant",
+    "penaltyRange": "La pénalité doit être de 0 à 100 %",
+    "sameSchedule": "Choisis un horaire différent de l’actuel"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1337,12 +1365,55 @@
     "transactions": "Transactions",
     "empty": "Aucune réservation payée ce mois-ci.",
     "partial": "Affichage des {shown} dernières réservations sur {total}. Le fichier les contient toutes.",
-    "refundNote": "{count, plural, one {# réservation remboursée} other {# réservations remboursées}} ({amount}), hors total ci-dessus.",
     "note": "La taxe est calculée sur la location après remise. Vérifiez les règles fiscales locales avant de déclarer.",
     "currentTier": "Palier actuel : {rate}",
     "revenue30": "{amount} sur les 30 derniers jours",
     "tierProgress": "Progression vers le palier suivant",
     "nextTier": "Encore {amount} et votre commission passe à {rate}.",
-    "topTier": "Vous avez déjà la commission la plus basse."
+    "topTier": "Vous avez déjà la commission la plus basse.",
+    "penalty": "Pénalité d’annulation",
+    "penaltyIncluded": "Dont {amount} de pénalités",
+    "cancelled": "Annulée",
+    "refundNote": "{count, plural, one {# réservation annulée} other {# réservations annulées}}, {amount} remboursés. Seul le montant conservé est compté ci-dessus."
+  },
+  "reschedule": {
+    "open": "Reporter",
+    "openAria": "Reporter {space}",
+    "closed": "Le report était possible jusqu’à {count, plural, one {# jour} other {# jours}} avant la réservation.",
+    "inactive": "Cet espace est inactif, le report n’est pas possible.",
+    "title": "Reporter {space}",
+    "current": "Horaire actuel : {time}",
+    "note": "La salle, le prix et la durée ({count, plural, one {# heure} other {# heures}}) ne changent pas.",
+    "submit": "Déplacer la réservation",
+    "done": "{space} est reportée : {time}."
+  },
+  "policy": {
+    "title": "Report et annulation",
+    "lead": "Réservation possible à partir de demain.",
+    "reschedule": "Report possible jusqu’à {count, plural, one {# jour} other {# jours}} avant.",
+    "cancel": "Annulation gratuite jusqu’à {count, plural, one {# jour} other {# jours}} avant. Ensuite, {percent} du loyer sont retenus.",
+    "cancelFree": "Annulation sans pénalité à tout moment avant le début.",
+    "fees": "Les frais de gestion et la taxe ne sont pas remboursés.",
+    "existing": "Les réservations existantes gardent les règles en vigueur à la réservation.",
+    "label-reschedule_deadline_days": "Limite de report (jours avant)",
+    "hint-reschedule_deadline_days": "1 : le client peut reporter jusqu’à la veille.",
+    "label-cancel_free_days_before": "Annulation gratuite (jours avant)",
+    "hint-cancel_free_days_before": "Par exemple 3 ou 1. Passé ce délai, la pénalité ci-dessous s’applique.",
+    "label-late_cancel_penalty_percent": "Pénalité d’annulation tardive (%)",
+    "hint-late_cancel_penalty_percent": "De 0 à 100. La pénalité revient en totalité au propriétaire."
+  },
+  "calendar": {
+    "copy": "Copier l’URL iCal",
+    "copyAria": "Copier l’URL iCal de {name}",
+    "title": "Synchroniser l’agenda de {name}",
+    "url": "URL iCal",
+    "copied": "URL copiée.",
+    "copyManually": "Ton navigateur a bloqué la copie. Sélectionne l’URL ci-dessus et copie-la.",
+    "google": "Google Agenda : Autres agendas, À partir de l’URL, puis colle.",
+    "apple": "Calendrier Apple : Fichier, Nouvel abonnement à un calendrier, puis colle.",
+    "private": "Toute personne ayant cette URL voit les créneaux réservés, mais pas les noms. En cas de fuite, crée une nouvelle URL.",
+    "copyAgain": "Copier l’URL",
+    "rotate": "Créer une nouvelle URL",
+    "rotated": "L’ancienne URL ne fonctionne plus."
   }
 }

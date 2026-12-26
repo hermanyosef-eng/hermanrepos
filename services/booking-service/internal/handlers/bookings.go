@@ -30,10 +30,8 @@ type Handler struct {
 
 func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	h := &Handler{svc, cfg.Region.DefaultLocale, time.UTC}
-	if zones := cfg.Region.Enabled()[0].Timezones; len(zones) > 0 {
-		if loc, err := time.LoadLocation(zones[0].Value); err == nil {
-			h.home = loc
-		}
+	if loc, err := time.LoadLocation(cfg.Region.Timezone); err == nil {
+		h.home = loc
 	}
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "booking-service"})
@@ -46,7 +44,12 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g.POST("/calculate", h.calculate)
 	g.GET("/me", customer, h.mine)
 	g.GET("/:id/receipt", member, validID, h.receipt)
+	g.GET("/:id/calendar.ics", member, validID, h.calendar)
+	g.POST("/:id/reschedule", customer, validID, h.reschedule)
+	g.POST("/:id/cancel", customer, validID, h.cancel)
 	g.POST("/:id/cancel-request", member, validID, h.requestCancel)
+	// Dibuka Google dan Apple Calendar tanpa login; pengamannya token di URL.
+	r.GET("/api/v1/rooms/:id/calendar.ics", validID, h.roomFeed)
 	r.POST("/api/v1/cancellations/:id/respond", member, validID, h.respondCancel)
 
 	owner := r.Group("/api/v1/owner", middleware.Owner(cfg.JWTSecret))
@@ -114,6 +117,8 @@ func failBooking(c *gin.Context, err error) {
 	switch {
 	case errors.As(err, &rule):
 		response.Fail(c, http.StatusUnprocessableEntity, "BOOKING_RULE", rule.Msg)
+	case errors.Is(err, models.ErrTooSoon):
+		response.Fail(c, http.StatusBadRequest, "BOOKING_TOO_SOON", "Booking paling cepat untuk besok. Pilih tanggal lain.")
 	case errors.Is(err, services.ErrSpaceNotFound):
 		response.Fail(c, http.StatusNotFound, "SPACE_NOT_FOUND", "Space tidak ditemukan atau belum tayang")
 	case errors.Is(err, services.ErrSpaceInactive):
@@ -165,7 +170,12 @@ func (h *Handler) availability(c *gin.Context) {
 		response.Fail(c, http.StatusNotFound, "ROOM_NOT_FOUND", "Room tidak ditemukan atau sudah dinonaktifkan")
 		return
 	}
-	out, err := h.svc.Availability(c, id, roomID, c.Query("date"), hours)
+	except := c.Query("except_booking")
+	if !optionalID(except) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "except_booking harus UUID")
+		return
+	}
+	out, err := h.svc.Availability(c, id, roomID, c.Query("date"), hours, except)
 	if err != nil {
 		failBooking(c, err)
 		return

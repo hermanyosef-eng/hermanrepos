@@ -85,7 +85,9 @@ func download(t *testing.T, want int, path, token string) string {
 	t.Helper()
 	req, err := http.NewRequest(http.MethodGet, gatewayURL+"/api/v1"+path, nil)
 	require.NoError(t, err)
-	req.Header.Set("Authorization", "Bearer "+token)
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	res, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)
 	defer res.Body.Close()
@@ -164,17 +166,17 @@ func TestVoucherSampaiLaporan(t *testing.T) {
 	download(t, 404, receipt, register(t, "RENTER").Token)
 	csv := download(t, 200, "/owner/reports/finance?format=csv&lang=id", owner.Token)
 	assert.Contains(t, csv, mine[ids["owner20"]].Invoice)
-	assert.Contains(t, csv, "TOTAL,,,600000,40000,,140000,420000,57200,IDR")
+	assert.Contains(t, csv, "TOTAL,,,600000,40000,,140000,0,420000,57200,IDR")
 	assert.Contains(t, download(t, 200, "/admin/reports/finance?format=csv", admin.Token), mine[ids["owner20"]].Invoice)
 	assert.True(t, strings.HasPrefix(download(t, 200, "/admin/reports/finance?format=pdf", admin.Token), "%PDF-"))
 	download(t, 404, "/admin/reports/finance?format=csv", owner.Token)
 
-	// Refund keluar dari total dan mengembalikan kuota, tetapi barisnya tetap ada.
+	// Harga sewa yang di-refund keluar dari total dan kuotanya kembali, tetapi barisnya dan biaya adminnya tetap ada.
 	c := decode[cancellation](t, call(t, 201, http.MethodPost, "/bookings/"+ids["platform20"]+"/cancel-request", customer.Token, map[string]string{"reason": "Jadwal berubah"}))
 	call(t, 200, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": "approve"})
 	r = get[report](t, "/owner/reports/finance", owner.Token)
 	assert.Len(t, r.Rows, 3)
-	assert.Equal(t, []int64{400_000, 182_600}, []int64{r.Totals[0].Subtotal, r.Totals[0].Refunded})
+	assert.Equal(t, []int64{400_000, 177_600, 15_000}, []int64{r.Totals[0].Subtotal, r.Totals[0].Refunded, r.Totals[0].AdminFee})
 	assert.Zero(t, usedCount(t, "/admin/vouchers", admin.Token, platform.ID))
 
 	// Voucher yang sudah dipakai boleh dihapus; booking-nya tetap menyimpan kodenya.

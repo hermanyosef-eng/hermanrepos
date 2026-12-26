@@ -18,7 +18,7 @@ export function useBooking(space: Space, returnTo: string) {
   const router = useRouter();
   const session = useSession();
   // Diisi setelah mount supaya hasil render server dan browser tidak berbeda.
-  const [today, setToday] = useState("");
+  const [earliest, setEarliest] = useState("");
   const [date, setDate] = useState("");
   const asked = useSearchParams().get("room");
   const [room, setRoom] = useState(space.rooms.find((r) => r.id === asked) ?? space.rooms[0]);
@@ -32,9 +32,9 @@ export function useBooking(space: Space, returnTo: string) {
   const [quote, setQuote] = useState<{ key: string; price: Price } | null>(null);
 
   useEffect(() => {
-    setToday(dateIn(space.timezone));
-    // Mulai dari besok, lompati hari tutup.
+    // Booking paling cepat untuk besok. Hari tutup dilompati.
     const week = Array.from({ length: 7 }, (_, i) => dateIn(space.timezone, i + 1));
+    setEarliest(week[0]);
     setDate(week.find((d) => hoursOn(space.operating_hours, d)) ?? week[0]);
   }, [space.timezone, space.operating_hours]);
 
@@ -93,7 +93,8 @@ export function useBooking(space: Space, returnTo: string) {
         return;
       }
       setError(apiErr);
-      if (apiErr.status === 409 || apiErr.status === 422) {
+      if (apiErr.code === "BOOKING_TOO_SOON") setEarliest(dateIn(space.timezone, 1)); // Hari berganti selama halaman terbuka.
+      if (apiErr.status === 400 || apiErr.status === 409 || apiErr.status === 422) {
         setSlot(null);
         setRefreshKey((k) => k + 1);
       }
@@ -104,7 +105,8 @@ export function useBooking(space: Space, returnTo: string) {
     session && session.user.role !== "customer" ? t("wrongRole") : session?.user.id === space.provider_id ? t("ownSpace") : null;
   return {
     room,
-    today,
+    /** Tanggal pertama yang bisa dibooking. */
+    earliest,
     date,
     hours,
     slot,

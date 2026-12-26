@@ -167,6 +167,9 @@ const pricePerHour = 100_000
 
 // paid adalah tagihan customer tanpa voucher: sewa, PPN 11%, dan biaya admin Rp5.000. share adalah bagian owner setelah komisi 25%.
 func paid(hours int64) int64 { return hours*pricePerHour*111/100 + 5000 }
+
+// refund adalah uang yang kembali kalau pembatalannya disetujui: semuanya kecuali biaya admin.
+func refund(hours int64) int64 { return paid(hours) - 5000 }
 func share(hours int64) int64  { return hours * pricePerHour * 75 / 100 }
 
 // newSpace membuat space yang sudah disetujui admin, buka tiap hari 09.00 sampai 21.00 WIB. override mengganti isi formulirnya.

@@ -17,6 +17,7 @@ var (
 	ErrNotFound = errors.New("booking tidak ditemukan")
 	ErrOverlap  = errors.New("jadwal bentrok")
 	ErrState    = errors.New("status booking tidak bisa diubah")
+	ErrChanged  = errors.New("booking berubah sejak terakhir dibaca")
 )
 
 type Bookings struct {
@@ -34,14 +35,18 @@ const columns = `b.id::text, b.space_id::text, COALESCE(b.room_id, b.space_id)::
 	b.duration_hours, b.total_price, b.currency, b.timezone, b.status, b.payment_ref_id, b.created_at,
 	COALESCE(b.owner_id::text, ''), b.invoice_number, b.paid_at, b.subtotal_amount, b.discount_amount, b.admin_fee_amount,
 	(b.tax_rate * 100)::bigint, b.tax_amount, b.total_paid_amount, b.voucher_id::text, b.voucher_code, b.voucher_funded_by,
-	(b.commission_rate * 100)::bigint, b.commission_amount, b.owner_net_amount`
+	(b.commission_rate * 100)::bigint, b.commission_amount, b.owner_net_amount,
+	b.reschedule_deadline_days, b.cancel_free_days_before, (b.late_cancel_penalty_percent * 100)::bigint,
+	b.reschedule_count, b.reschedule_requested_start, b.reschedule_requested_end, b.cancel_penalty_amount, b.refund_amount`
 
 func bookingDest(b *models.Booking) []any {
 	return []any{&b.ID, &b.SpaceID, &b.RoomID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
 		&b.DurationHours, &b.TotalPrice, &b.Currency, &b.Timezone, &b.Status, &b.PaymentRefID, &b.CreatedAt,
 		&b.OwnerID, &b.InvoiceNumber, &b.PaidAt, &b.SubtotalAmount, &b.DiscountAmount, &b.AdminFeeAmount,
 		&b.TaxRate, &b.TaxAmount, &b.TotalPaidAmount, &b.VoucherID, &b.VoucherCode, &b.VoucherFundedBy,
-		&b.CommissionRate, &b.CommissionAmount, &b.OwnerNetAmount}
+		&b.CommissionRate, &b.CommissionAmount, &b.OwnerNetAmount,
+		&b.RescheduleDeadlineDays, &b.CancelFreeDaysBefore, &b.LateCancelPenaltyPercent,
+		&b.RescheduleCount, &b.RescheduleRequestedStart, &b.RescheduleRequestedEnd, &b.CancelPenaltyAmount, &b.RefundAmount}
 }
 
 func scan(row pgx.Row) (models.Booking, error) {
@@ -58,36 +63,11 @@ func scan(row pgx.Row) (models.Booking, error) {
 // aturannya berbeda di tiap room; antrean per room membuatnya tetap aman dari request bersamaan.
 func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.PriceInput, buffer time.Duration) (out models.Booking, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
-		// Tanpa antrean ini, dua insert bersamaan bisa saling menunggu di constraint (deadlock).
-		// Lock lepas sendiri saat transaksi selesai, dan room lain tidak ikut menunggu.
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))`, b.RoomID); err != nil {
+		if err := lockRoom(ctx, tx, b.RoomID); err != nil {
 			return err
 		}
-		expired := time.Now().Add(-r.hold)
-		// Voucher yang dipakai dan yang kuotanya akan dilepas dikunci sekaligus, urut ID, supaya dua transaksi tidak saling
-		// menunggu. Selama terkunci, used_count tidak bisa berubah sampai booking ini tersimpan.
-		if _, err := tx.Exec(ctx,
-			`SELECT 1 FROM vouchers WHERE code = $1 OR id IN (
-			   SELECT voucher_id FROM bookings WHERE `+roomID+` = $2 AND status = 'PENDING_PAYMENT' AND created_at < $3)
-			 ORDER BY id FOR UPDATE`, in.VoucherCode, b.RoomID, expired); err != nil {
+		if err := r.clearSlot(ctx, tx, b, in.VoucherCode, buffer); err != nil {
 			return err
-		}
-		if _, err := tx.Exec(ctx,
-			`UPDATE bookings SET status = 'CANCELLED'
-			 WHERE `+roomID+` = $1 AND status = 'PENDING_PAYMENT' AND created_at < $2`,
-			b.RoomID, expired); err != nil {
-			return err
-		}
-		if buffer > 0 {
-			var near bool
-			if err := tx.QueryRow(ctx,
-				`SELECT EXISTS (SELECT 1 FROM bookings WHERE `+roomID+` = $1 AND status IN ('PENDING_PAYMENT', 'CONFIRMED')
-				   AND start_time < $3 AND end_time > $2)`, b.RoomID, b.StartTime.Add(-buffer), b.EndTime.Add(buffer)).Scan(&near); err != nil {
-				return err
-			}
-			if near {
-				return ErrOverlap
-			}
 		}
 		p, err := price(ctx, tx, in)
 		if err != nil {
@@ -96,23 +76,115 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.Price
 		out, err = scan(tx.QueryRow(ctx,
 			`INSERT INTO bookings AS b (space_id, room_id, space_title, renter_id, start_time, end_time, duration_hours, currency, timezone,
 			   owner_id, voucher_id, voucher_code, voucher_funded_by, subtotal_amount, discount_amount, admin_fee_amount, tax_rate, tax_amount,
-			   total_price, total_paid_amount, commission_rate, commission_amount, owner_net_amount)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::bigint / 100.0, $18, $19, $19, $20::bigint / 100.0, $21, $22)
+			   total_price, total_paid_amount, commission_rate, commission_amount, owner_net_amount,
+			   reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::bigint / 100.0, $18, $19, $19, $20::bigint / 100.0, $21, $22,
+			   $23, $24, $25::bigint / 100.0)
 			 RETURNING `+columns,
 			b.SpaceID, b.RoomID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.Currency, b.Timezone,
 			in.OwnerID, p.VoucherID, p.VoucherCode, p.VoucherFundedBy, p.SubtotalAmount, p.DiscountAmount, p.AdminFeeAmount, int64(p.TaxRate), p.TaxAmount,
-			p.TotalPaidAmount, int64(p.CommissionRate), p.CommissionAmount, p.OwnerNetAmount))
+			p.TotalPaidAmount, int64(p.CommissionRate), p.CommissionAmount, p.OwnerNetAmount,
+			b.RescheduleDeadlineDays, b.CancelFreeDaysBefore, int64(b.LateCancelPenaltyPercent)))
 		if err != nil || p.VoucherID == nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `UPDATE vouchers SET used_count = used_count + 1 WHERE id = $1`, *p.VoucherID)
 		return err
 	})
+	return out, overlap(err)
+}
+
+// overlap mengenali penolakan constraint bookings_room_no_overlap.
+func overlap(err error) error {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23P01" {
-		return out, ErrOverlap
+		return ErrOverlap
 	}
-	return out, err
+	return err
+}
+
+// lockRoom mengantrekan transaksi yang mengisi slot di room yang sama. Tanpa antrean ini, dua insert bersamaan bisa saling
+// menunggu di constraint (deadlock). Lock lepas sendiri saat transaksi selesai, dan room lain tidak ikut menunggu.
+func lockRoom(ctx context.Context, tx pgx.Tx, id string) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text, 0))`, id)
+	return err
+}
+
+// clearSlot melepas hold yang kedaluwarsa di room lalu memeriksa buffer di sekitar jadwal b. Antrean room sudah harus dipegang.
+// Booking dengan ID yang sama tidak dianggap bentrok, supaya reschedule bisa bergeser dari jadwal lamanya.
+func (r *Bookings) clearSlot(ctx context.Context, tx pgx.Tx, b models.Booking, voucherCode string, buffer time.Duration) error {
+	expired := time.Now().Add(-r.hold)
+	// Voucher yang dipakai dan yang kuotanya akan dilepas dikunci sekaligus, urut ID, supaya dua transaksi tidak saling
+	// menunggu. Selama terkunci, used_count tidak bisa berubah sampai transaksi ini selesai.
+	if _, err := tx.Exec(ctx,
+		`SELECT 1 FROM vouchers WHERE code = $1 OR id IN (
+		   SELECT voucher_id FROM bookings WHERE `+roomID+` = $2 AND status = 'PENDING_PAYMENT' AND created_at < $3)
+		 ORDER BY id FOR UPDATE`, voucherCode, b.RoomID, expired); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx,
+		`UPDATE bookings SET status = 'CANCELLED'
+		 WHERE `+roomID+` = $1 AND status = 'PENDING_PAYMENT' AND created_at < $2`,
+		b.RoomID, expired); err != nil {
+		return err
+	}
+	if buffer == 0 {
+		return nil
+	}
+	var near bool
+	err := tx.QueryRow(ctx,
+		`SELECT EXISTS (SELECT 1 FROM bookings WHERE `+roomID+` = $1 AND status IN ('PENDING_PAYMENT', 'CONFIRMED')
+		   AND start_time < $3 AND end_time > $2 AND id::text <> $4)`,
+		b.RoomID, b.StartTime.Add(-buffer), b.EndTime.Add(buffer), b.ID).Scan(&near)
+	if err == nil && near {
+		err = ErrOverlap
+	}
+	return err
+}
+
+// Reschedule memindahkan jadwal b, yang masih berisi jadwal lama, dalam satu transaksi. Status, jadwal lama, dan permintaan pembatalan
+// dicek lagi setelah barisnya terkunci, jadi dua permintaan bersamaan tidak bisa sama-sama lolos.
+func (r *Bookings) Reschedule(ctx context.Context, b models.Booking, start, end time.Time, buffer time.Duration) (out models.Booking, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		if err := lockRoom(ctx, tx, b.RoomID); err != nil {
+			return err
+		}
+		if err := lockActive(ctx, tx, b); err != nil {
+			return err
+		}
+		next := b
+		next.StartTime, next.EndTime = start, end
+		if err := r.clearSlot(ctx, tx, next, "", buffer); err != nil {
+			return err
+		}
+		out, err = scan(tx.QueryRow(ctx,
+			`UPDATE bookings b SET start_time = $2, end_time = $3, reschedule_requested_start = $2, reschedule_requested_end = $3,
+			   reschedule_count = reschedule_count + 1 WHERE id = $1 RETURNING `+columns, b.ID, start, end))
+		return err
+	})
+	return out, overlap(err)
+}
+
+// lockActive mengunci booking dan memastikan ia masih lunas, belum mulai, jadwalnya sama dengan yang dibaca pemanggil, dan tidak sedang
+// menunggu jawaban pembatalan.
+func lockActive(ctx context.Context, tx pgx.Tx, b models.Booking) error {
+	var active, same, pending bool
+	if err := tx.QueryRow(ctx, `SELECT status = 'CONFIRMED' AND start_time > now(), start_time = $2 FROM bookings WHERE id = $1 FOR UPDATE`,
+		b.ID, b.StartTime).Scan(&active, &same); err != nil {
+		return err
+	}
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM booking_cancellations c WHERE c.booking_id = $1 AND `+isPending+`)`, b.ID).Scan(&pending); err != nil {
+		return err
+	}
+	switch {
+	case !active:
+		return ErrState
+	case !same:
+		return ErrChanged
+	case pending:
+		return ErrPending
+	}
+	return nil
 }
 
 // locked menjalankan fn setelah ikut antrean room milik booking, sama seperti Create. Setiap UPDATE pada booking
@@ -185,13 +257,13 @@ func (r *Bookings) ByRenter(ctx context.Context, renterID string) ([]models.Book
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.Booking, error) { return scan(row) })
 }
 
-// Busy mengembalikan slot terisi per room di rentang waktu. Hold yang kedaluwarsa dianggap kosong.
-func (r *Bookings) Busy(ctx context.Context, roomIDs []string, from, to time.Time) (map[string][]models.Slot, error) {
+// Busy mengembalikan slot terisi per room di rentang waktu. Hold yang kedaluwarsa dan booking ber-ID except dianggap kosong.
+func (r *Bookings) Busy(ctx context.Context, roomIDs []string, from, to time.Time, except string) (map[string][]models.Slot, error) {
 	rows, err := r.pool.Query(ctx,
 		`SELECT `+roomID+`::text, start_time, end_time FROM bookings
 		 WHERE `+roomID+` = ANY($1::uuid[]) AND tstzrange(start_time, end_time, '[)') && tstzrange($2, $3, '[)')
-		   AND (status = 'CONFIRMED' OR (status = 'PENDING_PAYMENT' AND created_at >= $4))`,
-		roomIDs, from, to, time.Now().Add(-r.hold))
+		   AND (status = 'CONFIRMED' OR (status = 'PENDING_PAYMENT' AND created_at >= $4)) AND id::text <> lower($5)`,
+		roomIDs, from, to, time.Now().Add(-r.hold), except)
 	if err != nil {
 		return nil, err
 	}
@@ -203,4 +275,14 @@ func (r *Bookings) Busy(ctx context.Context, roomIDs []string, from, to time.Tim
 		return nil
 	})
 	return busy, err
+}
+
+// ActiveInRoom berisi booking lunas di satu room yang selesai setelah since, urut jadwal.
+func (r *Bookings) ActiveInRoom(ctx context.Context, room string, since time.Time) ([]models.Booking, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+columns+` FROM bookings b
+		WHERE `+roomID+` = $1 AND status IN ('CONFIRMED', 'COMPLETED') AND end_time > $2 ORDER BY start_time LIMIT 1000`, room, since)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.Booking, error) { return scan(row) })
 }

@@ -1,6 +1,7 @@
 package services
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -12,6 +13,7 @@ import (
 
 	"lockinspace/booking-service/internal/middleware"
 	"lockinspace/booking-service/internal/models"
+	"lockinspace/booking-service/internal/repository"
 )
 
 var (
@@ -44,7 +46,34 @@ func (s *Bookings) fetchSpace(ctx context.Context, id string) (models.SpaceRules
 	if err == nil && !rules.IsAvailable {
 		return rules, ErrSpaceInactive
 	}
+	if rules.Timezone == "" {
+		rules.Timezone = s.cfg.Region.Timezone
+	}
 	return rules, err
+}
+
+type roomCalendar struct {
+	Title    string `json:"title"`
+	Location string `json:"location"`
+}
+
+// roomCalendar menanyakan ke space-service apakah token feed kalender ini milik room-nya. Token dikirim di body, supaya tidak tercatat di log.
+func (s *Bookings) roomCalendar(ctx context.Context, roomID, token string) (out roomCalendar, err error) {
+	body, err := json.Marshal(map[string]string{"token": token})
+	if err != nil {
+		return out, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.cfg.SpaceServiceURL+"/internal/rooms/"+roomID+"/calendar", bytes.NewReader(body))
+	if err != nil {
+		return out, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(middleware.InternalHeader, middleware.InternalToken(s.cfg.JWTSecret))
+	status, err := call(req, &out)
+	if status == http.StatusNotFound {
+		err = repository.ErrNotFound
+	}
+	return out, err
 }
 
 func (s *Bookings) get(ctx context.Context, url string, out any) (int, error) {

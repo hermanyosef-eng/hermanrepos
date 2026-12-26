@@ -28,7 +28,8 @@ func (m *memSpaces) CreateSpace(_ context.Context, owner, slug string, active bo
 	s := models.Space{ID: fmt.Sprintf("00000000-0000-4000-8000-%012d", len(m.spaces)+1), ProviderID: owner, Slug: slug, Title: in.Title,
 		IsActive: active, Region: in.Region, OperatingHours: in.OperatingHours, PricePerHour: in.PricePerHour, MaxCapacity: in.MaxCapacity,
 		CategoryID: in.CategoryID, Description: in.Description, AreaSqm: in.AreaSqm, MinDurationHours: in.MinDurationHours,
-		DurationStepHours: in.DurationStepHours, LocationCity: in.LocationCity, Address: in.Address, Media: in.Media, Timezone: in.Timezone}
+		DurationStepHours: in.DurationStepHours, LocationCity: in.LocationCity, Address: in.Address, Media: in.Media, Timezone: in.Timezone,
+		Policy: models.Policy{RescheduleDeadlineDays: *in.RescheduleDeadlineDays, CancelFreeDaysBefore: *in.CancelFreeDaysBefore, LateCancelPenaltyPercent: *in.LateCancelPenaltyPercent}}
 	m.spaces = append(m.spaces, s)
 	return s, nil
 }
@@ -209,7 +210,16 @@ func TestRoomDiSatuSpace(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, a.call(http.MethodPost, rooms, "spaceowner", roomA).Code)
 	assert.Equal(t, http.StatusNotFound, a.call(http.MethodPatch, "/rooms/"+first, "spaceowner", `{"price_per_hour":1}`).Code)
 	assert.Equal(t, http.StatusNotFound, a.call(http.MethodDelete, "/rooms/"+first, "spaceowner", "").Code)
+	assert.Equal(t, http.StatusNotFound, a.call(http.MethodPost, "/rooms/"+first+"/calendar-token", "spaceowner", `{}`).Code)
 	store.spaces[0].ProviderID = "u-spaceowner"
+
+	// Kunci feed kalender hanya untuk pemilik space, dan tidak boleh tersimpan di cache.
+	assert.Equal(t, http.StatusUnauthorized, a.call(http.MethodPost, "/rooms/"+first+"/calendar-token", "", `{}`).Code)
+	assert.Equal(t, http.StatusForbidden, a.call(http.MethodPost, "/rooms/"+first+"/calendar-token", "customer", `{}`).Code)
+	w := a.call(http.MethodPost, "/rooms/"+first+"/calendar-token", "spaceowner", `{"rotate":true}`)
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Contains(t, w.Body.String(), "token-"+first+"-true")
+	assert.Equal(t, "no-store", w.Header().Get("Cache-Control"))
 
 	require.Equal(t, http.StatusOK, a.call(http.MethodPatch, "/rooms/"+first, "spaceowner", `{"price_per_hour":60000}`).Code)
 	assert.Equal(t, int64(60000), store.rooms[0].PricePerHour)
@@ -236,4 +246,12 @@ func TestSpaceDenganBeberapaRoom(t *testing.T) {
 	assert.Equal(t, 12, store.spaces[0].MaxCapacity)
 	w = a.call(http.MethodPost, "/spaces", "spaceowner", spaceBody(t, "ID", map[string]any{"rooms": []any{room("Room A", 0, 4)}}))
 	assert.Equal(t, http.StatusUnprocessableEntity, w.Code)
+}
+
+func (m *memSpaces) CalendarToken(_ context.Context, id string, rotate bool) (string, error) {
+	return fmt.Sprintf("token-%s-%v", id, rotate), nil
+}
+
+func (m *memSpaces) RoomCalendar(context.Context, string, string) (models.RoomCalendar, error) {
+	return models.RoomCalendar{}, repository.ErrNotFound
 }

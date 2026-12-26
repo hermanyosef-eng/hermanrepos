@@ -15,6 +15,7 @@ import { useCategoryName } from "@/lib/useCategoryName";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { useOwner } from "../../../OwnerShell";
+import { CalendarSync } from "./CalendarSync";
 
 interface Data {
   space?: Space;
@@ -132,6 +133,7 @@ function RoomCard({ room: r, space, onEdit, onSaved }: CardProps) {
         <button type="button" className="btn-quiet" disabled={busy} aria-label={t(r.is_active ? "rooms.deactivateItem" : "rooms.activateItem", { name: r.name })} onClick={toggle}>
           {t(r.is_active ? "rooms.deactivate" : "rooms.activate")}
         </button>
+        <CalendarSync room={r} />
       </div>
     </li>
   );

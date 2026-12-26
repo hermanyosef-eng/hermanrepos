@@ -19,14 +19,19 @@ func TestSlots(t *testing.T) {
 	}}
 
 	busy := []Slot{{at(7, 10, 30), at(7, 11, 30)}}
-	got := rules.Slots(at(7, 0, 0), 1, busy, at(7, 8, 45))
-	want := []string{ReasonPast, "", ReasonBooked, ""}
+	got := rules.Slots(at(7, 0, 0), 1, busy, at(6, 23, 59))
+	want := []string{"", "", ReasonBooked, ""}
 	if len(got) != len(want) {
 		t.Fatalf("jumlah slot %d, harus %d", len(got), len(want))
 	}
 	for i, s := range got {
 		if s.Reason != want[i] || s.Available != (want[i] == "") {
 			t.Errorf("slot %s: %q, harus %q", s.StartTime.Format("15:04"), s.Reason, want[i])
+		}
+	}
+	for _, s := range rules.Slots(at(7, 0, 0), 1, nil, at(7, 0, 1)) {
+		if s.Reason != ReasonPast {
+			t.Errorf("hari ini tidak bisa dibooking, slot %s mendapat %q", s.StartTime.Format("15:04"), s.Reason)
 		}
 	}
 	if s := rules.Slots(at(7, 0, 0), 2, nil, at(1, 0, 0)); s[3].Reason != ReasonClosed {

@@ -2,6 +2,7 @@
 package document
 
 import (
+	"cmp"
 	"bytes"
 	_ "embed"
 	"encoding/json"
@@ -15,7 +16,7 @@ import (
 //go:embed labels.json
 var labelsJSON []byte
 
-// labels: kunci -> bahasa -> teks. TestLabelLengkap memastikan semua bahasa terisi.
+// labels: kunci -> bahasa -> teks. id dan en wajib ada; bahasa yang belum diterjemahkan memakai en.
 var labels = func() (out map[string]map[string]string) {
 	if err := json.Unmarshal(labelsJSON, &out); err != nil {
 		panic("labels.json: " + err.Error())
@@ -29,7 +30,7 @@ var Locales = []string{"id", "en", "ja", "zh", "fr", "de", "ar"}
 // words adalah teks dan format angka satu bahasa.
 type words struct{ lang string }
 
-func (w words) t(key string) string { return labels[key][w.lang] }
+func (w words) t(key string) string { return cmp.Or(labels[key][w.lang], labels[key]["en"]) }
 
 func (w words) rtl() bool { return w.lang == "ar" }
 

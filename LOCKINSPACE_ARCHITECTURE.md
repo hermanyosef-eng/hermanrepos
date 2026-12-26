@@ -52,7 +52,21 @@
    * Di `/admin/vouchers`: membuat voucher platform dan mengatur tier komisi (10–25%).
    * Di `/admin/reports`: laporan keuangan dan pajak semua space, dengan unduhan CSV dan PDF.
 
-**Pembatalan & refund:** customer atau pemilik space mengajukan, pihak lawan menyetujui atau menolak (`PENDING_OWNER` / `PENDING_CUSTOMER`). Jika pihak lawan nonaktif, admin yang memutuskan (`PENDING_ADMIN`). Persetujuan membatalkan booking dan melepas slotnya; pengembalian uang di payment gateway belum diotomatiskan.
+**Jadwal, reschedule, dan pembatalan** (aturannya di `booking-service/internal/models/policy.go`):
+
+* **Paling cepat H+1.** Booking untuk hari ini atau masa lalu dijawab `400 BOOKING_TOO_SOON`. "Hari ini" dihitung di zona waktu kota space; `APP_TIMEZONE` dipakai untuk space tanpa zona waktu dan untuk "bulan ini" di laporan.
+* **Kebijakan per space:** `reschedule_deadline_days` (default 1), `cancel_free_days_before` (default 3), `late_cancel_penalty_percent` (default 50). Nilainya disalin ke booking saat dibuat, jadi perubahan owner hanya berlaku untuk booking berikutnya. Booking dari sebelum fitur ini tidak kena denda.
+* **Reschedule** berlaku seketika kalau slotnya kosong, di room yang sama dengan durasi dan harga yang sama. Room dikunci selama pengecekan; bentrok dijawab `409 SLOT_TAKEN`. Status tetap `CONFIRMED`, dan UI menampilkan "Jadwal diubah" kalau `reschedule_count` lebih dari 0.
+* **Pembatalan oleh customer** berlaku seketika. Selisih hari dihitung dari tanggal kalender, bukan jam.
+
+| Angka saat customer membatalkan | Rumus |
+| --- | --- |
+| `cancel_penalty_amount` | 0 sampai batas bebas denda, setelahnya (subtotal − diskon) × persen denda. Seluruhnya milik owner, tanpa komisi |
+| `refund_amount` | (subtotal − diskon) − denda, masuk ke saldo customer |
+| Tidak dikembalikan | Biaya admin dan pajak |
+
+* **Pembatalan dengan persetujuan** (`cancel-request`) dipakai owner. Customer menyetujui atau menolak; kalau pihak lawan nonaktif, admin yang memutuskan (`PENDING_ADMIN`). Tidak ada denda, dan yang tidak dikembalikan hanya biaya admin.
+* **Kalender:** feed per room berisi jadwal terisi tanpa nama customer. Kuncinya (`rooms.ical_feed_token`, 64 karakter acak) dibuat saat owner pertama kali menyalin URL-nya dan bisa diganti kapan saja. Google Calendar hanya bisa membaca URL yang terbuka dari internet, jadi `localhost` tidak bisa disinkronkan.
 
 **Harga booking:** dihitung `booking-service` dan disimpan sebagai snapshot di `bookings`, jadi laporan lama tidak berubah saat tarif diganti.
 
@@ -207,6 +221,11 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 
 | `POST /bookings/calculate` `{space_id, room_id, start_time, end_time, voucher_code}` | Publik. Rincian harga tanpa membuat booking |
 | `POST /vouchers/validate` `{code, space_id, subtotal_amount}` | Customer. Kode error: `VOUCHER_INVALID`, `VOUCHER_EXPIRED`, `VOUCHER_USED_UP`, `VOUCHER_MINIMUM`, `VOUCHER_ZERO` |
+| `POST /bookings/:id/reschedule` `{start_time}` | Penyewa booking. `400 RESCHEDULE_TOO_LATE`, `409 SLOT_TAKEN` |
+| `POST /bookings/:id/cancel` `{reason, refund_amount}` (opsional). `refund_amount` adalah angka yang disetujui customer; kalau sudah berbeda dijawab `409 BOOKING_CHANGED` | Penyewa booking |
+| `GET /bookings/:id/calendar.ics` | Penyewa booking, pemilik space, admin; selain itu `404` |
+| `POST /rooms/:id/calendar-token` `{rotate}` | Pemilik space. `rotate: true` membatalkan URL lama |
+| `GET /rooms/:id/calendar.ics?token=` | Publik dengan token; token salah dijawab `404` |
 | `GET /bookings/:id/receipt?lang=` | PDF. Penyewa booking itu dan admin; selain itu `404`. Belum dibayar: `409` |
 | `GET`, `POST /admin/vouchers`, `PATCH`, `DELETE /admin/vouchers/:id` | Admin |
 | `GET`, `PUT /admin/commission-tiers` `{currency, tiers: [{min_monthly_revenue, commission_rate}]}` | Admin. Mengganti semua tier satu mata uang |
@@ -333,8 +352,8 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `ticket_messages` (`id`, `ticket_id`, `sender_id` [NULL untuk tamu], `sender_role`, `body`, `created_at`)
 * **`space_db`**:
   * `categories` (`id`, `name`, `slug`, `icon`)
-  * `spaces` (`id`, `provider_id`, `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `is_active`, `created_at`)
-  * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.
+  * `spaces` (`id`, `provider_id`, `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `reschedule_deadline_days`, `cancel_free_days_before`, `late_cancel_penalty_percent`, `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `is_active`, `created_at`)
+  * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `ical_feed_token` [UNIQUE], `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*
   * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*
   * `highlights` (`id`, `title`, `content`, `banner_url`, `is_published`, `created_at`) — *Diatur Admin.*
@@ -345,7 +364,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `site_pages` (`id`, `slug` [`about-us`, `privacy`; `faqs` hanya arsip], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
 * **`booking_db`**:
-  * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`, dan snapshot uang: `owner_id`, `voucher_id`, `voucher_code`, `voucher_funded_by`, `subtotal_amount`, `discount_amount`, `admin_fee_amount`, `tax_rate`, `tax_amount`, `total_paid_amount`, `commission_rate`, `commission_amount`, `owner_net_amount`, `invoice_number` [UNIQUE], `paid_at`)
+  * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CANCELLED`, `COMPLETED`], `payment_ref_id`, `created_at`, dan snapshot uang: `owner_id`, `voucher_id`, `voucher_code`, `voucher_funded_by`, `subtotal_amount`, `discount_amount`, `admin_fee_amount`, `tax_rate`, `tax_amount`, `total_paid_amount`, `commission_rate`, `commission_amount`, `owner_net_amount`, `invoice_number` [UNIQUE], `paid_at`; lalu salinan kebijakan space, `reschedule_count`, `reschedule_requested_start`, `reschedule_requested_end`, `cancel_penalty_amount`, `refund_amount`)
   * `vouchers` (`id`, `code` [UNIQUE], `name`, `created_by_role`, `created_by_user_id`, `discount_percent`, `max_discount_amount`, `min_transaction`, `currency`, `usage_limit`, `used_count`, `space_id`, `starts_at`, `ends_at`, `is_active`, `created_at`), `voucher_activations` (`voucher_id`, `owner_id`)
   * `commission_tiers` (`id`, `currency`, `min_monthly_revenue`, `max_monthly_revenue`, `commission_rate`, `updated_at`), `invoice_counters`
   * `booking_cancellations` (`id`, `booking_id`, `requested_by`, `requester_role`, `reason`, `status` [`PENDING_OWNER`, `PENDING_CUSTOMER`, `PENDING_ADMIN`, `APPROVED`, `REJECTED`], `owner_approved`, `customer_approved`, `admin_resolved_by`, `created_at`, `updated_at`)

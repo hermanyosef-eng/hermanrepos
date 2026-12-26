@@ -243,7 +243,6 @@
     "openHours": "Buka {hours} {zone}",
     "slot": "Mulai {time}",
     "slotStatus": "Mulai {time}, {status}",
-    "reasonPAST": "sudah lewat",
     "reasonOUTSIDE_HOURS": "melewati jam tutup",
     "reasonBOOKED": "sudah terisi",
     "loading": "Memuat jadwal…",
@@ -271,7 +270,9 @@
     "perHour": "per jam",
     "backTo": "Kembali ke detail {space}",
     "ownSpace": "Ini space milikmu sendiri, jadi tidak bisa kamu booking.",
-    "totalFor": "total untuk {count} jam"
+    "totalFor": "total untuk {count} jam",
+    "reasonPAST": "booking paling cepat untuk besok",
+    "dateEarly": "{date}, booking paling cepat untuk besok"
   },
   "bookings": {
     "title": "Booking saya",
@@ -291,11 +292,15 @@
     "reason": "Alasan: {reason}",
     "again": "Booking lagi",
     "againAria": "Booking lagi {space}",
-    "cancelByOwner": "Booking batal setelah pemilik space menyetujui. Sampai itu, jadwalmu tetap terkunci.",
-    "cancelByAdmin": "Space ini sedang tidak aktif, jadi admin yang akan memutuskan. Sampai itu, jadwalmu tetap terkunci.",
     "cancelAPPROVED": "Pembatalan disetujui. Pembayarannya kembali ke saldomu.",
-    "receipt": "Download E-Receipt (PDF)",
-    "receiptAria": "Download E-Receipt (PDF) untuk {space}"
+    "statusRESCHEDULED": "Jadwal diubah",
+    "invoice": "Download Invoice (PDF)",
+    "invoiceAria": "Download Invoice (PDF) untuk {space}",
+    "google": "Tambah ke Google Calendar",
+    "googleAria": "Tambah {space} ke Google Calendar",
+    "icsAria": "Download file kalender (.ics) untuk {space}",
+    "refunded": "Dikembalikan ke saldomu: {amount}",
+    "penalized": "Denda pembatalan: {amount}"
   },
   "cancellation": {
     "title": "Batalkan booking {space}?",
@@ -311,7 +316,20 @@
     "decline": "Tolak",
     "declineAria": "Tolak pembatalan {space}",
     "approved": "Pembatalan {space} disetujui. Booking sudah dibatalkan.",
-    "declined": "Pembatalan {space} ditolak. Booking tetap berlaku."
+    "declined": "Pembatalan {space} ditolak. Booking tetap berlaku.",
+    "open": "Batalkan booking",
+    "openAria": "Batalkan booking {space}",
+    "free": "Kamu masih bisa batal tanpa denda.",
+    "late": "Batas bebas denda sudah lewat, yaitu {count} hari sebelum jadwal.",
+    "paid": "Yang kamu bayar",
+    "adminFee": "Biaya admin",
+    "tax": "Pajak",
+    "nonRefundable": "Tidak dikembalikan",
+    "penalty": "Denda keterlambatan",
+    "penaltyNote": "{percent} dari harga sewa, untuk pemilik space",
+    "refund": "Refund ke saldomu",
+    "keep": "Tidak jadi",
+    "done": "Booking {space} dibatalkan. {amount} masuk ke saldomu."
   },
   "auth": {
     "country": "Negara akun",
@@ -533,7 +551,8 @@
     "tab-vouchers": "Voucher",
     "tab-finance": "Keuangan & pajak",
     "revenue": "Pendapatan bersih",
-    "revenueNote": "Setelah komisi platform, tidak termasuk refund"
+    "revenueNote": "Setelah komisi platform, tidak termasuk refund",
+    "cancelledByCustomer": "Dibatalkan customer"
   },
   "spaces": {
     "countryLocked": "Terkunci ke negara akun Anda ({country}). Ingin mendaftarkan space di negara lain? Buat akun overseas baru.",
@@ -900,7 +919,12 @@
     "VOUCHER_ZERO": "Voucher ini membuat total bayar menjadi nol, jadi tidak bisa dipakai di sini.",
     "VOUCHER_CODE_TAKEN": "Kode voucher ini sudah dipakai. Pilih kode lain.",
     "TIERS_CHANGED": "Tier komisi baru saja diubah admin lain. Muat ulang halaman.",
-    "BOOKING_UNPAID": "E-Receipt tersedia setelah booking dibayar."
+    "BOOKING_TOO_SOON": "Booking paling cepat untuk besok. Pilih tanggal lain.",
+    "RESCHEDULE_TOO_LATE": "Batas waktu reschedule untuk booking ini sudah lewat.",
+    "BOOKING_NOT_CHANGEABLE": "Hanya booking yang sudah dibayar dan belum mulai yang bisa diubah.",
+    "BOOKING_CHANGED": "Rincian booking ini baru saja berubah. Periksa lagi sebelum melanjutkan.",
+    "CALENDAR_UNAVAILABLE": "File kalender hanya tersedia untuk booking yang aktif.",
+    "BOOKING_UNPAID": "Invoice tersedia setelah booking dibayar."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -992,7 +1016,11 @@
     "voucherSpace": "Space ini tidak ada di akunmu",
     "tierRows": "Tier harus 1 sampai 10 baris dan dimulai dari pendapatan 0",
     "tierOrder": "Pendapatan minimum tiap tier harus lebih besar dari tier sebelumnya",
-    "tierRate": "Komisi harus antara 10 dan 25 persen dan tidak boleh naik di tier berikutnya"
+    "tierRate": "Komisi harus antara 10 dan 25 persen dan tidak boleh naik di tier berikutnya",
+    "rescheduleRange": "Batas reschedule harus 1 sampai 60 hari sebelum jadwal",
+    "freeCancelRange": "Batas bebas denda harus 0 sampai 60 hari sebelum jadwal",
+    "penaltyRange": "Denda pembatalan harus 0 sampai 100 persen",
+    "sameSchedule": "Pilih jadwal yang berbeda dari jadwal sekarang"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1337,12 +1365,55 @@
     "transactions": "Daftar transaksi",
     "empty": "Tidak ada booking lunas di bulan ini.",
     "partial": "Menampilkan {shown} booking terbaru dari {total}. File unduhan memuat semuanya.",
-    "refundNote": "{count} booking di-refund ({amount}) tidak dihitung di atas.",
     "note": "Pajak dihitung dari harga sewa setelah diskon. Cocokkan dengan aturan pajak setempat sebelum dilaporkan.",
     "currentTier": "Tier saat ini: {rate}",
     "revenue30": "{amount} dalam 30 hari terakhir",
     "tierProgress": "Kemajuan ke tier komisi berikutnya",
     "nextTier": "{amount} lagi dan komisimu turun menjadi {rate}.",
-    "topTier": "Kamu sudah mendapat komisi terendah."
+    "topTier": "Kamu sudah mendapat komisi terendah.",
+    "penalty": "Denda pembatalan",
+    "penaltyIncluded": "Termasuk denda {amount}",
+    "cancelled": "Dibatalkan",
+    "refundNote": "{count} booking dibatalkan, {amount} dikembalikan. Di atas hanya dihitung uang yang tidak dikembalikan."
+  },
+  "reschedule": {
+    "open": "Reschedule",
+    "openAria": "Reschedule {space}",
+    "closed": "Reschedule paling lambat {count} hari sebelum jadwal.",
+    "inactive": "Space ini sedang tidak aktif, jadi jadwalnya tidak bisa diubah.",
+    "title": "Reschedule {space}",
+    "current": "Jadwal sekarang: {time}",
+    "note": "Room, harga, dan durasinya ({count} jam) tetap sama.",
+    "submit": "Pindahkan jadwal",
+    "done": "Booking {space} dipindah ke {time}."
+  },
+  "policy": {
+    "title": "Kebijakan Reschedule & Pembatalan",
+    "lead": "Booking paling cepat untuk besok.",
+    "reschedule": "Reschedule paling lambat {count} hari sebelum jadwal.",
+    "cancel": "Batal tanpa denda paling lambat {count} hari sebelum jadwal. Setelah itu kena denda {percent} dari harga sewa.",
+    "cancelFree": "Batal tanpa denda kapan saja sebelum mulai.",
+    "fees": "Biaya admin dan pajak tidak dikembalikan.",
+    "existing": "Booking yang sudah ada tetap memakai kebijakan saat dibooking.",
+    "label-reschedule_deadline_days": "Batas reschedule (H-)",
+    "hint-reschedule_deadline_days": "Isi 1 untuk H-1: customer bisa reschedule sampai sehari sebelum jadwal.",
+    "label-cancel_free_days_before": "Batas bebas denda pembatalan (H-)",
+    "hint-cancel_free_days_before": "Misalnya 3 untuk H-3 atau 1 untuk H-1. Lewat dari itu kena denda di bawah.",
+    "label-late_cancel_penalty_percent": "Denda dekat hari-H (%)",
+    "hint-late_cancel_penalty_percent": "0 sampai 100. 100% denda masuk ke pendapatan Space Owner."
+  },
+  "calendar": {
+    "copy": "Copy iCal Sync URL",
+    "copyAria": "Copy iCal Sync URL {name}",
+    "title": "Sinkron kalender {name}",
+    "url": "iCal Sync URL",
+    "copied": "URL sudah disalin.",
+    "copyManually": "Browser menolak menyalin. Pilih URL di atas, lalu salin sendiri.",
+    "google": "Google Calendar: Kalender lainnya, Dari URL, lalu tempel.",
+    "apple": "Apple Calendar: File, Langganan Kalender Baru, lalu tempel.",
+    "private": "Siapa pun yang punya URL ini bisa melihat jam yang terisi, tetapi bukan nama pemesannya. Kalau bocor, buat URL baru.",
+    "copyAgain": "Salin URL",
+    "rotate": "Buat URL baru",
+    "rotated": "URL lama tidak berlaku lagi."
   }
 }

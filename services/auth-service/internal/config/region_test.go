@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var regionKeys = []string{"APP_COUNTRY", "APP_CURRENCY", "APP_PHONE_PREFIX", "APP_DEFAULT_LOCALE", "APP_DEPLOYMENT_MODE"}
+var regionKeys = []string{"APP_COUNTRY", "APP_CURRENCY", "APP_PHONE_PREFIX", "APP_DEFAULT_LOCALE", "APP_TIMEZONE", "APP_DEPLOYMENT_MODE"}
 
 func regionFrom(t *testing.T, env map[string]string) (Region, error) {
 	t.Helper()
@@ -24,10 +24,10 @@ func TestLoadRegion(t *testing.T) {
 		env  map[string]string
 		want Region
 	}{
-		"kosong berarti Indonesia":      {nil, Region{"ID", "IDR", "+62", "id", ModeRegional}},
-		"cukup APP_COUNTRY":             {map[string]string{"APP_COUNTRY": "au"}, Region{"AU", "AUD", "+61", "en", ModeRegional}},
-		"lengkap":                       {map[string]string{"APP_COUNTRY": "JP", "APP_CURRENCY": "JPY", "APP_PHONE_PREFIX": "+81", "APP_DEFAULT_LOCALE": "ja", "APP_DEPLOYMENT_MODE": "regional"}, Region{"JP", "JPY", "+81", "ja", ModeRegional}},
-		"bahasa boleh beda dari negara": {map[string]string{"APP_COUNTRY": "JP", "APP_DEFAULT_LOCALE": "en", "APP_DEPLOYMENT_MODE": "global"}, Region{"JP", "JPY", "+81", "en", ModeGlobal}},
+		"kosong berarti Indonesia":      {nil, Region{"ID", "IDR", "+62", "id", ModeRegional, "Asia/Jakarta"}},
+		"cukup APP_COUNTRY":             {map[string]string{"APP_COUNTRY": "au"}, Region{"AU", "AUD", "+61", "en", ModeRegional, "Australia/Sydney"}},
+		"lengkap":                       {map[string]string{"APP_COUNTRY": "JP", "APP_CURRENCY": "JPY", "APP_PHONE_PREFIX": "+81", "APP_DEFAULT_LOCALE": "ja", "APP_DEPLOYMENT_MODE": "regional"}, Region{"JP", "JPY", "+81", "ja", ModeRegional, "Asia/Tokyo"}},
+		"bahasa boleh beda dari negara": {map[string]string{"APP_COUNTRY": "JP", "APP_DEFAULT_LOCALE": "en", "APP_DEPLOYMENT_MODE": "global"}, Region{"JP", "JPY", "+81", "en", ModeGlobal, "Asia/Tokyo"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			got, err := regionFrom(t, tc.env)
@@ -40,6 +40,7 @@ func TestLoadRegion(t *testing.T) {
 		"APP_CURRENCY":        {"APP_COUNTRY": "AU", "APP_CURRENCY": "IDR"},
 		"APP_PHONE_PREFIX":    {"APP_COUNTRY": "AU", "APP_PHONE_PREFIX": "+62"},
 		"APP_DEFAULT_LOCALE":  {"APP_DEFAULT_LOCALE": "xx"},
+		"APP_TIMEZONE":        {"APP_COUNTRY": "AU", "APP_TIMEZONE": "Asia/Jakarta"},
 		"APP_DEPLOYMENT_MODE": {"APP_DEPLOYMENT_MODE": "lokal"},
 	} {
 		t.Run("ditolak "+key, func(t *testing.T) {

@@ -116,7 +116,7 @@ func failFinance(c *gin.Context, err error) {
 	case errors.Is(err, repository.ErrNotFound):
 		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Booking tidak ditemukan")
 	case errors.Is(err, services.ErrUnpaid):
-		response.Fail(c, http.StatusConflict, "BOOKING_UNPAID", "E-Receipt tersedia setelah booking dibayar")
+		response.Fail(c, http.StatusConflict, "BOOKING_UNPAID", "Invoice tersedia setelah booking dibayar")
 	default:
 		failBooking(c, err)
 	}

@@ -20,10 +20,8 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 		p.start(offset, y+6, p.fit(text, value, width), value)
 	}
 	half := (p.width - 2*p.margin) / 2
-	status := p.t("statusPaid")
-	if r.Status == models.StatusCancelled {
-		status = p.t("statusRefunded")
-	}
+	cancelled := r.Status == models.StatusCancelled
+	status := p.t(statusLabel(cancelled, r.CancelPenaltyAmount))
 	ref := "-"
 	if r.PaymentRefID != nil {
 		ref = *r.PaymentRefID
@@ -67,6 +65,16 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 	p.rule(y - 3)
 	p.start(inner, y+5, p.t("total"), total)
 	p.end(inner, y+5, p.money(r.TotalPaidAmount, r.Currency), total)
+	if cancelled {
+		y += 22
+		if r.CancelPenaltyAmount > 0 {
+			p.start(inner, y, p.t("penaltyOwner"), row)
+			p.end(inner, y, p.money(r.CancelPenaltyAmount, r.Currency), row)
+			y += 8
+		}
+		p.start(inner, y, p.t("refunded"), row)
+		p.end(inner, y, p.money(r.RefundAmount, r.Currency), row)
+	}
 
 	for i, note := range strings.Split(p.t("receiptNote"), "\n") {
 		p.start(p.margin, p.height-22+float64(i)*5, note, label)

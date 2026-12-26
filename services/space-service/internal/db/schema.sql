@@ -196,3 +196,14 @@ SELECT s.id, s.id, s.title, c.slug, s.area_sqm, s.max_capacity, s.price_per_hour
 FROM spaces s JOIN categories c ON c.id = s.category_id
 WHERE NOT EXISTS (SELECT 1 FROM rooms r WHERE r.space_id = s.id)
 ON CONFLICT (id) DO NOTHING;
+
+-- Kebijakan reschedule dan pembatalan per space. booking-service menyalinnya ke booking saat dibuat, jadi mengubahnya di sini
+-- tidak mengubah aturan booking yang sudah ada.
+ALTER TABLE spaces
+    ADD COLUMN IF NOT EXISTS reschedule_deadline_days    int           NOT NULL DEFAULT 1 CHECK (reschedule_deadline_days >= 1),
+    ADD COLUMN IF NOT EXISTS cancel_free_days_before     int           NOT NULL DEFAULT 3 CHECK (cancel_free_days_before >= 0),
+    ADD COLUMN IF NOT EXISTS late_cancel_penalty_percent numeric(5, 2) NOT NULL DEFAULT 50.00
+        CHECK (late_cancel_penalty_percent >= 0 AND late_cancel_penalty_percent <= 100);
+
+-- Kunci di URL feed kalender room. NULL berarti pemiliknya belum pernah meminta URL-nya, jadi feed-nya tertutup.
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS ical_feed_token varchar(64) UNIQUE;
