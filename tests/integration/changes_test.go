@@ -69,7 +69,6 @@ func TestRescheduleAtomik(t *testing.T) {
 	// Bergeser satu jam menimpa jadwalnya sendiri boleh, tetapi tetap menghormati jeda ke booking lain.
 	assert.Equal(t, "SLOT_TAKEN", call(t, http.StatusConflict, http.MethodPost, "/bookings/"+a+"/reschedule", first.Token, moveTo(10)).code())
 	assert.Equal(t, "SLOT_TAKEN", call(t, http.StatusConflict, http.MethodPost, "/bookings/"+a+"/reschedule", first.Token, moveTo(13)).code())
-	call(t, http.StatusOK, http.MethodPost, "/bookings/"+b+"/reschedule", second.Token, moveTo(13))
 	call(t, http.StatusNotFound, http.MethodPost, "/bookings/"+a+"/reschedule", second.Token, moveTo(17))
 
 	// Dua customer berebut slot yang sama.
@@ -98,6 +97,8 @@ func TestRescheduleAtomik(t *testing.T) {
 	assert.True(t, winner.RequestedStart.Equal(at(18)))
 	assert.Equal(t, []any{"CONFIRMED", paid(2)}, []any{winner.Status, winner.Total})
 	assert.False(t, loser.Start.Equal(at(18)))
+	assert.Equal(t, []int{1, 0}, []int{winner.RescheduleCount, loser.RescheduleCount})
+	assert.False(t, winner.CanReschedule, "jatahnya sudah terpakai")
 }
 
 // Jadwalnya H-2. Space pertama bebas denda sampai H-1, space kedua sampai H-3 dengan denda 40%.
@@ -109,8 +110,8 @@ func TestBatalDanDenda(t *testing.T) {
 
 	// Mengubah kebijakan setelah booking dibayar tidak mengubah dendanya.
 	call(t, http.StatusOK, http.MethodPatch, "/spaces/"+strict.ID, owner.Token, map[string]any{"late_cancel_penalty_percent": 100})
-	assert.Equal(t, settlement{0, 200_000, 5000, 22_000}, *mine(t, customer, free).Quote)
-	assert.Equal(t, settlement{80_000, 120_000, 5000, 22_000}, *mine(t, customer, late).Quote)
+	assert.Equal(t, settlement{0, 222_000, 5000, 22_000}, *mine(t, customer, free).Quote)
+	assert.Equal(t, settlement{80_000, 142_000, 5000, 22_000}, *mine(t, customer, late).Quote)
 
 	call(t, http.StatusNotFound, http.MethodPost, "/bookings/"+late+"/cancel", register(t, "RENTER").Token, map[string]any{})
 	assert.Equal(t, "BOOKING_CHANGED", call(t, http.StatusConflict, http.MethodPost, "/bookings/"+late+"/cancel", customer.Token, map[string]any{"refund_amount": 200_000}).code())
@@ -120,7 +121,7 @@ func TestBatalDanDenda(t *testing.T) {
 	statuses := map[int]int{}
 	for range 5 { // Klik berulang hanya membatalkan dan mengembalikan uang satu kali.
 		wg.Go(func() {
-			status, _, err := send(http.MethodPost, gatewayURL+"/api/v1/bookings/"+late+"/cancel", customer.Token, map[string]any{"refund_amount": 120_000})
+			status, _, err := send(http.MethodPost, gatewayURL+"/api/v1/bookings/"+late+"/cancel", customer.Token, map[string]any{"refund_amount": 142_000})
 			mu.Lock()
 			defer mu.Unlock()
 			assert.NoError(t, err)
@@ -129,20 +130,38 @@ func TestBatalDanDenda(t *testing.T) {
 	}
 	wg.Wait()
 	assert.Equal(t, map[int]int{200: 1, 409: 4}, statuses)
-	assert.Equal(t, []money{{"IDR", 120_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
+	assert.Equal(t, []money{{"IDR", 142_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
 	call(t, http.StatusOK, http.MethodPost, "/bookings/"+free+"/cancel", customer.Token, map[string]any{})
-	assert.Equal(t, []money{{"IDR", 320_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
+	assert.Equal(t, []money{{"IDR", 364_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
 	assert.Nil(t, mine(t, customer, late).Quote)
 
 	f := get[finance](t, "/owner/finance", owner.Token)
 	assert.EqualValues(t, 80_000, f.total("IDR").TotalRevenue, "denda seluruhnya milik owner")
-	assert.EqualValues(t, 320_000, f.total("IDR").TotalRefunded)
+	assert.EqualValues(t, 364_000, f.total("IDR").TotalRefunded)
 	r := get[report](t, "/owner/reports/finance", owner.Token)
 	require.Len(t, r.Totals, 1)
-	assert.Equal(t, []int64{0, 0, 80_000, 10_000, 44_000}, []int64{r.Totals[0].Subtotal, r.Totals[0].Commission, r.Totals[0].Net, r.Totals[0].AdminFee, r.Totals[0].Tax})
+	assert.Equal(t, []int64{0, 0, 80_000, 10_000, 0}, []int64{r.Totals[0].Subtotal, r.Totals[0].Commission, r.Totals[0].Net, r.Totals[0].AdminFee, r.Totals[0].Tax})
 	assert.Contains(t, download(t, 200, "/owner/reports/finance?format=csv&lang=id", owner.Token), "Dibatalkan dengan denda")
 	assert.True(t, strings.HasPrefix(download(t, 200, "/bookings/"+late+"/receipt?lang=id", customer.Token), "%PDF-"))
 	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(strict, 10, 12)) // slotnya lepas
+}
+
+// Celah lama: pindahkan booking H+2 ke H+30, lalu batalkan tanpa denda.
+func TestRescheduleLaluBatalTetapKenaDenda(t *testing.T) {
+	customer := register(t, "RENTER")
+	s := newSpace(t, register(t, "PROVIDER"), 0, map[string]any{"cancel_free_days_before": 3, "late_cancel_penalty_percent": 50})
+	id := confirmedBooking(t, customer, s, 10, 12)
+	later := func(days int) map[string]string {
+		return map[string]string{"start_time": at(10).AddDate(0, 0, days).Format(time.RFC3339)}
+	}
+	call(t, http.StatusOK, http.MethodPost, "/bookings/"+id+"/reschedule", customer.Token, later(28))
+	e := call(t, http.StatusBadRequest, http.MethodPost, "/bookings/"+id+"/reschedule", customer.Token, later(35))
+	assert.Equal(t, "RESCHEDULE_LIMIT", e.code())
+	assert.Equal(t, "Booking hanya dapat di-reschedule maksimal 1 kali.", e.Message)
+
+	assert.Equal(t, settlement{100_000, 122_000, 5000, 22_000}, *mine(t, customer, id).Quote)
+	call(t, http.StatusOK, http.MethodPost, "/bookings/"+id+"/cancel", customer.Token, map[string]any{})
+	assert.Equal(t, []money{{"IDR", 122_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
 }
 
 func TestBatalSaatAdaPermintaanLain(t *testing.T) {
@@ -160,7 +179,7 @@ func TestBatalSaatAdaPermintaanLain(t *testing.T) {
 	c = decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+own+"/cancel-request", customer.Token, reason))
 	call(t, http.StatusOK, http.MethodPost, "/bookings/"+own+"/cancel", customer.Token, map[string]any{})
 	call(t, http.StatusConflict, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": "approve"})
-	assert.Equal(t, []money{{"IDR", refund(1) + 50_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances, "denda bawaan 50%")
+	assert.Equal(t, []money{{"IDR", refund(1) + 50_000 + 11_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances, "denda bawaan 50%")
 }
 
 func TestFeedKalender(t *testing.T) {

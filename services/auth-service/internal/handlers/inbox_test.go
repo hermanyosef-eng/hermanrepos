@@ -21,7 +21,7 @@ func TestInboxDijagaRole(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
 	r.Use(gin.CustomRecoveryWithWriter(nil, func(c *gin.Context, _ any) { c.AbortWithStatus(http.StatusTeapot) }))
-	InboxRoutes(r, services.NewInbox(nil, nil, nil, nil), secret, openGate)
+	InboxRoutes(r, services.NewInbox(nil, nil, nil, nil, nil), secret, openGate)
 	const passed = http.StatusTeapot
 
 	call := func(method, path, auth, body string) int {
@@ -104,7 +104,7 @@ func TestBuatTiket(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			store := &ticketStore{}
 			r := gin.New()
-			InboxRoutes(r, services.NewInbox(store, nil, silentBus{}, nil), secret, openGate)
+			InboxRoutes(r, services.NewInbox(store, nil, silentBus{}, nil, nil), secret, openGate)
 			req := httptest.NewRequest("POST", "/api/v1/tickets", strings.NewReader(tc.body))
 			if tc.auth != "" {
 				req.Header.Set("Authorization", tc.auth)

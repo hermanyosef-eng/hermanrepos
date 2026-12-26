@@ -189,3 +189,30 @@ func TestUlasanTerverifikasi(t *testing.T) {
 		Totals []totals `json:"totals"`
 	}](t, "/owner/finance", owner.Token).Totals[0])
 }
+
+// Highlight di halaman utama berisi space dengan rating tertinggi, paling banyak tiga, tanpa space yang belum diulas.
+func TestHighlightRatingTertinggi(t *testing.T) {
+	owner := register(t, "PROVIDER")
+	conn, err := pgx.Connect(t.Context(), schemaDSN("space"))
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	var want []string
+	for i, r := range []struct {
+		avg   float64
+		count int
+	}{{5, 900}, {5, 800}, {5, 700}, {4.8, 999}, {0, 0}} {
+		s := newSpace(t, owner, 0)
+		_, err := conn.Exec(t.Context(), `UPDATE spaces SET avg_rating = $2, review_count = $3 WHERE id = $1`, s.ID, r.avg, r.count)
+		require.NoError(t, err)
+		if i < 3 {
+			want = append(want, s.ID)
+		}
+	}
+	var got []string
+	for _, s := range get[[]space](t, "/highlights", "") {
+		got = append(got, s.ID)
+	}
+	assert.Equal(t, want, got)
+	_, err = conn.Exec(t.Context(), `UPDATE spaces SET avg_rating = 0, review_count = 0 WHERE provider_id = $1`, owner.User.ID)
+	require.NoError(t, err)
+}

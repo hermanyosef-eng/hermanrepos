@@ -149,8 +149,8 @@ func TestSeedDemo(t *testing.T) {
 	require.Len(t, payouts.Payouts, 1)
 
 	// Batal H-2 kena denda 50%, lalu seed berikutnya tidak menghidupkannya lagi.
-	assert.Equal(t, settlement{200_000, 200_000, 5000, 44_000}, *mine(t, andi, ids["sim_booking_3"]).Quote)
-	call(t, http.StatusOK, http.MethodPost, "/bookings/"+ids["sim_booking_3"]+"/cancel", andi.Token, map[string]any{"refund_amount": 200_000})
+	assert.Equal(t, settlement{200_000, 244_000, 5000, 44_000}, *mine(t, andi, ids["sim_booking_3"]).Quote)
+	call(t, http.StatusOK, http.MethodPost, "/bookings/"+ids["sim_booking_3"]+"/cancel", andi.Token, map[string]any{"refund_amount": 244_000})
 
 	tk := get[checkinTicket](t, "/bookings/"+ids["sim_booking_1"]+"/checkin-qr", andi.Token)
 	call(t, http.StatusNotFound, http.MethodPost, "/owner/checkin/verify", bandung.Token, map[string]string{"token": tk.Token})

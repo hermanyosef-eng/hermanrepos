@@ -46,6 +46,7 @@ type Store interface {
 	DecidePayout(ctx context.Context, id, adminID string, d models.PayoutDecision) (models.Payout, error)
 	Payouts(ctx context.Context, ownerID, status string) ([]models.Payout, error)
 	Obligations(ctx context.Context, userID string) (models.Obligations, error)
+	HasPaidBooking(ctx context.Context, renterID, ownerID string) (bool, error)
 
 	OwnerMonths(ctx context.Context, ownerID, firstMonth string) ([]models.CurrencyMonth, error)
 	BookedHours(ctx context.Context, ownerID string) (map[string]float64, error)

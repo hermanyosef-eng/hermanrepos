@@ -36,7 +36,7 @@ func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, jwt
 	v1 := r.Group("/api/v1")
 	v1.POST("/spaces/:slug/views", middleware.OptionalAuth(jwtSecret), h.addView)
 	v1.GET("/landing/tiles", perCountry, h.tiles(false))
-	v1.GET("/highlights", h.highlights(false))
+	v1.GET("/highlights", h.highlights)
 	v1.GET("/media/:name", h.serveMedia)
 
 	provider := v1.Group("/provider", middleware.Owner(jwtSecret))
@@ -54,10 +54,6 @@ func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, jwt
 	admin.GET("/landing-tiles", h.tiles(true))
 	admin.PUT("/landing-tiles", h.saveTile)
 	admin.DELETE("/landing-tiles/:id", validID, h.remove(repo.DeleteTile))
-	admin.GET("/highlights", h.highlights(true))
-	admin.POST("/highlights", h.createHighlight)
-	admin.PUT("/highlights/:id", validID, h.updateHighlight)
-	admin.DELETE("/highlights/:id", validID, h.remove(repo.DeleteHighlight))
 }
 
 func validID(c *gin.Context) {

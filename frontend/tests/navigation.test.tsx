@@ -9,7 +9,7 @@ import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { setSession } from "@/lib/api";
 import type { Balance, Session, User } from "@/lib/types";
-import { customer, inLocale, MESSAGES, render, stubApi } from "./helpers";
+import { customer, inLocale, MESSAGES, render, stubApi, space } from "./helpers";
 
 const INBOX = { "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [] };
 const OWNER_API = {
@@ -67,6 +67,16 @@ test("menu pindah mode menandai area admin yang sedang dibuka", async () => {
   await publicMenu({ role: "superadmin" });
   expect(screen.getByRole("link", { name: "Customer View" })).toHaveAttribute("aria-current", "true");
   expect(screen.getByRole("link", { name: "Admin Panel" })).not.toHaveAttribute("aria-current");
+});
+
+test("highlight berisi space rating tertinggi dan tidak diulang di tile", () => {
+  setSession(null);
+  const tile = (id: string, title: string) => ({ id: `t-${id}`, space_id: id, title_override: "", col_span: 1, row_span: 1, order_index: 0, is_visible: true, space: { ...space, id, title } });
+  render(<MetroGrid tiles={[tile("a", "Ruang Terbaik"), tile("b", "Ruang Lain")]} highlights={[{ ...space, id: "a", title: "Ruang Terbaik", avg_rating: 4.9, review_count: 12 }]} />);
+  const top = screen.getByRole("region", { name: "Rating tertinggi" });
+  expect(within(top).getByText("Ruang Terbaik")).toBeInTheDocument();
+  expect(screen.getAllByText("Ruang Terbaik")).toHaveLength(1);
+  expect(within(top).queryByText("Ruang Lain")).not.toBeInTheDocument();
 });
 
 test("CTA landing page mengikuti status login", async () => {

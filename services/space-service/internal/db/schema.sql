@@ -89,15 +89,6 @@ CREATE TABLE IF NOT EXISTS landing_tiles (
     is_visible     boolean NOT NULL DEFAULT true
 );
 
-CREATE TABLE IF NOT EXISTS highlights (
-    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    title        text        NOT NULL,
-    content      text        NOT NULL,
-    banner_url   text        NOT NULL DEFAULT '',
-    is_published boolean     NOT NULL DEFAULT false,
-    created_at   timestamptz NOT NULL DEFAULT now()
-);
-
 -- Jam operasional dibaca menurut zona waktu lokal space.
 ALTER TABLE spaces ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'Asia/Jakarta'
     CHECK (timezone IN ('Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'));

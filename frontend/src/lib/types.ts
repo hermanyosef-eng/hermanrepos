@@ -209,14 +209,6 @@ export interface BannerList {
   max_active: number;
 }
 
-export interface Highlight {
-  id: string;
-  title: string;
-  content: string;
-  banner_url: string;
-  is_published: boolean;
-}
-
 export interface Booking {
   start_time: string;
   end_time: string;
@@ -350,6 +342,8 @@ export interface MyBooking extends Booking, BookingPolicy {
   can_reschedule: boolean;
   /** null kalau booking tidak bisa dibatalkan langsung. */
   cancel_quote: Settlement | null;
+  /** Jadwal saat booking dibuat. Denda dihitung dari yang lebih awal antara ini dan start_time. */
+  original_start_at: string;
   reschedule_count: number;
   /** Terisi setelah dibatalkan. */
   cancel_penalty_amount: number;

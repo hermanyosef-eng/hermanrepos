@@ -1,4 +1,5 @@
-import type { Highlight, LandingTile } from "@/lib/types";
+import { useTranslations } from "next-intl";
+import type { LandingTile, Space } from "@/lib/types";
 import { OwnerCta } from "./OwnerCta";
 import { SpaceTile } from "./SpaceTile";
 
@@ -8,32 +9,39 @@ const ROW: Record<number, string> = { 1: "row-span-1", 2: "row-span-2" };
 
 interface Props {
   tiles: LandingTile[];
-  highlights: Highlight[];
+  /** Space dengan rating tertinggi, diurutkan backend. */
+  highlights: Space[];
 }
 
 /** Grid 6 kolom (desktop), 4 (tablet), 2 (mobile). `dense` mengisi celah antar tile. */
 export function MetroGrid({ tiles, highlights }: Props) {
-  const highlight = highlights[0];
+  const t = useTranslations("landing");
+  const top = new Set(highlights.map((s) => s.id));
   return (
-    <div className="grid auto-rows-[minmax(11rem,auto)] grid-flow-dense grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
-      {tiles.map((t) => (
-        <SpaceTile
-          key={t.id}
-          space={t.space}
-          title={t.title_override}
-          small={t.col_span === 1}
-          className={`${COL[t.col_span] ?? COL[1]} ${ROW[t.row_span] ?? ROW[1]}`}
-        />
-      ))}
-
-      {highlight && (
-        <article className="glass-panel col-span-2 bg-gold/25 p-6 dark:bg-gold/15">
-          <h2 dir="auto">{highlight.title}</h2>
-          <p dir="auto" className="mt-2">{highlight.content}</p>
-        </article>
+    <>
+      {highlights.length > 0 && (
+        <section aria-labelledby="top-rated" className="mb-6 grid gap-3 sm:mb-8 sm:gap-4">
+          <h2 id="top-rated">{t("topRated")}</h2>
+          <div className="grid gap-3 sm:auto-rows-[15rem] sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {highlights.map((s) => (
+              <SpaceTile key={s.id} space={s} />
+            ))}
+          </div>
+        </section>
       )}
+      <div className="grid auto-rows-[minmax(11rem,auto)] grid-flow-dense grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
+        {tiles.filter((tile) => !top.has(tile.space.id)).map((tile) => (
+          <SpaceTile
+            key={tile.id}
+            space={tile.space}
+            title={tile.title_override}
+            small={tile.col_span === 1}
+            className={`${COL[tile.col_span] ?? COL[1]} ${ROW[tile.row_span] ?? ROW[1]}`}
+          />
+        ))}
 
-      <OwnerCta />
-    </div>
+        <OwnerCta />
+      </div>
+    </>
   );
 }

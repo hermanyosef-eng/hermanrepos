@@ -40,7 +40,7 @@ const columns = `b.id::text, b.space_id::text, COALESCE(b.room_id, b.space_id)::
 	(b.tax_rate * 100)::bigint, b.tax_amount, b.total_paid_amount, b.voucher_id::text, b.voucher_code, b.voucher_funded_by,
 	(b.commission_rate * 100)::bigint, b.commission_amount, b.owner_net_amount,
 	b.reschedule_deadline_days, b.cancel_free_days_before, (b.late_cancel_penalty_percent * 100)::bigint,
-	b.reschedule_count, b.reschedule_requested_start, b.reschedule_requested_end, b.cancel_penalty_amount, b.refund_amount, b.checked_in_at`
+	COALESCE(b.original_start_at, b.start_time), b.reschedule_count, b.reschedule_requested_start, b.reschedule_requested_end, b.cancel_penalty_amount, b.refund_amount, b.checked_in_at`
 
 func bookingDest(b *models.Booking) []any {
 	return []any{&b.ID, &b.SpaceID, &b.RoomID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
@@ -49,7 +49,7 @@ func bookingDest(b *models.Booking) []any {
 		&b.TaxRate, &b.TaxAmount, &b.TotalPaidAmount, &b.VoucherID, &b.VoucherCode, &b.VoucherFundedBy,
 		&b.CommissionRate, &b.CommissionAmount, &b.OwnerNetAmount,
 		&b.RescheduleDeadlineDays, &b.CancelFreeDaysBefore, &b.LateCancelPenaltyPercent,
-		&b.RescheduleCount, &b.RescheduleRequestedStart, &b.RescheduleRequestedEnd, &b.CancelPenaltyAmount, &b.RefundAmount, &b.CheckedInAt}
+		&b.OriginalStartAt, &b.RescheduleCount, &b.RescheduleRequestedStart, &b.RescheduleRequestedEnd, &b.CancelPenaltyAmount, &b.RefundAmount, &b.CheckedInAt}
 }
 
 func scan(row pgx.Row) (models.Booking, error) {
@@ -80,9 +80,9 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.Price
 			`INSERT INTO bookings AS b (space_id, room_id, space_title, renter_id, start_time, end_time, duration_hours, currency, timezone,
 			   owner_id, voucher_id, voucher_code, voucher_funded_by, subtotal_amount, discount_amount, admin_fee_amount, tax_rate, tax_amount,
 			   total_price, total_paid_amount, commission_rate, commission_amount, owner_net_amount,
-			   reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent)
+			   reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent, original_start_at)
 			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::bigint / 100.0, $18, $19, $19, $20::bigint / 100.0, $21, $22,
-			   $23, $24, $25::bigint / 100.0)
+			   $23, $24, $25::bigint / 100.0, $5)
 			 RETURNING `+columns,
 			b.SpaceID, b.RoomID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.Currency, b.Timezone,
 			in.OwnerID, p.VoucherID, p.VoucherCode, p.VoucherFundedBy, p.SubtotalAmount, p.DiscountAmount, p.AdminFeeAmount, int64(p.TaxRate), p.TaxAmount,

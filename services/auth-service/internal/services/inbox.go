@@ -62,6 +62,11 @@ type Space struct {
 	IsAvailable bool   `json:"is_available"`
 }
 
+// ContactGate menjawab apakah customer dan pemilik space boleh bertukar kontak.
+type ContactGate interface {
+	ContactOpen(ctx context.Context, customerID, ownerID string) (bool, error)
+}
+
 type SpaceFinder interface {
 	Space(ctx context.Context, id string) (Space, error)
 }
@@ -71,6 +76,7 @@ var (
 	ErrSpaceInactive     = errors.New("space sedang tidak aktif")
 	ErrRecipientInactive = errors.New("lawan bicara nonaktif")
 	ErrOwnSpace          = errors.New("space milik sendiri")
+	ErrContactBlocked    = errors.New("kontak belum boleh dikirim")
 )
 
 // Inbox berisi notifikasi di aplikasi, chat customer dengan pemilik space, dan tiket bantuan.
@@ -79,10 +85,11 @@ type Inbox struct {
 	users  UserReader
 	bus    Publisher
 	spaces SpaceFinder
+	gate   ContactGate
 }
 
-func NewInbox(store InboxStore, users UserReader, bus Publisher, spaces SpaceFinder) *Inbox {
-	return &Inbox{store, users, bus, spaces}
+func NewInbox(store InboxStore, users UserReader, bus Publisher, spaces SpaceFinder, gate ContactGate) *Inbox {
+	return &Inbox{store, users, bus, spaces, gate}
 }
 
 // publish berjalan di belakang: RabbitMQ yang mati tidak boleh menggagalkan pesan yang sudah tersimpan.
@@ -311,6 +318,15 @@ func (s *Inbox) SendMessage(ctx context.Context, userID, id, body string) (model
 	if !recipient.IsActive {
 		return models.ChatMessage{}, ErrRecipientInactive
 	}
+	if models.HasContact(body) {
+		open, err := s.gate.ContactOpen(ctx, c.CustomerID, c.OwnerID)
+		if err != nil { // Tanpa jawaban booking-service, kontak tetap ditahan. Pesan tanpa kontak tidak terpengaruh.
+			slog.Warn("status booking tidak bisa diperiksa", "err", err)
+		}
+		if !open {
+			return models.ChatMessage{}, ErrContactBlocked
+		}
+	}
 	sender, err := s.users.ByID(ctx, userID)
 	if err != nil {
 		return models.ChatMessage{}, err
@@ -354,6 +370,32 @@ func (c *SpaceClient) Space(ctx context.Context, id string) (Space, error) {
 		return out.Data, ErrSpaceNotFound
 	}
 	return out.Data, fmt.Errorf("space-service membalas %s", res.Status)
+}
+
+// BookingClient menanyakan status booking ke booking-service.
+type BookingClient struct{ baseURL, token string }
+
+func NewBookingClient(baseURL, token string) *BookingClient { return &BookingClient{baseURL, token} }
+
+func (c *BookingClient) ContactOpen(ctx context.Context, customerID, ownerID string) (bool, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/internal/users/"+customerID+"/contact-access?owner_id="+ownerID, nil)
+	if err != nil {
+		return false, err
+	}
+	req.Header.Set(middleware.InternalHeader, c.token)
+	res, err := syncClient.Do(req)
+	if err != nil {
+		return false, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return false, fmt.Errorf("booking-service membalas %s", res.Status)
+	}
+	var out struct {
+		Data bool `json:"data"`
+	}
+	err = json.NewDecoder(res.Body).Decode(&out)
+	return out.Data, err
 }
 
 // money menulis harga dengan pemisah ribuan titik: 160000 IDR menjadi Rp160.000. Event lama tanpa mata uang berarti Rupiah.

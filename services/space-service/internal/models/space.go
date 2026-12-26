@@ -189,6 +189,7 @@ func (in *SpaceInput) Validate() []string {
 	n := utf8.RuneCountInString(in.Title)
 	check(n >= 3 && n <= 100, "Judul harus 3 sampai 100 karakter")
 	check(in.Description != "", "Deskripsi wajib diisi")
+	check(!HasContact(in.Title) && !HasContact(in.Description) && !HasContact(in.HostDisplayName), contactTextRule)
 	check(IsUUID(in.CategoryID), "Kategori wajib dipilih")
 	check(validArea(in.AreaSqm), areaRule)
 	if len(in.Rooms) == 0 { // Dengan daftar room, nilainya sudah diperiksa per room.

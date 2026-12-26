@@ -15,7 +15,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 - **Akun:** login email, Google, atau Apple, verifikasi OTP email dan WhatsApp, KYC, dan rekening payout. Google, Apple, WhatsApp, dan cek rekening disimulasikan sampai kredensialnya diisi atau penyedianya dipasang.
 - **Voucher dan komisi:** voucher platform (ditanggung LockinSpace) dan voucher owner, komisi 10–25% menurut pendapatan 30 hari terakhir, biaya admin dan pajak per negara.
 - **Laporan dan invoice:** laporan keuangan dan pajak bulanan untuk admin dan space owner (CSV, PDF), invoice PDF untuk customer dalam 7 bahasa.
-- **Reschedule dan pembatalan:** booking paling cepat untuk besok. Batas reschedule, batas bebas denda, dan persen denda diatur per space. Refund masuk ke My Balance.
+- **Reschedule dan pembatalan:** booking paling cepat untuk besok. Satu booking bisa dipindah satu kali. Batas reschedule, batas bebas denda, dan persen denda diatur per space. Refund masuk ke My Balance.
 - **Check-in QR:** booking yang sudah dibayar punya tiket QR. Space owner memindainya di `/owner/checkin` dengan kamera atau mengetik kodenya.
 - **Ulasan terverifikasi:** hanya untuk booking yang sudah selesai, dengan maksimal 3 foto dan balasan dari owner di `/owner/reviews`.
 - **Nama alias:** customer dan space owner punya nama publik sendiri. Nama asli hanya untuk KYC, invoice, pajak, payout, dan pengelolaan booking.

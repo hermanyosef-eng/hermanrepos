@@ -64,3 +64,10 @@ func (r *Bookings) Finance(ctx context.Context, spaceIDs []string) (f models.Fin
 	f.Transactions, err = pgx.CollectRows(rows, pgx.RowToStructByPos[models.Transaction])
 	return f, err
 }
+
+// HasPaidBooking mengikuti models.Booking.ShowsContact.
+func (r *Bookings) HasPaidBooking(ctx context.Context, renterID, ownerID string) (ok bool, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM bookings WHERE renter_id = $1 AND owner_id = $2 AND paid_at IS NOT NULL AND `+isActive+`)`,
+		renterID, ownerID).Scan(&ok)
+	return ok, err
+}

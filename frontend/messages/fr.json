@@ -186,7 +186,8 @@
     "hostCta": "Proposer ton espace",
     "ownerTitle": "Tes espaces",
     "ownerBody": "Gère tes espaces, les réservations reçues et tes revenus.",
-    "ownerCta": "Ouvrir le tableau de bord"
+    "ownerCta": "Ouvrir le tableau de bord",
+    "topRated": "Les mieux notés"
   },
   "explore": {
     "title": "Trouver un espace",
@@ -339,13 +340,14 @@
     "late": "L’annulation gratuite s’arrêtait {count, plural, one {# jour} other {# jours}} avant la réservation.",
     "paid": "Tu as payé",
     "adminFee": "Frais de gestion",
-    "tax": "Taxe",
     "nonRefundable": "Non remboursable",
     "penalty": "Pénalité d’annulation tardive",
     "penaltyNote": "{percent} du loyer, versés au propriétaire",
     "refund": "Remboursement sur ton solde",
     "keep": "Garder la réservation",
-    "done": "La réservation de {space} est annulée. {amount} sont de retour sur ton solde."
+    "done": "La réservation de {space} est annulée. {amount} sont de retour sur ton solde.",
+    "taxIncluded": "Dont {amount} de taxe",
+    "original": "La pénalité est calculée sur la date d’origine, {time}."
   },
   "auth": {
     "country": "Pays du compte",
@@ -728,7 +730,6 @@
     "toDraft": "Repasser en brouillon",
     "publish": "Publier",
     "content": "Contenu",
-    "publishHighlight": "Publier à la une",
     "loading": "Chargement…",
     "todo": "À traiter",
     "todoSpaces": "Espaces à valider",
@@ -743,7 +744,8 @@
     "passwordNote": "Le mot de passe d’un co-admin change à la première connexion, puis tous les 30 jours. L’espace admin s’ouvre dès que le nouveau est enregistré.",
     "identityNote": "Chaque co-admin vérifie son identité. Un superadmin contrôle les photos ; tu peux travailler dès leur envoi.",
     "openPortal": "Ouvrir le portail admin",
-    "todoKyc": "Vérifications d’identité en attente"
+    "todoKyc": "Vérifications d’identité en attente",
+    "highlightsNote": "La page d’accueil affiche les 3 espaces les mieux notés du pays du visiteur. La liste suit automatiquement les avis des clients."
   },
   "users": {
     "search": "Rechercher un utilisateur",
@@ -1012,7 +1014,9 @@
     "REVIEW_EXISTS": "Tu as déjà donné ton avis sur cette réservation.",
     "REVIEW_PHOTO_TYPE": "Les photos doivent être au format JPG, PNG ou WebP",
     "REVIEW_PHOTO_INVALID": "Photo introuvable. Envoie-la à nouveau.",
-    "NAME_LOCKED": "Ton nom légal est verrouillé car ton identité est vérifiée. Contacte un admin pour le modifier."
+    "NAME_LOCKED": "Ton nom légal est verrouillé car ton identité est vérifiée. Contacte un admin pour le modifier.",
+    "RESCHEDULE_LIMIT": "Une réservation ne peut être déplacée qu’une seule fois.",
+    "CONTACT_BLOCKED": "Les numéros de téléphone, e-mails et liens de chat peuvent être envoyés une fois la réservation payée."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1070,7 +1074,6 @@
     "slugFormat": "Le slug n’accepte que minuscules, chiffres et tirets, 100 caractères maximum",
     "postContent": "Écris le contenu de l’article",
     "coverUrl": "L’URL de l’image de couverture n’est pas valide",
-    "highlightRequired": "Remplis le titre et le contenu",
     "locationRequired": "Indique ton lieu",
     "phoneRequired": "Indique ton numéro de téléphone",
     "pageTitleLength": "Le titre doit contenir de 1 à 200 caractères",
@@ -1129,7 +1132,8 @@
     "careerType": "Choisis un type de contrat",
     "careerDescription": "La description ne peut pas dépasser 10 000 caractères",
     "careerRequirements": "Indique le profil recherché, en 10 000 caractères maximum",
-    "careerLink": "Le lien de candidature doit commencer par https:// ou http://, ou être une adresse e-mail"
+    "careerLink": "Le lien de candidature doit commencer par https:// ou http://, ou être une adresse e-mail",
+    "contactText": "Le titre, la description et le nom de l’hôte ne peuvent pas contenir de téléphone, d’e-mail ou de lien de chat. Utilise le champ de contact"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1486,15 +1490,17 @@
     "current": "Horaire actuel : {time}",
     "note": "La salle, le prix et la durée ({count, plural, one {# heure} other {# heures}}) ne changent pas.",
     "submit": "Déplacer la réservation",
-    "done": "{space} est reportée : {time}."
+    "done": "{space} est reportée : {time}.",
+    "once": "Une réservation ne peut être déplacée qu’une fois. En cas d’annulation, la pénalité est calculée sur la date la plus proche, l’ancienne ou la nouvelle.",
+    "used": "Cette réservation a déjà été déplacée une fois."
   },
   "policy": {
     "title": "Report et annulation",
     "lead": "Réservation possible à partir de demain.",
-    "reschedule": "Report possible jusqu’à {count, plural, one {# jour} other {# jours}} avant.",
+    "reschedule": "Report possible une seule fois, jusqu’à {count, plural, one {# jour} other {# jours}} avant.",
     "cancel": "Annulation gratuite jusqu’à {count, plural, one {# jour} other {# jours}} avant. Ensuite, {percent} du loyer sont retenus.",
     "cancelFree": "Annulation sans pénalité à tout moment avant le début.",
-    "fees": "Les frais de gestion et la taxe ne sont pas remboursés.",
+    "fees": "Les frais administratifs ne sont pas remboursés.",
     "existing": "Les réservations existantes gardent les règles en vigueur à la réservation.",
     "label-reschedule_deadline_days": "Limite de report (jours avant)",
     "hint-reschedule_deadline_days": "1 : le client peut reporter jusqu’à la veille.",

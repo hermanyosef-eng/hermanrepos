@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { api } from "@/lib/api";
-import type { Highlight, LandingTile } from "@/lib/types";
+import type { LandingTile } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { ROW } from "../row";
@@ -17,14 +17,8 @@ export function LandingAdmin() {
 
 function Content() {
   const t = useTranslations();
-  const [data, setData] = useState<{ tiles: LandingTile[]; highlights: Highlight[] } | null>(null);
-  const load = useCallback(async () => {
-    const [tiles, highlights] = await Promise.all([
-      api<LandingTile[]>("/admin/landing-tiles"),
-      api<Highlight[]>("/admin/highlights"),
-    ]);
-    setData({ tiles, highlights });
-  }, []);
+  const [tiles, setTiles] = useState<LandingTile[] | null>(null);
+  const load = useCallback(async () => setTiles(await api<LandingTile[]>("/admin/landing-tiles")), []);
   const { error, send } = useAdminActions(load);
 
   function resize(resized: LandingTile, size: string) {
@@ -33,44 +27,15 @@ function Content() {
     void send("PUT", "/admin/landing-tiles", { ...tile, col_span, row_span });
   }
 
-  async function addHighlight(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const fields = Object.fromEntries(new FormData(form));
-    if (await send("POST", "/admin/highlights", { ...fields, is_published: true })) form.reset();
-  }
-
   return (
     <div className="grid gap-5">
       <FormError error={error} />
-      {!data && !error && <p role="status">{t("admin.loading")}</p>}
-      {data && (
+      {!tiles && !error && <p role="status">{t("admin.loading")}</p>}
+      {tiles && (
         <>
           <section className="glass-panel p-6 sm:p-8">
             <h2 className="mb-3">{t("admin.highlights")}</h2>
-            <ul>
-              {data.highlights.map((h) => (
-                <li key={h.id} className={ROW}>
-                  <p className="font-semibold">
-                    {h.title} {!h.is_published && t("admin.draft")}
-                  </p>
-                  <button type="button" className="btn-quiet" onClick={() => void send("PUT", `/admin/highlights/${h.id}`, { ...h, is_published: !h.is_published })}>
-                    {h.is_published ? t("admin.toDraft") : t("admin.publish")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <form onSubmit={addHighlight} className="mt-4 grid max-w-xl gap-3">
-              <label className="field">
-                {t("common.title")}
-                <input name="title" required className="glass-input" />
-              </label>
-              <label className="field">
-                {t("admin.content")}
-                <textarea name="content" required rows={3} className="glass-input" />
-              </label>
-              <button className="btn justify-self-start">{t("admin.publishHighlight")}</button>
-            </form>
+            <p>{t("admin.highlightsNote")}</p>
           </section>
 
           <section className="glass-panel p-6 sm:p-8">
@@ -85,7 +50,7 @@ function Content() {
               })}
             </p>
             <ul>
-              {data.tiles.map((tile) => (
+              {tiles.map((tile) => (
                 <li key={tile.id} className={ROW}>
                   <p className="font-semibold">{tile.title_override || tile.space.title}</p>
                   <div className="flex flex-wrap gap-2">

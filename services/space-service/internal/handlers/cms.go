@@ -25,27 +25,11 @@ func (h *Handler) saveTile(c *gin.Context) {
 	reply(c, http.StatusOK, "Tile disimpan", gin.H{"id": id}, err)
 }
 
-func (h *Handler) highlights(admin bool) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		list, err := h.repo.Highlights(c, admin)
-		reply(c, http.StatusOK, "OK", list, err)
-	}
-}
+const topRated = 3 // jumlah highlight di halaman utama
 
-func (h *Handler) createHighlight(c *gin.Context) {
-	var in models.Highlight
-	if !bind(c, &in) || invalid(c, in.Validate()) {
-		return
-	}
-	id, err := h.repo.CreateHighlight(c, in)
-	reply(c, http.StatusCreated, "Highlight dibuat", gin.H{"id": id}, err)
-}
-
-func (h *Handler) updateHighlight(c *gin.Context) {
-	var in models.Highlight
-	if !bind(c, &in) || invalid(c, in.Validate()) {
-		return
-	}
-	in.ID = c.Param("id")
-	reply(c, http.StatusOK, "Highlight disimpan", nil, h.repo.UpdateHighlight(c, in))
+// highlights berisi space dengan rating tertinggi di negara pengunjung.
+func (h *Handler) highlights(c *gin.Context) {
+	list, err := h.repo.TopRated(c, geoip.Country(c), topRated)
+	public(list)
+	reply(c, http.StatusOK, "OK", list, err)
 }
