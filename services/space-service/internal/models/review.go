@@ -27,7 +27,7 @@ type BookingRef struct {
 type Review struct {
 	ID             string     `json:"id"`
 	UserID         string     `json:"-"`
-	ReviewerName   string     `json:"reviewer_name"` // kosong kalau auth-service tidak menjawab
+	ReviewerName   string     `json:"reviewer_name"` // nama alias; kosong kalau auth-service tidak menjawab
 	RoomName       string     `json:"room_name"`     // kosong kalau space-nya hanya punya satu room
 	Rating         int        `json:"rating"`
 	Comment        string     `json:"comment"`

@@ -151,7 +151,7 @@ func TestUlasanTerverifikasi(t *testing.T) {
 
 	call(t, http.StatusNotFound, http.MethodPost, "/bookings/"+came+"/review", stranger.Token, map[string]any{"rating": 1, "comment": "x"})
 	first := decode[review](t, write(http.StatusCreated, customer, came, 5, url))
-	assert.Equal(t, "RENTER Uji", first.Reviewer)
+	assert.Equal(t, "RENTER U.", first.Reviewer, "nama asli disingkat")
 	assert.Equal(t, []string{url}, first.PhotoURLs)
 	assert.Equal(t, "REVIEW_EXISTS", write(http.StatusConflict, customer, came, 1).code())
 	assert.False(t, canReview(customer, came))

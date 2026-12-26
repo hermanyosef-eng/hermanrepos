@@ -40,7 +40,7 @@ func (m *memSpaces) CreateSpace(_ context.Context, owner, slug string, active bo
 	s := models.Space{ID: fmt.Sprintf("00000000-0000-4000-8000-%012d", len(m.spaces)+1), ProviderID: owner, Slug: slug, Title: in.Title,
 		IsActive: active, Region: in.Region, OperatingHours: in.OperatingHours, PricePerHour: in.PricePerHour, MaxCapacity: in.MaxCapacity,
 		CategoryID: in.CategoryID, Description: in.Description, AreaSqm: in.AreaSqm, MinDurationHours: in.MinDurationHours,
-		DurationStepHours: in.DurationStepHours, LocationCity: in.LocationCity, Address: in.Address, Media: in.Media, Timezone: in.Timezone,
+		DurationStepHours: in.DurationStepHours, LocationCity: in.LocationCity, Address: in.Address, HostDisplayName: in.HostDisplayName, Media: in.Media, Timezone: in.Timezone,
 		Policy: models.Policy{RescheduleDeadlineDays: *in.RescheduleDeadlineDays, CancelFreeDaysBefore: *in.CancelFreeDaysBefore, LateCancelPenaltyPercent: *in.LateCancelPenaltyPercent}}
 	m.spaces = append(m.spaces, s)
 	return s, nil
@@ -49,7 +49,7 @@ func (m *memSpaces) CreateSpace(_ context.Context, owner, slug string, active bo
 func (m *memSpaces) UpdateSpace(_ context.Context, id, _ string, in models.SpaceInput) (models.Space, error) {
 	for i := range m.spaces {
 		if m.spaces[i].ID == id {
-			m.spaces[i].Title, m.spaces[i].Region = in.Title, in.Region
+			m.spaces[i].Title, m.spaces[i].Region, m.spaces[i].HostDisplayName = in.Title, in.Region, in.HostDisplayName
 			return m.spaces[i], nil
 		}
 	}

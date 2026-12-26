@@ -85,7 +85,7 @@ test("di ponsel bahasa dan tema ada di drawer", async () => {
 
 const base: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: "0812 3456 7890", role: "customer",
-  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, customer_display_name: null, owner_display_name: null, avatar_url: null,
   phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: null,
 };
 
@@ -97,7 +97,7 @@ async function open(mode: ProfileMode, profile: Partial<Profile>, routes: Record
   render(<ProfileSettings mode={mode} />);
   const card = (await screen.findByRole("heading", { level: 2, name: brand })).closest("section")!;
   // Form intinya sama di ketiga mode.
-  for (const name of ["Nama lengkap", /^Email/, "No. telepon", "Lokasi"]) expect(screen.getByLabelText(name)).toBeInTheDocument();
+  for (const name of [/^Nama asli/, /^Email/, "No. telepon", "Lokasi"]) expect(screen.getByLabelText(name)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Tambah Foto Profil" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
   return { card, api };
@@ -110,19 +110,19 @@ test("profil customer: saldo dan status verifikasi", async () => {
   expect(within(card).getByText("Terverifikasi")).toHaveClass("badge-success");
   expect(within(card).getByText("Belum diverifikasi")).toHaveClass("badge-warning");
   expect(within(card).getByRole("link", { name: "Lihat saldo" })).toHaveAttribute("href", "/my-balance");
-  expect(screen.queryByLabelText(/Nama brand/)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText(/Nama alias host/)).not.toBeInTheDocument();
 });
 
 test("profil space owner: brand, status KYC, dan rekening utama", async () => {
   const account = { id: "b1", bank_name: "Bank Uji", account_number: "••••1111", account_holder_name: "Raka", is_primary: false };
-  const { card } = await open("owner", { is_spaceowner: true, business_name: "Studio Raka", kyc_status: "PENDING" },
+  const { card } = await open("owner", { is_spaceowner: true, owner_display_name: "Studio Raka", kyc_status: "PENDING" },
     { "GET /bank-accounts/me": [account, { ...account, id: "b2", account_number: "••••2222", is_primary: true }] }, "Studio Raka");
   await waitFor(() => expect(card).toHaveTextContent("Bank Uji ••••2222"));
   expect(card).toHaveTextContent("Raka Putra");
   expect(within(card).getByText("Space Owner")).toHaveClass("badge-brand");
   expect(within(card).getByText("Sedang diperiksa")).toHaveClass("badge-warning");
   expect(within(card).getByRole("link")).toHaveAttribute("href", "/owner/onboarding");
-  expect(screen.getByLabelText(/Nama brand/)).toHaveValue("Studio Raka");
+  expect(screen.getByLabelText(/Nama alias host/)).toHaveValue("Studio Raka");
 });
 
 test("admin di area space owner tidak meminta data rekening", async () => {

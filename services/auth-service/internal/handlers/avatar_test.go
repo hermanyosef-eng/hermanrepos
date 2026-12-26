@@ -22,7 +22,7 @@ import (
 
 func (s accounts) BecomeSpaceowner(_ context.Context, id string, in models.SpaceownerInput) (models.User, error) {
 	u := s.byID[id]
-	u.IsSpaceowner, u.BusinessName = true, &in.BusinessName
+	u.IsSpaceowner, u.OwnerDisplayName = true, &in.OwnerDisplayName
 	s.byID[id] = u
 	return u, nil
 }
@@ -66,14 +66,14 @@ func TestRuteBecomeSpaceowner(t *testing.T) {
 	post := func(auth, body string) *httptest.ResponseRecorder {
 		return do(r, http.MethodPost, "/become-spaceowner", auth, "application/json", bytes.NewBufferString(body))
 	}
-	full := `{"business_name":"Studio Raka","location":"Bandung","phone":"081234567890"}`
+	full := `{"owner_display_name":"Studio Raka","location":"Bandung","phone":"081234567890"}`
 	cust := bearer(t, custID, models.RoleCustomer)
 
 	assert.Equal(t, http.StatusUnauthorized, post("", full).Code)
 	assert.Equal(t, http.StatusForbidden, post(bearer(t, superID, models.RoleSuperadmin), full).Code)
 	w := post(cust, `{}`)
 	assert.Equal(t, http.StatusUnprocessableEntity, w.Code)
-	assert.Contains(t, w.Body.String(), "Nama brand atau studio harus 2 sampai 120 karakter")
+	assert.Contains(t, w.Body.String(), "Nama host harus 2 sampai 100 karakter")
 
 	w = post(cust, full)
 	require.Equal(t, http.StatusOK, w.Code, w.Body.String())

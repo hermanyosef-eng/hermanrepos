@@ -17,8 +17,8 @@ const MAX_BYTES = 5 * MB; // Sama dengan MaxAvatarBytes di auth-service.
 
 interface Props {
   profile: Profile;
-  /** Nama brand space owner, tampil sebagai judul di atas nama orangnya. */
-  brand: string | null;
+  /** Nama yang dilihat user lain di mode ini, tampil sebagai judul di atas nama aslinya. */
+  alias: string | null;
   badge: string;
   /** Keterangan akun sesuai mode. */
   children: ReactNode;
@@ -28,7 +28,7 @@ interface Props {
 }
 
 /** Foto profil langsung diupload begitu dipilih; preview-nya tampil selama menunggu. */
-export function AvatarEditor({ profile, brand, badge, children, onChanged, onBusy }: Props) {
+export function AvatarEditor({ profile, alias, badge, children, onChanged, onBusy }: Props) {
   const t = useTranslations("profile");
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -89,10 +89,10 @@ export function AvatarEditor({ profile, brand, badge, children, onChanged, onBus
         </span>
         <div className="grid min-w-0 flex-1 basis-56 gap-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 className="wrap-anywhere">{brand ?? profile.name}</h2>
+            <h2 className="wrap-anywhere">{alias ?? profile.name}</h2>
             <span className="badge-brand">{badge}</span>
           </div>
-          {brand && <p>{profile.name}</p>}
+          {alias && <p>{profile.name}</p>}
           <p className="text-sm text-zinc-500 dark:text-zinc-400">{t("photoHint")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className="btn-quiet" disabled={busy} onClick={() => input.current?.click()}>

@@ -52,6 +52,13 @@ func (s *Inbox) Ticket(ctx context.Context, userID, role, id string) (models.Tic
 		return models.TicketDetail{}, err
 	}
 	msgs, err := s.store.TicketMessages(ctx, id)
+	if !models.IsAdmin(role) {
+		for i, m := range msgs {
+			if models.IsAdmin(m.SenderRole) {
+				msgs[i].SenderName = models.OfficialName // Nama asli admin hanya untuk sesama admin.
+			}
+		}
+	}
 	return models.TicketDetail{Ticket: t, Messages: msgs}, err
 }
 

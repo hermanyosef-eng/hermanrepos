@@ -52,7 +52,9 @@ type User struct {
 	ProfileCompleted bool  `json:"profile_completed"`
 	// IsSpaceowner: boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer.
 	IsSpaceowner bool      `json:"is_spaceowner"`
-	BusinessName *string   `json:"business_name"`
+	// Nama yang dilihat user lain. FullName hanya untuk pemiliknya, admin, dan dokumen resmi.
+	CustomerDisplayName *string `json:"customer_display_name"`
+	OwnerDisplayName    *string `json:"owner_display_name"`
 	AvatarURL    *string   `json:"avatar_url"`
 	// ID, AU, atau JP. nil sampai user memilihnya atau mengirim identitas; setelah itu telepon, dokumen, dan space-nya terkunci ke negara ini.
 	RegisteredCountry *string `json:"registered_country"`

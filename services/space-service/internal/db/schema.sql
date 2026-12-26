@@ -263,3 +263,6 @@ CREATE INDEX IF NOT EXISTS space_reviews_user_idx ON space_reviews (user_id);
 ALTER TABLE spaces
     ADD COLUMN IF NOT EXISTS avg_rating   numeric(3, 2) NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS review_count int           NOT NULL DEFAULT 0;
+
+-- Nama host khusus untuk space ini. NULL berarti memakai nama host di akun pemiliknya.
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS host_display_name varchar(100);

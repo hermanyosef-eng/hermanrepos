@@ -12,10 +12,10 @@ import { getSession, setSession } from "@/lib/api";
 import type { Profile, Session } from "@/lib/types";
 import { availability, customer, price, render, router, space, stubApi, stubXHR } from "./helpers";
 
-const owner: Session = { ...customer, user: { ...customer.user, is_spaceowner: true, business_name: "Studio Raka" } };
+const owner: Session = { ...customer, user: { ...customer.user, is_spaceowner: true, owner_display_name: "Studio Raka" } };
 const profile: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: null, role: "customer",
-  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, customer_display_name: null, owner_display_name: null, avatar_url: null,
   phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: null,
 };
 const NO_BALANCE = { balances: [], transactions: [] };
@@ -63,16 +63,16 @@ test("profil: ajakan untuk customer, tombol dashboard dan nama brand untuk space
   const { unmount } = render(<ProfileSettings mode="customer" />);
   expect(await screen.findByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", "/owner/onboarding");
   expect(screen.getByRole("heading", { name: "Ganti password" })).toBeInTheDocument();
-  expect(screen.queryByRole("textbox", { name: /Nama brand/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: /Nama alias host/ })).not.toBeInTheDocument();
   unmount();
 
   setSession(owner);
-  stubApi({ "GET /users/me": { ...profile, is_spaceowner: true, business_name: "Studio Raka", has_password: false }, "GET /users/me/balance": NO_BALANCE });
+  stubApi({ "GET /users/me": { ...profile, is_spaceowner: true, owner_display_name: "Studio Raka", has_password: false }, "GET /users/me/balance": NO_BALANCE });
   render(<ProfileSettings mode="customer" />);
   expect(await screen.findByRole("link", { name: "Space Owner Dashboard" })).toHaveAttribute("href", "/owner/dashboard");
   expect(screen.getByRole("heading", { name: "Studio Raka" })).toBeInTheDocument();
   // Brand diedit di /owner/profile.
-  expect(screen.queryByRole("textbox", { name: /Nama brand/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox", { name: /Nama alias host/ })).not.toBeInTheDocument();
   // Akun dari Google atau Apple tidak punya password untuk diganti.
   expect(screen.queryByRole("heading", { name: "Ganti password" })).not.toBeInTheDocument();
 });

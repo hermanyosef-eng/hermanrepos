@@ -20,20 +20,17 @@ func TestOwners(t *testing.T) {
 	defer srv.Close()
 	owners := NewOwners(srv.URL, "")
 
-	body = `{"data":[{"id":"u1","name":"Raka","business_name":"Studio Raka","avatar_url":"http://api/media/avatarx.jpg"}]}`
-	got := owners.Get(t.Context(), "u1")
+	body = `{"data":[{"id":"u1","name":"Raka Wijaya","public_name":"Raka W.","host_name":"Studio Raka","public_avatar_url":"http://api/media/avatarx.jpg"}]}`
+	got := owners.Get(t.Context(), "u1", "")
 	require.NotNil(t, got)
 	assert.Equal(t, "Studio Raka", got.Name)
 	assert.Equal(t, "http://api/media/avatarx.jpg", *got.AvatarURL)
-
-	body = `{"data":[{"id":"u1","name":"Raka","business_name":null,"avatar_url":null}]}`
-	got = owners.Get(t.Context(), "u1")
-	require.NotNil(t, got)
-	assert.Equal(t, "Raka", got.Name)
-	assert.Nil(t, got.AvatarURL)
+	assert.Equal(t, "Rooftop Kemang", owners.Get(t.Context(), "u1", "Rooftop Kemang").Name, "nama khusus space didahulukan")
+	assert.Equal(t, map[string]string{"u1": "Raka W."}, owners.PublicNames(t.Context(), []string{"u1"}))
+	assert.Equal(t, map[string]string{"u1": "Raka Wijaya"}, owners.Names(t.Context(), []string{"u1"}))
 
 	body = `{"data":[]}`
-	assert.Nil(t, owners.Get(t.Context(), "u1"))
+	assert.Nil(t, owners.Get(t.Context(), "u1", ""))
 	status = http.StatusInternalServerError
-	assert.Nil(t, owners.Get(t.Context(), "u1"))
+	assert.Nil(t, owners.Get(t.Context(), "u1", ""))
 }
