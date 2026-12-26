@@ -102,6 +102,11 @@ func (a *Auth) SetUserStatus(ctx context.Context, adminID, id string, active boo
 	return a.users.SetActive(ctx, id, active, func() error { return a.syncStatus(ctx, id, active) })
 }
 
+// IDsByEmail memetakan email ke ID akun.
+func (a *Auth) IDsByEmail(ctx context.Context, emails []string) (map[string]string, error) {
+	return a.users.IDsByEmail(ctx, emails)
+}
+
 func (a *Auth) Lookup(ctx context.Context, ids []string) ([]models.UserSummary, error) {
 	return a.users.Lookup(ctx, ids)
 }

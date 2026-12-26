@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -33,7 +34,7 @@ var (
 	rabbitURL                          string
 	bookingDSN                         string // hanya untuk memundurkan jadwal booking
 	schemaDSN                          func(schema string) string
-	runSeed                            func(service, dsn, file string) error
+	newStack                           func(dbURL func(schema string) string, rabbit string) (*stack, error)
 	mailbox                            = &smtpSink{}
 	webhookSecret                      = "webhook-khusus-integration-test"
 	showLogs                           bool // log service hanya dicetak saat ada test yang gagal
@@ -64,10 +65,10 @@ func run(m *testing.M) (int, error) {
 		return 1, fmt.Errorf("PostgreSQL (sudah menjalankan docker compose up -d postgres rabbitmq?): %w", err)
 	}
 	bookingDSN, schemaDSN = dbURL("booking"), dbURL
-	if err := resetVhost(ctx); err != nil {
+	if rabbitURL, err = resetVhost(ctx, testName); err != nil {
 		return 1, fmt.Errorf("RabbitMQ: %w", err)
 	}
-	defer func() { _ = vhost(context.Background(), http.MethodDelete) }()
+	defer func() { _ = vhost(context.Background(), http.MethodDelete, testName) }()
 	mailPort, err := mailbox.listen()
 	if err != nil {
 		return 1, err
@@ -158,8 +159,8 @@ func rabbitAPI(ctx context.Context, method, path, body string) (int, error) {
 	return res.StatusCode, res.Body.Close()
 }
 
-func vhost(ctx context.Context, method string) error {
-	status, err := rabbitAPI(ctx, method, "vhosts/"+testName, "{}")
+func vhost(ctx context.Context, method, name string) error {
+	status, err := rabbitAPI(ctx, method, "vhosts/"+name, "{}")
 	if err == nil && status >= 300 && !(method == http.MethodDelete && status == http.StatusNotFound) {
 		err = fmt.Errorf("%s vhost: HTTP %d", method, status)
 	}
@@ -167,21 +168,20 @@ func vhost(ctx context.Context, method string) error {
 }
 
 // resetVhost memisahkan event test dari service dev, yang mendengarkan exchange bernama sama di vhost lain.
-func resetVhost(ctx context.Context) error {
-	if err := vhost(ctx, http.MethodDelete); err != nil {
-		return err
+func resetVhost(ctx context.Context, name string) (string, error) {
+	if err := vhost(ctx, http.MethodDelete, name); err != nil {
+		return "", err
 	}
-	if err := vhost(ctx, http.MethodPut); err != nil {
-		return err
+	if err := vhost(ctx, http.MethodPut, name); err != nil {
+		return "", err
 	}
-	status, err := rabbitAPI(ctx, http.MethodPut, "permissions/"+testName+"/"+url.PathEscape(env["RABBITMQ_USER"]),
+	status, err := rabbitAPI(ctx, http.MethodPut, "permissions/"+name+"/"+url.PathEscape(env["RABBITMQ_USER"]),
 		`{"configure":".*","write":".*","read":".*"}`)
 	if err != nil || status >= 300 {
-		return fmt.Errorf("izin vhost: HTTP %d, %v", status, err)
+		return "", fmt.Errorf("izin vhost: HTTP %d, %v", status, err)
 	}
-	u := url.URL{Scheme: "amqp", User: url.UserPassword(env["RABBITMQ_USER"], env["RABBITMQ_PASS"]), Host: env["TEST_RABBITMQ_ADDR"], Path: "/" + testName}
-	rabbitURL = u.String()
-	return nil
+	u := url.URL{Scheme: "amqp", User: url.UserPassword(env["RABBITMQ_USER"], env["RABBITMQ_PASS"]), Host: env["TEST_RABBITMQ_ADDR"], Path: "/" + name}
+	return u.String(), nil
 }
 
 type process struct {
@@ -190,68 +190,80 @@ type process struct {
 	log       *bytes.Buffer
 }
 
+var serviceNames = []string{"auth-service", "space-service", "booking-service", "payment-mock-service", "api-gateway"}
+
+// stack adalah kelima service dengan database, vhost, dan port sendiri.
+type stack struct {
+	base    map[string]string // alamat tiap service
+	environ func(name string) []string
+	bin     func(name string) string
+	root    string
+	running []*process
+}
+
+func (s *stack) start(ctx context.Context, names ...string) error {
+	from := len(s.running)
+	for _, n := range names {
+		p := &process{name: n, url: s.base[n], cmd: exec.Command(s.bin(n)), log: &bytes.Buffer{}}
+		p.cmd.Stdout, p.cmd.Stderr = p.log, p.log
+		p.cmd.Env = s.environ(n)
+		if err := p.cmd.Start(); err != nil {
+			return err
+		}
+		s.running = append(s.running, p)
+	}
+	for _, p := range s.running[from:] {
+		if err := waitHealthy(ctx, p); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *stack) stop() {
+	for _, p := range s.running {
+		_ = p.cmd.Process.Kill()
+		_ = p.cmd.Wait()
+		if showLogs {
+			fmt.Fprintf(os.Stderr, "--- %s\n%s", p.name, p.log)
+		}
+	}
+	s.running = nil
+}
+
+// seed menjalankan "server seed" seperti make seed.
+func (s *stack) seed(service, file string) error {
+	cmd := exec.Command(s.bin(service), "seed")
+	cmd.Env = append(s.environ(service), "SEED_FILE="+filepath.Join(s.root, "docs", "seed", file))
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("seed %s: %w\n%s", service, err, out)
+	}
+	return nil
+}
+
 func startServices(ctx context.Context, root string, dbURL func(string) string, mailPort string) (stop func(), err error) {
 	dir, err := os.MkdirTemp("", "lockinspace-it-")
 	if err != nil {
 		return func() {}, err
 	}
-	var running []*process
-	stop = func() {
-		for _, p := range running {
-			_ = p.cmd.Process.Kill()
-			_ = p.cmd.Wait()
-			if showLogs {
-				fmt.Fprintf(os.Stderr, "--- %s\n%s", p.name, p.log)
-			}
-		}
-		_ = os.RemoveAll(dir)
-	}
-
-	names := []string{"auth-service", "space-service", "booking-service", "payment-mock-service", "api-gateway"}
-	ports, base := map[string]string{}, map[string]string{}
-	for _, n := range names {
-		if ports[n], err = freePort(); err != nil {
-			return stop, err
-		}
-		base[n] = "http://127.0.0.1:" + ports[n]
-	}
-	auth, space, booking, pay, gateway := base[names[0]], base[names[1]], base[names[2]], base[names[3]], base[names[4]]
-	common := map[string]string{
-		"HOST": "127.0.0.1", "APP_ENV": "development", "LOG_LEVEL": "info", "JWT_SECRET": jwtSecret, "RABBITMQ_URL": rabbitURL,
-		"PAYMENT_WEBHOOK_SECRET": webhookSecret, "AUTH_SERVICE_URL": auth, "SPACE_SERVICE_URL": space, "BOOKING_SERVICE_URL": booking,
-		"APP_COUNTRY": "ID", "APP_DEPLOYMENT_MODE": "global", // test-nya memakai akun dari tiga negara
-		"TRUST_PROXY_HEADERS": "true", // getFrom meniru proxy; tanpa header, 127.0.0.1 dianggap Indonesia
-		"PAYMENT_GATEWAY_URL": pay, "PUBLIC_PAYMENT_URL": pay, "PUBLIC_API_URL": gateway + "/api/v1", "PUBLIC_APP_URL": "http://app.test",
-	}
-	own := map[string]map[string]string{
-		"auth-service": {
-			"DATABASE_URL": dbURL("auth"), "JWT_EXPIRES_IN": "1h", "JWT_REFRESH_EXPIRES_IN": "24h",
-			"ADMIN_SEED_EMAIL": env["ADMIN_SEED_EMAIL"], "ADMIN_SEED_PASSWORD": env["ADMIN_SEED_PASSWORD"],
-			"ADMIN_USERNAME": env["ADMIN_USERNAME"], "ADMIN_PASSWORD": env["ADMIN_PASSWORD"],
-			"MAIL_HOST": "127.0.0.1", "MAIL_PORT": mailPort, "MAIL_ENCRYPTION": "none",
-			"MAIL_FROM_ADDRESS": "no-reply@test.local", "MAIL_FROM_NAME": "LockinSpace Test", "UPLOAD_DIR": dir, "KYC_DIR": filepath.Join(dir, "kyc"),
-		},
-		"space-service":   {"DATABASE_URL": dbURL("space"), "UPLOAD_DIR": dir},
-		"booking-service": {"DATABASE_URL": dbURL("booking"), "BOOKING_HOLD_MINUTES": "15"},
-		"api-gateway":     {"ALLOWED_ORIGINS": "http://app.test", "RATE_LIMIT_PER_MINUTE": "100000"},
-	}
+	stop = func() { _ = os.RemoveAll(dir) }
 
 	// Data zona waktu diambil dari instalasi Go, karena Windows tidak menyediakannya untuk binary.
 	goroot, err := exec.CommandContext(ctx, "go", "env", "GOROOT").Output()
 	if err != nil {
 		return stop, err
 	}
-	common["ZONEINFO"] = filepath.Join(strings.TrimSpace(string(goroot)), "lib", "time", "zoneinfo.zip")
+	zoneinfo := filepath.Join(strings.TrimSpace(string(goroot)), "lib", "time", "zoneinfo.zip")
 
 	var wg sync.WaitGroup
-	errs := make([]error, len(names))
+	errs := make([]error, len(serviceNames))
 	bin := func(n string) string {
 		if runtime.GOOS == "windows" {
 			n += ".exe"
 		}
 		return filepath.Join(dir, n)
 	}
-	for i, n := range names {
+	for i, n := range serviceNames {
 		wg.Go(func() {
 			src := filepath.Join(root, "services", n)
 			target := "."
@@ -266,44 +278,64 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 		})
 	}
 	wg.Wait()
-	for _, err := range errs {
-		if err != nil {
-			return stop, err
-		}
+	if err := errors.Join(errs...); err != nil {
+		return stop, err
 	}
-	environ := func(n string) []string {
-		out := []string{"PORT=" + ports[n], "SYSTEMROOT=" + os.Getenv("SYSTEMROOT"), "TEMP=" + dir, "TMP=" + dir}
-		for _, vars := range []map[string]string{common, own[n]} {
-			for k, v := range vars {
-				out = append(out, k+"="+v)
+
+	newStack = func(dbURL func(string) string, rabbit string) (*stack, error) {
+		ports, base := map[string]string{}, map[string]string{}
+		for _, n := range serviceNames {
+			port, err := freePort()
+			if err != nil {
+				return nil, err
 			}
+			ports[n], base[n] = port, "http://127.0.0.1:"+port
 		}
-		return out
-	}
-	// Menjalankan "server seed" seperti make seed, dengan database dan file yang diminta.
-	runSeed = func(service, dsn, file string) error {
-		cmd := exec.Command(bin(service), "seed")
-		cmd.Env = append(environ(service), "DATABASE_URL="+dsn, "SEED_FILE="+filepath.Join(root, "docs", "seed", file))
-		if out, err := cmd.CombinedOutput(); err != nil {
-			return fmt.Errorf("seed %s: %w\n%s", service, err, out)
+		pay, gateway := base["payment-mock-service"], base["api-gateway"]
+		common := map[string]string{
+			"HOST": "127.0.0.1", "APP_ENV": "development", "LOG_LEVEL": "info", "JWT_SECRET": jwtSecret, "RABBITMQ_URL": rabbit,
+			"PAYMENT_WEBHOOK_SECRET": webhookSecret, "AUTH_SERVICE_URL": base["auth-service"], "SPACE_SERVICE_URL": base["space-service"],
+			"BOOKING_SERVICE_URL": base["booking-service"],
+			"APP_COUNTRY":         "ID", "APP_DEPLOYMENT_MODE": "global", // test-nya memakai akun dari tiga negara
+			"TRUST_PROXY_HEADERS": "true", // getFrom meniru proxy; tanpa header, 127.0.0.1 dianggap Indonesia
+			"PAYMENT_GATEWAY_URL": pay, "PUBLIC_PAYMENT_URL": pay, "PUBLIC_API_URL": gateway + "/api/v1", "PUBLIC_APP_URL": "http://app.test",
+			"ZONEINFO": zoneinfo,
 		}
-		return nil
-	}
-	for _, n := range names {
-		p := &process{name: n, url: base[n], cmd: exec.Command(bin(n)), log: &bytes.Buffer{}}
-		p.cmd.Stdout, p.cmd.Stderr = p.log, p.log
-		p.cmd.Env = environ(n)
-		if err := p.cmd.Start(); err != nil {
-			return stop, err
+		own := map[string]map[string]string{
+			"auth-service": {
+				"DATABASE_URL": dbURL("auth"), "JWT_EXPIRES_IN": "1h", "JWT_REFRESH_EXPIRES_IN": "24h",
+				"ADMIN_SEED_EMAIL": env["ADMIN_SEED_EMAIL"], "ADMIN_SEED_PASSWORD": env["ADMIN_SEED_PASSWORD"],
+				"ADMIN_USERNAME": env["ADMIN_USERNAME"], "ADMIN_PASSWORD": env["ADMIN_PASSWORD"],
+				"MAIL_HOST": "127.0.0.1", "MAIL_PORT": mailPort, "MAIL_ENCRYPTION": "none",
+				"MAIL_FROM_ADDRESS": "no-reply@test.local", "MAIL_FROM_NAME": "LockinSpace Test", "UPLOAD_DIR": dir, "KYC_DIR": filepath.Join(dir, "kyc"),
+			},
+			"space-service":   {"DATABASE_URL": dbURL("space"), "UPLOAD_DIR": dir},
+			"booking-service": {"DATABASE_URL": dbURL("booking"), "BOOKING_HOLD_MINUTES": "15"},
+			"api-gateway":     {"ALLOWED_ORIGINS": "http://app.test", "RATE_LIMIT_PER_MINUTE": "100000"},
 		}
-		running = append(running, p)
-	}
-	for _, p := range running {
-		if err := waitHealthy(ctx, p); err != nil {
-			return stop, err
+		environ := func(n string) []string {
+			out := []string{"PORT=" + ports[n], "SYSTEMROOT=" + os.Getenv("SYSTEMROOT"), "TEMP=" + dir, "TMP=" + dir}
+			for _, vars := range []map[string]string{common, own[n]} {
+				for k, v := range vars {
+					out = append(out, k+"="+v)
+				}
+			}
+			return out
 		}
+		return &stack{base: base, environ: environ, bin: bin, root: root}, nil
 	}
-	gatewayURL, authURL, bookingURL = gateway, auth, booking
+	main, err := newStack(dbURL, rabbitURL)
+	if err != nil {
+		return stop, err
+	}
+	stop = func() {
+		main.stop()
+		_ = os.RemoveAll(dir)
+	}
+	if err := main.start(ctx, serviceNames...); err != nil {
+		return stop, err
+	}
+	gatewayURL, authURL, bookingURL = main.base["api-gateway"], main.base["auth-service"], main.base["booking-service"]
 	return stop, nil
 }
 

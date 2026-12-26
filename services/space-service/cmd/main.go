@@ -4,9 +4,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -61,15 +63,24 @@ func run() error {
 	if (seedOnly || cfg.SeedDemo) && !models.CountryEnabled("ID") {
 		slog.Warn("space demo dilewati: isinya hanya ada untuk Indonesia", "negara", cfg.Region.Country)
 	} else if seedOnly || cfg.SeedDemo {
-		if err := services.Seed(ctx, repo, cfg.SeedFile); err != nil {
-			return err
+		if err := services.Seed(ctx, repo, cfg.SeedFile, cfg.AuthServiceURL, middleware.InternalToken(cfg.JWTSecret)); err != nil {
+			if seedOnly {
+				return err
+			}
+			slog.Warn("space demo tidak dimuat; service tetap berjalan", "err", err) // Misalnya auth-service sedang mati.
 		}
 	}
 	if err := repo.BackfillHours(ctx); err != nil {
 		return err
 	}
 	if seedOnly {
-		return nil
+		if cfg.Production {
+			return errors.New("data simulasi tidak boleh dibuat di production")
+		}
+		if cfg.Region.Country != "ID" { // Akun simulasi hanya dibuat di deployment Indonesia.
+			return nil
+		}
+		return services.SeedSimulation(ctx, repo, filepath.Join(filepath.Dir(cfg.SeedFile), services.SimulationFile), cfg.AuthServiceURL, middleware.InternalToken(cfg.JWTSecret))
 	}
 
 	gin.SetMode(gin.ReleaseMode)

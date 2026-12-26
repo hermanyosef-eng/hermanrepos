@@ -1,0 +1,185 @@
+{
+  "password": "LockinTest123!",
+  "users": [
+    {
+      "username": "admin", "email": "admin@lockinspace.test", "role": "superadmin", "full_name": "Budi Santoso",
+      "owner_display_name": "LockinSpace Official", "phone": "+628110000001"
+    },
+    {
+      "username": "owner.kemang", "email": "owner.kemang@lockinspace.test", "role": "customer", "full_name": "Raka Pratama",
+      "owner_display_name": "Kemang Creative Hub", "phone": "+6281234567801",
+      "id_number": "0000000000000001", "bank_code": "BCA", "account_number": "0000000001"
+    },
+    {
+      "username": "owner.bandung", "email": "owner.bandung@lockinspace.test", "role": "customer", "full_name": "Dina Kusuma",
+      "owner_display_name": "Dago Studio Collective", "phone": "+6281234567802",
+      "id_number": "0000000000000002", "bank_code": "MANDIRI", "account_number": "0000000000002"
+    },
+    {
+      "username": "customer1", "email": "customer1@lockinspace.test", "role": "customer", "full_name": "Andi Wijaya",
+      "display_name": "Andi W.", "phone": "+6281398765401"
+    },
+    {
+      "username": "customer2", "email": "customer2@lockinspace.test", "role": "customer", "full_name": "Sinta Maharani",
+      "display_name": "Sinta M.", "phone": "+6281398765402"
+    }
+  ],
+  "categories": [
+    { "slug": "podcast-studio", "name": "Studio Podcast", "icon": "mic", "is_active": true, "display_order": 9 },
+    { "slug": "photo-studio", "name": "Studio Foto", "icon": "camera", "is_active": true, "display_order": 2 },
+    { "slug": "meeting-room", "name": "Ruang Meeting", "icon": "briefcase", "is_active": true, "display_order": 4 },
+    { "slug": "other", "name": "Lainnya", "icon": "shapes", "is_active": true, "display_order": 999 }
+  ],
+  "open_time": "08:00",
+  "close_time": "22:00",
+  "spaces": [
+    {
+      "owner": "owner.kemang@lockinspace.test",
+      "slug": "kemang-creative-hub",
+      "category_slug": "podcast-studio",
+      "title": "Kemang Creative Hub",
+      "description": "Tiga ruang kerja kreatif di satu gedung di Kemang: studio podcast, studio foto dengan cyclorama putih, dan ruang meeting di rooftop. Parkir motor dan mobil tersedia di halaman depan.",
+      "area_sqm": 128,
+      "country": "ID", "province_state": "DKI Jakarta", "regency_district": "Jakarta Selatan", "subdistrict": "Mampang Prapatan", "postal_code": "12730",
+      "address": "Jl. Contoh Kemang No. 10",
+      "latitude": -6.2615, "longitude": 106.8106,
+      "timezone": "Asia/Jakarta",
+      "reschedule_deadline_days": 1, "cancel_free_days_before": 3, "late_cancel_penalty_percent": 50,
+      "rooms": [
+        { "name": "Podcast Suite A", "category": "podcast-studio", "price_per_hour": 250000, "capacity": 4, "area_sqm": 28, "description": "Empat mic kondensor, boom arm, dan panel akustik di semua dinding." },
+        { "name": "Cyclorama White Studio", "category": "photo-studio", "price_per_hour": 450000, "capacity": 10, "area_sqm": 65, "description": "Cyclorama putih dua sisi, lampu studio, dan ruang ganti." },
+        { "name": "Rooftop Meeting Room", "category": "meeting-room", "price_per_hour": 200000, "capacity": 8, "area_sqm": 35, "description": "Meja untuk delapan orang, TV 55 inci, dan akses ke teras rooftop." }
+      ],
+      "media": [
+        { "media_type": "VIDEO", "url": "/seed/obrolan-malam.mp4" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1431540015161-0bf868a2d407?w=1200&q=75&auto=format&fit=crop" }
+      ]
+    },
+    {
+      "owner": "owner.bandung@lockinspace.test",
+      "slug": "dago-studio-collective",
+      "category_slug": "photo-studio",
+      "title": "Dago Studio Collective",
+      "description": "Ruang jamming akustik dan loft foto dengan cahaya matahari dari jendela besar, di kawasan Dago, Bandung.",
+      "area_sqm": 80,
+      "country": "ID", "province_state": "Jawa Barat", "regency_district": "Bandung", "subdistrict": "Coblong", "postal_code": "40135",
+      "address": "Jl. Contoh Dago No. 21",
+      "latitude": -6.8852, "longitude": 107.6138,
+      "timezone": "Asia/Jakarta",
+      "reschedule_deadline_days": 1, "cancel_free_days_before": 1, "late_cancel_penalty_percent": 30,
+      "rooms": [
+        { "name": "Acoustic Jam Room", "category": "other", "price_per_hour": 180000, "capacity": 6, "area_sqm": 30, "description": "Dua gitar akustik, cajon, dan keyboard. Dindingnya sudah diberi peredam." },
+        { "name": "Minimalist Photo Loft", "category": "photo-studio", "price_per_hour": 320000, "capacity": 8, "area_sqm": 50, "description": "Loft putih dengan jendela besar menghadap timur. Cahaya terbaik sebelum pukul 11.00." }
+      ],
+      "media": [
+        { "media_type": "VIDEO", "url": "/seed/putih-polos.mp4" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1604514628550-37477afdf4e3?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1200&q=75&auto=format&fit=crop" },
+        { "media_type": "IMAGE", "url": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=75&auto=format&fit=crop" }
+      ]
+    }
+  ],
+  "vouchers": [
+    {
+      "code": "LOCKIN25", "name": "Diskon 25% dari LockinSpace", "created_by": "admin@lockinspace.test",
+      "discount_percent": 25, "max_discount_amount": 150000, "days": 14,
+      "activated_by": ["owner.kemang@lockinspace.test", "owner.bandung@lockinspace.test"]
+    },
+    {
+      "code": "KEMANG10", "name": "Diskon 10% Kemang Creative Hub", "created_by": "owner.kemang@lockinspace.test",
+      "discount_percent": 10, "days": 14, "space": "kemang-creative-hub"
+    }
+  ],
+  "bookings": [
+    {
+      "ref": "sim_payout_source", "customer": "customer1@lockinspace.test", "owner": "owner.kemang@lockinspace.test", "space": "kemang-creative-hub",
+      "room": "Cyclorama White Studio", "day": -10, "hour": 10, "hours": 2, "status": "COMPLETED"
+    },
+    {
+      "ref": "sim_booking_4", "customer": "customer2@lockinspace.test", "owner": "owner.bandung@lockinspace.test", "space": "dago-studio-collective",
+      "room": "Minimalist Photo Loft", "day": -5, "hour": 9, "hours": 3, "status": "COMPLETED"
+    },
+    {
+      "ref": "sim_booking_1", "customer": "customer1@lockinspace.test", "owner": "owner.kemang@lockinspace.test", "space": "kemang-creative-hub",
+      "room": "Podcast Suite A", "day": 4, "hour": 13, "hours": 2, "status": "CONFIRMED", "voucher": "LOCKIN25"
+    },
+    {
+      "ref": "sim_booking_2", "customer": "customer2@lockinspace.test", "owner": "owner.kemang@lockinspace.test", "space": "kemang-creative-hub",
+      "room": "Cyclorama White Studio", "day": 4, "hour": 13, "hours": 2, "status": "CONFIRMED"
+    },
+    {
+      "ref": "sim_booking_3", "customer": "customer1@lockinspace.test", "owner": "owner.kemang@lockinspace.test", "space": "kemang-creative-hub",
+      "room": "Rooftop Meeting Room", "day": 2, "hour": 10, "hours": 2, "status": "CONFIRMED"
+    }
+  ],
+  "payout": { "owner": "owner.kemang@lockinspace.test", "amount": 500000 },
+  "content_author": "admin@lockinspace.test",
+  "banners": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000101", "title": "Diskon 25% dengan kode LOCKIN25", "category": "promo",
+      "image_url": "/seed/banner-lockin25.png", "link_url": "/spaces/kemang-creative-hub", "is_active": true, "starts_in_days": -1, "ends_in_days": 14
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000102", "title": "Dago Studio Collective sudah buka", "category": "announcement",
+      "image_url": "/seed/banner-dago.png", "link_url": "/spaces/dago-studio-collective", "is_active": true
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000103", "title": "Promo akhir pekan (sudah berakhir)", "category": "promo",
+      "image_url": "/seed/banner-berakhir.png", "is_active": true, "starts_in_days": -10, "ends_in_days": -3
+    }
+  ],
+  "posts": [
+    {
+      "slug": "persiapan-rekaman-podcast-pertama", "title": "Persiapan sebelum rekaman podcast pertama", "category": "artikel", "status": "PUBLISHED",
+      "cover_url": "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1200&q=75&auto=format&fit=crop",
+      "content": "<p>Rekaman pertama sering molor karena hal kecil yang lupa disiapkan. Tiga hal ini paling banyak menghemat waktu di studio.</p><h2>Tulis poin, bukan naskah penuh</h2><p>Siapkan lima sampai tujuh poin obrolan. Naskah penuh membuat suara terdengar seperti sedang membaca.</p><h2>Datang 15 menit lebih awal</h2><p>Pakai waktunya untuk cek suara setiap orang. Rekam satu menit, dengarkan ulang, baru mulai.</p><h2>Pesan durasi yang cukup</h2><p>Untuk episode 40 menit, dua jam sudah termasuk cek suara, jeda, dan pengulangan.</p>"
+    },
+    {
+      "slug": "memilih-studio-foto-produk", "title": "Memilih studio untuk foto produk", "category": "artikel", "status": "PUBLISHED",
+      "cover_url": "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=1200&q=75&auto=format&fit=crop",
+      "content": "<p>Studio yang bagus untuk potret belum tentu cocok untuk produk. Periksa hal berikut di halaman ruang sebelum booking.</p><ul><li><strong>Latar:</strong> cyclorama cocok untuk latar bersih tanpa garis sudut.</li><li><strong>Cahaya:</strong> jendela besar enak untuk pagi hari, tetapi berubah setiap jam. Untuk banyak produk, pilih ruang dengan lampu studio.</li><li><strong>Luas:</strong> sisakan jarak minimal tiga meter antara produk dan kamera kalau memakai lensa panjang.</li></ul><p>Lihat juga video ruangannya, karena foto sering membuat ruang tampak lebih luas.</p>"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000201", "locale": "id", "category": "Booking", "is_active": true,
+      "question": "Bagaimana cara check-in di lokasi?",
+      "answer": "Buka **Booking Saya**, pilih booking yang sudah dikonfirmasi, lalu tunjukkan kode QR-nya ke pemilik ruang. Pemilik ruang akan memindainya saat kamu datang."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000202", "locale": "id", "category": "Payment", "is_active": true,
+      "question": "Apa saja yang termasuk dalam total bayar?",
+      "answer": "Total bayar terdiri dari harga sewa setelah diskon, PPN 11% dari harga itu, dan biaya admin Rp 5.000 per booking. Rinciannya tampil sebelum kamu membayar."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000203", "locale": "id", "category": "Cancellation & Refund", "is_active": true,
+      "question": "Berapa denda kalau membatalkan mendekati jadwal?",
+      "answer": "Batas bebas denda dan persentasenya ditentukan tiap pemilik ruang dan tampil di halaman ruang. Denda dihitung dari harga sewa setelah diskon, dan sisanya masuk ke saldo akunmu. Biaya admin dan PPN tidak dikembalikan."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000204", "locale": "id", "category": "Account & KYC", "is_active": true,
+      "question": "Kenapa pemilik ruang harus verifikasi identitas?",
+      "answer": "Supaya penyewa tahu ruangnya dikelola orang yang identitasnya sudah diperiksa. Pemilik ruang juga baru bisa menarik saldo setelah verifikasinya disetujui."
+    }
+  ],
+  "careers": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000301", "title": "Community Manager", "department": "Community", "location": "Jakarta Selatan", "employment_type": "FULL_TIME",
+      "description": "Menjadi penghubung antara LockinSpace dan komunitas kreatif di Jakarta: musisi, fotografer, dan pembuat podcast.",
+      "requirements": "Pengalaman minimal 1 tahun mengelola komunitas atau acara\nTerbiasa menulis untuk media sosial\nBisa bekerja di akhir pekan saat ada acara",
+      "apply_url": "mailto:karier@lockinspace.test", "is_active": true, "expires_in_days": 30
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000302", "title": "Magang Fotografer Ruang", "department": "Content", "location": "Bandung", "employment_type": "INTERNSHIP",
+      "description": "Memotret dan merekam video ruang baru di Bandung selama tiga bulan.",
+      "requirements": "Punya kamera sendiri\nMenyertakan portofolio foto interior",
+      "apply_url": "mailto:karier@lockinspace.test", "is_active": true, "expires_in_days": -5
+    }
+  ]
+}

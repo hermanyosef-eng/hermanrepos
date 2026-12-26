@@ -1,9 +1,11 @@
 // Command booking-service menangani ketersediaan slot, penguncian jadwal, dan status pembayaran.
+// Jalankan "server seed" untuk memuat voucher, booking, dan payout simulasi dari SEED_FILE lalu keluar.
 package main
 
 import (
 	"time"
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -43,6 +45,17 @@ func run() error {
 		return err
 	}
 	defer pool.Close()
+
+	if len(os.Args) > 1 && os.Args[1] == "seed" {
+		if cfg.Production {
+			return errors.New("data simulasi tidak boleh dibuat di production")
+		}
+		if cfg.Region.Country != "ID" {
+			slog.Warn("data simulasi dilewati: isinya hanya ada untuk Indonesia", "negara", cfg.Region.Country)
+			return nil
+		}
+		return services.SeedSimulation(ctx, cfg, repository.NewBookings(pool, cfg.HoldDuration), cfg.SeedFile)
+	}
 
 	bus, err := events.New(cfg.RabbitURL)
 	if err != nil {

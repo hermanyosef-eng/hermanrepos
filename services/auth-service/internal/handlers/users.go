@@ -193,6 +193,23 @@ func (h *Handler) lookupUsers(c *gin.Context) {
 	response.OK(c, http.StatusOK, "OK", list)
 }
 
+// userIDs memetakan email ke ID akun untuk seed service lain. Email dikirim di body, supaya tidak tercatat di log.
+func (h *Handler) userIDs(c *gin.Context) {
+	var in struct {
+		Emails []string `json:"emails" binding:"required,max=50"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "emails wajib diisi, maksimal 50")
+		return
+	}
+	ids, err := h.auth.IDsByEmail(c, in.Emails)
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", ids)
+}
+
 // checkSession dipanggil api-gateway, tidak diteruskan ke publik.
 func (h *Handler) checkSession(c *gin.Context) {
 	gate, err := h.auth.CheckAccess(c, strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer "))

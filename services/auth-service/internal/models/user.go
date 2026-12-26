@@ -142,3 +142,20 @@ type SeedAccount struct {
 
 // NormalizeLogin merapikan email atau username; keduanya disimpan dalam huruf kecil.
 func NormalizeLogin(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
+
+// SimulationAccount adalah satu akun di docs/seed/simulation.json. KYC hanya terisi untuk space owner.
+type SimulationAccount struct {
+	Username         string `json:"username"`
+	Email            string `json:"email"`
+	Role             string `json:"role"`
+	FullName         string `json:"full_name"`
+	DisplayName      string `json:"display_name"`
+	OwnerDisplayName string `json:"owner_display_name"`
+	Phone            string `json:"phone"`
+	IDNumber         string `json:"id_number"`
+	BankCode         string `json:"bank_code"`
+	AccountNumber    string `json:"account_number"`
+
+	KYC      *KYC   `json:"-"`
+	Reviewer string `json:"-"` // email admin yang tercatat memeriksa KYC
+}

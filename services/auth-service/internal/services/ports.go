@@ -16,6 +16,7 @@ type Store interface {
 	ByID(ctx context.Context, id string) (models.User, error)
 	List(ctx context.Context, search, role string) ([]models.User, error)
 	Lookup(ctx context.Context, ids []string) ([]models.UserSummary, error)
+	IDsByEmail(ctx context.Context, emails []string) (map[string]string, error)
 	ActiveAdmins(ctx context.Context) ([]models.User, error)
 	Update(ctx context.Context, id string, in models.AdminUserInput) (models.User, error)
 	MarkVerified(ctx context.Context, id, email string) error

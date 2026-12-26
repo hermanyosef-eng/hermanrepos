@@ -18,9 +18,10 @@ ps:
 build:
 	docker compose build
 
-seed: ## Muat akun dan space demo dari docs/seed (aman diulang)
+seed: ## Muat data demo dan simulasi dari docs/seed (aman diulang). Urutannya penting: akun, space, booking
 	docker compose exec auth-service ./server seed
 	docker compose exec space-service ./server seed
+	docker compose exec booking-service ./server seed
 
 test: test-unit
 

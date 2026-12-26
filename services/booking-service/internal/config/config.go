@@ -18,6 +18,8 @@ type Config struct {
 	Region                       Region
 	Payment                      Payment
 	HoldDuration                 time.Duration
+	Production                   bool
+	SeedFile                     string // hanya dibaca "server seed"
 }
 
 func Load() (Config, error) {
@@ -39,6 +41,7 @@ func Load() (Config, error) {
 	if err != nil || minutes < 1 {
 		return c, fmt.Errorf("BOOKING_HOLD_MINUTES harus bilangan bulat positif")
 	}
+	c.Production, c.SeedFile = env == "production", getenv("SEED_FILE")
 	c.HoldDuration = time.Duration(minutes) * time.Minute
 	if c.Region, err = LoadRegion(); err != nil {
 		return c, err

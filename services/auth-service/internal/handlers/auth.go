@@ -63,6 +63,7 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	// checkSession dan creditRefund memeriksa token dan tanda tangannya sendiri.
 	r.GET("/internal/session", h.checkSession)
 	r.GET("/internal/users", middleware.Internal(jwtSecret), h.lookupUsers)
+	r.POST("/internal/user-ids", middleware.Internal(jwtSecret), h.userIDs)
 	r.POST("/internal/refunds", h.creditRefund)
 	adminOnly := middleware.Admin(jwtSecret, auth.AdminGate)
 	admin := r.Group("/api/v1/admin/users", adminOnly)
