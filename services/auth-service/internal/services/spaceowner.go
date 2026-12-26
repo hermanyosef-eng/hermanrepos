@@ -12,6 +12,7 @@ var (
 	ErrEmailUnverified = errors.New("email belum diverifikasi")
 	ErrPhoneUnverified = errors.New("nomor telepon belum diverifikasi")
 	ErrKYCMissing      = errors.New("KYC belum diajukan")
+	ErrNotSpaceowner   = errors.New("akun ini bukan space owner")
 )
 
 // InvalidError berisi semua isian yang perlu diperbaiki.
@@ -62,4 +63,19 @@ func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.Spaceo
 		return Session{}, err
 	}
 	return a.session(u)
+}
+
+// UpdateBrand mengubah nama toko dan kontak publik milik space owner atau admin. Status akunnya dibaca dari database, bukan dari JWT.
+func (a *Auth) UpdateBrand(ctx context.Context, id string, in models.BrandInput) (models.User, error) {
+	u, err := a.users.ByID(ctx, id)
+	if err != nil {
+		return u, err
+	}
+	if !u.IsSpaceowner && u.Role != models.RoleSpaceowner && !models.IsAdmin(u.Role) {
+		return u, ErrNotSpaceowner
+	}
+	if errs := in.Normalize(u); len(errs) > 0 {
+		return u, InvalidError(errs)
+	}
+	return a.users.UpdateBrand(ctx, id, in)
 }

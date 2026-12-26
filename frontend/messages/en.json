@@ -244,7 +244,10 @@
     "contact": "Contact owner",
     "contactAria": "Contact the owner of {space}",
     "categoryIn": "{category} in {city}",
-    "ownedBy": "Hosted by"
+    "ownedBy": "Hosted by",
+    "contactPhone": "Phone",
+    "contactEmail": "Email",
+    "contactWhatsapp": "Chat on WhatsApp"
   },
   "booking": {
     "label": "Booking",
@@ -412,10 +415,13 @@
     "aliasHint": "People see this name on your reviews, in chat and in help ticket replies. Your legal name stays private.",
     "ownerAlias": "Store or studio brand name",
     "ownerAliasHint": "Renters see this name on your spaces, review replies and chat, not your legal name.",
+    "brandPhone": "Brand phone / WhatsApp",
+    "brandEmail": "Brand contact email",
+    "brandContactHint": "Shown publicly as your brand’s official contact, separate from your personal email and phone number.",
     "officialDefault": "If left empty, people see {name}.",
     "brandMissing": "No store name yet",
-    "brandSave": "Save store name",
-    "brandSaved": "Store name saved.",
+    "brandSave": "Save brand profile",
+    "brandSaved": "Brand profile saved.",
     "legalShort": "Legal name: {name}",
     "legalManage": "Manage your legal name and alias in your account profile"
   },
@@ -554,6 +560,8 @@
   "spaces": {
     "hostName": "Public host name",
     "hostNameHint": "Optional. Leave empty to use the store name from your profile.",
+    "contactPhone": "Location phone (optional)",
+    "contactPhoneHint": "Leave empty if it’s the same as your brand’s main contact number.",
     "hostNameAdminHint": "Customers see this name. Your admin account never appears.",
     "countryLocked": "Locked to your account country ({country}). Want to list a space in another country? Create a new overseas account.",
     "register": "List a space",
@@ -1023,6 +1031,7 @@
     "usernameFormat": "Username must be 3 to 30 characters: letters, numbers, periods or underscores",
     "emailFormat": "That email address isn’t valid",
     "phoneLength": "Phone number must be 7 to 20 characters, for example 0812 3456 7890",
+    "contactPhone": "Contact number must start with 0 or a country code, for example +62 812 3456 7890",
     "locationLength": "Location can be up to 120 characters",
     "passwordLength": "Password must be 8 to 72 characters",
     "newPasswordLength": "New password must be 8 to 72 characters",

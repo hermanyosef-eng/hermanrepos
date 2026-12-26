@@ -29,13 +29,13 @@ const (
 )
 
 const columns = `id::text, full_name, username, email, password_hash, role, is_verified, created_at,
-	phone, location, password_changed_at, is_active, is_spaceowner, display_name, owner_display_name, avatar_url,
+	phone, location, password_changed_at, is_active, is_spaceowner, display_name, owner_display_name, owner_contact_phone, owner_contact_email, avatar_url,
 	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, registered_country, ` + latestKYC + `, ` + latestKYCCountry
 
 func scan(row pgx.Row) (models.User, error) {
 	var u models.User
 	err := row.Scan(&u.ID, &u.FullName, &u.Username, &u.Email, &u.PasswordHash, &u.Role, &u.IsVerified, &u.CreatedAt,
-		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.DisplayName, &u.OwnerDisplayName, &u.AvatarURL,
+		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.DisplayName, &u.OwnerDisplayName, &u.OwnerContactPhone, &u.OwnerContactEmail, &u.AvatarURL,
 		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
@@ -117,7 +117,7 @@ func (r *Users) List(ctx context.Context, search, role string) ([]models.User, e
 
 // Update hanya mengubah field yang tidak nil. Email dan telepon yang berganti menjadi belum terverifikasi.
 // Role spaceowner mengaktifkan mode space owner dan role customer mencabutnya; keduanya tersimpan sebagai customer.
-// Admin yang turun menjadi user biasa kehilangan alias dan nama tokonya, karena isinya boleh memuat nama LockinSpace.
+// Admin yang turun menjadi user biasa kehilangan alias, nama toko, dan kontak brand-nya, karena isinya boleh memuat nama atau kontak LockinSpace.
 func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput) (models.User, error) {
 	u, err := scan(r.pool.QueryRow(ctx,
 		`UPDATE users SET
@@ -135,11 +135,23 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 		                              WHEN $8::text IS NULL THEN owner_display_name ELSE NULLIF($8, '') END,
 		   display_name = CASE WHEN role IN ('superadmin', 'co_admin') AND $7::text IN ('customer', 'spaceowner') THEN NULL
 		                       WHEN $10::text IS NULL THEN display_name ELSE NULLIF($10, '') END,
+		   owner_contact_phone = CASE WHEN role IN ('superadmin', 'co_admin') AND $7::text IN ('customer', 'spaceowner') THEN NULL ELSE owner_contact_phone END,
+		   owner_contact_email = CASE WHEN role IN ('superadmin', 'co_admin') AND $7::text IN ('customer', 'spaceowner') THEN NULL ELSE owner_contact_email END,
 		   -- Spaceowner selalu punya negara; default-nya ID, sama dengan pendaftaran lewat API.
 		   registered_country = COALESCE($9, registered_country, CASE WHEN $7 = 'spaceowner' THEN 'ID' END)
 		 WHERE id = $1 AND deleted_at IS NULL RETURNING `+columns,
 		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.OwnerDisplayName, in.RegisteredCountry, in.DisplayName))
 	return u, uniqueErr(err)
+}
+
+// UpdateBrand mengubah nama toko dan kontak publiknya saja. Field nil tidak diubah.
+func (r *Users) UpdateBrand(ctx context.Context, id string, in models.BrandInput) (models.User, error) {
+	return scan(r.pool.QueryRow(ctx,
+		`UPDATE users SET
+		   owner_display_name  = CASE WHEN $2::text IS NULL THEN owner_display_name ELSE NULLIF($2, '') END,
+		   owner_contact_phone = CASE WHEN $3::text IS NULL THEN owner_contact_phone ELSE NULLIF($3, '') END,
+		   owner_contact_email = CASE WHEN $4::text IS NULL THEN owner_contact_email ELSE NULLIF($4, '') END
+		 WHERE id = $1 AND is_active RETURNING `+columns, id, in.OwnerDisplayName, in.OwnerContactPhone, in.OwnerContactEmail))
 }
 
 // BecomeSpaceowner mengaktifkan mode space owner. Location dan phone kosong berarti tetap memakai isi profil.

@@ -135,6 +135,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
         body: {
           title: text("title"),
           host_display_name: text("host_display_name"),
+          contact_phone: text("contact_phone"),
           description: text("description"),
           category_id: text("category_id"),
           country,
@@ -217,6 +218,25 @@ function Fields({ session, categories, country, space }: { session: Session; cat
             <LocationMapPicker country={country} value={location} onLocationChange={moveTo} fillsAddress />
           </div>
           <AddressFields space={space} country={country} value={address} onChange={(name, value) => editAddress({ [name]: value })} />
+          <div className="grid gap-1.5 sm:col-span-2">
+            <label className="field">
+              {t("contactPhone")}
+              <input
+                name="contact_phone"
+                type="tel"
+                defaultValue={space?.contact_phone ?? ""}
+                maxLength={32}
+                placeholder={config.phone.example}
+                autoComplete="off"
+                dir="ltr"
+                aria-describedby="contact-phone-hint"
+                className="glass-input rtl:text-end"
+              />
+            </label>
+            <p id="contact-phone-hint" className="field-hint text-zinc-600 dark:text-zinc-300">
+              {t("contactPhoneHint")}
+            </p>
+          </div>
         </Card>
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:col-span-5">

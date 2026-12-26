@@ -55,9 +55,9 @@ describe("formulir mengikuti negara deployment", () => {
   beforeEach(() => setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } }));
 
   test.each([
-    [ID, "Harga per jam (Rp)", ["Provinsi", "Kabupaten / Kota", "Kecamatan", "Alamat lengkap", "Kode pos", "PO Box (opsional)"], ["WIB", "WITA", "WIT"]],
-    [AU, "Harga per jam (A$)", ["State / Territory", "Suburb / Kota", "Alamat jalan", "Postcode", "PO Box (opsional)"], ["Sydney", "Melbourne", "Brisbane", "Adelaide", "Darwin", "Perth", "Hobart"]],
-    [JP, "Harga per jam (¥)", ["Prefektur (都道府県)", "Kota / Distrik (市区町村)", "Jalan / Gedung", "Kode pos (〒)", "PO Box (opsional)"], ["JST"]],
+    [ID, "Harga per jam (Rp)", ["Provinsi", "Kabupaten / Kota", "Kecamatan", "Alamat lengkap", "Kode pos", "PO Box (opsional)", "No. Telepon Lokasi (opsional)"], ["WIB", "WITA", "WIT"]],
+    [AU, "Harga per jam (A$)", ["State / Territory", "Suburb / Kota", "Alamat jalan", "Postcode", "PO Box (opsional)", "No. Telepon Lokasi (opsional)"], ["Sydney", "Melbourne", "Brisbane", "Adelaide", "Darwin", "Perth", "Hobart"]],
+    [JP, "Harga per jam (¥)", ["Prefektur (都道府県)", "Kota / Distrik (市区町村)", "Jalan / Gedung", "Kode pos (〒)", "PO Box (opsional)", "No. Telepon Lokasi (opsional)"], ["JST"]],
   ])("alamat, mata uang, dan zona waktu space", async (region, price, address, zones) => {
     stubApi({ "GET /categories": categories, "GET /users/me": { registered_country: region.country } });
     show(region, <SpaceForm />);

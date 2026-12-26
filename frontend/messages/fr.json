@@ -244,7 +244,10 @@
     "contact": "Contacter le propriétaire",
     "contactAria": "Contacter le propriétaire de {space}",
     "categoryIn": "{category} à {city}",
-    "ownedBy": "Proposé par"
+    "ownedBy": "Proposé par",
+    "contactPhone": "Téléphone",
+    "contactEmail": "E-mail",
+    "contactWhatsapp": "Écrire sur WhatsApp"
   },
   "booking": {
     "label": "Réservation",
@@ -412,10 +415,13 @@
     "aliasHint": "Ce nom s’affiche sur tes avis, dans le chat et dans les réponses aux tickets. Ton nom légal reste privé.",
     "ownerAlias": "Nom de la boutique ou du studio",
     "ownerAliasHint": "Les clients voient ce nom sur tes espaces, tes réponses aux avis et dans le chat, pas ton nom légal.",
+    "brandPhone": "Téléphone / WhatsApp de la marque",
+    "brandEmail": "E-mail de contact de la marque",
+    "brandContactHint": "Affiché publiquement comme contact officiel de ta marque, séparé de ton e-mail et de ton numéro personnels.",
     "officialDefault": "Si ce champ est vide, {name} s’affiche.",
     "brandMissing": "Nom de boutique non renseigné",
-    "brandSave": "Enregistrer le nom",
-    "brandSaved": "Nom de la boutique enregistré.",
+    "brandSave": "Enregistrer le profil de la marque",
+    "brandSaved": "Profil de la marque enregistré.",
     "legalShort": "Nom légal : {name}",
     "legalManage": "Gérer ton nom légal et ton pseudo dans Profil et compte"
   },
@@ -554,6 +560,8 @@
   "spaces": {
     "hostName": "Nom d’hôte public",
     "hostNameHint": "Facultatif. Laisse vide pour utiliser le nom de boutique de ton profil.",
+    "contactPhone": "Téléphone du lieu (facultatif)",
+    "contactPhoneHint": "Laisse vide si c’est le même que le numéro principal de ta marque.",
     "hostNameAdminHint": "Les clients voient ce nom. Ton compte admin n’apparaît jamais.",
     "countryLocked": "Verrouillé sur le pays de ton compte ({country}). Un espace dans un autre pays ? Crée un nouveau compte pour ce pays.",
     "register": "Ajouter un espace",
@@ -1023,6 +1031,7 @@
     "usernameFormat": "Le nom d’utilisateur doit contenir de 3 à 30 caractères : lettres, chiffres, points ou tirets bas",
     "emailFormat": "Cette adresse e-mail n’est pas valide",
     "phoneLength": "Le numéro doit contenir de 7 à 20 caractères, par exemple 0812 3456 7890",
+    "contactPhone": "Le numéro de contact doit commencer par 0 ou un indicatif pays, par exemple +62 812 3456 7890",
     "locationLength": "Le lieu ne peut pas dépasser 120 caractères",
     "passwordLength": "Le mot de passe doit contenir de 8 à 72 caractères",
     "newPasswordLength": "Le nouveau mot de passe doit contenir de 8 à 72 caractères",

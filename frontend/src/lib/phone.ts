@@ -11,3 +11,7 @@ export function normalizePhone({ prefix, min_digits, max_digits }: PhoneFormat, 
 /** Negara asal nomor yang tersimpan. Nomor lokal (08...) berasal dari akun lama Indonesia. */
 export const phoneCountry = (countries: CountryConfig[], phone: string): Country | undefined =>
   countries.find((c) => phone.startsWith(c.phone.prefix) || (c.code === "ID" && phone.startsWith("0")))?.code;
+
+/** Link chat WhatsApp, hanya untuk nomor ponsel di negara yang dilayani; telepon kantor biasanya tidak punya WhatsApp. */
+export const whatsappLink = (phone: string): string | null =>
+  /^\+(?:628|614|81[789]0)\d+$/.test(phone) ? `https://wa.me/${phone.slice(1)}` : null;

@@ -86,7 +86,7 @@ test("di ponsel bahasa dan tema ada di drawer", async () => {
 
 const base: Profile = {
   id: "u1", name: "Raka Putra", username: null, email: "raka@test.local", location: "Bandung", phone: "0812 3456 7890", role: "customer",
-  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, display_name: null, owner_display_name: null, avatar_url: null,
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, display_name: null, owner_display_name: null, owner_contact_phone: null, owner_contact_email: null, avatar_url: null,
   phone_verified: false, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: null,
 };
 
@@ -98,7 +98,7 @@ async function open(mode: ProfileMode, profile: Partial<Profile>, routes: Record
   render(<ProfileSettings mode={mode} />);
   const card = (await screen.findByRole("heading", { level: 2, name: brand })).closest("section")!;
   // Identitas akun dikelola di profil customer atau admin, tidak di profil space owner.
-  for (const name of [/^Nama asli/, /^Email/, "No. telepon", "Lokasi"]) expect(screen.queryAllByLabelText(name)).toHaveLength(mode === "owner" ? 0 : 1);
+  for (const name of [/^Nama asli/, /^Email(?! Kontak)/, "No. telepon", "Lokasi"]) expect(screen.queryAllByLabelText(name)).toHaveLength(mode === "owner" ? 0 : 1);
   expect(screen.getByRole("button", { name: "Tambah Foto Profil" })).toBeInTheDocument();
   expect(screen.queryAllByRole("heading", { name: "Ganti password" })).toHaveLength(mode === "owner" ? 0 : 1);
   return { card, api };

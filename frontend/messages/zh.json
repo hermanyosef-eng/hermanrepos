@@ -244,7 +244,10 @@
     "contact": "联系场地主",
     "contactAria": "联系 {space} 的场地主",
     "categoryIn": "{city}的{category}",
-    "ownedBy": "场地主"
+    "ownedBy": "场地主",
+    "contactPhone": "电话",
+    "contactEmail": "邮箱",
+    "contactWhatsapp": "WhatsApp 联系"
   },
   "booking": {
     "label": "预订",
@@ -412,10 +415,13 @@
     "aliasHint": "评价、聊天和工单回复中会显示此名称，你的真实姓名不会公开。",
     "ownerAlias": "店铺名称／工作室品牌",
     "ownerAliasHint": "租客会在空间页面、评价回复和聊天中看到此名称，而不是你的真实姓名。",
+    "brandPhone": "品牌电话／WhatsApp",
+    "brandEmail": "品牌联系邮箱",
+    "brandContactHint": "将作为品牌的官方联系方式公开显示，与你的个人邮箱和手机号分开。",
     "officialDefault": "留空时显示 {name}。",
     "brandMissing": "尚未填写店铺名称",
-    "brandSave": "保存店铺名称",
-    "brandSaved": "店铺名称已保存。",
+    "brandSave": "保存品牌资料",
+    "brandSaved": "品牌资料已保存。",
     "legalShort": "真实姓名：{name}",
     "legalManage": "在个人资料与账号中管理真实姓名和昵称"
   },
@@ -554,6 +560,8 @@
   "spaces": {
     "hostName": "公开显示的场地主名称",
     "hostNameHint": "可选。留空则使用你资料中的店铺名称。",
+    "contactPhone": "场地电话（选填）",
+    "contactPhoneHint": "如与品牌主要联系电话相同，请留空。",
     "hostNameAdminHint": "客户看到的是此名称，你的管理员账号不会显示。",
     "countryLocked": "已锁定为账号所属国家（{country}）。想登记其他国家的空间？请新建该国家的账号。",
     "register": "登记空间",
@@ -1023,6 +1031,7 @@
     "usernameFormat": "用户名须为 3 到 30 个字符：字母、数字、点或下划线",
     "emailFormat": "邮箱格式无效",
     "phoneLength": "电话号码须为 7 到 20 个字符，例如 0812 3456 7890",
+    "contactPhone": "联系电话须以 0 或国家代码开头，例如 +62 812 3456 7890",
     "locationLength": "所在地最多 120 个字符",
     "passwordLength": "密码须为 8 到 72 个字符",
     "newPasswordLength": "新密码须为 8 到 72 个字符",

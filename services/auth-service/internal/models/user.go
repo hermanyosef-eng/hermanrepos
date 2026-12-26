@@ -56,6 +56,9 @@ type User struct {
 	// Nama yang dilihat user lain. FullName hanya untuk pemiliknya, admin, dan dokumen resmi.
 	DisplayName *string `json:"display_name"`
 	OwnerDisplayName    *string `json:"owner_display_name"`
+	// Kontak brand yang tampil ke publik. Phone dan Email di atas pribadi.
+	OwnerContactPhone *string `json:"-"`
+	OwnerContactEmail *string `json:"-"`
 	AvatarURL    *string   `json:"avatar_url"`
 	// ID, AU, atau JP. nil sampai user memilihnya atau mengirim identitas; setelah itu telepon, dokumen, dan space-nya terkunci ke negara ini.
 	RegisteredCountry *string `json:"registered_country"`

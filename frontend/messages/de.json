@@ -244,7 +244,10 @@
     "contact": "Anbieter kontaktieren",
     "contactAria": "Anbieter von {space} kontaktieren",
     "categoryIn": "{category} in {city}",
-    "ownedBy": "Angeboten von"
+    "ownedBy": "Angeboten von",
+    "contactPhone": "Telefon",
+    "contactEmail": "E-Mail",
+    "contactWhatsapp": "Per WhatsApp schreiben"
   },
   "booking": {
     "label": "Buchung",
@@ -412,10 +415,13 @@
     "aliasHint": "Dieser Name steht bei deinen Bewertungen, im Chat und in Ticket-Antworten. Dein rechtlicher Name bleibt privat.",
     "ownerAlias": "Name des Shops oder Studios",
     "ownerAliasHint": "Kunden sehen diesen Namen bei deinen Räumen, in Antworten auf Bewertungen und im Chat, nicht deinen rechtlichen Namen.",
+    "brandPhone": "Telefon / WhatsApp der Marke",
+    "brandEmail": "Kontakt-E-Mail der Marke",
+    "brandContactHint": "Wird öffentlich als offizieller Kontakt deiner Marke angezeigt, getrennt von deiner privaten E-Mail und Telefonnummer.",
     "officialDefault": "Wenn das Feld leer ist, wird {name} angezeigt.",
     "brandMissing": "Noch kein Shopname",
-    "brandSave": "Shopnamen speichern",
-    "brandSaved": "Shopname gespeichert.",
+    "brandSave": "Markenprofil speichern",
+    "brandSaved": "Markenprofil gespeichert.",
     "legalShort": "Rechtlicher Name: {name}",
     "legalManage": "Rechtlichen Namen und Anzeigenamen unter Profil & Konto verwalten"
   },
@@ -554,6 +560,8 @@
   "spaces": {
     "hostName": "Öffentlicher Anbietername",
     "hostNameHint": "Optional. Leer lassen, um den Shopnamen aus deinem Profil zu verwenden.",
+    "contactPhone": "Telefon des Standorts (optional)",
+    "contactPhoneHint": "Leer lassen, wenn sie mit der Hauptnummer deiner Marke übereinstimmt.",
     "hostNameAdminHint": "Kunden sehen diesen Namen. Dein Admin-Konto erscheint nie.",
     "countryLocked": "Auf das Land deines Kontos ({country}) festgelegt. Space in einem anderen Land? Erstell dafür ein neues Konto.",
     "register": "Raum eintragen",
@@ -1023,6 +1031,7 @@
     "usernameFormat": "Der Benutzername muss 3 bis 30 Zeichen haben: Buchstaben, Ziffern, Punkte oder Unterstriche",
     "emailFormat": "Diese E-Mail-Adresse ist ungültig",
     "phoneLength": "Die Telefonnummer muss 7 bis 20 Zeichen lang sein, zum Beispiel 0812 3456 7890",
+    "contactPhone": "Die Kontaktnummer muss mit 0 oder einer Landesvorwahl beginnen, zum Beispiel +62 812 3456 7890",
     "locationLength": "Der Ort darf höchstens 120 Zeichen lang sein",
     "passwordLength": "Das Passwort muss 8 bis 72 Zeichen lang sein",
     "newPasswordLength": "Das neue Passwort muss 8 bis 72 Zeichen lang sein",

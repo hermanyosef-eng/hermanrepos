@@ -43,7 +43,7 @@ func TestSummaryAdmin(t *testing.T) {
 	raw, err := json.Marshal(User{ID: "u1", FullName: "Budi Rahasia", Email: "budi@test.local", Phone: ptr("+6281"), Role: RoleSuperadmin}.Summary())
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"id":"u1","name":"Budi Rahasia","public_name":"LockinSpace Official","host_name":"LockinSpace Official",
-		"public_avatar_url":null,"is_active":false,"kyc_verified":true,"registered_country":null}`, string(raw))
+		"public_avatar_url":null,"is_active":false,"kyc_verified":true,"contact_phone": "", "contact_email": "", "registered_country":null}`, string(raw))
 }
 
 func TestValidasiAlias(t *testing.T) {

@@ -65,7 +65,7 @@ const selectSpace = `
 	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active,
 	                 'created_at', r.created_at, 'updated_at', r.updated_at) ORDER BY r.created_at, r.id)
 	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]'),
-	       s.avg_rating::float8, s.review_count, COALESCE(s.host_display_name, '')
+	       s.avg_rating::float8, s.review_count, COALESCE(s.host_display_name, ''), COALESCE(s.contact_phone, '')
 	FROM spaces s JOIN space_categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
@@ -74,7 +74,7 @@ func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 		&s.LocationCity, &s.Address, &s.IsActive, &s.CreatedAt, &s.Media, &s.Timezone, &s.OperatingHours, &s.IsAvailable,
 		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
 		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox,
-		&s.RescheduleDeadlineDays, &s.CancelFreeDaysBefore, &s.LateCancelPenaltyPercent, &s.Rooms, &s.AvgRating, &s.ReviewCount, &s.HostDisplayName)
+		&s.RescheduleDeadlineDays, &s.CancelFreeDaysBefore, &s.LateCancelPenaltyPercent, &s.Rooms, &s.AvgRating, &s.ReviewCount, &s.HostDisplayName, &s.ContactPhone)
 	s.Currency = models.Currency(s.Country)
 	return s, err
 }
@@ -187,13 +187,13 @@ func (r *Repo) CreateSpace(ctx context.Context, providerID, slug string, active 
 			INSERT INTO spaces (provider_id, category_id, title, slug, description, area_sqm, max_capacity, price_per_hour,
 			                    min_duration_hours, duration_step_hours, location_city, address, is_active, timezone, buffer_minutes,
 			                    latitude, longitude, google_maps_url, country, province_state, regency_district, subdistrict,
-			                    postal_code, po_box, approved_at, reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent, host_display_name)
+			                    postal_code, po_box, approved_at, reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent, host_display_name, contact_phone)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, NULLIF($20, ''),
-			        NULLIF($21, ''), NULLIF($22, ''), NULLIF($23, ''), NULLIF($24, ''), CASE WHEN $13 THEN now() END, $25, $26, $27::float8, NULLIF($28, '')) RETURNING id::text`,
+			        NULLIF($21, ''), NULLIF($22, ''), NULLIF($23, ''), NULLIF($24, ''), CASE WHEN $13 THEN now() END, $25, $26, $27::float8, NULLIF($28, ''), NULLIF($29, '')) RETURNING id::text`,
 			providerID, in.CategoryID, in.Title, slug, in.Description, in.AreaSqm, in.MaxCapacity, in.PricePerHour,
 			in.MinDurationHours, in.DurationStepHours, in.LocationCity, in.Address, active, in.Timezone, in.BufferMinutes,
 			in.Latitude, in.Longitude, in.GoogleMapsURL, in.Country, in.ProvinceState, in.RegencyDistrict, in.Subdistrict,
-			in.PostalCode, in.POBox, in.RescheduleDeadlineDays, in.CancelFreeDaysBefore, in.LateCancelPenaltyPercent, in.HostDisplayName).Scan(&id); err != nil {
+			in.PostalCode, in.POBox, in.RescheduleDeadlineDays, in.CancelFreeDaysBefore, in.LateCancelPenaltyPercent, in.HostDisplayName, in.ContactPhone).Scan(&id); err != nil {
 			return err
 		}
 		batch := &pgx.Batch{}
@@ -219,12 +219,13 @@ func (r *Repo) UpdateSpace(ctx context.Context, id, providerID string, in models
 			                  buffer_minutes = $14, latitude = $15, longitude = $16, google_maps_url = $17, country = $18,
 			                  province_state = NULLIF($19, ''), regency_district = NULLIF($20, ''), subdistrict = NULLIF($21, ''),
 			                  postal_code = NULLIF($22, ''), po_box = NULLIF($23, ''), reschedule_deadline_days = $24,
-			                  cancel_free_days_before = $25, late_cancel_penalty_percent = $26::float8, host_display_name = NULLIF($27, '')
+			                  cancel_free_days_before = $25, late_cancel_penalty_percent = $26::float8, host_display_name = NULLIF($27, ''),
+			                  contact_phone = NULLIF($28, '')
 			WHERE id = $1 AND provider_id = $2`,
 			id, providerID, in.CategoryID, in.Title, in.Description, in.AreaSqm, in.MaxCapacity, in.PricePerHour,
 			in.MinDurationHours, in.DurationStepHours, in.LocationCity, in.Address, in.Timezone, in.BufferMinutes,
 			in.Latitude, in.Longitude, in.GoogleMapsURL, in.Country, in.ProvinceState, in.RegencyDistrict, in.Subdistrict,
-			in.PostalCode, in.POBox, in.RescheduleDeadlineDays, in.CancelFreeDaysBefore, in.LateCancelPenaltyPercent, in.HostDisplayName)
+			in.PostalCode, in.POBox, in.RescheduleDeadlineDays, in.CancelFreeDaysBefore, in.LateCancelPenaltyPercent, in.HostDisplayName, in.ContactPhone)
 		if err != nil {
 			return err
 		}

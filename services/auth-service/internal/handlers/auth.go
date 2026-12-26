@@ -76,6 +76,7 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	for _, path := range []string{"/api/v1/users/me", "/api/v1/profile"} {
 		r.PATCH(path, middleware.Member(jwtSecret, auth.AdminGate), h.updateProfile)
 	}
+	r.PATCH("/api/v1/owner/profile", middleware.Member(jwtSecret, auth.AdminGate), h.updateBrand)
 	r.POST("/api/v1/users/me/become-spaceowner", middleware.Auth(jwtSecret, models.RoleCustomer), h.becomeSpaceowner)
 	r.POST("/api/v1/users/me/avatar", middleware.Auth(jwtSecret), h.uploadAvatar)
 	r.DELETE("/api/v1/users/me/avatar", middleware.Auth(jwtSecret), h.deleteAvatar)

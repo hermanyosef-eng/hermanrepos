@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { PasswordForm } from "@/components/PasswordForm";
 import { PhoneInput } from "@/components/PhoneInput";
+import { useCountry } from "@/components/RegionConfig";
 import { Success } from "@/components/Success";
 import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
 import { isAdmin, OFFICIAL_HOST } from "@/lib/roles";
@@ -18,7 +19,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { ModeSummary, type ProfileMode } from "./ModeSummary";
 
 /**
- * /profile mengatur nama asli dan alias, sama untuk customer dan admin. /owner/profile hanya mengatur nama toko.
+ * /profile mengatur nama asli dan alias, sama untuk customer dan admin. /owner/profile mengatur nama toko dan kontak publiknya.
  */
 export function ProfileSettings({ mode }: { mode: ProfileMode }) {
   const t = useTranslations();
@@ -116,8 +117,8 @@ interface FormProps {
   onSaved: (p: Profile) => void;
 }
 
-async function saveProfile(body: object): Promise<Profile> {
-  const saved = await api<Profile>("/users/me", { method: "PATCH", body });
+async function saveProfile(body: object, path = "/users/me"): Promise<Profile> {
+  const saved = await api<Profile>(path, { method: "PATCH", body });
   patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, phone_verified: saved.phone_verified, display_name: saved.display_name, owner_display_name: saved.owner_display_name });
   return saved;
 }
@@ -147,18 +148,19 @@ function AliasField({ profile, kind }: { profile: Profile; kind: keyof typeof AL
   );
 }
 
-/** Nama toko saja. Nama asli hanya ditampilkan, dan diubah di /profile. */
+/** Nama toko dan kontak publiknya. Nama asli hanya ditampilkan; nama asli, email, dan nomor pribadi diubah di /profile. */
 function BrandForm({ profile, uploading, onSaved }: FormProps) {
   const t = useTranslations("profile");
   const [done, setDone] = useState<string | null>(null);
   const { error, busy, run } = useSubmit(setDone);
+  const { phone } = useCountry(profile.registered_country);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     setDone(null);
     void run(async () => {
-      onSaved(await saveProfile(body));
+      onSaved(await saveProfile(body, "/owner/profile"));
       return t("brandSaved");
     });
   }
@@ -166,6 +168,40 @@ function BrandForm({ profile, uploading, onSaved }: FormProps) {
   return (
     <form onSubmit={submit} className="glass-panel grid gap-5 p-6 sm:p-8">
       <AliasField profile={profile} kind="owner" />
+      <div className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+        <label className="field">
+          {t("brandPhone")}
+          <input
+            name="owner_contact_phone"
+            // Backend menyimpannya dalam format internasional, jadi isiannya ikut diperbarui.
+            key={profile.owner_contact_phone}
+            type="tel"
+            defaultValue={profile.owner_contact_phone ?? ""}
+            maxLength={32}
+            placeholder={phone.example}
+            autoComplete="off"
+            dir="ltr"
+            aria-describedby="brand-contact-hint"
+            className="glass-input rtl:text-end"
+          />
+        </label>
+        <label className="field">
+          {t("brandEmail")}
+          <input
+            name="owner_contact_email"
+            type="email"
+            defaultValue={profile.owner_contact_email ?? ""}
+            maxLength={150}
+            autoComplete="off"
+            dir="ltr"
+            aria-describedby="brand-contact-hint"
+            className="glass-input rtl:text-end"
+          />
+        </label>
+        <p id="brand-contact-hint" className="field-hint text-zinc-600 sm:col-span-2 dark:text-zinc-300">
+          {t("brandContactHint")}
+        </p>
+      </div>
       <FormError error={error} />
       <Success>{done}</Success>
       <button className="btn justify-self-start" disabled={busy || uploading}>

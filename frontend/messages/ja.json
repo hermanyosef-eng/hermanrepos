@@ -244,7 +244,10 @@
     "contact": "オーナーに連絡",
     "contactAria": "{space}のオーナーに連絡",
     "categoryIn": "{city}の{category}",
-    "ownedBy": "ホスト"
+    "ownedBy": "ホスト",
+    "contactPhone": "電話",
+    "contactEmail": "メール",
+    "contactWhatsapp": "WhatsAppで連絡"
   },
   "booking": {
     "label": "予約",
@@ -412,10 +415,13 @@
     "aliasHint": "レビュー、チャット、サポートの返信にはこの名前が表示されます。本名は公開されません。",
     "ownerAlias": "店舗名・スタジオのブランド名",
     "ownerAliasHint": "スペースのページ、レビューへの返信、チャットにはこの名前が表示され、本名は表示されません。",
+    "brandPhone": "ブランドの電話番号・WhatsApp",
+    "brandEmail": "ブランドの連絡用メール",
+    "brandContactHint": "ブランドの公式連絡先として公開されます。個人のメールアドレスや電話番号とは別のものです。",
     "officialDefault": "空欄の場合は{name}と表示されます。",
     "brandMissing": "店舗名が未設定です",
-    "brandSave": "店舗名を保存",
-    "brandSaved": "店舗名を保存しました。",
+    "brandSave": "ブランド情報を保存",
+    "brandSaved": "ブランド情報を保存しました。",
     "legalShort": "本名：{name}",
     "legalManage": "プロフィールとアカウントで本名と表示名を管理"
   },
@@ -554,6 +560,8 @@
   "spaces": {
     "hostName": "公開されるホスト名",
     "hostNameHint": "任意です。空欄の場合は、プロフィールの店舗名を使います。",
+    "contactPhone": "この場所の電話番号（任意）",
+    "contactPhoneHint": "ブランドの代表番号と同じ場合は空欄にしてください。",
     "hostNameAdminHint": "利用者にはこの名前が表示されます。管理者アカウントは表示されません。",
     "countryLocked": "アカウントの国（{country}）に固定されています。他の国のスペースを登録するには、その国の新しいアカウントを作成してください。",
     "register": "スペースを登録",
@@ -1023,6 +1031,7 @@
     "usernameFormat": "ユーザー名は3〜30文字の半角英数字、ピリオド、アンダースコアで入力してください",
     "emailFormat": "メールアドレスの形式が正しくありません",
     "phoneLength": "電話番号は7〜20文字で入力してください（例：0812 3456 7890）",
+    "contactPhone": "連絡先の番号は0または国番号で始めてください（例：+62 812 3456 7890）",
     "locationLength": "所在地は120文字以内で入力してください",
     "passwordLength": "パスワードは8〜72文字で入力してください",
     "newPasswordLength": "新しいパスワードは8〜72文字で入力してください",

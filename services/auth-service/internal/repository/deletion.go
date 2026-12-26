@@ -22,7 +22,7 @@ func (r *Users) DeleteAccount(ctx context.Context, id, hash string, sync func() 
 		}
 		if _, err := tx.Exec(ctx, `
 			UPDATE users SET full_name = $2, email = $3, password_hash = $4, username = NULL, phone = NULL, location = NULL,
-			   display_name = NULL, owner_display_name = NULL, avatar_url = NULL, oauth_provider = NULL, oauth_subject = NULL,
+			   display_name = NULL, owner_display_name = NULL, owner_contact_phone = NULL, owner_contact_email = NULL, avatar_url = NULL, oauth_provider = NULL, oauth_subject = NULL,
 			   is_verified = false, email_verified_at = NULL, phone_verified_at = NULL,
 			   is_active = false, password_changed_at = now(), deleted_at = now()
 			 WHERE id = $1`, id, models.DeletedName, models.DeletedEmail(id), hash); err != nil {

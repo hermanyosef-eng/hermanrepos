@@ -432,3 +432,8 @@ CREATE TABLE IF NOT EXISTS customer_balances (
 INSERT INTO customer_balances (user_id, currency, balance)
 SELECT id, 'IDR', customer_balance FROM users WHERE customer_balance > 0 ON CONFLICT DO NOTHING;
 ALTER TABLE balance_transactions ADD COLUMN IF NOT EXISTS currency text NOT NULL DEFAULT 'IDR' CHECK (currency IN ('IDR', 'AUD', 'JPY'));
+
+-- Kontak resmi brand yang tampil ke publik. phone dan email di atas tetap pribadi.
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS owner_contact_phone varchar(32),
+    ADD COLUMN IF NOT EXISTS owner_contact_email varchar(150);
