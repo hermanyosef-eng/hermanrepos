@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { useTranslations } from "next-intl";
-import { categoryStyle } from "@/lib/categories";
+import { categoryIcon } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
 import type { Room, Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
@@ -26,7 +26,7 @@ export function RoomSelector({ space, value, onChange, className = "" }: Props) 
       <legend className="field-label mb-2">{t("rooms.choose")}</legend>
       <div className={`grid gap-2 ${className}`}>
         {space.rooms.map((r) => {
-          const Icon = categoryStyle(r.category).icon;
+          const Icon = categoryIcon(r.category_icon);
           return (
             <label
               key={r.id}
@@ -39,7 +39,7 @@ export function RoomSelector({ space, value, onChange, className = "" }: Props) 
                   {r.name}
                 </span>
                 <span className="block text-sm">
-                  {categoryName(r.category, r.category)}
+                  {categoryName(r.category, r.category_name)}
                 </span>
                 <span className="flex flex-wrap gap-x-3 text-sm">
                   <span>{t("common.people", { count: r.capacity })}</span>

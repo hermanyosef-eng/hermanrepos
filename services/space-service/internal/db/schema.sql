@@ -1,25 +1,58 @@
-CREATE TABLE IF NOT EXISTS categories (
-    id   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    name text NOT NULL,
-    slug text NOT NULL UNIQUE,
-    icon text NOT NULL
+-- Sumber tunggal kategori space dan room. Database lama masih memakai nama categories.
+DO $$
+BEGIN
+    IF to_regclass('categories') IS NOT NULL AND to_regclass('space_categories') IS NULL THEN
+        ALTER TABLE categories RENAME TO space_categories;
+        ALTER TABLE space_categories
+            ALTER COLUMN slug TYPE varchar(64),
+            ALTER COLUMN name TYPE varchar(100),
+            ALTER COLUMN icon TYPE varchar(64),
+            ALTER COLUMN icon DROP NOT NULL,
+            ADD COLUMN is_highlighted boolean     NOT NULL DEFAULT false,
+            ADD COLUMN is_active      boolean     NOT NULL DEFAULT true,
+            ADD COLUMN display_order  int         NOT NULL DEFAULT 0,
+            ADD COLUMN created_at     timestamptz NOT NULL DEFAULT now(),
+            ADD COLUMN updated_at     timestamptz NOT NULL DEFAULT now();
+        -- Kategori lama semuanya sudah tampil di halaman utama.
+        UPDATE space_categories SET is_highlighted = true,
+            display_order = COALESCE(array_position(ARRAY['music-studio', 'photo-studio', 'podcast', 'meeting-room', 'stage-performance', 'dance-studio', 'workshop-space', 'rooftop'], slug::text), 100);
+        UPDATE space_categories SET icon = 'briefcase' WHERE slug = 'meeting-room' AND icon = 'users';
+        UPDATE space_categories SET name = 'Ruang Pertunjukan' WHERE slug = 'stage-performance' AND name = 'Panggung';
+    END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS space_categories (
+    id             uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug           varchar(64)  NOT NULL UNIQUE, -- dirujuk rooms.category, jadi tidak pernah berubah
+    name           varchar(100) NOT NULL,
+    icon           varchar(64),                  -- nama ikon lucide
+    is_highlighted boolean      NOT NULL DEFAULT false, -- tampil di halaman utama
+    is_active      boolean      NOT NULL DEFAULT true,
+    display_order  int          NOT NULL DEFAULT 0,
+    created_at     timestamptz  NOT NULL DEFAULT now(),
+    updated_at     timestamptz  NOT NULL DEFAULT now()
 );
 
-INSERT INTO categories (name, slug, icon) VALUES
-    ('Studio Musik', 'music-studio', 'music'),
-    ('Studio Foto', 'photo-studio', 'camera'),
-    ('Ruang Meeting', 'meeting-room', 'users'),
-    ('Panggung', 'stage-performance', 'theater'),
-    ('Podcast', 'podcast', 'mic'),
-    ('Studio Tari', 'dance-studio', 'activity'),
-    ('Workshop', 'workshop-space', 'scissors'),
-    ('Rooftop', 'rooftop', 'sun')
+-- Hanya untuk tabel yang masih kosong, supaya kategori yang dihapus admin tidak muncul lagi saat service dimulai ulang.
+INSERT INTO space_categories (name, slug, icon, is_highlighted, display_order)
+SELECT v.name, v.slug, v.icon, true, v.display_order FROM (VALUES
+    ('Studio Musik', 'music-studio', 'music', 1),
+    ('Studio Foto', 'photo-studio', 'camera', 2),
+    ('Podcast', 'podcast', 'mic', 3),
+    ('Ruang Meeting', 'meeting-room', 'briefcase', 4),
+    ('Ruang Pertunjukan', 'stage-performance', 'theater', 5),
+    ('Studio Tari', 'dance-studio', 'activity', 6),
+    ('Workshop', 'workshop-space', 'scissors', 7),
+    ('Rooftop', 'rooftop', 'sun', 8)
+) v (name, slug, icon, display_order)
+WHERE NOT EXISTS (SELECT 1 FROM space_categories);
+INSERT INTO space_categories (name, slug, icon, display_order) VALUES ('Lainnya', 'other', 'shapes', 999)
 ON CONFLICT (slug) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS spaces (
     id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     provider_id         uuid          NOT NULL,
-    category_id         uuid          NOT NULL REFERENCES categories (id),
+    category_id         uuid          NOT NULL REFERENCES space_categories (id),
     title               text          NOT NULL,
     slug                text          NOT NULL UNIQUE,
     description         text          NOT NULL,
@@ -175,7 +208,7 @@ CREATE TABLE IF NOT EXISTS rooms (
     id                  uuid           PRIMARY KEY DEFAULT gen_random_uuid(),
     space_id            uuid           NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
     name                varchar(120)   NOT NULL,
-    category            varchar(64)    NOT NULL REFERENCES categories (slug),
+    category            varchar(64)    NOT NULL REFERENCES space_categories (slug),
     description         text,
     area_sqm            numeric(10, 2) CHECK (area_sqm > 0),
     capacity            int            NOT NULL CHECK (capacity > 0),
@@ -193,7 +226,7 @@ CREATE INDEX IF NOT EXISTS rooms_space_idx ON rooms (space_id, created_at);
 -- booking_db bisa diisi tanpa membaca database ini.
 INSERT INTO rooms (id, space_id, name, category, area_sqm, capacity, price_per_hour, min_duration_hours, duration_step_hours, buffer_minutes)
 SELECT s.id, s.id, s.title, c.slug, s.area_sqm, s.max_capacity, s.price_per_hour, s.min_duration_hours, s.duration_step_hours, s.buffer_minutes
-FROM spaces s JOIN categories c ON c.id = s.category_id
+FROM spaces s JOIN space_categories c ON c.id = s.category_id
 WHERE NOT EXISTS (SELECT 1 FROM rooms r WHERE r.space_id = s.id)
 ON CONFLICT (id) DO NOTHING;
 

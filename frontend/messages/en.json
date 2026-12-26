@@ -44,7 +44,8 @@
     "ownerFinance": "Finance & tax",
     "ownerAnalytics": "Analytics",
     "adminAnalytics": "Analytics",
-    "adminPayouts": "Payouts"
+    "adminPayouts": "Payouts",
+    "adminCategories": "Space categories"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -150,7 +151,8 @@
     "podcast": "Podcast room",
     "dance-studio": "Dance studio",
     "workshop-space": "Workshop",
-    "rooftop": "Rooftop"
+    "rooftop": "Rooftop",
+    "other": "Other"
   },
   "search": {
     "label": "Find a space",
@@ -961,7 +963,11 @@
     "PAYOUT_BALANCE": "The amount is more than you can withdraw.",
     "PAYOUT_BANK_MISSING": "Add a bank account before withdrawing.",
     "PAYOUT_KYC": "You can withdraw once your identity is verified.",
-    "PAYOUT_FINAL": "This payout’s status has already changed. Reload the page."
+    "PAYOUT_FINAL": "This payout’s status has already changed. Reload the page.",
+    "CATEGORY_UNAVAILABLE": "This category is no longer available. Choose another one.",
+    "CATEGORY_IN_USE": "Spaces or rooms still use this category. Turn it off instead, so it can’t be chosen anymore.",
+    "CATEGORY_REQUIRED": "“Other” can’t be deleted or turned off",
+    "CATEGORY_SLUG_TAKEN": "Another category already uses this slug"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1060,7 +1066,10 @@
     "sameSchedule": "Pick a schedule that differs from the current one",
     "payoutStatus": "Status must be processing, paid or rejected",
     "payoutNoteLength": "Notes can be up to 500 characters",
-    "payoutNoteRequired": "Write the reason for rejecting in the note"
+    "payoutNoteRequired": "Write the reason for rejecting in the note",
+    "categoryName": "The category name must be 2 to 100 characters",
+    "categorySlug": "The category slug can only use lowercase letters, numbers and hyphens, up to 64 characters",
+    "categoryIcon": "Choose an icon from the list"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1218,6 +1227,26 @@
     "searchFailed": "Search isn’t available right now. Tap the map instead.",
     "denied": "Location access is blocked. Allow it in your browser, or tap the map.",
     "unavailable": "Your location can’t be determined. Tap the map instead."
+  },
+  "categoryAdmin": {
+    "intro": "These categories appear in the Explore filter and in the space and room forms. Highlighted ones also appear on the homepage.",
+    "add": "Add category",
+    "edit": "Edit category",
+    "name": "Name",
+    "nameHint": "Shown exactly like this in every language.",
+    "nameBuiltIn": "This built-in name is translated for visitors. If you change it, the new name appears the same in every language.",
+    "slug": "Slug (used in links)",
+    "slugHint": "Filled in from the name. Lowercase letters, numbers and hyphens only.",
+    "slugFixed": "The slug can’t change, because links and rooms point to it.",
+    "icon": "Icon",
+    "highlight": "Show in Highlight",
+    "highlightItem": "Show {name} in Highlight",
+    "active": "Active",
+    "activeItem": "{name} is active",
+    "fixed": "Always active and always last, so owners have a choice when nothing else fits.",
+    "saved": "{name} saved",
+    "deleteTitle": "Delete category?",
+    "deleteNote": "{name} will be removed for good. A category that spaces or rooms still use can only be turned off."
   },
   "info": {
     "career": {

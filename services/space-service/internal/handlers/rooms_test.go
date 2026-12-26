@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -22,6 +23,17 @@ import (
 type memSpaces struct {
 	spaces []models.Space
 	rooms  []models.Room
+	// categories nil berarti semua kategori dianggap aktif.
+	categories *memCategories
+}
+
+func (m *memSpaces) CategoriesActive(_ context.Context, refs []string) (bool, error) {
+	if m.categories == nil {
+		return true, nil
+	}
+	return !slices.ContainsFunc(refs, func(ref string) bool {
+		return !slices.ContainsFunc(m.categories.list, func(k models.Category) bool { return k.IsActive && (k.Slug == ref || k.ID == ref) })
+	}), nil
 }
 
 func (m *memSpaces) CreateSpace(_ context.Context, owner, slug string, active bool, in models.SpaceInput) (models.Space, error) {

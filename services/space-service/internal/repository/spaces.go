@@ -59,12 +59,13 @@ const selectSpace = `
 	       COALESCE(s.postal_code, ''), COALESCE(s.po_box, ''),
 	       s.reschedule_deadline_days, s.cancel_free_days_before, s.late_cancel_penalty_percent::float8,
 	       COALESCE((SELECT json_agg(json_build_object('id', r.id, 'space_id', r.space_id, 'name', r.name, 'category', r.category,
+	                 'category_name', rc.name, 'category_icon', COALESCE(rc.icon, ''),
 	                 'description', COALESCE(r.description, ''), 'area_sqm', r.area_sqm, 'capacity', r.capacity,
 	                 'price_per_hour', r.price_per_hour, 'min_duration_hours', r.min_duration_hours,
 	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active,
 	                 'created_at', r.created_at, 'updated_at', r.updated_at) ORDER BY r.created_at, r.id)
-	                 FROM rooms r WHERE r.space_id = s.id AND r.is_active), '[]')
-	FROM spaces s JOIN categories c ON c.id = s.category_id `
+	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]')
+	FROM spaces s JOIN space_categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 	err = row.Scan(&s.ID, &s.ProviderID, &s.CategoryID, &s.CategoryName, &s.CategorySlug, &s.Title, &s.Slug,
@@ -94,14 +95,6 @@ func (r *Repo) one(ctx context.Context, tail string, args ...any) (models.Space,
 		return models.Space{}, ErrNotFound
 	}
 	return list[0], nil
-}
-
-func (r *Repo) Categories(ctx context.Context) ([]models.Category, error) {
-	rows, err := r.pool.Query(ctx, `SELECT id::text, name, slug, icon FROM categories ORDER BY name`)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Category])
 }
 
 // Filter: nilai nol berarti tidak difilter, kecuali Country yang wajib. Country kosong tidak cocok dengan space mana pun.
@@ -240,7 +233,7 @@ func (r *Repo) UpdateSpace(ctx context.Context, id, providerID string, in models
 		batch := &pgx.Batch{}
 		batch.Queue(`UPDATE rooms r SET category = c.slug, area_sqm = s.area_sqm, capacity = s.max_capacity, price_per_hour = s.price_per_hour,
 			min_duration_hours = s.min_duration_hours, duration_step_hours = s.duration_step_hours, buffer_minutes = s.buffer_minutes, updated_at = now()
-			FROM spaces s JOIN categories c ON c.id = s.category_id
+			FROM spaces s JOIN space_categories c ON c.id = s.category_id
 			WHERE r.space_id = $1 AND r.is_active AND s.id = $1 AND (SELECT count(*) FROM rooms WHERE space_id = $1 AND is_active) = 1`, id)
 		batch.Queue(syncSpace, id)
 		batch.Queue(`DELETE FROM space_media WHERE space_id = $1`, id)

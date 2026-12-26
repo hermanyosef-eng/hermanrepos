@@ -44,7 +44,8 @@
     "ownerFinance": "财务与税务",
     "ownerAnalytics": "数据分析",
     "adminAnalytics": "数据分析",
-    "adminPayouts": "提现"
+    "adminPayouts": "提现",
+    "adminCategories": "空间类别"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -150,7 +151,8 @@
     "podcast": "播客室",
     "dance-studio": "舞蹈室",
     "workshop-space": "工作坊",
-    "rooftop": "天台"
+    "rooftop": "天台",
+    "other": "其他"
   },
   "search": {
     "label": "查找空间",
@@ -961,7 +963,11 @@
     "PAYOUT_BALANCE": "金额超出可提现余额。",
     "PAYOUT_BANK_MISSING": "提现前请先添加银行账户。",
     "PAYOUT_KYC": "身份验证通过后即可提现。",
-    "PAYOUT_FINAL": "该提现的状态已变更，请刷新页面。"
+    "PAYOUT_FINAL": "该提现的状态已变更，请刷新页面。",
+    "CATEGORY_UNAVAILABLE": "该类别已不可用，请选择其他类别。",
+    "CATEGORY_IN_USE": "仍有空间或房间使用该类别。请改为停用，这样就无法再选择它。",
+    "CATEGORY_REQUIRED": "“其他”类别不能删除或停用",
+    "CATEGORY_SLUG_TAKEN": "该 slug 已被其他类别使用"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1060,7 +1066,10 @@
     "sameSchedule": "请选择与当前不同的时间",
     "payoutStatus": "状态须为处理中、已付款或已拒绝",
     "payoutNoteLength": "备注最多 500 个字符",
-    "payoutNoteRequired": "请在备注中填写拒绝原因"
+    "payoutNoteRequired": "请在备注中填写拒绝原因",
+    "categoryName": "类别名称须为2到100个字符",
+    "categorySlug": "类别 slug 只能包含小写字母、数字和连字符，最多64个字符",
+    "categoryIcon": "请从列表中选择图标"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1218,6 +1227,26 @@
     "searchFailed": "搜索暂不可用，请直接点击地图。",
     "denied": "位置权限已被阻止。请在浏览器中允许，或点击地图。",
     "unavailable": "无法确定你的位置，请直接点击地图。"
+  },
+  "categoryAdmin": {
+    "intro": "这些类别会显示在探索筛选以及空间和房间表单中。精选类别还会显示在首页。",
+    "add": "添加类别",
+    "edit": "编辑类别",
+    "name": "名称",
+    "nameHint": "在所有语言中均按此显示。",
+    "nameBuiltIn": "此默认名称会为访客翻译。修改后，新名称在所有语言中显示相同。",
+    "slug": "Slug（用于链接）",
+    "slugHint": "根据名称自动填写。仅限小写字母、数字和连字符。",
+    "slugFixed": "slug 已被链接和房间使用，无法更改。",
+    "icon": "图标",
+    "highlight": "在精选中显示",
+    "highlightItem": "在精选中显示 {name}",
+    "active": "启用",
+    "activeItem": "启用 {name}",
+    "fixed": "始终启用并排在最后，供找不到合适类别的房东选择。",
+    "saved": "已保存 {name}",
+    "deleteTitle": "删除类别？",
+    "deleteNote": "{name} 将被永久删除。仍被空间或房间使用的类别只能停用。"
   },
   "info": {
     "career": {

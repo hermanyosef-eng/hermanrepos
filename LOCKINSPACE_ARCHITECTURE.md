@@ -45,6 +45,7 @@
    * Menonaktifkan dan mengaktifkan user di `/admin/users`. Space milik akun nonaktif tersembunyi dari Explore dan tidak bisa dibooking.
    * Memutuskan refund di `/admin/cancellations` jika salah satu pihak nonaktif.
    * Boleh memiliki space sendiri di `/owner/dashboard`; space milik admin langsung tayang.
+   * Di `/admin/categories`: mengatur **kategori space** (nama, ikon, urutan, highlight, aktif). Halaman utama menampilkan kategori yang di-highlight; filter Explore serta formulir space dan room menampilkan semua yang aktif. Kategori yang masih dipakai hanya bisa dinonaktifkan, dan space yang sudah memakainya tetap bisa diedit.
    * Di `/admin/highlights`: mengatur **Landing Page Tiles** (memilih *space* atau foto mana yang tampil di grid Metro UI depan).
    * Di `/admin/highlights`: mengatur **Highlight & Info Page** (promo, artikel, pengumuman kategori baru).
    * Di `/admin/banners`: mengatur **Header Banner** di atas halaman utama (maksimal 5 aktif, bisa dijadwalkan, link opsional).
@@ -178,6 +179,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /admin/tickets?status=&category=`, `PATCH /admin/tickets/:id/status` | Admin |
 | `GET /blog/posts?category=`, `GET /blog/posts/:slug` | Publik, hanya artikel terbit |
 | `GET` dan `POST /admin/blog/posts`, `GET`, `PUT`, dan `DELETE /admin/blog/posts/:id`, `POST /admin/blog/preview` | Admin. `content` berupa HTML dan disanitasi backend. |
+| `GET /categories`, `GET /categories?highlighted=true` | Publik. Hanya kategori aktif, urut `display_order` lalu nama, dengan `other` paling akhir. |
+| `GET` dan `POST /admin/categories`, `PATCH` (hanya kolom yang dikirim, slug tidak bisa diubah) dan `DELETE /admin/categories/:id` | `superadmin` dan `co_admin`; selain itu `404`. `DELETE` menjawab `409` kalau kategorinya masih dipakai atau `other`. |
 | `GET /faqs?locale=&q=&category=` | Publik. Pertanyaan aktif, urut `display_order` lalu yang terlama. `q` mencari setiap kata di pertanyaan dan jawaban. Bahasa yang belum punya pertanyaan memakai `en`, lalu `id`. |
 | `GET /admin/faqs?locale=` (termasuk yang nonaktif) dan `POST /admin/faqs`, `PATCH` (hanya kolom yang dikirim) dan `DELETE /admin/faqs/:id` | `superadmin` dan `co_admin`; selain itu `404` |
 | `POST /admin/faqs/image` (multipart `file`) | Sama. JPG/PNG/WebP, maksimal 10 MB. `image_url` di `POST` dan `PATCH` harus hasil upload ini. |
@@ -362,7 +365,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `support_tickets` (`id`, `user_id` [NULL untuk tamu], `is_guest`, `guest_name`, `guest_email`, `guest_phone`, `subject`, `category` [`booking`, `payment`, `refund`, `account`, `other`], `status` [`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`], waktu)
   * `ticket_messages` (`id`, `ticket_id`, `sender_id` [NULL untuk tamu], `sender_role`, `body`, `created_at`)
 * **`space_db`**:
-  * `categories` (`id`, `name`, `slug`, `icon`)
+  * `space_categories` (`id`, `slug`, `name`, `icon`, `is_highlighted`, `is_active`, `display_order`, `created_at`, `updated_at`): sumber tunggal kategori. `rooms.category` merujuk `slug`, jadi slug tidak pernah berubah. `other` (Lainnya) selalu aktif dan selalu terakhir
   * `spaces` (`id`, `provider_id`, `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `reschedule_deadline_days`, `cancel_free_days_before`, `late_cancel_penalty_percent`, `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `is_active`, `created_at`)
   * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `ical_feed_token` [UNIQUE], `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*

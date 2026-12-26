@@ -68,6 +68,7 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodDelete, "/api/v1/admin/banners/x", "", http.StatusNotFound},
 		{http.MethodGet, "/api/v1/banners/active", "", http.StatusOK},
 		{http.MethodGet, "/api/v1/admin/faqs", "", http.StatusNotFound},
+		{http.MethodGet, "/api/v1/admin/categories", "", http.StatusNotFound},
 		{http.MethodPost, "/api/v1/admin/faqs/image", "", http.StatusNotFound},
 		{http.MethodGet, "/api/v1/admin/vouchers", "", http.StatusNotFound},
 		{http.MethodGet, "/api/v1/admin/reports/finance", "", http.StatusNotFound},

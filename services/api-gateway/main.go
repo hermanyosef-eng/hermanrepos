@@ -195,7 +195,7 @@ func limitBody(next http.Handler) http.Handler {
 
 // isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
 func isHidden(path string) bool {
-	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers",
+	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/categories", "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers",
 		"/api/v1/admin/payouts", "/api/v1/admin/analytics"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 

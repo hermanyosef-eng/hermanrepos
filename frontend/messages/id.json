@@ -44,7 +44,8 @@
     "ownerFinance": "Keuangan & pajak",
     "ownerAnalytics": "Analitik",
     "adminAnalytics": "Analitik",
-    "adminPayouts": "Payouts"
+    "adminPayouts": "Payouts",
+    "adminCategories": "Kategori space"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -150,7 +151,8 @@
     "podcast": "Podcast",
     "dance-studio": "Studio Tari",
     "workshop-space": "Workshop",
-    "rooftop": "Rooftop"
+    "rooftop": "Rooftop",
+    "other": "Lainnya"
   },
   "search": {
     "label": "Cari ruang",
@@ -961,7 +963,11 @@
     "PAYOUT_BALANCE": "Nominal melebihi saldo yang bisa ditarik.",
     "PAYOUT_BANK_MISSING": "Isi rekening bank dulu sebelum menarik saldo.",
     "PAYOUT_KYC": "Saldo bisa ditarik setelah identitasmu terverifikasi.",
-    "PAYOUT_FINAL": "Status payout ini sudah berubah. Muat ulang halaman."
+    "PAYOUT_FINAL": "Status payout ini sudah berubah. Muat ulang halaman.",
+    "CATEGORY_UNAVAILABLE": "Kategori ini tidak tersedia lagi. Pilih kategori lain.",
+    "CATEGORY_IN_USE": "Kategori ini masih dipakai space atau room. Nonaktifkan saja supaya tidak bisa dipilih lagi.",
+    "CATEGORY_REQUIRED": "Kategori Lainnya tidak bisa dihapus atau dinonaktifkan",
+    "CATEGORY_SLUG_TAKEN": "Slug ini sudah dipakai kategori lain"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1060,7 +1066,10 @@
     "sameSchedule": "Pilih jadwal yang berbeda dari jadwal sekarang",
     "payoutStatus": "Status harus diproses, dibayar, atau ditolak",
     "payoutNoteLength": "Catatan maksimal 500 karakter",
-    "payoutNoteRequired": "Tulis alasan penolakan di catatan"
+    "payoutNoteRequired": "Tulis alasan penolakan di catatan",
+    "categoryName": "Nama kategori harus 2 sampai 100 karakter",
+    "categorySlug": "Slug kategori hanya boleh huruf kecil, angka, dan tanda hubung, maksimal 64 karakter",
+    "categoryIcon": "Pilih ikon dari daftar"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1218,6 +1227,26 @@
     "searchFailed": "Pencarian sedang tidak bisa dipakai. Klik langsung di peta.",
     "denied": "Akses lokasi diblokir. Izinkan di browser, atau klik di peta.",
     "unavailable": "Lokasimu tidak bisa ditentukan. Klik langsung di peta."
+  },
+  "categoryAdmin": {
+    "intro": "Kategori di sini tampil di filter Explore serta formulir space dan room. Yang di-highlight juga tampil di halaman utama.",
+    "add": "Tambah kategori",
+    "edit": "Edit kategori",
+    "name": "Nama",
+    "nameHint": "Tampil persis seperti ini di semua bahasa.",
+    "nameBuiltIn": "Nama bawaan ini diterjemahkan untuk pengunjung. Kalau diubah, nama barunya tampil sama di semua bahasa.",
+    "slug": "Slug (dipakai di tautan)",
+    "slugHint": "Terisi dari nama. Hanya huruf kecil, angka, dan tanda hubung.",
+    "slugFixed": "Slug tidak bisa diubah karena dipakai tautan dan room.",
+    "icon": "Ikon",
+    "highlight": "Tampilkan di Highlight",
+    "highlightItem": "Tampilkan {name} di Highlight",
+    "active": "Aktif",
+    "activeItem": "{name} aktif",
+    "fixed": "Selalu aktif dan selalu di urutan terakhir, supaya owner punya pilihan kalau tidak ada kategori yang cocok.",
+    "saved": "{name} disimpan",
+    "deleteTitle": "Hapus kategori?",
+    "deleteNote": "{name} akan dihapus permanen. Kategori yang masih dipakai space atau room hanya bisa dinonaktifkan."
   },
   "info": {
     "career": {

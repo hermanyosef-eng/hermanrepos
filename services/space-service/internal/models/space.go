@@ -28,13 +28,6 @@ var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]
 
 func IsUUID(s string) bool { return uuidRe.MatchString(s) }
 
-type Category struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Slug string `json:"slug"`
-	Icon string `json:"icon"`
-}
-
 type Media struct {
 	MediaType string `json:"media_type" binding:"max=10"`
 	URL       string `json:"url" binding:"max=2048"`

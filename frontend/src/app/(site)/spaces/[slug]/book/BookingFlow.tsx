@@ -11,15 +11,17 @@ import { DateStrip } from "./DateStrip";
 import { DurationControl } from "./DurationControl";
 import { SessionCard } from "./SessionCard";
 
-const ASKED = ["music-studio", "photo-studio", "podcast", "meeting-room", "dance-studio", "stage-performance"] as const;
+/** Pertanyaan khusus untuk kategori yang punya kalimatnya sendiri di messages. */
+type Question = "question-other";
 
 export function BookingFlow({ space }: { space: Space }) {
   const t = useTranslations("booking");
+  const question = `question-${space.category_slug}` as Question;
   const booking = useBooking(space, `/spaces/${space.slug}/book`);
   return (
     <>
       <section aria-label={t("schedule")} className="glass-panel grid content-start gap-7 p-5 sm:p-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        <h1>{t(`question-${ASKED.find((s) => s === space.category_slug) ?? "other"}`)}</h1>
+        <h1>{t(t.has(question) ? question : "question-other")}</h1>
         <RoomSelector space={space} value={booking.room} onChange={booking.pickRoom} className="md:grid-cols-2" />
         <DateStrip earliest={booking.earliest} value={booking.date} hours={space.operating_hours} timezone={space.timezone} onChange={booking.pickDate} />
         <DurationControl options={booking.durations} value={booking.hours} onChange={booking.pickHours} />

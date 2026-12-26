@@ -44,7 +44,8 @@
     "ownerFinance": "Finances et taxes",
     "ownerAnalytics": "Statistiques",
     "adminAnalytics": "Statistiques",
-    "adminPayouts": "Versements"
+    "adminPayouts": "Versements",
+    "adminCategories": "Catégories d’espaces"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -150,7 +151,8 @@
     "podcast": "Studio de podcast",
     "dance-studio": "Studio de danse",
     "workshop-space": "Atelier",
-    "rooftop": "Rooftop"
+    "rooftop": "Rooftop",
+    "other": "Autre"
   },
   "search": {
     "label": "Trouver un espace",
@@ -961,7 +963,11 @@
     "PAYOUT_BALANCE": "Le montant dépasse le solde disponible.",
     "PAYOUT_BANK_MISSING": "Ajoute un compte bancaire avant de retirer.",
     "PAYOUT_KYC": "Retrait possible une fois ton identité vérifiée.",
-    "PAYOUT_FINAL": "Le statut de ce versement a déjà changé. Recharge la page."
+    "PAYOUT_FINAL": "Le statut de ce versement a déjà changé. Recharge la page.",
+    "CATEGORY_UNAVAILABLE": "Cette catégorie n’est plus disponible. Choisis-en une autre.",
+    "CATEGORY_IN_USE": "Des espaces ou des salles utilisent encore cette catégorie. Désactive-la pour qu’on ne puisse plus la choisir.",
+    "CATEGORY_REQUIRED": "« Autre » ne peut être ni supprimée ni désactivée",
+    "CATEGORY_SLUG_TAKEN": "Une autre catégorie utilise déjà ce slug"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1060,7 +1066,10 @@
     "sameSchedule": "Choisis un horaire différent de l’actuel",
     "payoutStatus": "Le statut doit être en cours, versé ou refusé",
     "payoutNoteLength": "La note est limitée à 500 caractères",
-    "payoutNoteRequired": "Indique le motif du refus dans la note"
+    "payoutNoteRequired": "Indique le motif du refus dans la note",
+    "categoryName": "Le nom de la catégorie doit compter 2 à 100 caractères",
+    "categorySlug": "Le slug de la catégorie n’accepte que minuscules, chiffres et tirets, 64 caractères maximum",
+    "categoryIcon": "Choisis une icône dans la liste"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1218,6 +1227,26 @@
     "searchFailed": "La recherche est indisponible. Touche directement la carte.",
     "denied": "L’accès à la position est bloqué. Autorise-le dans ton navigateur ou touche la carte.",
     "unavailable": "Impossible de déterminer ta position. Touche directement la carte."
+  },
+  "categoryAdmin": {
+    "intro": "Ces catégories apparaissent dans le filtre Explorer et dans les formulaires d’espace et de salle. Celles à la une figurent aussi sur l’accueil.",
+    "add": "Ajouter une catégorie",
+    "edit": "Modifier la catégorie",
+    "name": "Nom",
+    "nameHint": "S’affiche tel quel dans toutes les langues.",
+    "nameBuiltIn": "Ce nom par défaut est traduit pour les visiteurs. Si tu le modifies, le nouveau nom sera le même dans toutes les langues.",
+    "slug": "Slug (utilisé dans les liens)",
+    "slugHint": "Rempli à partir du nom. Minuscules, chiffres et tirets uniquement.",
+    "slugFixed": "Le slug ne peut pas changer : des liens et des salles s’en servent.",
+    "icon": "Icône",
+    "highlight": "Mettre à la une",
+    "highlightItem": "Mettre {name} à la une",
+    "active": "Active",
+    "activeItem": "{name} est active",
+    "fixed": "Toujours active et toujours en dernier, pour les espaces qui n’entrent dans aucune autre catégorie.",
+    "saved": "{name} : modifications enregistrées",
+    "deleteTitle": "Supprimer la catégorie ?",
+    "deleteNote": "{name} sera supprimée définitivement. Une catégorie encore utilisée peut seulement être désactivée."
   },
   "info": {
     "career": {

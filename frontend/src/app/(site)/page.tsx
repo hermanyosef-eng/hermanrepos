@@ -3,7 +3,8 @@ import { HomeBannerCarousel } from "@/components/HomeBannerCarousel";
 import { HomeSearch } from "@/components/HomeSearch";
 import { MetroGrid } from "@/components/MetroGrid";
 import { api } from "@/lib/api";
-import type { Banner, Category, Highlight, LandingTile } from "@/lib/types";
+import { getCategories } from "@/lib/categories";
+import type { Banner, Highlight, LandingTile } from "@/lib/types";
 import { getRegion, visitorApi } from "@/lib/visitor";
 
 // Isi grid diatur admin, jadi dirender per request.
@@ -15,7 +16,7 @@ export default async function LandingPage() {
     api<Banner[]>("/banners/active").catch(() => []),
     visitorApi<LandingTile[]>("/landing/tiles").catch(() => null),
     api<Highlight[]>("/highlights").catch(() => []),
-    api<Category[]>("/categories").catch(() => []),
+    getCategories(true).catch(() => []),
   ]);
   return (
     <>

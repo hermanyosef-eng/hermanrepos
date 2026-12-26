@@ -44,7 +44,8 @@
     "ownerFinance": "Finanzen & Steuern",
     "ownerAnalytics": "Analysen",
     "adminAnalytics": "Analysen",
-    "adminPayouts": "Auszahlungen"
+    "adminPayouts": "Auszahlungen",
+    "adminCategories": "Raumkategorien"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -150,7 +151,8 @@
     "podcast": "Podcast-Raum",
     "dance-studio": "Tanzstudio",
     "workshop-space": "Workshop",
-    "rooftop": "Dachterrasse"
+    "rooftop": "Dachterrasse",
+    "other": "Sonstiges"
   },
   "search": {
     "label": "Raum suchen",
@@ -961,7 +963,11 @@
     "PAYOUT_BALANCE": "Der Betrag übersteigt dein auszahlbares Guthaben.",
     "PAYOUT_BANK_MISSING": "Füge vor der Auszahlung ein Bankkonto hinzu.",
     "PAYOUT_KYC": "Auszahlung möglich, sobald deine Identität bestätigt ist.",
-    "PAYOUT_FINAL": "Der Status dieser Auszahlung hat sich schon geändert. Lade die Seite neu."
+    "PAYOUT_FINAL": "Der Status dieser Auszahlung hat sich schon geändert. Lade die Seite neu.",
+    "CATEGORY_UNAVAILABLE": "Diese Kategorie gibt es nicht mehr. Wähl eine andere.",
+    "CATEGORY_IN_USE": "Räume nutzen diese Kategorie noch. Deaktiviere sie stattdessen, dann ist sie nicht mehr wählbar.",
+    "CATEGORY_REQUIRED": "„Sonstiges“ kann nicht gelöscht oder deaktiviert werden",
+    "CATEGORY_SLUG_TAKEN": "Eine andere Kategorie nutzt diesen Slug bereits"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1060,7 +1066,10 @@
     "sameSchedule": "Wähl einen anderen Termin als den aktuellen",
     "payoutStatus": "Status muss in Bearbeitung, ausgezahlt oder abgelehnt sein",
     "payoutNoteLength": "Notizen dürfen höchstens 500 Zeichen haben",
-    "payoutNoteRequired": "Schreib den Ablehnungsgrund in die Notiz"
+    "payoutNoteRequired": "Schreib den Ablehnungsgrund in die Notiz",
+    "categoryName": "Der Kategoriename muss 2 bis 100 Zeichen lang sein",
+    "categorySlug": "Der Kategorie-Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten, höchstens 64 Zeichen",
+    "categoryIcon": "Wähl ein Symbol aus der Liste"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1218,6 +1227,26 @@
     "searchFailed": "Die Suche ist gerade nicht verfügbar. Tippe direkt auf die Karte.",
     "denied": "Der Standortzugriff ist blockiert. Erlaube ihn im Browser oder tippe auf die Karte.",
     "unavailable": "Dein Standort lässt sich nicht ermitteln. Tippe direkt auf die Karte."
+  },
+  "categoryAdmin": {
+    "intro": "Diese Kategorien erscheinen im Entdecken-Filter und in den Formularen für Spaces und Räume. Hervorgehobene stehen auch auf der Startseite.",
+    "add": "Kategorie hinzufügen",
+    "edit": "Kategorie bearbeiten",
+    "name": "Name",
+    "nameHint": "Wird in allen Sprachen genau so angezeigt.",
+    "nameBuiltIn": "Dieser Standardname wird für Besucher übersetzt. Änderst du ihn, erscheint der neue Name in allen Sprachen gleich.",
+    "slug": "Slug (für Links)",
+    "slugHint": "Wird aus dem Namen gebildet. Nur Kleinbuchstaben, Ziffern und Bindestriche.",
+    "slugFixed": "Der Slug bleibt fest, weil Links und Räume ihn verwenden.",
+    "icon": "Symbol",
+    "highlight": "In Highlights zeigen",
+    "highlightItem": "{name} in Highlights zeigen",
+    "active": "Aktiv",
+    "activeItem": "{name} ist aktiv",
+    "fixed": "Immer aktiv und immer an letzter Stelle, falls keine andere Kategorie passt.",
+    "saved": "{name} gespeichert",
+    "deleteTitle": "Kategorie löschen?",
+    "deleteNote": "{name} wird endgültig gelöscht. Eine noch genutzte Kategorie lässt sich nur deaktivieren."
   },
   "info": {
     "career": {

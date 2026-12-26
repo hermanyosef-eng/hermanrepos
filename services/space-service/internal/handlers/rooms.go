@@ -27,6 +27,9 @@ type SpaceStore interface {
 	CreateRoom(ctx context.Context, spaceID, providerID string, in models.RoomInput) (models.Room, error)
 	UpdateRoom(ctx context.Context, room models.Room, providerID string, in models.RoomInput) (models.Room, error)
 
+	// CategoriesActive memeriksa slug atau ID kategori.
+	CategoriesActive(ctx context.Context, refs []string) (bool, error)
+
 	CalendarToken(ctx context.Context, roomID string, rotate bool) (string, error)
 	RoomCalendar(ctx context.Context, roomID, token string) (models.RoomCalendar, error)
 }
@@ -99,9 +102,27 @@ func (h *spaceHandler) countryAllowed(c *gin.Context, country string) bool {
 	return false
 }
 
+// categoryAllowed menolak kategori yang tidak ada atau sudah dinonaktifkan admin.
+func (h *spaceHandler) categoryAllowed(c *gin.Context, refs ...string) bool {
+	ok, err := h.store.CategoriesActive(c, refs)
+	if err != nil {
+		reply(c, 0, "", nil, err)
+	} else if !ok {
+		response.Fail(c, http.StatusUnprocessableEntity, "CATEGORY_UNAVAILABLE", "Kategori ini tidak tersedia lagi. Pilih kategori lain.")
+	}
+	return ok && err == nil
+}
+
 func (h *spaceHandler) createSpace(c *gin.Context) {
 	var in models.SpaceInput
 	if !bind(c, &in) || !h.countryAllowed(c, in.Country) || invalid(c, in.Validate()) {
+		return
+	}
+	categories := []string{in.CategoryID}
+	for _, room := range in.Rooms {
+		categories = append(categories, room.Category)
+	}
+	if !h.categoryAllowed(c, categories...) {
 		return
 	}
 	// Space milik admin langsung tayang: yang menyetujuinya memang admin juga.
@@ -157,6 +178,10 @@ func (h *spaceHandler) save(c *gin.Context, s models.Space, in models.SpaceInput
 	if invalid(c, in.Validate()) {
 		return
 	}
+	// Kategori yang dinonaktifkan setelah dipakai boleh tetap; yang ditolak adalah memilihnya lagi.
+	if in.CategoryID != s.CategoryID && !h.categoryAllowed(c, in.CategoryID) {
+		return
+	}
 	s, err := h.store.UpdateSpace(c, s.ID, s.ProviderID, in)
 	reply(c, http.StatusOK, "Space disimpan", s, err)
 }
@@ -186,7 +211,7 @@ func (h *spaceHandler) createRoom(c *gin.Context) {
 		return
 	}
 	var in models.RoomInput
-	if !bind(c, &in) || invalid(c, in.Validate(s.OperatingHours)) {
+	if !bind(c, &in) || invalid(c, in.Validate(s.OperatingHours)) || !h.categoryAllowed(c, in.Category) {
 		return
 	}
 	room, err := h.store.CreateRoom(c, s.ID, manager(c), in)
@@ -213,7 +238,7 @@ func (h *spaceHandler) updateRoom(c *gin.Context) {
 		return
 	}
 	in := room.Input()
-	if !bind(c, &in) || invalid(c, in.Validate(s.OperatingHours)) {
+	if !bind(c, &in) || invalid(c, in.Validate(s.OperatingHours)) || in.Category != room.Category && !h.categoryAllowed(c, in.Category) {
 		return
 	}
 	room, err := h.store.UpdateRoom(c, room, manager(c), in)

@@ -35,7 +35,7 @@ func Seed(ctx context.Context, repo *repository.Repo, path string) error {
 	if err := json.Unmarshal(raw, &f); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
-	cats, err := repo.Categories(ctx)
+	cats, err := repo.Categories(ctx, models.CategoryFilter{})
 	if err != nil {
 		return err
 	}

@@ -6,6 +6,7 @@ import { notFound, useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AddressFields, addressOf, timezoneFor, type AddressValues } from "@/components/AddressFields";
+import { CategorySelect } from "@/components/CategorySelect";
 import { FormError } from "@/components/FormError";
 import { LocationMapPicker, type LocationChange, type LocationValue } from "@/components/LocationMapPicker";
 import { DEFAULT_HOURS, OperatingHoursEditor } from "@/components/OperatingHoursEditor";
@@ -17,7 +18,7 @@ import { api, ApiError, setSession, toApiError } from "@/lib/api";
 import { SYMBOL } from "@/lib/money";
 import { isAdmin } from "@/lib/roles";
 import type { Category, Profile, Session, Space } from "@/lib/types";
-import { useCategoryName } from "@/lib/useCategoryName";
+import { useCategories } from "@/lib/useCategories";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { useOwner } from "../OwnerShell";
@@ -36,17 +37,19 @@ export function SpaceForm({ id }: { id?: string }) {
   const t = useTranslations("spaces");
   const session = useSession();
   const signedIn = !!session;
-  const [data, setData] = useState<{ categories: Category[]; country: Country; space?: Space } | null>(null);
+  const [data, setData] = useState<{ country: Country; space?: Space } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+
+  const { categories, error: categoriesError } = useCategories();
 
   useEffect(() => {
     if (!signedIn) return;
-    Promise.all([api<Category[]>("/categories"), api<Profile>("/users/me"), id ? api<Space[]>("/provider/spaces") : []])
-      .then(([categories, { registered_country }, mine]) => {
+    Promise.all([api<Profile>("/users/me"), id ? api<Space[]>("/provider/spaces") : []])
+      .then(([{ registered_country }, mine]) => {
         const space = mine.find((s) => s.id === id);
         const country = space?.country ?? registered_country;
         if (!country) throw new ApiError("", 403, [], "COUNTRY_UNSET");
-        setData({ categories, country, space });
+        setData({ country, space });
       })
       .catch((err: unknown) => {
         const apiErr = toApiError(err);
@@ -59,9 +62,9 @@ export function SpaceForm({ id }: { id?: string }) {
   if (id && data && !data.space) notFound();
   return (
     <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4">
-      <FormError error={error} />
-      {!data && !error && <p role="status">{t("loading")}</p>}
-      {data && <Fields session={session} categories={data.categories} country={data.country} space={data.space} />}
+      <FormError error={error ?? categoriesError} />
+      {!(data && categories) && !error && !categoriesError && <p role="status">{t("loading")}</p>}
+      {data && categories && <Fields session={session} categories={categories} country={data.country} space={data.space} />}
     </div>
   );
 }
@@ -82,7 +85,6 @@ function Fields({ session, categories, country, space }: { session: Session; cat
   const policy = useTranslations("policy");
   const common = useTranslations("common");
   const upload = useTranslations("upload");
-  const categoryName = useCategoryName();
   const router = useRouter();
   const { toast } = useOwner();
   const [kept, setKept] = useState(space?.media ?? []);
@@ -177,16 +179,13 @@ function Fields({ session, categories, country, space }: { session: Session; cat
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:col-span-7">
         <Card title={t("cardBasic")}>
           {input("title", t("name"), { minLength: 3, maxLength: 100 })}
-          <label className="field">
-            {common("category")}
-            <select name="category_id" required defaultValue={space?.category_id} className="glass-input">
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {categoryName(c.slug, c.name)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CategorySelect
+            by="id"
+            name="category_id"
+            categories={categories}
+            current={space && { id: space.category_id, slug: space.category_slug, name: space.category_name }}
+            defaultValue={space?.category_id}
+          />
           <label className="field sm:col-span-2">
             {t("description")}
             <textarea name="description" required rows={3} maxLength={10000} defaultValue={space?.description} className="glass-input" />
