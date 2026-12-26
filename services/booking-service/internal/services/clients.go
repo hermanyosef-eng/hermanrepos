@@ -121,6 +121,11 @@ func (s *Bookings) users(ctx context.Context, ids ...string) (map[string]models.
 	return out, err
 }
 
+// ContactOpen: customer dan host boleh bertukar kontak selama ada booking lunas yang masih berjalan. Syaratnya sama dengan ShowsContact.
+func (s *Bookings) ContactOpen(ctx context.Context, renterID, ownerID string) (bool, error) {
+	return s.repo.HasPaidBooking(ctx, renterID, ownerID)
+}
+
 // hostContacts memetakan ID booking ke kontak host-nya, hanya untuk booking yang boleh melihatnya. Kalau auth-service tidak menjawab,
 // nomor lokasinya tetap ada.
 func (s *Bookings) hostContacts(ctx context.Context, list []models.Booking, spaces map[string]models.SpaceSummary) map[string]*models.HostContact {

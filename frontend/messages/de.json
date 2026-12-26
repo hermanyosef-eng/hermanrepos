@@ -186,7 +186,8 @@
     "hostCta": "Raum anbieten",
     "ownerTitle": "Deine Räume",
     "ownerBody": "Verwalte deine Räume, eingehende Buchungen und Einnahmen.",
-    "ownerCta": "Anbieter-Dashboard öffnen"
+    "ownerCta": "Anbieter-Dashboard öffnen",
+    "topRated": "Am besten bewertet"
   },
   "explore": {
     "title": "Raum suchen",
@@ -339,13 +340,14 @@
     "late": "Kostenlos stornieren ging bis {count, plural, one {# Tag} other {# Tage}} vor dem Termin.",
     "paid": "Bezahlt",
     "adminFee": "Servicegebühr",
-    "tax": "Steuer",
     "nonRefundable": "Nicht erstattbar",
     "penalty": "Stornogebühr",
     "penaltyNote": "{percent} der Miete, geht an den Anbieter",
     "refund": "Erstattung auf dein Guthaben",
     "keep": "Buchung behalten",
-    "done": "{space} ist storniert. {amount} sind auf deinem Guthaben."
+    "done": "{space} ist storniert. {amount} sind auf deinem Guthaben.",
+    "taxIncluded": "Inklusive {amount} Steuer",
+    "original": "Die Gebühr richtet sich nach dem ursprünglichen Termin, {time}."
   },
   "auth": {
     "country": "Land des Kontos",
@@ -728,7 +730,6 @@
     "toDraft": "Zum Entwurf machen",
     "publish": "Veröffentlichen",
     "content": "Inhalt",
-    "publishHighlight": "Highlight veröffentlichen",
     "loading": "Wird geladen…",
     "todo": "Zu erledigen",
     "todoSpaces": "Räume zur Freigabe",
@@ -743,7 +744,8 @@
     "passwordNote": "Co-Admins ändern ihr Passwort beim ersten Anmelden und danach alle 30 Tage. Der Admin-Bereich öffnet sich, sobald das neue gespeichert ist.",
     "identityNote": "Alle Co-Admins bestätigen ihre Identität. Ein Superadmin prüft die Fotos; nach dem Senden kannst du sofort loslegen.",
     "openPortal": "Admin-Portal öffnen",
-    "todoKyc": "Offene Identitätsprüfungen"
+    "todoKyc": "Offene Identitätsprüfungen",
+    "highlightsNote": "Die Startseite zeigt die 3 am besten bewerteten Spaces im Land des Besuchers. Sie richtet sich automatisch nach den Kundenbewertungen."
   },
   "users": {
     "search": "Nutzer suchen",
@@ -1012,7 +1014,9 @@
     "REVIEW_EXISTS": "Du hast diese Buchung schon bewertet.",
     "REVIEW_PHOTO_TYPE": "Fotos müssen JPG, PNG oder WebP sein",
     "REVIEW_PHOTO_INVALID": "Das Foto wurde nicht gefunden. Lade es noch einmal hoch.",
-    "NAME_LOCKED": "Dein rechtlicher Name ist gesperrt, weil deine Identität bestätigt ist. Wende dich für Änderungen an einen Admin."
+    "NAME_LOCKED": "Dein rechtlicher Name ist gesperrt, weil deine Identität bestätigt ist. Wende dich für Änderungen an einen Admin.",
+    "RESCHEDULE_LIMIT": "Eine Buchung kann nur einmal verschoben werden.",
+    "CONTACT_BLOCKED": "Telefonnummern, E-Mails und Chat-Links können erst nach Bezahlung einer Buchung gesendet werden."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1070,7 +1074,6 @@
     "slugFormat": "Der Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten, maximal 100 Zeichen",
     "postContent": "Schreib den Inhalt des Artikels",
     "coverUrl": "Die URL des Titelbilds ist ungültig",
-    "highlightRequired": "Gib Titel und Inhalt an",
     "locationRequired": "Gib deinen Ort an",
     "phoneRequired": "Gib deine Telefonnummer an",
     "pageTitleLength": "Der Titel muss 1 bis 200 Zeichen lang sein",
@@ -1129,7 +1132,8 @@
     "careerType": "Wähle eine Beschäftigungsart",
     "careerDescription": "Die Stellenbeschreibung darf höchstens 10.000 Zeichen lang sein",
     "careerRequirements": "Gib die Anforderungen an, höchstens 10.000 Zeichen",
-    "careerLink": "Der Bewerbungslink muss mit https:// oder http:// beginnen oder eine E-Mail-Adresse sein"
+    "careerLink": "Der Bewerbungslink muss mit https:// oder http:// beginnen oder eine E-Mail-Adresse sein",
+    "contactText": "Titel, Beschreibung und Anbietername dürfen keine Telefonnummern, E-Mails oder Chat-Links enthalten. Nutze dafür das Kontaktfeld"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1486,15 +1490,17 @@
     "current": "Aktueller Termin: {time}",
     "note": "Raum, Preis und Dauer ({count, plural, one {# Stunde} other {# Stunden}}) bleiben gleich.",
     "submit": "Buchung verschieben",
-    "done": "{space} verschoben auf {time}."
+    "done": "{space} verschoben auf {time}.",
+    "once": "Eine Buchung lässt sich nur einmal verschieben. Bei einer späteren Stornierung zählt für die Gebühr der frühere der beiden Termine.",
+    "used": "Diese Buchung wurde schon einmal verschoben."
   },
   "policy": {
     "title": "Verschieben & Stornieren",
     "lead": "Buchbar ab morgen.",
-    "reschedule": "Verschieben bis {count, plural, one {# Tag} other {# Tage}} vorher.",
+    "reschedule": "Einmal umbuchbar, bis {count, plural, one {# Tag} other {# Tage}} vorher.",
     "cancel": "Kostenlos stornieren bis {count, plural, one {# Tag} other {# Tage}} vorher. Danach kostet es {percent} der Miete.",
     "cancelFree": "Vor Beginn jederzeit ohne Gebühr stornierbar.",
-    "fees": "Servicegebühr und Steuer werden nicht erstattet.",
+    "fees": "Die Bearbeitungsgebühr wird nicht erstattet.",
     "existing": "Für bestehende Buchungen gelten die Regeln vom Zeitpunkt der Buchung.",
     "label-reschedule_deadline_days": "Frist zum Verschieben (Tage vorher)",
     "hint-reschedule_deadline_days": "1 heißt: Verschieben geht bis zum Vortag.",

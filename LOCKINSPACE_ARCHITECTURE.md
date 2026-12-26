@@ -47,7 +47,7 @@
    * Boleh memiliki space sendiri di `/owner/dashboard`; space milik admin langsung tayang.
    * Di `/admin/categories`: mengatur **kategori space** (nama, ikon, urutan, highlight, aktif). Halaman utama menampilkan kategori yang di-highlight; filter Explore serta formulir space dan room menampilkan semua yang aktif. Kategori yang masih dipakai hanya bisa dinonaktifkan, dan space yang sudah memakainya tetap bisa diedit.
    * Di `/admin/highlights`: mengatur **Landing Page Tiles** (memilih *space* atau foto mana yang tampil di grid Metro UI depan).
-   * Di `/admin/highlights`: mengatur **Highlight & Info Page** (promo, artikel, pengumuman kategori baru).
+   * Di `/admin/highlights`: melihat aturan **Highlight**: 3 space dengan rating tertinggi di negara pengunjung, otomatis dari ulasan.
    * Di `/admin/banners`: mengatur **Header Banner** di atas halaman utama (maksimal 5 aktif, bisa dijadwalkan, link opsional).
    * Di `/admin/careers`: mengatur **lowongan kerja** di `/careers`. Lowongan yang kedaluwarsa tayang lagi setelah `expires_at` diganti ke tanggal mendatang.
    * Di `/admin/spaces`: moderasi/approval *space* baru sebelum tayang.
@@ -67,14 +67,14 @@
 
 * **Paling cepat H+1.** Booking untuk hari ini atau masa lalu dijawab `400 BOOKING_TOO_SOON`. "Hari ini" dihitung di zona waktu kota space; `APP_TIMEZONE` dipakai untuk space tanpa zona waktu dan untuk "bulan ini" di laporan.
 * **Kebijakan per space:** `reschedule_deadline_days` (default 1), `cancel_free_days_before` (default 3), `late_cancel_penalty_percent` (default 50). Nilainya disalin ke booking saat dibuat, jadi perubahan owner hanya berlaku untuk booking berikutnya. Booking dari sebelum fitur ini tidak kena denda.
-* **Reschedule** berlaku seketika kalau slotnya kosong, di room yang sama dengan durasi dan harga yang sama. Room dikunci selama pengecekan; bentrok dijawab `409 SLOT_TAKEN`. Status tetap `CONFIRMED`, dan UI menampilkan "Jadwal diubah" kalau `reschedule_count` lebih dari 0.
-* **Pembatalan oleh customer** berlaku seketika. Selisih hari dihitung dari tanggal kalender, bukan jam.
+* **Reschedule** berlaku seketika kalau slotnya kosong, di room yang sama dengan durasi dan harga yang sama. Room dikunci selama pengecekan; bentrok dijawab `409 SLOT_TAKEN`. Status tetap `CONFIRMED`, dan UI menampilkan "Jadwal diubah" kalau `reschedule_count` lebih dari 0. Satu booking hanya bisa dipindah satu kali (`400 RESCHEDULE_LIMIT`).
+* **Pembatalan oleh customer** berlaku seketika. Selisih hari dihitung dari tanggal kalender, bukan jam, sampai yang lebih awal antara `original_start_at` dan `start_time`. Jadi memindahkan booking ke tanggal jauh tidak menghapus dendanya.
 
 | Angka saat customer membatalkan | Rumus |
 | --- | --- |
 | `cancel_penalty_amount` | 0 sampai batas bebas denda, setelahnya (subtotal − diskon) × persen denda. Seluruhnya milik owner, tanpa komisi |
-| `refund_amount` | (subtotal − diskon) − denda, masuk ke saldo customer |
-| Tidak dikembalikan | Biaya admin dan pajak |
+| `refund_amount` | (subtotal − diskon) − denda + pajak, masuk ke saldo customer |
+| Tidak dikembalikan | Biaya admin |
 
 * **Pembatalan dengan persetujuan** (`cancel-request`) dipakai owner. Customer menyetujui atau menolak; kalau pihak lawan nonaktif, admin yang memutuskan (`PENDING_ADMIN`). Tidak ada denda, dan yang tidak dikembalikan hanya biaya admin.
 * **Kalender:** feed per room berisi jadwal terisi tanpa nama customer. Kuncinya (`rooms.ical_feed_token`, 64 karakter acak) dibuat saat owner pertama kali menyalin URL-nya dan bisa diganti kapan saja. Google Calendar hanya bisa membaca URL yang terbuka dari internet, jadi `localhost` tidak bisa disinkronkan.
@@ -104,7 +104,7 @@
 **Nama asli dan nama publik:** `users.full_name` adalah nama asli. Yang boleh melihatnya hanya pemilik akun, admin, dan space owner untuk booking di space miliknya; KYC, invoice, pajak, dan payout juga memakainya. Setelah KYC `VERIFIED`, hanya admin yang bisa mengubahnya. User lain melihat nama publik, yang dihitung di `auth-service/internal/models/alias.go`:
 
 * **Host** (halaman space dan chat): `spaces.host_display_name`, lalu `users.owner_display_name`, lalu `Host LockinSpace`. Untuk akun admin urutannya sama, tetapi nama bawaannya `LockinSpace Official` dan fotonya tidak ditampilkan. Balasan ulasan memakai nama yang sama.
-* **Kontak host:** `owner_contact_phone`, `owner_contact_email`, dan `spaces.contact_phone` tidak pernah ada di endpoint publik, supaya transaksi tidak pindah ke luar LockinSpace. `booking-service` mengirimnya sebagai `host_contact` `{phone, email}` (nomor lokasi, lalu nomor brand) hanya ke penyewa yang booking-nya lunas dan berstatus `CONFIRMED` atau `CHECKED_IN`, di `/bookings`, `/bookings/:id`, dan E-Receipt. Sebelum membayar, customer memakai chat. `users.phone` dan `users.email` tidak pernah dikirim ke service lain.
+* **Kontak host:** `owner_contact_phone`, `owner_contact_email`, dan `spaces.contact_phone` tidak pernah ada di endpoint publik, supaya transaksi tidak pindah ke luar LockinSpace. `booking-service` mengirimnya sebagai `host_contact` `{phone, email}` (nomor lokasi, lalu nomor brand) hanya ke penyewa yang booking-nya lunas dan berstatus `CONFIRMED` atau `CHECKED_IN`, di `/bookings`, `/bookings/:id`, dan E-Receipt. Sebelum membayar, customer memakai chat. Kontak yang ditulis di chat, judul, atau deskripsi space ditolak (`models.HasContact`). `users.phone` dan `users.email` tidak pernah dikirim ke service lain.
 * **Alias pribadi** (ulasan, chat, notifikasi pesan, dan balasan tiket dari admin): `users.display_name`, sama untuk customer dan admin. Kalau kosong: nama asli yang disingkat (`Andi Saputra` menjadi `Andi S.`, nama satu kata menjadi `S***`), atau `LockinSpace Official` untuk admin.
 
 Nama asli dan alias hanya diubah di `/profile`, untuk semua role; `/admin/profile` mengalihkan ke sana. Nama toko hanya diubah di `/owner/profile`. Admin yang turun menjadi user biasa kehilangan alias dan nama tokonya.
@@ -165,7 +165,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /spaces`, `/cities`, `/landing/tiles` | Hanya negara pengunjung. Parameter `?country=` diabaikan |
 | `GET /spaces/:slug`, `GET /spaces/:id/rooms` | `404` untuk space di negara lain, juga bagi pemilik dan admin |
 | `/admin/*`, `/provider/*`, `/bookings/*` | Tidak disaring |
-| `GET /banners/active`, `GET /highlights` | Sama untuk semua negara |
+| `GET /highlights` | 3 space dengan rating tertinggi di negara pengunjung |
+| `GET /banners/active` | Sama untuk semua negara |
 
 `TRUST_PROXY_HEADERS=true` wajib untuk mode global di production, karena halaman yang dirender server memanggil API dari container `frontend`; tanpa itu semua orang dianggap berada di `DEV_DEFAULT_COUNTRY`. Syaratnya: port `frontend` dan `api-gateway` tertutup dari internet, dan proxy menimpa atau menghapus ketiga header di atas dari request pengunjung.
 
@@ -190,7 +191,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | :--- | :--- |
 | `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | Semua akun, hanya miliknya |
 | `POST /conversations` `{space_id}` | Customer |
-| `GET /conversations`, `GET` dan `POST /conversations/:id/messages` | Peserta percakapan. Pesan lama: `?before=<id pesan>` |
+| `GET /conversations`, `GET` dan `POST /conversations/:id/messages` | Peserta percakapan. Pesan lama: `?before=<id pesan>`. Nomor telepon, email, dan link chat ditolak `422 CONTACT_BLOCKED` sampai ada booking lunas yang masih berjalan |
 | `POST /tickets` | Publik, 10 per menit per IP. Dengan token: `user_id` dari token. Tanpa token: `guest_name`, `guest_email`, `guest_phone` wajib (400 jika salah). Admin 403. |
 | `GET /tickets/me` | Customer dan pemilik space |
 | `GET /tickets/:id`, `POST /tickets/:id/messages` | Pembuat tiket dan admin. Tiket tamu hanya admin. |
@@ -248,7 +249,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 
 | `POST /bookings/calculate` `{space_id, room_id, start_time, end_time, voucher_code}` | Publik. Rincian harga tanpa membuat booking |
 | `POST /vouchers/validate` `{code, space_id, subtotal_amount}` | Customer. Kode error: `VOUCHER_INVALID`, `VOUCHER_EXPIRED`, `VOUCHER_USED_UP`, `VOUCHER_MINIMUM`, `VOUCHER_ZERO` |
-| `POST /bookings/:id/reschedule` `{start_time}` | Penyewa booking. `400 RESCHEDULE_TOO_LATE`, `409 SLOT_TAKEN` |
+| `POST /bookings/:id/reschedule` `{start_time}` | Penyewa booking. `400 RESCHEDULE_TOO_LATE`, `400 RESCHEDULE_LIMIT`, `409 SLOT_TAKEN` |
 | `POST /bookings/:id/cancel` `{reason, refund_amount}` (opsional). `refund_amount` adalah angka yang disetujui customer; kalau sudah berbeda dijawab `409 BOOKING_CHANGED` | Penyewa booking |
 | `GET /bookings` (sama dengan `/bookings/me`), `GET /bookings/:id` | Penyewa booking; selain itu `404`. `host_contact` terisi hanya kalau lunas dan belum selesai |
 | `GET /bookings/:id/checkin-qr` | Penyewa booking; selain itu `404`. `400` kalau belum dibayar, dibatalkan, atau sudah selesai |
@@ -404,7 +405,6 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `ical_feed_token` [UNIQUE], `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*
   * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*
-  * `highlights` (`id`, `title`, `content`, `banner_url`, `is_published`, `created_at`) — *Diatur Admin.*
   * `space_views` (`id`, `space_id`, `viewer_id` [NULL jika belum login], `ip_hash`, `viewed_at`)
   * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `CMS_PROVIDER=wordpress` dan `WORDPRESS_APP_*` diisi.*
   * `home_banners` (`id`, `title`, `category` [`seasonal`, `promo`, `announcement`, `other`], `image_url`, `image_width`, `image_height`, `link_url` [NULL berarti tidak bisa diklik], `open_in_new_tab`, `display_order`, `is_active`, `starts_at`, `ends_at`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diatur Admin.*
@@ -413,7 +413,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `site_pages` (`id`, `slug` [`about-us`, `privacy`; `faqs` hanya arsip], `locale`, `title`, `content` [Markdown], `updated_by` [ID user di `auth_db`, NULL berarti masih isi bawaan], `updated_at`, unik per `slug` + `locale`) — *Sumber utama halaman `/info`. Isi bawaannya ada di `internal/db/site_pages.sql` dan tidak pernah menimpa hasil edit admin.*
   * `inactive_users` (`user_id`) — *Salinan status akun dari `auth-service`, dikirim saat admin mengubah status.*
 * **`booking_db`**:
-  * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CHECKED_IN`, `CANCELLED`, `COMPLETED`], `checkin_token` [UNIQUE], `checked_in_at`, `checked_in_by`, `payment_ref_id`, `created_at`, dan snapshot uang: `owner_id`, `voucher_id`, `voucher_code`, `voucher_funded_by`, `subtotal_amount`, `discount_amount`, `admin_fee_amount`, `tax_rate`, `tax_amount`, `total_paid_amount`, `commission_rate`, `commission_amount`, `owner_net_amount`, `invoice_number` [UNIQUE], `paid_at`; lalu salinan kebijakan space, `reschedule_count`, `reschedule_requested_start`, `reschedule_requested_end`, `cancel_penalty_amount`, `refund_amount`)
+  * `bookings` (`id`, `space_id`, `room_id` [tanpa foreign key karena room ada di `space_db`; diperiksa lewat `space-service`], `renter_id`, `start_time`, `end_time`, `original_start_at` [jadwal saat dibuat], `duration_hours`, `total_price`, `currency`, `timezone` (dua terakhir disalin dari space saat dibooking), `status` [`PENDING_PAYMENT`, `CONFIRMED`, `CHECKED_IN`, `CANCELLED`, `COMPLETED`], `checkin_token` [UNIQUE], `checked_in_at`, `checked_in_by`, `payment_ref_id`, `created_at`, dan snapshot uang: `owner_id`, `voucher_id`, `voucher_code`, `voucher_funded_by`, `subtotal_amount`, `discount_amount`, `admin_fee_amount`, `tax_rate`, `tax_amount`, `total_paid_amount`, `commission_rate`, `commission_amount`, `owner_net_amount`, `invoice_number` [UNIQUE], `paid_at`; lalu salinan kebijakan space, `reschedule_count`, `reschedule_requested_start`, `reschedule_requested_end`, `cancel_penalty_amount`, `refund_amount`)
   * `vouchers` (`id`, `code` [UNIQUE], `name`, `created_by_role`, `created_by_user_id`, `discount_percent`, `max_discount_amount`, `min_transaction`, `currency`, `usage_limit`, `used_count`, `space_id`, `starts_at`, `ends_at`, `is_active`, `created_at`), `voucher_activations` (`voucher_id`, `owner_id`)
   * `commission_tiers` (`id`, `currency`, `min_monthly_revenue`, `max_monthly_revenue`, `commission_rate`, `updated_at`), `invoice_counters`
   * `owner_wallets` (`owner_id`, `currency`, `withdrawn`) dan `payout_requests` (`id`, `owner_id`, `bank_name`, `account_number`, `account_holder`, `currency`, `amount`, `status` [`PENDING`, `PROCESSING`, `PAID`, `REJECTED`], `admin_note`, `processed_by`, `processed_at`, `created_at`). ID user tanpa foreign key karena tabelnya di `auth_db`.

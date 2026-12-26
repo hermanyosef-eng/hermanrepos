@@ -39,6 +39,7 @@ export function RescheduleModal({ booking: b, onClose, onDone }: { booking: MyBo
     <Modal title={t("reschedule.title", { space: b.space_title })} onClose={onClose}>
       <p>{t("reschedule.current", { time: f.localTime(b.start_time, b.timezone) })}</p>
       <p>{t("reschedule.note", { count: b.duration_hours })}</p>
+      <p>{t("reschedule.once")}</p>
       <label className="field justify-self-start">
         {t("booking.date")}
         <input

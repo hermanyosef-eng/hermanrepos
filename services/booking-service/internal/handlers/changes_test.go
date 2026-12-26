@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -171,8 +172,8 @@ func TestBatalSesuaiKebijakan(t *testing.T) {
 		days            int
 		penalty, refund int64
 	}{
-		{"H-3 bebas denda", 3, 0, 200_000},
-		{"H-2 kena denda 50%", 2, 100_000, 100_000},
+		{"H-3 bebas denda", 3, 0, 222_000},
+		{"H-2 kena denda 50%", 2, 100_000, 122_000},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c, s := newClient(t)
@@ -199,15 +200,39 @@ func TestBatalSesuaiKebijakan(t *testing.T) {
 			assert.Len(t, s.refunds, 1)
 		})
 	}
-	t.Run("denda 100% tidak mengirim refund", func(t *testing.T) {
+	t.Run("denda 100% hanya mengembalikan pajak", func(t *testing.T) {
 		c, s := newClient(t)
 		b := confirmed(otherID, inDays(t, 1, 10))
 		b.LateCancelPenaltyPercent = 10000
 		s.bookings = map[string]models.Booking{otherID: b}
 		require.Equal(t, 200, c.do("customer:customer", "POST", "/bookings/"+otherID+"/cancel", "{}").Code)
-		assert.Empty(t, s.refunds)
+		require.Len(t, s.refunds, 1)
+		assert.EqualValues(t, 22_000, s.refunds[0].Amount)
 		assert.EqualValues(t, 200_000, s.bookings[otherID].OwnerNetAmount)
 	})
+}
+
+// Celah lama: pindahkan booking H+2 ke H+30, lalu batalkan tanpa denda.
+func TestRescheduleLaluBatalTetapKenaDenda(t *testing.T) {
+	c, s := newClient(t)
+	b := confirmed(otherID, inDays(t, 2, 10))
+	b.OriginalStartAt = b.StartTime
+	s.bookings = map[string]models.Booking{otherID: b}
+	path := "/bookings/" + otherID
+	move := func(days int) *httptest.ResponseRecorder {
+		return c.do("customer:customer", "POST", path+"/reschedule", fmt.Sprintf(`{"start_time":%q}`, inDays(t, days, 10).Format(time.RFC3339)))
+	}
+	require.Equal(t, 200, move(30).Code)
+	assert.True(t, s.bookings[otherID].OriginalStartAt.Equal(inDays(t, 2, 10)), "jadwal awal tidak berubah")
+
+	w := move(40)
+	assert.Equal(t, 400, w.Code)
+	assert.Equal(t, "RESCHEDULE_LIMIT", code(t, w.Body.Bytes()))
+	assert.Contains(t, w.Body.String(), "Booking hanya dapat di-reschedule maksimal 1 kali.")
+
+	require.Equal(t, 200, c.do("customer:customer", "POST", path+"/cancel", "{}").Code)
+	assert.EqualValues(t, 100_000, s.bookings[otherID].CancelPenaltyAmount, "denda 50%")
+	assert.EqualValues(t, 122_000, s.bookings[otherID].RefundAmount)
 }
 
 func TestKalender(t *testing.T) {

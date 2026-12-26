@@ -34,7 +34,7 @@
   "sum": {"id": "TOTAL", "en": "TOTAL", "ja": "合計", "zh": "合计", "fr": "TOTAL", "de": "SUMME", "ar": "المجموع"},
   "page": {"id": "Halaman %d", "en": "Page %d", "ja": "%dページ", "zh": "第 %d 页", "fr": "Page %d", "de": "Seite %d", "ar": "صفحة %d"},
   "empty": {"id": "Tidak ada transaksi di bulan ini.", "en": "No transactions this month.", "ja": "この月の取引はありません。", "zh": "本月没有交易。", "fr": "Aucune transaction ce mois-ci.", "de": "Keine Transaktionen in diesem Monat.", "ar": "لا توجد معاملات هذا الشهر."},
-  "refundNote": {"id": "* %d booking dibatalkan, %s dikembalikan ke customer. Yang tersisa di ringkasan hanya biaya admin, pajak, dan dendanya.", "en": "* Cancelled bookings: %d. %s returned to customers. Only their admin fee, tax and penalty remain in the summary."},
+  "refundNote": {"id": "* %d booking dibatalkan, %s dikembalikan ke customer. Yang tersisa di ringkasan hanya biaya admin dan dendanya.", "en": "* Cancelled bookings: %d. %s returned to customers. Only their admin fee and penalty remain in the summary."},
   "penalty": {"id": "Denda batal", "en": "Cancel penalty"},
   "penaltyOwner": {"id": "Denda pembatalan (ke space owner)", "en": "Cancellation penalty (to the space owner)"},
   "refunded": {"id": "Dikembalikan ke saldo", "en": "Returned to balance"},

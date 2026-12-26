@@ -484,7 +484,7 @@ func (a adminsMem) ActiveAdmins(context.Context) (list []models.User, _ error) {
 
 func TestNotifikasiKYC(t *testing.T) {
 	_, store, _ := newIdentity(t)
-	inbox := NewInbox(nil, adminsMem{store.users}, nil, nil)
+	inbox := NewInbox(nil, adminsMem{store.users}, nil, nil, nil)
 	notify := func(eventType string, k events.KYC) []models.Notification {
 		raw, err := json.Marshal(k)
 		require.NoError(t, err)

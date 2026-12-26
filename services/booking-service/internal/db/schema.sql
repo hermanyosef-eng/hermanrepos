@@ -222,6 +222,10 @@ BEGIN
     END IF;
 END $$;
 
+-- Jadwal saat booking dibuat, tidak berubah saat reschedule. Denda dihitung dari yang lebih awal antara kolom ini dan start_time.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS original_start_at timestamptz;
+UPDATE bookings SET original_start_at = start_time WHERE original_start_at IS NULL;
+
 -- Saldo owner = pendapatan bersih dari booking yang sudah selesai (dihitung dari bookings) dikurangi withdrawn. Baris ini dikunci
 -- FOR UPDATE setiap kali saldo ditarik atau dikembalikan, jadi dua permintaan bersamaan tidak bisa memakai uang yang sama.
 CREATE TABLE IF NOT EXISTS owner_wallets (

@@ -158,7 +158,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
       {b.host_contact && <HostContact contact={b.host_contact} />}
       {b.cancel_quote && !b.can_reschedule && (
         <p id={`deadline-${b.id}`} className="text-sm text-zinc-600 dark:text-zinc-300">
-          {b.space_available ? t("reschedule.closed", { count: b.reschedule_deadline_days }) : t("reschedule.inactive")}
+          {b.reschedule_count > 0 ? t("reschedule.used") : b.space_available ? t("reschedule.closed", { count: b.reschedule_deadline_days }) : t("reschedule.inactive")}
         </p>
       )}
       <FormError error={file.error} />

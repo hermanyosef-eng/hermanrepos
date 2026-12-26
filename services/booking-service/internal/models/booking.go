@@ -42,6 +42,8 @@ type Booking struct {
 	Price
 	Policy
 
+	// OriginalStartAt adalah jadwal saat booking dibuat dan tidak berubah saat reschedule. Lihat Settle.
+	OriginalStartAt          time.Time  `json:"original_start_at"`
 	RescheduleCount          int        `json:"reschedule_count"`
 	RescheduleRequestedStart *time.Time `json:"reschedule_requested_start"`
 	RescheduleRequestedEnd   *time.Time `json:"reschedule_requested_end"`

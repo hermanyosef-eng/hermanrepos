@@ -126,7 +126,7 @@ test("batal: rincian tampil dulu, dan hanya angka yang tampil yang disetujui", a
     "POST /bookings/b1/cancel": (init) => {
       sent(bodyOf(init));
       if (quote.is_late) return quote;
-      quote = { ...quote, days_before: 2, is_late: true, cancel_penalty_amount: 175000, refund_amount: 175000 };
+      quote = { ...quote, days_before: 2, is_late: true, cancel_penalty_amount: 175000, refund_amount: 213500 };
       return fail(409, "BOOKING_CHANGED");
     },
   });
@@ -134,17 +134,29 @@ test("batal: rincian tampil dulu, dan hanya angka yang tampil yang disetujui", a
   fireEvent.click(await screen.findByRole("button", { name: "Batalkan booking Ruang Gema" }));
   const dialog = screen.getByRole("dialog");
   const values = () => Array.from(dialog.querySelectorAll("dd"), (x) => x.textContent);
-  expect(values()).toEqual(["Rp393.500", "Rp5.000", "Rp38.500", "Rp0", "Rp350.000"]);
+  expect(values()).toEqual(["Rp393.500", "Rp5.000", "Rp0", "Rp388.500"]);
   expect(dialog).toHaveTextContent("Kamu masih bisa batal tanpa denda.");
+  expect(dialog).toHaveTextContent("Termasuk pajak Rp38.500");
+  expect(dialog).not.toHaveTextContent("jadwal awal");
   expect(sent).not.toHaveBeenCalled();
   fireEvent.click(within(dialog).getByRole("button", { name: "Batalkan booking" }));
   // Hari berganti selama modal terbuka: dendanya baru, jadi harus disetujui lagi.
   expect(await within(dialog).findByRole("alert")).toHaveTextContent("Periksa lagi sebelum melanjutkan");
-  await waitFor(() => expect(values()).toEqual(["Rp393.500", "Rp5.000", "Rp38.500", "Rp175.000", "Rp175.000"]));
+  await waitFor(() => expect(values()).toEqual(["Rp393.500", "Rp5.000", "Rp175.000", "Rp213.500"]));
   expect(dialog).toHaveTextContent("50% dari harga sewa, untuk pemilik space");
   fireEvent.click(within(dialog).getByRole("button", { name: "Batalkan booking" }));
-  expect(await screen.findByText("Booking Ruang Gema dibatalkan. Rp175.000 masuk ke saldomu.")).toBeInTheDocument();
-  expect(sent.mock.calls).toEqual([[{ refund_amount: 350000 }], [{ refund_amount: 175000 }]]);
+  expect(await screen.findByText("Booking Ruang Gema dibatalkan. Rp213.500 masuk ke saldomu.")).toBeInTheDocument();
+  expect(sent.mock.calls).toEqual([[{ refund_amount: 388500 }], [{ refund_amount: 213500 }]]);
+});
+
+test("sudah pernah dipindah: tidak bisa lagi, dan denda dijelaskan dari jadwal awal", async () => {
+  serve({ "GET /bookings/me": list({ reschedule_count: 1, can_reschedule: false, original_start_at: "2029-12-20T02:00:00Z" }) });
+  render(<MyBookings />);
+  const button = await screen.findByRole("button", { name: "Reschedule Ruang Gema" });
+  expect(button).toBeDisabled();
+  expect(button).toHaveAccessibleDescription("Booking ini sudah pernah di-reschedule satu kali.");
+  fireEvent.click(screen.getByRole("button", { name: "Batalkan booking Ruang Gema" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent(/Denda dihitung dari jadwal awal, Kamis, 20 Desember/);
 });
 
 test("kebijakan space terbaca sebelum booking, juga dalam bahasa Arab", () => {

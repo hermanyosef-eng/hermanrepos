@@ -125,7 +125,41 @@ func newInbox(t *testing.T, spaces SpaceFinder) (*Inbox, *inboxMock, people, bus
 		"super": user("super", models.RoleSuperadmin, true), "co": user("co", models.RoleCoAdmin, true),
 	}
 	t.Cleanup(func() { store.AssertExpectations(t) })
-	return NewInbox(store, p, b, spaces), store, p, b
+	return NewInbox(store, p, b, spaces, gateStub{}), store, p, b
+}
+
+type gateStub struct {
+	open bool
+	err  error
+}
+
+func (g gateStub) ContactOpen(_ context.Context, customerID, ownerID string) (bool, error) {
+	return g.open && customerID == "cust" && ownerID == "owner", g.err
+}
+
+// Kontak di chat ditahan untuk kedua pihak sampai ada booking lunas, juga saat booking-service tidak menjawab.
+func TestKontakDiChatDitahan(t *testing.T) {
+	const body = "WA aja 0812 3456 7890"
+	for _, who := range []string{"cust", "owner"} {
+		for name, gate := range map[string]gateStub{"belum bayar": {}, "booking-service mati": {err: assert.AnError}, "sudah bayar": {open: true}} {
+			t.Run(who+" "+name, func(t *testing.T) {
+				s, store, _, b := newInbox(t, nil)
+				s.gate = gate
+				store.On("Conversation", "c1").Return(chat, nil)
+				if gate.open {
+					store.On("AddMessage", "c1", who, body).Return(nil)
+				}
+				_, err := s.SendMessage(t.Context(), who, "c1", body)
+				if gate.open {
+					require.NoError(t, err)
+					b.next(t)
+					return
+				}
+				assert.ErrorIs(t, err, ErrContactBlocked)
+				b.none(t)
+			})
+		}
+	}
 }
 
 var chat = models.Conversation{ID: "c1", SpaceTitle: "Ruang", CustomerID: "cust", OwnerID: "owner"}

@@ -73,6 +73,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	internal.GET("/bookings/:id", validID, h.bookingRef)
 	internal.PUT("/users/:id/status", validID, h.userStatus)
 	internal.GET("/users/:id/obligations", validID, h.obligations)
+	internal.GET("/users/:id/contact-access", validID, h.contactAccess)
 }
 
 // order membaca jadwal dari body. false berarti jawabannya sudah dikirim.

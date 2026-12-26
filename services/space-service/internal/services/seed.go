@@ -24,11 +24,9 @@ type seedFile struct {
 		models.SpaceInput
 		Tile *models.LandingTile `json:"tile"`
 	} `json:"spaces"`
-	Highlights []models.Highlight `json:"highlights"`
 }
 
-// Seed memuat data demo. Aman diulang: space dengan slug yang sudah ada dilewati,
-// dan highlight hanya diisi saat tabelnya kosong.
+// Seed memuat data demo. Aman diulang: space dengan slug yang sudah ada dilewati.
 func Seed(ctx context.Context, repo *repository.Repo, path, authURL, token string) error {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -88,17 +86,6 @@ func Seed(ctx context.Context, repo *repository.Repo, path, authURL, token strin
 			s.Tile.SpaceID = space.ID
 			if _, err := repo.SaveTile(ctx, *s.Tile); err != nil {
 				return fmt.Errorf("seed tile %q: %w", s.Slug, err)
-			}
-		}
-	}
-	existing, err := repo.Highlights(ctx, true)
-	if err != nil {
-		return err
-	}
-	if len(existing) == 0 {
-		for _, h := range f.Highlights {
-			if _, err := repo.CreateHighlight(ctx, h); err != nil {
-				return err
 			}
 		}
 	}

@@ -186,7 +186,8 @@
     "hostCta": "登记你的空间",
     "ownerTitle": "你的空间",
     "ownerBody": "管理你的空间、收到的预订和收入。",
-    "ownerCta": "打开场地主后台"
+    "ownerCta": "打开场地主后台",
+    "topRated": "评分最高"
   },
   "explore": {
     "title": "查找空间",
@@ -339,13 +340,14 @@
     "late": "免费取消期限为使用前 {count} 天，现已超过。",
     "paid": "你已支付",
     "adminFee": "管理费",
-    "tax": "税费",
     "nonRefundable": "不予退还",
     "penalty": "逾期取消违约金",
     "penaltyNote": "租金的 {percent}，付给场地主",
     "refund": "退回余额",
     "keep": "保留预订",
-    "done": "已取消{space}的预订，{amount}已退回余额。"
+    "done": "已取消{space}的预订，{amount}已退回余额。",
+    "taxIncluded": "含税 {amount}",
+    "original": "违约金按原定时间（{time}）计算。"
   },
   "auth": {
     "country": "账号所属国家",
@@ -728,7 +730,6 @@
     "toDraft": "转为草稿",
     "publish": "发布",
     "content": "内容",
-    "publishHighlight": "发布公告",
     "loading": "加载中…",
     "todo": "待处理",
     "todoSpaces": "待审核的空间",
@@ -743,7 +744,8 @@
     "passwordNote": "协管理员需在首次登录时更改密码，之后每 30 天更改一次。保存新密码后即可进入管理后台。",
     "identityNote": "每位协管理员都需验证身份。照片由超级管理员审核，提交后即可开始工作。",
     "openPortal": "打开管理后台",
-    "todoKyc": "待处理的身份审核"
+    "todoKyc": "待处理的身份审核",
+    "highlightsNote": "首页展示访客所在国家评分最高的 3 个空间，并根据客户评价自动更新。"
   },
   "users": {
     "search": "搜索用户",
@@ -1012,7 +1014,9 @@
     "REVIEW_EXISTS": "你已评价过此预订。",
     "REVIEW_PHOTO_TYPE": "评价照片必须是 JPG、PNG 或 WebP",
     "REVIEW_PHOTO_INVALID": "找不到这张照片，请重新上传。",
-    "NAME_LOCKED": "你的身份已验证，真实姓名已锁定。如需修改，请联系管理员。"
+    "NAME_LOCKED": "你的身份已验证，真实姓名已锁定。如需修改，请联系管理员。",
+    "RESCHEDULE_LIMIT": "预订最多只能改期 1 次。",
+    "CONTACT_BLOCKED": "电话号码、邮箱和聊天链接需在预订付款后才能发送。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1070,7 +1074,6 @@
     "slugFormat": "别名只能包含小写字母、数字和连字符，最多 100 个字符",
     "postContent": "请填写文章正文",
     "coverUrl": "封面图片网址无效",
-    "highlightRequired": "请填写标题和内容",
     "locationRequired": "请填写所在地",
     "phoneRequired": "请填写电话号码",
     "pageTitleLength": "标题须为 1 到 200 个字符",
@@ -1129,7 +1132,8 @@
     "careerType": "请选择工作类型",
     "careerDescription": "职位描述最多 10,000 个字符",
     "careerRequirements": "请填写任职要求，最多 10,000 个字符",
-    "careerLink": "申请链接须以 https:// 或 http:// 开头，或填写邮箱地址"
+    "careerLink": "申请链接须以 https:// 或 http:// 开头，或填写邮箱地址",
+    "contactText": "标题、描述和场地主名称不能包含电话号码、邮箱或聊天链接。请填写在联系方式栏"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1486,15 +1490,17 @@
     "current": "当前时间：{time}",
     "note": "房间、价格和时长（{count} 小时）不变。",
     "submit": "确认改期",
-    "done": "{space}已改到{time}。"
+    "done": "{space}已改到{time}。",
+    "once": "预订只能改期一次。如果之后取消，违约金按新旧日期中较早的一个计算。",
+    "used": "此预订已改期一次。"
   },
   "policy": {
     "title": "改期与取消政策",
     "lead": "最早可预订明天。",
-    "reschedule": "可在使用前 {count} 天改期。",
+    "reschedule": "可改期一次，最晚在预订日前 {count} 天。",
     "cancel": "使用前 {count} 天可免费取消，之后收取租金的 {percent}。",
     "cancelFree": "开始前可随时取消，无违约金。",
-    "fees": "管理费和税费不予退还。",
+    "fees": "管理费不予退还。",
     "existing": "已有预订仍按预订时的政策执行。",
     "label-reschedule_deadline_days": "改期期限（提前天数）",
     "hint-reschedule_deadline_days": "填 1 表示客户最晚可在前一天改期。",

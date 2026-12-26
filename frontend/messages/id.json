@@ -186,7 +186,8 @@
     "hostCta": "Daftarkan Space Anda",
     "ownerTitle": "Space kamu",
     "ownerBody": "Kelola space, booking masuk, dan pendapatanmu.",
-    "ownerCta": "Buka Dashboard Space Owner"
+    "ownerCta": "Buka Dashboard Space Owner",
+    "topRated": "Rating tertinggi"
   },
   "explore": {
     "title": "Cari ruang",
@@ -339,13 +340,14 @@
     "late": "Batas bebas denda sudah lewat, yaitu {count} hari sebelum jadwal.",
     "paid": "Yang kamu bayar",
     "adminFee": "Biaya admin",
-    "tax": "Pajak",
     "nonRefundable": "Tidak dikembalikan",
     "penalty": "Denda keterlambatan",
     "penaltyNote": "{percent} dari harga sewa, untuk pemilik space",
     "refund": "Refund ke saldomu",
     "keep": "Tidak jadi",
-    "done": "Booking {space} dibatalkan. {amount} masuk ke saldomu."
+    "done": "Booking {space} dibatalkan. {amount} masuk ke saldomu.",
+    "taxIncluded": "Termasuk pajak {amount}",
+    "original": "Denda dihitung dari jadwal awal, {time}."
   },
   "auth": {
     "country": "Negara akun",
@@ -728,7 +730,6 @@
     "toDraft": "Jadikan draf",
     "publish": "Terbitkan",
     "content": "Isi",
-    "publishHighlight": "Terbitkan highlight",
     "loading": "Memuat…",
     "todo": "Perlu tindakan",
     "todoSpaces": "Space menunggu persetujuan",
@@ -743,7 +744,8 @@
     "passwordNote": "Password co-admin diganti saat pertama masuk, lalu setiap 30 hari. Halaman admin terbuka lagi setelah password baru disimpan.",
     "identityNote": "Setiap co-admin memverifikasi identitasnya. Superadmin yang memeriksa fotonya, dan kamu bisa mulai bekerja begitu fotonya terkirim.",
     "openPortal": "Buka portal admin",
-    "todoKyc": "Verifikasi identitas menunggu"
+    "todoKyc": "Verifikasi identitas menunggu",
+    "highlightsNote": "Halaman utama menampilkan 3 space dengan rating tertinggi di negara pengunjung. Isinya mengikuti ulasan customer secara otomatis."
   },
   "users": {
     "search": "Cari user",
@@ -1012,7 +1014,9 @@
     "REVIEW_EXISTS": "Booking ini sudah kamu ulas.",
     "REVIEW_PHOTO_TYPE": "Foto ulasan harus JPG, PNG, atau WebP",
     "REVIEW_PHOTO_INVALID": "Fotonya tidak ditemukan. Upload ulang fotonya.",
-    "NAME_LOCKED": "Nama asli terkunci karena identitasmu sudah terverifikasi. Hubungi admin untuk mengubahnya."
+    "NAME_LOCKED": "Nama asli terkunci karena identitasmu sudah terverifikasi. Hubungi admin untuk mengubahnya.",
+    "RESCHEDULE_LIMIT": "Booking hanya dapat di-reschedule maksimal 1 kali.",
+    "CONTACT_BLOCKED": "Nomor telepon, email, dan link chat baru bisa dikirim setelah booking dibayar."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1070,7 +1074,6 @@
     "slugFormat": "Slug hanya boleh huruf kecil, angka, dan tanda hubung, maksimal 100 karakter",
     "postContent": "Isi artikel wajib diisi",
     "coverUrl": "URL gambar sampul tidak valid",
-    "highlightRequired": "Judul dan isi wajib diisi",
     "locationRequired": "Lokasi wajib diisi",
     "phoneRequired": "Nomor telepon wajib diisi",
     "pageTitleLength": "Judul harus 1 sampai 200 karakter",
@@ -1129,7 +1132,8 @@
     "careerType": "Pilih tipe pekerjaannya",
     "careerDescription": "Deskripsi maksimal 10.000 karakter",
     "careerRequirements": "Isi requirements, maksimal 10.000 karakter",
-    "careerLink": "Link lamar harus diawali https:// atau http://, atau berupa alamat email"
+    "careerLink": "Link lamar harus diawali https:// atau http://, atau berupa alamat email",
+    "contactText": "Judul, deskripsi, dan nama host tidak boleh berisi nomor telepon, email, atau link chat. Isi nomornya di kolom kontak"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1486,15 +1490,17 @@
     "current": "Jadwal sekarang: {time}",
     "note": "Room, harga, dan durasinya ({count} jam) tetap sama.",
     "submit": "Pindahkan jadwal",
-    "done": "Booking {space} dipindah ke {time}."
+    "done": "Booking {space} dipindah ke {time}.",
+    "once": "Booking hanya bisa dipindah satu kali. Kalau nanti dibatalkan, dendanya dihitung dari jadwal lama atau baru, mana yang lebih awal.",
+    "used": "Booking ini sudah pernah di-reschedule satu kali."
   },
   "policy": {
     "title": "Kebijakan Reschedule & Pembatalan",
     "lead": "Booking paling cepat untuk besok.",
-    "reschedule": "Reschedule paling lambat {count} hari sebelum jadwal.",
+    "reschedule": "Reschedule satu kali, paling lambat {count} hari sebelum jadwal.",
     "cancel": "Batal tanpa denda paling lambat {count} hari sebelum jadwal. Setelah itu kena denda {percent} dari harga sewa.",
     "cancelFree": "Batal tanpa denda kapan saja sebelum mulai.",
-    "fees": "Biaya admin dan pajak tidak dikembalikan.",
+    "fees": "Biaya admin tidak dikembalikan.",
     "existing": "Booking yang sudah ada tetap memakai kebijakan saat dibooking.",
     "label-reschedule_deadline_days": "Batas reschedule (H-)",
     "hint-reschedule_deadline_days": "Isi 1 untuk H-1: customer bisa reschedule sampai sehari sebelum jadwal.",

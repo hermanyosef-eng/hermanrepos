@@ -52,7 +52,7 @@ func TestAreaAdminDitutupSampaiPasswordDiganti(t *testing.T) {
 			require.NoError(t, err)
 			r := gin.New()
 			Routes(r, auth, secret, "http://app")
-			InboxRoutes(r, services.NewInbox(nil, nil, nil, nil), secret, auth.AdminGate)
+			InboxRoutes(r, services.NewInbox(nil, nil, nil, nil, nil), secret, auth.AdminGate)
 			IdentityRoutes(r, services.NewIdentity(services.IdentityConfig{}, nil, nil, nil, nil), secret, auth.AdminGate)
 			call := func(id, role, method, path, body string) *httptest.ResponseRecorder {
 				req := httptest.NewRequest(method, "/api/v1"+path, strings.NewReader(body))

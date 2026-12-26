@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -21,6 +22,8 @@ func failChange(c *gin.Context, err error) {
 		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Booking tidak ditemukan")
 	case errors.Is(err, models.ErrRescheduleLate):
 		response.Fail(c, http.StatusBadRequest, "RESCHEDULE_TOO_LATE", "Batas waktu reschedule untuk booking ini sudah lewat")
+	case errors.Is(err, models.ErrRescheduleLimit):
+		response.Fail(c, http.StatusBadRequest, "RESCHEDULE_LIMIT", fmt.Sprintf("Booking hanya dapat di-reschedule maksimal %d kali.", models.MaxReschedules))
 	case errors.Is(err, repository.ErrState):
 		response.Fail(c, http.StatusConflict, "BOOKING_NOT_CHANGEABLE", "Hanya booking yang sudah dibayar dan belum mulai yang bisa diubah")
 	case errors.Is(err, repository.ErrPending):

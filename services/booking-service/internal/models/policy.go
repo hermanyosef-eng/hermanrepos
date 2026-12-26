@@ -10,7 +10,12 @@ var (
 	ErrTooSoon = errors.New("jadwal harus mulai besok atau setelahnya")
 	// ErrRescheduleLate: batas reschedule sudah lewat.
 	ErrRescheduleLate = errors.New("batas reschedule sudah lewat")
+	// ErrRescheduleLimit: jatah reschedule sudah dipakai.
+	ErrRescheduleLimit = errors.New("jatah reschedule sudah habis")
 )
+
+// MaxReschedules adalah berapa kali satu booking boleh dipindah.
+const MaxReschedules = 1
 
 // Policy adalah aturan reschedule dan pembatalan. Harinya dihitung menurut tanggal di kota space.
 type Policy struct {
@@ -36,17 +41,29 @@ func CheckLead(start, now time.Time, loc *time.Location) error {
 	return nil
 }
 
-func (b Booking) daysLeft(now time.Time) (int, error) {
+func (b Booking) daysLeft(start, now time.Time) (int, error) {
 	loc, err := time.LoadLocation(b.Timezone)
 	if err != nil {
 		return 0, err
 	}
-	return DaysUntil(b.StartTime, now, loc), nil
+	return DaysUntil(start, now, loc), nil
 }
 
-// CheckReschedule memeriksa batas waktu mengajukan reschedule. Jadwal barunya diperiksa terpisah dengan CheckLead.
+// penaltyStart adalah jadwal yang dipakai menghitung denda: yang lebih awal antara jadwal awal dan jadwal sekarang. Tanpa ini, customer
+// bisa memindahkan booking ke tanggal jauh lalu membatalkannya tanpa denda.
+func (b Booking) penaltyStart() time.Time {
+	if !b.OriginalStartAt.IsZero() && b.OriginalStartAt.Before(b.StartTime) {
+		return b.OriginalStartAt
+	}
+	return b.StartTime
+}
+
+// CheckReschedule memeriksa jatah dan batas waktu mengajukan reschedule. Jadwal barunya diperiksa terpisah dengan CheckLead.
 func (b Booking) CheckReschedule(now time.Time) error {
-	days, err := b.daysLeft(now)
+	if b.RescheduleCount >= MaxReschedules {
+		return ErrRescheduleLimit
+	}
+	days, err := b.daysLeft(b.StartTime, now)
 	if err == nil && days < b.RescheduleDeadlineDays {
 		err = ErrRescheduleLate
 	}
@@ -54,19 +71,19 @@ func (b Booking) CheckReschedule(now time.Time) error {
 }
 
 // Settlement membagi uang satu booking lunas yang dibatalkan customer.
-// PenaltyAmount + RefundAmount + AdminFeeAmount + TaxAmount selalu sama dengan total yang dibayar.
+// PenaltyAmount + RefundAmount + AdminFeeAmount selalu sama dengan total yang dibayar.
 type Settlement struct {
-	DaysBefore     int   `json:"days_before"`
+	DaysBefore     int   `json:"days_before"` // sampai penaltyStart
 	IsLate         bool  `json:"is_late"`
 	PenaltyAmount  int64 `json:"cancel_penalty_amount"` // seluruhnya untuk pemilik space
-	RefundAmount   int64 `json:"refund_amount"`         // ke saldo customer
+	RefundAmount   int64 `json:"refund_amount"`         // ke saldo customer, termasuk seluruh pajaknya
 	AdminFeeAmount int64 `json:"admin_fee_amount"`      // tidak dikembalikan
-	TaxAmount      int64 `json:"tax_amount"`            // tidak dikembalikan
+	TaxAmount      int64 `json:"tax_amount"`            // bagian pajak di RefundAmount
 }
 
 // Settle menghitung pembatalan oleh customer pada saat now. Denda dihitung dari harga sewa setelah diskon.
 func (b Booking) Settle(now time.Time) (Settlement, error) {
-	days, err := b.daysLeft(now)
+	days, err := b.daysLeft(b.penaltyStart(), now)
 	if err != nil {
 		return Settlement{}, err
 	}
@@ -75,7 +92,7 @@ func (b Booking) Settle(now time.Time) (Settlement, error) {
 	if s.IsLate {
 		s.PenaltyAmount = b.LateCancelPenaltyPercent.Of(rent)
 	}
-	s.RefundAmount = rent - s.PenaltyAmount
+	s.RefundAmount = rent - s.PenaltyAmount + b.TaxAmount
 	return s, nil
 }
 

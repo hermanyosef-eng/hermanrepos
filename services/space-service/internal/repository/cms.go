@@ -55,29 +55,8 @@ func (r *Repo) DeleteTile(ctx context.Context, id string) error {
 	return r.exec(ctx, `DELETE FROM landing_tiles WHERE id = $1`, id)
 }
 
-func (r *Repo) Highlights(ctx context.Context, admin bool) ([]models.Highlight, error) {
-	rows, err := r.pool.Query(ctx, `
-		SELECT id::text, title, content, banner_url, is_published, created_at
-		FROM highlights WHERE $1 OR is_published ORDER BY created_at DESC LIMIT 50`, admin)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Highlight])
-}
-
-func (r *Repo) CreateHighlight(ctx context.Context, h models.Highlight) (string, error) {
-	var id string
-	err := r.pool.QueryRow(ctx,
-		`INSERT INTO highlights (title, content, banner_url, is_published) VALUES ($1, $2, $3, $4) RETURNING id::text`,
-		h.Title, h.Content, h.BannerURL, h.IsPublished).Scan(&id)
-	return id, translate(err)
-}
-
-func (r *Repo) UpdateHighlight(ctx context.Context, h models.Highlight) error {
-	return r.exec(ctx, `UPDATE highlights SET title = $2, content = $3, banner_url = $4, is_published = $5 WHERE id = $1`,
-		h.ID, h.Title, h.Content, h.BannerURL, h.IsPublished)
-}
-
-func (r *Repo) DeleteHighlight(ctx context.Context, id string) error {
-	return r.exec(ctx, `DELETE FROM highlights WHERE id = $1`, id)
+// TopRated berisi space dengan rating tertinggi di negara pengunjung. Space tanpa ulasan tidak ikut.
+func (r *Repo) TopRated(ctx context.Context, country string, limit int) ([]models.Space, error) {
+	return r.spaces(ctx, `WHERE `+available+` AND s.country = $1 AND s.review_count > 0
+		ORDER BY s.avg_rating DESC, s.review_count DESC, s.created_at DESC, s.id LIMIT $2`, country, limit)
 }

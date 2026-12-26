@@ -72,6 +72,7 @@ func (in *RoomInput) Validate(hours []OperatingHours) []string {
 	n := utf8.RuneCountInString(in.Name)
 	check(n >= 2 && n <= 120, "Nama room harus 2 sampai 120 karakter")
 	check(in.Category != "", "Kategori wajib dipilih")
+	check(!HasContact(in.Name) && !HasContact(in.Description), contactTextRule)
 	check(in.AreaSqm == nil || validArea(*in.AreaSqm), areaRule)
 	errs = append(errs, bookingRules(in.Capacity, in.PricePerHour, in.MinDurationHours, in.DurationStepHours, in.BufferMinutes)...)
 	return append(errs, ValidateHours(hours, in.MinDurationHours)...)

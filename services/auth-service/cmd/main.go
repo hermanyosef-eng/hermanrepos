@@ -87,7 +87,8 @@ func run() error {
 	}
 	go bus.Consume(ctx, "auth-service.notifications", []string{events.NotificationSend, events.CancellationRequiresAdmin}, auth.HandleEvent)
 
-	inbox := services.NewInbox(repository.NewInbox(pool), users, bus, services.NewSpaceClient(cfg.SpaceServiceURL, middleware.InternalToken(cfg.JWTSecret)))
+	inbox := services.NewInbox(repository.NewInbox(pool), users, bus, services.NewSpaceClient(cfg.SpaceServiceURL, middleware.InternalToken(cfg.JWTSecret)),
+		services.NewBookingClient(cfg.BookingServiceURL, middleware.InternalToken(cfg.JWTSecret)))
 	// Queue terpisah dari email: email yang gagal lalu diulang tidak ikut mengulang notifikasi, dan sebaliknya.
 	go bus.Consume(ctx, "auth-service.inbox", services.InboxEvents, inbox.HandleEvent)
 

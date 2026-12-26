@@ -107,3 +107,18 @@ func (h *Handler) obligations(c *gin.Context) {
 	}
 	response.OK(c, http.StatusOK, "OK", out)
 }
+
+// contactAccess dipanggil auth-service saat pesan chat berisi kontak. :id adalah customer.
+func (h *Handler) contactAccess(c *gin.Context) {
+	owner := c.Query("owner_id")
+	if !uuidRe.MatchString(owner) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "owner_id tidak valid")
+		return
+	}
+	ok, err := h.svc.ContactOpen(c, c.Param("id"), owner)
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", ok)
+}

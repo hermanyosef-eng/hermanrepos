@@ -51,13 +51,16 @@ export function CancelModal({ booking: b, quote: q, onClose, onDone, onStale }: 
       <p>
         {f.localTime(b.start_time, b.timezone)}. {q.is_late ? t("late", { count: b.cancel_free_days_before }) : t("free")}
       </p>
+      {new Date(b.original_start_at) < new Date(b.start_time) && <p>{t("original", { time: f.localTime(b.original_start_at, b.timezone) })}</p>}
       <dl className="grid gap-3 rounded-2xl bg-zinc-900/[0.05] p-4 dark:bg-white/10">
         {row(t("paid"), b.total_price)}
         {row(t("adminFee"), q.admin_fee_amount, t("nonRefundable"))}
-        {q.tax_amount > 0 && row(t("tax"), q.tax_amount, t("nonRefundable"))}
         {row(t("penalty"), q.cancel_penalty_amount, q.cancel_penalty_amount > 0 ? t("penaltyNote", { percent: f.percent(b.late_cancel_penalty_percent) }) : undefined)}
         <div className="flex items-start justify-between gap-4 border-t border-zinc-900/10 pt-3 text-lg font-semibold dark:border-white/10">
-          <dt>{t("refund")}</dt>
+          <dt>
+            {t("refund")}
+            {q.tax_amount > 0 && <span className="block text-sm font-normal text-zinc-600 dark:text-zinc-300">{t("taxIncluded", { amount: money(q.tax_amount) })}</span>}
+          </dt>
           <dd className="tabular-nums whitespace-nowrap" dir="ltr">
             {money(q.refund_amount)}
           </dd>

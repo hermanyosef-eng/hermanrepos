@@ -31,3 +31,5 @@ func NormalizeContactPhone(countryCode, phone string) (string, bool) {
 // Public menghapus nomor lokasi sebelum space dikirim ke publik. Customer baru melihatnya di booking yang sudah dibayar,
 // supaya transaksinya tidak pindah ke luar LockinSpace.
 func (s *Space) Public() { s.ContactPhone = "" }
+
+const contactTextRule = "Judul, deskripsi, dan nama host tidak boleh berisi nomor telepon, email, atau link chat. Isi nomornya di kolom kontak"

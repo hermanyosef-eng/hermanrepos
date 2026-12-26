@@ -64,6 +64,8 @@ func replyInbox(c *gin.Context, status int, msg string, data any, err error) {
 		response.Fail(c, http.StatusForbidden, "SPACE_INACTIVE", "Space ini sedang tidak aktif, jadi pemiliknya belum bisa dihubungi")
 	case errors.Is(err, services.ErrOwnSpace):
 		response.Fail(c, http.StatusConflict, "OWN_SPACE", "Ini space milikmu sendiri")
+	case errors.Is(err, services.ErrContactBlocked):
+		response.Fail(c, http.StatusUnprocessableEntity, "CONTACT_BLOCKED", "Nomor telepon, email, dan link chat baru bisa dikirim setelah booking di space ini dibayar")
 	case errors.Is(err, services.ErrRecipientInactive):
 		response.Fail(c, http.StatusConflict, "RECIPIENT_INACTIVE", "Akun lawan bicaramu sedang nonaktif, jadi pesan belum bisa dikirim")
 	case errors.Is(err, repository.ErrTicketClosed):

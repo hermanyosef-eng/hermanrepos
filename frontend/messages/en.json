@@ -186,7 +186,8 @@
     "hostCta": "List your space",
     "ownerTitle": "Your spaces",
     "ownerBody": "Manage your spaces, incoming bookings and earnings.",
-    "ownerCta": "Open Space Owner dashboard"
+    "ownerCta": "Open Space Owner dashboard",
+    "topRated": "Top rated"
   },
   "explore": {
     "title": "Find a space",
@@ -339,13 +340,14 @@
     "late": "Free cancellation ended {count, plural, one {# day} other {# days}} before the booking.",
     "paid": "You paid",
     "adminFee": "Admin fee",
-    "tax": "Tax",
     "nonRefundable": "Non-refundable",
     "penalty": "Late cancellation penalty",
     "penaltyNote": "{percent} of the rent, paid to the space owner",
     "refund": "Refund to your balance",
     "keep": "Keep booking",
-    "done": "{space} is cancelled. {amount} is back in your balance."
+    "done": "{space} is cancelled. {amount} is back in your balance.",
+    "taxIncluded": "Includes {amount} tax",
+    "original": "The penalty is based on the original date, {time}."
   },
   "auth": {
     "country": "Account country",
@@ -728,7 +730,6 @@
     "toDraft": "Move to drafts",
     "publish": "Publish",
     "content": "Content",
-    "publishHighlight": "Publish highlight",
     "loading": "Loading…",
     "todo": "Needs action",
     "todoSpaces": "Spaces waiting for approval",
@@ -743,7 +744,8 @@
     "passwordNote": "Co-admin passwords are changed at first sign-in and every 30 days after that. The admin area opens again once you save a new one.",
     "identityNote": "Every co-admin verifies their identity. A superadmin checks the photos; you can start working as soon as they are sent.",
     "openPortal": "Open the admin portal",
-    "todoKyc": "Identity checks waiting"
+    "todoKyc": "Identity checks waiting",
+    "highlightsNote": "The homepage shows the 3 top-rated spaces in the visitor’s country. This updates automatically from customer reviews."
   },
   "users": {
     "search": "Search users",
@@ -1012,7 +1014,9 @@
     "REVIEW_EXISTS": "You already reviewed this booking.",
     "REVIEW_PHOTO_TYPE": "Review photos must be JPG, PNG or WebP",
     "REVIEW_PHOTO_INVALID": "This photo is no longer available. Upload it again.",
-    "NAME_LOCKED": "Your legal name is locked because your identity is verified. Contact an admin to change it."
+    "NAME_LOCKED": "Your legal name is locked because your identity is verified. Contact an admin to change it.",
+    "RESCHEDULE_LIMIT": "A booking can only be rescheduled once.",
+    "CONTACT_BLOCKED": "Phone numbers, emails and chat links can be sent once a booking with this host is paid."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1070,7 +1074,6 @@
     "slugFormat": "The slug can only use lowercase letters, numbers and hyphens, up to 100 characters",
     "postContent": "Write the article’s content",
     "coverUrl": "The cover image URL isn’t valid",
-    "highlightRequired": "Fill in the title and the content",
     "locationRequired": "Add your location",
     "phoneRequired": "Add your phone number",
     "pageTitleLength": "Title must be 1 to 200 characters",
@@ -1129,7 +1132,8 @@
     "careerType": "Choose an employment type",
     "careerDescription": "The job description can be up to 10,000 characters",
     "careerRequirements": "Add the requirements, up to 10,000 characters",
-    "careerLink": "The application link must start with https:// or http://, or be an email address"
+    "careerLink": "The application link must start with https:// or http://, or be an email address",
+    "contactText": "The title, description and host name can’t contain phone numbers, emails or chat links. Use the contact field instead"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1486,15 +1490,17 @@
     "current": "Current schedule: {time}",
     "note": "The room, price and length ({count, plural, one {# hour} other {# hours}}) stay the same.",
     "submit": "Move booking",
-    "done": "{space} moved to {time}."
+    "done": "{space} moved to {time}.",
+    "once": "You can move a booking only once. If you cancel later, the penalty is based on the old or new date, whichever is earlier.",
+    "used": "This booking has already been rescheduled once."
   },
   "policy": {
     "title": "Reschedule & cancellation policy",
     "lead": "Bookings start from tomorrow.",
-    "reschedule": "Reschedule up to {count, plural, one {# day} other {# days}} before.",
+    "reschedule": "Reschedule once, up to {count, plural, one {# day} other {# days}} before.",
     "cancel": "Free cancellation up to {count, plural, one {# day} other {# days}} before. After that, {percent} of the rent is charged.",
     "cancelFree": "Cancel without a penalty any time before the start.",
-    "fees": "The admin fee and tax are not refunded.",
+    "fees": "The admin fee is not refunded.",
     "existing": "Bookings already made keep the policy they were booked under.",
     "label-reschedule_deadline_days": "Reschedule deadline (days before)",
     "hint-reschedule_deadline_days": "1 means customers can reschedule until the day before.",
