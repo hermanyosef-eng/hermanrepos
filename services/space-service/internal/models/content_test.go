@@ -32,10 +32,13 @@ func TestLocationValidate(t *testing.T) {
 func TestValidMapsURL(t *testing.T) {
 	for raw, ok := range map[string]bool{
 		"https://maps.app.goo.gl/abc":                   true,
-		"https://goo.gl/maps/abc":                       true,
+		"https://www.google.com/maps?q=-6.2615,106.8106": true,
+		"https://maps.app.goo.gl/":                      false,
+		"https://goo.gl/maps/abc":                       false,
+		"https://www.google.com/mapsabc":                false,
 		"https://www.google.com/maps/place/x/@-6,106":   true,
-		"https://google.co.id/maps":                     true,
-		"https://maps.google.com/?q=-6,106":             true,
+		"https://google.co.id/maps":                     false,
+		"https://maps.google.com/?q=-6,106":             false,
 		"http://www.google.com/maps":                    false,
 		"javascript:alert(1)":                           false,
 		"https://www.google.com/url?q=https://evil.test": false,

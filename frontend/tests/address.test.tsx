@@ -12,10 +12,10 @@ const account = (registered_country: Country | null) =>
   stubApi({ "GET /categories": categories, "GET /provider/spaces": [space], "GET /users/me": { registered_country } });
 beforeEach(() => setSession({ ...customer, user: { ...customer.user, is_spaceowner: true } }));
 
-/** Label dan isi field alamat, dari Negara sampai sebelum koordinat. */
+/** Label dan isi field alamat setelah Negara. */
 function labels() {
   const card = screen.getByRole("heading", { name: "Lokasi & alamat" }).closest("section")!;
-  return [...card.querySelectorAll("label")].map((l) => l.childNodes[0].textContent).slice(1, -3);
+  return [...card.querySelectorAll("label")].map((l) => l.childNodes[0].textContent).slice(1);
 }
 /** Formulir untuk akun yang terdaftar di satu negara. */
 async function open(country: Country) {

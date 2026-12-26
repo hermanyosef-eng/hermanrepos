@@ -48,7 +48,7 @@ test("CSP: nonce baru di setiap halaman, tanpa unsafe-inline untuk skrip", () =>
   const rule = (name: string) => csp.split("; ").find((r) => r.startsWith(`${name} `));
   expect(rule("script-src")).toMatch(/'nonce-[\w=+/]+'/);
   expect(rule("script-src")).not.toMatch(/unsafe-inline|unsafe-eval|\*/);
-  expect(rule("connect-src")).toBe("connect-src 'self' http://api.test");
+  expect(rule("connect-src")).toBe("connect-src 'self' http://api.test https://nominatim.openstreetmap.org");
   expect(rule("frame-src")).toContain("https://www.google.com");
   expect(rule("frame-ancestors")).toBe("frame-ancestors 'none'");
   expect(rule("object-src")).toBe("object-src 'none'");
