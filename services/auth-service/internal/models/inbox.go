@@ -131,6 +131,7 @@ type TicketMessage struct {
 	SenderRole string    `json:"sender_role"`
 	Body       string    `json:"body"`
 	CreatedAt  time.Time `json:"created_at"`
+	SenderAlias *string  `json:"-"` // menggantikan nama asli admin untuk pembuat tiket
 }
 
 type TicketDetail struct {

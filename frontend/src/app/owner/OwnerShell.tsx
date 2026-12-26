@@ -64,13 +64,13 @@ export function OwnerShell({ children }: { children: ReactNode }) {
         ? t("meta.ownerSpaceEdit")
         : pathname.endsWith("/rooms")
           ? t("meta.ownerSpaceRooms")
-          : t(current ? `owner.tab-${current}` : "meta.ownerProfile");
+          : t(`owner.tab-${current}`);
   return (
     <DashboardShell
       mode="owner"
       title={title}
       back={pathname.startsWith("/owner/spaces/") ? { href: "/owner/spaces", label: t("spaces.backToList") } : undefined}
-      menu={{ badge: t("nav.groupOwner"), profileHref: "/owner/profile", profileLabel: t("meta.ownerProfile") }}
+      badge={t("nav.groupOwner")}
       sidebar={{
         label: t("owner.sections"),
         home: { href: "/owner/dashboard", label: t("nav.ownerDashboard") },

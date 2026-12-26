@@ -1,9 +1,8 @@
-import { ProfileSettings } from "@/components/profile/ProfileSettings";
-import { guardedTitle, requireAccess } from "@/lib/guard";
+import { redirect } from "next/navigation";
+import { requireAccess } from "@/lib/guard";
 
-export const generateMetadata = guardedTitle("profileSecurity", "admin");
-
+/** Alamat lama. Profil semua akun ada di /profile; selain admin tetap mendapat 404. */
 export default async function AdminProfilePage() {
   await requireAccess("admin");
-  return <ProfileSettings mode="admin" />;
+  redirect("/profile");
 }

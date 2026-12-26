@@ -118,10 +118,10 @@ describe("ulasan publik", () => {
       return Response.json({ success: true, message: "OK", data: { reviews: page === "1" ? [review] : [review, second], total: 2, has_more: page === "1" }, error: null });
     });
     vi.stubGlobal("fetch", fetchMock);
-    render(<SpaceReviews space={{ id: "s1", avg_rating: 4.5, review_count: 2 }} />);
+    render(<SpaceReviews space={{ id: "s1", avg_rating: 4.5, review_count: 2, owner: { name: "Kemang Creative Hub", avatar_url: null } }} />);
     expect(await screen.findByText("Akustiknya bagus")).toBeInTheDocument();
     expect(screen.getByText("Rating 4,5 dari 5, 2 ulasan")).toBeInTheDocument();
-    expect(screen.getByText("Balasan dari Space Owner")).toBeInTheDocument();
+    expect(screen.getByText("Balasan dari Kemang Creative Hub")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Buka foto 1 dari Sari" }));
     expect(screen.getByRole("dialog", { name: "Foto 1 dari ulasan Sari" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Tampilkan ulasan lain" }));

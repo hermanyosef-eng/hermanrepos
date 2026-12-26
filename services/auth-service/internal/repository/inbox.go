@@ -94,7 +94,7 @@ func (r *Inbox) Conversation(ctx context.Context, id string) (models.Conversatio
 // Conversations: thread yang belum ada pesannya hanya terlihat oleh customer yang membukanya.
 func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.ConversationView, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT `+conversationColumns+`, u.full_name, u.role, u.customer_display_name, u.owner_display_name, u.avatar_url, u.is_active, COALESCE(m.body, ''), c.last_message_at,
+		SELECT `+conversationColumns+`, u.full_name, u.role, u.display_name, u.owner_display_name, u.avatar_url, u.is_active, COALESCE(m.body, ''), c.last_message_at,
 		       (SELECT count(*) FROM messages x WHERE x.conversation_id = c.id AND x.sender_id <> $1 AND NOT x.is_read)
 		FROM conversations c
 		JOIN users u ON u.id = CASE WHEN c.customer_id = $1 THEN c.owner_id ELSE c.customer_id END
@@ -108,7 +108,7 @@ func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.Conv
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (v models.ConversationView, err error) {
 		var other models.User
 		err = row.Scan(&v.ID, &v.SpaceID, &v.SpaceTitle, &v.SpaceSlug, &v.CustomerID, &v.OwnerID, &v.HostDisplayName,
-			&other.FullName, &other.Role, &other.CustomerDisplayName, &other.OwnerDisplayName, &other.AvatarURL,
+			&other.FullName, &other.Role, &other.DisplayName, &other.OwnerDisplayName, &other.AvatarURL,
 			&v.OtherActive, &v.LastMessage, &v.LastMessageAt, &v.UnreadCount)
 		v.OtherAvatarURL = other.PublicAvatar()
 		if v.OwnerID == userID {
@@ -219,7 +219,7 @@ func (r *Inbox) CreateTicket(ctx context.Context, userID, role string, in models
 
 func (r *Inbox) TicketMessages(ctx context.Context, id string) ([]models.TicketMessage, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT m.id::text, m.sender_id::text, COALESCE(u.full_name, t.guest_name), m.sender_role, m.body, m.created_at
+		SELECT m.id::text, m.sender_id::text, COALESCE(u.full_name, t.guest_name), m.sender_role, m.body, m.created_at, u.display_name
 		FROM ticket_messages m JOIN support_tickets t ON t.id = m.ticket_id LEFT JOIN users u ON u.id = m.sender_id WHERE m.ticket_id = $1 ORDER BY m.created_at, m.id`, id)
 	if err != nil {
 		return nil, err

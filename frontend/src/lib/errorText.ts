@@ -77,7 +77,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   careerLink: "Link lamar harus diawali https:// atau http://, atau berupa alamat email",
   bannerLink: "Link harus diawali https://, http://, atau /",
   highlightRequired: "Judul dan isi wajib diisi",
-  customerAlias: "Nama alias customer harus 2 sampai 80 karakter",
+  alias: "Nama alias harus 2 sampai 80 karakter",
   hostAlias: "Nama host harus 2 sampai 100 karakter",
   aliasMarkup: "Nama alias tidak boleh berisi tanda < atau >",
   aliasReserved: "Nama alias tidak boleh memakai nama LockinSpace",

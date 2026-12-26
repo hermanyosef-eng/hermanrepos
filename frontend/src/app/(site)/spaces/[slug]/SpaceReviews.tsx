@@ -9,7 +9,7 @@ import type { Space } from "@/lib/types";
 import { useReviews } from "@/lib/useReviews";
 
 /** Ulasan dari customer yang bookingnya sudah selesai. */
-export function SpaceReviews({ space }: { space: Pick<Space, "id" | "avg_rating" | "review_count"> }) {
+export function SpaceReviews({ space }: { space: Pick<Space, "id" | "avg_rating" | "review_count" | "owner"> }) {
   const t = useTranslations("reviews");
   const { reviews, more, error, busy, loadMore } = useReviews(`/spaces/${space.id}/reviews`);
   return (
@@ -31,7 +31,7 @@ export function SpaceReviews({ space }: { space: Pick<Space, "id" | "avg_rating"
         <ul className="grid grid-cols-1 divide-y divide-zinc-900/10 dark:divide-white/10">
           {reviews.map((r) => (
             <li key={r.id} className="py-5 first:pt-0 last:pb-0">
-              <ReviewItem review={r} />
+              <ReviewItem review={r} host={space.owner?.name} />
             </li>
           ))}
         </ul>

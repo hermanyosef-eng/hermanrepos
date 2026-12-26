@@ -21,7 +21,7 @@ type Mail struct {
 // DefaultAccount: Name adalah nama asli. OwnerName terisi berarti akunnya juga space owner. OldName adalah Name di seed lama.
 type DefaultAccount struct {
 	Name, Username, Password, Role   string
-	OwnerName, CustomerName, OldName string
+	OwnerName, DisplayName, OldName string
 }
 
 // OAuthClient kosong berarti provider itu belum disambungkan.
@@ -64,7 +64,7 @@ func Load() (Config, error) {
 		DefaultAccounts: []DefaultAccount{
 			{Name: "Admin", Username: os.Getenv("ADMIN_USERNAME"), Password: os.Getenv("ADMIN_PASSWORD"), Role: "superadmin"},
 			{Name: "Raka Pratama", Username: os.Getenv("SPACEOWNER_USERNAME"), Password: os.Getenv("SPACEOWNER_PASSWORD"), Role: "customer",
-				OwnerName: "Studio Ruang Kreatif", CustomerName: "Raka P.", OldName: "Space Owner"},
+				OwnerName: "Studio Ruang Kreatif", DisplayName: "Raka P.", OldName: "Space Owner"},
 			{Name: "Customer", Username: os.Getenv("CUSTOMER_USERNAME"), Password: os.Getenv("CUSTOMER_PASSWORD"), Role: "customer"},
 		},
 		SeedDemo: os.Getenv("SEED_DEMO_DATA") == "true", SeedFile: os.Getenv("SEED_FILE"),

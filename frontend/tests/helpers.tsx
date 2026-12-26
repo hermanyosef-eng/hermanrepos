@@ -63,7 +63,7 @@ export const price: Price = {
 
 export const customer: Session = {
   expires_in: 3600,
-  user: { id: "u1", full_name: "Raka", username: null, email: "raka@test.local", role: "customer", is_verified: true, is_spaceowner: false, customer_display_name: null, owner_display_name: null, avatar_url: null, created_at: "2026-01-01T00:00:00Z" },
+  user: { id: "u1", full_name: "Raka", username: null, email: "raka@test.local", role: "customer", is_verified: true, is_spaceowner: false, display_name: null, owner_display_name: null, avatar_url: null, created_at: "2026-01-01T00:00:00Z" },
 } as Session;
 
 export const space: Space = {

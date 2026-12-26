@@ -69,21 +69,49 @@ func TestDaftarSpaceOwnerSatuAkun(t *testing.T) {
 	assert.Len(t, store.created, 1)
 }
 
-func TestNamaBrandAdmin(t *testing.T) {
+// patchProfile mengirim PATCH /profile sebagai role itu dan mengembalikan akunnya setelah itu.
+func patchProfile(t *testing.T, before models.User, body string) (int, models.User) {
+	t.Helper()
 	gin.SetMode(gin.TestMode)
-	for role, want := range map[string]int{models.RoleSuperadmin: http.StatusOK, models.RoleCustomer: http.StatusUnprocessableEntity} {
-		store := aliasStore{accounts{byID: map[string]models.User{custID: {ID: custID, FullName: "Budi Rahasia", Role: role, IsActive: true}}}}
-		auth, err := services.NewAuth(config.Config{JWTSecret: secret}, store, nil, nil)
-		require.NoError(t, err)
-		r := gin.New()
-		Routes(r, auth, secret, "http://app")
-		req := httptest.NewRequest(http.MethodPatch, "/api/v1/profile", strings.NewReader(`{"owner_display_name":"LockinSpace Studio"}`))
-		req.Header.Set("Authorization", bearer(t, custID, role))
-		w := httptest.NewRecorder()
-		r.ServeHTTP(w, req)
-		assert.Equal(t, want, w.Code, role)
-		if want == http.StatusOK {
-			assert.Equal(t, "LockinSpace Studio", store.byID[custID].HostName(""))
-		}
+	before.ID, before.IsActive = custID, true
+	store := aliasStore{accounts{byID: map[string]models.User{custID: before}}}
+	auth, err := services.NewAuth(config.Config{JWTSecret: secret}, store, nil, nil)
+	require.NoError(t, err)
+	r := gin.New()
+	Routes(r, auth, secret, "http://app")
+	req := httptest.NewRequest(http.MethodPatch, "/api/v1/profile", strings.NewReader(body))
+	req.Header.Set("Authorization", bearer(t, custID, before.Role))
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w.Code, store.byID[custID]
+}
+
+func TestSatuAliasUntukCustomerDanAdmin(t *testing.T) {
+	brand := "Studio Senja"
+	for _, role := range []string{models.RoleCustomer, models.RoleSuperadmin} {
+		code, u := patchProfile(t, models.User{FullName: "Budi Rahasia", Role: role, OwnerDisplayName: &brand}, `{"display_name":" Kak  Bud "}`)
+		require.Equal(t, http.StatusOK, code, role)
+		assert.Equal(t, "Kak Bud", u.PublicName(), role)
+		assert.Equal(t, "Studio Senja", u.HostName(""), role)
+		assert.Equal(t, "Budi Rahasia", u.FullName, role)
+	}
+}
+
+func TestNamaTokoTidakMengubahAlias(t *testing.T) {
+	alias := "Raka P."
+	code, u := patchProfile(t, models.User{FullName: "Raka Pratama", Role: models.RoleCustomer, IsSpaceowner: true, DisplayName: &alias}, `{"owner_display_name":"Studio Ruang Kreatif"}`)
+	require.Equal(t, http.StatusOK, code)
+	assert.Equal(t, "Studio Ruang Kreatif", u.HostName(""))
+	assert.Equal(t, "Raka P.", u.PublicName())
+	assert.Equal(t, "Raka Pratama", u.FullName)
+}
+
+func TestNamaResmiHanyaUntukAdmin(t *testing.T) {
+	for _, field := range []string{"display_name", "owner_display_name"} {
+		body := `{"` + field + `":"LockinSpace Studio"}`
+		code, _ := patchProfile(t, models.User{FullName: "Budi", Role: models.RoleSuperadmin}, body)
+		assert.Equal(t, http.StatusOK, code, field)
+		code, _ = patchProfile(t, models.User{FullName: "Budi", Role: models.RoleCustomer}, body)
+		assert.Equal(t, http.StatusUnprocessableEntity, code, field)
 	}
 }

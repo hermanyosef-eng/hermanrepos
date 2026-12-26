@@ -27,7 +27,7 @@ func (a *Auth) SeedDemoUsers(ctx context.Context, path string) error {
 		Users []struct {
 			ID string `json:"id"`
 			models.RegisterInput
-			CustomerDisplayName string `json:"customer_display_name"`
+			DisplayName string `json:"display_name"`
 			OldFullName         string `json:"old_full_name"`
 		} `json:"users"`
 	}
@@ -43,7 +43,7 @@ func (a *Auth) SeedDemoUsers(ctx context.Context, path string) error {
 			return err
 		}
 		acc := models.SeedAccount{ID: u.ID, FullName: u.FullName, Email: u.Email, Role: u.Role,
-			OwnerDisplayName: u.OwnerDisplayName, CustomerDisplayName: u.CustomerDisplayName, OldFullName: u.OldFullName}
+			OwnerDisplayName: u.OwnerDisplayName, DisplayName: u.DisplayName, OldFullName: u.OldFullName}
 		if _, err = a.users.SeedAccount(ctx, acc, string(hash)); err == nil && acc.OldFullName != "" {
 			err = a.users.RenameSeed(ctx, acc)
 		}
@@ -70,7 +70,7 @@ func (a *Auth) SeedDefaultAccounts(ctx context.Context) error {
 			return fmt.Errorf("username akun default %q tidak valid", acc.Name)
 		}
 		seed := models.SeedAccount{FullName: acc.Name, Username: username, Email: username + "@lockinspace.test", Role: acc.Role,
-			OwnerDisplayName: acc.OwnerName, CustomerDisplayName: acc.CustomerName, OldFullName: acc.OldName}
+			OwnerDisplayName: acc.OwnerName, DisplayName: acc.DisplayName, OldFullName: acc.OldName}
 		if _, err := a.users.ByLogin(ctx, username); err == nil {
 			if acc.OldName != "" {
 				if err := a.users.RenameSeed(ctx, seed); err != nil {

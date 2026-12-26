@@ -18,7 +18,7 @@ import OwnerReviewsPage from "@/app/owner/reviews/page";
 import VouchersPage from "@/app/admin/vouchers/page";
 import MySpacesPage from "@/app/owner/spaces/page";
 import ProfilePage from "@/app/(site)/profile/page";
-import AdminProfilePage, { generateMetadata as adminProfileTitle } from "@/app/admin/profile/page";
+import AdminProfilePage from "@/app/admin/profile/page";
 import OwnerProfilePage from "@/app/owner/profile/page";
 import NewPostPage from "@/app/admin/blog/new/page";
 import EditPostPage from "@/app/admin/blog/[id]/edit/page";
@@ -77,7 +77,6 @@ describe("route guard", () => {
     ["guest membuka /admin/profile", guest, AdminProfilePage],
     ["customer membuka /admin/profile", plain, AdminProfilePage],
     ["spaceowner membuka /admin/profile", owner, AdminProfilePage],
-    ["spaceowner membaca judul /admin/profile", owner, adminProfileTitle],
     ["guest membuka /admin/blog/new", guest, NewPostPage],
     ["spaceowner membuka /admin/blog/p1/edit", owner, () => EditPostPage({ params: Promise.resolve({ id: "p1" }) })],
     ["guest membuka kerangka admin", guest, adminLayout],
@@ -145,7 +144,8 @@ describe("route guard", () => {
     ["KYC_REQUIRED", UsersPage, "/admin/verify-identity"],
     ["KYC_REQUIRED", adminPages.password, "/admin"],
     [undefined, adminPages.password, "/admin"],
-    [undefined, ProfilePage, "/admin/profile"],
+    [undefined, AdminProfilePage, "/profile"],
+    ["KYC_REQUIRED", ProfilePage, "/admin/verify-identity"],
     ["KYC_REQUIRED", AdminProfilePage, "/admin/verify-identity"],
   ])("co_admin dengan %s dialihkan (%#)", async (gate, page, to) => {
     visitor(coAdmin, 204, gate);
@@ -180,7 +180,7 @@ describe("route guard", () => {
     ["customer membuka /my-balance", plain, MyBalancePage],
     ["customer membuka /profile", plain, ProfilePage],
     ["customer dengan is_spaceowner membuka /owner/profile", upgraded, OwnerProfilePage],
-    ["co_admin membuka /admin/profile", coAdmin, AdminProfilePage],
+    ["co_admin membuka /profile", coAdmin, ProfilePage],
   ])("%s boleh", async (_name, who, page) => {
     visitor(who);
     await expect(page()).resolves.toBeTruthy();

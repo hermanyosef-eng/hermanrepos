@@ -15,14 +15,12 @@ const ITEM =
 interface Props {
   /** Mode yang sedang dipakai, bukan role akunnya: admin juga bisa membuka area space owner. */
   badge: string;
-  profileHref: string;
-  profileLabel: string;
   /** Tautan ke website. Tidak ada di area space owner, yang punya tombol pindah mode di top bar. */
   back?: { label: string; icon: LucideIcon };
 }
 
 /** Menu akun di top bar admin dan space owner. */
-export function DashboardMenu({ badge, profileHref, profileLabel, back }: Props) {
+export function DashboardMenu({ badge, back }: Props) {
   const t = useTranslations();
   const user = useSession()?.user;
   const { busy, logout } = useLogout();
@@ -56,14 +54,14 @@ export function DashboardMenu({ badge, profileHref, profileLabel, back }: Props)
           <div className="mb-2 flex items-center gap-3 border-b border-zinc-900/10 px-3 pt-2 pb-4 dark:border-white/10">
             <Avatar name={user.full_name} url={user.avatar_url} size="md" />
             <div className="min-w-0">
-              <p className="truncate font-semibold">{user.full_name}</p>
+              <p className="truncate font-semibold">{user.display_name ?? user.full_name}</p>
               <p dir="ltr" className="truncate text-sm text-zinc-500 rtl:text-end dark:text-zinc-400">{user.email}</p>
               <span className="badge-brand mt-1.5 py-0.5 text-xs">{badge}</span>
             </div>
           </div>
-          <Link href={profileHref} className={ITEM} onClick={close}>
+          <Link href="/profile" className={ITEM} onClick={close}>
             <UserRound className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
-            {profileLabel}
+            {t("meta.profile")}
           </Link>
           {back && (
             <Link href="/" className={ITEM} onClick={close}>
