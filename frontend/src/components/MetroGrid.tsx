@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { useTranslations } from "next-intl";
 import type { Highlight, LandingTile } from "@/lib/types";
+import { OwnerCta } from "./OwnerCta";
 import { SpaceTile } from "./SpaceTile";
 
 // Ditulis utuh supaya Tailwind menemukannya saat build. Nilai span dibatasi 1-2 oleh space-service.
@@ -14,7 +13,6 @@ interface Props {
 
 /** Grid 6 kolom (desktop), 4 (tablet), 2 (mobile). `dense` mengisi celah antar tile. */
 export function MetroGrid({ tiles, highlights }: Props) {
-  const t = useTranslations("landing");
   const highlight = highlights[0];
   return (
     <div className="grid auto-rows-[minmax(11rem,auto)] grid-flow-dense grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
@@ -35,13 +33,7 @@ export function MetroGrid({ tiles, highlights }: Props) {
         </article>
       )}
 
-      <Link
-        href="/auth?mode=register&role=PROVIDER"
-        className="col-span-2 flex flex-col gap-6 md:col-span-4 justify-between rounded-[28px] bg-brand p-6 text-on-brand shadow-[0_12px_40px_rgba(0,0,0,0.06)] hover:bg-brand-hover transition-all duration-300 active:scale-[0.98]"
-      >
-        <span className="text-lg font-semibold tracking-[-0.02em]">{t("hostTitle")}</span>
-        <span>{t("hostBody")}</span>
-      </Link>
+      <OwnerCta />
     </div>
   );
 }

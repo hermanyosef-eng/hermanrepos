@@ -9,8 +9,8 @@ import { PasswordForm } from "@/components/PasswordForm";
 import { PhoneInput } from "@/components/PhoneInput";
 import { Success } from "@/components/Success";
 import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
-import { canOwnSpaces, isAdmin, OFFICIAL_HOST } from "@/lib/roles";
-import type { Profile, Session } from "@/lib/types";
+import { isAdmin, OFFICIAL_HOST } from "@/lib/roles";
+import type { Profile } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { AvatarEditor } from "./AvatarEditor";
@@ -72,7 +72,7 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
           >
             <ModeSummary mode={mode} profile={profile} />
           </AvatarEditor>
-          {mode === "customer" && <OwnerMode session={session} brand={brand} />}
+          {mode === "customer" && !profile.is_spaceowner && <OwnerInvite />}
           {mode === "owner" ? (
             <BrandForm profile={profile} uploading={uploading} onSaved={setProfile} />
           ) : (
@@ -89,25 +89,18 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
   );
 }
 
-/** Ajakan menyewakan space, atau pintu ke dashboard kalau sudah aktif. */
-function OwnerMode({ session, brand }: { session: Session; brand: string | null }) {
-  const t = useTranslations();
-  const active = canOwnSpaces(session.user);
+/** Ajakan menyewakan space untuk customer biasa. */
+function OwnerInvite() {
+  const t = useTranslations("profile");
   return (
-    <section className="glass-panel flex flex-wrap items-center justify-between gap-4 p-6 sm:p-8">
+    <section className="glass-panel flex flex-wrap items-center justify-between gap-4 p-6">
       <div className="min-w-0 flex-1 basis-64">
-        <h2 className="wrap-anywhere">{active ? (brand ?? t("roles.spaceowner")) : t("profile.ownerInvite")}</h2>
-        <p className="mt-1">{active ? t("profile.ownerActive") : t("profile.ownerInviteText")}</p>
+        <h2 className="text-lg">{t("ownerInvite")}</h2>
+        <p className="mt-1">{t("ownerInviteText")}</p>
       </div>
-      {active ? (
-        <Link href="/owner/dashboard" className="btn">
-          {t("nav.ownerDashboard")}
-        </Link>
-      ) : (
-        <Link href="/owner/onboarding" className="btn">
-          {t("nav.becomeOwner")}
-        </Link>
-      )}
+      <Link href="/become-spaceowner" className="btn">
+        {t("ownerUpgrade")}
+      </Link>
     </section>
   );
 }

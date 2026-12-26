@@ -20,13 +20,14 @@ interface Progress {
   accounts: BankAccount[];
 }
 
-export function Onboarding({ next }: { next: string }) {
+/** next = tujuan setelah upgrade selesai. Tanpa next, yang membukanya sudah menjadi space owner. */
+export function Onboarding({ next }: { next?: string }) {
   const session = useSession();
   return session ? <Wizard next={next} /> : null;
 }
 
 /** Empat langkah menjadi space owner. Progresnya dibaca dari backend, jadi bisa dilanjutkan kapan saja. */
-function Wizard({ next }: { next: string }) {
+function Wizard({ next }: { next?: string }) {
   const t = useTranslations();
   const router = useRouter();
   const [data, setData] = useState<Progress | null>(null);
@@ -52,7 +53,7 @@ function Wizard({ next }: { next: string }) {
   if (!data) {
     return (
       <div className="mx-auto grid max-w-3xl gap-5">
-        <h1>{t("meta.ownerOnboarding")}</h1>
+        <h1>{t(next ? "meta.ownerOnboarding" : "meta.ownerVerification")}</h1>
         {error ? <FormError error={error} /> : <p role="status">{t("onboarding.loading")}</p>}
       </div>
     );
@@ -81,7 +82,7 @@ function Wizard({ next }: { next: string }) {
           </Link>
         </div>
       ) : (
-        <BusinessForm profile={profile} onActivated={() => router.push(next)} />
+        <BusinessForm profile={profile} onActivated={() => router.push(next ?? "/owner/spaces")} />
       ),
     },
   ];
@@ -90,7 +91,7 @@ function Wizard({ next }: { next: string }) {
   return (
     <div className="mx-auto grid max-w-3xl gap-5">
       <div>
-        <h1>{t("meta.ownerOnboarding")}</h1>
+        <h1>{t(next ? "meta.ownerOnboarding" : "meta.ownerVerification")}</h1>
         <p className="mt-2 text-pretty">{t(profile.is_spaceowner ? "onboarding.introOwner" : "onboarding.intro")}</p>
       </div>
       <FormError error={error} />

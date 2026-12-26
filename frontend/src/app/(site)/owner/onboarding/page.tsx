@@ -1,14 +1,15 @@
 import { redirect } from "next/navigation";
 import { getViewer, guardedTitle, requireAccess } from "@/lib/guard";
-import { isAdmin } from "@/lib/roles";
-import { safeNext } from "@/lib/safeNext";
+import { canOwnSpaces, isAdmin } from "@/lib/roles";
 import { Onboarding } from "./Onboarding";
 
-export const generateMetadata = guardedTitle("ownerOnboarding", "member");
+export const generateMetadata = guardedTitle("ownerVerification", "member");
 
-// Di luar app/owner karena halaman itu hanya untuk yang sudah menjadi space owner.
-export default async function OnboardingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+/** Verifikasi identitas dan rekening untuk yang sudah menjadi space owner. Customer diarahkan ke halaman upgrade. */
+export default async function OnboardingPage() {
   await requireAccess("member");
-  if (isAdmin((await getViewer())?.role)) redirect("/admin/verify-identity");
-  return <Onboarding next={safeNext((await searchParams).next) ?? "/owner/dashboard"} />;
+  const viewer = await getViewer();
+  if (isAdmin(viewer?.role)) redirect("/admin/verify-identity");
+  if (!canOwnSpaces(viewer ?? undefined)) redirect("/become-spaceowner");
+  return <Onboarding />;
 }

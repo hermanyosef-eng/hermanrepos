@@ -28,7 +28,7 @@ export function ForbiddenState({ reason }: { reason: "guest" | "owner" }) {
             {t("login")}
           </Link>
         ) : (
-          <Link href={`/owner/onboarding?next=${encodeURIComponent(here)}`} className="btn">
+          <Link href={`/become-spaceowner?next=${encodeURIComponent(here)}`} className="btn">
             {nav("becomeOwner")}
           </Link>
         )}

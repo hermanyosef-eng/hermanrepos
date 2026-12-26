@@ -17,6 +17,9 @@ import OwnerCheckinPage from "@/app/owner/checkin/page";
 import OwnerReviewsPage from "@/app/owner/reviews/page";
 import VouchersPage from "@/app/admin/vouchers/page";
 import MySpacesPage from "@/app/owner/spaces/page";
+import AuthPage from "@/app/(site)/auth/page";
+import BecomeSpaceownerPage from "@/app/(site)/become-spaceowner/page";
+import OnboardingPage from "@/app/(site)/owner/onboarding/page";
 import ProfilePage from "@/app/(site)/profile/page";
 import AdminProfilePage from "@/app/admin/profile/page";
 import OwnerProfilePage from "@/app/owner/profile/page";
@@ -112,7 +115,7 @@ describe("route guard", () => {
   ])("403: guest membuka %s dan ditawari login", async (path, page) => {
     await denied(guest, page, path);
     expect(within(screen.getByText("403").parentElement!).getByRole("link", { name: "Masuk" })).toHaveAttribute("href", `/login?next=${encodeURIComponent(path)}`);
-    expect(screen.queryByRole("link", { name: "Jadi Space Owner" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Upgrade ke Space Owner" })).not.toBeInTheDocument();
   });
 
   test.each([
@@ -132,7 +135,7 @@ describe("route guard", () => {
     await denied(plain, page, path);
     expect(screen.getByRole("heading", { name: "Halaman ini khusus Space Owner" })).toBeInTheDocument();
     const panel = within(screen.getByText("403").parentElement!);
-    expect(panel.getByRole("link", { name: "Jadi Space Owner" })).toHaveAttribute("href", `/owner/onboarding?next=${encodeURIComponent(path)}`);
+    expect(panel.getByRole("link", { name: "Upgrade ke Space Owner" })).toHaveAttribute("href", `/become-spaceowner?next=${encodeURIComponent(path)}`);
     expect(panel.queryByRole("link", { name: "Masuk" })).not.toBeInTheDocument();
   });
 
@@ -184,6 +187,28 @@ describe("route guard", () => {
   ])("%s boleh", async (_name, who, page) => {
     visitor(who);
     await expect(page()).resolves.toBeTruthy();
+  });
+
+  const upgradePage = () => BecomeSpaceownerPage({ searchParams: Promise.resolve({ next: "/owner/finance" }) });
+  const registerHost = () => AuthPage({ searchParams: Promise.resolve({ mode: "register", role: "PROVIDER" }) });
+  test.each([
+    ["space owner membuka /become-spaceowner", upgraded, upgradePage, "/owner/spaces"],
+    ["admin membuka /become-spaceowner", coAdmin, upgradePage, "/owner/spaces"],
+    ["customer membuka /owner/onboarding", plain, OnboardingPage, "/become-spaceowner"],
+    ["admin membuka /owner/onboarding", coAdmin, OnboardingPage, "/admin/verify-identity"],
+    ["customer membuka pendaftaran space owner", plain, registerHost, "/become-spaceowner"],
+  ])("%s dialihkan", async (_name, who, page, to) => {
+    visitor(who);
+    await expect(page()).rejects.toThrow(`REDIRECT ${to}`);
+  });
+
+  test("halaman upgrade untuk customer, verifikasi untuk space owner, dan 403 untuk tamu", async () => {
+    visitor(plain);
+    await expect(upgradePage()).resolves.toBeTruthy();
+    visitor(upgraded);
+    await expect(OnboardingPage()).resolves.toBeTruthy();
+    visitor(guest);
+    await expect(upgradePage()).rejects.toThrow("FORBIDDEN");
   });
 
   test("judul halaman tidak bocor lewat metadata", async () => {

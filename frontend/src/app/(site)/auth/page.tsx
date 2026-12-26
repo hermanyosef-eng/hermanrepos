@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { getViewer } from "@/lib/guard";
 import { titled } from "@/lib/meta";
 import { safeNext } from "@/lib/safeNext";
 import { AuthForm } from "./AuthForm";
@@ -17,6 +19,8 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function AuthPage({ searchParams }: { searchParams: Search }) {
   const { mode, role, next, verified, oauth } = await searchParams;
+  // Yang sudah login cukup meng-upgrade akunnya, tidak perlu mendaftar lagi.
+  if (mode === "register" && role === "PROVIDER" && (await getViewer())) redirect("/become-spaceowner");
   const t = await getTranslations("auth");
   const errors = await getTranslations("errors");
   const oauthError = typeof oauth === "string" ? OAUTH_ERRORS[oauth] : undefined;
