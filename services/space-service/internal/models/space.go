@@ -52,6 +52,8 @@ type Space struct {
 	BufferMinutes     int       `json:"buffer_minutes"`
 	LocationCity      string    `json:"location_city"`
 	Address           string    `json:"address"`
+	// HostDisplayName kosong berarti memakai nama host di akun pemiliknya. Nama yang tampil ke publik ada di Owner.
+	HostDisplayName   string    `json:"host_display_name"`
 	Region
 	Location
 	IsActive          bool      `json:"is_active"`
@@ -78,7 +80,7 @@ type Space struct {
 	Owner *Owner `json:"owner,omitempty"`
 }
 
-// Owner adalah profil publik pemilik space. Name berisi nama brand, atau nama orangnya kalau brand belum diisi.
+// Owner adalah profil publik pemilik space. Name tidak pernah berisi nama asli pemiliknya.
 type Owner struct {
 	Name      string  `json:"name"`
 	AvatarURL *string `json:"avatar_url"`
@@ -124,6 +126,7 @@ type SpaceInput struct {
 	BufferMinutes     int     `json:"buffer_minutes"` // opsional, jeda antar booking
 	LocationCity      string  `json:"location_city" binding:"max=120"`
 	Address           string  `json:"address" binding:"max=500"` // jalan dan nomor
+	HostDisplayName   string  `json:"host_display_name" binding:"max=1000"` // opsional
 	Region
 	Location
 	Media             []Media `json:"media" binding:"max=100,dive"`
@@ -141,7 +144,7 @@ func (s Space) Input() SpaceInput {
 	return SpaceInput{
 		CategoryID: s.CategoryID, Title: s.Title, Description: s.Description, AreaSqm: s.AreaSqm, MaxCapacity: s.MaxCapacity,
 		PricePerHour: s.PricePerHour, MinDurationHours: s.MinDurationHours, DurationStepHours: s.DurationStepHours,
-		BufferMinutes: s.BufferMinutes, LocationCity: s.LocationCity, Address: s.Address, Region: s.Region, Location: s.Location,
+		BufferMinutes: s.BufferMinutes, LocationCity: s.LocationCity, Address: s.Address, HostDisplayName: s.HostDisplayName, Region: s.Region, Location: s.Location,
 		Media: s.Media, Timezone: s.Timezone, OperatingHours: s.OperatingHours, PolicyInput: s.Policy.Input(),
 	}
 }
@@ -157,6 +160,7 @@ func (in *SpaceInput) Validate() []string {
 	for _, s := range []*string{&in.Title, &in.Description, &in.LocationCity, &in.Address} {
 		*s = strings.TrimSpace(*s)
 	}
+	in.HostDisplayName = CleanAlias(in.HostDisplayName)
 	for i := range in.Rooms {
 		for _, msg := range in.Rooms[i].Validate(in.OperatingHours) {
 			if !slices.Contains(errs, msg) {
@@ -188,6 +192,10 @@ func (in *SpaceInput) Validate() []string {
 	errs = append(errs, region...)
 	check(in.LocationCity != "" || len(region) > 0, "Kota wajib diisi")
 	check(in.Address != "", "Alamat wajib diisi")
+	if host := utf8.RuneCountInString(in.HostDisplayName); host > 0 {
+		check(host >= 2 && host <= 100, "Nama host harus 2 sampai 100 karakter")
+		check(!strings.ContainsAny(in.HostDisplayName, "<>"), "Nama alias tidak boleh berisi tanda < atau >")
+	}
 	errs = append(errs, in.Location.Validate()...)
 	check(ValidTimezone(in.Country, in.Timezone), "Zona waktu tidak sesuai dengan negara space")
 	if len(in.Rooms) == 0 {

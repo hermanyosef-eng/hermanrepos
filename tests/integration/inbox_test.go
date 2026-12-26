@@ -90,7 +90,7 @@ func TestPesanSampaiNotifikasi(t *testing.T) {
 	}
 	n := waitNotification(t, owner, "message.received", link)
 	assert.False(t, n.IsRead)
-	assert.Contains(t, n.Title, customer.User.FullName)
+	assert.Equal(t, "Pesan dari RENTER U.", n.Title, "nama asli tidak ikut terkirim")
 	assert.Contains(t, n.Body, "Boleh bawa drum?")
 	assert.Zero(t, get[notificationList](t, "/notifications", customer.Token).UnreadCount, "pengirim tidak dikabari")
 

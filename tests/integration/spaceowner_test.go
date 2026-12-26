@@ -17,7 +17,7 @@ type memberView struct {
 	ID           string  `json:"id"`
 	Role         string  `json:"role"`
 	IsSpaceowner bool    `json:"is_spaceowner"`
-	BusinessName *string `json:"business_name"`
+	OwnerName    *string `json:"owner_display_name"`
 	AvatarURL    *string `json:"avatar_url"`
 }
 
@@ -27,12 +27,12 @@ func TestCustomerMenjadiSpaceowner(t *testing.T) {
 	call(t, http.StatusForbidden, http.MethodGet, "/owner/analytics", customer.Token, nil)
 	call(t, http.StatusForbidden, http.MethodPost, "/spaces", customer.Token, map[string]string{})
 	call(t, http.StatusUnauthorized, http.MethodPost, "/users/me/become-spaceowner", "", map[string]string{})
-	e := call(t, http.StatusUnprocessableEntity, http.MethodPost, "/users/me/become-spaceowner", customer.Token, map[string]string{"business_name": "Studio Raka"})
+	e := call(t, http.StatusUnprocessableEntity, http.MethodPost, "/users/me/become-spaceowner", customer.Token, map[string]string{"owner_display_name": "Studio Raka"})
 	assert.Equal(t, "VALIDATION", e.code(), "lokasi dan telepon belum ada di profil")
 
 	call(t, http.StatusOK, http.MethodPatch, "/users/me", customer.Token, map[string]string{"location": "Bandung", "phone": "0812 3456 7890"})
 	become := func(want int) envelope {
-		return call(t, want, http.MethodPost, "/users/me/become-spaceowner", customer.Token, map[string]string{"business_name": "Studio Raka"})
+		return call(t, want, http.MethodPost, "/users/me/become-spaceowner", customer.Token, map[string]string{"owner_display_name": "Studio Raka"})
 	}
 	assert.Equal(t, "EMAIL_UNVERIFIED", become(http.StatusForbidden).code())
 	verifyOTP(t, customer, "email", customer.User.Email)

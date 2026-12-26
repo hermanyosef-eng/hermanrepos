@@ -35,7 +35,16 @@ ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('superadmin', 
 -- Boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer, jadi tetap bisa booking.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_spaceowner boolean NOT NULL DEFAULT false;
 UPDATE users SET is_spaceowner = true WHERE role IN ('spaceowner', 'superadmin', 'co_admin') AND NOT is_spaceowner;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS business_name varchar(120);
+-- Nama yang dilihat user lain. full_name adalah nama asli: hanya untuk pemiliknya, admin, KYC, invoice, pajak, dan payout.
+-- Versi lama menyimpan nama brand di business_name; isinya menjadi owner_display_name.
+DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'business_name') THEN
+        ALTER TABLE users RENAME COLUMN business_name TO owner_display_name;
+        ALTER TABLE users ALTER COLUMN owner_display_name TYPE varchar(100) USING trim(left(owner_display_name, 100));
+    END IF;
+END $$;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_display_name varchar(80);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS owner_display_name varchar(100);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url text;
 
 -- token berisi hash SHA-256, bukan token asli, supaya isi database tidak bisa dipakai menerima undangan.
@@ -79,6 +88,8 @@ CREATE TABLE IF NOT EXISTS conversations (
     UNIQUE (space_id, customer_id, owner_id),
     CHECK (customer_id <> owner_id)
 );
+-- Salinan spaces.host_display_name, diperbarui bersama judul space.
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS host_display_name varchar(100) NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS conversations_customer_idx ON conversations (customer_id, last_message_at DESC);
 CREATE INDEX IF NOT EXISTS conversations_owner_idx ON conversations (owner_id, last_message_at DESC);
 

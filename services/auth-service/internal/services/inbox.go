@@ -58,6 +58,7 @@ type Space struct {
 	OwnerID     string `json:"provider_id"`
 	Title       string `json:"title"`
 	Slug        string `json:"slug"`
+	HostName    string `json:"host_display_name"`
 	IsAvailable bool   `json:"is_available"`
 }
 
@@ -260,6 +261,7 @@ func (s *Inbox) StartConversation(ctx context.Context, customerID, spaceID strin
 	}
 	return s.store.OpenConversation(ctx, models.Conversation{
 		SpaceID: space.ID, SpaceTitle: space.Title, SpaceSlug: space.Slug, CustomerID: customerID, OwnerID: space.OwnerID,
+		HostDisplayName: space.HostName,
 	})
 }
 
@@ -317,8 +319,12 @@ func (s *Inbox) SendMessage(ctx context.Context, userID, id, body string) (model
 	if err != nil {
 		return m, err
 	}
+	name := sender.PublicName()
+	if userID == c.OwnerID {
+		name = sender.HostName(c.HostDisplayName)
+	}
 	s.publish(events.MessageReceived, events.Message{ID: m.ID, ConversationID: id, RecipientID: other,
-		SenderName: sender.FullName, SpaceTitle: c.SpaceTitle, Body: shorten(body)})
+		SenderName: name, SpaceTitle: c.SpaceTitle, Body: shorten(body)})
 	return m, nil
 }
 

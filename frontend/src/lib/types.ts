@@ -12,7 +12,10 @@ export interface User {
   is_verified: boolean;
   /** Boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer. */
   is_spaceowner: boolean;
-  business_name: string | null;
+  /** Nama publik sebagai customer. null: nama asli yang disingkat. */
+  customer_display_name: string | null;
+  /** Nama publik sebagai space owner. null: Host LockinSpace. */
+  owner_display_name: string | null;
   avatar_url: string | null;
   phone_verified?: boolean;
   /** false hanya untuk akun Google/Apple baru. Sesi yang dibuat sebelum fitur ini tidak memilikinya. */
@@ -104,6 +107,8 @@ export interface Space extends BookingPolicy {
   location_city: string;
   /** Jalan dan nomor. Alamat utuh dirangkai fullAddress(). */
   address: string;
+  /** Nama host khusus space ini. Kosong: nama host di akun pemiliknya. Yang tampil ke publik ada di owner. */
+  host_display_name: string;
   country: "ID" | "AU" | "JP";
   province_state: string;
   regency_district: string;
@@ -502,7 +507,10 @@ export interface UserView {
   is_active: boolean;
   created_at: string;
   is_spaceowner: boolean;
-  business_name: string | null;
+  /** Nama publik sebagai customer. null: nama asli yang disingkat. */
+  customer_display_name: string | null;
+  /** Nama publik sebagai space owner. null: Host LockinSpace. */
+  owner_display_name: string | null;
   avatar_url: string | null;
 }
 

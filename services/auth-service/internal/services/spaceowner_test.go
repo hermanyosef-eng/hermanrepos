@@ -19,7 +19,7 @@ import (
 
 func TestBecomeSpaceowner(t *testing.T) {
 	phone, city, indonesia, japan := "0812 3456 7890", "Bandung", "ID", "JP"
-	full := models.SpaceownerInput{BusinessName: "Studio Raka", Location: city, Phone: "+6281234567890", PhoneUnchanged: true}
+	full := models.SpaceownerInput{OwnerDisplayName: "Studio Raka", Location: city, Phone: "+6281234567890", PhoneUnchanged: true}
 
 	pending := models.KYCPending
 	ready := user("u1", models.RoleCustomer, true)
@@ -33,7 +33,7 @@ func TestBecomeSpaceowner(t *testing.T) {
 		store.On("ByID", "u1").Return(ready, nil).Once()
 		store.On("BecomeSpaceowner", "u1", full).Return(after, nil)
 
-		s, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{BusinessName: "  Studio Raka ", Location: city, Phone: phone})
+		s, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{OwnerDisplayName: "  Studio Raka ", Location: city, Phone: phone})
 		require.NoError(t, err)
 		assert.True(t, s.User.IsSpaceowner)
 
@@ -49,9 +49,9 @@ func TestBecomeSpaceowner(t *testing.T) {
 	saved.Location = &city
 	t.Run("lokasi dan telepon yang sudah ada tidak perlu diisi lagi", func(t *testing.T) {
 		a, store, _ := newAuth(t, config.Config{})
-		in := models.SpaceownerInput{BusinessName: "Studio Raka"}
+		in := models.SpaceownerInput{OwnerDisplayName: "Studio Raka"}
 		store.On("ByID", "u1").Return(saved, nil)
-		store.On("BecomeSpaceowner", "u1", models.SpaceownerInput{BusinessName: "Studio Raka", Phone: "+6281234567890", PhoneUnchanged: true}).Return(saved, nil)
+		store.On("BecomeSpaceowner", "u1", models.SpaceownerInput{OwnerDisplayName: "Studio Raka", Phone: "+6281234567890", PhoneUnchanged: true}).Return(saved, nil)
 		_, err := a.BecomeSpaceowner(t.Context(), "u1", in)
 		assert.NoError(t, err)
 	})
@@ -60,10 +60,10 @@ func TestBecomeSpaceowner(t *testing.T) {
 		in   models.SpaceownerInput
 		want int
 	}{
-		"nama brand kosong":           {saved, models.SpaceownerInput{BusinessName: " "}, 1},
-		"nama brand terlalu panjang":  {saved, models.SpaceownerInput{BusinessName: strings.Repeat("a", 121)}, 1},
-		"lokasi dan telepon belum ada": {user("u1", models.RoleCustomer, true), models.SpaceownerInput{BusinessName: "Studio"}, 2},
-		"telepon salah format":        {saved, models.SpaceownerInput{BusinessName: "Studio", Phone: "abc"}, 1},
+		"nama host kosong":           {saved, models.SpaceownerInput{OwnerDisplayName: " "}, 1},
+		"nama host terlalu panjang":  {saved, models.SpaceownerInput{OwnerDisplayName: strings.Repeat("a", 101)}, 1},
+		"lokasi dan telepon belum ada": {user("u1", models.RoleCustomer, true), models.SpaceownerInput{OwnerDisplayName: "Studio"}, 2},
+		"telepon salah format":        {saved, models.SpaceownerInput{OwnerDisplayName: "Studio", Phone: "abc"}, 1},
 	} {
 		t.Run(name, func(t *testing.T) {
 			a, store, _ := newAuth(t, config.Config{})
@@ -91,7 +91,7 @@ func TestBecomeSpaceowner(t *testing.T) {
 			u := saved
 			tc.change(&u)
 			store.On("ByID", "u1").Return(u, nil)
-			_, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{BusinessName: "Studio", Phone: tc.phone})
+			_, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{OwnerDisplayName: "Studio", Phone: tc.phone})
 			assert.ErrorIs(t, err, tc.want)
 		})
 	}
@@ -104,7 +104,7 @@ func TestBecomeSpaceowner(t *testing.T) {
 			u := saved
 			change(&u)
 			store.On("ByID", "u1").Return(u, nil)
-			_, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{BusinessName: "Studio"})
+			_, err := a.BecomeSpaceowner(t.Context(), "u1", models.SpaceownerInput{OwnerDisplayName: "Studio"})
 			assert.ErrorAs(t, err, new(CountryError))
 		})
 	}

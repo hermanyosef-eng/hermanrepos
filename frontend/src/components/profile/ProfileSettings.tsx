@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
@@ -58,15 +59,15 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
         <>
           <AvatarEditor
             profile={profile}
-            brand={mode === "owner" ? profile.business_name : null}
+            alias={{ customer: profile.customer_display_name, owner: profile.owner_display_name, admin: null }[mode]}
             badge={t(badge[mode])}
             onChanged={(avatar_url) => setProfile((p) => p && { ...p, avatar_url })}
             onBusy={setUploading}
           >
             <ModeSummary mode={mode} profile={profile} />
           </AvatarEditor>
-          {customer && <OwnerMode session={session} brand={profile.business_name} />}
-          <ProfileForm profile={profile} owner={mode === "owner"} uploading={uploading} onSaved={setProfile} />
+          {customer && <OwnerMode session={session} brand={profile.owner_display_name} />}
+          <ProfileForm profile={profile} mode={mode} uploading={uploading} onSaved={setProfile} />
           {/* Password baru memperpanjang masa berlakunya untuk co_admin. */}
           {profile.has_password && <PasswordForm onChanged={() => void load()} />}
           {!isAdmin(session.user.role) && <DeleteAccount hasPassword={profile.has_password} />}
@@ -99,11 +100,20 @@ function OwnerMode({ session, brand }: { session: Session; brand: string | null 
   );
 }
 
-function ProfileForm({ profile, owner, uploading, onSaved }: { profile: Profile; owner: boolean; uploading: boolean; onSaved: (p: Profile) => void }) {
+const ALIAS = {
+  customer: { name: "customer_display_name", label: "customerAlias", hint: "customerAliasHint", max: 80, autoComplete: "nickname" },
+  owner: { name: "owner_display_name", label: "ownerAlias", hint: "ownerAliasHint", max: 100, autoComplete: "organization" },
+} as const;
+
+function ProfileForm({ profile, mode, uploading, onSaved }: { profile: Profile; mode: ProfileMode; uploading: boolean; onSaved: (p: Profile) => void }) {
   const t = useTranslations();
   const [error, setError] = useState<ApiError | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const locked = profile.kyc_status === "VERIFIED";
+  // Akun admin selalu tampil sebagai LockinSpace Official, jadi tidak punya alias.
+  const alias = isAdmin(profile.role) || mode === "admin" ? null : ALIAS[mode];
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -115,7 +125,7 @@ function ProfileForm({ profile, owner, uploading, onSaved }: { profile: Profile;
       const saved = await api<Profile>("/users/me", { method: "PATCH", body });
       setDone(saved.email === profile.email ? t("profile.saved") : t("profile.savedEmail"));
       onSaved(saved);
-      patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, phone_verified: saved.phone_verified, business_name: saved.business_name });
+      patchSessionUser({ full_name: saved.name, email: saved.email, is_verified: saved.is_verified, phone_verified: saved.phone_verified, customer_display_name: saved.customer_display_name, owner_display_name: saved.owner_display_name });
     } catch (err) {
       setError(toApiError(err));
     } finally {
@@ -129,10 +139,48 @@ function ProfileForm({ profile, owner, uploading, onSaved }: { profile: Profile;
         <h2>{t("profile.edit")}</h2>
         {profile.username && <p className="mt-1">{t("profile.usernameIs", { username: profile.username })}</p>}
       </div>
-      <label className="field">
-        {t("common.fullName")}
-        <input name="name" defaultValue={profile.name} required minLength={2} maxLength={100} autoComplete="name" className="glass-input" />
-      </label>
+      {alias && (
+        <div className="grid gap-1.5 sm:col-span-2">
+          <label className="field">
+            {t(`profile.${alias.label}`)}
+            <input
+              name={alias.name}
+              defaultValue={profile[alias.name] ?? ""}
+              minLength={2}
+              maxLength={alias.max}
+              autoComplete={alias.autoComplete}
+              aria-describedby="alias-hint"
+              className="glass-input"
+            />
+          </label>
+          <p id="alias-hint" className="field-hint text-zinc-600 dark:text-zinc-300">
+            {t(`profile.${alias.hint}`)}
+          </p>
+        </div>
+      )}
+      <div className="grid content-start gap-1.5">
+        <label className="field">
+          {t("profile.legalName")}
+          <span className="relative block">
+            <input
+              name="name"
+              key={profile.name}
+              defaultValue={profile.name}
+              required
+              readOnly={locked}
+              minLength={2}
+              maxLength={100}
+              autoComplete="name"
+              aria-describedby="name-hint"
+              className="glass-input w-full read-only:pe-11 read-only:text-zinc-600 dark:read-only:text-zinc-300"
+            />
+            {locked && <Lock className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2" strokeWidth={1.75} aria-hidden />}
+          </span>
+        </label>
+        <p id="name-hint" className="field-hint text-zinc-600 dark:text-zinc-300">
+          {t(locked ? "profile.legalLocked" : "profile.legalHint")}
+        </p>
+      </div>
       <label className="field">
         {t("common.email")}
         <input name="email" type="email" defaultValue={profile.email} required autoComplete="email" className="glass-input" />
@@ -149,20 +197,6 @@ function ProfileForm({ profile, owner, uploading, onSaved }: { profile: Profile;
           className="glass-input"
         />
       </label>
-      {owner && (
-        <label className="field sm:col-span-2">
-          {t("profile.businessName")}
-          <input
-            name="business_name"
-            defaultValue={profile.business_name ?? ""}
-            minLength={2}
-            maxLength={120}
-            autoComplete="organization"
-            className="glass-input"
-          />
-          <span className="field-hint">{t("profile.businessHint")}</span>
-        </label>
-      )}
       <div className="grid gap-4 sm:col-span-2">
         <FormError error={error} />
         <Success>{done}</Success>

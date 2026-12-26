@@ -20,22 +20,30 @@ type UserView struct {
 	IsActive  bool      `json:"is_active"`
 	CreatedAt time.Time `json:"created_at"`
 
-	IsSpaceowner bool    `json:"is_spaceowner"`
-	BusinessName *string `json:"business_name"`
-	AvatarURL    *string `json:"avatar_url"`
+	IsSpaceowner        bool    `json:"is_spaceowner"`
+	CustomerDisplayName *string `json:"customer_display_name"`
+	OwnerDisplayName    *string `json:"owner_display_name"`
+	AvatarURL           *string `json:"avatar_url"`
 
 	RegisteredCountry *string `json:"registered_country"`
 }
 
-// UserSummary dikirim ke service lain lewat endpoint internal.
+// UserSummary dikirim ke service lain lewat endpoint internal. Name adalah nama asli: hanya untuk admin, pemilik booking,
+// dan dokumen resmi. Untuk publik pakai PublicName, HostName, dan PublicAvatarURL.
 type UserSummary struct {
-	ID           string  `json:"id"`
-	Name         string  `json:"name"`
-	IsActive     bool    `json:"is_active"`
-	BusinessName *string `json:"business_name"`
-	AvatarURL    *string `json:"avatar_url"`
-	KYCVerified  bool    `json:"kyc_verified"` // syarat menerima payout; superadmin tidak perlu KYC
+	ID                string  `json:"id"`
+	Name              string  `json:"name"`
+	PublicName        string  `json:"public_name"`
+	HostName          string  `json:"host_name"`
+	PublicAvatarURL   *string `json:"public_avatar_url"`
+	IsActive          bool    `json:"is_active"`
+	KYCVerified       bool    `json:"kyc_verified"`       // syarat menerima payout; superadmin tidak perlu KYC
 	RegisteredCountry *string `json:"registered_country"` // space-nya harus di negara ini
+}
+
+func (u User) Summary() UserSummary {
+	return UserSummary{u.ID, u.FullName, u.PublicName(), u.HostName(""), u.PublicAvatar(), u.IsActive,
+		u.Role == RoleSuperadmin || deref(u.KYCStatus) == KYCVerified, u.RegisteredCountry}
 }
 
 // Profile adalah UserView milik user yang sedang login.
@@ -52,7 +60,7 @@ type Profile struct {
 
 func (u User) View() UserView {
 	return UserView{u.ID, u.FullName, u.Username, u.Email, u.Location, u.Phone, u.Role, u.IsActive, u.CreatedAt,
-		u.IsSpaceowner, u.BusinessName, u.AvatarURL, u.RegisteredCountry}
+		u.IsSpaceowner, u.CustomerDisplayName, u.OwnerDisplayName, u.AvatarURL, u.RegisteredCountry}
 }
 
 func (u User) Profile() Profile {
@@ -63,14 +71,17 @@ func (u User) Profile() Profile {
 	return p
 }
 
-// ProfileInput: field yang tidak dikirim (nil) tidak diubah. Phone, Location, dan BusinessName kosong berarti dihapus.
+// ProfileInput: field yang tidak dikirim (nil) tidak diubah. Phone, Location, dan kedua alias yang kosong berarti dihapus.
 type ProfileInput struct {
+	// Nama asli. Terkunci setelah KYC terverifikasi.
 	Name     *string `json:"name" binding:"omitempty,max=500"`
 	Email    *string `json:"email" binding:"omitempty,max=254"`
 	Phone    *string `json:"phone" binding:"omitempty,max=100"`
 	Location *string `json:"location" binding:"omitempty,max=1000"`
-	// Nama yang tampil di detail space. Kalau kosong, yang tampil nama user.
-	BusinessName *string `json:"business_name" binding:"omitempty,max=1000"`
+	// Nama di ulasan dan chat sebagai customer. Kalau kosong, yang tampil nama asli yang disingkat.
+	CustomerDisplayName *string `json:"customer_display_name" binding:"omitempty,max=1000"`
+	// Nama di halaman space, balasan ulasan, dan chat sebagai pemilik space. Kalau kosong, yang tampil DefaultHost.
+	OwnerDisplayName *string `json:"owner_display_name" binding:"omitempty,max=1000"`
 	// Tidak bisa diganti lagi setelah identitas dikirim.
 	RegisteredCountry *string `json:"registered_country" binding:"omitempty,max=8"`
 }
@@ -80,9 +91,14 @@ var phoneRe = regexp.MustCompile(`^\+?[0-9][0-9 ()-]{6,18}$`)
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
 func (in *ProfileInput) Normalize() []string {
 	var errs []string
-	for _, p := range []*string{in.Name, in.Phone, in.Location, in.BusinessName} {
+	for _, p := range []*string{in.Name, in.Phone, in.Location} {
 		if p != nil {
 			*p = strings.TrimSpace(*p)
+		}
+	}
+	for _, p := range []*string{in.CustomerDisplayName, in.OwnerDisplayName} {
+		if p != nil {
+			*p = CleanAlias(*p)
 		}
 	}
 	if in.Name != nil && !validName(*in.Name) {
@@ -103,37 +119,29 @@ func (in *ProfileInput) Normalize() []string {
 	if in.Location != nil && utf8.RuneCountInString(*in.Location) > 120 {
 		errs = append(errs, "Lokasi maksimal 120 karakter")
 	}
-	if in.BusinessName != nil && *in.BusinessName != "" && !validBusinessName(*in.BusinessName) {
-		errs = append(errs, businessNameRule)
-	}
-	return errs
+	errs = append(errs, checkAlias(deref(in.CustomerDisplayName), maxCustomerAlias, customerAliasRule)...)
+	return append(errs, checkAlias(deref(in.OwnerDisplayName), maxHostAlias, hostAliasRule)...)
 }
 
 const (
-	businessNameRule = "Nama brand atau studio harus 2 sampai 120 karakter"
 	locationRequired = "Lokasi wajib diisi"
 	PhoneRequired    = "Nomor telepon wajib diisi"
 )
 
-func validBusinessName(s string) bool {
-	n := utf8.RuneCountInString(s)
-	return n >= 2 && n <= 120
-}
-
 // SpaceownerInput mengaktifkan mode space owner. Lokasi dan telepon boleh kosong kalau sudah ada di profil.
 type SpaceownerInput struct {
-	BusinessName string `json:"business_name" binding:"max=1000"`
-	Location     string `json:"location" binding:"max=1000"`
-	Phone        string `json:"phone" binding:"max=100"`
+	OwnerDisplayName string `json:"owner_display_name" binding:"max=1000"`
+	Location         string `json:"location" binding:"max=1000"`
+	Phone            string `json:"phone" binding:"max=100"`
 	// Diisi service: nomornya sama dengan yang tersimpan, jadi verifikasinya tetap berlaku.
 	PhoneUnchanged bool `json:"-"`
 }
 
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
 func (in *SpaceownerInput) Normalize(current User) []string {
-	errs := (&ProfileInput{Phone: &in.Phone, Location: &in.Location, BusinessName: &in.BusinessName}).Normalize()
-	if in.BusinessName == "" {
-		errs = append(errs, businessNameRule)
+	errs := (&ProfileInput{Phone: &in.Phone, Location: &in.Location, OwnerDisplayName: &in.OwnerDisplayName}).Normalize()
+	if in.OwnerDisplayName == "" {
+		errs = append(errs, hostAliasRule)
 	}
 	if in.Location == "" && current.Location == nil {
 		errs = append(errs, locationRequired)

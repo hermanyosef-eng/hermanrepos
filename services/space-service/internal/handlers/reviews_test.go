@@ -88,7 +88,7 @@ func (m memBookings) Get(_ context.Context, id string) (models.BookingRef, error
 
 type fakeNames struct{}
 
-func (fakeNames) Names(context.Context, []string) map[string]string {
+func (fakeNames) PublicNames(context.Context, []string) map[string]string {
 	return map[string]string{"u-customer": "Sari"}
 }
 

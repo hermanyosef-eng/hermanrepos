@@ -53,7 +53,11 @@ func (m *inboxMock) CreateTicket(_ context.Context, userID, role string, in mode
 	return a.Get(0).(models.Ticket), a.Error(1)
 }
 func (m *inboxMock) TicketMessages(_ context.Context, id string) ([]models.TicketMessage, error) {
-	return nil, m.Called(id).Error(0)
+	args := m.Called(id)
+	if len(args) == 2 {
+		return args.Get(0).([]models.TicketMessage), args.Error(1)
+	}
+	return nil, args.Error(0)
 }
 func (m *inboxMock) ReplyTicket(_ context.Context, id, sender, role, body string) (models.TicketMessage, error) {
 	return models.TicketMessage{Body: body}, m.Called(id, sender, role, body).Error(0)
@@ -127,7 +131,8 @@ func newInbox(t *testing.T, spaces SpaceFinder) (*Inbox, *inboxMock, people, bus
 var chat = models.Conversation{ID: "c1", SpaceTitle: "Ruang", CustomerID: "cust", OwnerID: "owner"}
 
 func TestPesanHanyaUntukPeserta(t *testing.T) {
-	for _, tc := range []struct{ user, other string }{{"cust", "owner"}, {"owner", "cust"}} {
+	// Nama asli pengirim tidak ikut terkirim: customer disingkat, pemilik space memakai nama host.
+	for _, tc := range []struct{ user, other, name string }{{"cust", "owner", "C***"}, {"owner", "cust", models.DefaultHost}} {
 		t.Run(tc.user+" boleh membaca dan mengirim", func(t *testing.T) {
 			s, store, _, b := newInbox(t, nil)
 			store.On("Conversation", "c1").Return(chat, nil)
@@ -142,7 +147,7 @@ func TestPesanHanyaUntukPeserta(t *testing.T) {
 			require.NoError(t, err)
 			e := b.next(t)
 			assert.Equal(t, events.MessageReceived, e.event)
-			assert.Equal(t, events.Message{ID: "m1", ConversationID: "c1", RecipientID: tc.other, SenderName: tc.user, SpaceTitle: "Ruang", Body: "Halo"}, e.data)
+			assert.Equal(t, events.Message{ID: "m1", ConversationID: "c1", RecipientID: tc.other, SenderName: tc.name, SpaceTitle: "Ruang", Body: "Halo"}, e.data)
 		})
 	}
 	// Admin pun tidak bisa mengintip chat orang lain.
@@ -340,4 +345,26 @@ func TestNotifikasiRefundMasuk(t *testing.T) {
 		Title: "Refund masuk ke saldo", Body: "Rp1.160.000 dari Ruang", LinkURL: "/my-balance"}}).Return(nil)
 	require.NoError(t, s.HandleEvent(t.Context(), events.Event{ID: "e1", Type: events.RefundCredited, Data: data}))
 	assert.Equal(t, "A$1.500", money(1500, "AUD"))
+}
+
+func TestNamaAdminTidakTerlihatPembuatTiket(t *testing.T) {
+	creator, admin := "cust", "super"
+	for role, want := range map[string]string{models.RoleCustomer: models.OfficialName, models.RoleCoAdmin: "Budi Rahasia"} {
+		t.Run(role, func(t *testing.T) {
+			s, store, _, _ := newInbox(t, nil)
+			viewer, link := "cust", "/help/tickets?t=t1"
+			if models.IsAdmin(role) {
+				viewer, link = "co", "/admin/tickets?t=t1"
+			}
+			store.On("Ticket", "t1").Return(models.Ticket{ID: "t1", UserID: &creator}, nil)
+			store.On("ReadNotificationsFor", viewer, link).Return(nil)
+			store.On("TicketMessages", "t1").Return([]models.TicketMessage{
+				{SenderID: &creator, SenderName: "Andi Saputra", SenderRole: models.RoleCustomer},
+				{SenderID: &admin, SenderName: "Budi Rahasia", SenderRole: models.RoleSuperadmin}}, nil)
+			got, err := s.Ticket(t.Context(), viewer, role, "t1")
+			require.NoError(t, err)
+			assert.Equal(t, "Andi Saputra", got.Messages[0].SenderName)
+			assert.Equal(t, want, got.Messages[1].SenderName)
+		})
+	}
 }

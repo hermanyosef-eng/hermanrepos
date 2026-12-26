@@ -21,7 +21,7 @@ func TestSesiBrowserLewatCookieHttpOnly(t *testing.T) {
 	r := memberRouter(t)
 	become := func(origin string) (*httptest.ResponseRecorder, map[string]any) {
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/users/me/become-spaceowner",
-			strings.NewReader(`{"business_name":"Studio Raka","location":"Bandung","phone":"081234567890"}`))
+			strings.NewReader(`{"owner_display_name":"Studio Raka","location":"Bandung","phone":"081234567890"}`))
 		req.Header.Set("Authorization", bearer(t, custID, models.RoleCustomer))
 		if origin != "" {
 			req.Header.Set("Origin", origin)

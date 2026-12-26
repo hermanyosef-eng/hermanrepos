@@ -18,7 +18,7 @@ import { customer, render, router, stubApi, stubXHR } from "./helpers";
 
 const profile: Profile = {
   id: "u1", name: "Raka", username: "raka", email: "raka@test.local", location: "Bandung", phone: "0812000111", role: "customer",
-  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, business_name: null, avatar_url: null,
+  is_active: true, is_verified: true, created_at: "2026-01-01T00:00:00Z", is_spaceowner: false, customer_display_name: null, owner_display_name: null, avatar_url: null,
   phone_verified: true, profile_completed: true, has_password: true, kyc_status: null, password_expires_at: null, registered_country: "ID",
 };
 const kyc: Kyc = {
@@ -254,10 +254,10 @@ describe("wizard space owner", () => {
     expect(await screen.findByText("••••••7890")).toBeInTheDocument();
     expect(bodyOf(mock, "/link")).toEqual({ bank_code: "BCA", account_number: "1234567890" });
 
-    type(/^Nama brand atau studio/, "Studio Raka");
+    type(/^Nama alias host/, "Studio Raka");
     fireEvent.click(screen.getByRole("button", { name: "Aktifkan Space Owner" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/dashboard"));
-    expect(bodyOf(mock, "/become-spaceowner")).toEqual({ business_name: "Studio Raka", location: "Bandung" });
+    expect(bodyOf(mock, "/become-spaceowner")).toEqual({ owner_display_name: "Studio Raka", location: "Bandung" });
     expect(getSession()?.user.is_spaceowner).toBe(true);
   });
 

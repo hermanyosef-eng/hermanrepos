@@ -30,15 +30,15 @@ type BookingLookup interface {
 	Get(ctx context.Context, id string) (models.BookingRef, error)
 }
 
-// Names mengisi nama pengulas. Implementasinya services.Owners.
-type Names interface {
-	Names(ctx context.Context, ids []string) map[string]string
+// Reviewers mengisi nama publik pengulas, bukan nama aslinya. Implementasinya services.Owners.
+type Reviewers interface {
+	PublicNames(ctx context.Context, ids []string) map[string]string
 }
 
 type reviewHandler struct {
 	store    ReviewStore
 	bookings BookingLookup
-	names    Names
+	names    Reviewers
 	uploads  *services.Uploads
 }
 
@@ -47,7 +47,7 @@ const ReviewPhotoPath = "/api/v1/bookings/:id/review/photos"
 
 // ReviewRoutes memasang ulasan. api-gateway mengarahkan /bookings/:id/review dan /owner/reviews ke sini, bukan ke booking-service,
 // karena ulasan disimpan bersama rating space.
-func ReviewRoutes(r *gin.Engine, store ReviewStore, bookings BookingLookup, names Names, uploads *services.Uploads, jwtSecret string) {
+func ReviewRoutes(r *gin.Engine, store ReviewStore, bookings BookingLookup, names Reviewers, uploads *services.Uploads, jwtSecret string) {
 	h := &reviewHandler{store, bookings, names, uploads}
 	r.GET("/internal/users/:id/reviewed-bookings", middleware.Internal(jwtSecret), validID, h.reviewed)
 
@@ -79,7 +79,7 @@ func (h *reviewHandler) fillNames(ctx context.Context, list []models.Review) {
 	for i, v := range list {
 		ids[i] = v.UserID
 	}
-	names := h.names.Names(ctx, ids)
+	names := h.names.PublicNames(ctx, ids)
 	for i := range list {
 		list[i].ReviewerName = names[list[i].UserID]
 	}

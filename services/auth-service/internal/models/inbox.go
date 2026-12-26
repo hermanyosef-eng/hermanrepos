@@ -36,6 +36,8 @@ type Conversation struct {
 	SpaceSlug  string `json:"space_slug"`
 	CustomerID string `json:"customer_id"`
 	OwnerID    string `json:"owner_id"`
+	// Nama host yang diisi khusus untuk space ini. Dikirim ke client sudah dalam bentuk OtherName.
+	HostDisplayName string `json:"-"`
 }
 
 // Other mengembalikan lawan bicara userID, atau false jika userID bukan peserta percakapan ini.

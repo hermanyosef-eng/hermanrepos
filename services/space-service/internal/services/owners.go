@@ -26,15 +26,17 @@ func NewOwners(baseURL, token string) *Owners {
 }
 
 type userInfo struct {
-	ID           string  `json:"id"`
-	Name         string  `json:"name"`
-	BusinessName string  `json:"business_name"`
-	AvatarURL    *string `json:"avatar_url"`
-	Country      string  `json:"registered_country"`
+	ID         string  `json:"id"`
+	Name       string  `json:"name"` // nama asli, hanya untuk halaman admin
+	PublicName string  `json:"public_name"`
+	HostName   string  `json:"host_name"`
+	AvatarURL  *string `json:"public_avatar_url"`
+	Country    string  `json:"registered_country"`
 }
 
-// Get mengembalikan nil kalau auth-service tidak menjawab: detail space tetap berguna tanpa kartu pemilik.
-func (o *Owners) Get(ctx context.Context, id string) *models.Owner {
+// Get mengisi nama host dengan urutan: nama khusus space itu, nama host di akun pemiliknya, lalu nama bawaan dari auth-service.
+// Hasilnya nil kalau auth-service tidak menjawab: detail space tetap berguna tanpa kartu pemilik.
+func (o *Owners) Get(ctx context.Context, id, host string) *models.Owner {
 	users, err := o.fetch(ctx, id)
 	if err == nil && len(users) == 0 {
 		err = fmt.Errorf("akun tidak ada")
@@ -43,7 +45,7 @@ func (o *Owners) Get(ctx context.Context, id string) *models.Owner {
 		slog.Warn("data pemilik space tidak bisa dimuat", "owner_id", id, "err", err)
 		return nil
 	}
-	return &models.Owner{Name: cmp.Or(users[0].BusinessName, users[0].Name), AvatarURL: users[0].AvatarURL}
+	return &models.Owner{Name: cmp.Or(host, users[0].HostName), AvatarURL: users[0].AvatarURL}
 }
 
 // Country mengembalikan negara tempat akun terdaftar, atau kosong kalau belum dipilih.
@@ -58,8 +60,18 @@ func (o *Owners) Country(ctx context.Context, id string) (string, error) {
 	return users[0].Country, nil
 }
 
-// Names memetakan ID user ke nama orangnya. Hasilnya kosong kalau auth-service tidak menjawab.
+// Names memetakan ID user ke nama aslinya. Hanya untuk halaman admin.
 func (o *Owners) Names(ctx context.Context, ids []string) map[string]string {
+	return o.names(ctx, ids, func(u userInfo) string { return u.Name })
+}
+
+// PublicNames memetakan ID user ke nama yang boleh dilihat publik.
+func (o *Owners) PublicNames(ctx context.Context, ids []string) map[string]string {
+	return o.names(ctx, ids, func(u userInfo) string { return u.PublicName })
+}
+
+// names kosong kalau auth-service tidak menjawab.
+func (o *Owners) names(ctx context.Context, ids []string, pick func(userInfo) string) map[string]string {
 	out := map[string]string{}
 	if len(ids) == 0 {
 		return out
@@ -69,7 +81,7 @@ func (o *Owners) Names(ctx context.Context, ids []string) map[string]string {
 		slog.Warn("nama user tidak bisa dimuat", "err", err)
 	}
 	for _, u := range users {
-		out[u.ID] = u.Name
+		out[u.ID] = pick(u)
 	}
 	return out
 }

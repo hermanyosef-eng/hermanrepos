@@ -27,9 +27,9 @@ type Schedules interface {
 	Filter(ctx context.Context, spaces []models.Space, date string, hours, minCapacity int) ([]models.Space, error)
 }
 
-// OwnerCards mengisi kartu pemilik di detail space. Implementasinya services.Owners.
+// OwnerCards mengisi kartu pemilik di detail space. host adalah nama yang diisi khusus untuk space itu, boleh kosong. Implementasinya services.Owners.
 type OwnerCards interface {
-	Get(ctx context.Context, id string) *models.Owner
+	Get(ctx context.Context, id, host string) *models.Owner
 }
 
 type catalogHandler struct {
@@ -107,7 +107,7 @@ func (h *catalogHandler) search(c *gin.Context) {
 func (h *catalogHandler) detail(c *gin.Context) {
 	s, err := h.store.ActiveBySlug(c, c.Param("slug"), geoip.Country(c))
 	if err == nil {
-		s.Owner = h.owners.Get(c, s.ProviderID)
+		s.Owner = h.owners.Get(c, s.ProviderID, s.HostDisplayName)
 	}
 	reply(c, http.StatusOK, "OK", s, err)
 }

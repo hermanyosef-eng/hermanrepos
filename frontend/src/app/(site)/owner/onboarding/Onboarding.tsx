@@ -134,9 +134,9 @@ function BusinessForm({ profile, onActivated }: { profile: Profile; onActivated:
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <label className="field">
-        {t("profile.businessName")}
-        <input name="business_name" defaultValue={profile.business_name ?? ""} required minLength={2} maxLength={120} autoComplete="organization" className="glass-input" />
-        <span className="field-hint">{t("profile.businessHint")}</span>
+        {t("profile.ownerAlias")}
+        <input name="owner_display_name" defaultValue={profile.owner_display_name ?? ""} required minLength={2} maxLength={100} autoComplete="organization" className="glass-input" />
+        <span className="field-hint">{t("profile.ownerAliasHint")}</span>
       </label>
       <label className="field">
         {t("common.location")}

@@ -16,6 +16,7 @@ var (
 	ErrOwnAccount    = errors.New("tidak bisa dilakukan pada akun sendiri")
 	ErrSamePassword  = errors.New("password baru sama dengan yang lama")
 	ErrNotAllowed    = errors.New("admin tidak berhak mengelola akun ini")
+	ErrNameLocked    = errors.New("nama asli terkunci setelah identitas terverifikasi")
 	ErrInviteOnly    = errors.New("co_admin hanya bisa dibuat lewat undangan")
 )
 
@@ -33,13 +34,17 @@ func (a *Auth) ListUsers(ctx context.Context, search, role string) ([]models.Use
 }
 
 // UpdateUser menyimpan perubahan data user. Email baru harus dikonfirmasi ulang, jadi link verifikasi langsung dikirim.
-func (a *Auth) UpdateUser(ctx context.Context, id string, in models.AdminUserInput) (u models.User, emailChanged bool, err error) {
+// own berarti user mengubah akunnya sendiri: nama aslinya terkunci setelah identitasnya terverifikasi.
+func (a *Auth) UpdateUser(ctx context.Context, id string, in models.AdminUserInput, own bool) (u models.User, emailChanged bool, err error) {
 	before, err := a.users.ByID(ctx, id)
 	if err != nil {
 		return before, false, err
 	}
 	if err := lockProfile(before, &in.ProfileInput); err != nil {
 		return before, false, err
+	}
+	if own && in.Name != nil && *in.Name != before.FullName && deref(before.KYCStatus) == models.KYCVerified {
+		return before, false, ErrNameLocked
 	}
 	u, err = a.users.Update(ctx, id, in)
 	if err != nil {
@@ -83,7 +88,7 @@ func (a *Auth) AdminUpdateUser(ctx context.Context, adminID, id string, in model
 			return target, false, ErrInviteOnly
 		}
 	}
-	return a.UpdateUser(ctx, id, in)
+	return a.UpdateUser(ctx, id, in, id == adminID)
 }
 
 // SetUserStatus mengaktifkan atau menonaktifkan akun, sekaligus menyembunyikan atau menampilkan space miliknya.

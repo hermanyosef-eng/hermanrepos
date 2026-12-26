@@ -113,9 +113,17 @@ func (h *spaceHandler) categoryAllowed(c *gin.Context, refs ...string) bool {
 	return ok && err == nil
 }
 
+func validSpace(c *gin.Context, in *models.SpaceInput) []string {
+	errs := in.Validate()
+	if !middleware.IsAdmin(c) {
+		errs = append(errs, models.ReservedHost(in.HostDisplayName)...)
+	}
+	return errs
+}
+
 func (h *spaceHandler) createSpace(c *gin.Context) {
 	var in models.SpaceInput
-	if !bind(c, &in) || !h.countryAllowed(c, in.Country) || invalid(c, in.Validate()) {
+	if !bind(c, &in) || !h.countryAllowed(c, in.Country) || invalid(c, validSpace(c, &in)) {
 		return
 	}
 	categories := []string{in.CategoryID}
@@ -175,7 +183,7 @@ func (h *spaceHandler) save(c *gin.Context, s models.Space, in models.SpaceInput
 	if models.CountryOr(in.Country) != s.Country && !h.countryAllowed(c, in.Country) {
 		return
 	}
-	if invalid(c, in.Validate()) {
+	if invalid(c, validSpace(c, &in)) {
 		return
 	}
 	// Kategori yang dinonaktifkan setelah dipakai boleh tetap; yang ditolak adalah memilihnya lagi.

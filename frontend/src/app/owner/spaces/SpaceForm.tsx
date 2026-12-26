@@ -25,6 +25,9 @@ import { useOwner } from "../OwnerShell";
 
 const LIST = "/owner/spaces";
 
+/** Sama dengan OfficialName di auth-service. */
+const OFFICIAL_HOST = "LockinSpace Official";
+
 /** Kebijakan reschedule dan pembatalan; batasnya sama dengan PolicyInput di space-service. */
 const RULES = [
   ["reschedule_deadline_days", { min: 1, max: 60, defaultValue: 1 }],
@@ -132,6 +135,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
         method: space ? "PUT" : "POST",
         body: {
           title: text("title"),
+          host_display_name: text("host_display_name"),
           description: text("description"),
           category_id: text("category_id"),
           country,
@@ -163,10 +167,11 @@ function Fields({ session, categories, country, space }: { session: Session; cat
         },
       });
       if (space) return t("updated", { title: text("title") });
-      return isAdmin(session.user.role) ? t("live") : t("sent"); // Space milik admin langsung tayang.
+      return admin ? t("live") : t("sent"); // Space milik admin langsung tayang.
     });
   }
 
+  const admin = isAdmin(session.user.role);
   const input = (name: keyof Space, label: string, props: ComponentProps<"input"> = {}) => (
     <label className="field">
       {label}
@@ -186,6 +191,23 @@ function Fields({ session, categories, country, space }: { session: Session; cat
             current={space && { id: space.category_id, slug: space.category_slug, name: space.category_name }}
             defaultValue={space?.category_id}
           />
+          <div className="grid gap-1.5 sm:col-span-2">
+            <label className="field">
+              {t("hostName")}
+              <input
+                name="host_display_name"
+                required={admin}
+                minLength={2}
+                maxLength={100}
+                defaultValue={space?.host_display_name || (admin ? OFFICIAL_HOST : "")}
+                aria-describedby="host-hint"
+                className="glass-input"
+              />
+            </label>
+            <p id="host-hint" className="field-hint text-zinc-600 dark:text-zinc-300">
+              {t(admin ? "hostNameAdminHint" : "hostNameHint")}
+            </p>
+          </div>
           <label className="field sm:col-span-2">
             {t("description")}
             <textarea name="description" required rows={3} maxLength={10000} defaultValue={space?.description} className="glass-input" />

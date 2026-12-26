@@ -29,13 +29,13 @@ const (
 )
 
 const columns = `id::text, full_name, username, email, password_hash, role, is_verified, created_at,
-	phone, location, password_changed_at, is_active, is_spaceowner, business_name, avatar_url,
+	phone, location, password_changed_at, is_active, is_spaceowner, customer_display_name, owner_display_name, avatar_url,
 	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, registered_country, ` + latestKYC + `, ` + latestKYCCountry
 
 func scan(row pgx.Row) (models.User, error) {
 	var u models.User
 	err := row.Scan(&u.ID, &u.FullName, &u.Username, &u.Email, &u.PasswordHash, &u.Role, &u.IsVerified, &u.CreatedAt,
-		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.BusinessName, &u.AvatarURL,
+		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.CustomerDisplayName, &u.OwnerDisplayName, &u.AvatarURL,
 		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
@@ -123,22 +123,23 @@ func (r *Users) Update(ctx context.Context, id string, in models.AdminUserInput)
 		   username    = CASE WHEN $6::text IS NULL THEN username ELSE NULLIF($6, '') END,
 		   is_spaceowner = CASE WHEN COALESCE($7, role) = role THEN is_spaceowner ELSE $7 <> 'customer' END,
 		   role        = COALESCE($7, role),
-		   business_name = CASE WHEN $8::text IS NULL THEN business_name ELSE NULLIF($8, '') END,
+		   owner_display_name    = CASE WHEN $8::text IS NULL THEN owner_display_name ELSE NULLIF($8, '') END,
+		   customer_display_name = CASE WHEN $10::text IS NULL THEN customer_display_name ELSE NULLIF($10, '') END,
 		   -- Spaceowner selalu punya negara; default-nya ID, sama dengan pendaftaran lewat API.
 		   registered_country = COALESCE($9, registered_country, CASE WHEN $7 = 'spaceowner' THEN 'ID' END)
 		 WHERE id = $1 AND deleted_at IS NULL RETURNING `+columns,
-		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.BusinessName, in.RegisteredCountry))
+		id, in.Name, in.Email, in.Phone, in.Location, in.Username, in.Role, in.OwnerDisplayName, in.RegisteredCountry, in.CustomerDisplayName))
 	return u, uniqueErr(err)
 }
 
 // BecomeSpaceowner mengaktifkan mode space owner. Location dan phone kosong berarti tetap memakai isi profil.
 func (r *Users) BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (models.User, error) {
 	return scan(r.pool.QueryRow(ctx,
-		`UPDATE users SET is_spaceowner = true, business_name = $2,
+		`UPDATE users SET is_spaceowner = true, owner_display_name = $2,
 		   phone_verified_at = CASE WHEN $5 THEN phone_verified_at END,
 		   registered_country = COALESCE(registered_country, `+latestKYCCountry+`),
 		   location = COALESCE(NULLIF($3, ''), location), phone = COALESCE(NULLIF($4, ''), phone)
-		 WHERE id = $1 AND is_active RETURNING `+columns, id, in.BusinessName, in.Location, in.Phone, in.PhoneUnchanged))
+		 WHERE id = $1 AND is_active RETURNING `+columns, id, in.OwnerDisplayName, in.Location, in.Phone, in.PhoneUnchanged))
 }
 
 // SetAvatar mengganti foto profil (nil berarti dihapus) dan mengembalikan URL yang lama.
@@ -175,12 +176,14 @@ func (r *Users) SetActive(ctx context.Context, id string, active bool, sync func
 
 // Lookup mengembalikan data ringkas untuk service lain. ID yang tidak ada dilewati.
 func (r *Users) Lookup(ctx context.Context, ids []string) ([]models.UserSummary, error) {
-	rows, err := r.pool.Query(ctx, `SELECT id::text, full_name, is_active, business_name, avatar_url,
-		   role = 'superadmin' OR COALESCE(`+latestKYC+` = 'VERIFIED', false), registered_country FROM users WHERE id = ANY($1::uuid[])`, ids)
+	rows, err := r.pool.Query(ctx, `SELECT `+columns+` FROM users WHERE id = ANY($1::uuid[])`, ids)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.UserSummary])
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.UserSummary, error) {
+		u, err := scan(row)
+		return u.Summary(), err
+	})
 }
 
 // ActiveAdmins mengembalikan semua admin yang bisa login.

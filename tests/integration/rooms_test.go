@@ -139,8 +139,8 @@ func TestCountryLock(t *testing.T) {
 
 	verifyOTP(t, japan, "email", japan.User.Email)
 	verifyOTP(t, japan, "whatsapp", "+819012345678")
-	brand := map[string]string{"business_name": "Studio Shibuya"}
-	bad := map[string]string{"business_name": "Studio Shibuya", "phone": "+62 812 3456 7890"}
+	brand := map[string]string{"owner_display_name": "Studio Shibuya"}
+	bad := map[string]string{"owner_display_name": "Studio Shibuya", "phone": "+62 812 3456 7890"}
 	call(t, http.StatusBadRequest, http.MethodPost, "/users/me/become-spaceowner", japan.Token, bad)
 	upgraded := decode[account](t, call(t, http.StatusOK, http.MethodPost, "/users/me/become-spaceowner", japan.Token, brand))
 	call(t, http.StatusForbidden, http.MethodPost, "/spaces", upgraded.Token, map[string]string{"country": "ID"})

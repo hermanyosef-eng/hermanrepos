@@ -68,22 +68,23 @@ func (r *Inbox) one(ctx context.Context, sql string, args ...any) error {
 	return err
 }
 
-const conversationColumns = `c.id::text, c.space_id::text, c.space_title, c.space_slug, c.customer_id::text, c.owner_id::text`
+const conversationColumns = `c.id::text, c.space_id::text, c.space_title, c.space_slug, c.customer_id::text, c.owner_id::text, c.host_display_name`
 
 func scanConversation(row pgx.Row) (c models.Conversation, err error) {
-	err = row.Scan(&c.ID, &c.SpaceID, &c.SpaceTitle, &c.SpaceSlug, &c.CustomerID, &c.OwnerID)
+	err = row.Scan(&c.ID, &c.SpaceID, &c.SpaceTitle, &c.SpaceSlug, &c.CustomerID, &c.OwnerID, &c.HostDisplayName)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
 	}
 	return c, err
 }
 
-// OpenConversation mengambil percakapan yang sudah ada atau membuatnya. Judul space ikut diperbarui.
+// OpenConversation mengambil percakapan yang sudah ada atau membuatnya. Judul space dan nama host-nya ikut diperbarui.
 func (r *Inbox) OpenConversation(ctx context.Context, c models.Conversation) (models.Conversation, error) {
 	return scanConversation(r.pool.QueryRow(ctx, `
-		INSERT INTO conversations AS c (space_id, space_title, space_slug, customer_id, owner_id) VALUES ($1, $2, $3, $4, $5)
-		ON CONFLICT (space_id, customer_id, owner_id) DO UPDATE SET space_title = EXCLUDED.space_title, space_slug = EXCLUDED.space_slug
-		RETURNING `+conversationColumns, c.SpaceID, c.SpaceTitle, c.SpaceSlug, c.CustomerID, c.OwnerID))
+		INSERT INTO conversations AS c (space_id, space_title, space_slug, customer_id, owner_id, host_display_name) VALUES ($1, $2, $3, $4, $5, $6)
+		ON CONFLICT (space_id, customer_id, owner_id) DO UPDATE SET space_title = EXCLUDED.space_title, space_slug = EXCLUDED.space_slug,
+		  host_display_name = EXCLUDED.host_display_name
+		RETURNING `+conversationColumns, c.SpaceID, c.SpaceTitle, c.SpaceSlug, c.CustomerID, c.OwnerID, c.HostDisplayName))
 }
 
 func (r *Inbox) Conversation(ctx context.Context, id string) (models.Conversation, error) {
@@ -93,7 +94,7 @@ func (r *Inbox) Conversation(ctx context.Context, id string) (models.Conversatio
 // Conversations: thread yang belum ada pesannya hanya terlihat oleh customer yang membukanya.
 func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.ConversationView, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT `+conversationColumns+`, u.full_name, u.avatar_url, u.is_active, COALESCE(m.body, ''), c.last_message_at,
+		SELECT `+conversationColumns+`, u.full_name, u.role, u.customer_display_name, u.owner_display_name, u.avatar_url, u.is_active, COALESCE(m.body, ''), c.last_message_at,
 		       (SELECT count(*) FROM messages x WHERE x.conversation_id = c.id AND x.sender_id <> $1 AND NOT x.is_read)
 		FROM conversations c
 		JOIN users u ON u.id = CASE WHEN c.customer_id = $1 THEN c.owner_id ELSE c.customer_id END
@@ -105,8 +106,16 @@ func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.Conv
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (v models.ConversationView, err error) {
-		err = row.Scan(&v.ID, &v.SpaceID, &v.SpaceTitle, &v.SpaceSlug, &v.CustomerID, &v.OwnerID,
-			&v.OtherName, &v.OtherAvatarURL, &v.OtherActive, &v.LastMessage, &v.LastMessageAt, &v.UnreadCount)
+		var other models.User
+		err = row.Scan(&v.ID, &v.SpaceID, &v.SpaceTitle, &v.SpaceSlug, &v.CustomerID, &v.OwnerID, &v.HostDisplayName,
+			&other.FullName, &other.Role, &other.CustomerDisplayName, &other.OwnerDisplayName, &other.AvatarURL,
+			&v.OtherActive, &v.LastMessage, &v.LastMessageAt, &v.UnreadCount)
+		v.OtherAvatarURL = other.PublicAvatar()
+		if v.OwnerID == userID {
+			v.OtherName = other.PublicName()
+		} else {
+			v.OtherName = other.HostName(v.HostDisplayName)
+		}
 		return v, err
 	})
 }
