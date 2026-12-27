@@ -52,6 +52,12 @@ func logFilter(c *gin.Context, timezone string) (f services.LogFilter, problem s
 	} else if !slices.Contains([]string{"ERROR", "WARN", "INFO"}, f.Level) {
 		return f, "level harus ALL, ERROR, WARN, atau INFO"
 	}
+	if s := c.DefaultQuery("service", "all"); s != "all" {
+		if !slices.Contains(services.LogServices, s) {
+			return f, "service harus all, " + strings.Join(services.LogServices, ", ")
+		}
+		f.Service = s
+	}
 	if utf8.RuneCountInString(f.Query) > maxLogQuery {
 		return f, "q maksimal 100 karakter"
 	}

@@ -26,6 +26,8 @@ test("menampilkan log, detail, dan stack trace tanpa tombol yang mengubah log", 
   expect(panic).toHaveTextContent("POST /api/v1/bookings 500");
   expect(within(panic).getByText("ERROR")).toHaveClass("badge-danger");
   expect(within(warn).getByText("WARN")).toHaveClass("badge-warning");
+  expect(within(panic).getByText("booking-service")).toHaveClass("badge-shape", "bg-fuchsia-500/15");
+  expect(within(warn).getByText("auth-service")).toHaveClass("bg-violet-500/15");
   expect(warn).toHaveTextContent("consumer RabbitMQ terputus");
 
   expect(screen.queryByText("goroutine 1 [running]")).not.toBeInTheDocument();
@@ -41,12 +43,15 @@ test("level, pencarian, dan tanggal dikirim sebagai filter", async () => {
   const fetchMock = stubApi({ "GET /admin/logs": [] });
   render(<SystemLogs />);
   expect(await screen.findByText("Tidak ada log yang cocok.")).toBeInTheDocument();
-  expect(urls(fetchMock)).toEqual(["level=ERROR"]);
+  expect(urls(fetchMock)).toEqual(["service=all&level=ERROR"]);
 
   fireEvent.click(within(screen.getByRole("group", { name: "Level" })).getByRole("button", { name: "Semua" }));
+  const services = within(screen.getByRole("group", { name: "Service" }));
+  expect(services.getAllByRole("button").map((b) => b.textContent)).toEqual(["Semua", "api-gateway", "auth-service", "space-service", "booking-service"]);
+  fireEvent.click(services.getByRole("button", { name: "booking-service" }));
   fireEvent.change(screen.getByLabelText("Tanggal"), { target: { value: "2026-12-27" } });
   fireEvent.change(screen.getByRole("searchbox", { name: "Cari log" }), { target: { value: "REQ77" } });
-  await waitFor(() => expect(urls(fetchMock).at(-1)).toBe("level=ALL&q=REQ77&date=2026-12-27"));
+  await waitFor(() => expect(urls(fetchMock).at(-1)).toBe("service=booking-service&level=ALL&q=REQ77&date=2026-12-27"));
 
   const before = fetchMock.mock.calls.length;
   fireEvent.click(screen.getByRole("button", { name: "Refresh" }));

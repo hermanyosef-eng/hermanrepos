@@ -19,17 +19,17 @@ import (
 // maxLogBytes di atas ukuran rotasi (10 MB), untuk menahan arsip yang rusak.
 const maxLogBytes = 32 << 20
 
-// logServices adalah daftar tetap, jadi tidak ada bagian path yang berasal dari request.
-var logServices = []string{"api-gateway", "auth-service", "space-service", "booking-service", "payment-mock-service"}
+// LogServices adalah daftar tetap, jadi tidak ada bagian path yang berasal dari request.
+var LogServices = []string{"api-gateway", "auth-service", "space-service", "booking-service"}
 
-// Logs membaca file log semua service. Tidak ada fungsi untuk mengubah atau menghapusnya.
+// Logs membaca file log service di LogServices. Tidak ada fungsi untuk mengubah atau menghapusnya.
 type Logs struct{ dir string }
 
 func NewLogs(dir string) *Logs { return &Logs{dir} }
 
-// LogFilter: Level kosong berarti semua. From dan To nol berarti log terbaru saja, tanpa arsip lama.
+// LogFilter: Service dan Level kosong berarti semua. From dan To nol berarti log terbaru saja, tanpa arsip lama.
 type LogFilter struct {
-	Level, Query string
+	Service, Level, Query string
 	From, To     time.Time
 	Limit        int
 }
@@ -47,8 +47,11 @@ type logLine struct {
 func (l *Logs) Find(f LogFilter) ([]json.RawMessage, error) {
 	f.Query = strings.ToLower(f.Query)
 	var found []logLine
-	for _, service := range logServices {
-		lines, err := l.search(filepath.Join(l.dir, service), f)
+	for _, service := range LogServices {
+		if f.Service != "" && f.Service != service {
+			continue
+		}
+		lines, err := l.search(service, f)
 		if err != nil {
 			return nil, err
 		}
@@ -62,9 +65,9 @@ func (l *Logs) Find(f LogFilter) ([]json.RawMessage, error) {
 	return out, nil
 }
 
-// search membaca app.log lalu arsipnya, dari yang terbaru, sampai Limit terpenuhi.
-func (l *Logs) search(dir string, f LogFilter) (found []logLine, err error) {
-	for _, path := range logFiles(dir, f.From) {
+// search membaca file log sebuah service lalu arsipnya, dari yang terbaru, sampai Limit terpenuhi.
+func (l *Logs) search(service string, f LogFilter) (found []logLine, err error) {
+	for _, path := range logFiles(l.dir, service, f.From) {
 		content, err := readLog(path)
 		if errors.Is(err, fs.ErrNotExist) { // Service belum pernah jalan, atau filenya baru saja dirotasi.
 			continue
@@ -97,16 +100,16 @@ func (l *Logs) search(dir string, f LogFilter) (found []logLine, err error) {
 	return found, nil
 }
 
-// logFiles mengurutkan app.log dan arsipnya dari yang terbaru. Nama arsip memuat waktu rotasinya (app-2026-12-27T03-04-05.000.log.gz),
+// logFiles mengurutkan file log sebuah service dan arsipnya dari yang terbaru. Nama arsip memuat waktu rotasinya (auth-service-2026-12-27T03-04-05.000.log.gz),
 // jadi arsip yang ditutup sebelum from tidak perlu dibuka. Tanpa from, hanya arsip terbaru yang ikut dibaca.
-func logFiles(dir string, from time.Time) []string {
-	files := []string{filepath.Join(dir, logger.FileName)}
-	backups, _ := filepath.Glob(filepath.Join(dir, "app-*.log*"))
+func logFiles(dir, service string, from time.Time) []string {
+	files := []string{filepath.Join(dir, logger.FileName(service))}
+	backups, _ := filepath.Glob(filepath.Join(dir, service+"-*.log*"))
 	slices.Sort(backups)
 	slices.Reverse(backups)
 	last := ""
 	for _, path := range backups {
-		stamp := strings.TrimSuffix(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(path), "app-"), ".gz"), ".log")
+		stamp := strings.TrimSuffix(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(path), service+"-"), ".gz"), ".log")
 		rotated, err := time.Parse("2006-01-02T15-04-05.000", stamp)
 		if err != nil || rotated.Before(from) {
 			continue

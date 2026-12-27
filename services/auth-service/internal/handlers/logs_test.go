@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,7 +23,9 @@ import (
 
 func TestAdminLogs(t *testing.T) {
 	dir := t.TempDir()
+	service := ""
 	line := func(at, level, msg, extra string) string {
+		extra = fmt.Sprintf(`,"service":%q`, service) + extra
 		return fmt.Sprintf(`{"time":"2026-12-%sZ","level":%q,"msg":%q%s}`+"\n", at, level, msg, extra)
 	}
 	write := func(path, content string) {
@@ -37,12 +40,14 @@ func TestAdminLogs(t *testing.T) {
 		}
 		require.NoError(t, os.WriteFile(path, []byte(content), 0o600))
 	}
-	write("booking-service/app.log", line("27T01:00:00", "ERROR", "b1", `,"error":"Deadlock detected","path":"/api/v1/bookings"`)+
+	service = "booking-service"
+	write("booking-service.log", line("27T01:00:00", "ERROR", "b1", `,"error":"Deadlock detected","path":"/api/v1/bookings"`)+
 		line("27T02:00:00", "WARN", "b2", `,"request_id":"REQ-77"`)+line("27T04:00:00", "ERROR", "b3", "")+"baris rusak\n")
-	write("api-gateway/app.log", line("27T03:00:00", "ERROR", "g1", `,"path":"/api/v1/spaces"`)+line("27T05:00:00", "INFO", "g2", ""))
-	write("api-gateway/app-2026-12-26T20-00-00.000.log.gz", line("26T16:30:00", "ERROR", "lama1", "")+line("26T17:30:00", "ERROR", "lama2", ""))
-	write("api-gateway/app-2026-12-25T00-00-00.000.log.gz", line("24T10:00:00", "ERROR", "arsip", ""))
-	write("rahasia/app.log", line("27T09:00:00", "ERROR", "di luar daftar service", ""))
+	service = "api-gateway"
+	write("api-gateway.log", line("27T03:00:00", "ERROR", "g1", `,"path":"/api/v1/spaces"`)+line("27T05:00:00", "INFO", "g2", ""))
+	write("api-gateway-2026-12-26T20-00-00.000.log.gz", line("26T16:30:00", "ERROR", "lama1", "")+line("26T17:30:00", "ERROR", "lama2", ""))
+	write("api-gateway-2026-12-25T00-00-00.000.log.gz", line("24T10:00:00", "ERROR", "arsip", ""))
+	write("rahasia.log", line("27T09:00:00", "ERROR", "di luar daftar service", ""))
 
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
@@ -53,6 +58,11 @@ func TestAdminLogs(t *testing.T) {
 		w := httptest.NewRecorder()
 		r.ServeHTTP(w, req)
 		return w
+	}
+	req := func(query string) url.Values {
+		v, err := url.ParseQuery(strings.TrimPrefix(query, "?"))
+		require.NoError(t, err)
+		return v
 	}
 	admin := bearer(t, superID, models.RoleSuperadmin)
 	for query, want := range map[string]string{
@@ -68,22 +78,30 @@ func TestAdminLogs(t *testing.T) {
 		"?date=2026-12-27":              "b3 g1 b1 lama2", // hari di Jakarta: 26 Des 17.00 sampai 27 Des 17.00 UTC
 		"?date=2026-12-24":              "arsip",
 		"?date=2026-12-20":              "",
-		"?service=rahasia&file=../../x": "b3 g1 b1 lama2 lama1", // parameter lain diabaikan
+		"?file=../../x":                 "b3 g1 b1 lama2 lama1", // parameter lain diabaikan
+		"?service=all":                  "b3 g1 b1 lama2 lama1",
+		"?service=booking-service":      "b3 b1",
+		"?service=api-gateway&level=ALL": "g2 g1 lama2 lama1",
+		"?service=space-service":        "", // belum punya file
 	} {
 		w := do(http.MethodGet, query, admin)
 		require.Equal(t, http.StatusOK, w.Code, query)
 		var body struct {
-			Data []struct{ Msg string }
+			Data []struct{ Msg, Service string }
 		}
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body), query)
 		var got []string
 		for _, e := range body.Data {
 			got = append(got, e.Msg)
+			if want := req(query).Get("service"); want != "" && want != "all" {
+				assert.Equal(t, want, e.Service, query)
+			}
+			assert.NotEmpty(t, e.Service)
 		}
 		assert.Equal(t, want, strings.Join(got, " "), query)
 	}
 	assert.Contains(t, do(http.MethodGet, "?q=tidakada", admin).Body.String(), `"data":[]`)
-	for _, q := range []string{"?level=FATAL", "?date=../../etc/passwd", "?date=27-12-2026", "?limit=0", "?limit=x", "?q=" + strings.Repeat("a", 101)} {
+	for _, q := range []string{"?level=FATAL", "?service=rahasia", "?service=../auth-service", "?service=payment-mock-service", "?date=../../etc/passwd", "?date=27-12-2026", "?limit=0", "?limit=x", "?q=" + strings.Repeat("a", 101)} {
 		assert.Equal(t, http.StatusBadRequest, do(http.MethodGet, q, admin).Code, q)
 	}
 
@@ -100,6 +118,6 @@ func TestAdminLogs(t *testing.T) {
 			assert.Equal(t, http.StatusNotFound, do(m, "", auth).Code, m)
 		}
 	}
-	_, err := os.Stat(filepath.Join(dir, "booking-service", "app.log"))
+	_, err := os.Stat(filepath.Join(dir, "booking-service.log"))
 	assert.NoError(t, err)
 }

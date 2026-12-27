@@ -16,13 +16,12 @@ import (
 )
 
 const (
-	FileName   = "app.log"
 	maxSizeMB  = 10
 	maxBackups = 7
 	hidden     = "[REDACTED]"
 )
 
-// Dir adalah folder berisi satu subfolder per service, supaya rotasi satu service tidak merusak file service lain.
+// Dir adalah folder bersama semua service. Tiap service hanya menulis filenya sendiri, supaya rotasinya tidak saling merusak.
 func Dir() string {
 	if d := os.Getenv("LOG_DIR"); d != "" {
 		return d
@@ -30,12 +29,15 @@ func Dir() string {
 	return "logs"
 }
 
-// Setup memasang logger bawaan. LOG_LEVEL: debug, info (bawaan), warn, error.
+// FileName adalah nama file log sebuah service. Arsipnya bernama <service>-<waktu rotasi>.log.gz.
+func FileName(service string) string { return service + ".log" }
+
+// Setup memasang logger bawaan; service tercantum di setiap baris dan menjadi nama filenya. LOG_LEVEL: debug, info (bawaan), warn, error.
 // Kalau filenya tidak bisa ditulis, service tetap berjalan dan log hanya ke stdout.
 func Setup(service string) {
 	var level slog.Level
 	_ = level.UnmarshalText([]byte(os.Getenv("LOG_LEVEL")))
-	file, err := openFile(filepath.Join(Dir(), service))
+	file, err := openFile(Dir(), service)
 	if err != nil {
 		slog.SetDefault(New(os.Stdout, service, level))
 		slog.Warn("file log tidak bisa ditulis, log hanya ke stdout", "error", err)
@@ -44,11 +46,11 @@ func Setup(service string) {
 	slog.SetDefault(New(io.MultiWriter(os.Stdout, file), service, level))
 }
 
-func openFile(dir string) (io.WriteCloser, error) {
+func openFile(dir, service string) (io.WriteCloser, error) {
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return nil, err
 	}
-	path := filepath.Join(dir, FileName)
+	path := filepath.Join(dir, FileName(service))
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	if err != nil {
 		return nil, err

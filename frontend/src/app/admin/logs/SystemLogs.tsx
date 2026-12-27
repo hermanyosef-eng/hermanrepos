@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleAlert, Info, LayoutGrid, LockKeyhole, RefreshCw, TriangleAlert } from "lucide-react";
+import { CalendarCheck, ChevronDown, CircleAlert, House, Info, LayoutGrid, LockKeyhole, RefreshCw, Router, TriangleAlert, UserLock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FormError } from "@/components/FormError";
@@ -17,7 +17,7 @@ export interface LogEntry {
   time: string;
   level: string;
   msg: string;
-  service?: string;
+  service: string;
   request_id?: string;
   method?: string;
   path?: string;
@@ -36,6 +36,19 @@ const LEVELS = [
   { value: "WARN", icon: TriangleAlert },
   { value: "INFO", icon: Info },
 ] as const;
+const SERVICES = [
+  { value: "all", icon: LayoutGrid },
+  { value: "api-gateway", icon: Router },
+  { value: "auth-service", icon: UserLock },
+  { value: "space-service", icon: House },
+  { value: "booking-service", icon: CalendarCheck },
+] as const;
+// Sengaja bukan merah, amber, atau biru, yang sudah berarti level.
+const SERVICE_BADGE: Record<string, string> = {
+  "auth-service": "badge-shape bg-violet-500/15 text-violet-800 dark:text-violet-300",
+  "space-service": "badge-shape bg-teal-500/15 text-teal-800 dark:text-teal-300",
+  "booking-service": "badge-shape bg-fuchsia-500/15 text-fuchsia-800 dark:text-fuchsia-300",
+};
 const BADGE: Record<string, string> = { ERROR: "badge-danger", WARN: "badge-warning", INFO: "badge-info" };
 
 export function SystemLogs() {
@@ -46,6 +59,7 @@ export function SystemLogs() {
 function Content() {
   const t = useTranslations();
   const [logs, setLogs] = useState<LogEntry[] | null>(null);
+  const [service, setService] = useState("all");
   const [level, setLevel] = useState("ERROR");
   const [query, setQuery] = useState("");
   const [date, setDate] = useState("");
@@ -55,11 +69,11 @@ function Content() {
 
   const load = useCallback(async () => {
     const request = ++latest.current;
-    const params = new URLSearchParams({ level, ...(query && { q: query }), ...(date && { date }) });
+    const params = new URLSearchParams({ service, level, ...(query && { q: query }), ...(date && { date }) });
     const found = await api<LogEntry[]>(`/admin/logs?${params}`);
     // Jawaban filter lama yang datang terlambat tidak menimpa filter yang sedang dipilih.
     if (request === latest.current) setLogs(found);
-  }, [level, query, date]);
+  }, [service, level, query, date]);
   const { error, run } = useAdminActions(load);
 
   useEffect(() => {
@@ -84,8 +98,13 @@ function Content() {
       </p>
       <section className="glass-panel grid grid-cols-1 gap-4 p-5 sm:p-6">
         <SearchField label={t("logs.search")} placeholder={t("logs.searchHint")} onSearch={setQuery} />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{t("metrics.service")}</p>
+          <Pills label={t("metrics.service")} items={SERVICES.map(({ value, icon }) => ({ value, label: value === "all" ? t("common.all") : value, icon }))} value={service} onChange={setService} />
+        </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-full min-w-0">
+            <p className="text-sm font-semibold">{t("logs.level")}</p>
             <Pills label={t("logs.level")} items={LEVELS.map(({ value, icon }) => ({ value, label: value === "ALL" ? t("common.all") : value, icon }))} value={level} onChange={setLevel} />
           </div>
           <div className="flex flex-wrap items-end gap-2">
@@ -147,8 +166,8 @@ function Row({ entry }: { entry: LogEntry }) {
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-600 tabular-nums dark:text-zinc-300">
             <span className={BADGE[entry.level] ?? "badge"}>{entry.level}</span>
+            <span className={SERVICE_BADGE[entry.service] ?? "badge"}>{entry.service}</span>
             <time dateTime={entry.time}>{f.logTime(entry.time)}</time>
-            <span>{entry.service}</span>
           </span>
           {/* Isi log selalu kiri ke kanan, juga di bahasa Arab. */}
           <span dir="ltr" className="font-semibold wrap-anywhere rtl:text-right">
