@@ -205,8 +205,10 @@
     "sort-price_desc": "السعر: من الأعلى إلى الأقل",
     "sort-capacity_asc": "السعة: الأصغر أولًا",
     "sort-capacity_desc": "السعة: الأكبر أولًا",
+    "sort-rating_desc": "الأعلى تقييمًا",
     "minDuration": "أقل مدة",
     "minCapacity": "أقل سعة",
+    "minRating": "أقل تقييم",
     "minPrice": "أقل سعر ({currency}/ساعة)",
     "maxPrice": "أعلى سعر ({currency}/ساعة)",
     "priceOrder": "أعلى سعر أصغر من أقل سعر.",
@@ -1688,7 +1690,8 @@
     "editReplyAria": "تعديل ردك على {name}",
     "replyLabel": "ردك على {name}",
     "saveReply": "نشر الرد",
-    "replySaved": "نُشر الرد."
+    "replySaved": "نُشر الرد.",
+    "new": "جديد"
   },
   "careers": {
     "title": "الوظائف",

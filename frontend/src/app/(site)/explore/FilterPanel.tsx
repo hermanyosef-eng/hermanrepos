@@ -1,13 +1,17 @@
+import { LayoutGrid, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
-import { MAX_CAPACITY, MAX_DURATION, type Filters } from "@/lib/exploreFilters";
+import { Pills } from "@/components/Pills";
+import { MAX_CAPACITY, MAX_DURATION, RATINGS, type Filters } from "@/lib/exploreFilters";
+import { useFormat } from "@/lib/format";
 import { SYMBOL, type Currency } from "@/lib/money";
 import { PriceInput } from "./PriceInput";
 
 export function FilterPanel({ filters, currency, onChange }: { filters: Filters; currency: Currency; onChange: (patch: Partial<Filters>) => void }) {
   const t = useTranslations();
+  const f = useFormat();
   const warning = useId();
-  const { min_duration, min_capacity, min_price, max_price } = filters;
+  const { min_duration, min_capacity, min_rating, min_price, max_price } = filters;
   const swapped = max_price > 0 && max_price < min_price;
   const atLeast = (value: string) => t("explore.atLeast", { value });
   const symbol = SYMBOL[currency];
@@ -42,6 +46,16 @@ export function FilterPanel({ filters, currency, onChange }: { filters: Filters;
           {t("explore.priceOrder")}
         </p>
       )}
+      {/* Jarak bawah bawaan Pills untuk bayangannya sudah ditutup padding panel. */}
+      <div className="-mb-4 min-w-0 sm:col-span-full">
+        <p className="field-label">{t("explore.minRating")}</p>
+        <Pills
+          label={t("explore.minRating")}
+          items={[{ value: "0", label: t("common.all"), icon: LayoutGrid }, ...RATINGS.map((r) => ({ value: String(r), label: `${f.number(r)}+`, icon: Star, text: "fill-amber-400 text-amber-500" }))]}
+          value={String(min_rating)}
+          onChange={(r) => onChange({ min_rating: Number(r) })}
+        />
+      </div>
     </div>
   );
 }

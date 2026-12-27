@@ -205,8 +205,10 @@
     "sort-price_desc": "Preis absteigend",
     "sort-capacity_asc": "Kapazität aufsteigend",
     "sort-capacity_desc": "Kapazität absteigend",
+    "sort-rating_desc": "Beste Bewertung",
     "minDuration": "Mindestdauer",
     "minCapacity": "Mindestkapazität",
+    "minRating": "Mindestbewertung",
     "minPrice": "Mindestpreis ({currency}/Std.)",
     "maxPrice": "Höchstpreis ({currency}/Std.)",
     "priceOrder": "Der Höchstpreis liegt unter dem Mindestpreis.",
@@ -1688,7 +1690,8 @@
     "editReplyAria": "Antwort an {name} bearbeiten",
     "replyLabel": "Deine Antwort an {name}",
     "saveReply": "Antwort posten",
-    "replySaved": "Antwort ist online."
+    "replySaved": "Antwort ist online.",
+    "new": "Neu"
   },
   "careers": {
     "title": "Karriere",

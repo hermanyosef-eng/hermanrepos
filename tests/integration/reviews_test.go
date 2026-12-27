@@ -4,6 +4,7 @@ package integration
 
 import (
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -188,6 +189,60 @@ func TestUlasanTerverifikasi(t *testing.T) {
 	assert.Equal(t, totals{3 * share(1), share(1)}, get[struct {
 		Totals []totals `json:"totals"`
 	}](t, "/owner/finance", owner.Token).Totals[0])
+}
+
+// Rating di daftar space dibulatkan satu desimal, dan filter serta urutannya memakai angka yang sama.
+func TestRatingDiDaftarSpace(t *testing.T) {
+	owner := register(t, "PROVIDER")
+	conn, err := pgx.Connect(t.Context(), schemaDSN("space"))
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	const city = "Kota Uji Rating"
+	names := map[string]string{}
+	for _, r := range []struct {
+		name  string
+		avg   float64
+		count int
+	}{{"4,84 sedikit", 4.84, 2}, {"baru", 0, 0}, {"4,46", 4.46, 9}, {"4,8 banyak", 4.80, 12}, {"3,9", 3.94, 30}, {"4", 4, 1}} {
+		s := newSpace(t, owner, 0, map[string]any{"location_city": city})
+		_, err := conn.Exec(t.Context(), `UPDATE spaces SET avg_rating = $2, review_count = $3 WHERE id = $1`, s.ID, r.avg, r.count)
+		require.NoError(t, err)
+		names[s.ID] = r.name
+	}
+	type item struct {
+		ID     string
+		Avg    *float64 `json:"avg_rating"`
+		Review *int     `json:"review_count"`
+	}
+	search := func(query string) (got []string, items []item) {
+		items = get[[]item](t, "/spaces?city="+url.QueryEscape(city)+query, "")
+		for _, s := range items {
+			got = append(got, names[s.ID])
+		}
+		return got, items
+	}
+	sorted, items := search("&sort=rating_desc")
+	assert.Equal(t, []string{"4,8 banyak", "4,84 sedikit", "4,46", "4", "3,9", "baru"}, sorted)
+	for i, want := range []struct {
+		avg   float64
+		count int
+	}{{4.8, 12}, {4.8, 2}, {4.5, 9}, {4, 1}, {3.9, 30}, {0, 0}} {
+		require.NotNil(t, items[i].Avg)
+		require.NotNil(t, items[i].Review)
+		assert.Equal(t, want.avg, *items[i].Avg)
+		assert.Equal(t, want.count, *items[i].Review)
+	}
+	for query, want := range map[string][]string{
+		"&min_rating=4":   sorted[:4],
+		"&min_rating=4.5": sorted[:3],
+		"&min_rating=5":   nil,
+		"&min_rating=0":   sorted,
+	} {
+		got, _ := search("&sort=rating_desc" + query)
+		assert.Equal(t, want, got, query)
+	}
+	_, err = conn.Exec(t.Context(), `UPDATE spaces SET avg_rating = 0, review_count = 0 WHERE provider_id = $1`, owner.User.ID)
+	require.NoError(t, err)
 }
 
 // Highlight di halaman utama berisi space dengan rating tertinggi, paling banyak tiga, tanpa space yang belum diulas.

@@ -1,6 +1,8 @@
 import type { City } from "./types";
 
-export const SORTS = ["newest", "price_asc", "price_desc", "capacity_asc", "capacity_desc"] as const;
+export const SORTS = ["newest", "price_asc", "price_desc", "capacity_asc", "capacity_desc", "rating_desc"] as const;
+/** Pilihan rating minimum. */
+export const RATINGS = [4, 4.5];
 export type Sort = (typeof SORTS)[number];
 
 /** Nama kuncinya sama dengan parameter GET /spaces dan alamat halaman Explore. Nol atau kosong berarti tidak disaring. */
@@ -12,10 +14,11 @@ export interface Filters {
   max_price: number;
   min_duration: number;
   min_capacity: number;
+  min_rating: number;
   sort: Sort;
 }
 
-export const EMPTY_FILTERS: Filters = { q: "", category: "", city: "", min_price: 0, max_price: 0, min_duration: 0, min_capacity: 0, sort: "newest" };
+export const EMPTY_FILTERS: Filters = { q: "", category: "", city: "", min_price: 0, max_price: 0, min_duration: 0, min_capacity: 0, min_rating: 0, sort: "newest" };
 
 const KEYS = Object.keys(EMPTY_FILTERS) as (keyof Filters)[];
 
@@ -39,6 +42,7 @@ export function fromParams(params: Record<string, string | string[] | undefined>
     max_price: number("max_price", MAX_PRICE),
     min_duration: number("min_duration", MAX_DURATION),
     min_capacity: number("min_capacity", MAX_CAPACITY),
+    min_rating: RATINGS.find((r) => String(r) === text("min_rating")) ?? 0,
     sort: SORTS.find((s) => s === text("sort")) ?? "newest",
   };
 }

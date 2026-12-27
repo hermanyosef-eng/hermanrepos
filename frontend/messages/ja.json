@@ -205,8 +205,10 @@
     "sort-price_desc": "料金の高い順",
     "sort-capacity_asc": "定員の少ない順",
     "sort-capacity_desc": "定員の多い順",
+    "sort-rating_desc": "評価の高い順",
     "minDuration": "最短利用時間",
     "minCapacity": "最低定員",
+    "minRating": "最低評価",
     "minPrice": "最低料金（{currency}/時間）",
     "maxPrice": "最高料金（{currency}/時間）",
     "priceOrder": "最高料金が最低料金を下回っています。",
@@ -1688,7 +1690,8 @@
     "editReplyAria": "{name}さんへの返信を編集",
     "replyLabel": "{name}さんへの返信",
     "saveReply": "返信を投稿",
-    "replySaved": "返信を投稿しました。"
+    "replySaved": "返信を投稿しました。",
+    "new": "新着"
   },
   "careers": {
     "title": "採用情報",
