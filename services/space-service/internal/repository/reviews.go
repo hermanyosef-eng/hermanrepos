@@ -49,8 +49,8 @@ func (r *Repo) OwnerReviews(ctx context.Context, ownerID string, page int) (mode
 	return r.reviewPage(ctx, `WHERE s.provider_id = $1`, ownerID, page)
 }
 
-// CreateReview menyimpan ulasan dan menghitung ulang rating space dalam satu transaksi. Baris space dikunci dulu, jadi dua ulasan yang
-// datang bersamaan tidak saling menimpa hasil hitungannya. ErrDuplicate berarti bookingnya sudah diulas.
+// CreateReview menyimpan ulasan. Rating space dihitung ulang trigger space_reviews_rating di transaksi yang sama.
+// ErrDuplicate berarti bookingnya sudah diulas.
 func (r *Repo) CreateReview(ctx context.Context, b models.BookingRef, in models.ReviewInput) (v models.Review, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `SELECT 1 FROM spaces WHERE id = $1 FOR UPDATE`, b.SpaceID)
@@ -64,10 +64,6 @@ func (r *Repo) CreateReview(ctx context.Context, b models.BookingRef, in models.
 		if err := tx.QueryRow(ctx, `INSERT INTO space_reviews (booking_id, space_id, room_id, user_id, rating, comment, photo_urls)
 			VALUES ($1, $2, (SELECT id FROM rooms WHERE id = $3 AND space_id = $2), $4, $5, $6, $7) RETURNING id::text`,
 			b.ID, b.SpaceID, b.RoomID, b.RenterID, in.Rating, in.Comment, in.PhotoURLs).Scan(&id); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `UPDATE spaces SET (avg_rating, review_count) =
-			(SELECT COALESCE(round(avg(rating), 2), 0), count(*) FROM space_reviews WHERE space_id = $1) WHERE id = $1`, b.SpaceID); err != nil {
 			return err
 		}
 		rows, err := tx.Query(ctx, selectReview+`WHERE v.id = $1`, id)

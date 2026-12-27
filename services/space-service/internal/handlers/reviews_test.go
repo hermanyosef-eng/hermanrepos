@@ -76,6 +76,16 @@ func (m *memReviews) ReplyReview(_ context.Context, id, owner, text string) (mod
 }
 func (m *memReviews) ReviewedBookings(context.Context, string) ([]string, error) { return nil, nil }
 
+// ratedCatalog membaca space yang sama dengan memReviews, supaya GET /spaces memperlihatkan rating terbarunya.
+type ratedCatalog struct {
+	*memSpaces
+	reviews *memReviews
+}
+
+func (c ratedCatalog) Search(context.Context, repository.Filter) ([]models.Space, error) {
+	return []models.Space{c.reviews.space}, nil
+}
+
 type memBookings map[string]models.BookingRef
 
 func (m memBookings) Get(_ context.Context, id string) (models.BookingRef, error) {
@@ -107,8 +117,24 @@ func newReviewApp(t *testing.T) *reviewApp {
 		bookings[id] = models.BookingRef{ID: id, SpaceID: ratedID, RoomID: ratedID, RenterID: "u-customer", Status: status}
 	}
 	bookings[alienID] = models.BookingRef{ID: alienID, SpaceID: ratedID, RoomID: ratedID, RenterID: "u-lain", Status: "COMPLETED"}
+	CatalogRoutes(a.r, ratedCatalog{&memSpaces{}, a.reviews}, nil, noOwners{})
 	ReviewRoutes(a.r, a.reviews, bookings, fakeNames{}, services.NewUploads(files, bannerAPI), pageSecret)
 	return a
+}
+
+// write mengirim ulasan untuk booking. fields adalah isi JSON selain booking_id.
+func (a *reviewApp) write(booking, role, fields string) *httptest.ResponseRecorder {
+	return a.call(http.MethodPost, "/spaces/"+ratedID+"/reviews", role, `{"booking_id":"`+booking+`",`+fields+`}`)
+}
+
+// listed adalah rating space di GET /spaces.
+func (a *reviewApp) listed() (avg float64, count int) {
+	a.t.Helper()
+	w := a.call(http.MethodGet, "/spaces", "", "")
+	require.Equal(a.t, 200, w.Code, w.Body.String())
+	list := decodeData[[]models.Space](a.t, w)
+	require.Len(a.t, list, 1)
+	return list[0].AvgRating, list[0].ReviewCount
 }
 
 func (a *reviewApp) photo(booking string, content []byte) *httptest.ResponseRecorder {
@@ -134,7 +160,7 @@ func errorCode(t *testing.T, w *httptest.ResponseRecorder) string {
 }
 
 func TestUlasanHanyaUntukBookingSelesaiMilikSendiri(t *testing.T) {
-	const good = `{"rating":5,"comment":"Akustiknya bagus"}`
+	const good = `"rating":5,"comment":"Akustiknya bagus"`
 	for _, tc := range []struct {
 		name, id, role, body string
 		want                 int
@@ -144,18 +170,20 @@ func TestUlasanHanyaUntukBookingSelesaiMilikSendiri(t *testing.T) {
 		{"milik orang lain", alienID, "customer", good, 404, "NOT_FOUND"},
 		{"pemilik space", doneID, "spaceowner", good, 404, "NOT_FOUND"},
 		{"booking tidak ada", ratedID, "customer", good, 404, "NOT_FOUND"},
-		{"bukan UUID", "abc", "customer", good, 404, "NOT_FOUND"},
+		{"tanpa booking_id", "", "customer", good, 400, "VALIDATION"},
 		{"tanpa login", doneID, "", good, 401, "UNAUTHORIZED"},
-		{"rating 0", doneID, "customer", `{"rating":0,"comment":"x"}`, 422, "VALIDATION"},
-		{"rating 6", doneID, "customer", `{"rating":6,"comment":"x"}`, 422, "VALIDATION"},
-		{"rating pecahan", doneID, "customer", `{"rating":4.5,"comment":"x"}`, 400, "INVALID_JSON"},
-		{"komentar kosong", doneID, "customer", `{"rating":5,"comment":"  "}`, 422, "VALIDATION"},
-		{"empat foto", doneID, "customer", `{"rating":5,"comment":"x","photo_urls":["a","b","c","d"]}`, 422, "VALIDATION"},
-		{"foto dari luar", doneID, "customer", `{"rating":5,"comment":"x","photo_urls":["https://jahat.test/a.png"]}`, 422, "REVIEW_PHOTO_INVALID"},
+		{"tanpa rating", doneID, "customer", `"comment":"x"`, 400, "VALIDATION"},
+		{"rating null", doneID, "customer", `"rating":null,"comment":"x"`, 400, "VALIDATION"},
+		{"rating 0", doneID, "customer", `"rating":0,"comment":"x"`, 400, "VALIDATION"},
+		{"rating 6", doneID, "customer", `"rating":6,"comment":"x"`, 400, "VALIDATION"},
+		{"rating pecahan", doneID, "customer", `"rating":4.5,"comment":"x"`, 400, "INVALID_JSON"},
+		{"komentar kosong", doneID, "customer", `"rating":5,"comment":"  "`, 400, "VALIDATION"},
+		{"empat foto", doneID, "customer", `"rating":5,"comment":"x","photo_urls":["a","b","c","d"]`, 400, "VALIDATION"},
+		{"foto dari luar", doneID, "customer", `"rating":5,"comment":"x","photo_urls":["https://jahat.test/a.png"]`, 422, "REVIEW_PHOTO_INVALID"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			a := newReviewApp(t)
-			w := a.call(http.MethodPost, "/bookings/"+tc.id+"/review", tc.role, tc.body)
+			w := a.write(tc.id, tc.role, tc.body)
 			assert.Equal(t, tc.want, w.Code, w.Body.String())
 			assert.Equal(t, tc.code, errorCode(t, w))
 			assert.Empty(t, a.reviews.list)
@@ -164,25 +192,39 @@ func TestUlasanHanyaUntukBookingSelesaiMilikSendiri(t *testing.T) {
 	}
 }
 
+func TestUlasanDiSpaceLainDitolak(t *testing.T) {
+	a := newReviewApp(t)
+	body := `{"booking_id":"` + doneID + `","rating":5,"comment":"Bagus"}`
+	for _, path := range []string{"/spaces/" + alienID + "/reviews", "/spaces/bukan-uuid/reviews"} {
+		assert.Equal(t, 404, a.call(http.MethodPost, path, "customer", body).Code, path)
+	}
+	assert.Empty(t, a.reviews.list)
+}
+
 func TestUlasanMemperbaruiRatingSpace(t *testing.T) {
 	a := newReviewApp(t)
 	photo := a.photo(doneID, pngOf(t, 4, 3))
 	require.Equal(t, 201, photo.Code, photo.Body.String())
 	url := decodeData[services.UploadedImage](t, photo).ImageURL
 
-	w := a.call(http.MethodPost, "/bookings/"+doneID+"/review", "customer", `{"rating":5,"comment":" Bagus ","photo_urls":["`+url+`"]}`)
+	w := a.write(doneID, "customer", `"rating":5,"comment":" Bagus ","photo_urls":["`+url+`"]`)
 	require.Equal(t, 201, w.Code, w.Body.String())
 	v := decodeData[models.Review](t, w)
 	assert.Equal(t, "Bagus", v.Comment)
 	assert.Equal(t, "Sari", v.ReviewerName)
 	assert.Equal(t, []string{url}, v.PhotoURLs)
 
-	require.Equal(t, 201, a.call(http.MethodPost, "/bookings/"+done2ID+"/review", "customer", `{"rating":4,"comment":"Oke"}`).Code)
-	assert.Equal(t, 2, a.reviews.space.ReviewCount)
-	assert.InDelta(t, 4.5, a.reviews.space.AvgRating, 0.001)
+	avg, count := a.listed()
+	assert.Equal(t, 5.0, avg)
+	assert.Equal(t, 1, count)
+
+	require.Equal(t, 201, a.write(done2ID, "customer", `"rating":4,"comment":"Oke"`).Code)
+	avg, count = a.listed()
+	assert.Equal(t, 4.5, avg)
+	assert.Equal(t, 2, count)
 
 	// Satu booking, satu ulasan. Fotonya juga tidak bisa ditambah lagi.
-	again := a.call(http.MethodPost, "/bookings/"+doneID+"/review", "customer", `{"rating":1,"comment":"Ganti"}`)
+	again := a.write(doneID, "customer", `"rating":1,"comment":"Ganti"`)
 	assert.Equal(t, 409, again.Code)
 	assert.Equal(t, "REVIEW_EXISTS", errorCode(t, again))
 	assert.Equal(t, 409, a.photo(doneID, pngOf(t, 4, 3)).Code)
@@ -210,7 +252,7 @@ func TestFotoUlasanDiperiksaIsinya(t *testing.T) {
 
 func TestBalasanHanyaDariPemilikSpace(t *testing.T) {
 	a := newReviewApp(t)
-	require.Equal(t, 201, a.call(http.MethodPost, "/bookings/"+doneID+"/review", "customer", `{"rating":3,"comment":"AC kurang dingin"}`).Code)
+	require.Equal(t, 201, a.write(doneID, "customer", `"rating":3,"comment":"AC kurang dingin"`).Code)
 	path := "/owner/reviews/" + doneID + "/reply"
 	const body = `{"reply":"Terima kasih, sudah kami perbaiki."}`
 

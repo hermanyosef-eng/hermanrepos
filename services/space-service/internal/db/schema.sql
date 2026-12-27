@@ -258,7 +258,7 @@ CREATE TABLE IF NOT EXISTS space_reviews (
     space_id         uuid        NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
     room_id          uuid        REFERENCES rooms (id) ON DELETE SET NULL,
     user_id          uuid        NOT NULL,
-    rating           int         NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    rating           smallint    NOT NULL CHECK (rating >= 1 AND rating <= 5),
     comment          text        NOT NULL,
     photo_urls       jsonb       NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(photo_urls) = 'array' AND jsonb_array_length(photo_urls) <= 3),
     owner_reply      text,
@@ -268,10 +268,29 @@ CREATE TABLE IF NOT EXISTS space_reviews (
 );
 CREATE INDEX IF NOT EXISTS space_reviews_space_idx ON space_reviews (space_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS space_reviews_user_idx ON space_reviews (user_id);
--- Dihitung ulang di transaksi yang sama dengan ulasannya, supaya daftar space tidak perlu menghitung rata-rata.
+-- Dihitung ulang trigger di bawah, di transaksi yang sama dengan ulasannya, supaya daftar space tidak perlu menghitung rata-rata.
 ALTER TABLE spaces
     ADD COLUMN IF NOT EXISTS avg_rating   numeric(3, 2) NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS review_count int           NOT NULL DEFAULT 0;
+-- Database lama menyimpan rating sebagai integer. Harus sebelum trigger dibuat: tipe kolom yang dipakai trigger tidak bisa diubah.
+DO $$
+BEGIN
+    IF (SELECT atttypid FROM pg_attribute WHERE attrelid = 'space_reviews'::regclass AND attname = 'rating') = 'integer'::regtype THEN
+        ALTER TABLE space_reviews ALTER COLUMN rating TYPE smallint;
+    END IF;
+END $$;
+-- Baris space dikunci dulu, supaya dua ulasan yang berubah bersamaan tidak saling menimpa hasil hitungannya.
+CREATE OR REPLACE FUNCTION refresh_space_rating() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    target uuid := COALESCE(NEW.space_id, OLD.space_id);
+BEGIN
+    PERFORM 1 FROM spaces WHERE id = target FOR NO KEY UPDATE;
+    UPDATE spaces SET (avg_rating, review_count) =
+        (SELECT COALESCE(round(avg(rating), 2), 0), count(*) FROM space_reviews WHERE space_id = target) WHERE id = target;
+    RETURN NULL;
+END $$;
+CREATE OR REPLACE TRIGGER space_reviews_rating AFTER INSERT OR DELETE OR UPDATE OF rating ON space_reviews
+    FOR EACH ROW EXECUTE FUNCTION refresh_space_rating();
 
 -- Nama host khusus untuk space ini. NULL berarti memakai nama host di akun pemiliknya.
 ALTER TABLE spaces ADD COLUMN IF NOT EXISTS host_display_name varchar(100);

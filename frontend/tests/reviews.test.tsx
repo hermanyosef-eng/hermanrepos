@@ -78,13 +78,39 @@ describe("kartu booking", () => {
     expect(screen.getAllByRole("button", { name: /^Beri ulasan/ })).toHaveLength(1);
   });
 
+  test("bintang: hover menampilkan pratinjau, klik menyimpannya, dan tombol kirim baru aktif setelah ada pilihan", async () => {
+    await showBookings([{ ...booking, ...past, status: "COMPLETED", can_review: true }]);
+    fireEvent.click(screen.getByRole("button", { name: "Beri ulasan untuk Ruang Gema" }));
+    const dialog = screen.getByRole("dialog");
+    const send = within(dialog).getByRole("button", { name: "Kirim Ulasan" });
+    const star = (n: number) => within(dialog).getByRole("radio", { name: `${n} bintang` }).closest("label")!;
+    const filled = () => dialog.querySelectorAll("svg.fill-amber-400").length;
+    const hover = (n: number) => fireEvent(star(n), Object.assign(new MouseEvent("pointerover", { bubbles: true }), { pointerType: "mouse" }));
+
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Bagus" } });
+    expect(filled()).toBe(0);
+    expect(send).toBeDisabled();
+    ["Sangat Buruk", "Kurang", "Cukup", "Bagus", "Luar Biasa"].forEach((label, i) => {
+      hover(i + 1);
+      expect(filled()).toBe(i + 1);
+      expect(within(dialog).getByText(label, { selector: "p" })).toBeInTheDocument();
+    });
+    expect(send).toBeDisabled(); // Hover saja belum memilih.
+
+    fireEvent.click(within(dialog).getByRole("radio", { name: "2 bintang" }));
+    fireEvent(star(5).parentElement!, new MouseEvent("pointerout", { bubbles: true }));
+    expect(filled()).toBe(2);
+    expect(within(dialog).getByText("Kurang")).toBeInTheDocument();
+    expect(send).toBeEnabled();
+  });
+
   test("ulasan terkirim dengan bintang, teks, dan foto yang sudah diupload; foto maksimal 3", async () => {
     const sent = stubXHR();
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:foto");
-    const api = await showBookings([{ ...booking, ...past, status: "COMPLETED", can_review: true }], { "POST /bookings/b1/review": review });
+    const api = await showBookings([{ ...booking, ...past, status: "COMPLETED", can_review: true }], { "POST /spaces/s1/reviews": review });
     fireEvent.click(screen.getByRole("button", { name: "Beri ulasan untuk Ruang Gema" }));
     const dialog = screen.getByRole("dialog");
-    const send = within(dialog).getByRole("button", { name: "Kirim ulasan" });
+    const send = within(dialog).getByRole("button", { name: "Kirim Ulasan" });
     fireEvent.click(within(dialog).getByRole("radio", { name: "4 bintang" }));
     fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: " Akustiknya bagus " } });
     expect(send).toBeEnabled();
@@ -103,9 +129,9 @@ describe("kartu booking", () => {
     await waitFor(() => expect(sent).toHaveLength(2));
     await act(async () => sent[1].reply(201, { image_url: "http://api.test/c.png" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Hapus b.svg" }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Kirim ulasan" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Kirim Ulasan" }));
     expect(await screen.findByText("Ulasanmu untuk Ruang Gema sudah tayang. Terima kasih!")).toBeInTheDocument();
-    expect(body(api, "/review")).toEqual({ rating: 4, comment: "Akustiknya bagus", photo_urls: ["http://api.test/a.png", "http://api.test/c.png"] });
+    expect(body(api, "/spaces/s1/reviews")).toEqual({ booking_id: "b1", rating: 4, comment: "Akustiknya bagus", photo_urls: ["http://api.test/a.png", "http://api.test/c.png"] });
   });
 });
 
@@ -120,6 +146,7 @@ describe("ulasan publik", () => {
     render(<SpaceReviews space={{ id: "s1", avg_rating: 4.5, review_count: 2, owner: { name: "Kemang Creative Hub", avatar_url: null } }} />);
     expect(await screen.findByText("Akustiknya bagus")).toBeInTheDocument();
     expect(screen.getByText("Rating 4,5 dari 5, 2 ulasan")).toBeInTheDocument();
+    expect(within(screen.getByRole("article")).getByRole("img", { name: "4 bintang" }).querySelectorAll(".fill-amber-400")).toHaveLength(4);
     expect(screen.getByText("Balasan dari Kemang Creative Hub")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Buka foto 1 dari Sari" }));
     expect(screen.getByRole("dialog", { name: "Foto 1 dari ulasan Sari" })).toBeInTheDocument();

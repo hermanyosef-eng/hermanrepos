@@ -61,7 +61,7 @@
 * **Status booking:** `PENDING_PAYMENT`, `CONFIRMED` (sudah dibayar), `CHECKED_IN`, `COMPLETED`, `CANCELLED`. `booking-service` mengubah booking yang waktunya habis menjadi `COMPLETED` setiap menit, termasuk yang tidak pernah di-scan, kecuali masih ada pembatalan yang menunggu keputusan.
 * **Tiket:** `checkin_token` (16 byte dari `crypto/rand`, 32 karakter hex) dibuat saat pembayaran masuk. Booking lama mendapatkannya saat QR pertama kali dibuka. Token hanya keluar lewat `GET /bookings/:id/checkin-qr`.
 * **Scan:** hanya pemilik space. Scan ulang menampilkan waktu check-in pertama tanpa menimpanya. Check-in sebelum hari booking tidak dicegah; jadwalnya tampil di hasil scan.
-* **Ulasan:** satu per booking `COMPLETED`. `space-service` menanyakan booking-nya ke `booking-service` (`GET /internal/bookings/:id`), lalu menyimpan ulasan dan menghitung ulang `avg_rating` serta `review_count` dalam satu transaksi. Nama lengkap penulisnya tampil untuk umum.
+* **Ulasan:** satu per booking `COMPLETED`. `space-service` menanyakan booking-nya ke `booking-service` (`GET /internal/bookings/:id`), lalu menyimpan ulasannya. Trigger `space_reviews_rating` menghitung ulang `avg_rating` dan `review_count` di transaksi yang sama setiap kali ulasan ditambah, diubah ratingnya, atau dihapus. Nama lengkap penulisnya tampil untuk umum.
 
 **Jadwal, reschedule, dan pembatalan** (aturannya di `booking-service/internal/models/policy.go`):
 
@@ -255,8 +255,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /bookings` (sama dengan `/bookings/me`), `GET /bookings/:id` | Penyewa booking; selain itu `404`. `host_contact` terisi hanya kalau lunas dan belum selesai |
 | `GET /bookings/:id/checkin-qr` | Penyewa booking; selain itu `404`. `400` kalau belum dibayar, dibatalkan, atau sudah selesai |
 | `POST /owner/checkin/verify` `{token}` | Pemilik space; token milik owner lain dijawab `404`. `already_checked_in: true` untuk scan ulang |
-| `POST /bookings/:id/review` `{rating, comment, photo_urls}` | Penyewa booking (`space-service`). `400 BOOKING_NOT_COMPLETED`, `409 REVIEW_EXISTS` |
-| `POST /bookings/:id/review/photos` (multipart `file`) | Sama, satu foto per request. JPG/PNG/WebP, maksimal 10 MB |
+| `POST /spaces/:id/reviews` `{booking_id, rating, comment, photo_urls}` | Penyewa booking di space itu (`space-service`). `rating` wajib, bilangan bulat 1 sampai 5; isian yang salah dijawab `400 VALIDATION`. `400 BOOKING_NOT_COMPLETED`, `404` untuk booking orang lain atau di space lain, `409 REVIEW_EXISTS` |
+| `POST /bookings/:id/review/photos` (multipart `file`) | Penyewa booking, sebelum ulasannya dikirim. Satu foto per request. JPG/PNG/WebP, maksimal 10 MB |
 | `GET /spaces/:id/reviews?page=` | Publik, 10 per halaman, terbaru di atas |
 | `GET /owner/reviews?page=`, `POST /owner/reviews/:id/reply` `{reply}` | Pemilik space; ulasan di space orang lain dijawab `404` |
 | `GET /bookings/:id/calendar.ics` | Penyewa booking, pemilik space, admin; selain itu `404` |
@@ -413,7 +413,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
 * **`space_db`**:
   * `space_categories` (`id`, `slug`, `name`, `icon`, `is_highlighted`, `is_active`, `display_order`, `created_at`, `updated_at`): sumber tunggal kategori. `rooms.category` merujuk `slug`, jadi slug tidak pernah berubah. `other` (Lainnya) selalu aktif dan selalu terakhir
   * `spaces` (`id`, `provider_id`, `host_display_name` [opsional], `contact_phone` [opsional], `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `reschedule_deadline_days`, `cancel_free_days_before`, `late_cancel_penalty_percent`, `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `avg_rating` dan `review_count` (salinan ringkas dari `space_reviews`), `is_active`, `created_at`)
-  * `space_reviews` (`id`, `booking_id` [UNIQUE, ID di `booking_db`], `space_id`, `room_id`, `user_id`, `rating` [1 sampai 5], `comment`, `photo_urls` [maksimal 3], `owner_reply`, `owner_replied_at`, `created_at`, `updated_at`)
+  * `space_reviews` (`id`, `booking_id` [UNIQUE, ID di `booking_db`], `space_id`, `room_id`, `user_id`, `rating` [smallint, 1 sampai 5], `comment`, `photo_urls` [maksimal 3], `owner_reply`, `owner_replied_at`, `created_at`, `updated_at`)
   * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `ical_feed_token` [UNIQUE], `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*
   * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*

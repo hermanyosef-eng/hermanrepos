@@ -28,7 +28,10 @@ export function ReviewModal({ booking: b, onClose, onDone }: { booking: MyBookin
 
   const submit = () =>
     void run(async () => {
-      await api(`/bookings/${b.id}/review`, { method: "POST", body: { rating, comment: comment.trim(), photo_urls: photos.results.map((p) => p.image_url) } });
+      await api(`/spaces/${b.space_id}/reviews`, {
+        method: "POST",
+        body: { booking_id: b.id, rating, comment: comment.trim(), photo_urls: photos.results.map((p) => p.image_url) },
+      });
       return t("done", { space: b.space_title });
     });
 

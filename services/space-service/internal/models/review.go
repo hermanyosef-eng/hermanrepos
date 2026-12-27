@@ -49,6 +49,7 @@ type ReviewPage struct {
 }
 
 type ReviewInput struct {
+	BookingID string   `json:"booking_id"`
 	Rating    int      `json:"rating"`
 	Comment   string   `json:"comment"`
 	PhotoURLs []string `json:"photo_urls"`
@@ -57,6 +58,9 @@ type ReviewInput struct {
 func (in *ReviewInput) Validate() []string {
 	var errs []string
 	in.Comment = strings.TrimSpace(in.Comment)
+	if !IsUUID(in.BookingID) {
+		errs = append(errs, "booking_id wajib diisi dengan ID booking")
+	}
 	if in.Rating < 1 || in.Rating > 5 {
 		errs = append(errs, "Rating harus 1 sampai 5")
 	}

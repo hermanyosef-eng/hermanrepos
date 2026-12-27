@@ -109,8 +109,8 @@ func main() {
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
-		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /bookings/* dan /owner/*.
-		mount(r, space, "/bookings/{id}/review", "/owner/reviews")
+		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /owner/*. Upload fotonya dipasang di limited.
+		mount(r, space, "/owner/reviews")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
 		r.Handle("/admin/metrics", metricsHandler(monitor, secret))
@@ -328,10 +328,10 @@ func isPrivate(r *http.Request) bool {
 			return true
 		}
 	}
-	// Membuat dan mengubah space atau room butuh login; membaca space dan mencatat kunjungan tidak.
+	// Menulis ulasan serta membuat dan mengubah space atau room butuh login; membaca space dan mencatat kunjungan tidak.
 	p = strings.TrimSuffix(p, "/")
 	return strings.HasPrefix(p, "/rooms/") || r.Method == http.MethodPatch && strings.HasPrefix(p, "/spaces/") ||
-		r.Method == http.MethodPost && (p == "/spaces" || strings.HasPrefix(p, "/spaces/") && strings.HasSuffix(p, "/rooms"))
+		r.Method == http.MethodPost && (p == "/spaces" || strings.HasPrefix(p, "/spaces/") && (strings.HasSuffix(p, "/rooms") || strings.HasSuffix(p, "/reviews")))
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
