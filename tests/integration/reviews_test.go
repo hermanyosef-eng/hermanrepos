@@ -111,7 +111,9 @@ func TestUlasanTerverifikasi(t *testing.T) {
 	s := newSpace(t, owner, 0)
 	came, noShow, future := confirmedBooking(t, customer, s, 9, 10), confirmedBooking(t, stranger, s, 11, 12), confirmedBooking(t, customer, s, 13, 14)
 	write := func(want int, who account, booking string, rating int, photos ...string) envelope {
-		return call(t, want, http.MethodPost, "/bookings/"+booking+"/review", who.Token, map[string]any{"rating": rating, "comment": "Akustiknya bagus", "photo_urls": photos})
+		t.Helper()
+		return call(t, want, http.MethodPost, "/spaces/"+s.ID+"/reviews", who.Token,
+			map[string]any{"booking_id": booking, "rating": rating, "comment": "Akustiknya bagus", "photo_urls": photos})
 	}
 	call(t, http.StatusOK, http.MethodPost, "/owner/checkin/verify", owner.Token, map[string]string{"token": get[checkinTicket](t, "/bookings/"+came+"/checkin-qr", customer.Token).Token})
 	assert.Equal(t, "BOOKING_NOT_COMPLETED", write(http.StatusBadRequest, customer, came, 5).code(), "sudah check-in, tapi sesinya belum selesai")
@@ -150,7 +152,13 @@ func TestUlasanTerverifikasi(t *testing.T) {
 		URL string `json:"image_url"`
 	}](t, e).URL
 
-	call(t, http.StatusNotFound, http.MethodPost, "/bookings/"+came+"/review", stranger.Token, map[string]any{"rating": 1, "comment": "x"})
+	write(http.StatusNotFound, stranger, came, 1)
+	write(http.StatusUnauthorized, account{}, came, 5)
+	write(http.StatusBadRequest, customer, came, 0)
+	write(http.StatusBadRequest, customer, came, 6)
+	call(t, http.StatusBadRequest, http.MethodPost, "/spaces/"+s.ID+"/reviews", customer.Token, map[string]any{"booking_id": came, "comment": "Tanpa rating"})
+	call(t, http.StatusNotFound, http.MethodPost, "/spaces/"+newSpace(t, owner, 0).ID+"/reviews", customer.Token, map[string]any{"booking_id": came, "rating": 5, "comment": "Space lain"})
+	assert.Equal(t, rated{}, get[rated](t, "/spaces/"+s.Slug, ""), "yang ditolak tidak mengubah rating")
 	first := decode[review](t, write(http.StatusCreated, customer, came, 5, url))
 	assert.Equal(t, "RENTER U.", first.Reviewer, "nama asli disingkat")
 	assert.Equal(t, []string{url}, first.PhotoURLs)
@@ -189,6 +197,59 @@ func TestUlasanTerverifikasi(t *testing.T) {
 	assert.Equal(t, totals{3 * share(1), share(1)}, get[struct {
 		Totals []totals `json:"totals"`
 	}](t, "/owner/finance", owner.Token).Totals[0])
+}
+
+// Trigger menghitung ulang rating untuk setiap ulasan yang ditambah, diubah, atau dihapus, dan ikut batal bersama transaksinya.
+func TestRatingMengikutiUlasan(t *testing.T) {
+	s := newSpace(t, register(t, "PROVIDER"), 0)
+	conn, err := pgx.Connect(t.Context(), schemaDSN("space"))
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	add := func(rating int) error { // Koneksinya sendiri, supaya bisa dipanggil bersamaan.
+		conn, err := pgx.Connect(t.Context(), schemaDSN("space"))
+		if err != nil {
+			return err
+		}
+		defer conn.Close(t.Context())
+		_, err = conn.Exec(t.Context(), `INSERT INTO space_reviews (booking_id, space_id, user_id, rating, comment) VALUES (gen_random_uuid(), $1, gen_random_uuid(), $2, 'Uji')`, s.ID, rating)
+		return err
+	}
+	now := func() rated {
+		t.Helper()
+		return get[rated](t, "/spaces/"+s.Slug, "")
+	}
+	var kind string
+	require.NoError(t, conn.QueryRow(t.Context(), `SELECT format_type(atttypid, NULL) FROM pg_attribute WHERE attrelid = 'space_reviews'::regclass AND attname = 'rating'`).Scan(&kind))
+	assert.Equal(t, "smallint", kind)
+	assert.ErrorContains(t, add(0), "space_reviews_rating_check")
+	assert.ErrorContains(t, add(6), "space_reviews_rating_check")
+
+	var wg sync.WaitGroup
+	for i := range 10 { // Rating 1 sampai 5, masing-masing dua, dikirim bersamaan.
+		wg.Go(func() { assert.NoError(t, add(i%5+1)) })
+	}
+	wg.Wait()
+	assert.Equal(t, rated{3, 10}, now())
+
+	tx, err := conn.Begin(t.Context())
+	require.NoError(t, err)
+	_, err = tx.Exec(t.Context(), `DELETE FROM space_reviews WHERE space_id = $1`, s.ID)
+	require.NoError(t, err)
+	require.NoError(t, tx.Rollback(t.Context()))
+	assert.Equal(t, rated{3, 10}, now())
+
+	for _, step := range []struct {
+		sql  string
+		want rated
+	}{
+		{`DELETE FROM space_reviews WHERE space_id = $1 AND rating < 4`, rated{4.5, 4}},
+		{`UPDATE space_reviews SET rating = 5 WHERE space_id = $1`, rated{5, 4}},
+		{`DELETE FROM space_reviews WHERE space_id = $1`, rated{}},
+	} {
+		_, err := conn.Exec(t.Context(), step.sql, s.ID)
+		require.NoError(t, err)
+		assert.Equal(t, step.want, now(), step.sql)
+	}
 }
 
 // Rating di daftar space dibulatkan satu desimal, dan filter serta urutannya memakai angka yang sama.

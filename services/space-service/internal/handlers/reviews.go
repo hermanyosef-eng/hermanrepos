@@ -45,7 +45,7 @@ type reviewHandler struct {
 // ReviewPhotoPath adalah rute upload, yang batas ukurannya berbeda dari body JSON.
 const ReviewPhotoPath = "/api/v1/bookings/:id/review/photos"
 
-// ReviewRoutes memasang ulasan. api-gateway mengarahkan /bookings/:id/review dan /owner/reviews ke sini, bukan ke booking-service,
+// ReviewRoutes memasang ulasan. api-gateway mengarahkan ReviewPhotoPath dan /owner/reviews ke sini, bukan ke booking-service,
 // karena ulasan disimpan bersama rating space.
 func ReviewRoutes(r *gin.Engine, store ReviewStore, bookings BookingLookup, names Reviewers, uploads *services.Uploads, jwtSecret string) {
 	h := &reviewHandler{store, bookings, names, uploads}
@@ -54,7 +54,7 @@ func ReviewRoutes(r *gin.Engine, store ReviewStore, bookings BookingLookup, name
 	v1 := r.Group("/api/v1")
 	v1.GET("/spaces/:slug/reviews", perCountry, spaceID, h.public)
 	member := middleware.Auth(jwtSecret)
-	v1.POST("/bookings/:id/review", member, validID, h.create)
+	v1.POST("/spaces/:slug/reviews", member, spaceID, h.create)
 	r.POST(ReviewPhotoPath, member, validID, h.upload)
 
 	owner := v1.Group("/owner/reviews", middleware.Owner(jwtSecret))
@@ -99,8 +99,8 @@ func (h *reviewHandler) mine(c *gin.Context) {
 
 // reviewable memuat booking yang akan diulas. false berarti jawabannya sudah dikirim. Booking orang lain dijawab sama dengan booking
 // yang tidak ada.
-func (h *reviewHandler) reviewable(c *gin.Context) (models.BookingRef, bool) {
-	b, err := h.bookings.Get(c, c.Param("id"))
+func (h *reviewHandler) reviewable(c *gin.Context, id string) (models.BookingRef, bool) {
+	b, err := h.bookings.Get(c, id)
 	if errors.Is(err, services.ErrBookingNotFound) || err == nil && b.RenterID != middleware.UserID(c) {
 		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Booking tidak ditemukan")
 		return b, false
@@ -118,11 +118,19 @@ func (h *reviewHandler) reviewable(c *gin.Context) (models.BookingRef, bool) {
 
 func (h *reviewHandler) create(c *gin.Context) {
 	var in models.ReviewInput
-	if !bind(c, &in) || invalid(c, in.Validate()) {
+	if !bind(c, &in) {
 		return
 	}
-	b, ok := h.reviewable(c)
+	if errs := in.Validate(); len(errs) > 0 {
+		response.Fail(c, http.StatusBadRequest, "VALIDATION", "Data belum memenuhi syarat", errs...)
+		return
+	}
+	b, ok := h.reviewable(c, in.BookingID)
 	if !ok {
+		return
+	}
+	if b.SpaceID != c.Param("id") {
+		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Booking tidak ditemukan")
 		return
 	}
 	for _, url := range in.PhotoURLs {
@@ -150,7 +158,7 @@ func failReviewed(c *gin.Context) {
 
 // upload menerima satu foto per request, dan hanya untuk booking yang masih boleh diulas.
 func (h *reviewHandler) upload(c *gin.Context) {
-	b, ok := h.reviewable(c)
+	b, ok := h.reviewable(c, c.Param("id"))
 	if !ok {
 		return
 	}

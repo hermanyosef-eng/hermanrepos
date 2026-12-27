@@ -155,8 +155,8 @@ func TestSeedDemo(t *testing.T) {
 	tk := get[checkinTicket](t, "/bookings/"+ids["sim_booking_1"]+"/checkin-qr", andi.Token)
 	call(t, http.StatusNotFound, http.MethodPost, "/owner/checkin/verify", bandung.Token, map[string]string{"token": tk.Token})
 
-	written := decode[review](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+ids["sim_booking_4"]+"/review", sinta.Token,
-		map[string]any{"rating": 5, "comment": "Cahayanya bagus sampai siang."}))
+	written := decode[review](t, call(t, http.StatusCreated, http.MethodPost, "/spaces/"+findBooking(t, sinta, ids["sim_booking_4"]).SpaceID+"/reviews", sinta.Token,
+		map[string]any{"booking_id": ids["sim_booking_4"], "rating": 5, "comment": "Cahayanya bagus sampai siang."}))
 	call(t, http.StatusOK, http.MethodPost, "/owner/reviews/"+written.ID+"/reply", bandung.Token, map[string]string{"reply": "Terima kasih, ditunggu lagi."})
 
 	require.NoError(t, st.seed("booking-service", "simulation.json"))
