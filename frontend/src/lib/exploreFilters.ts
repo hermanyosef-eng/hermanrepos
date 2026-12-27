@@ -36,12 +36,15 @@ export function fromParams(params: Record<string, string | string[] | undefined>
     return typeof value === "string" ? value : "";
   };
   const number = (key: keyof Filters, max: number) => Math.min(Math.max(Math.trunc(Number(text(key))) || 0, 0), max);
+  // Rentang yang terbalik ditukar.
+  const prices = [number("min_price", MAX_PRICE), number("max_price", MAX_PRICE)];
+  if (prices[1] && prices[1] < prices[0]!) prices.reverse();
   return {
     q: text("q"),
     category: text("category"),
     city: cities.find((c) => c.name.toLowerCase() === text("city").toLowerCase())?.name ?? "",
-    min_price: number("min_price", MAX_PRICE),
-    max_price: number("max_price", MAX_PRICE),
+    min_price: prices[0]!,
+    max_price: prices[1]!,
     // Angka di antara dua pilihan, misalnya dari link lama, dibulatkan ke pilihan di bawahnya.
     min_duration: DURATIONS.filter((d) => d <= number("min_duration", 24)).at(-1) ?? 0,
     min_capacity: number("min_capacity", MAX_CAPACITY),
