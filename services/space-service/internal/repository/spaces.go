@@ -41,6 +41,9 @@ func translate(err error) error {
 	return err
 }
 
+// rating dibulatkan seperti yang dilihat pengunjung, supaya filter dan urutannya cocok dengan angka di kartu.
+const rating = `round(s.avg_rating, 1)`
+
 // available: disetujui admin dan pemiliknya tidak nonaktif.
 const available = `(s.is_active AND NOT EXISTS (SELECT 1 FROM inactive_users u WHERE u.user_id = s.provider_id))`
 
@@ -65,7 +68,7 @@ const selectSpace = `
 	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active,
 	                 'created_at', r.created_at, 'updated_at', r.updated_at) ORDER BY r.created_at, r.id)
 	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]'),
-	       s.avg_rating::float8, s.review_count, COALESCE(s.host_display_name, ''), COALESCE(s.contact_phone, '')
+	       ` + rating + `::float8, s.review_count, COALESCE(s.host_display_name, ''), COALESCE(s.contact_phone, '')
 	FROM spaces s JOIN space_categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
@@ -106,6 +109,8 @@ type Filter struct {
 	// MinDuration: lama sewa paling sedikit yang diinginkan customer. Space dengan sewa minimum di atasnya tidak ikut.
 	MinDuration int
 	MinCapacity int
+	// MinRating: space yang belum diulas bernilai 0, jadi tidak ikut kalau filter ini dipakai.
+	MinRating float64
 	// Hours: space harus bisa dibooking tepat selama ini, termasuk kelipatan durasinya.
 	Hours         int
 	Sort          string
@@ -122,6 +127,7 @@ var orderBy = map[string]string{
 	"price_desc":    `s.price_per_hour DESC, s.created_at DESC, s.id`,
 	"capacity_asc":  `s.max_capacity ASC, s.created_at DESC, s.id`,
 	"capacity_desc": `s.max_capacity DESC, s.created_at DESC, s.id`,
+	"rating_desc":   rating + ` DESC, s.review_count DESC, s.created_at DESC, s.id`,
 }
 
 func ValidSort(sort string) bool {
@@ -157,8 +163,9 @@ func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
 		    AND ($8 = 0 OR r.min_duration_hours <= $8))
 		  AND ($5 = '' OR lower(s.location_city) = lower($5))
 		  AND s.country = $11
+		  AND `+rating+` >= $12::float8::numeric
 		ORDER BY `+cmp.Or(orderBy[f.Sort], orderBy[SortNewest])+` LIMIT $9 OFFSET $10`,
-		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset, f.Country)
+		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset, f.Country, f.MinRating)
 }
 
 // ActiveBySlug juga mengembalikan space milik akun nonaktif (is_available false), supaya customer yang

@@ -18,11 +18,11 @@ func parse(t *testing.T, raw string) (repository.Filter, bool) {
 }
 
 func TestSearchFilterLengkap(t *testing.T) {
-	f, ok := parse(t, "q=+drum+&category=music-studio&city=+Bandung+&min_price=100000&max_price=250000&min_duration=2&min_capacity=5&hours=3&sort=price_asc")
+	f, ok := parse(t, "q=+drum+&category=music-studio&city=+Bandung+&min_price=100000&max_price=250000&min_duration=2&min_capacity=5&min_rating=4.5&hours=3&sort=price_asc")
 	assert.True(t, ok)
 	assert.Equal(t, repository.Filter{
 		Query: "drum", Category: "music-studio", City: "Bandung", Country: "ID", MinPrice: 100_000, MaxPrice: 250_000,
-		MinDuration: 2, MinCapacity: 5, Hours: 3, Sort: "price_asc",
+		MinDuration: 2, MinCapacity: 5, MinRating: 4.5, Hours: 3, Sort: "price_asc",
 	}, f)
 }
 
@@ -47,8 +47,16 @@ func TestSearchFilterHarga(t *testing.T) {
 	}
 }
 
+func TestSearchFilterRating(t *testing.T) {
+	for raw, want := range map[string]float64{"4": 4, "4.5": 4.5, "0": 0, "-1": 0, "9": 5, "abc": 0, "NaN": 0, "Inf": 5, "1e999": 5} {
+		f, ok := parse(t, "min_rating="+raw)
+		assert.True(t, ok, raw)
+		assert.Equal(t, want, f.MinRating, raw)
+	}
+}
+
 func TestSearchFilterSort(t *testing.T) {
-	for _, sort := range []string{"newest", "price_asc", "price_desc", "capacity_asc", "capacity_desc"} {
+	for _, sort := range []string{"newest", "price_asc", "price_desc", "capacity_asc", "capacity_desc", "rating_desc"} {
 		f, ok := parse(t, "sort="+sort)
 		assert.True(t, ok, sort)
 		assert.Equal(t, sort, f.Sort)

@@ -205,8 +205,10 @@
     "sort-price_desc": "Price: high to low",
     "sort-capacity_asc": "Capacity: smallest first",
     "sort-capacity_desc": "Capacity: largest first",
+    "sort-rating_desc": "Rating: highest first",
     "minDuration": "Minimum duration",
     "minCapacity": "Minimum capacity",
+    "minRating": "Minimum rating",
     "minPrice": "Lowest price ({currency}/hour)",
     "maxPrice": "Highest price ({currency}/hour)",
     "priceOrder": "The highest price is below the lowest price.",
@@ -1688,7 +1690,8 @@
     "editReplyAria": "Edit your reply to {name}",
     "replyLabel": "Your reply to {name}",
     "saveReply": "Post reply",
-    "replySaved": "Reply posted."
+    "replySaved": "Reply posted.",
+    "new": "New"
   },
   "careers": {
     "title": "Careers",

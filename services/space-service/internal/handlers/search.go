@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"math"
 	"net/url"
 	"strconv"
 	"strings"
@@ -25,6 +26,7 @@ func searchFilter(q url.Values, country string) (f repository.Filter, ok bool) {
 		MaxPrice:    number(q, "max_price", maxPrice),
 		MinDuration: number(q, "min_duration", maxCount),
 		MinCapacity: number(q, "min_capacity", maxCount),
+		MinRating:   rating(q),
 		Hours:       number(q, "hours", maxCount),
 		Sort:        q.Get("sort"),
 	}
@@ -32,6 +34,15 @@ func searchFilter(q url.Values, country string) (f repository.Filter, ok bool) {
 		f.Sort = repository.SortNewest
 	}
 	return f, repository.ValidSort(f.Sort)
+}
+
+// rating membaca min_rating, 0 sampai 5. Yang bukan angka berarti tidak difilter.
+func rating(q url.Values) float64 {
+	n, _ := strconv.ParseFloat(q.Get("min_rating"), 64)
+	if math.IsNaN(n) {
+		return 0
+	}
+	return min(max(n, 0), 5)
 }
 
 // number membatasi ke 0..limit supaya nilai aneh tidak sampai ke database.

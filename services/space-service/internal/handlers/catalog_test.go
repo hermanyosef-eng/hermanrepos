@@ -160,3 +160,24 @@ func TestGeoMe(t *testing.T) {
 		assert.JSONEq(t, want, string(body.Data))
 	}
 }
+
+// Space tanpa ulasan pun mengirim kedua field, supaya kartu di Explore bisa menampilkan "Baru".
+func TestDaftarSpaceMemuatRating(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.Use(visitorFrom(t, geoip.Options{DevCountry: "ID", Fixed: "ID"}))
+	CatalogRoutes(r, &memSpaces{spaces: []models.Space{
+		{ID: "a", Country: "ID", AvgRating: 4.8, ReviewCount: 12},
+		{ID: "b", Country: "ID"},
+	}}, nil, noOwners{})
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1/spaces?min_rating=0&sort=rating_desc", nil))
+	require.Equal(t, http.StatusOK, w.Code, w.Body)
+	var got struct{ Data []map[string]any }
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &got))
+	require.Len(t, got.Data, 2)
+	for i, want := range [][2]float64{{4.8, 12}, {0, 0}} {
+		assert.Equal(t, want[0], got.Data[i]["avg_rating"])
+		assert.Equal(t, want[1], got.Data[i]["review_count"])
+	}
+}

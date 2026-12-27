@@ -64,6 +64,7 @@ describe("urutan", () => {
     ["Harga: Termahal ke Terendah", "price_desc"],
     ["Kapasitas: Paling Sedikit", "capacity_asc"],
     ["Kapasitas: Paling Banyak", "capacity_desc"],
+    ["Rating Tertinggi", "rating_desc"],
   ])("%s langsung mengirim sort=%s", async (label, sort) => {
     const request = show();
     await settle();
@@ -136,6 +137,41 @@ test("durasi dan kapasitas menampilkan nilainya dan ikut dikirim", async () => {
   expect(queries(request)).toEqual(["", "?min_duration=2&min_capacity=20"]);
 });
 
+describe("rating", () => {
+  test("kartu menampilkan bintang dan jumlah ulasan, atau Baru kalau belum diulas", async () => {
+    show({}, [
+      { ...space, id: "a", slug: "a", avg_rating: 4.8, review_count: 12 },
+      { ...space, id: "b", slug: "b", avg_rating: 5, review_count: 1 },
+      { ...space, id: "c", slug: "c", avg_rating: 0, review_count: 0 },
+    ]);
+    await settle();
+    const [rated, perfect, fresh] = screen.getAllByRole("link");
+    expect(within(rated).getByText("4,8 (12)")).toBeInTheDocument();
+    expect(rated.querySelector(".lucide-star")).toHaveClass("fill-amber-400");
+    expect(rated).toHaveAccessibleName(/Rating 4,8 dari 5, 12 ulasan/);
+    expect(within(rated).queryByText("Baru")).not.toBeInTheDocument();
+    expect(within(perfect).getByText("5,0 (1)")).toBeInTheDocument();
+    expect(within(fresh).getByText("Baru")).toBeInTheDocument();
+    expect(fresh).toHaveAccessibleName(/Belum ada ulasan/);
+    expect(fresh.querySelector(".lucide-star")).toBeNull();
+    expect(fresh).not.toHaveTextContent(/0,0|\(0\)/);
+  });
+
+  test("pilihan rating minimum dikirim dan bisa dilepas", async () => {
+    const request = show();
+    await settle();
+    const pills = within(screen.getByRole("group", { name: "Rating minimum" }));
+    expect(pills.getAllByRole("button").map((b) => b.textContent)).toEqual(["Semua", "4+", "4,5+"]);
+    fireEvent.click(pills.getByRole("button", { name: "4,5+" }));
+    await settle();
+    expect(queries(request).at(-1)).toBe("?min_rating=4.5");
+    expect(pills.getByRole("button", { name: "4,5+" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(pills.getByRole("button", { name: "Semua" }));
+    await settle();
+    expect(queries(request).at(-1)).toBe("");
+  });
+});
+
 test("Reset Filter hanya aktif kalau ada yang diubah, dan mengembalikan semuanya", async () => {
   const request = show();
   await settle();
@@ -174,10 +210,10 @@ test("jawaban lama tidak menimpa hasil filter yang lebih baru", async () => {
 });
 
 test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
-  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, sort: "price_desc" };
+  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, min_rating: 4.5, sort: "price_desc" };
   expect(fromParams(Object.fromEntries(toQuery(filters)), cities)).toEqual(filters);
   expect(fromParams({ city: "bandung" }, cities).city).toBe("Bandung");
-  expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });
+  expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", min_rating: "3", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });
   expect(fromParams({ country: "AU" }, cities)).toEqual(EMPTY_FILTERS);
   expect(isFiltered(EMPTY_FILTERS)).toBe(false);
   expect(isFiltered({ ...EMPTY_FILTERS, sort: "price_asc" })).toBe(true);

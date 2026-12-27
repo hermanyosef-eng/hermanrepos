@@ -4,7 +4,6 @@ import { MyBookings } from "@/app/(site)/my-bookings/MyBookings";
 import { SpaceReviews } from "@/app/(site)/spaces/[slug]/SpaceReviews";
 import { OwnerCheckin } from "@/app/owner/checkin/OwnerCheckin";
 import { OwnerReviews } from "@/app/owner/reviews/OwnerReviews";
-import { SpaceTile } from "@/components/SpaceTile";
 import { setSession } from "@/lib/api";
 import type { CheckinResult, MyBooking, Review } from "@/lib/types";
 import { booking, customer, render, space, stubApi, stubXHR } from "./helpers";
@@ -127,13 +126,6 @@ describe("ulasan publik", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tampilkan ulasan lain" }));
     expect(await screen.findByRole("heading", { name: "Customer" })).toBeInTheDocument();
     expect(screen.getAllByRole("article")).toHaveLength(2); // Ulasan yang terkirim dua kali tidak tampil dobel.
-  });
-
-  test("kartu space menampilkan rating hanya kalau sudah ada ulasan", () => {
-    const { rerender } = render(<SpaceTile space={{ ...space, avg_rating: 4.8, review_count: 12 }} />);
-    expect(screen.getByText("4,8 (12)")).toBeInTheDocument();
-    rerender(<SpaceTile space={space} />);
-    expect(screen.queryByText(/\(0\)/)).not.toBeInTheDocument();
   });
 });
 

@@ -205,8 +205,10 @@
     "sort-price_desc": "价格从高到低",
     "sort-capacity_asc": "容量从小到大",
     "sort-capacity_desc": "容量从大到小",
+    "sort-rating_desc": "评分从高到低",
     "minDuration": "最短时长",
     "minCapacity": "最少容量",
+    "minRating": "最低评分",
     "minPrice": "最低价（{currency}/小时）",
     "maxPrice": "最高价（{currency}/小时）",
     "priceOrder": "最高价低于最低价。",
@@ -1688,7 +1690,8 @@
     "editReplyAria": "编辑给{name}的回复",
     "replyLabel": "给{name}的回复",
     "saveReply": "发布回复",
-    "replySaved": "回复已发布。"
+    "replySaved": "回复已发布。",
+    "new": "新上线"
   },
   "careers": {
     "title": "招聘",

@@ -205,8 +205,10 @@
     "sort-price_desc": "Harga: Termahal ke Terendah",
     "sort-capacity_asc": "Kapasitas: Paling Sedikit",
     "sort-capacity_desc": "Kapasitas: Paling Banyak",
+    "sort-rating_desc": "Rating Tertinggi",
     "minDuration": "Durasi minimum",
     "minCapacity": "Kapasitas minimum",
+    "minRating": "Rating minimum",
     "minPrice": "Harga terendah ({currency}/jam)",
     "maxPrice": "Harga tertinggi ({currency}/jam)",
     "priceOrder": "Harga tertinggi lebih kecil dari harga terendah.",
@@ -1688,7 +1690,8 @@
     "editReplyAria": "Edit balasan untuk {name}",
     "replyLabel": "Balasanmu untuk {name}",
     "saveReply": "Kirim balasan",
-    "replySaved": "Balasan sudah tayang."
+    "replySaved": "Balasan sudah tayang.",
+    "new": "Baru"
   },
   "careers": {
     "title": "Karier",
