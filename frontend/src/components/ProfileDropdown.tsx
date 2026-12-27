@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CalendarDays, Check, Compass, LogOut, Newspaper, ShieldCheck, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { Building2, CalendarDays, Check, Compass, LogOut, ShieldCheck, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
@@ -46,10 +46,10 @@ function Dropdown({ user }: { user: User }) {
   useDismiss(open, root, trigger, close);
 
   const mode = modeOf(user, pathname);
-  const item = (href: string, Icon: LucideIcon, label: string, { target, className = "" }: { target?: Mode; className?: string } = {}) => {
+  const item = (href: string, Icon: LucideIcon, label: string, { target }: { target?: Mode } = {}) => {
     const current = target === mode;
     return (
-      <Link href={href} aria-current={current ? "true" : undefined} className={`${ITEM} ${className}`} onClick={close}>
+      <Link href={href} aria-current={current ? "true" : undefined} className={ITEM} onClick={close}>
         <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
         <span className="min-w-0 flex-1">{label}</span>
         {target === "admin" && pending > 0 && <span className="rounded-full bg-danger px-2 text-sm text-white" aria-hidden>{pending}</span>}
@@ -102,8 +102,6 @@ function Dropdown({ user }: { user: User }) {
           </div>
 
           <div role="group" aria-label={t("nav.groupAccount")} className={DIVIDER}>
-            {/* Di ponsel sempit navbar tidak punya tempat untuk Blog. */}
-            {item("/blog", Newspaper, t("meta.blog"), { className: "min-[460px]:hidden" })}
             {item("/my-bookings", CalendarDays, t("nav.myBookings"))}
             {item("/my-balance", Wallet, t("meta.myBalance"))}
             {item("/profile", UserRound, t("meta.profile"))}

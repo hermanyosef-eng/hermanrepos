@@ -6,6 +6,7 @@ import { OwnerShell } from "@/app/owner/OwnerShell";
 import { MetroGrid } from "@/components/MetroGrid";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Providers } from "@/components/Providers";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { setSession } from "@/lib/api";
 import type { Balance, Session, User } from "@/lib/types";
@@ -48,8 +49,8 @@ function menuGroups() {
   return groups.map((g) => [...g.querySelectorAll("a, button")].map((x) => (x instanceof HTMLAnchorElement ? `${x.textContent} ${x.getAttribute("href")}` : x.textContent)));
 }
 
-// Sama untuk semua akun dan semua layout. Blog hanya tampil di ponsel sempit.
-const ACCOUNT = ["Blog /blog", "Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile"];
+// Sama untuk semua akun dan semua layout.
+const ACCOUNT = ["Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile"];
 
 test.each<[string, Partial<User>, string[]]>([
   ["customer", { is_spaceowner: false }, ["Upgrade ke Space Owner /become-spaceowner", "Customer View /explore"]],
@@ -133,6 +134,16 @@ test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
   expect(left.parentElement!.firstElementChild).toBe(left);
   fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
   expect(screen.getByRole("dialog")).toHaveClass("start-0");
+});
+
+test("Blog hanya ditautkan dari footer", async () => {
+  setSession(null);
+  const { unmount } = render(<Providers><SiteHeader /></Providers>);
+  expect(screen.getByRole("link", { name: "Explore" })).toHaveAttribute("href", "/explore");
+  expect(document.querySelector('a[href="/blog"]')).toBeNull();
+  unmount();
+  render(<SiteFooter />);
+  expect(screen.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
 });
 
 test("navbar publik: tamu tidak melihat menu pindah mode", () => {
