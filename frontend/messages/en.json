@@ -320,6 +320,8 @@
     "pay": "Continue payment",
     "payAria": "Continue payment for {space}",
     "payUntil": "Pay before <time></time>, or the slot is released.",
+    "payLeft": "<time></time> left",
+    "declineReason": "Declined because: {reason}",
     "payExpired": "The payment window has closed and the slot was released.",
     "againAria": "Book {space} again",
     "cancelAPPROVED": "Cancellation approved. The payment goes back to your balance.",
@@ -357,6 +359,8 @@
     "feeKept": "The {amount} admin fee is not refunded.",
     "approveNote": "The booking is cancelled and the slot opens up for others. This can't be undone.",
     "declineNote": "Nothing is refunded and the booking goes ahead as scheduled.",
+    "declineReason": "Reason for declining",
+    "declineReasonHint": "The other party sees this reason and gets it by email.",
     "approved": "Cancellation of {space} approved. The booking is now cancelled.",
     "declined": "Cancellation of {space} declined. The booking still stands.",
     "open": "Cancel booking",
@@ -635,6 +639,11 @@
     "pause": "Pause",
     "pauseOf": "Pause {title}",
     "pauseHint": "Stop taking new bookings for now",
+    "pauseTitle": "Pause {title}?",
+    "pauseBody": "It disappears from search and takes no new bookings until you reopen it.",
+    "pauseActive": "{count, plural, =0 {There are no upcoming bookings to serve.} one {# paid booking still goes ahead, and you need to serve it.} other {# paid bookings still go ahead, and you need to serve them.}}",
+    "pauseExisting": "Bookings that are already paid still go ahead.",
+    "pauseConfirm": "Pause space",
     "resume": "Reopen",
     "resumeOf": "Reopen {title}",
     "pausedNote": "Hidden from search and not taking new bookings. Existing bookings still go ahead.",
@@ -1082,7 +1091,11 @@
     "STAFF_PIN_WRONG": "Wrong PIN. Try again.",
     "STAFF_PIN_LOCKED": "Too many wrong PINs. Try again in 15 minutes, or ask the space owner to change the PIN.",
     "STAFF_SESSION": "Your staff session has ended. Enter the PIN again.",
-    "RESET_EXPIRED": "This link has already been used or has expired. Request a new one."
+    "RESET_EXPIRED": "This link has already been used or has expired. Request a new one.",
+    "PAYOUT_OWN": "Another admin has to decide your own payout.",
+    "TOO_MANY_UNPAID": "You already have 3 unpaid bookings. Pay for one in My bookings, or wait until its payment window closes.",
+    "BOOKING_IN_PROGRESS": "This booking is still being processed. Try again in a moment.",
+    "IDEMPOTENCY_CONFLICT": "This request was already used for another booking. Reload the page and try again."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1505,6 +1518,7 @@
   "tiers": {
     "title": "Commission tiers",
     "intro": "The commission is set by an owner’s income over the last 30 days. Changes apply to new bookings only.",
+    "readOnly": "Only a superadmin can change these tiers.",
     "formLabel": "Commission tiers in {currency}",
     "from": "Income from ({symbol})",
     "rate": "Rate (%)",
@@ -1638,7 +1652,8 @@
     "confirmREJECTED": "{amount} goes back to the balance of {name}. This status is final.",
     "savedPROCESSING": "Payout for {name} is being processed.",
     "savedPAID": "{amount} for {name} marked as paid.",
-    "savedREJECTED": "Payout rejected. {amount} is back in the balance of {name}."
+    "savedREJECTED": "Payout rejected. {amount} is back in the balance of {name}.",
+    "own": "This is your own payout, so another admin has to decide it."
   },
   "analytics": {
     "loading": "Loading analytics…",

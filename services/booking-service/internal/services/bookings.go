@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"lockinspace/booking-service/internal/config"
@@ -30,6 +31,13 @@ var ErrOwnSpace = errors.New("space milik sendiri")
 
 // ErrPaymentClosed: booking sudah dibayar, dibatalkan, atau batas waktu bayarnya lewat.
 var ErrPaymentClosed = errors.New("booking tidak bisa dibayar lagi")
+
+var (
+	// ErrKeyReused: Idempotency-Key yang sama dikirim untuk jadwal atau voucher lain.
+	ErrKeyReused = errors.New("kunci permintaan sudah dipakai")
+	// ErrStillCreating: permintaan pertamanya masih membuat tagihan.
+	ErrStillCreating = errors.New("booking masih diproses")
+)
 
 type Bookings struct {
 	cfg  config.Config
@@ -64,6 +72,7 @@ type Order struct {
 	SpaceID, RoomID string
 	Start, End      time.Time
 	VoucherCode     string
+	Key             string // Idempotency-Key, boleh kosong
 }
 
 // checked adalah Order yang sudah lolos aturan space, dan siap dihitung harganya.
@@ -143,8 +152,11 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 	}
 	b, err := s.repo.Create(ctx, models.Booking{
 		SpaceID: space.ID, RoomID: room.ID, SpaceTitle: room.Title, RenterID: renterID, StartTime: o.Start, EndTime: o.End,
-		DurationHours: v.hours, Currency: space.Currency, Timezone: space.Timezone, Policy: space.Policy,
+		DurationHours: v.hours, Currency: space.Currency, Timezone: space.Timezone, Policy: space.Policy, IdempotencyKey: o.Key,
 	}, v.price, room.Buffer())
+	if errors.Is(err, repository.ErrRepeated) {
+		return s.repeated(ctx, b, room.ID, o)
+	}
 	if err != nil {
 		return Created{}, err
 	}
@@ -168,6 +180,26 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 		OwnerID string `json:"owner_id"`
 	}{b, space.OwnerID})
 	return Created{b, charge.URL, b.CreatedAt.Add(s.cfg.HoldDuration)}, nil
+}
+
+// repeated menjawab permintaan yang dikirim ulang dengan booking pertamanya, misalnya karena koneksi putus sebelum jawabannya sampai.
+func (s *Bookings) repeated(ctx context.Context, b models.Booking, roomID string, o Order) (Created, error) {
+	voucher := ""
+	if b.VoucherCode != nil {
+		voucher = *b.VoucherCode
+	}
+	if !strings.EqualFold(b.RoomID, roomID) || !b.StartTime.Equal(o.Start) || !b.EndTime.Equal(o.End) || voucher != models.CleanCode(o.VoucherCode) {
+		return Created{}, ErrKeyReused
+	}
+	until := s.payableUntil(b, time.Now())
+	if until == nil {
+		return Created{}, ErrPaymentClosed
+	}
+	url, err := s.repo.PaymentURL(ctx, b.ID)
+	if err == nil && url == "" {
+		err = ErrStillCreating
+	}
+	return Created{b, url, *until}, err
 }
 
 // Payment adalah alamat pembayaran booking yang belum dibayar.
@@ -292,7 +324,7 @@ func (s *Bookings) mine(ctx context.Context, renterID string, list []models.Book
 	out := make([]models.MyBooking, len(list))
 	for i, b := range list {
 		sp := info[b.SpaceID]
-		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID]}
+		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceServing: sp.IsServing, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID]}
 		out[i].CanReview = b.Status == models.StatusCompleted && reviewed != nil && !reviewed[b.ID]
 		s.addActions(&out[i], now)
 		out[i].PayableUntil = s.payableUntil(b, now)
@@ -321,7 +353,7 @@ type Availability struct {
 // Availability menyusun slot satu room. roomID boleh kosong kalau space-nya punya satu room, dan hours 0 berarti durasi minimalnya.
 // except adalah booking yang akan dipindah, jadi jamnya sendiri dihitung kosong.
 func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date string, hours int, except string) (Availability, error) {
-	space, err := s.fetchSpace(ctx, spaceID)
+	space, err := s.fetchSpaceFor(ctx, spaceID, except != "")
 	if err != nil {
 		return Availability{}, err
 	}

@@ -1,6 +1,7 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -24,6 +25,15 @@ func (s *Bookings) ownerOf(ctx context.Context, spaceID string) (string, error) 
 	return list[spaceID].OwnerID, nil
 }
 
+// bookingOwner adalah pemilik saat booking dibuat: yang menerima uangnya, jadi dia juga yang menjawab pembatalannya, walau space-nya
+// sudah berpindah tangan.
+func (s *Bookings) bookingOwner(ctx context.Context, b models.Booking) (string, error) {
+	if b.OwnerID != "" {
+		return b.OwnerID, nil
+	}
+	return s.ownerOf(ctx, b.SpaceID) // Booking lama yang pemiliknya belum terisi.
+}
+
 // RequestCancel diajukan customer atau pemilik space. Orang lain mendapat ErrNotFound, supaya ID booking
 // milik orang lain tidak bisa ditebak dari jawabannya.
 func (s *Bookings) RequestCancel(ctx context.Context, actor Actor, bookingID, reason string) (models.Cancellation, error) {
@@ -31,7 +41,7 @@ func (s *Bookings) RequestCancel(ctx context.Context, actor Actor, bookingID, re
 	if err != nil {
 		return models.Cancellation{}, err
 	}
-	owner, err := s.ownerOf(ctx, b.SpaceID)
+	owner, err := s.bookingOwner(ctx, b)
 	if err != nil {
 		return models.Cancellation{}, err
 	}
@@ -65,13 +75,13 @@ func (s *Bookings) RequestCancel(ctx context.Context, actor Actor, bookingID, re
 	return c, nil
 }
 
-// Respond menyetujui atau menolak permintaan, sesuai giliran yang tercatat di status.
-func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve bool) (models.Cancellation, error) {
+// Respond menyetujui atau menolak permintaan, sesuai giliran yang tercatat di status. note adalah alasan penolakan.
+func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve bool, note string) (models.Cancellation, error) {
 	d, err := s.repo.Cancellation(ctx, id)
 	if err != nil {
 		return models.Cancellation{}, err
 	}
-	owner, err := s.ownerOf(ctx, d.Booking.SpaceID)
+	owner, err := s.bookingOwner(ctx, d.Booking)
 	if err != nil {
 		return models.Cancellation{}, err
 	}
@@ -87,7 +97,7 @@ func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve 
 			return d.Cancellation, ErrNotYourTurn
 		}
 	}
-	c, err := s.repo.Resolve(ctx, d, responder, actor.ID, approve)
+	c, err := s.repo.Resolve(ctx, d, responder, actor.ID, approve, note)
 	if err != nil {
 		return c, err
 	}
@@ -103,7 +113,11 @@ func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve 
 	}
 	for _, id := range []string{d.Booking.RenterID, owner} {
 		if id != "" && id != actor.ID {
-			s.notify(id, subject, fmt.Sprintf(body, d.Booking.SpaceTitle))
+			text := fmt.Sprintf(body, d.Booking.SpaceTitle)
+			if note != "" {
+				text += "\n\nAlasan: " + note
+			}
+			s.notify(id, subject, text)
 		}
 	}
 	return c, nil
@@ -111,11 +125,7 @@ func (s *Bookings) Respond(ctx context.Context, actor Actor, id string, approve 
 
 // UserDeactivated mengalihkan ke admin semua pembatalan yang menunggu jawaban akun yang baru dinonaktifkan.
 func (s *Bookings) UserDeactivated(ctx context.Context, userID string) error {
-	spaces, err := s.spacesByOwner(ctx, userID)
-	if err != nil {
-		return err
-	}
-	moved, err := s.repo.EscalateFor(ctx, userID, spaceIDs(spaces))
+	moved, err := s.repo.EscalateFor(ctx, userID)
 	for _, d := range moved {
 		s.requireAdmin(d.Cancellation, d.Booking)
 	}
@@ -142,11 +152,7 @@ func (s *Bookings) AdminNotifications(ctx context.Context) ([]models.Cancellatio
 }
 
 func (s *Bookings) OwnerCancellations(ctx context.Context, ownerID string) ([]models.CancellationDetail, error) {
-	spaces, err := s.spacesByOwner(ctx, ownerID)
-	if err != nil {
-		return nil, err
-	}
-	list, err := s.repo.CancellationsBySpaces(ctx, spaceIDs(spaces))
+	list, err := s.repo.CancellationsByOwner(ctx, ownerID)
 	if err != nil {
 		return nil, err
 	}
@@ -166,8 +172,9 @@ func (s *Bookings) withNames(ctx context.Context, list []models.CancellationDeta
 	if err != nil {
 		slog.Warn("pemilik space tidak bisa dimuat", "err", err)
 	}
-	for _, o := range owners {
-		people = append(people, o.OwnerID)
+	owner := func(b models.Booking) string { return cmp.Or(b.OwnerID, owners[b.SpaceID].OwnerID) }
+	for _, d := range list {
+		people = append(people, owner(d.Booking))
 	}
 	users, err := s.users(ctx, people...)
 	if err != nil {
@@ -175,7 +182,7 @@ func (s *Bookings) withNames(ctx context.Context, list []models.CancellationDeta
 	}
 	for i := range list {
 		list[i].CustomerName = users[list[i].Booking.RenterID].Name
-		list[i].OwnerName = users[owners[list[i].Booking.SpaceID].OwnerID].Name
+		list[i].OwnerName = users[owner(list[i].Booking)].Name
 	}
 	return list
 }

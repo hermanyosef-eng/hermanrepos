@@ -19,7 +19,7 @@ vi.mock("@/components/charts/plots", () => ({ default: () => null }));
 
 const payout: Payout = {
   id: "p1", bank_name: "BCA", account_number: "••••••7890", account_holder: "Sari Dewi", currency: "IDR", amount: 250000, status: "PENDING",
-  admin_note: null, processed_at: null, created_at: "2026-12-20T03:00:00Z",
+  admin_note: null, processed_at: null, created_at: "2026-12-20T03:00:00Z", owner_id: "o1",
 };
 const mine: OwnerPayouts = {
   balances: [{ currency: "IDR", available: 900000 }],
@@ -74,6 +74,14 @@ describe("tarik saldo", () => {
     expect(screen.getByText("Saldo bisa ditarik setelah identitasmu terverifikasi.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Isi rekening bank" })).toHaveAttribute("href", "/owner/onboarding");
   });
+});
+
+test("admin tidak bisa memutuskan penarikannya sendiri", async () => {
+  setSession({ ...customer, user: { ...customer.user, id: "adm", role: "superadmin" } });
+  stubApi({ "GET /admin/payouts": [{ ...payout, owner_id: "adm" }] });
+  render(<PayoutQueue />);
+  expect(await screen.findByText("Ini penarikanmu sendiri, jadi harus diputuskan admin lain.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Tolak" })).not.toBeInTheDocument();
 });
 
 test("admin menolak payout dengan alasan wajib", async () => {

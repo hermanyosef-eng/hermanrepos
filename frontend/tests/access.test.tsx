@@ -13,6 +13,7 @@ import AdminAnalyticsPage from "@/app/admin/analytics/page";
 import AdminLogsPage from "@/app/admin/logs/page";
 import AdminMetricsPage from "@/app/admin/metrics/page";
 import PayoutsPage from "@/app/admin/payouts/page";
+import InvitationsPage from "@/app/admin/invitations/page";
 import ReportsPage from "@/app/admin/reports/page";
 import OwnerAnalyticsPage from "@/app/owner/analytics/page";
 import OwnerCheckinPage from "@/app/owner/checkin/page";
@@ -70,6 +71,7 @@ describe("route guard", () => {
   const ownerLayout = () => OwnerLayout({ children: null as ReactNode });
   test.each([
     ["guest membuka /admin/users", guest, UsersPage],
+    ["co_admin membuka /admin/invitations", coAdmin, InvitationsPage],
     ["guest membuka /admin/vouchers", guest, VouchersPage],
     ["spaceowner membuka /admin/vouchers", owner, VouchersPage],
     ["customer membuka /admin/reports", plain, ReportsPage],
@@ -178,6 +180,7 @@ describe("route guard", () => {
   });
 
   test.each([
+    ["superadmin membuka /admin/invitations", { role: "superadmin" }, InvitationsPage],
     ["co_admin membuka /admin/users", coAdmin, UsersPage],
     ["customer dengan is_spaceowner membuka /owner/dashboard", upgraded, OwnerPage],
     ["co_admin membuka /owner/dashboard", coAdmin, OwnerPage],

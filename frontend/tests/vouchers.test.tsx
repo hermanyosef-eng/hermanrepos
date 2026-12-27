@@ -198,6 +198,19 @@ test("admin: tier komisi disimpan sebagai daftar batas bawah dan tarif", async (
   );
 });
 
+test("co-admin hanya membaca tier komisi", async () => {
+  setSession({ ...customer, user: { ...customer.user, role: "co_admin" } });
+  serve({
+    "GET /admin/vouchers": () => [],
+    "GET /admin/commission-tiers": () => [{ currency: "AUD", min_monthly_revenue: 0, max_monthly_revenue: null, commission_rate: 25 }],
+  });
+  renderPlain(inLocale("id", <VouchersAdmin />, REGIONS.AU));
+  const form = await screen.findByRole("form", { name: "Tier komisi AUD" });
+  expect(within(form).getByLabelText("Komisi (%)")).toHaveAttribute("readonly");
+  expect(within(form).queryByRole("button", { name: "Simpan" })).not.toBeInTheDocument();
+  expect(screen.getByText("Hanya superadmin yang bisa mengubah tier ini.")).toBeInTheDocument();
+});
+
 test("status voucher", () => {
   const at = Date.parse("2026-12-26T00:00:00Z");
   const status = (changes: Partial<Voucher>) => voucherStatus({ ...voucher, ...changes }, at);

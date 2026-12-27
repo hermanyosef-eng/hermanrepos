@@ -74,6 +74,8 @@ type Space struct {
 
 	// IsPaused: dijeda pemiliknya sendiri. TakedownReason terisi hanya selama space diturunkan admin, jadi tidak pernah tampil ke publik.
 	IsPaused       bool   `json:"is_paused"`
+	// IsServing: booking yang sudah ada tetap dilayani, termasuk pindah jadwal, walau space-nya dijeda.
+	IsServing bool `json:"is_serving"`
 	TakedownReason string `json:"takedown_reason,omitempty"`
 
 	// Rooms berisi room yang aktif. Harga, kapasitas, dan durasi minimal di atas adalah yang termurah, terbesar, dan tersingkat.
@@ -104,8 +106,7 @@ type SpaceSummary struct {
 	Address     string `json:"address"` // jalan dan kota, untuk kalender
 	// Nomor khusus lokasi ini. booking-service hanya meneruskannya ke customer yang sudah membayar.
 	ContactPhone string `json:"contact_phone"`
-	// Disetujui admin tetapi sedang dijeda pemiliknya.
-	IsPaused bool `json:"is_paused"`
+	IsServing    bool   `json:"is_serving"`
 }
 
 // RoomSchedule adalah room aktif beserta jam buka space-nya, untuk menghitung okupansi di booking-service.

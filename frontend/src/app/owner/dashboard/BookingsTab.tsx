@@ -19,6 +19,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
   const t = useTranslations("owner");
   const common = useTranslations("common");
   const cancellation = useTranslations("cancellation");
+  const mine = useTranslations("bookings");
   const f = useFormat();
   const [done, setDone] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<Transaction | null>(null);
@@ -50,6 +51,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
                 <p className="wrap-anywhere">
                   {!c.reason ? t("cancelledByCustomer") : c.requester_role === "customer" ? t("reasonCustomer", { reason: c.reason }) : t("reasonOwner", { reason: c.reason })}
                 </p>
+                {c.response_note && <p className="wrap-anywhere">{mine("declineReason", { reason: c.response_note })}</p>}
               </div>
               {c.status === "PENDING_OWNER" ? (
                 <CancelResponse id={c.id} booking={c.booking} onDone={finished} />

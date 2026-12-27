@@ -15,13 +15,13 @@ var (
 )
 
 const (
-	checkinSettings = `title, checkin_code, staff_pin_hash IS NOT NULL, CASE WHEN staff_pin_hash IS NOT NULL THEN staff_pin_updated_at END`
+	checkinSettings = `title, checkin_code, staff_code, staff_pin_hash IS NOT NULL, CASE WHEN staff_pin_hash IS NOT NULL THEN staff_pin_updated_at END`
 	checkinSpace    = `s.id::text, s.title, s.timezone, CASE WHEN s.staff_pin_hash IS NULL THEN 0 ELSE (extract(epoch FROM s.staff_pin_updated_at) * 1000000)::bigint END,
 	COALESCE((SELECT jsonb_object_agg(r.id, r.name) FROM rooms r WHERE r.space_id = s.id), '{}')`
 )
 
 func scanSettings(row pgx.Row) (out models.CheckinSettings, err error) {
-	err = row.Scan(&out.SpaceTitle, &out.CheckinCode, &out.StaffPINSet, &out.StaffPINUpdatedAt)
+	err = row.Scan(&out.SpaceTitle, &out.CheckinCode, &out.StaffCode, &out.StaffPINSet, &out.StaffPINUpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
 	}
@@ -39,8 +39,18 @@ func (r *Repo) SetStaffPIN(ctx context.Context, id, ownerID, hash string) (model
 		staff_pin_attempts = 0, staff_pin_window_at = NULL WHERE id = $1 AND provider_id = $2 RETURNING `+checkinSettings, id, ownerID, hash))
 }
 
-func (r *Repo) CheckinSpace(ctx context.Context, code string) (out models.CheckinSpace, err error) {
-	err = r.pool.QueryRow(ctx, `SELECT `+checkinSpace+` FROM spaces s WHERE s.checkin_code = $1`, code).
+// CheckinSpace mencari space dari kode di QR customer.
+func (r *Repo) CheckinSpace(ctx context.Context, code string) (models.CheckinSpace, error) {
+	return r.checkinBy(ctx, `s.checkin_code = $1`, code)
+}
+
+// StaffSpace mencari space dari kode di link portal staf.
+func (r *Repo) StaffSpace(ctx context.Context, code string) (models.CheckinSpace, error) {
+	return r.checkinBy(ctx, `s.staff_code = $1`, code)
+}
+
+func (r *Repo) checkinBy(ctx context.Context, where, code string) (out models.CheckinSpace, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT `+checkinSpace+` FROM spaces s WHERE `+where, code).
 		Scan(&out.ID, &out.Title, &out.Timezone, &out.StaffPINVersion, &out.Rooms)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
@@ -54,14 +64,14 @@ func (r *Repo) AttemptStaffPIN(ctx context.Context, code string) (hash string, o
 	err = r.pool.QueryRow(ctx, `UPDATE spaces s SET
 			staff_pin_attempts = CASE WHEN s.staff_pin_window_at > now() - $3::interval THEN s.staff_pin_attempts + 1 ELSE 1 END,
 			staff_pin_window_at = CASE WHEN s.staff_pin_window_at > now() - $3::interval THEN s.staff_pin_window_at ELSE now() END
-		WHERE s.checkin_code = $1 AND s.staff_pin_hash IS NOT NULL
+		WHERE s.staff_code = $1 AND s.staff_pin_hash IS NOT NULL
 			AND (s.staff_pin_window_at IS NULL OR s.staff_pin_window_at <= now() - $3::interval OR s.staff_pin_attempts < $2)
 		RETURNING s.staff_pin_hash, `+checkinSpace, code, models.MaxPINAttempts, models.PINWindow).
 		Scan(&hash, &out.ID, &out.Title, &out.Timezone, &out.StaffPINVersion, &out.Rooms)
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return hash, out, err
 	}
-	if out, err = r.CheckinSpace(ctx, code); err == nil {
+	if out, err = r.StaffSpace(ctx, code); err == nil {
 		err = ErrPINLocked
 		if out.StaffPINVersion == 0 {
 			err = ErrPINOff

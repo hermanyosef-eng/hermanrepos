@@ -46,7 +46,7 @@ func TestCheckinLewatWeb(t *testing.T) {
 	set := get[checkinSettings](t, base+"/checkin-settings", owner.Token)
 	assert.Regexp(t, `^[0-9a-f]{12}$`, set.Code)
 	assert.Equal(t, "http://app.test/checkin/"+set.Code, set.CustomerURL)
-	assert.Equal(t, "http://app.test/staff/checkin/"+set.Code, set.StaffURL)
+	assert.Regexp(t, `^http://app\.test/staff/checkin/[0-9a-f]{32}$`, set.StaffURL, "kode portal staf berbeda dari kode di poster")
 	assert.False(t, set.PINSet)
 	assert.NotEqual(t, set.Code, get[checkinSettings](t, "/owner/spaces/"+foreign.ID+"/checkin-settings", other.Token).Code)
 
@@ -62,7 +62,8 @@ func TestCheckinLewatWeb(t *testing.T) {
 	assert.Equal(t, "CHECKED_IN", findBooking(t, customer, mineID).Status)
 
 	// Portal staf.
-	portal := "/staff/checkin/" + set.Code
+	portal := strings.TrimPrefix(set.StaffURL, "http://app.test")
+	call(t, http.StatusNotFound, http.MethodPost, "/staff/checkin/"+set.Code+"/verify", "", map[string]string{"pin": "482913"})
 	login := func(want int, pin string) envelope {
 		t.Helper()
 		return call(t, want, http.MethodPost, portal+"/verify", "", map[string]string{"pin": pin})
@@ -105,7 +106,7 @@ func TestTebakanPINBersamaan(t *testing.T) {
 	s := newSpace(t, owner, 0)
 	base := "/owner/spaces/" + s.ID
 	call(t, http.StatusOK, http.MethodPost, base+"/staff-pin", owner.Token, map[string]any{"pin": "482913"})
-	verify := bookingURL + "/api/v1/staff/checkin/" + get[checkinSettings](t, base+"/checkin-settings", owner.Token).Code + "/verify"
+	verify := bookingURL + "/api/v1" + strings.TrimPrefix(get[checkinSettings](t, base+"/checkin-settings", owner.Token).StaffURL, "http://app.test") + "/verify"
 	var wrong, locked atomic.Int32
 	var wg sync.WaitGroup
 	for range 25 {

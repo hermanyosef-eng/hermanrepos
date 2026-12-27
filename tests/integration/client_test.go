@@ -255,6 +255,14 @@ type myBooking struct {
 	Cancellation   *cancellation `json:"cancellation"`
 }
 
+// settle menandai booking yang belum dibayar sebagai lunas, supaya customer tidak tertahan batas booking belum dibayar.
+func settle(t *testing.T, customers ...account) {
+	t.Helper()
+	for _, c := range customers {
+		bookingSQL(t, `UPDATE bookings SET status = 'CONFIRMED' WHERE renter_id = $1 AND status = 'PENDING_PAYMENT'`, c.User.ID)
+	}
+}
+
 func findBooking(t *testing.T, customer account, id string) myBooking {
 	t.Helper()
 	for _, b := range get[[]myBooking](t, "/bookings/me", customer.Token) {

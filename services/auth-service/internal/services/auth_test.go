@@ -284,11 +284,57 @@ func TestInviteAdmin(t *testing.T) {
 		_, err := a.InviteAdmin(t.Context(), "a", "ada@test.local")
 		assert.ErrorIs(t, err, repository.ErrEmailTaken)
 	})
-	t.Run("bukan admin", func(t *testing.T) {
+	for _, role := range []string{models.RoleSpaceowner, models.RoleCoAdmin} {
+		t.Run("ditolak untuk "+role, func(t *testing.T) {
+			a, store, _ := newAuth(t, config.Config{})
+			store.On("ByID", "a").Return(user("a", role, true), nil)
+			_, err := a.InviteAdmin(t.Context(), "a", "baru@test.local")
+			assert.ErrorIs(t, err, ErrNotAllowed)
+		})
+	}
+}
+
+func TestRenew(t *testing.T) {
+	login := func(t *testing.T, role string, ago time.Duration) (*Auth, *storeMock, string) {
 		a, store, _ := newAuth(t, config.Config{})
-		store.On("ByID", "a").Return(user("a", models.RoleSpaceowner, true), nil)
-		_, err := a.InviteAdmin(t.Context(), "a", "baru@test.local")
+		u := user("a", role, true)
+		store.On("ByID", "a").Return(u, nil)
+		token, err := a.signSince(u, typeAccess, time.Hour, time.Now().Add(-ago).Unix())
+		require.NoError(t, err)
+		return a, store, token
+	}
+	t.Run("superadmin mendapat token baru dengan waktu login yang sama", func(t *testing.T) {
+		a, _, token := login(t, models.RoleSuperadmin, 5*time.Hour)
+		s, err := a.Renew(t.Context(), token)
+		require.NoError(t, err)
+		assert.Equal(t, 3600, s.ExpiresIn)
+		_, before, err := a.userFromToken(t.Context(), token, typeAccess)
+		require.NoError(t, err)
+		_, after, err := a.userFromToken(t.Context(), s.AccessToken, typeAccess)
+		require.NoError(t, err)
+		assert.Equal(t, before.LoginAt, after.LoginAt)
+	})
+	t.Run("tidak melewati batas umur login", func(t *testing.T) {
+		a, _, token := login(t, models.RoleSuperadmin, 24*time.Hour-10*time.Minute)
+		s, err := a.Renew(t.Context(), token)
+		require.NoError(t, err)
+		assert.InDelta(t, 600, s.ExpiresIn, 5)
+		a, _, token = login(t, models.RoleSuperadmin, 25*time.Hour)
+		_, err = a.Renew(t.Context(), token)
+		assert.ErrorIs(t, err, ErrInvalidToken)
+	})
+	t.Run("co_admin login ulang seperti biasa", func(t *testing.T) {
+		a, _, token := login(t, models.RoleCoAdmin, 0)
+		_, err := a.Renew(t.Context(), token)
 		assert.ErrorIs(t, err, ErrNotAllowed)
+	})
+	t.Run("token yang sudah logout ditolak", func(t *testing.T) {
+		a, _, _ := newAuth(t, config.Config{})
+		token, err := a.sign(user("a", models.RoleSuperadmin, true), typeAccess, time.Hour)
+		require.NoError(t, err)
+		require.NoError(t, a.Logout(t.Context(), token, ""))
+		_, err = a.Renew(t.Context(), token)
+		assert.ErrorIs(t, err, ErrInvalidToken)
 	})
 }
 

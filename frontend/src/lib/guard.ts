@@ -4,14 +4,14 @@ import { forbidden, notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { GATE_PAGES, isGate, type AdminGate } from "./adminGate";
 import { PRIVATE, titled } from "./meta";
-import { canOwnSpaces, isAdmin } from "./roles";
+import { canOwnSpaces, isAdmin, isSuperadmin } from "./roles";
 import type { User } from "./types";
 
 /** Cookie HttpOnly buatan auth-service. Namanya sama dengan di handlers/auth.go dan api-gateway/security.go. */
 export const TOKEN_COOKIE = "lockinspace.token";
 
 // Khusus server. member = sudah login, owner = boleh menyewakan space (admin termasuk), admin = superadmin dan co_admin.
-export type Access = "member" | "owner" | "admin";
+export type Access = "member" | "owner" | "admin" | "superadmin";
 
 type Viewer = Pick<User, "role" | "is_spaceowner"> & {
   /** Alasan co_admin belum boleh memakai area admin. */
@@ -22,6 +22,7 @@ const ALLOWED: Record<Access, (viewer: Viewer) => boolean> = {
   member: () => true,
   owner: canOwnSpaces,
   admin: (viewer) => isAdmin(viewer.role),
+  superadmin: (viewer) => isSuperadmin(viewer.role),
 };
 
 /**
@@ -56,7 +57,7 @@ export async function requireAccess(access: Access): Promise<void> {
     if (access === "admin" && viewer.gate) redirect(GATE_PAGES[viewer.gate]);
     return;
   }
-  if (access === "admin") notFound();
+  if (access === "admin" || access === "superadmin") notFound();
   forbidden();
 }
 

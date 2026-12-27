@@ -1,6 +1,7 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -20,7 +21,7 @@ func (s *Bookings) addActions(b *models.MyBooking, now time.Time) {
 	if b.Status != models.StatusConfirmed || !b.StartTime.After(now) || b.Cancellation != nil && !b.Cancellation.IsFinal() {
 		return
 	}
-	b.CanReschedule = b.SpaceAvailable && b.CheckReschedule(now) == nil
+	b.CanReschedule = b.SpaceServing && b.CheckReschedule(now) == nil
 	if q, err := b.Settle(now); err == nil {
 		b.CancelQuote = &q
 	}
@@ -35,7 +36,8 @@ func (s *Bookings) renterBooking(ctx context.Context, renterID, id string) (mode
 	return b, err
 }
 
-// Reschedule memindahkan booking lunas ke jadwal lain di room yang sama. Durasi dan harganya tetap.
+// Reschedule memindahkan booking lunas ke jadwal lain di room yang sama. Durasi dan harganya tetap. Tetap bisa saat space-nya dijeda
+// pemiliknya, karena jeda hanya menghentikan booking baru.
 func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start time.Time) (models.Booking, error) {
 	b, err := s.renterBooking(ctx, renterID, id)
 	if err != nil {
@@ -48,7 +50,7 @@ func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start ti
 	if err := b.CheckReschedule(now); err != nil {
 		return b, err
 	}
-	space, err := s.fetchSpace(ctx, b.SpaceID)
+	space, err := s.fetchSpaceFor(ctx, b.SpaceID, true)
 	if err != nil {
 		return b, err
 	}
@@ -77,7 +79,7 @@ func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start ti
 	when := func(t time.Time) string { return t.In(loc).Format("02/01/2006 15:04 MST") }
 	body := fmt.Sprintf("Jadwal booking %s pindah dari %s ke %s.", b.SpaceTitle, when(b.StartTime), when(start))
 	s.notify(b.RenterID, "Jadwal booking kamu sudah pindah", body+"\n\nLihat detailnya di "+s.cfg.PublicAppURL+"/my-bookings")
-	s.notify(space.OwnerID, "Customer memindahkan jadwal booking", body+"\n\nLihat detailnya di "+s.cfg.PublicAppURL+"/owner/dashboard?tab=bookings")
+	s.notify(cmp.Or(b.OwnerID, space.OwnerID), "Customer memindahkan jadwal booking", body+"\n\nLihat detailnya di "+s.cfg.PublicAppURL+"/owner/dashboard?tab=bookings")
 	return moved, nil
 }
 
@@ -109,11 +111,9 @@ func (s *Bookings) Cancel(ctx context.Context, renterID, id, reason string, expe
 			slog.Error("refund belum masuk ke saldo, akan dicoba lagi", "booking_id", b.ID, "err", err)
 		}
 	}
-	owner := b.OwnerID
-	if owner == "" { // Booking lama yang pemiliknya belum terisi.
-		if owner, err = s.ownerOf(ctx, b.SpaceID); err != nil {
-			slog.Warn("pemilik space tidak bisa dimuat", "err", err)
-		}
+	owner, err := s.bookingOwner(ctx, b)
+	if err != nil {
+		slog.Warn("pemilik space tidak bisa dimuat", "err", err)
 	}
 	if owner != "" {
 		body := "Booking %s dibatalkan customer dan slotnya sudah kosong lagi."
@@ -136,7 +136,7 @@ func (s *Bookings) Calendar(ctx context.Context, actor Actor, id string) ([]byte
 		return nil, err
 	}
 	sp := spaces[b.SpaceID]
-	if actor.ID != b.RenterID && (sp.OwnerID == "" || actor.ID != sp.OwnerID) && !models.IsAdmin(actor.Role) {
+	if actor.ID != b.RenterID && actor.ID != cmp.Or(b.OwnerID, sp.OwnerID) && !models.IsAdmin(actor.Role) {
 		return nil, repository.ErrNotFound
 	}
 	if b.Status == models.StatusPending || b.Status == models.StatusCancelled {

@@ -39,13 +39,19 @@ func call(req *http.Request, out any) (int, error) {
 	}{out})
 }
 
+// fetchSpace memuat space yang bisa dibooking.
 func (s *Bookings) fetchSpace(ctx context.Context, id string) (models.SpaceRules, error) {
+	return s.fetchSpaceFor(ctx, id, false)
+}
+
+// fetchSpaceFor: booked berarti customer sudah punya booking di sana, jadi space yang dijeda pemiliknya tetap boleh dipakai.
+func (s *Bookings) fetchSpaceFor(ctx context.Context, id string, booked bool) (models.SpaceRules, error) {
 	var rules models.SpaceRules
 	status, err := s.get(ctx, s.cfg.SpaceServiceURL+"/internal/spaces/"+id, &rules)
 	if status == http.StatusNotFound {
 		return rules, ErrSpaceNotFound
 	}
-	if err == nil && !rules.IsAvailable {
+	if err == nil && !rules.IsAvailable && !(booked && rules.IsServing) {
 		return rules, ErrSpaceInactive
 	}
 	if rules.Timezone == "" {

@@ -24,13 +24,16 @@ type memCheckin struct {
 	attempts int
 }
 
-const checkinCode = "a1b2c3d4e5f6"
+const (
+	checkinCode = "a1b2c3d4e5f6"
+	staffCode   = "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+)
 
 func (m *memCheckin) CheckinSettings(_ context.Context, id, owner string) (models.CheckinSettings, error) {
 	if id != ratedID || owner != "u-spaceowner" {
 		return models.CheckinSettings{}, repository.ErrNotFound
 	}
-	return models.CheckinSettings{SpaceTitle: "Ruang", CheckinCode: checkinCode, StaffPINSet: m.hash != ""}, nil
+	return models.CheckinSettings{SpaceTitle: "Ruang", CheckinCode: checkinCode, StaffCode: staffCode, StaffPINSet: m.hash != ""}, nil
 }
 func (m *memCheckin) SetStaffPIN(ctx context.Context, id, owner, hash string) (models.CheckinSettings, error) {
 	if _, err := m.CheckinSettings(ctx, id, owner); err != nil {
@@ -45,8 +48,14 @@ func (m *memCheckin) CheckinSpace(_ context.Context, code string) (models.Checki
 	}
 	return models.CheckinSpace{ID: ratedID, StaffPINVersion: m.version}, nil
 }
+func (m *memCheckin) StaffSpace(_ context.Context, code string) (models.CheckinSpace, error) {
+	if code != staffCode {
+		return models.CheckinSpace{}, repository.ErrNotFound
+	}
+	return models.CheckinSpace{ID: ratedID, StaffPINVersion: m.version}, nil
+}
 func (m *memCheckin) AttemptStaffPIN(ctx context.Context, code string) (string, models.CheckinSpace, error) {
-	out, err := m.CheckinSpace(ctx, code)
+	out, err := m.StaffSpace(ctx, code)
 	switch {
 	case err != nil:
 	case m.hash == "":
@@ -68,7 +77,7 @@ func newCheckinApp(t *testing.T) (*faqApp, *memCheckin) {
 }
 
 func verifyPIN(a *faqApp, code, pin string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(http.MethodPost, "/internal/checkin/"+code+"/verify-pin", strings.NewReader(`{"pin":"`+pin+`"}`))
+	req := httptest.NewRequest(http.MethodPost, "/internal/staff-checkin/"+code+"/verify-pin", strings.NewReader(`{"pin":"`+pin+`"}`))
 	req.Header.Set(middleware.InternalHeader, middleware.InternalToken(pageSecret))
 	return a.do(req, "")
 }
@@ -84,7 +93,7 @@ func TestPengaturanCheckinHanyaUntukPemilik(t *testing.T) {
 	require.Equal(t, 200, w.Code, w.Body.String())
 	got := decodeData[models.CheckinSettings](t, w)
 	assert.Equal(t, "https://app.test/checkin/"+checkinCode, got.CustomerURL)
-	assert.Equal(t, "https://app.test/staff/checkin/"+checkinCode, got.StaffURL)
+	assert.Equal(t, "https://app.test/staff/checkin/"+staffCode, got.StaffURL)
 	assert.False(t, got.StaffPINSet)
 
 	for role, want := range map[string]int{"": 401, "customer": 403, "superadmin": 404} { // admin ini bukan pemiliknya
@@ -112,33 +121,33 @@ func TestPINStafDisimpanSebagaiHash(t *testing.T) {
 
 func TestResetPINMenggagalkanPINLama(t *testing.T) {
 	a, _ := newCheckinApp(t)
-	assert.Equal(t, "STAFF_PORTAL_OFF", errorCode(t, verifyPIN(a, checkinCode, "482913")))
+	assert.Equal(t, "STAFF_PORTAL_OFF", errorCode(t, verifyPIN(a, staffCode, "482913")))
 	set := func(body string) { require.Equal(t, 200, a.call(http.MethodPost, pinPath, "spaceowner", body).Code) }
 
 	set(`{"pin":"482913"}`)
-	first := verifyPIN(a, checkinCode, "482913")
+	first := verifyPIN(a, staffCode, "482913")
 	require.Equal(t, 200, first.Code, first.Body.String())
-	assert.Equal(t, 404, verifyPIN(a, "kode-lain", "482913").Code)
+	assert.Equal(t, 404, verifyPIN(a, checkinCode, "482913").Code, "kode di poster customer tidak membuka portal staf")
 
 	set(`{"pin":"730164"}`)
-	old := verifyPIN(a, checkinCode, "482913")
+	old := verifyPIN(a, staffCode, "482913")
 	assert.Equal(t, 401, old.Code)
 	assert.Equal(t, "STAFF_PIN_WRONG", errorCode(t, old))
-	second := verifyPIN(a, checkinCode, "730164")
+	second := verifyPIN(a, staffCode, "730164")
 	require.Equal(t, 200, second.Code)
 	assert.NotEqual(t, decodeData[models.CheckinSpace](t, first).StaffPINVersion, decodeData[models.CheckinSpace](t, second).StaffPINVersion)
 
 	set(`{"disable":true}`)
-	assert.Equal(t, 403, verifyPIN(a, checkinCode, "730164").Code)
+	assert.Equal(t, 403, verifyPIN(a, staffCode, "730164").Code)
 }
 
 func TestTebakanPINDibatasi(t *testing.T) {
 	a, _ := newCheckinApp(t)
 	require.Equal(t, 200, a.call(http.MethodPost, pinPath, "spaceowner", `{"pin":"482913"}`).Code)
 	for range models.MaxPINAttempts {
-		assert.Equal(t, 401, verifyPIN(a, checkinCode, "000001").Code)
+		assert.Equal(t, 401, verifyPIN(a, staffCode, "000001").Code)
 	}
-	w := verifyPIN(a, checkinCode, "482913")
+	w := verifyPIN(a, staffCode, "482913")
 	assert.Equal(t, 429, w.Code, "PIN yang benar pun ditahan setelah batasnya habis")
 	assert.Equal(t, "STAFF_PIN_LOCKED", errorCode(t, w))
 }

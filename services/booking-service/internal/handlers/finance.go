@@ -26,7 +26,7 @@ func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	admin := r.Group("/api/v1/admin", middleware.HiddenAdmin(secret))
 	h.voucherRoutes(admin, models.VoucherByAdmin)
 	admin.GET("/commission-tiers", h.tiers)
-	admin.PUT("/commission-tiers", h.saveTiers)
+	admin.PUT("/commission-tiers", superadminOnly, h.saveTiers)
 	admin.GET("/reports/finance", h.report(true))
 
 	owner := r.Group("/api/v1/owner", middleware.Owner(secret))
@@ -37,6 +37,13 @@ func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	owner.GET("/reports/finance", h.report(false))
 	admin.GET("/analytics", h.adminAnalytics)
 	h.payoutRoutes(admin, owner)
+}
+
+// superadminOnly dipasang setelah pemeriksaan admin, untuk pengaturan yang berlaku ke seluruh platform.
+func superadminOnly(c *gin.Context) {
+	if middleware.Role(c) != models.RoleSuperadmin {
+		response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Hanya superadmin yang bisa mengubah pengaturan ini")
+	}
 }
 
 // voucherRoutes: role menentukan voucher mana yang terlihat, jadi owner tidak pernah bisa menyentuh voucher admin atau owner lain.

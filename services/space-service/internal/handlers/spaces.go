@@ -60,7 +60,7 @@ func (h *Handler) moderate(c *gin.Context) {
 		invalid(c, []string{"Alasan harus 5 sampai 500 karakter"})
 		return
 	}
-	owner, title, err := h.repo.SetActive(c, c.Param("id"), *in.IsActive, in.Reason)
+	owner, title, err := h.repo.SetActive(c, c.Param("id"), middleware.UserID(c), *in.IsActive, in.Reason)
 	if err == nil && !*in.IsActive {
 		h.owners.TakenDown(c, owner, title, in.Reason)
 	}

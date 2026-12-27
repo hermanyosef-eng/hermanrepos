@@ -222,6 +222,13 @@ BEGIN
     END IF;
 END $$;
 
+-- Alasan yang ditulis pihak yang menolak pembatalan. NULL di penolakan lama.
+ALTER TABLE booking_cancellations ADD COLUMN IF NOT EXISTS response_note text;
+
+-- Kunci dari browser: permintaan yang sama dan dikirim dua kali menghasilkan satu booking.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS idempotency_key varchar(64);
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_idempotency_idx ON bookings (renter_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+
 -- Jadwal saat booking dibuat, tidak berubah saat reschedule. Denda dihitung dari yang lebih awal antara kolom ini dan start_time.
 -- Dipakai lagi kalau customer menutup halaman pembayaran sebelum selesai.
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_url text;

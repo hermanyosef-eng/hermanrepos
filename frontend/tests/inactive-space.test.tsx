@@ -31,7 +31,7 @@ test("detail space: slot bisa dipilih saat owner aktif", async () => {
 });
 
 test("Booking saya: Booking lagi disabled hanya untuk space yang nonaktif", async () => {
-  const inactive = { ...booking, space_available: false };
+  const inactive = { ...booking, space_available: false, space_serving: false };
   stubApi({ "GET /bookings/me": [inactive, { ...booking, id: "b2", space_title: "Meja Panjang", space_available: true }] });
   setSession(customer);
   render(<MyBookingsPage />);

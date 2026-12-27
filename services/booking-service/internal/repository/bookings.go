@@ -18,6 +18,9 @@ var (
 	ErrOverlap  = errors.New("jadwal bentrok")
 	ErrState    = errors.New("status booking tidak bisa diubah")
 	ErrChanged  = errors.New("booking berubah sejak terakhir dibaca")
+	// ErrRepeated: customer mengirim lagi permintaan dengan kunci yang sama. Booking pertamanya ikut dikembalikan.
+	ErrRepeated = errors.New("permintaan booking dikirim ulang")
+	ErrUnpaid   = errors.New("terlalu banyak booking belum dibayar")
 )
 
 type Bookings struct {
@@ -61,11 +64,14 @@ func scan(row pgx.Row) (models.Booking, error) {
 	return b, err
 }
 
-// Create berjalan dalam satu transaksi: antre per room, kunci voucher, lepas hold yang kedaluwarsa, hitung harga, lalu kunci slot baru.
+// Create berjalan dalam satu transaksi: antre per customer (lihat checkRenter) lalu per room, kunci voucher, lepas hold yang kedaluwarsa, hitung harga, lalu kunci slot baru.
 // Bentrok jadwal ditolak oleh constraint bookings_no_overlap (SQLSTATE 23P01). Jeda buffer dicek di sini karena
 // aturannya berbeda di tiap room; antrean per room membuatnya tetap aman dari request bersamaan.
 func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.PriceInput, buffer time.Duration) (out models.Booking, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		if out, err = r.checkRenter(ctx, tx, b); err != nil {
+			return err
+		}
 		if err := lockRoom(ctx, tx, b.RoomID); err != nil {
 			return err
 		}
@@ -80,14 +86,14 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.Price
 			`INSERT INTO bookings AS b (space_id, room_id, space_title, renter_id, start_time, end_time, duration_hours, currency, timezone,
 			   owner_id, voucher_id, voucher_code, voucher_funded_by, subtotal_amount, discount_amount, admin_fee_amount, tax_rate, tax_amount,
 			   total_price, total_paid_amount, commission_rate, commission_amount, owner_net_amount,
-			   reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent, original_start_at)
+			   reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent, original_start_at, idempotency_key)
 			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::bigint / 100.0, $18, $19, $19, $20::bigint / 100.0, $21, $22,
-			   $23, $24, $25::bigint / 100.0, $5)
+			   $23, $24, $25::bigint / 100.0, $5, NULLIF($26, ''))
 			 RETURNING `+columns,
 			b.SpaceID, b.RoomID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.Currency, b.Timezone,
 			in.OwnerID, p.VoucherID, p.VoucherCode, p.VoucherFundedBy, p.SubtotalAmount, p.DiscountAmount, p.AdminFeeAmount, int64(p.TaxRate), p.TaxAmount,
 			p.TotalPaidAmount, int64(p.CommissionRate), p.CommissionAmount, p.OwnerNetAmount,
-			b.RescheduleDeadlineDays, b.CancelFreeDaysBefore, int64(b.LateCancelPenaltyPercent)))
+			b.RescheduleDeadlineDays, b.CancelFreeDaysBefore, int64(b.LateCancelPenaltyPercent), b.IdempotencyKey))
 		if err != nil || p.VoucherID == nil {
 			return err
 		}
@@ -95,6 +101,30 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.Price
 		return err
 	})
 	return out, overlap(err)
+}
+
+// checkRenter mengantrekan booking baru dari customer yang sama, mengenali permintaan yang dikirim ulang, dan membatasi slot yang ditahan
+// tanpa dibayar. Antrean ini selalu diambil sebelum antrean room, jadi keduanya tidak bisa saling menunggu.
+func (r *Bookings) checkRenter(ctx context.Context, tx pgx.Tx, b models.Booking) (first models.Booking, err error) {
+	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('renter:' || $1::uuid::text, 0))`, b.RenterID); err != nil {
+		return first, err
+	}
+	if b.IdempotencyKey != "" {
+		first, err = scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM bookings b WHERE renter_id = $1 AND idempotency_key = $2`, b.RenterID, b.IdempotencyKey))
+		if err == nil {
+			return first, ErrRepeated
+		}
+		if !errors.Is(err, ErrNotFound) {
+			return first, err
+		}
+	}
+	var unpaid int
+	err = tx.QueryRow(ctx, `SELECT count(*) FROM bookings WHERE renter_id = $1 AND status = 'PENDING_PAYMENT' AND created_at >= $2`,
+		b.RenterID, time.Now().Add(-r.hold)).Scan(&unpaid)
+	if err == nil && unpaid >= models.MaxUnpaid {
+		err = ErrUnpaid
+	}
+	return first, err
 }
 
 // overlap mengenali penolakan constraint bookings_room_no_overlap.
@@ -216,9 +246,10 @@ func (r *Bookings) PaymentURL(ctx context.Context, id string) (url string, err e
 	return url, err
 }
 
+// Cancel melepas booking yang belum dibayar. Kunci idempotensinya ikut dilepas, supaya customer bisa mencoba lagi dengan kunci yang sama.
 func (r *Bookings) Cancel(ctx context.Context, id string) error {
 	return r.locked(ctx, id, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `UPDATE bookings SET status = 'CANCELLED' WHERE id = $1 AND status = 'PENDING_PAYMENT'`, id)
+		_, err := tx.Exec(ctx, `UPDATE bookings SET status = 'CANCELLED', idempotency_key = NULL WHERE id = $1 AND status = 'PENDING_PAYMENT'`, id)
 		return err
 	})
 }

@@ -10,6 +10,7 @@ import (
 const (
 	RoleCustomer   = "customer"
 	RoleSpaceowner = "spaceowner"
+	RoleSuperadmin = "superadmin"
 
 	CancelPendingOwner    = "PENDING_OWNER"
 	CancelPendingCustomer = "PENDING_CUSTOMER"
@@ -20,7 +21,7 @@ const (
 
 var (
 	// Admins memutuskan pembatalan yang salah satu pihaknya nonaktif.
-	Admins = []string{"superadmin", "co_admin"}
+	Admins = []string{RoleSuperadmin, "co_admin"}
 	// Owners selalu boleh memiliki space.
 	Owners = append([]string{RoleSpaceowner}, Admins...)
 )
@@ -37,6 +38,7 @@ type Cancellation struct {
 	OwnerApproved    *bool     `json:"owner_approved"`
 	CustomerApproved *bool     `json:"customer_approved"`
 	AdminResolvedBy  *string   `json:"admin_resolved_by"`
+	ResponseNote     *string   `json:"response_note"` // alasan penolakan
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_at"`
 }

@@ -12,8 +12,8 @@ export const isAdmin = (role?: TicketRole) => role === "superadmin" || role === 
 export const canOwnSpaces = (user?: Pick<User, "role" | "is_spaceowner">) =>
   !!user && (user.is_spaceowner || user.role === "spaceowner" || isAdmin(user.role));
 
-/** Superadmin dan co-admin boleh mengundang co-admin baru. */
-export const canInviteAdmin = isAdmin;
+/** Hanya superadmin yang menjaga sistem: menambah admin dan mengubah tier komisi. Co-admin mengerjakan operasional harian. */
+export const isSuperadmin = (role?: TicketRole) => role === "superadmin";
 
 /** Co-admin tidak bisa mengelola akun admin lain. */
 export const canManage = (me: { id: string; role: Role }, target: { id: string; role: Role }) =>

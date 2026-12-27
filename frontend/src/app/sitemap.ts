@@ -11,9 +11,16 @@ const STATIC = ["/", "/explore", "/blog", "/careers", "/info/faqs", ...SITE_PAGE
 /** Batas halaman per daftar, supaya satu permintaan sitemap tidak membebani backend. */
 const MAX_PAGES = 100;
 
+/** Daftar disimpan di memori server, supaya sitemap yang diminta berkali-kali tidak ikut memanggil backend ratusan kali. */
+const FRESH_MS = 60 * 60_000;
+/** Umur daftar yang sebagiannya gagal dimuat. */
+const RETRY_MS = 60_000;
+let cached: { paths: Promise<string[]>; until: number } | null = null;
+
 /** Memanggil load untuk setiap halaman. Daftar yang gagal dimuat dilewati, jadi sitemap tetap berisi halaman lainnya. */
-async function every(load: (page: number) => Promise<{ paths: string[]; pages: number }>): Promise<string[]> {
+async function every(load: (page: number) => Promise<{ paths: string[]; pages: number }>): Promise<{ paths: string[]; complete: boolean }> {
   const out: string[] = [];
+  let complete = true;
   try {
     for (let page = 1, pages = 1; page <= Math.min(pages, MAX_PAGES); page++) {
       const next = await load(page);
@@ -22,15 +29,15 @@ async function every(load: (page: number) => Promise<{ paths: string[]; pages: n
       if (next.paths.length === 0) break;
     }
   } catch (err) {
+    complete = false;
     console.error("sitemap: sebagian daftar tidak bisa dimuat", err);
   }
-  return out;
+  return { paths: out, complete };
 }
 
-/** Space yang tayang di negara bawaan server, artikel blog, dan halaman publik. */
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+async function dynamicPaths(entry: { until: number }): Promise<string[]> {
   let size = 0; // Jumlah space per halaman, diketahui dari halaman pertama.
-  const [spaces, posts] = await Promise.all([
+  const lists = await Promise.all([
     every(async (page) => {
       const { items, total } = await apiPage<Space>(`/spaces?page=${page}`);
       size ||= items.length;
@@ -41,5 +48,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return { paths: list.map((p) => `/blog/${p.slug}`), pages: totalPages };
     }),
   ]);
-  return [...new Set([...STATIC, ...spaces, ...posts])].map((path) => ({ url: siteUrl(path) }));
+  entry.until = Date.now() + (lists.every((l) => l.complete) ? FRESH_MS : RETRY_MS);
+  return lists.flatMap((l) => l.paths);
+}
+
+/** Space yang tayang di negara bawaan server, artikel blog, dan halaman publik. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!cached || cached.until < Date.now()) {
+    const entry = { paths: Promise.resolve<string[]>([]), until: Infinity }; // Permintaan yang bersamaan menunggu pemuatan yang sama.
+    entry.paths = dynamicPaths(entry);
+    cached = entry;
+  }
+  return [...new Set([...STATIC, ...(await cached.paths)])].map((path) => ({ url: siteUrl(path) }));
 }

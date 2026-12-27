@@ -19,6 +19,9 @@ const (
 // MaxDurationHours membatasi satu booking supaya kalender tidak bisa diborong sekaligus.
 const MaxDurationHours = 72
 
+// MaxUnpaid membatasi slot yang bisa ditahan satu customer tanpa membayar.
+const MaxUnpaid = 3
+
 type Booking struct {
 	ID            string    `json:"id"`
 	SpaceID       string    `json:"space_id"`
@@ -41,6 +44,8 @@ type Booking struct {
 	PaidAt        *time.Time `json:"paid_at"`
 	Price
 	Policy
+
+	IdempotencyKey string `json:"-"` // hanya diisi saat membuat booking
 
 	// OriginalStartAt adalah jadwal saat booking dibuat dan tidak berubah saat reschedule. Lihat Settle.
 	OriginalStartAt          time.Time  `json:"original_start_at"`
@@ -76,6 +81,8 @@ type SpaceRules struct {
 
 	// false jika pemilik space nonaktif. Tidak diisi di /internal/available-spaces.
 	IsAvailable bool `json:"is_available"`
+	// IsServing: booking yang sudah ada tetap dilayani, walau space-nya sedang dijeda pemiliknya.
+	IsServing bool `json:"is_serving"`
 
 	// Rooms berisi room yang aktif. Tidak diisi di /internal/available-spaces.
 	Rooms []Room `json:"rooms,omitempty"`

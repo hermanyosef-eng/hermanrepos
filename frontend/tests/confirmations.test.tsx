@@ -29,9 +29,12 @@ test("pembatalan: jumlah refund tampil sebelum disetujui, dan baru dikirim setel
   fireEvent.click(screen.getByRole("button", { name: "Tolak pembatalan Ruang Gema" }));
   expect(screen.getByRole("dialog")).toHaveTextContent("Tidak ada uang yang dikembalikan");
   expect(api).not.toHaveBeenCalled();
+  const reason = within(screen.getByRole("dialog")).getByRole("textbox", { name: /Alasan penolakan/ });
+  expect(reason).toBeRequired();
+  fireEvent.change(reason, { target: { value: "Studio sudah disiapkan" } });
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /^Tolak/ }));
   await waitFor(() => expect(done).toHaveBeenCalledOnce());
-  expect(api).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ body: '{"action":"reject"}' }));
+  expect(api).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ body: '{"action":"reject","reason":"Studio sudah disiapkan"}' }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 

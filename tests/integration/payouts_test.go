@@ -109,6 +109,11 @@ func TestPayout(t *testing.T) {
 	}
 	assert.Equal(t, "1234567890", get[[]payoutRow](t, "/admin/payouts?status=PENDING", admin.Token)[0].AccountNumber)
 
+	setOwner := func(id string) { bookingSQL(t, `UPDATE payout_requests SET owner_id = $2 WHERE id = $1`, p.ID, id) }
+	setOwner(admin.User.ID)
+	assert.Equal(t, "PAYOUT_OWN", call(t, http.StatusForbidden, http.MethodPatch, path, admin.Token, reject).code(), "penarikan sendiri")
+	setOwner(owner.User.ID)
+
 	// Dua admin menolak bersamaan: saldo hanya kembali sekali.
 	statuses = map[int]int{}
 	for range 5 {

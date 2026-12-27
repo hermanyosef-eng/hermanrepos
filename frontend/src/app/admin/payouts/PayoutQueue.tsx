@@ -9,6 +9,7 @@ import { useFormat } from "@/lib/format";
 import { PAYOUT_REQUEST_BADGE } from "@/lib/status";
 import type { Payout, PayoutStatus } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
+import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { useAdminToast } from "../AdminShell";
 
@@ -25,6 +26,7 @@ export function PayoutQueue() {
   const [deciding, setDeciding] = useState<{ payout: Payout; to: Decision } | null>(null);
   const load = useCallback(async () => setList(await api<Payout[]>("/admin/payouts")), []);
   const { error, run } = useAdminActions(load);
+  const me = useSession()?.user.id;
   const shown = list?.filter((p) => !filter || p.status === filter);
   return (
     <div className="grid grid-cols-1 gap-5">
@@ -50,7 +52,7 @@ export function PayoutQueue() {
       {shown?.length === 0 && <p className="glass-panel p-6">{t(filter === "PENDING" ? "queueEmpty" : "filterEmpty")}</p>}
       <ul className="grid gap-4">
         {shown?.map((p) => (
-          <Row key={p.id} p={p} onDecide={(to) => setDeciding({ payout: p, to })} />
+          <Row key={p.id} p={p} own={p.owner_id === me} onDecide={(to) => setDeciding({ payout: p, to })} />
         ))}
       </ul>
       {deciding && (
@@ -69,7 +71,7 @@ export function PayoutQueue() {
   );
 }
 
-function Row({ p, onDecide }: { p: Payout; onDecide: (to: Decision) => void }) {
+function Row({ p, own, onDecide }: { p: Payout; own: boolean; onDecide: (to: Decision) => void }) {
   const t = useTranslations("payouts");
   const f = useFormat();
   const open = p.status === "PENDING" || p.status === "PROCESSING";
@@ -107,7 +109,8 @@ function Row({ p, onDecide }: { p: Payout; onDecide: (to: Decision) => void }) {
           {t("note")}: <bdi>{p.admin_note}</bdi>
         </p>
       )}
-      {open && (
+      {open && own && <p className="font-semibold">{t("own")}</p>}
+      {open && !own && (
         <div className="flex flex-wrap gap-3">
           {p.status === "PENDING" && (
             <button type="button" className="btn" onClick={() => onDecide("PROCESSING")}>

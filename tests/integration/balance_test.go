@@ -41,7 +41,7 @@ func TestRefundMasukSaldoCustomer(t *testing.T) {
 
 	cancel := func(id, action string) {
 		c := decode[cancellation](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+id+"/cancel-request", customer.Token, map[string]string{"reason": "Jadwal berubah"}))
-		call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": action})
+		call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", owner.Token, map[string]string{"action": action, "reason": "Studio sudah disiapkan"})
 	}
 	cancel(kept, "reject")
 	assert.Empty(t, get[balance](t, "/users/me/balance", customer.Token).Balances, "pembatalan yang ditolak tidak mengubah saldo")

@@ -136,6 +136,7 @@ func TestDoubleBooking(t *testing.T) {
 		require.NoError(t, errs[1])
 		assert.ElementsMatch(t, []int{http.StatusCreated, http.StatusConflict}, statuses, "jam %d", hour)
 		assert.Contains(t, codes, "SLOT_TAKEN")
+		settle(t, customers...)
 	}
 	call(t, http.StatusConflict, http.MethodPost, "/bookings", customers[0].Token, bookingBody(s, 18, 21)) // beririsan sebagian
 	call(t, http.StatusCreated, http.MethodPost, "/bookings", customers[0].Token, bookingBody(s, 20, 21))  // menempel, boleh

@@ -65,11 +65,11 @@ func (m *storeMock) RequestCancellation(_ context.Context, in models.Cancellatio
 	in.ID = "c1"
 	return in, err
 }
-func (m *storeMock) Resolve(_ context.Context, d models.CancellationDetail, responder, actor string, approve bool) (models.Cancellation, error) {
-	return d.Cancellation, m.Called(responder, actor, approve).Error(0)
+func (m *storeMock) Resolve(_ context.Context, d models.CancellationDetail, responder, actor string, approve bool, note string) (models.Cancellation, error) {
+	return d.Cancellation, m.Called(responder, actor, approve, note).Error(0)
 }
-func (m *storeMock) EscalateFor(_ context.Context, id string, spaces []string) ([]models.CancellationDetail, error) {
-	a := m.Called(id, spaces)
+func (m *storeMock) EscalateFor(_ context.Context, id string) ([]models.CancellationDetail, error) {
+	a := m.Called(id)
 	return a.Get(0).([]models.CancellationDetail), a.Error(1)
 }
 
@@ -265,6 +265,34 @@ func TestCreate(t *testing.T) {
 		assert.ErrorIs(t, err, repository.ErrOverlap)
 		b.none(t)
 	})
+	t.Run("permintaan yang dikirim ulang", func(t *testing.T) {
+		old := models.Booking{ID: "b1", RoomID: "s1", RenterID: "cust", StartTime: start, EndTime: end, Status: models.StatusPending, CreatedAt: time.Now()}
+		o := Order{SpaceID: "s1", Start: start, End: end, Key: "kunci"}
+		for name, tc := range map[string]struct {
+			change func(*models.Booking)
+			url    string
+			want   error
+		}{
+			"dijawab dengan tagihan yang sama": {func(*models.Booking) {}, "http://pay/1", nil},
+			"tagihannya belum jadi":            {func(*models.Booking) {}, "", ErrStillCreating},
+			"jadwal lain":                      {func(b *models.Booking) { b.EndTime = end.Add(time.Hour) }, "", ErrKeyReused},
+			"sudah dibayar":                    {func(b *models.Booking) { b.Status = models.StatusConfirmed }, "", ErrPaymentClosed},
+		} {
+			t.Run(name, func(t *testing.T) {
+				s, _, b := newService(t, world{})
+				s.cfg.HoldDuration = 15 * time.Minute
+				first := old
+				tc.change(&first)
+				s.repo = repeatStore{b: first, url: tc.url}
+				out, err := s.Create(t.Context(), "cust", o)
+				assert.ErrorIs(t, err, tc.want)
+				if tc.want == nil {
+					assert.Equal(t, []string{"b1", tc.url}, []string{out.Booking.ID, out.PaymentURL})
+				}
+				b.none(t)
+			})
+		}
+	})
 	t.Run("tagihan gagal melepas slot", func(t *testing.T) {
 		s, store, b := newService(t, world{paymentBroken: true})
 		store.On("Create", mock.Anything, mock.Anything).Return(nil)
@@ -274,6 +302,18 @@ func TestCreate(t *testing.T) {
 		b.none(t)
 	})
 }
+
+// repeatStore menjawab seperti repository saat Idempotency-Key-nya sudah pernah dipakai.
+type repeatStore struct {
+	Store
+	b   models.Booking
+	url string
+}
+
+func (m repeatStore) Create(context.Context, models.Booking, models.PriceInput, time.Duration) (models.Booking, error) {
+	return m.b, repository.ErrRepeated
+}
+func (m repeatStore) PaymentURL(context.Context, string) (string, error) { return m.url, nil }
 
 // roomStore meniru constraint bookings_room_no_overlap: yang bentrok hanya jam yang beririsan di room yang sama.
 type roomStore struct {

@@ -8,14 +8,15 @@ import (
 	"lockinspace/booking-service/internal/models"
 )
 
-// Stats menghitung booking per space. Space tanpa booking tidak ada di hasilnya.
-func (r *Bookings) Stats(ctx context.Context, spaceIDs []string) (map[string]models.SpaceStats, error) {
+// Stats menghitung booking owner per space. Yang dihitung adalah pemilik saat booking dibuat, sama seperti Finance, jadi space yang sudah
+// berpindah tangan tetap ada di hasil pemilik lamanya. Space tanpa booking tidak ada di hasilnya.
+func (r *Bookings) Stats(ctx context.Context, ownerID string) (map[string]models.SpaceStats, error) {
 	rows, err := r.pool.Query(ctx, `
 		SELECT b.space_id::text,
 		       count(*) FILTER (WHERE b.`+isSold+`),
 		       count(*) FILTER (WHERE b.`+isActive+` AND b.end_time > now()),
 		       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM booking_cancellations c WHERE c.booking_id = b.id AND `+isPending+`))
-		FROM bookings b WHERE b.space_id = ANY($1::uuid[]) GROUP BY b.space_id`, spaceIDs)
+		FROM bookings b WHERE b.owner_id = $1 GROUP BY b.space_id`, ownerID)
 	if err != nil {
 		return nil, err
 	}

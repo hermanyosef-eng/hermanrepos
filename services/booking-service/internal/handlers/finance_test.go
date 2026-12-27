@@ -213,9 +213,11 @@ func TestRuteAdminTersembunyi(t *testing.T) {
 	}
 	assert.Empty(t, s.reports)
 	body := `{"currency":"IDR","tiers":[{"min_monthly_revenue":0,"commission_rate":%s}]}`
-	assert.Equal(t, 422, c.do("co_admin:b", "PUT", "/admin/commission-tiers", strings.Replace(body, "%s", "30", 1)).Code)
+	assert.Equal(t, 422, c.do("superadmin:a", "PUT", "/admin/commission-tiers", strings.Replace(body, "%s", "30", 1)).Code)
 	assert.Zero(t, s.tiers)
-	assert.Equal(t, 200, c.do("co_admin:b", "PUT", "/admin/commission-tiers", strings.Replace(body, "%s", "20", 1)).Code)
+	assert.Equal(t, 403, c.do("co_admin:b", "PUT", "/admin/commission-tiers", strings.Replace(body, "%s", "20", 1)).Code)
+	assert.Zero(t, s.tiers, "co_admin hanya membaca")
+	assert.Equal(t, 200, c.do("superadmin:a", "PUT", "/admin/commission-tiers", strings.Replace(body, "%s", "20", 1)).Code)
 	assert.Equal(t, 1, s.tiers)
 }
 

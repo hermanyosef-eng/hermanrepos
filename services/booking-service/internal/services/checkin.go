@@ -79,11 +79,9 @@ func (s *Bookings) VerifyCheckin(ctx context.Context, ownerID, token string) (Ch
 	if err != nil {
 		return CheckinResult{}, err
 	}
-	owner := b.OwnerID
-	if owner == "" { // Booking lama yang pemiliknya belum terisi.
-		if owner, err = s.ownerOf(ctx, b.SpaceID); err != nil {
-			return CheckinResult{}, err
-		}
+	owner, err := s.bookingOwner(ctx, b)
+	if err != nil {
+		return CheckinResult{}, err
 	}
 	if owner != ownerID {
 		return CheckinResult{}, repository.ErrNotFound

@@ -98,7 +98,7 @@ curl http://localhost:8000/api/v1/config/public
 
 Bagian ini hanya untuk `APP_DEPLOYMENT_MODE=global`, saat satu deployment melayani Indonesia, Australia, dan Jepang sekaligus. Dari localhost Anda dianggap berada di Indonesia. Untuk mencoba negara lain, isi `DEV_DEFAULT_COUNTRY=AU` atau `JP` di `.env`, lalu jalankan `docker compose up -d` lagi.
 
-Di production, jalankan di belakang proxy yang mengisi negara pengunjung (misalnya Cloudflare) dan isi `TRUST_PROXY_HEADERS=true`. Syarat dan pilihan database MaxMind ada di `.env.example`.
+Di production, jalankan di belakang proxy yang mengisi negara pengunjung (misalnya Cloudflare) dan isi `TRUST_PROXY_HEADERS=true`. Port 3000, 8000, dan 8004 hanya dibuka untuk komputer itu sendiri (`BIND_ADDRESS=127.0.0.1`), jadi proxy-nya berjalan di mesin yang sama. Syarat dan pilihan database MaxMind ada di `.env.example`.
 
 ## Test
 

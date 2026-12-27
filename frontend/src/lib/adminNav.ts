@@ -1,5 +1,5 @@
 import { Activity, Banknote, BriefcaseBusiness, CalendarX2, ChartColumn, FileText, FileWarning, House, IdCard, Images, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, Tags, TicketPercent, TrendingUp, UserPlus, Users } from "lucide-react";
-import { canInviteAdmin } from "./roles";
+import { isSuperadmin } from "./roles";
 import type { Role } from "./types";
 
 /** Menu sidebar admin. label dipakai juga sebagai judul halaman dan judul tab. */
@@ -12,7 +12,7 @@ export const ADMIN_NAV = [
   { href: "/admin/categories", label: "meta.adminCategories", icon: Tags },
   { href: "/admin/users", label: "meta.users", icon: Users },
   { href: "/admin/kyc", label: "meta.adminKyc", icon: IdCard },
-  { href: "/admin/invitations", label: "meta.adminInvitations", icon: UserPlus, allowed: canInviteAdmin },
+  { href: "/admin/invitations", label: "meta.adminInvitations", icon: UserPlus, allowed: isSuperadmin },
   { href: "/admin/cancellations", label: "meta.adminCancellations", icon: CalendarX2 },
   { href: "/admin/vouchers", label: "meta.adminVouchers", icon: TicketPercent },
   { href: "/admin/payouts", label: "meta.adminPayouts", icon: Banknote },

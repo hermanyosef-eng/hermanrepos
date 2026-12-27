@@ -48,7 +48,7 @@ func (l *ledger) DecidePayout(_ context.Context, id, admin string, d models.Payo
 	if !ok {
 		return p, repository.ErrPayoutNotFound
 	}
-	w, err := p.Decide(l.wallet, d.Status)
+	w, err := p.Decide(l.wallet, d.Status, admin)
 	if err != nil {
 		return p, err
 	}
@@ -84,7 +84,7 @@ func (l *ledger) BookedHours(context.Context, string) (map[string]float64, error
 func (l *ledger) StartHours(context.Context, string, string) (map[int]int64, error) {
 	return map[int]int64{10: 3, 6: 1}, nil
 }
-func (l *ledger) Stats(context.Context, []string) (map[string]models.SpaceStats, error) {
+func (l *ledger) Stats(context.Context, string) (map[string]models.SpaceStats, error) {
 	return map[string]models.SpaceStats{spaceID: {TotalBookings: 4}}, nil
 }
 

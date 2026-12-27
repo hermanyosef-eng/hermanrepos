@@ -61,7 +61,7 @@ test("daftar space: kartu dengan status, tanpa formulir, dan tombol ke /owner/sp
 });
 
 test("jeda space: status terpisah dari persetujuan admin, dan alasan admin tampil di kartunya", async () => {
-  const api = stubApi({ "GET /provider/spaces": [mine[0], { ...mine[0], id: "s4", title: "Libur", is_available: false, is_paused: true }, { ...mine[2], takedown_reason: "Fotonya buram" }], "PUT /provider/spaces/s1/pause": null });
+  const api = stubApi({ "GET /provider/spaces": [mine[0], { ...mine[0], id: "s4", title: "Libur", is_available: false, is_paused: true }, { ...mine[2], takedown_reason: "Fotonya buram" }], "PUT /provider/spaces/s1/pause": null, "GET /owner/analytics": { spaces: [{ space_id: "s1", active_bookings: 2 }] } });
   render(<MySpaces />);
   const cards = await screen.findAllByRole("listitem");
   expect(cards[1]).toHaveTextContent("Dijeda");
@@ -69,6 +69,10 @@ test("jeda space: status terpisah dari persetujuan admin, dan alasan admin tampi
   expect(cards[2]).toHaveTextContent("Diturunkan admin: Fotonya buram");
   expect(within(cards[2]).queryByRole("button", { name: /^(Jeda|Buka lagi)/ })).not.toBeInTheDocument();
   fireEvent.click(within(cards[0]).getByRole("button", { name: "Jeda Ruang Gema" }));
+  const dialog = screen.getByRole("dialog");
+  await waitFor(() => expect(dialog).toHaveTextContent("2 booking yang sudah dibayar tetap berjalan"));
+  expect(api).not.toHaveBeenCalledWith(expect.stringContaining("/s1/pause"), expect.anything());
+  fireEvent.click(within(dialog).getByRole("button", { name: "Jeda space" }));
   await waitFor(() => expect(api.mock.calls.filter(([url]) => url.endsWith("/provider/spaces"))).toHaveLength(2));
   expect(api).toHaveBeenCalledWith(expect.stringContaining("/s1/pause"), expect.objectContaining({ method: "PUT", body: '{"is_paused":true}' }));
 });

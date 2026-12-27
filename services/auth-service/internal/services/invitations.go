@@ -24,13 +24,13 @@ func hashToken(token string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// InviteAdmin mengirim link undangan co_admin. Email yang sudah punya akun ditolak.
+// InviteAdmin mengirim link undangan co_admin. Hanya superadmin yang boleh menambah admin. Email yang sudah punya akun ditolak.
 func (a *Auth) InviteAdmin(ctx context.Context, adminID, email string) (models.Invitation, error) {
 	admin, err := a.users.ByID(ctx, adminID)
 	if err != nil {
 		return models.Invitation{}, err
 	}
-	if !admin.IsActive || !models.IsAdmin(admin.Role) {
+	if !admin.IsActive || admin.Role != models.RoleSuperadmin {
 		return models.Invitation{}, ErrNotAllowed
 	}
 	if _, err := a.users.ByLogin(ctx, email); err == nil {

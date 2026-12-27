@@ -89,6 +89,8 @@ func failPayout(c *gin.Context, err error) {
 		response.Fail(c, http.StatusBadRequest, "PAYOUT_BANK_MISSING", "Isi rekening bank dulu sebelum menarik saldo")
 	case errors.Is(err, services.ErrPayoutKYC):
 		response.Fail(c, http.StatusForbidden, "PAYOUT_KYC", "Saldo bisa ditarik setelah identitasmu terverifikasi")
+	case errors.Is(err, models.ErrPayoutOwn):
+		response.Fail(c, http.StatusForbidden, "PAYOUT_OWN", "Penarikanmu sendiri harus diputuskan admin lain")
 	case errors.Is(err, models.ErrPayoutFinal):
 		response.Fail(c, http.StatusConflict, "PAYOUT_FINAL", "Status payout ini sudah berubah. Muat ulang halaman.")
 	case errors.Is(err, repository.ErrPayoutNotFound):

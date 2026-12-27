@@ -39,9 +39,15 @@ type checkinSpace struct {
 	Rooms           map[string]string `json:"rooms"`
 }
 
+// QR customer dan portal staf memakai kode yang berbeda.
+const (
+	customerCheckin = "/internal/checkin/"
+	staffCheckin    = "/internal/staff-checkin/"
+)
+
 // checkinSpace: code sudah diperiksa handler, jadi aman ditaruh di URL.
-func (s *Bookings) checkinSpace(ctx context.Context, code string) (out checkinSpace, err error) {
-	status, err := s.get(ctx, s.cfg.SpaceServiceURL+"/internal/checkin/"+code, &out)
+func (s *Bookings) checkinSpace(ctx context.Context, path, code string) (out checkinSpace, err error) {
+	status, err := s.get(ctx, s.cfg.SpaceServiceURL+path+code, &out)
 	if status == http.StatusNotFound {
 		err = ErrCheckinCode
 	}
@@ -84,7 +90,7 @@ func pickCheckin(list []models.Booking, spaceID string, now time.Time) (current,
 }
 
 func (s *Bookings) selfCheckin(ctx context.Context, renterID, code string) (space checkinSpace, current, next *models.Booking, err error) {
-	if space, err = s.checkinSpace(ctx, code); err != nil {
+	if space, err = s.checkinSpace(ctx, customerCheckin, code); err != nil {
 		return space, nil, nil, err
 	}
 	list, err := s.repo.ByRenter(ctx, renterID)
@@ -134,7 +140,7 @@ func (s *Bookings) StaffLogin(ctx context.Context, code, pin string) (StaffSessi
 	if err != nil {
 		return StaffSession{}, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.cfg.SpaceServiceURL+"/internal/checkin/"+code+"/verify-pin", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.cfg.SpaceServiceURL+staffCheckin+code+"/verify-pin", bytes.NewReader(body))
 	if err != nil {
 		return StaffSession{}, err
 	}
@@ -165,7 +171,7 @@ func (s *Bookings) staffSpace(ctx context.Context, code, authorization string) (
 	if !ok {
 		return checkinSpace{}, ErrStaffSession
 	}
-	space, err := s.checkinSpace(ctx, code)
+	space, err := s.checkinSpace(ctx, staffCheckin, code)
 	if err == nil && (space.ID != cl.SpaceID || space.StaffPINVersion != cl.PINVersion) {
 		err = ErrStaffSession
 	}

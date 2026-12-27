@@ -15,6 +15,7 @@ import { download } from "@/lib/download";
 import { useFormat } from "@/lib/format";
 import { BOOKING_BADGE } from "@/lib/status";
 import type { MyBooking } from "@/lib/types";
+import { clock, useCountdown } from "@/lib/useCountdown";
 import { useDismiss } from "@/lib/useDismiss";
 import { useSubmit } from "@/lib/useSubmit";
 
@@ -37,6 +38,8 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   useDismiss(open, menu, trigger, () => setOpen(false));
   const file = useSubmit(() => undefined);
   const c = b.cancellation;
+  const left = useCountdown(b.payable_until);
+  const payable = left > 0;
   const waiting = !!c?.status.startsWith("PENDING");
   const upcoming = (b.status === "CONFIRMED" || b.status === "CHECKED_IN") && new Date(b.end_time) > new Date();
   const moved = b.status === "CONFIRMED" && b.reschedule_count > 0;
@@ -58,7 +61,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
       return "";
     });
 
-  const hasPrimary = !!(b.payable_until || ticket || b.can_review);
+  const hasPrimary = !!(payable || ticket || b.can_review);
   const hasMore = !!(b.cancel_quote || upcoming || b.invoice_number || hasPrimary);
   const again = b.space_available ? (
     <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={hasPrimary ? quiet : primary}>
@@ -111,6 +114,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
             <div>
               <p className="font-semibold">{t(`bookings.cancel${c.status}`)}</p>
               {c.reason && <p className="wrap-anywhere">{t("bookings.reason", { reason: c.reason })}</p>}
+              {c.response_note && <p className="wrap-anywhere">{t("bookings.declineReason", { reason: c.response_note })}</p>}
             </div>
             {c.status === "PENDING_CUSTOMER" && <CancelResponse id={c.id} booking={b} mine onDone={onDone} />}
           </div>
@@ -118,11 +122,16 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
       )}
       {b.status === "PENDING_PAYMENT" && (
         <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-          {b.payable_until ? t.rich("bookings.payUntil", { time: () => <bdi>{f.shortTime(b.payable_until!)}</bdi> }) : t("bookings.payExpired")}
+          {payable ? t.rich("bookings.payUntil", { time: () => <bdi>{f.shortTime(b.payable_until!)}</bdi> }) : t("bookings.payExpired")}
+          {payable && (
+            <span role="timer" className="block text-2xl tabular-nums">
+              {t.rich("bookings.payLeft", { time: () => <bdi>{clock(left)}</bdi> })}
+            </span>
+          )}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {b.payable_until && (
+        {payable && (
           <button type="button" className={primary} aria-label={t("bookings.payAria", label)} disabled={file.busy} onClick={pay}>
             <CreditCard className="size-4.5" strokeWidth={1.75} aria-hidden />
             {t("bookings.pay")}
@@ -202,7 +211,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
       {b.host_contact && <HostContact contact={b.host_contact} />}
       {b.cancel_quote && !b.can_reschedule && (
         <p id={`deadline-${b.id}`} className="text-sm text-zinc-600 dark:text-zinc-300">
-          {b.reschedule_count > 0 ? t("reschedule.used") : b.space_available ? t("reschedule.closed", { count: b.reschedule_deadline_days }) : t("reschedule.inactive")}
+          {b.reschedule_count > 0 ? t("reschedule.used") : b.space_serving ? t("reschedule.closed", { count: b.reschedule_deadline_days }) : t("reschedule.inactive")}
         </p>
       )}
       <FormError error={file.error} />
