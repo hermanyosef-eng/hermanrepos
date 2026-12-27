@@ -51,7 +51,7 @@ export function FilterPanel({ filters, currency, onChange }: { filters: Filters;
         <p className="field-label">{t("explore.minRating")}</p>
         <Pills
           label={t("explore.minRating")}
-          items={[{ value: "0", label: t("common.all"), icon: LayoutGrid }, ...RATINGS.map((r) => ({ value: String(r), label: `${f.number(r)}+`, icon: Star, text: "fill-amber-400 text-amber-500" }))]}
+          items={[{ value: "0", label: t("common.all"), icon: LayoutGrid }, ...RATINGS.map((r) => ({ value: String(r), label: r < 5 ? `${f.number(r)}+` : f.number(r), icon: Star, iconAfter: true, text: "fill-amber-400 text-amber-500" }))]}
           value={String(min_rating)}
           onChange={(r) => onChange({ min_rating: Number(r) })}
         />

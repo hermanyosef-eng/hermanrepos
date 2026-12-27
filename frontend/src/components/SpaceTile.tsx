@@ -63,7 +63,8 @@ export function SpaceTile({ space, title, small = false, className = "" }: Props
           className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:hidden"
         />
       )}
-      <span className="glass-pill absolute end-3 top-3 inline-flex px-3 py-1 text-sm font-semibold">
+      {/* Lebih pekat dari glass-pill biasa, supaya terbaca di atas foto terang maupun gelap. */}
+      <span className="glass-pill absolute end-3 top-3 inline-flex bg-white/85 px-3 py-1 text-sm font-semibold backdrop-blur-md dark:bg-black/60">
         {space.review_count > 0 ? (
           <Rating value={space.avg_rating} count={space.review_count} />
         ) : (

@@ -168,6 +168,116 @@
       "answer": "Supaya penyewa tahu ruangnya dikelola orang yang identitasnya sudah diperiksa. Pemilik ruang juga baru bisa menarik saldo setelah verifikasinya disetujui."
     }
   ],
+  "reviews": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000401", "space": "kemang-creative-hub", "customer": "customer1@lockinspace.test", "rating": 5, "days_ago": 9,
+      "comment": "Studionya bersih dan stafnya cepat tanggap. Lampunya lengkap, tinggal pakai."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000402", "space": "kemang-creative-hub", "customer": "customer2@lockinspace.test", "rating": 5, "days_ago": 12,
+      "comment": "Sudah dua kali ke sini, selalu siap sebelum jam mulai."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000403", "space": "kemang-creative-hub", "customer": "customer1@lockinspace.test", "rating": 4, "days_ago": 15,
+      "comment": "Ruangannya nyaman. Parkir motor agak penuh waktu sore."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000404", "space": "kemang-creative-hub", "customer": "customer2@lockinspace.test", "rating": 5, "days_ago": 18,
+      "comment": "Akustik ruang podcast-nya rapi, hasil rekaman hampir tidak perlu diedit."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000405", "space": "dago-studio-collective", "customer": "customer1@lockinspace.test", "rating": 4, "days_ago": 21,
+      "comment": "Cahaya alaminya bagus sampai sekitar jam dua."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000406", "space": "dago-studio-collective", "customer": "customer2@lockinspace.test", "rating": 5, "days_ago": 24,
+      "comment": "Suasananya enak dan jauh dari suara jalan."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000407", "space": "dago-studio-collective", "customer": "customer1@lockinspace.test", "rating": 3, "days_ago": 27,
+      "comment": "Ruangannya oke, tapi AC-nya kurang dingin waktu siang."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000408", "space": "dago-studio-collective", "customer": "customer2@lockinspace.test", "rating": 4, "days_ago": 30,
+      "comment": "Properti fotonya banyak dan boleh dipakai semua."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000409", "space": "aula-layar", "customer": "customer1@lockinspace.test", "rating": 4, "days_ago": 33,
+      "comment": "Layarnya besar dan proyektornya terang."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000410", "space": "aula-layar", "customer": "customer2@lockinspace.test", "rating": 3, "days_ago": 36,
+      "comment": "Kursinya cukup, tapi beberapa sudah goyang."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000411", "space": "aula-layar", "customer": "customer1@lockinspace.test", "rating": 2, "days_ago": 39,
+      "comment": "Suara dari speaker kiri pecah, dan baru diganti setelah satu jam."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000412", "space": "aula-layar", "customer": "customer2@lockinspace.test", "rating": 3, "days_ago": 42,
+      "comment": "Lumayan untuk pemutaran film komunitas. Toiletnya cuma satu."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000413", "space": "ruang-gema", "customer": "customer1@lockinspace.test", "rating": 5, "days_ago": 45,
+      "comment": "Mixer analognya terawat dan ruang kontrolnya benar-benar kedap."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000414", "space": "ruang-gema", "customer": "customer2@lockinspace.test", "rating": 5, "days_ago": 48,
+      "comment": "Dinding gitarnya bukan pajangan, semua boleh dicoba."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000415", "space": "ruang-gema", "customer": "customer1@lockinspace.test", "rating": 5, "days_ago": 51,
+      "comment": "Band kami betah latihan empat jam di sini."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000416", "space": "panggung-merah", "customer": "customer1@lockinspace.test", "rating": 4, "days_ago": 54,
+      "comment": "Tirai dan lampu sorotnya bikin pentas kecil terasa serius."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000417", "space": "panggung-merah", "customer": "customer2@lockinspace.test", "rating": 5, "days_ago": 57,
+      "comment": "Ruang gantinya luas dan ada cermin besar."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000418", "space": "panggung-merah", "customer": "customer1@lockinspace.test", "rating": 4, "days_ago": 60,
+      "comment": "Panggungnya kokoh. Bongkar muat agak jauh dari parkiran."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000419", "space": "obrolan-malam", "customer": "customer1@lockinspace.test", "rating": 4, "days_ago": 63,
+      "comment": "Mikrofonnya bagus dan ruangnya tidak bergema."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000420", "space": "obrolan-malam", "customer": "customer2@lockinspace.test", "rating": 3, "days_ago": 66,
+      "comment": "Cukup untuk dua orang. Bertiga mulai sempit."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000421", "space": "obrolan-malam", "customer": "customer1@lockinspace.test", "rating": 4, "days_ago": 69,
+      "comment": "Suasananya tenang, cocok untuk obrolan panjang."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000422", "space": "obrolan-malam", "customer": "customer2@lockinspace.test", "rating": 3, "days_ago": 72,
+      "comment": "Perlu waktu mencari letak colokannya."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000423", "space": "lantai-dansa", "customer": "customer1@lockinspace.test", "rating": 2, "days_ago": 75,
+      "comment": "Lantainya agak licin dan cerminnya buram di satu sisi."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000424", "space": "lantai-dansa", "customer": "customer2@lockinspace.test", "rating": 3, "days_ago": 78,
+      "comment": "Luasnya pas untuk sepuluh orang, tapi speaker-nya kecil."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000425", "space": "lantai-dansa", "customer": "customer1@lockinspace.test", "rating": 2, "days_ago": 81,
+      "comment": "Ruangannya panas kalau dipakai ramai-ramai."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000426", "space": "meja-panjang", "customer": "customer1@lockinspace.test", "rating": 1, "days_ago": 84,
+      "comment": "Wi-Fi mati hampir sepanjang rapat."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000427", "space": "meja-panjang", "customer": "customer2@lockinspace.test", "rating": 2, "days_ago": 87,
+      "comment": "Mejanya bagus, tapi kursinya kurang satu dari yang dijanjikan."
+    }
+  ],
   "careers": [
     {
       "id": "5eed0000-0000-4000-8000-000000000301", "title": "Community Manager", "department": "Community", "location": "Jakarta Selatan", "employment_type": "FULL_TIME",

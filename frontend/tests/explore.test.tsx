@@ -161,11 +161,13 @@ describe("rating", () => {
     const request = show();
     await settle();
     const pills = within(screen.getByRole("group", { name: "Rating minimum" }));
-    expect(pills.getAllByRole("button").map((b) => b.textContent)).toEqual(["Semua", "4+", "4,5+"]);
-    fireEvent.click(pills.getByRole("button", { name: "4,5+" }));
-    await settle();
-    expect(queries(request).at(-1)).toBe("?min_rating=4.5");
-    expect(pills.getByRole("button", { name: "4,5+" })).toHaveAttribute("aria-pressed", "true");
+    expect(pills.getAllByRole("button").map((b) => b.textContent)).toEqual(["Semua", "1+", "2+", "3+", "4+", "5"]);
+    for (const [i, name] of ["1+", "2+", "3+", "4+", "5"].entries()) {
+      fireEvent.click(pills.getByRole("button", { name }));
+      await settle();
+      expect(queries(request).at(-1)).toBe(`?min_rating=${i + 1}`);
+      expect(pills.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+    }
     fireEvent.click(pills.getByRole("button", { name: "Semua" }));
     await settle();
     expect(queries(request).at(-1)).toBe("");
@@ -210,10 +212,12 @@ test("jawaban lama tidak menimpa hasil filter yang lebih baru", async () => {
 });
 
 test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
-  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, min_rating: 4.5, sort: "price_desc" };
+  const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, min_rating: 3, sort: "price_desc" };
   expect(fromParams(Object.fromEntries(toQuery(filters)), cities)).toEqual(filters);
   expect(fromParams({ city: "bandung" }, cities).city).toBe("Bandung");
-  expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", min_rating: "3", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });
+  expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", min_rating: "abc", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });
+  // Link lama dengan 4.5 tetap menyaring, dan nilai di luar 1 sampai 5 dibatasi.
+  for (const [raw, want] of [["4.5", 4], ["9", 5], ["-2", 0]] as const) expect(fromParams({ min_rating: raw }, cities).min_rating).toBe(want);
   expect(fromParams({ country: "AU" }, cities)).toEqual(EMPTY_FILTERS);
   expect(isFiltered(EMPTY_FILTERS)).toBe(false);
   expect(isFiltered({ ...EMPTY_FILTERS, sort: "price_asc" })).toBe(true);

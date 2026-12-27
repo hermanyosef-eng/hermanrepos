@@ -20,7 +20,7 @@ import (
 func (m *memSpaces) Search(_ context.Context, f repository.Filter) ([]models.Space, error) {
 	out := []models.Space{}
 	for _, s := range m.spaces {
-		if s.Country == f.Country {
+		if s.Country == f.Country && s.AvgRating >= f.MinRating {
 			out = append(out, s)
 		}
 	}
@@ -158,6 +158,30 @@ func TestGeoMe(t *testing.T) {
 		var body struct{ Data json.RawMessage }
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
 		assert.JSONEq(t, want, string(body.Data))
+	}
+}
+
+func TestMinRatingMenyaringSpace(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.Use(visitorFrom(t, geoip.Options{DevCountry: "ID", Fixed: "ID"}))
+	CatalogRoutes(r, &memSpaces{spaces: []models.Space{
+		{ID: "4.8", Country: "ID", AvgRating: 4.8, ReviewCount: 4},
+		{ID: "3", Country: "ID", AvgRating: 3, ReviewCount: 4},
+		{ID: "2.3", Country: "ID", AvgRating: 2.3, ReviewCount: 3},
+		{ID: "baru", Country: "ID"},
+	}}, nil, noOwners{})
+	for query, want := range map[string][]string{"": {"4.8", "3", "2.3", "baru"}, "?min_rating=1": {"4.8", "3", "2.3"}, "?min_rating=3": {"4.8", "3"}, "?min_rating=5": {}} {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/v1/spaces"+query, nil))
+		require.Equal(t, http.StatusOK, w.Code, w.Body)
+		var body struct{ Data []models.Space }
+		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
+		got := []string{}
+		for _, s := range body.Data {
+			got = append(got, s.ID)
+		}
+		assert.Equal(t, want, got, query)
 	}
 }
 

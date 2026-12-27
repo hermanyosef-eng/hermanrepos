@@ -11,6 +11,8 @@ export interface Pill {
   solid?: string;
   /** Warna ikon saat tidak aktif. */
   text?: string;
+  /** Ikon di belakang label. */
+  iconAfter?: boolean;
 }
 
 interface Props {
@@ -74,7 +76,7 @@ export function Pills({ label, items, value, onChange, className = "" }: Props) 
         style={{ maskImage: mask }}
         className={`no-scrollbar flex scroll-px-12 gap-2 [--edge:0px] pointer-fine:scroll-px-24 pointer-fine:[--edge:36px] overflow-x-auto scroll-smooth pt-1 pb-4 motion-reduce:scroll-auto ${className}`}
       >
-        {items.map(({ value: item, label: text, icon: Icon, solid = "bg-brand text-on-brand", text: color = "" }) => {
+        {items.map(({ value: item, label: text, icon: Icon, solid = "bg-brand text-on-brand", text: color = "", iconAfter }) => {
           const active = value === item;
           return (
             <button
@@ -85,7 +87,7 @@ export function Pills({ label, items, value, onChange, className = "" }: Props) 
                 e.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
                 onChange(item);
               }}
-              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-300 active:scale-[0.98] ${
+              className={`flex shrink-0 items-center ${iconAfter ? "flex-row-reverse gap-1" : "gap-2"} rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-300 active:scale-[0.98] ${
                 active ? `border border-transparent ${solid}` : "glass-pill hover:bg-white/90 dark:hover:bg-white/15"
               }`}
             >

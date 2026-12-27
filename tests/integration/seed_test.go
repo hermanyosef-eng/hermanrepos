@@ -5,6 +5,7 @@ package integration
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"testing"
@@ -51,7 +52,7 @@ func TestSeedDemo(t *testing.T) {
 	counts := func() map[string]int {
 		out := map[string]int{}
 		for _, table := range []string{"auth.users", "auth.kyc_verifications", "auth.user_bank_accounts", "space.space_categories", "space.spaces", "space.rooms",
-			"space.space_media", "space.home_banners", "space.blog_posts", "space.faq_items", "space.career_jobs", "booking.vouchers", "booking.voucher_activations",
+			"space.space_reviews", "space.space_media", "space.home_banners", "space.blog_posts", "space.faq_items", "space.career_jobs", "booking.vouchers", "booking.voucher_activations",
 			"booking.bookings", "booking.payout_requests", "booking.owner_wallets"} {
 			var n int
 			require.NoError(t, conn.QueryRow(t.Context(), `SELECT count(*) FROM seed_`+table).Scan(&n))
@@ -84,7 +85,7 @@ func TestSeedDemo(t *testing.T) {
 	var labelled int
 	require.NoError(t, conn.QueryRow(t.Context(), `SELECT count(*) FROM seed_space.spaces WHERE description ~ '^(Ini ruang contoh, bukan tempat sungguhan\. ){1}[^I]'`).Scan(&labelled))
 	assert.Equal(t, 8, labelled, "keterangan contoh ditulis tepat sekali")
-	for table, want := range map[string]int{"auth.kyc_verifications": 2, "space.spaces": 10, "space.rooms": 13, "space.home_banners": 3, "space.blog_posts": 2,
+	for table, want := range map[string]int{"auth.kyc_verifications": 2, "space.spaces": 10, "space.rooms": 13, "space.space_reviews": 27, "space.home_banners": 3, "space.blog_posts": 2,
 		"space.career_jobs": 2, "booking.vouchers": 2, "booking.voucher_activations": 2, "booking.bookings": 5, "booking.payout_requests": 1} {
 		assert.Equal(t, want, first[table], table)
 	}
@@ -135,6 +136,17 @@ func TestSeedDemo(t *testing.T) {
 	admin := login(t, "/auth/admin/login", "admin@lockinspace.test", file.Password)
 	kemang, bandung, andi, sinta := as("owner.kemang"), as("owner.bandung"), as("customer1"), as("customer2")
 	assert.Equal(t, kemang.User.ID, login(t, "/auth/login", "owner.kemang", file.Password).User.ID, "bisa login dengan username")
+
+	rated := map[string]string{}
+	for _, s := range get[[]struct {
+		Slug   string
+		Avg    float64 `json:"avg_rating"`
+		Review int     `json:"review_count"`
+	}](t, "/spaces?min_rating=3", "") {
+		rated[s.Slug] = fmt.Sprintf("%.1f (%d)", s.Avg, s.Review)
+	}
+	assert.Equal(t, map[string]string{"kemang-creative-hub": "4.8 (4)", "dago-studio-collective": "4.0 (4)", "aula-layar": "3.0 (4)",
+		"ruang-gema": "5.0 (3)", "panggung-merah": "4.3 (3)", "obrolan-malam": "3.5 (4)"}, rated)
 
 	// Banner dan lowongan yang kedaluwarsa hanya terlihat admin.
 	assert.Len(t, get[[]json.RawMessage](t, "/banners/active", ""), 2)

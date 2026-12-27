@@ -2,7 +2,9 @@ package services
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
+	"slices"
 	"testing"
 	"time"
 
@@ -69,6 +71,24 @@ func TestSimulasiValid(t *testing.T) {
 			assert.True(t, known[r.Category], r.Name)
 		}
 	}
+	// Ulasannya merujuk space yang ada, memuat rating 2 sampai 5, dan menyisakan dua space tanpa ulasan.
+	var demo seedFile
+	readSeed(t, "seed_data.json", &demo)
+	fresh, ratings, reviewIDs := map[string]bool{}, map[int]bool{}, map[string]bool{}
+	for _, s := range demo.Spaces {
+		fresh[s.Slug] = true
+	}
+	for _, s := range f.Spaces {
+		fresh[s.Slug] = true
+	}
+	for _, v := range f.Reviews {
+		assert.Contains(t, fresh, v.Space)
+		assert.False(t, reviewIDs[v.ID], v.ID)
+		fresh[v.Space], ratings[v.Rating], reviewIDs[v.ID] = false, true, true
+	}
+	assert.Subset(t, slices.Collect(maps.Keys(ratings)), []int{2, 3, 4, 5})
+	maps.DeleteFunc(fresh, func(_ string, unreviewed bool) bool { return !unreviewed })
+	assert.Equal(t, map[string]bool{"putih-polos": true, "meja-kriya": true}, fresh)
 	require.Len(t, f.Banners, 3)
 	assert.True(t, f.Banners[0].EndsAt.After(now))
 	assert.True(t, f.Banners[2].EndsAt.Before(now))
