@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 
@@ -37,12 +38,33 @@ func (h *Handler) adminSpaces(c *gin.Context) {
 
 func (h *Handler) moderate(c *gin.Context) {
 	var in struct {
-		IsActive *bool `json:"is_active" binding:"required"`
+		IsActive *bool  `json:"is_active" binding:"required"`
+		Reason   string `json:"reason"`
 	}
 	if !bind(c, &in) {
 		return
 	}
-	reply(c, http.StatusOK, "Status space diperbarui", nil, h.repo.SetActive(c, c.Param("id"), *in.IsActive))
+	in.Reason = strings.TrimSpace(in.Reason)
+	if n := utf8.RuneCountInString(in.Reason); !*in.IsActive && (n < 5 || n > 500) {
+		invalid(c, []string{"Alasan harus 5 sampai 500 karakter"})
+		return
+	}
+	owner, title, err := h.repo.SetActive(c, c.Param("id"), *in.IsActive, in.Reason)
+	if err == nil && !*in.IsActive {
+		h.owners.TakenDown(c, owner, title, in.Reason)
+	}
+	reply(c, http.StatusOK, "Status space diperbarui", nil, err)
+}
+
+// setPaused menjeda atau membuka lagi space milik sendiri, terpisah dari persetujuan admin.
+func (h *Handler) setPaused(c *gin.Context) {
+	var in struct {
+		IsPaused *bool `json:"is_paused" binding:"required"`
+	}
+	if !bind(c, &in) {
+		return
+	}
+	reply(c, http.StatusOK, "Status space diperbarui", nil, h.repo.SetPaused(c, c.Param("id"), middleware.UserID(c), *in.IsPaused))
 }
 
 // updateLocation dipakai pemilik untuk space-nya sendiri, dan admin untuk semua space.

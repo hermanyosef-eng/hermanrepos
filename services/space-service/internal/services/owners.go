@@ -1,6 +1,7 @@
 package services
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -105,4 +106,30 @@ func (o *Owners) fetch(ctx context.Context, ids ...string) ([]userInfo, error) {
 	}
 	err = json.NewDecoder(res.Body).Decode(&body)
 	return body.Data, err
+}
+
+// TakenDown mengabari pemilik lewat auth-service. Kalau gagal, alasannya tetap terbaca di halaman Spaces saya.
+func (o *Owners) TakenDown(ctx context.Context, ownerID, title, reason string) {
+	body, err := json.Marshal(map[string]string{"owner_id": ownerID, "space_title": title, "reason": reason})
+	if err != nil {
+		slog.Error("kabar space diturunkan gagal", "err", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, o.baseURL+"/internal/space-takedowns", bytes.NewReader(body))
+	if err == nil {
+		req.Header.Set(middleware.InternalHeader, o.token)
+		req.Header.Set("Content-Type", "application/json")
+		var res *http.Response
+		if res, err = o.client.Do(req); err == nil {
+			_ = res.Body.Close()
+			if res.StatusCode != http.StatusOK {
+				err = fmt.Errorf("auth-service membalas %s", res.Status)
+			}
+		}
+	}
+	if err != nil {
+		slog.Error("pemilik space belum dikabari", "owner_id", ownerID, "err", err)
+	}
 }

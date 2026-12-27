@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
@@ -122,6 +123,11 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
           className="glass-input"
         />
       </label>
+      {!register && (
+        <Link href="/forgot-password" className="justify-self-start underline underline-offset-4">
+          {t("reset.forgot")}
+        </Link>
+      )}
       <button className="btn" disabled={busy}>
         {register ? t("auth.signUp") : t("auth.signIn")}
       </button>

@@ -63,6 +63,7 @@ type Auth struct {
 	// Dibandingkan saat akun tidak ditemukan supaya waktu respons tidak membocorkan akun terdaftar.
 	dummyHash []byte
 	failures  *throttle // login gagal per akun
+	resets    *throttle // link atur ulang password per email
 }
 
 // Cookie mengembalikan atribut cookie login yang berbeda per environment.
@@ -72,7 +73,8 @@ func (a *Auth) Cookie() (domain string, secure bool) {
 
 func NewAuth(cfg config.Config, users Store, sender Mailer, files storage.Provider) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
-	return &Auth{cfg: cfg, users: users, mail: sender, files: files, oauth: oauthProviders(cfg), dummyHash: dummy, failures: newThrottle(maxLoginFailures, time.Minute)}, err
+	return &Auth{cfg: cfg, users: users, mail: sender, files: files, oauth: oauthProviders(cfg), dummyHash: dummy, failures: newThrottle(maxLoginFailures, time.Minute),
+		resets: newThrottle(maxResets, resetEvery)}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {

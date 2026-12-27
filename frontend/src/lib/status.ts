@@ -9,17 +9,18 @@ export const BOOKING_BADGE: Record<MyBooking["status"], string> = {
   COMPLETED: "badge",
 };
 
-export type SpaceStatus = "approved" | "pending" | "inactive";
+export type SpaceStatus = "approved" | "pending" | "paused" | "inactive";
 
 export const SPACE_BADGE: Record<SpaceStatus, string> = {
   approved: "badge-success",
   pending: "badge-warning",
+  paused: "badge",
   inactive: "badge-danger",
 };
 
 /** Inactive: pernah disetujui lalu diturunkan admin, atau akun pemiliknya nonaktif. */
-export const spaceStatus = (s: Pick<Space, "is_active" | "is_available" | "approved_at">): SpaceStatus =>
-  s.is_available ? "approved" : s.is_active || s.approved_at ? "inactive" : "pending";
+export const spaceStatus = (s: Pick<Space, "is_active" | "is_available" | "is_paused" | "approved_at">): SpaceStatus =>
+  s.is_available ? "approved" : s.is_active && s.is_paused ? "paused" : s.is_active || s.approved_at ? "inactive" : "pending";
 
 export const CANCELLATION_BADGE: Record<Cancellation["status"], string> = {
   PENDING_OWNER: "badge-warning",

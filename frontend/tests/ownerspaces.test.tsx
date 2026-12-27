@@ -60,6 +60,19 @@ test("daftar space: kartu dengan status, tanpa formulir, dan tombol ke /owner/sp
   expect(cta).toHaveClass("btn");
 });
 
+test("jeda space: status terpisah dari persetujuan admin, dan alasan admin tampil di kartunya", async () => {
+  const api = stubApi({ "GET /provider/spaces": [mine[0], { ...mine[0], id: "s4", title: "Libur", is_available: false, is_paused: true }, { ...mine[2], takedown_reason: "Fotonya buram" }], "PUT /provider/spaces/s1/pause": null });
+  render(<MySpaces />);
+  const cards = await screen.findAllByRole("listitem");
+  expect(cards[1]).toHaveTextContent("Dijeda");
+  expect(within(cards[1]).getByRole("button", { name: "Buka lagi Libur" })).toBeInTheDocument();
+  expect(cards[2]).toHaveTextContent("Diturunkan admin: Fotonya buram");
+  expect(within(cards[2]).queryByRole("button", { name: /^(Jeda|Buka lagi)/ })).not.toBeInTheDocument();
+  fireEvent.click(within(cards[0]).getByRole("button", { name: "Jeda Ruang Gema" }));
+  await waitFor(() => expect(api.mock.calls.filter(([url]) => url.endsWith("/provider/spaces"))).toHaveLength(2));
+  expect(api).toHaveBeenCalledWith(expect.stringContaining("/s1/pause"), expect.objectContaining({ method: "PUT", body: '{"is_paused":true}' }));
+});
+
 test("jam operasional diubah lewat modal", async () => {
   const api = stubApi({ "GET /provider/spaces": mine, "PUT /provider/spaces/s1/operating-hours": null });
   render(<MySpaces />);

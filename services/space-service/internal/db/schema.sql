@@ -306,3 +306,8 @@ ALTER TABLE spaces
     ADD COLUMN IF NOT EXISTS staff_pin_updated_at timestamptz,
     ADD COLUMN IF NOT EXISTS staff_pin_attempts   int         NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS staff_pin_window_at  timestamptz;
+
+-- paused_at: dijeda pemiliknya sendiri, terpisah dari persetujuan admin (is_active). takedown_reason: alasan admin menurunkannya.
+ALTER TABLE spaces
+    ADD COLUMN IF NOT EXISTS paused_at       timestamptz,
+    ADD COLUMN IF NOT EXISTS takedown_reason text;

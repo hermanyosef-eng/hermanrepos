@@ -366,7 +366,7 @@ func TestFilterDanUrutanSpace(t *testing.T) {
 	assert.NotContains(t, cities, "kota uji filter")
 	require.True(t, slices.IsSortedFunc(cities, func(a, b string) int { return strings.Compare(strings.ToLower(a), strings.ToLower(b)) }))
 
-	call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+elsewhere, superadmin(t).Token, map[string]bool{"is_active": false})
+	call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+elsewhere, superadmin(t).Token, map[string]any{"is_active": false, "reason": "Uji filter kota"})
 	assert.NotContains(t, cityNames(t), "Kota Uji Lain", "kota tanpa space tayang tidak ditawarkan")
 }
 

@@ -67,7 +67,7 @@ function Content() {
                 {c.requester_role === "customer" ? t("admin.requestedCustomer", { reason: c.reason }) : t("admin.requestedOwner", { reason: c.reason })}
               </p>
             </div>
-            <CancelResponse id={c.id} label={c.booking.space_title} onDone={finished} />
+            <CancelResponse id={c.id} booking={c.booking} onDone={finished} />
           </li>
         ))}
       </ul>

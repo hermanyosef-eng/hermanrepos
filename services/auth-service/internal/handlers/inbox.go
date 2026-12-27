@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
@@ -24,6 +25,7 @@ func InboxRoutes(r *gin.Engine, inbox *services.Inbox, jwtSecret string, gate mi
 	customer := middleware.Auth(jwtSecret, models.RoleCustomer)
 	member := middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner)
 	admin := middleware.Admin(jwtSecret, gate)
+	r.POST("/internal/space-takedowns", middleware.Internal(jwtSecret), h.spaceTakenDown)
 	v1 := r.Group("/api/v1")
 
 	v1.GET("/notifications", login, h.notifications)
@@ -212,4 +214,18 @@ func (h *inboxHandler) setTicketStatus(c *gin.Context) {
 		return
 	}
 	replyInbox(c, http.StatusOK, "Status tiket diperbarui", nil, h.inbox.SetTicketStatus(c, c.Param("id"), in.Status))
+}
+
+// spaceTakenDown dipanggil space-service setelah admin menurunkan space.
+func (h *inboxHandler) spaceTakenDown(c *gin.Context) {
+	var in events.Takedown
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "owner_id, space_title, dan reason wajib diisi")
+		return
+	}
+	if err := h.inbox.SpaceTakenDown(c, in); err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", nil)
 }

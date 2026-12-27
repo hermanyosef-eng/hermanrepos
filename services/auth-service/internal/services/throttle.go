@@ -53,3 +53,9 @@ func (t *throttle) add(key string) {
 	}
 	t.bucket[key] = bucket{min(t.used(key)+1, t.burst), t.now()}
 }
+
+func (t *throttle) clear(key string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.bucket, key)
+}

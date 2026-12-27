@@ -175,11 +175,11 @@ func (r *Users) SetAvatar(ctx context.Context, id string, url *string) (old *str
 	return old, err
 }
 
+const setPassword = `UPDATE users SET password_hash = $2, password_changed_at = now(), must_change_password = false,
+	password_expires_at = CASE WHEN role = 'co_admin' THEN now() + interval '30 days' END WHERE id = $1`
+
 func (r *Users) SetPassword(ctx context.Context, id, hash string) error {
-	_, err := r.pool.Exec(ctx,
-		`UPDATE users SET password_hash = $2, password_changed_at = now(), must_change_password = false,
-		   password_expires_at = CASE WHEN role = 'co_admin' THEN now() + interval '30 days' END
-		 WHERE id = $1`, id, hash)
+	_, err := r.pool.Exec(ctx, setPassword, id, hash)
 	return err
 }
 

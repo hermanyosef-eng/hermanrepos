@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
@@ -48,6 +49,9 @@ export function AdminLoginForm() {
         {t("common.password")}
         <input name="password" type="password" required autoComplete="current-password" className="glass-input" />
       </label>
+      <Link href="/admin/forgot-password" className="justify-self-start underline underline-offset-4">
+        {t("reset.forgot")}
+      </Link>
       <button className="btn" disabled={busy}>
         {t("common.signIn")}
       </button>

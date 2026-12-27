@@ -127,6 +127,10 @@ export interface Space extends BookingPolicy {
   approved_at: string | null;
   /** false jika pemiliknya nonaktif: detail masih bisa dibuka, tetapi tidak bisa dibooking. */
   is_available: boolean;
+  /** Dijeda pemiliknya sendiri, terpisah dari persetujuan admin. */
+  is_paused: boolean;
+  /** Hanya ada selama space diturunkan admin. */
+  takedown_reason?: string;
   media: Media[];
   timezone: string;
   operating_hours: OperatingHours[];
@@ -217,6 +221,8 @@ export interface Booking {
   space_title: string;
   duration_hours: number;
   total_price: number;
+  /** Tidak pernah dikembalikan. */
+  admin_fee_amount: number;
   currency: Currency;
   /** Zona waktu space saat dibooking. */
   timezone: string;

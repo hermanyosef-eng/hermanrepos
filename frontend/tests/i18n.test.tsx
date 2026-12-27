@@ -29,7 +29,7 @@ test("folder messages berisi tepat tujuh bahasa yang didukung", () => {
 });
 
 // Fitur yang baru ditulis dalam bahasa Indonesia dan Inggris. Bahasa lain menampilkan teks Inggrisnya (i18n/fallback.ts).
-const ENGLISH_ONLY = /^(explore\.(showingOf|more)$|bookings\.pay\w*$|errors\.PAYMENT_CLOSED$|webCheckin\.|explore\.durationHours$|meta\.(ownerSpaceCheckin|selfCheckin|staffCheckin)$|rules\.staffPin|errors\.(CHECKIN_CODE_UNKNOWN|CHECKIN_NO_BOOKING|STAFF_\w+)$)/;
+const ENGLISH_ONLY = /^(reset\.|meta\.(forgot|reset)Password$|errors\.RESET_EXPIRED$|cancellation\.(approveTitle|declineTitle|refund(Mine|Customer)|feeKept|(approve|decline)Note)$|onboarding\.unlink(Title|Confirm|Note|Last)$|admin\.(spacePaused|takenDownFor|takeDown\w+|todoPayouts)$|spaces\.(status-paused|(pause|resume)\w*|takenDown|askAdmin)$|notifications\.takenDown$|explore\.(showingOf|more)$|bookings\.pay\w*$|errors\.PAYMENT_CLOSED$|webCheckin\.|explore\.durationHours$|meta\.(ownerSpaceCheckin|selfCheckin|staffCheckin)$|rules\.staffPin|errors\.(CHECKIN_CODE_UNKNOWN|CHECKIN_NO_BOOKING|STAFF_\w+)$)/;
 
 describe.each(OTHERS)("$name", ({ code }) => {
   const written = flatten(JSON.parse(readFileSync(`messages/${code}.json`, "utf8")));
