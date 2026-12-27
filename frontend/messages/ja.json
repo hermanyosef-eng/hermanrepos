@@ -212,7 +212,6 @@
     "minPrice": "最低料金（{currency}/時間）",
     "maxPrice": "最高料金（{currency}/時間）",
     "priceOrder": "最高料金が最低料金を下回っています。",
-    "atLeast": "{value}以上",
     "showing": "{count, plural, other {#件を表示中}}",
     "reset": "フィルターをリセット"
   },

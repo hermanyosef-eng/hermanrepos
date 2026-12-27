@@ -29,7 +29,7 @@ test("folder messages berisi tepat tujuh bahasa yang didukung", () => {
 });
 
 // Fitur yang baru ditulis dalam bahasa Indonesia dan Inggris. Bahasa lain menampilkan teks Inggrisnya (i18n/fallback.ts).
-const ENGLISH_ONLY = /^(webCheckin\.|meta\.(ownerSpaceCheckin|selfCheckin|staffCheckin)$|rules\.staffPin|errors\.(CHECKIN_CODE_UNKNOWN|CHECKIN_NO_BOOKING|STAFF_\w+)$)/;
+const ENGLISH_ONLY = /^(webCheckin\.|explore\.durationHours$|meta\.(ownerSpaceCheckin|selfCheckin|staffCheckin)$|rules\.staffPin|errors\.(CHECKIN_CODE_UNKNOWN|CHECKIN_NO_BOOKING|STAFF_\w+)$)/;
 
 describe.each(OTHERS)("$name", ({ code }) => {
   const written = flatten(JSON.parse(readFileSync(`messages/${code}.json`, "utf8")));

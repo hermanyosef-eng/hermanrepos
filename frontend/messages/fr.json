@@ -212,7 +212,6 @@
     "minPrice": "Prix minimum ({currency}/heure)",
     "maxPrice": "Prix maximum ({currency}/heure)",
     "priceOrder": "Le prix maximum est inférieur au prix minimum.",
-    "atLeast": "Min. {value}",
     "showing": "{count, plural, one {# espace affiché} other {# espaces affichés}}",
     "reset": "Réinitialiser"
   },
