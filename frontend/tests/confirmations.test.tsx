@@ -35,6 +35,22 @@ test("pembatalan: jumlah refund tampil sebelum disetujui, dan baru dikirim setel
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
+test("daftar space admin: cari, saring status, dan pindah halaman di backend", async () => {
+  const request = vi.fn(async (input: string) =>
+    Response.json({ success: true, message: "OK", data: input.includes("tiles") ? [] : [space], error: null }, { headers: { "X-Total-Count": "45" } }),
+  );
+  vi.stubGlobal("fetch", request);
+  render(<SpacesAdmin />);
+  const spaceQueries = () => request.mock.calls.map(([url]) => url).filter((url) => url.includes("/admin/spaces?"));
+  expect(await screen.findByText("Halaman 1 dari 3, 45 space")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Berikutnya" }));
+  await waitFor(() => expect(spaceQueries().at(-1)).toContain("q=&status=&page=2"));
+  fireEvent.click(screen.getByRole("button", { name: "Diturunkan" }));
+  await waitFor(() => expect(spaceQueries().at(-1)).toContain("status=down&page=1"));
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "gema" } });
+  await waitFor(() => expect(spaceQueries().at(-1)).toContain("q=gema&status=down&page=1"));
+});
+
 test("rekening tidak langsung terputus", async () => {
   const api = stubApi({ "DELETE /bank-accounts/k1": null });
   const changed = vi.fn(async () => undefined);

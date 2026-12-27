@@ -13,6 +13,7 @@ import { DEFAULT_HOURS, OperatingHoursEditor } from "@/components/OperatingHours
 import { useCountry } from "@/components/RegionConfig";
 import { emptyRoom, roomBody, RoomFields, type RoomDraft } from "@/components/RoomFields";
 import { SpaceMediaFields, useSpaceMedia } from "@/components/SpaceMedia";
+import { UnsavedGuard } from "@/components/UnsavedGuard";
 import type { Country } from "@/lib/address";
 import { api, ApiError, setSession, toApiError } from "@/lib/api";
 import { SYMBOL } from "@/lib/money";
@@ -24,8 +25,6 @@ import { useSubmit } from "@/lib/useSubmit";
 import { useOwner } from "../OwnerShell";
 
 const LIST = "/owner/spaces";
-
-/** Sama dengan OfficialName di auth-service. */
 
 /** Kebijakan reschedule dan pembatalan; batasnya sama dengan PolicyInput di space-service. */
 const RULES = [
@@ -109,6 +108,12 @@ function Fields({ session, categories, country, space }: { session: Session; cat
     router.push(LIST);
   });
 
+  const [dirty, setDirty] = useState(false);
+  const edited = <A extends unknown[]>(change: (...args: A) => void) => (...args: A) => {
+    setDirty(true);
+    change(...args);
+  };
+
   function editAddress(patch: Partial<AddressValues>) {
     setAddress((a) => ({ ...a, ...patch }));
     const zone = patch.province_state && timezoneFor(country, config.address.fields, patch.province_state);
@@ -180,7 +185,8 @@ function Fields({ session, categories, country, space }: { session: Session; cat
   );
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+    <form onSubmit={submit} onChange={() => setDirty(true)} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+      <UnsavedGuard dirty={dirty} note={t("leaveNote")} />
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:col-span-7">
         <Card title={t("cardBasic")}>
           {input("title", t("name"), { minLength: 3, maxLength: 100 })}
@@ -215,7 +221,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
         </Card>
         <Card title={t("cardPlace")}>
           <div className="min-w-0 sm:col-span-2">
-            <LocationMapPicker country={country} value={location} onLocationChange={moveTo} fillsAddress />
+            <LocationMapPicker country={country} value={location} onLocationChange={edited(moveTo)} fillsAddress />
           </div>
           <AddressFields space={space} country={country} value={address} onChange={(name, value) => editAddress({ [name]: value })} />
           <div className="grid gap-1.5 sm:col-span-2">
@@ -286,7 +292,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
                 type="button"
                 className="btn-quiet mt-4"
                 aria-label={common("deleteItem", { name: r.name || roomText("number", { number: i + 1 }) })}
-                onClick={() => setRooms((all) => all.filter((x) => x.key !== r.key))}
+                onClick={edited(() => setRooms((all) => all.filter((x) => x.key !== r.key)))}
               >
                 {common("delete")}
               </button>
@@ -301,7 +307,7 @@ function Fields({ session, categories, country, space }: { session: Session; cat
               <button
                 type="button"
                 className="btn-quiet gap-2 justify-self-start"
-                onClick={() => setRooms((all) => [...all, { ...emptyRoom(categories[0]?.slug ?? ""), key: (all.at(-1)?.key ?? 0) + 1 }])}
+                onClick={edited(() => setRooms((all) => [...all, { ...emptyRoom(categories[0]?.slug ?? ""), key: (all.at(-1)?.key ?? 0) + 1 }]))}
               >
                 <Plus className="size-5" strokeWidth={1.75} aria-hidden />
                 {roomText("add")}
@@ -311,11 +317,11 @@ function Fields({ session, categories, country, space }: { session: Session; cat
         </section>
         <Card title={t("cardMedia")}>
           <div className="sm:col-span-2">
-            <OperatingHoursEditor country={country} hours={hours} timezone={timezone} onHours={setHours} onTimezone={setTimezone} />
+            <OperatingHoursEditor country={country} hours={hours} timezone={timezone} onHours={edited(setHours)} onTimezone={edited(setTimezone)} />
             {space && <p className="field-hint mt-2">{t("hoursNote")}</p>}
           </div>
           <div className="sm:col-span-2">
-            <SpaceMediaFields value={media} kept={kept} onKept={setKept} />
+            <SpaceMediaFields value={media} kept={kept} onKept={edited(setKept)} />
           </div>
           <div className="grid gap-4 sm:col-span-2">
             <FormError error={error} />

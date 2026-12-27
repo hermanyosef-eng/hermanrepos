@@ -47,7 +47,7 @@ export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
     <section
       aria-roledescription="carousel"
       aria-label={t("label")}
-      className="group relative mb-6 overflow-hidden rounded-[28px] shadow-[0_12px_40px_rgba(0,0,0,0.06)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
+      className="group relative mb-6 overflow-hidden rounded-[28px] bg-white/70 dark:bg-zinc-900/70 shadow-[0_12px_40px_rgba(0,0,0,0.06)] dark:shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       // Hanya fokus keyboard; klik mouse di panah tidak boleh menghentikan geseran selamanya.
@@ -68,7 +68,7 @@ export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
             aria-roledescription="slide"
             aria-hidden={i !== current}
             inert={i !== current}
-            className="aspect-[3/1] min-h-[180px] w-full shrink-0"
+            className="w-full shrink-0"
           >
             <Slide banner={b}>
               <img
@@ -80,8 +80,12 @@ export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
                 loading={i === current || i === (current + 1) % count ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : "auto"}
                 draggable={false}
-                className="size-full object-cover"
+                className="aspect-[3/1] w-full object-cover"
               />
+              {/* Di ponsel tulisan di dalam gambar terlalu kecil, jadi judulnya ditulis lagi di bawahnya. */}
+              <p aria-hidden dir="auto" className="line-clamp-2 px-5 pt-3 font-semibold text-balance sm:hidden">
+                {b.title}
+              </p>
             </Slide>
           </li>
         ))}
@@ -90,7 +94,7 @@ export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
         <>
           <Arrow label={t("previous")} side="start-4" icon={<ChevronLeft className="size-5 rtl:rotate-180" strokeWidth={1.75} aria-hidden />} onClick={() => move(-1)} />
           <Arrow label={t("next")} side="end-4" icon={<ChevronRight className="size-5 rtl:rotate-180" strokeWidth={1.75} aria-hidden />} onClick={() => move(1)} />
-          <div className="glass-pill absolute inset-x-0 bottom-3 mx-auto flex w-fit px-1.5">
+          <div className="mx-auto flex w-fit px-1.5 py-2 sm:glass-pill sm:absolute sm:inset-x-0 sm:bottom-3 sm:py-0">
             {banners.map((b, i) => (
               <button
                 key={b.id}
@@ -111,7 +115,7 @@ export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
 }
 
 function Slide({ banner, children }: { banner: Banner; children: ReactNode }) {
-  const style = "block size-full -outline-offset-4";
+  const style = "block w-full -outline-offset-4";
   if (!banner.link_url) return <div className={`${style} cursor-default`}>{children}</div>;
   if (banner.open_in_new_tab) {
     return (

@@ -12,6 +12,7 @@ import { getSpace } from "@/lib/getSpace";
 import type { Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { BookingPicker, BookingUnavailable } from "./BookingPicker";
+import { SpaceGallery } from "./SpaceGallery";
 import { SpaceReviews } from "./SpaceReviews";
 import { ViewTracker } from "./ViewTracker";
 
@@ -30,30 +31,19 @@ export default async function SpacePage({ params }: Props) {
 
 function SpaceDetail({ space }: { space: Space }) {
   const t = useTranslations("space");
+  const common = useTranslations();
   const f = useFormat();
   const categoryName = useCategoryName();
-  const video = space.media.find((m) => m.media_type === "VIDEO");
-  const images = space.media.filter((m) => m.media_type === "IMAGE");
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[1fr_24rem]">
       <div>
-        {video && (
-          <video src={video.url} poster={images[0]?.url} controls muted playsInline className="aspect-video w-full rounded-[24px] bg-ink object-cover" />
-        )}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-6">
-          {images.map((m, i) => (
-            <div key={m.url} className={`h-40 overflow-hidden rounded-[24px] ${i === 0 ? "col-span-2 sm:col-span-3" : i === 1 ? "sm:col-span-3" : "sm:col-span-2"}`}>
-              <img
-                src={m.url}
-                alt={t("photoAlt", { number: i + 1, title: space.title })}
-                loading="lazy"
-                className="size-full object-cover transition-transform duration-500 hover:scale-[1.02] motion-reduce:transform-none"
-              />
-            </div>
-          ))}
-        </div>
+        <SpaceGallery space={space} />
         <section className="glass-panel mt-4 p-6 sm:p-8">
           <h1>{space.title}</h1>
+          {/* Di layar lebar harganya sudah ada di panel booking di sebelahnya. */}
+          <p className="mt-2 text-xl font-semibold tabular-nums lg:hidden">
+            {common(space.rooms.length > 1 ? "rooms.from" : "common.perHour", { price: f.money(space.price_per_hour, space.currency) })}
+          </p>
           <p className="mt-3 flex flex-wrap items-center gap-3 text-zinc-500 dark:text-zinc-400">
             <span className={`badge-shape ${categoryStyle(space.category_slug).tint}`}>{categoryName(space.category_slug, space.category_name)}</span>
             {space.location_city}

@@ -196,8 +196,26 @@ func (r *Repo) ByProvider(ctx context.Context, providerID string) ([]models.Spac
 	return r.spaces(ctx, `WHERE s.provider_id = $1 ORDER BY s.created_at DESC LIMIT 100`, providerID)
 }
 
-func (r *Repo) AllForAdmin(ctx context.Context) ([]models.Space, error) {
-	return r.spaces(ctx, `ORDER BY s.is_active, s.created_at DESC LIMIT 200`)
+// adminStatus adalah syarat setiap pilihan status di /admin/spaces. Nilainya konstanta, jadi aman disambung ke query.
+var adminStatus = map[string]string{
+	"":        `true`,
+	"pending": `(NOT s.is_active AND s.approved_at IS NULL)`,
+	"live":    available,
+	"paused":  `(s.is_active AND s.paused_at IS NOT NULL)`,
+	"hidden":  `(s.is_active AND s.paused_at IS NULL AND NOT ` + available + `)`,
+	"down":    `(NOT s.is_active AND s.approved_at IS NOT NULL)`,
+}
+
+func IsAdminStatus(s string) bool { _, ok := adminStatus[s]; return ok }
+
+// AllForAdmin mengembalikan satu halaman beserta jumlah semua hasilnya. Yang belum tayang ada di atas.
+func (r *Repo) AllForAdmin(ctx context.Context, query, status string, limit, offset int) (list []models.Space, total int, err error) {
+	where := `WHERE ` + adminStatus[status] + ` AND ($1 = '' OR strpos(lower(concat_ws(' ', s.title, s.location_city, s.address, s.host_display_name)), lower($1)) > 0)`
+	if err := r.pool.QueryRow(ctx, `SELECT count(*) FROM spaces s `+where, query).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+	list, err = r.spaces(ctx, where+` ORDER BY s.is_active, s.created_at DESC, s.id LIMIT $2 OFFSET $3`, query, limit, offset)
+	return list, total, err
 }
 
 // CreateSpace menyimpan space, seluruh medianya, dan room-nya dalam satu transaksi.

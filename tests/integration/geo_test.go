@@ -55,8 +55,10 @@ func TestSpaceTerkunciKeNegaraPengunjung(t *testing.T) {
 	}
 
 	seen := map[string]bool{}
-	for _, s := range get[[]listing](t, "/admin/spaces", admin) {
-		seen[s.Country] = true
+	for _, page := range []string{"1", "2", "3", "4", "5", "6"} {
+		for _, s := range get[[]listing](t, "/admin/spaces?page="+page, admin) {
+			seen[s.Country] = true
+		}
 	}
 	assert.Equal(t, map[string]bool{"ID": true, "AU": true, "JP": true}, seen, "admin melihat semua negara")
 	call(t, http.StatusOK, http.MethodGet, "/provider/spaces", registerIn(t, "PROVIDER", "AU").Token, nil)

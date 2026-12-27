@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -11,6 +12,8 @@ import (
 
 	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/models"
+	"lockinspace/space-service/internal/repository"
+	"lockinspace/space-service/internal/response"
 )
 
 func (h *Handler) internalSpace(c *gin.Context) {
@@ -32,7 +35,15 @@ func makeSlug(title string) string {
 }
 
 func (h *Handler) adminSpaces(c *gin.Context) {
-	list, err := h.repo.AllForAdmin(c)
+	const pageSize = 20
+	status := c.Query("status")
+	if !repository.IsAdminStatus(status) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "status harus pending, live, paused, hidden, atau down")
+		return
+	}
+	page := max(number(c.Request.URL.Query(), "page", maxCount), 1)
+	list, total, err := h.repo.AllForAdmin(c, strings.TrimSpace(c.Query("q")), status, pageSize, (page-1)*pageSize)
+	c.Header(totalHeader, strconv.Itoa(total))
 	reply(c, http.StatusOK, "OK", list, err)
 }
 

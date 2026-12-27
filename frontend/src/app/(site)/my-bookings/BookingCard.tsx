@@ -1,7 +1,8 @@
 "use client";
 
-import { CalendarPlus, CreditCard, Download, QrCode, Star } from "lucide-react";
+import { CalendarPlus, ChevronDown, CreditCard, Download, QrCode, Star } from "lucide-react";
 import Link from "next/link";
+import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CancelResponse } from "@/components/CancelResponse";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
@@ -14,6 +15,7 @@ import { download } from "@/lib/download";
 import { useFormat } from "@/lib/format";
 import { BOOKING_BADGE } from "@/lib/status";
 import type { MyBooking } from "@/lib/types";
+import { useDismiss } from "@/lib/useDismiss";
 import { useSubmit } from "@/lib/useSubmit";
 
 interface Props {
@@ -29,6 +31,10 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   const t = useTranslations();
   const f = useFormat();
   const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useDismiss(open, menu, trigger, () => setOpen(false));
   const file = useSubmit(() => undefined);
   const c = b.cancellation;
   const waiting = !!c?.status.startsWith("PENDING");
@@ -52,8 +58,18 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
       return "";
     });
 
+  const hasPrimary = !!(b.payable_until || ticket || b.can_review);
+  const hasMore = !!(b.cancel_quote || upcoming || b.invoice_number || hasPrimary);
+  const again = b.space_available ? (
+    <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={hasPrimary ? quiet : primary}>
+      {t("bookings.again")}
+    </Link>
+  ) : (
+    <InactiveButton className="relative z-10 min-h-11 px-5 py-2" />
+  );
+
   return (
-    <li id={`booking-${b.id}`} className="glass-panel relative grid scroll-mt-28 gap-4 p-5 transition-all duration-300 has-[h2_a:hover]:bg-white/85 dark:has-[h2_a:hover]:bg-zinc-900/75">
+    <li id={`booking-${b.id}`} className={`glass-panel relative ${open ? "z-20" : ""} grid scroll-mt-28 gap-4 p-5 transition-all duration-300 has-[h2_a:hover]:bg-white/85 dark:has-[h2_a:hover]:bg-zinc-900/75`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2>
@@ -81,18 +97,6 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className={moved ? "badge-info" : BOOKING_BADGE[b.status]}>{t(`bookings.status${moved ? "RESCHEDULED" : b.status}`)}</span>
-          {b.invoice_number && (
-            <button
-              type="button"
-              className={quiet}
-              aria-label={t("bookings.invoiceAria", label)}
-              disabled={file.busy}
-              onClick={() => save(`receipt?lang=${locale}`, `${b.invoice_number}.pdf`)}
-            >
-              <Download className="size-4.5" strokeWidth={1.75} aria-hidden />
-              {t("bookings.invoice")}
-            </button>
-          )}
         </div>
       </div>
       {b.status === "CANCELLED" && b.invoice_number ? (
@@ -136,42 +140,63 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
             {t("reviews.open")}
           </button>
         )}
-        {b.cancel_quote && (
-          <button
-            type="button"
-            className={quiet}
-            disabled={!b.can_reschedule}
-            aria-label={t("reschedule.openAria", label)}
-            aria-describedby={b.can_reschedule ? undefined : `deadline-${b.id}`}
-            onClick={onReschedule}
-          >
-            {t("reschedule.open")}
-          </button>
-        )}
-        {upcoming && (
-          <>
-            <a href={googleCalendarUrl(b)} target="_blank" rel="noopener noreferrer" aria-label={t("bookings.googleAria", label)} className={quiet}>
-              <CalendarPlus className="size-4.5" strokeWidth={1.75} aria-hidden />
-              {t("bookings.google")}
-            </a>
-            <button type="button" className={quiet} aria-label={t("bookings.icsAria", label)} disabled={file.busy} onClick={() => save("calendar.ics", `${b.invoice_number}.ics`)}>
-              <Download className="size-4.5" strokeWidth={1.75} aria-hidden />
-              <span dir="ltr">.ics</span>
-            </button>
-          </>
-        )}
-        {b.space_available ? (
-          <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={ticket || b.can_review || b.payable_until ? quiet : primary}>
-            {t("bookings.again")}
-          </Link>
-        ) : (
-          <InactiveButton className="relative z-10 min-h-11 px-5 py-2" />
-        )}
+        {!hasPrimary && again}
         {b.space_available && <ContactOwnerButton spaceId={b.space_id} spaceTitle={b.space_title} returnTo="/my-bookings" className="relative z-10 min-h-11" />}
-        {b.cancel_quote && (
-          <button type="button" className={`${quiet} text-rose-700 dark:text-rose-300`} aria-label={t("cancellation.openAria", label)} onClick={onCancel}>
-            {t("cancellation.open")}
-          </button>
+        {hasMore && (
+          <div ref={menu} className="sm:contents">
+            <button ref={trigger} type="button" className={`${quiet} sm:hidden`} aria-expanded={open} aria-label={t("bookings.moreAria", label)} onClick={() => setOpen(!open)}>
+              {t("bookings.more")}
+              <ChevronDown className={`size-4.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={1.75} aria-hidden />
+            </button>
+            {/* Mulai sm semua tombolnya berjajar langsung di kartu. */}
+            <div
+              onClick={() => setOpen(false)}
+              className={`sm:contents ${open ? "" : "max-sm:hidden"} max-sm:absolute max-sm:inset-x-5 max-sm:z-20 max-sm:mt-2 max-sm:grid max-sm:gap-2 max-sm:rounded-3xl max-sm:border max-sm:border-white/60 max-sm:bg-white max-sm:p-3 max-sm:shadow-xl dark:max-sm:border-white/10 dark:max-sm:bg-zinc-900`}
+            >
+              {b.cancel_quote && (
+                <button
+                  type="button"
+                  className={quiet}
+                  disabled={!b.can_reschedule}
+                  aria-label={t("reschedule.openAria", label)}
+                  aria-describedby={b.can_reschedule ? undefined : `deadline-${b.id}`}
+                  onClick={onReschedule}
+                >
+                  {t("reschedule.open")}
+                </button>
+              )}
+              {upcoming && (
+                <>
+                  <a href={googleCalendarUrl(b)} target="_blank" rel="noopener noreferrer" aria-label={t("bookings.googleAria", label)} className={quiet}>
+                    <CalendarPlus className="size-4.5" strokeWidth={1.75} aria-hidden />
+                    {t("bookings.google")}
+                  </a>
+                  <button type="button" className={quiet} aria-label={t("bookings.icsAria", label)} disabled={file.busy} onClick={() => save("calendar.ics", `${b.invoice_number}.ics`)}>
+                    <Download className="size-4.5" strokeWidth={1.75} aria-hidden />
+                    <span dir="ltr">.ics</span>
+                  </button>
+                </>
+              )}
+              {b.invoice_number && (
+                <button
+                  type="button"
+                  className={quiet}
+                  aria-label={t("bookings.invoiceAria", label)}
+                  disabled={file.busy}
+                  onClick={() => save(`receipt?lang=${locale}`, `${b.invoice_number}.pdf`)}
+                >
+                  <Download className="size-4.5" strokeWidth={1.75} aria-hidden />
+                  {t("bookings.invoice")}
+                </button>
+              )}
+              {hasPrimary && again}
+              {b.cancel_quote && (
+                <button type="button" className={`${quiet} text-rose-700 dark:text-rose-300`} aria-label={t("cancellation.openAria", label)} onClick={onCancel}>
+                  {t("cancellation.open")}
+                </button>
+              )}
+            </div>
+          </div>
         )}
       </div>
       {b.host_contact && <HostContact contact={b.host_contact} />}
