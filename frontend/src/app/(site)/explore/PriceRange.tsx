@@ -34,10 +34,16 @@ export function PriceRange({ min, max, currency, onChange }: { min: number; max:
     else if (max >= scale.max) onChange({ max_price: 0 });
   };
   return (
-    <div className="grid grid-cols-2 content-start gap-x-4 sm:col-span-full lg:grid-cols-4 lg:gap-x-6">
+    // Di layar lebar mengisi kolom kanan. Barisnya mengikuti panel, jadi slider harga sejajar dengan slider kapasitas.
+    <div className="grid grid-cols-2 content-start gap-x-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid-rows-subgrid">
       <PriceInput symbol={symbol} label={low} value={min} placeholder={any} onChange={(n) => onChange({ min_price: n })} onCommit={commitMin} />
       <PriceInput symbol={symbol} label={high} value={max} placeholder={any} warningId={swapped ? warning : undefined} onChange={(n) => onChange({ max_price: n })} onCommit={commitMax} />
       <div className="col-span-2 self-end">
+        {swapped && (
+          <p id={warning} role="alert" className="text-sm text-rose-700 max-lg:mt-1.5 dark:text-rose-300">
+            {t("priceOrder")}
+          </p>
+        )}
         <RangeSlider
           max={scale.max}
           step={scale.step}
@@ -47,11 +53,6 @@ export function PriceRange({ min, max, currency, onChange }: { min: number; max:
           ]}
         />
       </div>
-      {swapped && (
-        <p id={warning} role="alert" className="col-span-full text-sm text-rose-700 dark:text-rose-300">
-          {t("priceOrder")}
-        </p>
-      )}
     </div>
   );
 }
