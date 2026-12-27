@@ -48,9 +48,15 @@ test("halaman admin memakai sidebar, tanpa navbar dan footer publik", async () =
   render(admin);
 
   const nav = await sidebar();
-  expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
-    "/admin", "/admin/analytics", "/admin/highlights", "/admin/banners", "/admin/spaces", "/admin/categories", "/admin/users", "/admin/kyc", "/admin/invitations", "/admin/cancellations", "/admin/vouchers", "/admin/payouts", "/admin/reports", "/admin/tickets", "/admin/blog", "/admin/careers", "/admin/pages", "/admin/logs", "/admin/metrics",
+  const operations = nav.querySelector("details")!;
+  const links = [...nav.querySelectorAll("a")];
+  const paths = (inside: boolean) => links.filter((a) => operations.contains(a) === inside).map((a) => a.getAttribute("href"));
+  expect(paths(false)).toEqual(["/admin", "/admin/users", "/admin/kyc", "/admin/invitations", "/admin/logs", "/admin/metrics"]);
+  expect(paths(true)).toEqual([
+    "/admin/analytics", "/admin/highlights", "/admin/banners", "/admin/spaces", "/admin/categories", "/admin/cancellations", "/admin/vouchers", "/admin/payouts", "/admin/reports", "/admin/tickets", "/admin/blog", "/admin/careers", "/admin/pages",
   ]);
+  expect(operations.querySelector("summary")).toHaveTextContent("Operasional");
+  expect(operations.open).toBe(true); // Halaman yang dibuka ada di dalamnya.
   expect(within(nav).getByRole("link", { current: "page" })).toHaveAttribute("href", "/admin/spaces");
   expect(await within(nav).findByRole("link", { name: "Pembatalan & refund 2" })).toBeInTheDocument();
   expect(nav.closest("aside")).toHaveClass("glass-panel", "w-64", "shrink-0", "sticky");
@@ -71,7 +77,9 @@ test("co-admin melihat labelnya tanpa menu undangan, lalu keluar tanpa dialihkan
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, pathname: "/admin", protocol: "http:", assign });
   render(admin);
-  expect(within(await sidebar()).queryByRole("link", { name: "Undangan co-admin" })).not.toBeInTheDocument();
+  const nav = await sidebar();
+  expect(nav.innerHTML).not.toContain("/admin/invitations");
+  expect([...nav.querySelectorAll("details a")].map((a) => a.getAttribute("href"))).toEqual(["/admin/logs", "/admin/metrics"]);
   expect(screen.getByRole("complementary")).toHaveTextContent("Co-Admin");
   fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
   await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));

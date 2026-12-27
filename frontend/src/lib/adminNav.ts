@@ -2,32 +2,43 @@ import { Activity, Banknote, BriefcaseBusiness, CalendarX2, ChartColumn, FileTex
 import { isSuperadmin } from "./roles";
 import type { Role } from "./types";
 
-/** Menu sidebar admin. label dipakai juga sebagai judul halaman dan judul tab. */
+/** Menu sidebar admin. label dipakai juga sebagai judul halaman dan judul tab. Tanpa area berarti dikerjakan superadmin dan co-admin. */
 export const ADMIN_NAV = [
   { href: "/admin", label: "meta.adminOverview", icon: LayoutDashboard },
-  { href: "/admin/analytics", label: "meta.adminAnalytics", icon: TrendingUp },
-  { href: "/admin/highlights", label: "meta.adminHighlights", icon: Sparkles },
-  { href: "/admin/banners", label: "meta.adminBanners", icon: Images },
-  { href: "/admin/spaces", label: "meta.adminSpaces", icon: House },
-  { href: "/admin/categories", label: "meta.adminCategories", icon: Tags },
+  { href: "/admin/analytics", label: "meta.adminAnalytics", icon: TrendingUp, area: "operations" },
+  { href: "/admin/highlights", label: "meta.adminHighlights", icon: Sparkles, area: "operations" },
+  { href: "/admin/banners", label: "meta.adminBanners", icon: Images, area: "operations" },
+  { href: "/admin/spaces", label: "meta.adminSpaces", icon: House, area: "operations" },
+  { href: "/admin/categories", label: "meta.adminCategories", icon: Tags, area: "operations" },
   { href: "/admin/users", label: "meta.users", icon: Users },
   { href: "/admin/kyc", label: "meta.adminKyc", icon: IdCard },
-  { href: "/admin/invitations", label: "meta.adminInvitations", icon: UserPlus, allowed: isSuperadmin },
-  { href: "/admin/cancellations", label: "meta.adminCancellations", icon: CalendarX2 },
-  { href: "/admin/vouchers", label: "meta.adminVouchers", icon: TicketPercent },
-  { href: "/admin/payouts", label: "meta.adminPayouts", icon: Banknote },
-  { href: "/admin/reports", label: "meta.adminReports", icon: ChartColumn },
-  { href: "/admin/tickets", label: "meta.adminTickets", icon: LifeBuoy },
-  { href: "/admin/blog", label: "meta.blogEditor", icon: Newspaper },
-  { href: "/admin/careers", label: "meta.adminCareers", icon: BriefcaseBusiness },
-  { href: "/admin/pages", label: "meta.sitePages", icon: FileText },
-  { href: "/admin/logs", label: "meta.adminLogs", icon: FileWarning },
-  { href: "/admin/metrics", label: "meta.adminMetrics", icon: Activity },
+  { href: "/admin/invitations", label: "meta.adminInvitations", icon: UserPlus, area: "system" },
+  { href: "/admin/cancellations", label: "meta.adminCancellations", icon: CalendarX2, area: "operations" },
+  { href: "/admin/vouchers", label: "meta.adminVouchers", icon: TicketPercent, area: "operations" },
+  { href: "/admin/payouts", label: "meta.adminPayouts", icon: Banknote, area: "operations" },
+  { href: "/admin/reports", label: "meta.adminReports", icon: ChartColumn, area: "operations" },
+  { href: "/admin/tickets", label: "meta.adminTickets", icon: LifeBuoy, area: "operations" },
+  { href: "/admin/blog", label: "meta.blogEditor", icon: Newspaper, area: "operations" },
+  { href: "/admin/careers", label: "meta.adminCareers", icon: BriefcaseBusiness, area: "operations" },
+  { href: "/admin/pages", label: "meta.sitePages", icon: FileText, area: "operations" },
+  { href: "/admin/logs", label: "meta.adminLogs", icon: FileWarning, area: "system" },
+  { href: "/admin/metrics", label: "meta.adminMetrics", icon: Activity, area: "system" },
 ] as const;
 
 export type AdminPage = (typeof ADMIN_NAV)[number];
 
-export const adminNavFor = (role: Role) => ADMIN_NAV.filter((p) => !("allowed" in p) || p.allowed(role));
+/**
+ * Superadmin mengurus user dan sistem, co-admin mengurus customer dan space owner. main adalah pekerjaan role itu sendiri; more adalah
+ * bagian role lain, dilipat di bawahnya supaya tetap terjangkau saat darurat. Hak akses sebenarnya ditegakkan backend.
+ */
+export function adminNavFor(role: Role) {
+  const own = isSuperadmin(role) ? "system" : "operations";
+  const pages: readonly (AdminPage & { area?: "system" | "operations" })[] = ADMIN_NAV;
+  return {
+    main: pages.filter((p) => !p.area || p.area === own),
+    more: pages.filter((p) => p.area && p.area !== own && (isSuperadmin(role) || p.href !== "/admin/invitations")),
+  };
+}
 
 /** Halaman admin yang sedang dibuka. */
 export const adminPage = (pathname: string): AdminPage => ADMIN_NAV.find((p) => p.href !== "/admin" && pathname.startsWith(p.href)) ?? ADMIN_NAV[0];

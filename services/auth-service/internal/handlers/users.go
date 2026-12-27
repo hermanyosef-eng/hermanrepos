@@ -296,6 +296,8 @@ func failUser(c *gin.Context, err error) {
 		response.Fail(c, http.StatusUnauthorized, "UNAUTHORIZED", "Akun tidak ditemukan")
 	case errors.Is(err, repository.ErrEmailTaken):
 		response.Fail(c, http.StatusConflict, "EMAIL_TAKEN", "Email ini sudah dipakai akun lain")
+	case errors.Is(err, services.ErrUsernameFixed):
+		response.Fail(c, http.StatusForbidden, "USERNAME_LOCKED", "Username superadmin permanen dan tidak bisa diubah")
 	case errors.Is(err, services.ErrNameLocked):
 		response.Fail(c, http.StatusForbidden, "NAME_LOCKED", "Nama asli terkunci karena identitasmu sudah terverifikasi. Hubungi admin untuk mengubahnya.")
 	// 422, bukan 401: sesinya masih sah, hanya isian password yang salah.

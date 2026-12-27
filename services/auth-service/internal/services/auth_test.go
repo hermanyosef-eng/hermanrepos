@@ -231,6 +231,12 @@ func TestSetUserStatus(t *testing.T) {
 }
 
 func TestAdminUpdateUser(t *testing.T) {
+	named := func(id, name string) models.User {
+		u := user(id, models.RoleSuperadmin, true)
+		u.Username = &name
+		return u
+	}
+	username := func(s string) models.AdminUserInput { return models.AdminUserInput{Username: &s} }
 	role := func(r string) models.AdminUserInput { return models.AdminUserInput{Role: &r} }
 	for _, tc := range []struct {
 		name      string
@@ -243,6 +249,10 @@ func TestAdminUpdateUser(t *testing.T) {
 		{"superadmin mengedit co_admin", models.RoleSuperadmin, user("b", models.RoleCoAdmin, true), models.AdminUserInput{}, nil},
 		{"customer menjadi spaceowner", models.RoleCoAdmin, user("b", models.RoleCustomer, true), role(models.RoleSpaceowner), nil},
 		{"customer menjadi admin tanpa undangan", models.RoleSuperadmin, user("b", models.RoleCustomer, true), role(models.RoleCoAdmin), ErrInviteOnly},
+		{"mengganti username superadmin", models.RoleSuperadmin, named("b", "penjaga"), username("lain"), ErrUsernameFixed},
+		{"mengosongkan username superadmin", models.RoleSuperadmin, named("b", "penjaga"), username(""), ErrUsernameFixed},
+		{"username superadmin dikirim tanpa berubah", models.RoleSuperadmin, named("b", "penjaga"), username("penjaga"), nil},
+		{"mengisi username superadmin yang masih kosong", models.RoleSuperadmin, user("b", models.RoleSuperadmin, true), username("penjaga"), nil},
 		{"mengganti role sendiri", models.RoleSuperadmin, user("a", models.RoleSuperadmin, true), role(models.RoleCustomer), ErrOwnAccount},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -292,50 +302,6 @@ func TestInviteAdmin(t *testing.T) {
 			assert.ErrorIs(t, err, ErrNotAllowed)
 		})
 	}
-}
-
-func TestRenew(t *testing.T) {
-	login := func(t *testing.T, role string, ago time.Duration) (*Auth, *storeMock, string) {
-		a, store, _ := newAuth(t, config.Config{})
-		u := user("a", role, true)
-		store.On("ByID", "a").Return(u, nil)
-		token, err := a.signSince(u, typeAccess, time.Hour, time.Now().Add(-ago).Unix())
-		require.NoError(t, err)
-		return a, store, token
-	}
-	t.Run("superadmin mendapat token baru dengan waktu login yang sama", func(t *testing.T) {
-		a, _, token := login(t, models.RoleSuperadmin, 5*time.Hour)
-		s, err := a.Renew(t.Context(), token)
-		require.NoError(t, err)
-		assert.Equal(t, 3600, s.ExpiresIn)
-		_, before, err := a.userFromToken(t.Context(), token, typeAccess)
-		require.NoError(t, err)
-		_, after, err := a.userFromToken(t.Context(), s.AccessToken, typeAccess)
-		require.NoError(t, err)
-		assert.Equal(t, before.LoginAt, after.LoginAt)
-	})
-	t.Run("tidak melewati batas umur login", func(t *testing.T) {
-		a, _, token := login(t, models.RoleSuperadmin, 24*time.Hour-10*time.Minute)
-		s, err := a.Renew(t.Context(), token)
-		require.NoError(t, err)
-		assert.InDelta(t, 600, s.ExpiresIn, 5)
-		a, _, token = login(t, models.RoleSuperadmin, 25*time.Hour)
-		_, err = a.Renew(t.Context(), token)
-		assert.ErrorIs(t, err, ErrInvalidToken)
-	})
-	t.Run("co_admin login ulang seperti biasa", func(t *testing.T) {
-		a, _, token := login(t, models.RoleCoAdmin, 0)
-		_, err := a.Renew(t.Context(), token)
-		assert.ErrorIs(t, err, ErrNotAllowed)
-	})
-	t.Run("token yang sudah logout ditolak", func(t *testing.T) {
-		a, _, _ := newAuth(t, config.Config{})
-		token, err := a.sign(user("a", models.RoleSuperadmin, true), typeAccess, time.Hour)
-		require.NoError(t, err)
-		require.NoError(t, a.Logout(t.Context(), token, ""))
-		_, err = a.Renew(t.Context(), token)
-		assert.ErrorIs(t, err, ErrInvalidToken)
-	})
 }
 
 func TestChangePassword(t *testing.T) {

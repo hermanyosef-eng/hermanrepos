@@ -19,6 +19,8 @@ const strong = (text: ReactNode) => <span className="font-semibold wrap-anywhere
 
 export function EditUserModal({ user, isSelf, onClose, onSaved }: Props & { isSelf: boolean }) {
   const t = useTranslations();
+  // Superadmin adalah jalan masuk darurat, jadi username-nya permanen setelah terisi.
+  const fixed = user.role === "superadmin" && !!user.username;
   const { error, busy, run } = useSubmit(onSaved);
 
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -51,8 +53,10 @@ export function EditUserModal({ user, isSelf, onClose, onSaved }: Props & { isSe
             pattern="[A-Za-z0-9][A-Za-z0-9_.]*"
             title={t("common.usernameHint")}
             autoCapitalize="none"
-            className="glass-input"
+            readOnly={fixed}
+            className="glass-input read-only:opacity-60"
           />
+          {fixed && <span className="field-hint">{t("users.usernameFixed")}</span>}
         </label>
         <label className="field sm:col-span-2">
           {t("common.email")}

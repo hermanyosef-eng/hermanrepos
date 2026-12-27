@@ -1,4 +1,4 @@
-import { LogOut, type LucideIcon } from "lucide-react";
+import { ChevronDown, LogOut, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useLogout } from "@/lib/logout";
@@ -6,21 +6,25 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LogoLockinSpace } from "./LogoLockinSpace";
 import { ThemeToggle } from "./ThemeToggle";
 
+export interface SidebarItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  current: boolean;
+  /** Yang menunggu tindakan. countLabel dibacakan sebagai pengganti angkanya. */
+  count?: number;
+  countLabel?: string;
+}
+
 export interface SidebarProps {
   /** Nama menu untuk pembaca layar. */
   label: string;
   home: { href: string; label: string };
   /** Role atau area yang sedang dipakai. */
   badge: string;
-  items: {
-    href: string;
-    label: string;
-    icon: LucideIcon;
-    current: boolean;
-    /** Yang menunggu tindakan. countLabel dibacakan sebagai pengganti angkanya. */
-    count?: number;
-    countLabel?: string;
-  }[];
+  items: SidebarItem[];
+  /** Menu yang jarang dipakai role ini, dilipat di bawah menu utamanya. */
+  more?: { label: string; items: SidebarItem[] };
   /** Tautan ke website dan tombol keluar di kaki sidebar. Tanpa ini sidebar hanya berisi menu; keluar lewat menu akun. */
   back?: { label: string; icon: LucideIcon };
   onNavigate?: () => void;
@@ -29,7 +33,7 @@ export interface SidebarProps {
 const ITEM =
   "flex min-h-11 w-full items-center gap-3 rounded-full px-4 py-2 text-start font-semibold transition-all duration-300 active:scale-[0.98] not-aria-[current=page]:hover:bg-zinc-900/[0.07] aria-[current=page]:bg-brand aria-[current=page]:text-on-brand dark:not-aria-[current=page]:hover:bg-white/10";
 
-export function Sidebar({ label, home, badge, items, back, onNavigate }: SidebarProps) {
+export function Sidebar({ label, home, badge, items, more, back, onNavigate }: SidebarProps) {
   const t = useTranslations("nav");
   const { busy, logout } = useLogout();
   return (
@@ -42,21 +46,17 @@ export function Sidebar({ label, home, badge, items, back, onNavigate }: Sidebar
       </div>
 
       <nav aria-label={label} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
-        <ul className="grid gap-1">
-          {items.map(({ href, label: text, icon: Icon, current, count = 0, countLabel }) => (
-            <li key={href}>
-              <Link href={href} aria-current={current ? "page" : undefined} onClick={onNavigate} className={ITEM}>
-                <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
-                <span className="min-w-0 flex-1 leading-tight">{text}</span>{" "}
-                {count > 0 && (
-                  <span className="rounded-full bg-danger px-2 text-sm text-white" aria-label={countLabel}>
-                    {count}
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Items items={items} onNavigate={onNavigate} />
+        {more && more.items.length > 0 && (
+          // key: terbuka sendiri saat halaman di dalamnya dibuka dari tempat lain.
+          <details key={String(more.items.some((x) => x.current))} open={more.items.some((x) => x.current)} className="group mt-3 border-t border-zinc-900/10 pt-3 dark:border-white/10">
+            <summary className={`${ITEM} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+              <span className="min-w-0 flex-1 leading-tight">{more.label}</span>
+              <ChevronDown className="size-5 shrink-0 transition-transform duration-300 group-open:rotate-180" strokeWidth={1.5} aria-hidden />
+            </summary>
+            <Items items={more.items} onNavigate={onNavigate} />
+          </details>
+        )}
       </nav>
 
       <div className={`relative grid gap-1 border-t border-zinc-900/10 pt-3 dark:border-white/10 ${back ? "" : onNavigate ? "sm:hidden" : "hidden"}`}>
@@ -81,5 +81,25 @@ export function Sidebar({ label, home, badge, items, back, onNavigate }: Sidebar
         )}
       </div>
     </div>
+  );
+}
+
+function Items({ items, onNavigate }: Pick<SidebarProps, "items" | "onNavigate">) {
+  return (
+    <ul className="grid gap-1">
+      {items.map(({ href, label, icon: Icon, current, count = 0, countLabel }) => (
+        <li key={href}>
+          <Link href={href} aria-current={current ? "page" : undefined} onClick={onNavigate} className={ITEM}>
+            <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+            <span className="min-w-0 flex-1 leading-tight">{label}</span>{" "}
+            {count > 0 && (
+              <span className="rounded-full bg-danger px-2 text-sm text-white" aria-label={countLabel}>
+                {count}
+              </span>
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
