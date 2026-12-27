@@ -47,7 +47,7 @@ test.each([
   expect(bar.getByRole("heading", { level: 1, name: label })).toBeInTheDocument();
   expect(bar.getByRole("button", { name: "Ganti mode terang atau gelap" })).toBeInTheDocument();
   fireEvent.click(bar.getByRole("button", { name: "Bahasa, Bahasa Indonesia" }));
-  expect(within(bar.getByRole("group", { name: "Bahasa" })).getAllByRole("button")).toHaveLength(7);
+  expect(within(bar.getByRole("group", { name: "Bahasa" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Bahasa Indonesia", "English"]);
 
   fireEvent.click(bar.getByRole("button", { name: "Menu akun Raka" }));
   const menu = document.getElementById("menu-akun")!;

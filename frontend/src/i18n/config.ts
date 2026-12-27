@@ -1,4 +1,4 @@
-/** Bahasa yang didukung, urut seperti di menu. Teksnya ada di messages/<kode>.json. */
+/** Bahasa yang teksnya ada di messages/<kode>.json, dan bahasa konten di admin. Pilihan pengunjung per negara ada di regions.ts. */
 export const LOCALES = [
   { code: "en", label: "EN", name: "English" },
   { code: "id", label: "ID", name: "Bahasa Indonesia" },

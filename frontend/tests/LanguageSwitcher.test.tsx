@@ -2,42 +2,57 @@ import { fireEvent, render as renderPlain, screen, within } from "@testing-libra
 import { afterEach, expect, test, vi } from "vitest";
 import { FloatingSpaceSearch } from "@/components/FloatingSpaceSearch";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { directionOf, LOCALES, type AppLocale } from "@/i18n/config";
+import { ActiveLanguageProvider } from "@/components/ActiveLanguage";
+import { directionOf, LOCALES } from "@/i18n/config";
+import { getAvailableLocales, REGION_LANGUAGES, type LanguageRegion, type RegionLocale } from "@/i18n/regions";
 import { inLocale, router } from "./helpers";
 
-const show = (locale: AppLocale = "en") => renderPlain(inLocale(locale, <LanguageSwitcher />));
+const show = (region: LanguageRegion, locale: RegionLocale) =>
+  renderPlain(
+    inLocale(
+      "en",
+      <ActiveLanguageProvider value={{ region, locale }}>
+        <LanguageSwitcher />
+      </ActiveLanguageProvider>,
+    ),
+  );
 const open = () => fireEvent.click(screen.getByRole("button", { expanded: false }));
 
 afterEach(() => {
   document.cookie = "NEXT_LOCALE=; path=/; max-age=0";
 });
 
-test("tombol menampilkan kode bahasa aktif dan membuka tujuh pilihan", () => {
-  show();
-  const trigger = screen.getByRole("button", { name: "Language, English" });
-  expect(trigger).toHaveTextContent("EN");
+test.each([
+  ["ID", "id", "ID", ["Bahasa Indonesia", "English"]],
+  ["JP", "ja", "JA", ["日本語", "English"]],
+  ["AU", "zh-TW", "繁", ["English", "简体中文", "繁體中文"]],
+  ["SG", "en", "EN", ["English", "Bahasa Indonesia", "简体中文", "繁體中文"]],
+] as const)("di %s menu hanya berisi bahasa negara itu", (region, locale, label, names) => {
+  show(region, locale);
+  const trigger = screen.getByRole("button", { name: `Language, ${REGION_LANGUAGES[locale].name}` });
+  expect(trigger).toHaveTextContent(label);
   expect(trigger).toHaveClass("glass-pill");
   open();
   const menu = screen.getByRole("group", { name: "Language" });
   expect(menu).toHaveClass("glass-panel");
   const options = within(menu).getAllByRole("button");
-  expect(options.map((o) => o.textContent)).toEqual(["English", "Bahasa Indonesia", "日本語", "简体中文", "Français", "Deutsch", "العربية"]);
-  expect(options.map((o) => o.lang)).toEqual(LOCALES.map((l) => l.code));
-  expect(within(menu).getByRole("button", { pressed: true })).toHaveTextContent("English");
+  expect(options.map((o) => o.textContent)).toEqual(names);
+  expect(options.map((o) => o.lang)).toEqual(getAvailableLocales(region));
+  expect(within(menu).getByRole("button", { pressed: true })).toHaveTextContent(REGION_LANGUAGES[locale].name);
 });
 
 test("memilih bahasa menyimpan cookie dan memuat ulang teks tanpa pindah halaman", () => {
-  show();
+  show("SG", "en");
   open();
-  fireEvent.click(screen.getByRole("button", { name: "العربية" }));
-  expect(document.cookie).toContain("NEXT_LOCALE=ar");
+  fireEvent.click(screen.getByRole("button", { name: "简体中文" }));
+  expect(document.cookie).toContain("NEXT_LOCALE=zh-CN");
   expect(router.refresh).toHaveBeenCalledOnce();
   expect(router.push).not.toHaveBeenCalled();
   expect(screen.queryByRole("group")).not.toBeInTheDocument();
 });
 
 test("memilih bahasa yang sama hanya menutup menu, Escape juga menutupnya", () => {
-  show("id");
+  show("ID", "id");
   open();
   fireEvent.click(screen.getByRole("button", { name: "Bahasa Indonesia" }));
   expect(router.refresh).not.toHaveBeenCalled();
