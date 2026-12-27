@@ -186,7 +186,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `min_price`, `max_price` | Rentang harga per jam, termasuk batasnya |
 | `min_duration` | Customer menyewa minimal N jam; space dengan sewa minimum di atas N disaring |
 | `min_capacity` | Space muat minimal N orang |
-| `min_rating` | Rating minimal, 0 sampai 5, misalnya `4.5`. Space tanpa ulasan bernilai 0. Memakai rating yang sudah dibulatkan satu desimal, sama dengan `avg_rating` di jawaban |
+| `min_rating` | Rating minimal, 0 sampai 5. Halaman Explore menyediakan pilihan 1, 2, 3, 4, dan 5. Space tanpa ulasan bernilai 0. Memakai rating yang sudah dibulatkan satu desimal, sama dengan `avg_rating` di jawaban |
 | `hours`, `date` | Dipakai pencarian Home: durasi tepat N jam, dan masih ada slot kosong di tanggal itu |
 | `sort` | `newest` (default), `price_asc`, `price_desc`, `capacity_asc`, `capacity_desc`, `rating_desc` (rating sama: ulasan terbanyak dulu). Nilai lain dijawab `400` |
 

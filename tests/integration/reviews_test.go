@@ -294,6 +294,8 @@ func TestRatingDiDaftarSpace(t *testing.T) {
 		assert.Equal(t, want.count, *items[i].Review)
 	}
 	for query, want := range map[string][]string{
+		"&min_rating=1":   sorted[:5],
+		"&min_rating=3":   sorted[:5],
 		"&min_rating=4":   sorted[:4],
 		"&min_rating=4.5": sorted[:3],
 		"&min_rating=5":   nil,

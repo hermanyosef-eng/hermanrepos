@@ -34,6 +34,14 @@ type simulation struct {
 		CategorySlug string `json:"category_slug"`
 		models.SpaceInput
 	} `json:"spaces"`
+	Reviews []struct {
+		ID       string `json:"id"`
+		Space    string `json:"space"` // slug, dari file ini atau seed_data.json
+		Customer string `json:"customer"`
+		Rating   int    `json:"rating"`
+		Comment  string `json:"comment"`
+		DaysAgo  int    `json:"days_ago"`
+	} `json:"reviews"`
 	Author  string `json:"content_author"`
 	Banners []struct {
 		ID         string `json:"id"`
@@ -84,6 +92,12 @@ func readSimulation(path string, now time.Time) (f simulation, err error) {
 		}
 		check(s.Slug, s.Validate())
 	}
+	for i := range f.Reviews {
+		v := &f.Reviews[i]
+		in := models.ReviewInput{BookingID: v.ID, Rating: v.Rating, Comment: v.Comment}
+		check("ulasan "+v.ID, in.Validate())
+		v.Comment = in.Comment
+	}
 	for i := range f.Banners {
 		b := &f.Banners[i]
 		b.StartsAt, b.EndsAt = inDays(now, b.StartsDays), inDays(now, b.EndsDays)
@@ -117,6 +131,9 @@ func SeedSimulation(ctx context.Context, repo *repository.Repo, path, authURL, t
 	emails := []string{f.Author}
 	for _, s := range f.Spaces {
 		emails = append(emails, s.Owner)
+	}
+	for _, v := range f.Reviews {
+		emails = append(emails, v.Customer)
 	}
 	ids, err := userIDs(ctx, authURL, token, emails)
 	if err != nil {
@@ -159,6 +176,12 @@ func SeedSimulation(ctx context.Context, repo *repository.Repo, path, authURL, t
 		}
 		if created {
 			added["room"] += len(s.Rooms)
+		}
+	}
+	for _, v := range f.Reviews {
+		created, err := repo.SeedReview(ctx, v.ID, v.Space, ids[v.Customer], v.Rating, v.Comment, time.Now().AddDate(0, 0, -v.DaysAgo))
+		if err := count("ulasan", created, err); err != nil {
+			return err
 		}
 	}
 	author := ids[f.Author]

@@ -73,7 +73,7 @@ Akun untuk testing, semuanya dengan password `LockinTest123!`:
 
 `ADMIN_*`, `SPACEOWNER_*`, dan `CUSTOMER_*` di `.env` berisi akun yang sama. Password ini ada di repo publik, jadi jangan dipakai di luar komputer sendiri; service menolaknya sebagai `ADMIN_SEED_PASSWORD` di production.
 
-Data simulasi ada di `docs/seed/simulation.json`: lima akun beserta password-nya, dua space dengan lima room milik dua space owner, dua voucher, lima booking, satu payout, banner, artikel, FAQ, dan lowongan. Harga, komisi, dan nomor invoice dihitung aplikasi, bukan ditulis di file itu. Perintahnya aman diulang: data yang sudah ada tidak digandakan dan tidak ditimpa, termasuk yang sudah kamu ubah. Tanggal booking dihitung dari hari seed pertama kali dijalankan. Data simulasi hanya untuk `APP_COUNTRY=ID` dan ditolak di production.
+Data simulasi ada di `docs/seed/simulation.json`: lima akun beserta password-nya, dua space dengan lima room milik dua space owner, dua voucher, lima booking, satu payout, 27 ulasan contoh, banner, artikel, FAQ, dan lowongan. Delapan space mendapat rating 1,5 sampai 5,0; Putih Polos dan Meja Kriya sengaja tanpa ulasan. Harga, komisi, dan nomor invoice dihitung aplikasi, bukan ditulis di file itu. Perintahnya aman diulang: data yang sudah ada tidak digandakan dan tidak ditimpa, termasuk yang sudah kamu ubah. Tanggal booking dihitung dari hari seed pertama kali dijalankan. Data simulasi hanya untuk `APP_COUNTRY=ID` dan ditolak di production.
 
 | Alamat | Isi |
 | --- | --- |

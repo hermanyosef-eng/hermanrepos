@@ -34,6 +34,13 @@ func (r *Repo) SeedCareer(ctx context.Context, id, userID string, in models.Care
 		id, in.Title, in.Department, in.Location, in.EmploymentType, in.Description, in.Requirements, in.ApplyURL, in.ExpiresAt, in.IsActive, userID)
 }
 
+// SeedReview memasang ulasan contoh. Space yang sudah dihapus dilewati, dan rating space dihitung trigger space_reviews_rating.
+// Ulasan ini tidak punya booking sungguhan, jadi booking_id diisi ID ulasannya.
+func (r *Repo) SeedReview(ctx context.Context, id, slug, userID string, rating int, comment string, at time.Time) (bool, error) {
+	return r.insertOnce(ctx, `INSERT INTO space_reviews (id, booking_id, space_id, user_id, rating, comment, created_at, updated_at)
+		SELECT $1::uuid, $1::uuid, s.id, $3, $4, $5, $6, $6 FROM spaces s WHERE s.slug = $2`, id, slug, userID, rating, comment, at)
+}
+
 // SeedBanner tetap mematuhi kuota banner aktif; ErrBannerLimit berarti tidak ada tempat lagi.
 func (r *Repo) SeedBanner(ctx context.Context, id, userID string, in models.BannerInput, width, height int) (created bool, err error) {
 	err = r.changeBanners(ctx, func(tx pgx.Tx) error {
