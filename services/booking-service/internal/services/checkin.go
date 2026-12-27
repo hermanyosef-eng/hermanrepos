@@ -88,14 +88,9 @@ func (s *Bookings) VerifyCheckin(ctx context.Context, ownerID, token string) (Ch
 	if owner != ownerID {
 		return CheckinResult{}, repository.ErrNotFound
 	}
-	b, first, err := s.repo.CheckIn(ctx, b.ID, ownerID)
-	switch {
-	case err != nil:
+	b, first, err := s.arrive(ctx, b.ID, ownerID)
+	if err != nil {
 		return CheckinResult{}, err
-	case b.Status == models.StatusCancelled:
-		return CheckinResult{}, ErrCancelled
-	case b.CheckedInAt == nil:
-		return CheckinResult{}, ErrNoCheckin
 	}
 	out := CheckinResult{Ticket: ticket(b), AlreadyCheckedIn: !first}
 	users, err := s.users(ctx, b.RenterID)
@@ -104,6 +99,19 @@ func (s *Bookings) VerifyCheckin(ctx context.Context, ownerID, token string) (Ch
 	}
 	out.CustomerName = users[b.RenterID].Name
 	return out, nil
+}
+
+// arrive mencatat kedatangan. first false berarti sudah tercatat sebelumnya. actorID kosong untuk staf, yang tidak punya akun.
+func (s *Bookings) arrive(ctx context.Context, id, actorID string) (b models.Booking, first bool, err error) {
+	b, first, err = s.repo.CheckIn(ctx, id, actorID)
+	switch {
+	case err != nil:
+	case b.Status == models.StatusCancelled:
+		err = ErrCancelled
+	case b.CheckedInAt == nil:
+		err = ErrNoCheckin
+	}
+	return b, first, err
 }
 
 // BookingRef dipakai space-service untuk memeriksa hak mengulas.

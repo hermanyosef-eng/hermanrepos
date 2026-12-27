@@ -170,6 +170,7 @@ services:
       SEED_DEMO_DATA: ${SEED_DEMO_DATA}
       SEED_FILE: /seed/seed_data.json
       PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
       UPLOAD_DIR: /data/uploads
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
       GEOIP_DB_PATH: ${GEOIP_DB_PATH:-}

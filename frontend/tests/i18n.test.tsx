@@ -28,12 +28,16 @@ test("folder messages berisi tepat tujuh bahasa yang didukung", () => {
   expect(readdirSync("messages").sort()).toEqual(LOCALES.map((l) => `${l.code}.json`).sort());
 });
 
+// Fitur yang baru ditulis dalam bahasa Indonesia dan Inggris. Bahasa lain menampilkan teks Inggrisnya (i18n/fallback.ts).
+const ENGLISH_ONLY = /^(webCheckin\.|meta\.(ownerSpaceCheckin|selfCheckin|staffCheckin)$|rules\.staffPin|errors\.(CHECKIN_CODE_UNKNOWN|CHECKIN_NO_BOOKING|STAFF_\w+)$)/;
+
 describe.each(OTHERS)("$name", ({ code }) => {
+  const written = flatten(JSON.parse(readFileSync(`messages/${code}.json`, "utf8")));
   const texts = flatten(MESSAGES[code]);
 
   test("punya kunci yang sama persis dengan bahasa Inggris", () => {
-    expect(Object.keys(english).filter((k) => !(k in texts))).toEqual([]);
-    expect(Object.keys(texts).filter((k) => !(k in english))).toEqual([]);
+    expect(Object.keys(english).filter((k) => !(k in written) && (code === "id" || !ENGLISH_ONLY.test(k)))).toEqual([]);
+    expect(Object.keys(written).filter((k) => !(k in english))).toEqual([]);
   });
 
   test("tidak ada teks kosong, dan variabelnya sama", () => {

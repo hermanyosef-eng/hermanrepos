@@ -22,6 +22,8 @@ type Store interface {
 	CheckinToken(ctx context.Context, id string) (string, error)
 	ByCheckinToken(ctx context.Context, token string) (models.Booking, error)
 	CheckIn(ctx context.Context, id, actorID string) (b models.Booking, first bool, err error)
+	// PaidBetween: booking lunas di satu space yang berlangsung di antara from dan to, urut jam mulai.
+	PaidBetween(ctx context.Context, spaceID string, from, to time.Time) ([]models.Booking, error)
 	CompleteFinished(ctx context.Context) (int64, error)
 	ActiveInRoom(ctx context.Context, roomID string, since time.Time) ([]models.Booking, error)
 

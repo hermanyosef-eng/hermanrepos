@@ -35,6 +35,7 @@ func TestRuteRawanDibatasi(t *testing.T) {
 		{http.MethodPost, "/provider/media", mediaPerMinute},
 		{http.MethodPost, "/vouchers/validate", vouchersPerMinute},
 		{http.MethodPost, "/bookings/calculate", pricesPerMinute},
+		{http.MethodPost, "/staff/checkin/abc/verify", pinsPerMinute},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			status := 0
@@ -76,6 +77,9 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodPut, "/api/v1/admin/commission-tiers", "", http.StatusNotFound},
 		{http.MethodGet, "/api/v1/owner/vouchers", "", http.StatusUnauthorized},
 		{http.MethodPost, "/api/v1/owner/checkin/verify", "", http.StatusUnauthorized},
+		{http.MethodGet, "/api/v1/owner/spaces/x/checkin-settings", "", http.StatusUnauthorized},
+		{http.MethodPost, "/api/v1/checkin/x", "", http.StatusUnauthorized},
+		{http.MethodGet, "/api/v1/staff/checkin/x/bookings", "Bearer token-staf", http.StatusOK},
 		{http.MethodPost, "/api/v1/owner/reviews/x/reply", "", http.StatusUnauthorized},
 		{http.MethodPatch, "/api/v1/owner/profile", "", http.StatusUnauthorized},
 		{http.MethodPost, "/api/v1/spaces/x/reviews", "", http.StatusUnauthorized},

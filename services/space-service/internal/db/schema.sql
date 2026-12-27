@@ -297,3 +297,12 @@ ALTER TABLE spaces ADD COLUMN IF NOT EXISTS host_display_name varchar(100);
 
 -- Nomor telepon khusus lokasi ini, hanya untuk customer yang booking-nya sudah dibayar. NULL berarti memakai kontak brand di akun pemiliknya.
 ALTER TABLE spaces ADD COLUMN IF NOT EXISTS contact_phone varchar(32);
+
+-- Check-in lewat web. checkin_code ada di URL QR poster dan portal staf; bukan rahasia, karena posternya ditempel di lokasi.
+-- staff_pin_hash NULL berarti portal staf nonaktif. Dua kolom terakhir membatasi tebakan PIN per space.
+ALTER TABLE spaces
+    ADD COLUMN IF NOT EXISTS checkin_code         varchar(64) NOT NULL UNIQUE DEFAULT left(replace(gen_random_uuid()::text, '-', ''), 12),
+    ADD COLUMN IF NOT EXISTS staff_pin_hash       text,
+    ADD COLUMN IF NOT EXISTS staff_pin_updated_at timestamptz,
+    ADD COLUMN IF NOT EXISTS staff_pin_attempts   int         NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS staff_pin_window_at  timestamptz;

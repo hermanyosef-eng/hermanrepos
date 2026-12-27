@@ -46,7 +46,9 @@ type SpaceSummary struct {
 type UserInfo struct {
 	ID       string `json:"id"`
 	Name     string `json:"name"`
-	IsActive bool   `json:"is_active"`
+	// PublicName adalah nama aliasnya, untuk yang tidak perlu tahu nama asli.
+	PublicName string `json:"public_name"`
+	IsActive   bool   `json:"is_active"`
 	// Syarat menerima payout.
 	KYCVerified bool `json:"kyc_verified"`
 	// Kontak brand, bukan telepon dan email pribadinya.
