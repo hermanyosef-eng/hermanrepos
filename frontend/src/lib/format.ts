@@ -14,6 +14,8 @@ function create(locale: AppLocale) {
   const compact = new Intl.NumberFormat(tag, { notation: "compact", maximumFractionDigits: 1 });
   const megabyte = new Intl.NumberFormat(tag, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 });
   const kilobyte = new Intl.NumberFormat(tag, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 });
+  const millisecond = new Intl.NumberFormat(tag, { style: "unit", unit: "millisecond", maximumFractionDigits: 1 });
+  const unit = (n: number, name: "day" | "hour" | "minute" | "second") => new Intl.NumberFormat(tag, { style: "unit", unit: name, unitDisplay: "long" }).format(n);
   // Spasi sempit pemisah ribuan Prancis tidak terlihat di Plus Jakarta Sans.
   const digitsOf = (n: number) => number.format(n).replace(/\u202f/g, "\u00a0");
   const time = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
@@ -58,6 +60,17 @@ function create(locale: AppLocale) {
       const d = new Date(iso);
       return d.toDateString() === new Date().toDateString() ? clock.format(d) : `${day.format(d)}, ${clock.format(d)}`;
     },
+    // CLDR menyingkatnya "md" dalam bahasa Indonesia; yang lazim dipakai "ms".
+    milliseconds: (ms: number) => millisecond.format(ms).replace(/\bmd$/, "ms"),
+    megabytes: (mb: number) => megabyte.format(mb),
+    /** Dua satuan terbesar, misalnya "3 hari 4 jam". */
+    duration: (seconds: number) => {
+      const [d, h, m] = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60];
+      if (d) return `${unit(d, "day")} ${unit(h, "hour")}`;
+      if (h) return `${unit(h, "hour")} ${unit(m, "minute")}`;
+      return m ? unit(m, "minute") : unit(Math.floor(seconds), "second");
+    },
+    clock: (iso: string) => clock.format(new Date(iso)),
     /** Sampai detik, untuk log sistem. */
     logTime: (iso: string) => logTime.format(new Date(iso)),
     mediumDate: (iso: string) => medium.format(new Date(iso)),

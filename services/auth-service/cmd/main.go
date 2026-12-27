@@ -95,7 +95,7 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
+	r.Use(middleware.Route, middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
 	dev := cfg.Env == "development"
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
 	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev},
@@ -109,5 +109,6 @@ func run() error {
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
+	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)
 }

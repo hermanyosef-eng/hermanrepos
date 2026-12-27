@@ -26,6 +26,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 - **Bantuan:** tiket untuk guest dan user login, chat customer dengan pemilik space, notifikasi.
 - **Karier:** lowongan kerja di `/careers` dengan pencarian, dikelola di `/admin/careers`. Lowongan kedaluwarsa bisa ditayangkan ulang dengan mengganti tanggalnya.
 - **Log sistem:** `/admin/logs` menampilkan error dan request yang gagal dari semua service. Hanya bisa dibaca.
+- **Metrik sistem:** `/admin/metrics` menampilkan traffic, latency, memori, dan kondisi database. Prometheus bisa membacanya lewat `/api/v1/admin/metrics/prometheus` dengan `METRICS_TOKEN`.
 - **Admin:** moderasi space, kelola user, undangan co-admin, verifikasi identitas (Indonesia, Australia, Jepang), tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.
 - **Tampilan:** light dan dark mode, 7 bahasa (Inggris, Indonesia, Jepang, Mandarin, Prancis, Jerman, Arab dengan RTL).
 

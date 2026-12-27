@@ -49,3 +49,10 @@ func LimitBody(uploads ...string) gin.HandlerFunc {
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, MaxJSONBytes)
 	}
 }
+
+// Route memberi tahu api-gateway pola rute yang dipakai, supaya metrik per endpoint tidak terpecah per ID. Gateway membuang header ini.
+func Route(c *gin.Context) {
+	if strings.HasPrefix(c.FullPath(), "/api/") {
+		c.Header("X-Route", c.FullPath())
+	}
+}
