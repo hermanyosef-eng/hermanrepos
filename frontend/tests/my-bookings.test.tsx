@@ -31,7 +31,7 @@ beforeEach(() => {
   setSession(customer);
 });
 
-test("invoice ada di samping status, juga untuk booking batal, dan penolakannya tampil sebagai pesan", async () => {
+test("invoice bisa diunduh, juga untuk booking batal, dan penolakannya tampil sebagai pesan", async () => {
   URL.createObjectURL = vi.fn(() => "blob:pdf");
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
     expect(this.download).toBe("INV-ID-202612-0001.pdf");
@@ -47,7 +47,7 @@ test("invoice ada di samping status, juga untuk booking batal, dan penolakannya 
   });
   render(<MyBookings />);
   const button = await screen.findByRole("button", { name: "Download Invoice (PDF) untuk Ruang Gema" });
-  expect(button.parentElement).toHaveTextContent("Terkonfirmasi");
+  expect(button.closest("li")).toHaveTextContent("Terkonfirmasi");
   expect(screen.queryByRole("button", { name: /Invoice.*Belum Bayar/ })).not.toBeInTheDocument();
   const cancelled = screen.getByRole("button", { name: /Invoice.*Batal/ }).closest("li")!;
   expect(cancelled).toHaveTextContent("Dikembalikan ke saldomu: Rp175.000");
@@ -79,6 +79,21 @@ test("booking yang belum dibayar bisa dilanjutkan, selama slotnya masih ditahan"
   expect(screen.getByText("Waktu bayarnya sudah habis dan slotnya dilepas.")).toBeInTheDocument();
   fireEvent.click(button);
   await waitFor(() => expect(assign).toHaveBeenCalledWith("http://pay.test/checkout/PAY-1"));
+});
+
+test("aksi tambahan ada di balik Lainnya", async () => {
+  serve({ "GET /bookings/me": list({}) });
+  render(<MyBookings />);
+  const more = await screen.findByRole("button", { name: "Aksi lain untuk Ruang Gema" });
+  const menu = more.nextElementSibling!;
+  expect(menu).toHaveClass("max-sm:hidden");
+  expect(menu).not.toContainElement(screen.getByRole("button", { name: /QR/ }));
+  for (const name of [/^Reschedule/, /Invoice/, /\.ics/, /^Batalkan/]) expect(menu).toContainElement(screen.getByRole("button", { name }));
+  fireEvent.click(more);
+  expect(more).toHaveAttribute("aria-expanded", "true");
+  expect(menu).not.toHaveClass("max-sm:hidden");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(more).toHaveAttribute("aria-expanded", "false");
 });
 
 test("kalender: link Google berisi jadwal, dan .ics terunduh", async () => {

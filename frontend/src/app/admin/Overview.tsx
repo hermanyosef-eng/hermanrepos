@@ -6,7 +6,7 @@ import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Stats } from "@/app/owner/dashboard/Stats";
 import { FormError } from "@/components/FormError";
-import { api } from "@/lib/api";
+import { api, apiPage } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import type { AdminNotifications, BlogPost, KycReview, Payout, Space, Ticket, UserView } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
@@ -33,9 +33,10 @@ function Content() {
   const f = useFormat();
   const [n, setN] = useState<Numbers | null>(null);
   const load = useCallback(async () => {
-    const [refunds, spaces, tickets, kyc, payouts, users, posts] = await Promise.all([
+    const [refunds, pending, live, tickets, kyc, payouts, users, posts] = await Promise.all([
       api<AdminNotifications>("/admin/notifications"),
-      api<Space[]>("/admin/spaces"),
+      apiPage<Space>("/admin/spaces?status=pending"),
+      apiPage<Space>("/admin/spaces?status=live"),
       api<Ticket[]>("/admin/tickets?status=OPEN"),
       api<KycReview[]>("/admin/kyc?status=PENDING"),
       api<Payout[]>("/admin/payouts?status=PENDING"),
@@ -44,12 +45,12 @@ function Content() {
     ]);
     setN({
       refunds: refunds.count,
-      pendingSpaces: spaces.filter((s) => !s.is_active).length,
+      pendingSpaces: pending.total,
       tickets: tickets.length,
       kyc: kyc.length,
       payouts: payouts.length,
       users: users.length,
-      liveSpaces: spaces.filter((s) => s.is_available).length,
+      liveSpaces: live.total,
       posts: posts.filter((p) => p.status === "PUBLISHED").length,
     });
   }, []);

@@ -1,18 +1,24 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { LocationForm } from "@/components/LocationForm";
 import { Modal } from "@/components/Modal";
+import { Pills } from "@/components/Pills";
+import { SearchField } from "@/components/SearchField";
 import { MediaForm } from "@/components/SpaceMedia";
-import { api } from "@/lib/api";
+import { api, apiPage } from "@/lib/api";
 import type { LandingTile, Space } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { ROW } from "../row";
+
+/** Sama dengan pageSize di adminSpaces (space-service). */
+const PAGE_SIZE = 20;
+const STATUSES = ["", "pending", "live", "paused", "hidden", "down"] as const;
 
 export function SpacesAdmin() {
   const session = useAdminSession();
@@ -22,19 +28,33 @@ export function SpacesAdmin() {
 function Content() {
   const t = useTranslations();
   const categoryName = useCategoryName();
-  const [data, setData] = useState<{ spaces: Space[]; tiles: LandingTile[] } | null>(null);
+  const [data, setData] = useState<{ spaces: Space[]; total: number; tiles: LandingTile[] } | null>(null);
   const [locating, setLocating] = useState<Space | null>(null);
   const [editingMedia, setEditingMedia] = useState<Space | null>(null);
   const [takingDown, setTakingDown] = useState<Space | null>(null);
+  const [filter, setFilter] = useState({ q: "", status: "", page: 1 });
+  const search = useCallback((q: string) => setFilter((now) => (now.q === q ? now : { ...now, q, page: 1 })), []);
+  const latest = useRef(0);
   const load = useCallback(async () => {
-    const [spaces, tiles] = await Promise.all([api<Space[]>("/admin/spaces"), api<LandingTile[]>("/admin/landing-tiles")]);
-    setData({ spaces, tiles });
-  }, []);
+    const turn = ++latest.current;
+    const query = new URLSearchParams({ q: filter.q, status: filter.status, page: String(filter.page) });
+    const [{ items: spaces, total }, tiles] = await Promise.all([apiPage<Space>(`/admin/spaces?${query}`), api<LandingTile[]>("/admin/landing-tiles")]);
+    if (turn !== latest.current) return; // Pencarian yang lebih baru sudah berjalan.
+    if (spaces.length === 0 && filter.page > 1) setFilter({ ...filter, page: filter.page - 1 }); // Isi halaman terakhir baru saja habis.
+    else setData({ spaces, total, tiles });
+  }, [filter]);
   const { error, run, send } = useAdminActions(load);
   const onLanding = new Set(data?.tiles.map((tile) => tile.space_id));
 
   return (
     <div className="grid gap-5">
+      <SearchField label={t("admin.searchSpaces")} placeholder={t("admin.searchSpacesHint")} onSearch={search} />
+      <Pills
+        label={t("admin.filterStatus")}
+        items={STATUSES.map((value) => ({ value, label: t(`admin.status-${value || "all"}`) }))}
+        value={filter.status}
+        onChange={(status) => setFilter({ ...filter, status, page: 1 })}
+      />
       <FormError error={error} />
       {!data && !error && <p role="status">{t("admin.loading")}</p>}
       {locating && (
@@ -73,7 +93,7 @@ function Content() {
       )}
       {data && (
         <ul className="glass-panel px-6 py-2 sm:px-8">
-          {data.spaces.length === 0 && <li className="py-4">{t("admin.noSpaces")}</li>}
+          {data.spaces.length === 0 && <li className="py-4">{t(filter.q || filter.status ? "admin.noMatches" : "admin.noSpaces")}</li>}
           {data.spaces.map((s) => (
             <li key={s.id} className={ROW}>
               <div>
@@ -115,6 +135,7 @@ function Content() {
           ))}
         </ul>
       )}
+      {data && <Pager page={filter.page} total={data.total} onPage={(page) => setFilter({ ...filter, page })} />}
     </div>
   );
 }
@@ -152,5 +173,25 @@ function TakedownModal({ space, onClose, onDone }: { space: Space; onClose: () =
         </div>
       </form>
     </Modal>
+  );
+}
+
+function Pager({ page, total, onPage }: { page: number; total: number; onPage: (page: number) => void }) {
+  const t = useTranslations("admin");
+  const pages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
+  return (
+    <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-between gap-3 px-1">
+      <p role="status">{t("pageOf", { page, pages, total })}</p>
+      {pages > 1 && (
+        <div className="flex gap-2">
+          <button type="button" className="btn-quiet" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            {t("previousPage")}
+          </button>
+          <button type="button" className="btn-quiet" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+            {t("nextPage")}
+          </button>
+        </div>
+      )}
+    </nav>
   );
 }

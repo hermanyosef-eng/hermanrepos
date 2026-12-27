@@ -225,6 +225,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /spaces/:id/availability?room_id=&date=&duration=`, `POST /bookings` `{space_id, room_id, start_time, end_time}`. `room_id` wajib kalau room aktifnya lebih dari satu (`422 ROOM_REQUIRED`). | Publik; customer |
 | `PATCH /spaces/:id` (hanya kolom yang dikirim; `media` dan `operating_hours` diganti utuh) | Pemilik space |
 | `PUT /provider/spaces/:id/pause` `{is_paused}` | Pemilik space. Berhenti menerima booking baru, terpisah dari persetujuan admin. Booking yang sudah ada tetap berjalan |
+| `GET /admin/spaces?q=&status=&page=` | Admin. 20 per halaman, jumlahnya di `X-Total-Count`. `status`: `pending`, `live`, `paused`, `hidden` (pemilik nonaktif), `down` (diturunkan) |
 | `PATCH /admin/spaces/:id` `{is_active, reason}` | Admin. `reason` (5 sampai 500 karakter) wajib saat menurunkan space, lalu dikirim ke pemiliknya |
 | `PUT /provider/spaces/:id/location`, `PUT /admin/spaces/:id/location` | Pemilik space, admin |
 | `PUT /provider/spaces/:id/media`, `PUT /admin/spaces/:id/media` (mengganti seluruh media; minimal 1 video dan 5 foto) | Pemilik space, admin |

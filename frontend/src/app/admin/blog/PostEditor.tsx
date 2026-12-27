@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { UnsavedGuard } from "@/components/UnsavedGuard";
 import { FormError } from "@/components/FormError";
 import { MediaPicker } from "@/components/MediaPicker";
-import { Modal } from "@/components/Modal";
 import { SafeHtml } from "@/components/SafeHtml";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
@@ -60,7 +60,6 @@ function PostForm({ post }: { post: BlogPost | null }) {
   const router = useRouter();
   const toast = useAdminToast();
   const [dirty, setDirty] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [preview, setPreview] = useState(false);
   const [title, setTitle] = useState(post?.title ?? "");
   const [slug, setSlug] = useState(post?.slug ?? "");
@@ -84,14 +83,6 @@ function PostForm({ post }: { post: BlogPost | null }) {
   });
   const page = infoPageOf(category);
 
-  // Menutup tab atau memuat ulang halaman; tombol kembali memakai Modal di bawah.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-
   function submit(e: FormEvent) {
     e.preventDefault();
     void run(async () => {
@@ -108,11 +99,6 @@ function PostForm({ post }: { post: BlogPost | null }) {
         <Link
           href={LIST}
           className="btn-quiet gap-2 ps-3"
-          onClick={(e) => {
-            if (!dirty) return;
-            e.preventDefault();
-            setLeaving(true);
-          }}
         >
           <ArrowLeft className="size-5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
           {t("backToList")}
@@ -209,19 +195,7 @@ function PostForm({ post }: { post: BlogPost | null }) {
           </button>
         </div>
       </form>
-      {leaving && (
-        <Modal title={t("leaveTitle")} onClose={() => setLeaving(false)}>
-          <p>{t("leaveNote")}</p>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" autoFocus className="btn-quiet px-6" onClick={() => setLeaving(false)}>
-              {t("backToEdit")}
-            </button>
-            <button type="button" className="btn-danger" onClick={() => router.push(LIST)}>
-              {t("leave")}
-            </button>
-          </div>
-        </Modal>
-      )}
+      <UnsavedGuard dirty={dirty} note={t("leaveNote")} />
     </div>
   );
 }

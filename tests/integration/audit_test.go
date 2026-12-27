@@ -4,10 +4,12 @@ package integration
 
 import (
 	"net/http"
+	"net/url"
 	"regexp"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -81,4 +83,30 @@ func TestAlasanSpaceDiturunkan(t *testing.T) {
 
 	call(t, http.StatusOK, http.MethodPatch, path, admin, map[string]any{"is_active": true})
 	assert.Equal(t, []mine{{}}, get[[]mine](t, "/provider/spaces", owner.Token))
+}
+
+func TestDaftarSpaceAdmin(t *testing.T) {
+	owner, admin := register(t, "PROVIDER"), superadmin(t).Token
+	s := newSpace(t, owner, 0)
+	type row struct{ ID, Title string }
+	title := "Ruang " + s.ID
+	conn, err := pgx.Connect(t.Context(), schemaDSN("space"))
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	_, err = conn.Exec(t.Context(), `UPDATE spaces SET title = $2 WHERE id = $1`, s.ID, title)
+	require.NoError(t, err)
+	call(t, http.StatusOK, http.MethodPut, "/provider/spaces/"+s.ID+"/pause", owner.Token, map[string]bool{"is_paused": true})
+	found := func(status string) bool {
+		for _, x := range get[[]row](t, "/admin/spaces?status="+status+"&q="+url.QueryEscape(title), admin) {
+			if x.ID == s.ID {
+				return true
+			}
+		}
+		return false
+	}
+	for status, want := range map[string]bool{"": true, "paused": true, "live": false, "pending": false, "hidden": false, "down": false} {
+		assert.Equal(t, want, found(status), status)
+	}
+	call(t, http.StatusBadRequest, http.MethodGet, "/admin/spaces?status=acak", admin, nil)
+	assert.Empty(t, get[[]row](t, "/admin/spaces?q="+url.QueryEscape("%_tidak ada"), admin))
 }
