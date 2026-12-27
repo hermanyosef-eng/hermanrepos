@@ -1,7 +1,7 @@
-import { LayoutGrid, Star } from "lucide-react";
+import { LayoutGrid } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Pills } from "@/components/Pills";
-import { DURATIONS, MAX_CAPACITY, RATINGS, type Filters } from "@/lib/exploreFilters";
+import { DURATIONS, MAX_CAPACITY, type Filters } from "@/lib/exploreFilters";
 import { useFormat } from "@/lib/format";
 import type { Currency } from "@/lib/money";
 import { PriceRange } from "./PriceRange";
@@ -10,7 +10,7 @@ import { RangeSlider } from "./RangeSlider";
 export function FilterPanel({ filters, currency, onChange }: { filters: Filters; currency: Currency; onChange: (patch: Partial<Filters>) => void }) {
   const t = useTranslations();
   const f = useFormat();
-  const { min_duration, min_capacity, min_rating, min_price, max_price } = filters;
+  const { min_duration, min_capacity, min_price, max_price } = filters;
   const any = t("explore.any");
   return (
     <div className="glass-panel grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -22,15 +22,6 @@ export function FilterPanel({ filters, currency, onChange }: { filters: Filters;
           items={[{ value: "0", label: any, icon: LayoutGrid }, ...DURATIONS.map((d) => ({ value: String(d), label: t("explore.durationHours", { value: f.number(d), plus: d < 4 ? "" : "+" }) }))]}
           value={String(min_duration)}
           onChange={(d) => onChange({ min_duration: Number(d) })}
-        />
-      </div>
-      <div className="-mb-4 min-w-0 sm:col-span-2">
-        <p className="field-label">{t("explore.minRating")}</p>
-        <Pills
-          label={t("explore.minRating")}
-          items={[{ value: "0", label: t("common.all"), icon: LayoutGrid }, ...RATINGS.map((r) => ({ value: String(r), label: r < 5 ? `${f.number(r)}+` : f.number(r), icon: Star, iconAfter: true, text: "fill-amber-400 text-amber-500" }))]}
-          value={String(min_rating)}
-          onChange={(r) => onChange({ min_rating: Number(r) })}
         />
       </div>
       <Capacity label={t("explore.minCapacity")} value={min_capacity} any={any} text={min_capacity ? t("common.people", { count: min_capacity }) : any} onChange={(n) => onChange({ min_capacity: n })} />

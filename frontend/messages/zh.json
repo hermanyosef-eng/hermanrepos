@@ -208,7 +208,6 @@
     "sort-rating_desc": "评分从高到低",
     "minDuration": "最短时长",
     "minCapacity": "最少容量",
-    "minRating": "最低评分",
     "minPrice": "最低价（{currency}/小时）",
     "maxPrice": "最高价（{currency}/小时）",
     "priceOrder": "最高价低于最低价。",

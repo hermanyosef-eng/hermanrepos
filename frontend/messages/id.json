@@ -211,7 +211,6 @@
     "sort-rating_desc": "Rating Tertinggi",
     "minDuration": "Durasi minimum",
     "minCapacity": "Kapasitas minimum",
-    "minRating": "Rating minimum",
     "minPrice": "Harga terendah ({currency}/jam)",
     "maxPrice": "Harga tertinggi ({currency}/jam)",
     "priceOrder": "Harga tertinggi lebih kecil dari harga terendah.",
