@@ -215,7 +215,7 @@
     "minPrice": "Harga terendah ({currency}/jam)",
     "maxPrice": "Harga tertinggi ({currency}/jam)",
     "priceOrder": "Harga tertinggi lebih kecil dari harga terendah.",
-    "atLeast": "Min. {value}",
+    "durationHours": "{value}{plus} jam",
     "showing": "{count, plural, other {Menampilkan # ruang}}",
     "reset": "Reset Filter"
   },

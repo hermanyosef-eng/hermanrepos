@@ -212,7 +212,6 @@
     "minPrice": "Mindestpreis ({currency}/Std.)",
     "maxPrice": "Höchstpreis ({currency}/Std.)",
     "priceOrder": "Der Höchstpreis liegt unter dem Mindestpreis.",
-    "atLeast": "Mind. {value}",
     "showing": "{count, plural, one {# Raum angezeigt} other {# Räume angezeigt}}",
     "reset": "Filter zurücksetzen"
   },

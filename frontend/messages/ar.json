@@ -212,7 +212,6 @@
     "minPrice": "أقل سعر ({currency}/ساعة)",
     "maxPrice": "أعلى سعر ({currency}/ساعة)",
     "priceOrder": "أعلى سعر أصغر من أقل سعر.",
-    "atLeast": "{value} على الأقل",
     "showing": "{count, plural, zero {لا توجد مساحات معروضة} one {عرض مساحة واحدة} two {عرض مساحتين} few {عرض # مساحات} many {عرض # مساحة} other {عرض # مساحة}}",
     "reset": "إعادة ضبط التصفية"
   },

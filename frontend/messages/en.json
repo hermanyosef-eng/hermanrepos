@@ -215,7 +215,7 @@
     "minPrice": "Lowest price ({currency}/hour)",
     "maxPrice": "Highest price ({currency}/hour)",
     "priceOrder": "The highest price is below the lowest price.",
-    "atLeast": "Min. {value}",
+    "durationHours": "{value}h{plus}",
     "showing": "{count, plural, one {Showing # space} other {Showing # spaces}}",
     "reset": "Reset filters"
   },

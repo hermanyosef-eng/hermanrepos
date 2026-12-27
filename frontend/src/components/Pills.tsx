@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 export interface Pill {
   value: string;
   label: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   /** Kelas saat aktif; bawaannya warna brand. */
   solid?: string;
   /** Warna ikon saat tidak aktif. */
@@ -91,7 +91,7 @@ export function Pills({ label, items, value, onChange, className = "" }: Props) 
                 active ? `border border-transparent ${solid}` : "glass-pill hover:bg-white/90 dark:hover:bg-white/15"
               }`}
             >
-              <Icon strokeWidth={1.75} className={`size-4 shrink-0 ${active ? "" : color}`} aria-hidden />
+              {Icon && <Icon strokeWidth={1.75} className={`size-4 shrink-0 ${active ? "" : color}`} aria-hidden />}
               {text}
             </button>
           );

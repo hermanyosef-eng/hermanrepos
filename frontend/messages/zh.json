@@ -212,7 +212,6 @@
     "minPrice": "最低价（{currency}/小时）",
     "maxPrice": "最高价（{currency}/小时）",
     "priceOrder": "最高价低于最低价。",
-    "atLeast": "至少 {value}",
     "showing": "{count, plural, other {显示 # 个空间}}",
     "reset": "重置筛选"
   },

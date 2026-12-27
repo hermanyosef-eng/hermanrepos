@@ -1,10 +1,10 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within, render as renderPlain } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ExploreClient } from "@/app/(site)/explore/ExploreClient";
 import { EMPTY_FILTERS, fromParams, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
 import type { City, Region } from "@/lib/types";
-import { render, space, stubApi } from "./helpers";
+import { inLocale, render, space, stubApi } from "./helpers";
 
 const categories = [{ id: "1", name: "Studio Musik", slug: "music-studio", icon: "music" }];
 const cities: City[] = ["Bandung", "Jakarta", "Surabaya"].map((name) => ({ name, country: "ID" }));
@@ -123,18 +123,80 @@ describe("rentang harga", () => {
   });
 });
 
-test("durasi dan kapasitas menampilkan nilainya dan ikut dikirim", async () => {
+test("durasi minimum dipilih lewat pill", async () => {
   const request = show();
   await settle();
-  const duration = screen.getByRole("slider", { name: "Durasi minimum" });
-  expect(duration).toHaveAttribute("aria-valuetext", "Bebas");
-  // Geseran beruntun hanya menghasilkan satu request.
-  for (const value of [1, 2]) fireEvent.change(duration, { target: { value } });
-  fireEvent.change(screen.getByRole("slider", { name: "Kapasitas minimum" }), { target: { value: 20 } });
-  expect(screen.getByText("Min. 2 jam")).toBeInTheDocument();
-  expect(screen.getByText("Min. 20 orang")).toBeInTheDocument();
+  const pills = within(screen.getByRole("group", { name: "Durasi minimum" }));
+  expect(pills.getAllByRole("button").map((b) => b.textContent)).toEqual(["Bebas", "1 jam", "2 jam", "3 jam", "4+ jam", "8+ jam"]);
+  for (const [name, value] of [["1 jam", 1], ["2 jam", 2], ["3 jam", 3], ["4+ jam", 4], ["8+ jam", 8]] as const) {
+    fireEvent.click(pills.getByRole("button", { name }));
+    await settle();
+    expect(queries(request).at(-1)).toBe(`?min_duration=${value}`);
+    expect(pills.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+  }
+  fireEvent.click(pills.getByRole("button", { name: "Bebas" }));
   await settle();
-  expect(queries(request)).toEqual(["", "?min_duration=2&min_capacity=20"]);
+  expect(queries(request).at(-1)).toBe("");
+});
+
+test("label durasi dalam bahasa Inggris", async () => {
+  stubApi({ "GET /spaces": [] });
+  renderPlain(inLocale("en", <ExploreClient region={region} categories={categories} cities={cities} initial={EMPTY_FILTERS} />));
+  await settle();
+  expect(within(screen.getByRole("group", { name: "Minimum duration" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Any", "1h", "2h", "3h", "4h+", "8h+"]);
+});
+
+describe("kapasitas minimum", () => {
+  const inputs = () => [screen.getByRole("spinbutton", { name: "Kapasitas minimum" }), screen.getByRole("slider", { name: "Kapasitas minimum" })] as const;
+
+  test("angka dan slider saling mengikuti", async () => {
+    const request = show();
+    await settle();
+    const [number, slider] = inputs();
+    expect(number).toHaveValue(null);
+    expect(number).toHaveAttribute("placeholder", "Bebas");
+    expect(slider).toHaveValue("0");
+    expect(slider).toHaveAttribute("aria-valuetext", "Bebas");
+
+    fireEvent.change(number, { target: { value: "25" } });
+    expect(slider).toHaveValue("25");
+    expect(slider).toHaveAttribute("aria-valuetext", "25 orang");
+    // Geseran beruntun hanya menghasilkan satu request.
+    for (const value of [30, 40]) fireEvent.change(slider, { target: { value } });
+    expect(number).toHaveValue(40);
+    await settle();
+    expect(queries(request)).toEqual(["", "?min_capacity=40"]);
+  });
+
+  test.each(["", "0", "-5"])("isi %j berarti bebas", async (value) => {
+    const request = show({ min_capacity: 20 });
+    await settle();
+    const [number, slider] = inputs();
+    fireEvent.change(number, { target: { value } });
+    expect(slider).toHaveValue("0");
+    await settle();
+    expect(queries(request).at(-1)).toBe("");
+  });
+
+  test("angka di atas batas menjadi 100", () => {
+    show();
+    const [number, slider] = inputs();
+    fireEvent.change(number, { target: { value: "250" } });
+    expect(number).toHaveValue(100);
+    expect(slider).toHaveValue("100");
+  });
+
+  test("Reset Filter mengosongkan durasi dan kapasitas", async () => {
+    const request = show({ min_duration: 4, min_capacity: 20 });
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Reset Filter" }));
+    await settle();
+    const [number, slider] = inputs();
+    expect(number).toHaveValue(null);
+    expect(slider).toHaveValue("0");
+    expect(within(screen.getByRole("group", { name: "Durasi minimum" })).getByRole("button", { name: "Bebas" })).toHaveAttribute("aria-pressed", "true");
+    expect(queries(request).at(-1)).toBe("");
+  });
 });
 
 describe("rating", () => {
@@ -215,9 +277,10 @@ test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
   const filters: Filters = { q: "drum", category: "music-studio", city: "Bandung", min_price: 100000, max_price: 250000, min_duration: 2, min_capacity: 5, min_rating: 3, sort: "price_desc" };
   expect(fromParams(Object.fromEntries(toQuery(filters)), cities)).toEqual(filters);
   expect(fromParams({ city: "bandung" }, cities).city).toBe("Bandung");
-  expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", min_rating: "abc", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 12 });
+  expect(fromParams({ city: "Atlantis", sort: "acak", min_price: "-1", max_price: "abc", min_duration: "99", min_rating: "abc", q: ["a", "b"] }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 8 });
   // Link lama dengan 4.5 tetap menyaring, dan nilai di luar 1 sampai 5 dibatasi.
   for (const [raw, want] of [["4.5", 4], ["9", 5], ["-2", 0]] as const) expect(fromParams({ min_rating: raw }, cities).min_rating).toBe(want);
+  expect(fromParams({ min_duration: "6", min_capacity: "150" }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 4, min_capacity: 100 });
   expect(fromParams({ country: "AU" }, cities)).toEqual(EMPTY_FILTERS);
   expect(isFiltered(EMPTY_FILTERS)).toBe(false);
   expect(isFiltered({ ...EMPTY_FILTERS, sort: "price_asc" })).toBe(true);
