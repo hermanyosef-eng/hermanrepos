@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, LogIn, Newspaper } from "lucide-react";
+import { Compass, LogIn } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useSession } from "@/lib/useSession";
@@ -14,7 +14,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export function SiteHeader() {
   const session = useSession();
   const t = useTranslations();
-  // Setelah login ikon Pesan dan lonceng mengambil tempat, jadi Explore dan Blog baru muncul di layar yang lebih lebar.
+  // Setelah login ikon Pesan dan lonceng mengambil tempat, jadi Explore baru muncul di layar yang lebih lebar.
   const link =
     "min-h-11 items-center justify-center rounded-full px-2.5 font-semibold whitespace-nowrap transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] sm:px-4 dark:hover:bg-white/10";
   return (
@@ -32,10 +32,6 @@ export function SiteHeader() {
         <Link href="/explore" aria-label={t("meta.explore")} className={`${session ? "hidden min-[390px]:inline-flex" : "inline-flex"} ${link}`}>
           <Compass className="size-6 sm:hidden" strokeWidth={1.5} aria-hidden />
           <span className="max-sm:hidden">{t("meta.explore")}</span>
-        </Link>
-        <Link href="/blog" aria-label={t("meta.blog")} className={`hidden ${session ? "min-[460px]:inline-flex" : "min-[410px]:inline-flex"} ${link}`}>
-          <Newspaper className="size-6 sm:hidden" strokeWidth={1.5} aria-hidden />
-          <span className="max-sm:hidden">{t("meta.blog")}</span>
         </Link>
         {!session && (
           <Link href="/auth" aria-label={t("common.signIn")} className={`inline-flex ${link}`}>
