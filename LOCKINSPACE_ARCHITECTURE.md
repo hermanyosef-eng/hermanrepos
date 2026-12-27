@@ -178,6 +178,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 **Pencarian space** (publik, awalan `/api/v1`):
 
 * `GET /cities`: daftar kota (`name`, `country`) yang punya space tayang di negara pengunjung.
+* `/sitemap.xml` dan `/robots.txt` dibuat Next.js saat diminta. Sitemap berisi space di negara bawaan server, artikel, dan halaman publik. Alamat admin sengaja tidak disebut di keduanya.
 * `GET /spaces`: semua parameter opsional, 24 hasil per `page`. Jumlah semua hasil ada di header `X-Total-Count`.
 
 | Parameter | Arti |

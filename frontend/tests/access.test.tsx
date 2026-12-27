@@ -203,6 +203,10 @@ describe("route guard", () => {
     ["customer membuka /owner/onboarding", plain, OnboardingPage, "/become-spaceowner"],
     ["admin membuka /owner/onboarding", coAdmin, OnboardingPage, "/admin/verify-identity"],
     ["customer membuka pendaftaran space owner", plain, registerHost, "/become-spaceowner"],
+    ["customer membuka /auth", plain, () => AuthPage({ searchParams: Promise.resolve({}) }), "/explore"],
+    ["customer membuka /auth dengan tujuan", plain, () => AuthPage({ searchParams: Promise.resolve({ next: "/my-bookings" }) }), "/my-bookings"],
+    ["tujuan ke situs lain", plain, () => AuthPage({ searchParams: Promise.resolve({ next: "//jahat.test" }) }), "/explore"],
+    ["tujuan kembali ke /auth", plain, () => AuthPage({ searchParams: Promise.resolve({ next: "/auth?next=/auth" }) }), "/explore"],
   ])("%s dialihkan", async (_name, who, page, to) => {
     visitor(who);
     await expect(page()).rejects.toThrow(`REDIRECT ${to}`);
@@ -215,6 +219,13 @@ describe("route guard", () => {
     await expect(OnboardingPage()).resolves.toBeTruthy();
     visitor(guest);
     await expect(upgradePage()).rejects.toThrow("FORBIDDEN");
+  });
+
+  test("/auth tetap terbuka untuk tamu dan untuk hasil konfirmasi email", async () => {
+    visitor(guest);
+    await expect(AuthPage({ searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
+    visitor(plain);
+    await expect(AuthPage({ searchParams: Promise.resolve({ verified: "1" }) })).resolves.toBeTruthy();
   });
 
   test("judul halaman tidak bocor lewat metadata", async () => {
