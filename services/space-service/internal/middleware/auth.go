@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 
+	"lockinspace/space-service/internal/logger"
 	"lockinspace/space-service/internal/response"
 )
 
@@ -49,8 +50,7 @@ func HiddenAdmin(secret string) gin.HandlerFunc {
 			response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
 			return
 		}
-		c.Set(userIDKey, cl.Subject)
-		c.Set(roleKey, cl.Role)
+		identify(c, cl)
 	}
 }
 
@@ -65,8 +65,7 @@ func guard(secret string, allowed func(claims) bool) gin.HandlerFunc {
 			response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Akun kamu tidak punya akses ke fitur ini")
 			return
 		}
-		c.Set(userIDKey, cl.Subject)
-		c.Set(roleKey, cl.Role)
+		identify(c, cl)
 		c.Next()
 	}
 }
@@ -89,6 +88,12 @@ func parse(secret, header string) (cl claims, ok bool) {
 		jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
 	// Refresh token dan token verifikasi email tidak boleh dipakai sebagai access token.
 	return cl, err == nil && cl.Type == "access" && cl.Subject != ""
+}
+
+func identify(c *gin.Context, cl claims) {
+	c.Set(userIDKey, cl.Subject)
+	c.Set(roleKey, cl.Role)
+	logger.SetUser(c.Writer, cl.Subject)
 }
 
 func UserID(c *gin.Context) string { return c.GetString(userIDKey) }

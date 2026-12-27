@@ -49,7 +49,8 @@
     "ownerCheckin": "チェックイン受付",
     "ownerReviews": "レビュー",
     "adminCareers": "採用情報",
-    "ownerProfile": "店舗プロフィール"
+    "ownerProfile": "店舗プロフィール",
+    "adminLogs": "システムログ"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -1733,5 +1734,21 @@
     "applyHint": "空欄の場合、応募者はヘルプページに案内されます。",
     "deleteTitle": "この求人を削除しますか？",
     "deleteNote": "「{title}」は元に戻せません。一時的に隠すだけなら、オフにしてください。"
+  },
+  "logs": {
+    "readOnly": "システムログは読み取り専用で、このページから削除することはできません。",
+    "level": "レベル",
+    "search": "ログを検索",
+    "searchHint": "エラー、パス、request_id を検索…",
+    "date": "日付",
+    "anyDate": "日付をクリア",
+    "refresh": "更新",
+    "auto": "15秒ごとに自動更新",
+    "empty": "一致するログはありません。",
+    "emptyHint": "別のレベル、日付、キーワードをお試しください。",
+    "count": "{count, plural, other {#件}}（新しい順）",
+    "scope": "日付を指定しない場合は最近のログだけを検索します。古いログは日付を選んでください。",
+    "stack": "スタックトレース",
+    "detail": "全内容"
   }
 }

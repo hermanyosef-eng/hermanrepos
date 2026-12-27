@@ -1,7 +1,7 @@
 interface Props {
   label: string;
   on: boolean;
-  disabled: boolean;
+  disabled?: boolean;
   onClick: () => void;
 }
 

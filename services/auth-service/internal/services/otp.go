@@ -129,7 +129,8 @@ func (s *Identity) SendOTP(ctx context.Context, userID, channel string) (OTPSent
 		return OTPSent{}, errors.Join(ErrDelivery, err, s.store.DeleteOTP(context.WithoutCancel(ctx), id))
 	}
 	if s.cfg.Dev {
-		slog.Info("kode OTP (hanya dicatat di development)", "channel", channel, "target", target, "code", code)
+		// Sengaja tidak lewat slog, supaya kodenya hanya tampil di stdout dan tidak masuk file log.
+		fmt.Printf("kode OTP (development) %s %s: %s\n", channel, target, code)
 	}
 	return OTPSent{channel, int(otpTTL.Seconds()), int(repository.OTPCooldown.Seconds())}, nil
 }

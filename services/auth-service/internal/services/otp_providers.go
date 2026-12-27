@@ -76,8 +76,8 @@ func (m mockOTP) PhoneChannel() string {
 	return ""
 }
 
-func (m mockOTP) SendPhone(_ context.Context, phone, _ string) error {
-	slog.Info("WhatsApp simulasi, tidak ada pesan yang benar-benar dikirim", "nomor", phone)
+func (m mockOTP) SendPhone(context.Context, string, string) error {
+	slog.Info("WhatsApp simulasi, tidak ada pesan yang benar-benar dikirim")
 	return nil
 }
 

@@ -101,7 +101,8 @@ services:
       TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
       PORT: "8001"
       APP_ENV: ${APP_ENV}
-      LOG_LEVEL: ${LOG_LEVEL}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: /data/logs
       DATABASE_URL: ${AUTH_DB_URL}
       JWT_SECRET: ${JWT_SECRET}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
@@ -136,6 +137,7 @@ services:
       APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
       APPLE_CLIENT_SECRET: ${APPLE_CLIENT_SECRET:-}
     volumes:
+      - logs:/data/logs
       # Foto KTP dan selfie. Hanya service ini yang boleh memasang volume ini.
       - kyc:/data/kyc
       # Foto profil ditulis di sini dan disajikan space-service lewat /media.
@@ -159,7 +161,8 @@ services:
       CMS_PROVIDER: ${CMS_PROVIDER:-local}
       PORT: "8002"
       APP_ENV: ${APP_ENV}
-      LOG_LEVEL: ${LOG_LEVEL}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: /data/logs
       DATABASE_URL: ${SPACE_DB_URL}
       JWT_SECRET: ${JWT_SECRET}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
@@ -176,6 +179,7 @@ services:
       WORDPRESS_APP_USER: ${WORDPRESS_APP_USER:-}
       WORDPRESS_APP_PASSWORD: ${WORDPRESS_APP_PASSWORD:-}
     volumes:
+      - logs:/data/logs
       - uploads:/data/uploads
       - ./docs/seed:/seed:ro
       - ./geoip:/geoip:ro
@@ -202,7 +206,8 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       PORT: "8003"
       APP_ENV: ${APP_ENV}
-      LOG_LEVEL: ${LOG_LEVEL}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: /data/logs
       DATABASE_URL: ${BOOKING_DB_URL}
       JWT_SECRET: ${JWT_SECRET}
       SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
@@ -215,6 +220,7 @@ services:
       BOOKING_HOLD_MINUTES: ${BOOKING_HOLD_MINUTES}
       SEED_FILE: /seed/simulation.json
     volumes:
+      - logs:/data/logs
       - ./docs/seed:/seed:ro
     ports:
       - "127.0.0.1:8003:8003"
@@ -235,8 +241,12 @@ services:
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-dummy}
       PORT: "8004"
       APP_ENV: ${APP_ENV}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: /data/logs
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+    volumes:
+      - logs:/data/logs
     ports:
       - "8004:8004"
     healthcheck:
@@ -311,11 +321,15 @@ services:
       SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
       APP_ENV: ${APP_ENV}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: /data/logs
       # CORS_ALLOWED_ORIGINS adalah nama lama; masih dibaca supaya .env yang sudah ada tetap jalan.
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-${CORS_ALLOWED_ORIGINS:-}}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE}
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
+    volumes:
+      - logs:/data/logs
     ports:
       - "8000:8000"
     depends_on:
@@ -360,6 +374,8 @@ volumes:
   wpdata:
   uploads:
   kyc:
+  # Satu subfolder per service; auth-service membacanya untuk /admin/logs.
+  logs:
 
 networks:
   lockin:

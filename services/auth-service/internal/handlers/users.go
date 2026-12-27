@@ -2,13 +2,13 @@ package handlers
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 	"regexp"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/auth-service/internal/logger"
 	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
@@ -272,10 +272,10 @@ func failTarget(c *gin.Context, err error) {
 	case errors.Is(err, services.ErrInviteOnly):
 		response.Fail(c, http.StatusUnprocessableEntity, "INVITE_ONLY", "Admin baru hanya bisa ditambahkan lewat undangan")
 	case errors.Is(err, services.ErrSync):
-		slog.Error("status user belum diterapkan", "err", err)
+		logger.Note(c.Writer, "status user belum diterapkan: "+err.Error())
 		response.Fail(c, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Status belum diubah karena layanan lain tidak merespons. Coba lagi.")
 	case errors.Is(err, services.ErrMail):
-		slog.Error("undangan gagal dikirim", "err", err)
+		logger.Note(c.Writer, "undangan gagal dikirim: "+err.Error())
 		response.Fail(c, http.StatusBadGateway, "MAIL_FAILED", "Email undangan gagal dikirim. Coba lagi.")
 	case errors.Is(err, repository.ErrUsernameTaken):
 		response.Fail(c, http.StatusConflict, "USERNAME_TAKEN", "Username ini sudah dipakai akun lain")

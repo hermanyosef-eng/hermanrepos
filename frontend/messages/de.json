@@ -49,7 +49,8 @@
     "ownerCheckin": "Check-in scannen",
     "ownerReviews": "Bewertungen",
     "adminCareers": "Karriere",
-    "ownerProfile": "Shop-Profil"
+    "ownerProfile": "Shop-Profil",
+    "adminLogs": "Systemprotokolle"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -1733,5 +1734,21 @@
     "applyHint": "Wenn leer, werden Bewerber zur Hilfeseite geleitet.",
     "deleteTitle": "Diese Stelle löschen?",
     "deleteNote": "„{title}“ kann nicht wiederhergestellt werden. Zum vorübergehenden Ausblenden deaktiviere die Stelle."
+  },
+  "logs": {
+    "readOnly": "Systemprotokolle sind schreibgeschützt und können auf dieser Seite nicht gelöscht werden.",
+    "level": "Stufe",
+    "search": "Protokolle durchsuchen",
+    "searchHint": "Fehler, Pfad oder request_id suchen…",
+    "date": "Datum",
+    "anyDate": "Datum löschen",
+    "refresh": "Aktualisieren",
+    "auto": "Alle 15 Sekunden aktualisieren",
+    "empty": "Keine passenden Einträge.",
+    "emptyHint": "Versuche eine andere Stufe, ein anderes Datum oder einen anderen Suchbegriff.",
+    "count": "{count, plural, one {# Eintrag} other {# Einträge}}, neueste zuerst",
+    "scope": "Ohne Datum werden nur aktuelle Protokolle durchsucht. Wähle ein Datum, um ältere zu sehen.",
+    "stack": "Stacktrace",
+    "detail": "Vollständiger Eintrag"
   }
 }

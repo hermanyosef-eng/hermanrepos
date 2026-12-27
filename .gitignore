@@ -12,6 +12,8 @@ next-env.d.ts
 bin/
 *.exe
 *.log
+/logs/
+/services/*/logs/
 # Database MaxMind GeoLite2; lisensinya melarang dibagikan ulang
 *.mmdb
 .DS_Store

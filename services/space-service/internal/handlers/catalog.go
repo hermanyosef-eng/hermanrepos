@@ -2,13 +2,13 @@ package handlers
 
 import (
 	"context"
-	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/space-service/internal/logger"
 	"lockinspace/space-service/internal/geoip"
 	"lockinspace/space-service/internal/models"
 	"lockinspace/space-service/internal/repository"
@@ -98,7 +98,7 @@ func (h *catalogHandler) search(c *gin.Context) {
 	list, err = h.avail.Filter(c, list, date, f.Hours, f.MinCapacity)
 	if err != nil {
 		// Lebih baik gagal daripada menampilkan space penuh sebagai tersedia.
-		slog.Error("cek ketersediaan gagal", "err", err)
+		logger.Note(c.Writer, "cek ketersediaan gagal: "+err.Error())
 		response.Fail(c, http.StatusServiceUnavailable, "AVAILABILITY_UNAVAILABLE", "Ketersediaan tanggal belum bisa dicek. Coba lagi, atau cari tanpa tanggal.")
 		return
 	}

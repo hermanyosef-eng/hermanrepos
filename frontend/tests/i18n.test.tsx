@@ -132,8 +132,8 @@ describe("selaras dengan teks di services/", () => {
   });
 
   test("setiap kode error punya terjemahan", () => {
-    // Webhook tidak pernah dijawab ke browser; tiga lainnya digabung menjadi INVALID_REQUEST.
-    const skipped = ["INVALID_SIGNATURE", "INVALID_STATUS", "INVALID_JSON", "INVALID_BODY", "INVALID_QUERY"];
+    // Webhook tidak pernah dijawab ke browser, dan halaman log hanya mengirim GET; tiga lainnya digabung menjadi INVALID_REQUEST.
+    const skipped = ["INVALID_SIGNATURE", "METHOD_NOT_ALLOWED", "INVALID_STATUS", "INVALID_JSON", "INVALID_BODY", "INVALID_QUERY"];
     const codes = new Set([...go.matchAll(/http\.Status(?!OK\b|Created\b)\w+, "([A-Z_]+)"/g)].map((m) => m[1]));
     expect(codes.size).toBeGreaterThan(20);
     expect([...codes].filter((c) => !skipped.includes(c) && !(c in MESSAGES.en.errors))).toEqual([]);

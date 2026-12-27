@@ -1,4 +1,4 @@
-import { Banknote, BriefcaseBusiness, CalendarX2, ChartColumn, FileText, House, IdCard, Images, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, Tags, TicketPercent, TrendingUp, UserPlus, Users } from "lucide-react";
+import { Banknote, BriefcaseBusiness, CalendarX2, ChartColumn, FileText, FileWarning, House, IdCard, Images, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, Tags, TicketPercent, TrendingUp, UserPlus, Users } from "lucide-react";
 import { canInviteAdmin } from "./roles";
 import type { Role } from "./types";
 
@@ -21,6 +21,7 @@ export const ADMIN_NAV = [
   { href: "/admin/blog", label: "meta.blogEditor", icon: Newspaper },
   { href: "/admin/careers", label: "meta.adminCareers", icon: BriefcaseBusiness },
   { href: "/admin/pages", label: "meta.sitePages", icon: FileText },
+  { href: "/admin/logs", label: "meta.adminLogs", icon: FileWarning },
 ] as const;
 
 export type AdminPage = (typeof ADMIN_NAV)[number];

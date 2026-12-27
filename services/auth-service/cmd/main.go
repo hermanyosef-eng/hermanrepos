@@ -16,6 +16,7 @@ import (
 	"lockinspace/auth-service/internal/db"
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/handlers"
+	"lockinspace/auth-service/internal/logger"
 	"lockinspace/auth-service/internal/mail"
 	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/models"
@@ -33,7 +34,7 @@ func main() {
 }
 
 func run() error {
-	config.SetupLogger()
+	logger.Setup("auth-service")
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -94,7 +95,7 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
+	r.Use(middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
 	dev := cfg.Env == "development"
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
 	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev},
@@ -106,6 +107,7 @@ func run() error {
 	handlers.Routes(r, auth, cfg.JWTSecret, cfg.PublicAppURL)
 	handlers.ConfigRoutes(r, cfg.Region, otp.PhoneChannel())
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
+	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	return serve(ctx, cfg.Port, r)
 }

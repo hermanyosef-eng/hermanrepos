@@ -49,7 +49,8 @@
     "ownerCheckin": "Scanner les arrivées",
     "ownerReviews": "Avis",
     "adminCareers": "Carrières",
-    "ownerProfile": "Profil de la boutique"
+    "ownerProfile": "Profil de la boutique",
+    "adminLogs": "Journaux système"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -1733,5 +1734,21 @@
     "applyHint": "Si ce champ est vide, les candidats sont dirigés vers la page d’aide.",
     "deleteTitle": "Supprimer ce poste ?",
     "deleteNote": "« {title} » ne pourra pas être restauré. Pour le masquer un moment, désactive-le plutôt."
+  },
+  "logs": {
+    "readOnly": "Les journaux système sont en lecture seule et ne peuvent pas être supprimés depuis cette page.",
+    "level": "Niveau",
+    "search": "Rechercher dans les journaux",
+    "searchHint": "Erreur, chemin ou request_id…",
+    "date": "Date",
+    "anyDate": "Effacer la date",
+    "refresh": "Actualiser",
+    "auto": "Actualiser toutes les 15 secondes",
+    "empty": "Aucun journal ne correspond.",
+    "emptyHint": "Essayez un autre niveau, une autre date ou un autre mot-clé.",
+    "count": "{count, plural, one {# entrée} other {# entrées}}, les plus récentes en premier",
+    "scope": "Sans date, seuls les journaux récents sont consultés. Choisissez une date pour voir les plus anciens.",
+    "stack": "Trace d’appels",
+    "detail": "Entrée complète"
   }
 }

@@ -49,7 +49,8 @@
     "ownerCheckin": "Scan check-in",
     "ownerReviews": "Reviews",
     "adminCareers": "Careers",
-    "ownerProfile": "Store profile"
+    "ownerProfile": "Store profile",
+    "adminLogs": "System Logs"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -1733,5 +1734,21 @@
     "applyHint": "If empty, applicants are sent to the Help page.",
     "deleteTitle": "Delete this job?",
     "deleteNote": "“{title}” can’t be restored. To hide it for a while, turn it off instead."
+  },
+  "logs": {
+    "readOnly": "System logs are read-only and cannot be deleted from this page.",
+    "level": "Level",
+    "search": "Search logs",
+    "searchHint": "Search error, path, or request_id…",
+    "date": "Date",
+    "anyDate": "Clear date",
+    "refresh": "Refresh",
+    "auto": "Refresh every 15 seconds",
+    "empty": "No matching logs.",
+    "emptyHint": "Try another level, date, or keyword.",
+    "count": "{count, plural, one {# entry} other {# entries}}, newest first",
+    "scope": "Without a date, only recent logs are searched. Pick a date to include older ones.",
+    "stack": "Stack trace",
+    "detail": "Full entry"
   }
 }
