@@ -24,6 +24,16 @@ async function visitorHeaders(): Promise<Record<string, string>> {
   return out;
 }
 
+/** Kode negara dari header proxy, tanpa bertanya ke backend. null kalau tidak ada atau tidak dikenal. */
+export async function visitorCountry(): Promise<string | null> {
+  if (process.env.TRUST_PROXY_HEADERS !== "true") return null;
+  const incoming = await headers();
+  // X-Country-Code hanya dipakai untuk pilihan bahasa, tidak diteruskan ke backend yang menyaring space.
+  const codes = [...COUNTRY_HEADERS, "x-country-code"].map((name) => incoming.get(name)?.trim().toUpperCase());
+  // Cloudflare mengirim XX untuk alamat yang tidak dikenal. Header yang dikirim dua kali digabung dengan koma, jadi ikut ditolak.
+  return codes.find((code) => code && code !== "XX" && /^[A-Z]{2}$/.test(code)) ?? null;
+}
+
 /** GET dari server component untuk data yang berbeda per negara pengunjung. */
 export const visitorApi = async <T>(path: string) => api<T>(path, { headers: await visitorHeaders() });
 

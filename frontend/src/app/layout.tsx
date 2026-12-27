@@ -4,9 +4,11 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { Alexandria, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { ActiveLanguageProvider } from "@/components/ActiveLanguage";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { Providers } from "@/components/Providers";
 import { RegionConfigProvider } from "@/components/RegionConfig";
+import { getActiveLanguage } from "@/i18n/active";
 import { directionOf } from "@/i18n/config";
 import { getRegionConfig } from "@/lib/region-config";
 import "./globals.css";
@@ -29,7 +31,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="ios-canvas flex min-h-screen flex-col">
         <NextIntlClientProvider messages={messages}>
           <Providers nonce={(await headers()).get("x-nonce") ?? undefined}>
-            <RegionConfigProvider config={await getRegionConfig()}>{children}</RegionConfigProvider>
+            <RegionConfigProvider config={await getRegionConfig()}>
+              <ActiveLanguageProvider value={await getActiveLanguage()}>{children}</ActiveLanguageProvider>
+            </RegionConfigProvider>
             <CookieConsentBanner />
           </Providers>
         </NextIntlClientProvider>

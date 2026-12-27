@@ -28,7 +28,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 - **Log sistem:** `/admin/logs` menampilkan error dan request yang gagal dari semua service. Hanya bisa dibaca.
 - **Metrik sistem:** `/admin/metrics` menampilkan traffic, latency, memori, dan kondisi database. Prometheus bisa membacanya lewat `/api/v1/admin/metrics/prometheus` dengan `METRICS_TOKEN`.
 - **Admin:** moderasi space, kelola user, undangan co-admin, verifikasi identitas (Indonesia, Australia, Jepang), tiket, editor blog (TipTap), dan editor halaman FAQ & Help, About Us, Privacy.
-- **Tampilan:** light dan dark mode, 7 bahasa (Inggris, Indonesia, Jepang, Mandarin, Prancis, Jerman, Arab dengan RTL).
+- **Tampilan:** light dan dark mode, menu bahasa mengikuti negara pengunjung (Indonesia: Indonesia dan Inggris; Jepang: Jepang dan Inggris; Australia: Inggris dan Mandarin; Singapura: Inggris, Indonesia, dan Mandarin).
 
 ## Teknologi
 

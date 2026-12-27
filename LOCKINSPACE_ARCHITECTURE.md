@@ -354,7 +354,7 @@ lockinspace/
     ├── next.config.ts
     ├── messages/                    # Teks UI: en (default), id, ja, zh, fr, de, ar
     └── src/
-        ├── i18n/                    # Daftar bahasa & next-intl; pilihan disimpan di cookie NEXT_LOCALE, tanpa prefix URL
+        ├── i18n/                    # next-intl dan bahasa per negara (regions.ts); pilihan disimpan di cookie NEXT_LOCALE, tanpa prefix URL
         ├── app/
         │   │                            # Halaman publik dan user ada di route group (site)/ (navbar + footer), termasuk admin/login dan admin/invite
         │   │                            # Halaman private memanggil requireAccess() dari lib/guard.ts: token di cookie diperiksa ke auth-service (AUTH_SERVICE_URL), yang tidak berhak mendapat 404 di area admin dan 403 di halaman customer & space owner
@@ -471,7 +471,7 @@ Daftar lengkap beserta penjelasannya ada di `.env.example.id`, `.env.example.au`
 | `APP_COUNTRY` | `ID`, `AU`, `JP` | `ID` |
 | `APP_CURRENCY` | `IDR`, `AUD`, `JPY` | Mengikuti negara |
 | `APP_PHONE_PREFIX` | `+62`, `+61`, `+81` | Mengikuti negara |
-| `APP_DEFAULT_LOCALE` | Salah satu dari tujuh bahasa | Mengikuti negara (`id`, `en`, `ja`) |
+| `APP_DEFAULT_LOCALE` | Bahasa yang tersedia di negara itu (`frontend/src/i18n/regions.ts`); selain itu dipakai bahasa bawaan negaranya | Mengikuti negara (`id`, `en`, `ja`) |
 | `APP_DEPLOYMENT_MODE` | `regional`, `global` | `regional` |
 
 | `CUSTOMER_ADMIN_FEE_ID`, `_AU`, `_JP` | Satuan utuh mata uang negaranya | `5000`, `2`, `200` |
