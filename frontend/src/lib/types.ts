@@ -352,6 +352,8 @@ export interface MyBooking extends Booking, BookingPolicy {
   invoice_number: string | null;
   /** Jam tiketnya pertama di-scan pemilik space. */
   checked_in_at: string | null;
+  /** Batas waktu bayar; null kalau tidak sedang menunggu pembayaran atau waktunya sudah habis. */
+  payable_until: string | null;
   /** Sudah selesai dan belum diulas. */
   can_review: boolean;
   /** Kosong jika halaman space tidak bisa dibuka. */

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"crypto/hmac"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/netip"
@@ -144,8 +146,40 @@ func visitorIP(r *http.Request) string {
 	if v := r.Header.Values("X-Forwarded-For"); len(v) > 0 {
 		hops := strings.Split(v[len(v)-1], ",")
 		if ip, err := netip.ParseAddr(strings.TrimSpace(hops[len(hops)-1])); err == nil {
-			return ip.String()
+			return ip.Unmap().String()
 		}
 	}
 	return ""
+}
+
+// visitorAddr mengganti RemoteAddr dengan alamat pengunjung, supaya jatah request dihitung per pengunjung dan bukan per proxy.
+func visitorAddr(trustProxy bool) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if ip := visitorIP(r); trustProxy && ip != "" {
+				r = r.Clone(r.Context())
+				r.RemoteAddr = net.JoinHostPort(ip, "0")
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+const ssrHeader = "X-SSR-Token"
+
+// exceptSSR membebaskan GET dari server Next.js: halaman semua pengunjung diambil dari satu alamat, jadi jatahnya akan habis bersama.
+// Token kosong berarti tidak ada yang dibebaskan. Header-nya tidak pernah diteruskan ke service.
+func exceptSSR(token string, limit func(http.Handler) http.Handler) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		limited := limit(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			sent := r.Header.Get(ssrHeader)
+			r.Header.Del(ssrHeader)
+			if r.Method == http.MethodGet && token != "" && hmac.Equal([]byte(sent), []byte(token)) {
+				next.ServeHTTP(w, r)
+				return
+			}
+			limited.ServeHTTP(w, r)
+		})
+	}
 }

@@ -45,6 +45,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g.GET("", customer, h.mine)
 	g.GET("/me", customer, h.mine)
 	g.GET("/:id", customer, validID, h.mineByID)
+	g.GET("/:id/payment", customer, validID, h.resumePayment)
 	g.GET("/:id/receipt", member, validID, h.receipt)
 	g.GET("/:id/calendar.ics", member, validID, h.calendar)
 	g.GET("/:id/checkin-qr", customer, validID, h.checkinQR)
@@ -153,6 +154,21 @@ func (h *Handler) mine(c *gin.Context) {
 		return
 	}
 	response.OK(c, http.StatusOK, "OK", list)
+}
+
+func (h *Handler) resumePayment(c *gin.Context) {
+	p, err := h.svc.ResumePayment(c, middleware.UserID(c), c.Param("id"))
+	switch {
+	case errors.Is(err, repository.ErrNotFound):
+		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Booking tidak ditemukan")
+	case errors.Is(err, services.ErrPaymentClosed):
+		response.Fail(c, http.StatusConflict, "PAYMENT_CLOSED", "Booking ini tidak bisa dibayar lagi")
+	case err != nil:
+		response.Internal(c, err)
+	default:
+		c.Header("Cache-Control", "no-store")
+		response.OK(c, http.StatusOK, "OK", p)
+	}
 }
 
 func (h *Handler) mineByID(c *gin.Context) {

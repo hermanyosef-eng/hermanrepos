@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -18,6 +19,8 @@ import (
 // Catalog membaca space yang tayang di satu negara. Implementasinya repository.Repo.
 type Catalog interface {
 	Search(ctx context.Context, f repository.Filter) ([]models.Space, error)
+	// Count mengabaikan Limit dan Offset.
+	Count(ctx context.Context, f repository.Filter) (int, error)
 	ActiveBySlug(ctx context.Context, slug, country string) (models.Space, error)
 	Cities(ctx context.Context, country string) ([]models.City, error)
 }
@@ -67,6 +70,9 @@ func (h *catalogHandler) cities(c *gin.Context) {
 // maxDateCandidates membatasi jumlah space yang dicek ketersediaannya dalam satu pencarian.
 const maxDateCandidates = 1000
 
+// totalHeader berisi jumlah semua hasil, supaya data tetap berupa daftar.
+const totalHeader = "X-Total-Count"
+
 func (h *catalogHandler) search(c *gin.Context) {
 	const pageSize = 24
 	query := c.Request.URL.Query()
@@ -79,6 +85,11 @@ func (h *catalogHandler) search(c *gin.Context) {
 	date := c.Query("date")
 	if date == "" {
 		list, err := h.store.Search(c, f)
+		if err == nil {
+			var total int
+			total, err = h.store.Count(c, f)
+			c.Header(totalHeader, strconv.Itoa(total))
+		}
 		public(list)
 		reply(c, http.StatusOK, "OK", list, err)
 		return
@@ -102,6 +113,7 @@ func (h *catalogHandler) search(c *gin.Context) {
 		response.Fail(c, http.StatusServiceUnavailable, "AVAILABILITY_UNAVAILABLE", "Ketersediaan tanggal belum bisa dicek. Coba lagi, atau cari tanpa tanggal.")
 		return
 	}
+	c.Header(totalHeader, strconv.Itoa(len(list)))
 	list = list[min(offset, len(list)):min(offset+pageSize, len(list))]
 	public(list)
 	response.OK(c, http.StatusOK, "OK", list)

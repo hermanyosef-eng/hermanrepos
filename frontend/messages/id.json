@@ -216,6 +216,8 @@
     "priceOrder": "Harga tertinggi lebih kecil dari harga terendah.",
     "durationHours": "{value}{plus} jam",
     "showing": "{count, plural, other {Menampilkan # ruang}}",
+    "showingOf": "Menampilkan {count} dari {total} ruang",
+    "more": "Muat lagi",
     "reset": "Reset Filter"
   },
   "notFound": {
@@ -309,6 +311,10 @@
     "cancelREJECTED": "Permintaan pembatalan ditolak, booking tetap berlaku.",
     "reason": "Alasan: {reason}",
     "again": "Booking lagi",
+    "pay": "Lanjutkan pembayaran",
+    "payAria": "Lanjutkan pembayaran {space}",
+    "payUntil": "Bayar sebelum <time></time>, atau slotnya dilepas.",
+    "payExpired": "Waktu bayarnya sudah habis dan slotnya dilepas.",
     "againAria": "Booking lagi {space}",
     "cancelAPPROVED": "Pembatalan disetujui. Pembayarannya kembali ke saldomu.",
     "statusRESCHEDULED": "Jadwal diubah",
@@ -947,6 +953,7 @@
     "RECIPIENT_INACTIVE": "Akun lawan bicaramu sedang nonaktif, jadi pesan belum bisa dikirim",
     "SAME_PASSWORD": "Password baru harus berbeda dari yang lama",
     "SLOT_TAKEN": "Jam ini sudah dibooking orang lain. Pilih jam lain.",
+    "PAYMENT_CLOSED": "Booking ini tidak bisa dibayar lagi. Muat ulang halaman untuk melihat status terbarunya.",
     "SLUG_TAKEN": "Slug ini sudah dipakai artikel lain",
     "SPACE_INACTIVE": "Space sedang tidak aktif",
     "SPACE_NOT_FOUND": "Space tidak ditemukan atau belum tayang",

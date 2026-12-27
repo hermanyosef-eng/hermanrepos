@@ -148,8 +148,8 @@ func (r *Repo) Cities(ctx context.Context, country string) ([]models.City, error
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.City])
 }
 
-func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
-	return r.spaces(ctx, `
+// matches adalah syarat pencarian. Parameternya diisi Filter.args.
+const matches = `
 		WHERE `+available+`
 		  AND ($1 = '' OR strpos(lower(concat_ws(' ', s.title, s.description, s.location_city, s.address,
 		                                              s.province_state, s.regency_district, s.subdistrict, c.name)), lower($1)) > 0)
@@ -162,10 +162,22 @@ func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
 		    AND ($7::bigint = 0 OR r.price_per_hour <= $7)
 		    AND ($8 = 0 OR r.min_duration_hours <= $8))
 		  AND ($5 = '' OR lower(s.location_city) = lower($5))
-		  AND s.country = $11
-		  AND `+rating+` >= $12::float8::numeric
-		ORDER BY `+cmp.Or(orderBy[f.Sort], orderBy[SortNewest])+` LIMIT $9 OFFSET $10`,
-		f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Limit, f.Offset, f.Country, f.MinRating)
+		  AND s.country = $9
+		  AND `+rating+` >= $10::float8::numeric`
+
+func (f Filter) args() []any {
+	return []any{f.Query, f.Category, f.MinCapacity, f.Hours, f.City, f.MinPrice, f.MaxPrice, f.MinDuration, f.Country, f.MinRating}
+}
+
+func (r *Repo) Search(ctx context.Context, f Filter) ([]models.Space, error) {
+	return r.spaces(ctx, matches+`
+		ORDER BY `+cmp.Or(orderBy[f.Sort], orderBy[SortNewest])+` LIMIT $11 OFFSET $12`, append(f.args(), f.Limit, f.Offset)...)
+}
+
+// Count menghitung semua hasil Search tanpa Limit dan Offset.
+func (r *Repo) Count(ctx context.Context, f Filter) (n int, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT count(*) FROM spaces s JOIN space_categories c ON c.id = s.category_id `+matches, f.args()...).Scan(&n)
+	return n, err
 }
 
 // ActiveBySlug juga mengembalikan space milik akun nonaktif (is_available false), supaya customer yang

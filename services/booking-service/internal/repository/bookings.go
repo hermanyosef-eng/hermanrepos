@@ -203,11 +203,17 @@ func (r *Bookings) locked(ctx context.Context, bookingID string, fn func(tx pgx.
 	})
 }
 
-func (r *Bookings) SetPaymentRef(ctx context.Context, id, ref string) error {
+func (r *Bookings) SetPayment(ctx context.Context, id, ref, url string) error {
 	return r.locked(ctx, id, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `UPDATE bookings SET payment_ref_id = $2 WHERE id = $1`, id, ref)
+		_, err := tx.Exec(ctx, `UPDATE bookings SET payment_ref_id = $2, payment_url = $3 WHERE id = $1`, id, ref, url)
 		return err
 	})
+}
+
+// PaymentURL kosong untuk booking dari sebelum alamatnya disimpan.
+func (r *Bookings) PaymentURL(ctx context.Context, id string) (url string, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT COALESCE(payment_url, '') FROM bookings WHERE id = $1`, id).Scan(&url)
+	return url, err
 }
 
 func (r *Bookings) Cancel(ctx context.Context, id string) error {

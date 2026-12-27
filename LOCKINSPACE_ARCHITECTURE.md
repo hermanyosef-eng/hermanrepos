@@ -177,7 +177,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 **Pencarian space** (publik, awalan `/api/v1`):
 
 * `GET /cities`: daftar kota (`name`, `country`) yang punya space tayang di negara pengunjung.
-* `GET /spaces`: semua parameter opsional, 24 hasil per `page`.
+* `GET /spaces`: semua parameter opsional, 24 hasil per `page`. Jumlah semua hasil ada di header `X-Total-Count`.
 
 | Parameter | Arti |
 | :--- | :--- |
@@ -257,6 +257,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `POST /bookings/:id/reschedule` `{start_time}` | Penyewa booking. `400 RESCHEDULE_TOO_LATE`, `400 RESCHEDULE_LIMIT`, `409 SLOT_TAKEN` |
 | `POST /bookings/:id/cancel` `{reason, refund_amount}` (opsional). `refund_amount` adalah angka yang disetujui customer; kalau sudah berbeda dijawab `409 BOOKING_CHANGED` | Penyewa booking |
 | `GET /bookings` (sama dengan `/bookings/me`), `GET /bookings/:id` | Penyewa booking; selain itu `404`. `host_contact` terisi hanya kalau lunas dan belum selesai |
+| `GET /bookings/:id/payment` | Penyewa booking; selain itu `404`. Alamat pembayaran yang sama seperti saat booking dibuat. `409 PAYMENT_CLOSED` kalau sudah dibayar, batal, atau lewat batas waktu |
 | `GET /bookings/:id/checkin-qr` | Penyewa booking; selain itu `404`. `400` kalau belum dibayar, dibatalkan, atau sudah selesai |
 | `POST /owner/checkin/verify` `{token}` | Pemilik space; token milik owner lain dijawab `404`. `already_checked_in: true` untuk scan ulang |
 | `GET /owner/spaces/:id/checkin-settings` | Pemilik space (`space-service`); selain itu `404`. `checkin_code`, `staff_pin_set`, `customer_url`, `staff_url` |
@@ -450,7 +451,7 @@ Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainy
 | --- | --- | --- |
 | Sesi | JWT ada di cookie `lockinspace.token` (`HttpOnly`, `SameSite=Lax`, `Secure` saat production). Request browser (ada header `Origin`) tidak pernah menerima token di body; klien lain tetap menerimanya dan memakai `Authorization: Bearer`. | `auth-service/internal/handlers/auth.go`, `api-gateway/main.go` |
 | CSRF | Request yang mengubah data ditolak (403) kalau `Origin` tidak ada di `ALLOWED_ORIGINS`, atau kalau hanya membawa cookie tanpa `Origin`. Pengecualian: callback OAuth, yang dijaga `state` bertanda tangan. | `api-gateway/security.go` |
-| Rate limit per IP | Login dan register 10/menit, OTP 10/menit, tiket 10/menit, foto profil dan KYC 30/menit, media 60/menit, cek voucher 20/menit, hitung harga 60/menit, endpoint auth lain 20/menit, sisanya `RATE_LIMIT_PER_MINUTE`. | `api-gateway/main.go` |
+| Rate limit per IP pengunjung (dari proxy kalau `TRUST_PROXY_HEADERS=true`). GET dari server Next.js dibebaskan lewat `SSR_TOKEN` | Login dan register 10/menit, OTP 10/menit, tiket 10/menit, foto profil dan KYC 30/menit, media 60/menit, cek voucher 20/menit, hitung harga 60/menit, endpoint auth lain 20/menit, sisanya `RATE_LIMIT_PER_MINUTE`. | `api-gateway/main.go` |
 | Rate limit per akun | 10 login gagal, lalu satu percobaan per menit. OTP: jeda 60 detik, 5 kode per jam, 5 percobaan per kode. | `auth-service/internal/services/{throttle,otp}.go` |
 | HTML | Dibersihkan bluemonday saat disimpan, lalu DOMPurify di `SafeHtml`, satu-satunya komponen yang boleh memakai `dangerouslySetInnerHTML`. | `space-service/internal/models/sanitize.go`, `frontend/src/components/SafeHtml.tsx` |
 | CSP | Skrip hanya jalan dengan nonce yang berbeda di setiap halaman. Sumber baru (iframe, API) ditambahkan di sini. | `frontend/src/lib/csp.ts`, `frontend/src/proxy.ts` |

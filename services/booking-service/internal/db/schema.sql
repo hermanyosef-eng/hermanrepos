@@ -223,6 +223,8 @@ BEGIN
 END $$;
 
 -- Jadwal saat booking dibuat, tidak berubah saat reschedule. Denda dihitung dari yang lebih awal antara kolom ini dan start_time.
+-- Dipakai lagi kalau customer menutup halaman pembayaran sebelum selesai.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_url text;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS original_start_at timestamptz;
 UPDATE bookings SET original_start_at = start_time WHERE original_start_at IS NULL;
 

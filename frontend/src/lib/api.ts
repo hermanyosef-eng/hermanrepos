@@ -25,6 +25,9 @@ export class ApiError extends Error {
 export const baseURL =
   (typeof window === "undefined" ? process.env.INTERNAL_API_URL : undefined) ?? process.env.NEXT_PUBLIC_API_URL;
 
+/** Hanya ada di server: api-gateway tidak membatasi halaman yang dirender Next.js. Nilainya tidak pernah masuk ke bundle browser. */
+const ssrToken = typeof window === "undefined" ? process.env.SSR_TOKEN : undefined;
+
 interface Options {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
@@ -32,22 +35,32 @@ interface Options {
   headers?: Record<string, string>;
 }
 
-export async function api<T>(path: string, { method = "GET", body, signal, headers }: Options = {}): Promise<T> {
-  let res: Response;
+async function send(path: string, { method = "GET", body, signal, headers }: Options): Promise<Response> {
   try {
-    res = await fetch(baseURL + path, {
+    return await fetch(baseURL + path, {
       method,
       signal,
       cache: "no-store",
       credentials: "include", // Cookie login HttpOnly dikirim browser, bukan dipasang dari sini.
-      headers: { ...(body !== undefined && !(body instanceof FormData) && { "Content-Type": "application/json" }), ...headers },
+      headers: { ...(body !== undefined && !(body instanceof FormData) && { "Content-Type": "application/json" }), ...(ssrToken && { "X-SSR-Token": ssrToken }), ...headers },
       body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (err) {
     if (signal?.aborted) throw err;
     throw new ApiError("Server tidak bisa dihubungi.", 0, [], "NETWORK");
   }
+}
+
+export async function api<T>(path: string, options: Options = {}): Promise<T> {
+  const res = await send(path, options);
   return unwrap<T>(res.status, await res.json().catch(() => null));
+}
+
+/** Satu halaman dari daftar yang panjang, dengan jumlah semua hasilnya dari header X-Total-Count. */
+export async function apiPage<T>(path: string, options: Options = {}): Promise<{ items: T[]; total: number }> {
+  const res = await send(path, options);
+  const items = unwrap<T[]>(res.status, await res.json().catch(() => null));
+  return { items, total: Number(res.headers.get("X-Total-Count") ?? items.length) };
 }
 
 /** Mengambil data dari balasan backend, atau melempar ApiError. body null berarti bukan JSON. */

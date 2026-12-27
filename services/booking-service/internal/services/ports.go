@@ -14,7 +14,8 @@ type Store interface {
 	ExpiredWithVoucher(ctx context.Context) ([]string, error)
 	ByID(ctx context.Context, id string) (models.Booking, error)
 	ByRenter(ctx context.Context, renterID string) ([]models.Booking, error)
-	SetPaymentRef(ctx context.Context, id, ref string) error
+	SetPayment(ctx context.Context, id, ref, url string) error
+	PaymentURL(ctx context.Context, id string) (string, error)
 	Cancel(ctx context.Context, id string) error
 	ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error)
 	Busy(ctx context.Context, roomIDs []string, from, to time.Time, except string) (map[string][]models.Slot, error)
@@ -39,7 +40,7 @@ type Store interface {
 	EscalateFor(ctx context.Context, userID string, ownedSpaces []string) ([]models.CancellationDetail, error)
 
 	Stats(ctx context.Context, spaceIDs []string) (map[string]models.SpaceStats, error)
-	Finance(ctx context.Context, spaceIDs []string) (models.Finance, error)
+	Finance(ctx context.Context, ownerID string) (models.Finance, error)
 	SpacesWithoutOwner(ctx context.Context) ([]string, error)
 	SetOwner(ctx context.Context, spaceID, ownerID string) error
 

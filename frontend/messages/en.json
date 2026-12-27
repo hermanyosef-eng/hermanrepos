@@ -216,6 +216,8 @@
     "priceOrder": "The highest price is below the lowest price.",
     "durationHours": "{value}h{plus}",
     "showing": "{count, plural, one {Showing # space} other {Showing # spaces}}",
+    "showingOf": "Showing {count} of {total} spaces",
+    "more": "Load more",
     "reset": "Reset filters"
   },
   "notFound": {
@@ -309,6 +311,10 @@
     "cancelREJECTED": "Cancellation request declined. The booking still stands.",
     "reason": "Reason: {reason}",
     "again": "Book again",
+    "pay": "Continue payment",
+    "payAria": "Continue payment for {space}",
+    "payUntil": "Pay before <time></time>, or the slot is released.",
+    "payExpired": "The payment window has closed and the slot was released.",
     "againAria": "Book {space} again",
     "cancelAPPROVED": "Cancellation approved. The payment goes back to your balance.",
     "statusRESCHEDULED": "Rescheduled",
@@ -947,6 +953,7 @@
     "RECIPIENT_INACTIVE": "The other person’s account is inactive, so messages can’t be sent",
     "SAME_PASSWORD": "The new password must be different from the old one",
     "SLOT_TAKEN": "Someone else just booked this time. Pick another one.",
+    "PAYMENT_CLOSED": "This booking can no longer be paid. Refresh the page to see its latest status.",
     "SLUG_TAKEN": "Another article already uses this slug",
     "SPACE_INACTIVE": "This space is currently inactive",
     "SPACE_NOT_FOUND": "This space doesn’t exist or isn’t live yet",

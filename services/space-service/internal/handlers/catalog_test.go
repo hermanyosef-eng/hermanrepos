@@ -27,6 +27,11 @@ func (m *memSpaces) Search(_ context.Context, f repository.Filter) ([]models.Spa
 	return out, nil
 }
 
+func (m *memSpaces) Count(ctx context.Context, f repository.Filter) (int, error) {
+	list, err := m.Search(ctx, f)
+	return len(list) + 30, err
+}
+
 func (m *memSpaces) ActiveBySlug(_ context.Context, slug, country string) (models.Space, error) {
 	for _, s := range m.spaces {
 		if s.Slug == slug && s.Country == country {
@@ -204,4 +209,8 @@ func TestDaftarSpaceMemuatRating(t *testing.T) {
 		assert.Equal(t, want[0], got.Data[i]["avg_rating"])
 		assert.Equal(t, want[1], got.Data[i]["review_count"])
 	}
+}
+
+func TestJumlahSemuaHasilDiHeader(t *testing.T) {
+	assert.Equal(t, "31", newGeoApp(t, trusted).get("/spaces", "ID").Header().Get("X-Total-Count"))
 }

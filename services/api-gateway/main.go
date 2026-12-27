@@ -81,6 +81,11 @@ func main() {
 		fatal("METRICS_TOKEN harus kosong atau nilai acak minimal 32 karakter")
 	}
 
+	ssrToken := os.Getenv("SSR_TOKEN")
+	if ssrToken != "" && len(ssrToken) < minTokenLength {
+		fatal("SSR_TOKEN harus kosong atau nilai acak minimal 32 karakter")
+	}
+
 	limit, err := strconv.Atoi(mustEnv("RATE_LIMIT_PER_MINUTE"))
 	if err != nil || limit < 1 {
 		fatal("RATE_LIMIT_PER_MINUTE harus bilangan bulat positif")
@@ -93,6 +98,7 @@ func main() {
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
 		AllowedHeaders:   []string{"Authorization", "Content-Type"},
 		AllowCredentials: true, // Sesi browser ada di cookie HttpOnly.
+		ExposedHeaders:   []string{"X-Total-Count"}, // jumlah semua hasil GET /spaces
 		MaxAge:           300,
 	}))
 	r.Get("/health", func(w http.ResponseWriter, _ *http.Request) {
@@ -101,7 +107,7 @@ func main() {
 
 	// Hanya prefix di bawah ini yang diteruskan. Rute /internal/* milik service tidak pernah terekspos.
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Use(limiter(limit), scrape(monitor, metricsToken), limitBody, checkOrigin(origins),
+		r.Use(visitorAddr(trustProxy), exceptSSR(ssrToken, limiter(limit)), scrape(monitor, metricsToken), limitBody, checkOrigin(origins),
 			checkJWT(secret, newSessions(authURL), cookies{os.Getenv("COOKIE_DOMAIN"), production}))
 
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.

@@ -210,7 +210,7 @@ func (s *Bookings) seedHold(ctx context.Context, repo *repository.Bookings, in s
 	if err != nil {
 		return b, err
 	}
-	return b, repo.SetPaymentRef(ctx, b.ID, in.Ref)
+	return b, repo.SetPayment(ctx, b.ID, in.Ref, "")
 }
 
 // userIDs menanyakan ID akun simulasi ke auth-service. Semua email harus ada, supaya tidak ada data tanpa pemilik.

@@ -86,6 +86,8 @@ func (c ratedCatalog) Search(context.Context, repository.Filter) ([]models.Space
 	return []models.Space{c.reviews.space}, nil
 }
 
+func (c ratedCatalog) Count(context.Context, repository.Filter) (int, error) { return 1, nil }
+
 type memBookings map[string]models.BookingRef
 
 func (m memBookings) Get(_ context.Context, id string) (models.BookingRef, error) {
