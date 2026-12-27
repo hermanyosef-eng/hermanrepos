@@ -84,6 +84,8 @@ func TestTiketTanpaLogin(t *testing.T) {
 		{http.MethodGet, "/api/v1/careers", "", http.StatusOK},
 		{http.MethodGet, "/api/v1/admin/careers", "", http.StatusNotFound},
 		{http.MethodPatch, "/api/v1/admin/careers/x", "", http.StatusNotFound},
+		{http.MethodGet, "/api/v1/admin/logs", "", http.StatusNotFound},
+		{http.MethodDelete, "/api/v1/admin/logs", "", http.StatusNotFound},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, nil)
 		if tc.auth != "" {

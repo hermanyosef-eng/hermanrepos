@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 
+	"lockinspace/booking-service/internal/logger"
 	"lockinspace/booking-service/internal/models"
 	"lockinspace/booking-service/internal/response"
 )
@@ -44,8 +45,7 @@ func HiddenAdmin(secret string) gin.HandlerFunc {
 			response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
 			return
 		}
-		c.Set(userIDKey, cl.Subject)
-		c.Set(roleKey, cl.Role)
+		identify(c, cl)
 	}
 }
 
@@ -68,10 +68,15 @@ func guard(secret string, allowed func(claims) bool) gin.HandlerFunc {
 			response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Akun kamu tidak punya akses ke fitur ini")
 			return
 		}
-		c.Set(userIDKey, cl.Subject)
-		c.Set(roleKey, cl.Role)
+		identify(c, cl)
 		c.Next()
 	}
+}
+
+func identify(c *gin.Context, cl claims) {
+	c.Set(userIDKey, cl.Subject)
+	c.Set(roleKey, cl.Role)
+	logger.SetUser(c.Writer, cl.Subject)
 }
 
 func UserID(c *gin.Context) string { return c.GetString(userIDKey) }

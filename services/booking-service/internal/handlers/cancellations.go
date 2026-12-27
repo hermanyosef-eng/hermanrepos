@@ -2,11 +2,11 @@ package handlers
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/booking-service/internal/logger"
 	"lockinspace/booking-service/internal/middleware"
 	"lockinspace/booking-service/internal/models"
 	"lockinspace/booking-service/internal/repository"
@@ -135,7 +135,7 @@ func (h *Handler) userStatus(c *gin.Context) {
 	}
 	if !*in.IsActive {
 		if err := h.svc.UserDeactivated(c, c.Param("id")); err != nil {
-			slog.Error("pengalihan pembatalan ke admin gagal", "user_id", c.Param("id"), "err", err)
+			logger.Note(c.Writer, "pengalihan pembatalan ke admin gagal: "+err.Error())
 			response.Internal(c, err)
 			return
 		}

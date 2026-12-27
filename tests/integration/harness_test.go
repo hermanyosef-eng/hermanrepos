@@ -299,7 +299,7 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 			"APP_COUNTRY":         "ID", "APP_DEPLOYMENT_MODE": "global", // test-nya memakai akun dari tiga negara
 			"TRUST_PROXY_HEADERS": "true", // getFrom meniru proxy; tanpa header, 127.0.0.1 dianggap Indonesia
 			"PAYMENT_GATEWAY_URL": pay, "PUBLIC_PAYMENT_URL": pay, "PUBLIC_API_URL": gateway + "/api/v1", "PUBLIC_APP_URL": "http://app.test",
-			"ZONEINFO": zoneinfo,
+			"ZONEINFO": zoneinfo, "LOG_DIR": filepath.Join(dir, "logs"),
 		}
 		own := map[string]map[string]string{
 			"auth-service": {

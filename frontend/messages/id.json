@@ -49,7 +49,8 @@
     "ownerCheckin": "Scan check-in",
     "ownerReviews": "Ulasan",
     "adminCareers": "Careers",
-    "ownerProfile": "Profil toko"
+    "ownerProfile": "Profil toko",
+    "adminLogs": "System Logs"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -1733,5 +1734,21 @@
     "applyHint": "Kalau kosong, pelamar diarahkan ke halaman Help.",
     "deleteTitle": "Hapus lowongan ini?",
     "deleteNote": "“{title}” tidak bisa dikembalikan. Kalau hanya mau disembunyikan, nonaktifkan saja."
+  },
+  "logs": {
+    "readOnly": "Log sistem bersifat read-only dan tidak dapat dihapus dari halaman ini.",
+    "level": "Level",
+    "search": "Cari log",
+    "searchHint": "Cari error, path, atau request_id…",
+    "date": "Tanggal",
+    "anyDate": "Hapus tanggal",
+    "refresh": "Refresh",
+    "auto": "Refresh otomatis setiap 15 detik",
+    "empty": "Tidak ada log yang cocok.",
+    "emptyHint": "Coba level, tanggal, atau kata kunci lain.",
+    "count": "{count, plural, other {# baris}}, terbaru di atas",
+    "scope": "Tanpa tanggal, yang dicari hanya log terbaru. Pilih tanggal untuk membuka log yang lebih lama.",
+    "stack": "Stack trace",
+    "detail": "Isi lengkap"
   }
 }

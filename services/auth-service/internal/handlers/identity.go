@@ -3,12 +3,12 @@ package handlers
 import (
 	"cmp"
 	"errors"
-	"log/slog"
 	"net/http"
 	"regexp"
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/auth-service/internal/logger"
 	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
@@ -197,7 +197,7 @@ func replyIdentity(c *gin.Context, status int, msg string, data any, err error) 
 	case errors.As(err, &invalid):
 		response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Data belum memenuhi syarat", invalid...)
 	case errors.Is(err, services.ErrDelivery):
-		slog.Error("kode OTP gagal dikirim", "err", err)
+		logger.Note(c.Writer, "kode OTP gagal dikirim: "+err.Error())
 		fail(http.StatusBadGateway, "OTP_DELIVERY", "Kode gagal dikirim. Coba lagi.")
 	case errors.Is(err, services.ErrOTPInvalid):
 		fail(http.StatusUnprocessableEntity, "OTP_INVALID", "Kode salah. Periksa lagi.")

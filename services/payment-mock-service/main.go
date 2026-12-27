@@ -23,6 +23,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"lockinspace/payment-mock-service/internal/logger"
 )
 
 //go:embed templates/checkout.html
@@ -62,6 +64,7 @@ type server struct {
 }
 
 func main() {
+	logger.Setup("payment-mock-service")
 	// Deployment dengan payment gateway sungguhan tetap memakai docker-compose yang sama; di sana service ini hanya menjawab /health.
 	if p := os.Getenv("PAYMENT_PROVIDER"); p != "" && p != "dummy" {
 		slog.Info("simulasi pembayaran nonaktif", "penyedia", p)
@@ -91,7 +94,7 @@ func listen(mux *http.ServeMux) {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": "payment-mock-service"})
 	})
-	srv := &http.Server{Addr: os.Getenv("HOST") + ":" + mustEnv("PORT"), Handler: secure(mux), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: os.Getenv("HOST") + ":" + mustEnv("PORT"), Handler: logger.HTTP(secure(mux)), ReadHeaderTimeout: 5 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
@@ -166,7 +169,7 @@ func (s *server) complete(w http.ResponseWriter, r *http.Request) {
 	}
 	if c.Status == "PENDING" {
 		if err := s.sendWebhook(r.Context(), *c, status); err != nil {
-			slog.Error("webhook gagal", "ref", c.Ref, "err", err)
+			logger.Note(w, "webhook "+c.Ref+" gagal: "+err.Error())
 			s.render(w, http.StatusBadGateway, *c, "Booking tidak bisa diperbarui. Batas waktu bayar mungkin sudah lewat, atau booking-service sedang tidak aktif.")
 			return
 		}
@@ -234,6 +237,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 func writeError(w http.ResponseWriter, status int, code, msg string) {
+	logger.Note(w, code+": "+msg)
 	writeJSON(w, status, map[string]any{"success": false, "message": msg, "data": nil, "error": map[string]string{"code": code}})
 }
 

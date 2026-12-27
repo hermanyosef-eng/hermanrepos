@@ -19,10 +19,11 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/go-chi/httprate"
 	"github.com/golang-jwt/jwt/v5"
+
+	"lockinspace/api-gateway/internal/logger"
 )
 
 const (
@@ -53,6 +54,7 @@ const (
 )
 
 func main() {
+	logger.Setup("api-gateway")
 	secret := mustEnv("JWT_SECRET")
 	production := mustEnv("APP_ENV") == "production"
 	if len(secret) < 32 || production && strings.Contains(secret, "change_this") {
@@ -74,7 +76,6 @@ func main() {
 	}
 
 	r := chi.NewRouter()
-	r.Use(middleware.RequestID, logRequests, middleware.Recoverer)
 	r.Use(securityHeaders(production))
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   origins,
@@ -92,10 +93,10 @@ func main() {
 		r.Use(limiter(limit), limitBody, checkOrigin(origins),
 			checkJWT(secret, newSessions(authURL), cookies{os.Getenv("COOKIE_DOMAIN"), production}))
 
-		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
+		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/banks", "/bank-accounts", "/config")
+			"/kyc", "/admin/kyc", "/admin/logs", "/banks", "/bank-accounts", "/config")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
@@ -111,7 +112,12 @@ func main() {
 		writeError(w, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
 	})
 
-	serve(r)
+	serve(logger.Edge(r, func(r *http.Request) string {
+		if ip := visitorIP(r); trustProxy && ip != "" {
+			return ip
+		}
+		return logger.RemoteIP(r)
+	}))
 }
 
 // limited membatasi rute yang rawan disalahgunakan. Harus dipasang setelah mount, karena Handle untuk path yang sama
@@ -165,7 +171,7 @@ func newProxy(target string, trustProxy bool) *httputil.ReverseProxy {
 				writeError(w, http.StatusRequestEntityTooLarge, "BODY_TOO_LARGE", "Ukuran request melebihi batas")
 				return
 			}
-			slog.Error("upstream error", "target", target, "path", r.URL.Path, "err", err)
+			logger.Note(w, "upstream "+u.Host+": "+err.Error())
 			writeError(w, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Layanan sedang tidak tersedia, coba lagi sebentar lagi")
 		},
 	}
@@ -204,7 +210,7 @@ func limitBody(next http.Handler) http.Handler {
 // isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
 func isHidden(path string) bool {
 	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/careers", "/api/v1/admin/categories", "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers",
-		"/api/v1/admin/payouts", "/api/v1/admin/analytics"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
+		"/api/v1/admin/payouts", "/api/v1/admin/analytics", "/api/v1/admin/logs"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 
 // checkJWT menolak token yang rusak/kedaluwarsa dan mewajibkan token di area privat. Token dibaca dari header Authorization,
@@ -237,7 +243,7 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 				return
 			}
 			raw, ok := strings.CutPrefix(header, "Bearer ")
-			_, err := jwt.Parse(raw, func(*jwt.Token) (any, error) { return []byte(secret), nil },
+			token, err := jwt.Parse(raw, func(*jwt.Token) (any, error) { return []byte(secret), nil },
 				jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
 			if !ok || err != nil {
 				// Cookie terkirim otomatis, jadi cookie basi tidak boleh menutup halaman publik.
@@ -250,10 +256,13 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 				return
 			}
 			r.Header.Set("Authorization", header)
+			if id, err := token.Claims.GetSubject(); err == nil {
+				logger.SetUser(w, id)
+			}
 			if isPrivate(r) || isNewTicket(r) {
 				active, gate, err := live.check(r.Context(), raw)
 				if err != nil {
-					slog.Error("cek sesi gagal", "err", err)
+					logger.Note(w, "cek sesi gagal: "+err.Error())
 					writeError(w, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Layanan sedang tidak tersedia, coba lagi sebentar lagi")
 					return
 				}
@@ -316,6 +325,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 func writeError(w http.ResponseWriter, status int, code, msg string) {
+	logger.Note(w, code+": "+msg)
 	writeJSON(w, status, map[string]any{
 		"success": false, "message": msg, "data": nil, "error": map[string]any{"code": code},
 	})

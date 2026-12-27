@@ -2,12 +2,12 @@ package handlers
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/auth-service/internal/logger"
 	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/response"
@@ -42,7 +42,7 @@ func (h *Handler) deleteAccount(c *gin.Context) {
 	case errors.Is(err, services.ErrNotAllowed):
 		response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Akun admin tidak bisa dihapus sendiri")
 	case errors.Is(err, services.ErrSync):
-		slog.Error("akun belum dihapus", "err", err)
+		logger.Note(c.Writer, "akun belum dihapus: "+err.Error())
 		response.Fail(c, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Akun belum dihapus karena layanan lain tidak merespons. Coba lagi.")
 	default:
 		failUser(c, err)

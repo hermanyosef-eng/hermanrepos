@@ -3,11 +3,13 @@ package response
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"lockinspace/auth-service/internal/logger"
 )
 
 type Error struct {
@@ -27,6 +29,7 @@ func OK(c *gin.Context, status int, msg string, data any) {
 }
 
 func Fail(c *gin.Context, status int, code, msg string, details ...string) {
+	logger.Note(c.Writer, code+": "+strings.Join(append([]string{msg}, details...), "; "))
 	c.AbortWithStatusJSON(status, envelope{Message: msg, Error: &Error{Code: code, Details: details}})
 }
 
@@ -38,6 +41,6 @@ func Internal(c *gin.Context, err error) {
 		Fail(c, http.StatusBadRequest, "INVALID_JSON", "Teks memuat karakter yang tidak didukung")
 		return
 	}
-	slog.Error("internal error", "path", c.FullPath(), "err", err)
+	logger.Note(c.Writer, err.Error())
 	Fail(c, http.StatusInternalServerError, "INTERNAL", "Terjadi kesalahan di server, coba lagi")
 }

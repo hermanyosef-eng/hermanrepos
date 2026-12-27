@@ -3,11 +3,11 @@ package handlers
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
+	"lockinspace/space-service/internal/logger"
 	"lockinspace/space-service/internal/geoip"
 	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/models"
@@ -89,7 +89,7 @@ func (h *spaceHandler) countryAllowed(c *gin.Context, country string) bool {
 	registered, err := h.accounts.Country(c, middleware.UserID(c))
 	switch {
 	case err != nil:
-		slog.Error("negara akun tidak bisa dicek", "err", err)
+		logger.Note(c.Writer, "negara akun tidak bisa dicek: "+err.Error())
 		response.Fail(c, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Layanan sedang tidak tersedia, coba lagi sebentar lagi")
 	case registered == "":
 		response.Fail(c, http.StatusForbidden, "COUNTRY_UNSET", "Pilih negara akun dan kirim identitas dulu sebelum mendaftarkan space")

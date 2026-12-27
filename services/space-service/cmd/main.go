@@ -18,6 +18,7 @@ import (
 	"lockinspace/space-service/internal/db"
 	"lockinspace/space-service/internal/geoip"
 	"lockinspace/space-service/internal/handlers"
+	"lockinspace/space-service/internal/logger"
 	"lockinspace/space-service/internal/middleware"
 	"lockinspace/space-service/internal/models"
 	"lockinspace/space-service/internal/repository"
@@ -34,7 +35,7 @@ func main() {
 }
 
 func run() error {
-	config.SetupLogger()
+	logger.Setup("space-service")
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -85,7 +86,7 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(gin.Recovery(), middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath, handlers.FAQImagePath, handlers.ReviewPhotoPath), geoip.GeoIPMiddleware(geo))
+	r.Use(middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath, handlers.FAQImagePath, handlers.ReviewPhotoPath), geoip.GeoIPMiddleware(geo))
 	internal := middleware.InternalToken(cfg.JWTSecret)
 	media, err := storage.New(ctx, cfg.Media)
 	if err != nil {

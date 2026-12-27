@@ -2,15 +2,11 @@ package main
 
 import (
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/http/httputil"
 	"net/netip"
 	"net/url"
 	"strings"
-	"time"
-
-	"github.com/go-chi/chi/v5/middleware"
 )
 
 // tokenCookie dibuat auth-service saat login. HttpOnly, jadi skrip di halaman tidak bisa membacanya.
@@ -125,19 +121,6 @@ func (w *headerWriter) Write(b []byte) (int, error) {
 // Unwrap dipakai http.ResponseController untuk Flush.
 func (w *headerWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
-// logRequests mencatat path tanpa query, karena query bisa berisi token verifikasi email atau kode login Google.
-func logRequests(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		start, ww := time.Now(), middleware.NewWrapResponseWriter(w, r.ProtoMajor)
-		path := r.URL.Path
-		defer func() {
-			slog.Info("request", "id", middleware.GetReqID(r.Context()), "method", r.Method, "path", path, "status", ww.Status(),
-				"ip", r.RemoteAddr, "ms", time.Since(start).Milliseconds())
-		}()
-		next.ServeHTTP(ww, r)
-	})
-}
-
 // countryHeaders diisi CDN atau reverse proxy; space-service memakainya untuk memilih space yang boleh dilihat pengunjung.
 var countryHeaders = []string{"CF-IPCountry", "X-Vercel-IP-Country", "X-Geo-Country"}
 
@@ -150,11 +133,19 @@ func forwardVisitor(pr *httputil.ProxyRequest, trustProxy bool) {
 		}
 		return
 	}
-	// Alamat terakhir ditulis proxy terdekat; yang di depannya bisa dikarang pengunjung.
-	if v := pr.In.Header.Values("X-Forwarded-For"); len(v) > 0 {
+	if ip := visitorIP(pr.In); ip != "" {
+		pr.Out.Header.Set("X-Forwarded-For", ip)
+	}
+}
+
+// visitorIP membaca alamat pengunjung dari proxy di depan gateway. Hanya dipakai kalau proxy itu dipercaya.
+// Alamat terakhir ditulis proxy terdekat; yang di depannya bisa dikarang pengunjung.
+func visitorIP(r *http.Request) string {
+	if v := r.Header.Values("X-Forwarded-For"); len(v) > 0 {
 		hops := strings.Split(v[len(v)-1], ",")
 		if ip, err := netip.ParseAddr(strings.TrimSpace(hops[len(hops)-1])); err == nil {
-			pr.Out.Header.Set("X-Forwarded-For", ip.String())
+			return ip.String()
 		}
 	}
+	return ""
 }

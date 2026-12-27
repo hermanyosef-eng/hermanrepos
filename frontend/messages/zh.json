@@ -49,7 +49,8 @@
     "ownerCheckin": "扫码签到",
     "ownerReviews": "评价",
     "adminCareers": "招聘",
-    "ownerProfile": "店铺资料"
+    "ownerProfile": "店铺资料",
+    "adminLogs": "系统日志"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -1733,5 +1734,21 @@
     "applyHint": "留空时，申请人会被引导至帮助页面。",
     "deleteTitle": "删除这个职位？",
     "deleteNote": "“{title}”删除后无法恢复。如只想暂时隐藏，请停用它。"
+  },
+  "logs": {
+    "readOnly": "系统日志为只读，无法从此页面删除。",
+    "level": "级别",
+    "search": "搜索日志",
+    "searchHint": "搜索错误、路径或 request_id…",
+    "date": "日期",
+    "anyDate": "清除日期",
+    "refresh": "刷新",
+    "auto": "每 15 秒自动刷新",
+    "empty": "没有匹配的日志。",
+    "emptyHint": "请尝试其他级别、日期或关键词。",
+    "count": "{count, plural, other {# 条}}，最新在前",
+    "scope": "未选择日期时只搜索近期日志。要查看更早的日志，请选择日期。",
+    "stack": "堆栈跟踪",
+    "detail": "完整内容"
   }
 }

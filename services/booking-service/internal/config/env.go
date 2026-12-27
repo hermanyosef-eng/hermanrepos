@@ -2,7 +2,6 @@ package config
 
 import (
 	"fmt"
-	"log/slog"
 	"os"
 	"strings"
 )
@@ -23,11 +22,4 @@ func (l *loader) err() error {
 		return fmt.Errorf("environment variable wajib diisi: %s", strings.Join(l.missing, ", "))
 	}
 	return nil
-}
-
-// SetupLogger memakai LOG_LEVEL (debug, info, warn, error); default info.
-func SetupLogger() {
-	var level slog.Level
-	_ = level.UnmarshalText([]byte(os.Getenv("LOG_LEVEL")))
-	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: level})))
 }

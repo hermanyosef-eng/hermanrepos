@@ -10,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 
+	"lockinspace/auth-service/internal/logger"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/response"
 )
@@ -28,12 +29,8 @@ type claims struct {
 // Auth mewajibkan access token yang valid. Jika roles diisi, role user harus salah satunya.
 func Auth(secret string, roles ...string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		raw, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
-		var cl claims
-		_, err := jwt.ParseWithClaims(raw, &cl, func(*jwt.Token) (any, error) { return []byte(secret), nil },
-			jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
-		// Refresh token dan token verifikasi email tidak boleh dipakai sebagai access token.
-		if !ok || err != nil || cl.Type != "access" || cl.Subject == "" {
+		cl, ok := parse(secret, c.GetHeader("Authorization"))
+		if !ok {
 			response.Fail(c, http.StatusUnauthorized, "UNAUTHORIZED", "Silakan login terlebih dahulu")
 			return
 		}
@@ -43,7 +40,16 @@ func Auth(secret string, roles ...string) gin.HandlerFunc {
 		}
 		c.Set(userIDKey, cl.Subject)
 		c.Set(roleKey, cl.Role)
+		logger.SetUser(c.Writer, cl.Subject)
 	}
+}
+
+// parse: refresh token dan token verifikasi email tidak boleh dipakai sebagai access token.
+func parse(secret, header string) (cl claims, ok bool) {
+	raw, bearer := strings.CutPrefix(header, "Bearer ")
+	_, err := jwt.ParseWithClaims(raw, &cl, func(*jwt.Token) (any, error) { return []byte(secret), nil },
+		jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
+	return cl, bearer && err == nil && cl.Type == "access" && cl.Subject != ""
 }
 
 // Gate mengembalikan kode alasan admin belum boleh memakai area admin, atau kosong.
@@ -57,6 +63,18 @@ var gateMessages = map[string]string{
 // Admin menerima superadmin, dan co_admin yang password serta KYC-nya beres.
 func Admin(secret string, gate Gate) gin.HandlerFunc {
 	return gated(Auth(secret, models.RoleSuperadmin, models.RoleCoAdmin), gate)
+}
+
+// HiddenAdmin sama dengan Admin, tapi menjawab 404 untuk siapa pun selain superadmin dan co_admin, supaya fiturnya tidak ketahuan ada.
+func HiddenAdmin(secret string, gate Gate) gin.HandlerFunc {
+	admin := Admin(secret, gate)
+	return func(c *gin.Context) {
+		if cl, ok := parse(secret, c.GetHeader("Authorization")); !ok || cl.Role != models.RoleSuperadmin && cl.Role != models.RoleCoAdmin {
+			response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
+			return
+		}
+		admin(c)
+	}
 }
 
 // Member menerima semua role. co_admin tetap harus menyelesaikan kewajibannya dulu, sama seperti di area admin.

@@ -10,6 +10,7 @@ require (
 	github.com/rabbitmq/amqp091-go v1.17.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/crypto v0.61.0
+	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 )
 
 require (
