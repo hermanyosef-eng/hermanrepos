@@ -223,6 +223,14 @@ func TestStartConversation(t *testing.T) {
 	})
 	inactive := space
 	inactive.IsAvailable = false
+	t.Run("space yang dijeda tetap bisa dihubungi", func(t *testing.T) {
+		paused := inactive
+		paused.IsPaused = true
+		s, store, _, _ := newInbox(t, spaceStub{space: paused})
+		store.On("OpenConversation", mock.Anything).Return(nil)
+		_, err := s.StartConversation(t.Context(), "cust", "s1")
+		assert.NoError(t, err)
+	})
 	for name, tc := range map[string]struct {
 		stub spaceStub
 		user string

@@ -144,6 +144,7 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 | `otp.email.send` | `auth-service` | `auth-service`, mengirim kode OTP lewat email |
 | `otp.whatsapp.send` | `auth-service` | `auth-service`, mengirim kode ke nomor telepon lewat `OTP_PROVIDER` |
 | `kyc.submitted` | `auth-service` | `auth-service`, menyimpan notifikasi untuk admin yang boleh memeriksa |
+| `space.taken_down` | `auth-service`, setelah `space-service` memanggil `POST /internal/space-takedowns` | `auth-service`, menyimpan notifikasi untuk pemilik space |
 | `kyc.reviewed` | `auth-service` | `auth-service`, menyimpan notifikasi untuk pengirim KYC |
 | `cancellation.requires_admin` | `booking-service` | `auth-service`, mengirim email dan menyimpan notifikasi untuk semua admin aktif |
 | `message.received` | `auth-service` | `auth-service`, menyimpan notifikasi untuk penerima pesan |
@@ -223,6 +224,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `POST /spaces` dengan `rooms` (opsional, maksimal 20). Tanpa itu satu room default dibuat dari isian space. Space di luar negara akun dijawab `403 COUNTRY_LOCKED`, juga di `PATCH` dan `PUT`. | Pemilik space |
 | `GET /spaces/:id/availability?room_id=&date=&duration=`, `POST /bookings` `{space_id, room_id, start_time, end_time}`. `room_id` wajib kalau room aktifnya lebih dari satu (`422 ROOM_REQUIRED`). | Publik; customer |
 | `PATCH /spaces/:id` (hanya kolom yang dikirim; `media` dan `operating_hours` diganti utuh) | Pemilik space |
+| `PUT /provider/spaces/:id/pause` `{is_paused}` | Pemilik space. Berhenti menerima booking baru, terpisah dari persetujuan admin. Booking yang sudah ada tetap berjalan |
+| `PATCH /admin/spaces/:id` `{is_active, reason}` | Admin. `reason` (5 sampai 500 karakter) wajib saat menurunkan space, lalu dikirim ke pemiliknya |
 | `PUT /provider/spaces/:id/location`, `PUT /admin/spaces/:id/location` | Pemilik space, admin |
 | `PUT /provider/spaces/:id/media`, `PUT /admin/spaces/:id/media` (mengganti seluruh media; minimal 1 video dan 5 foto) | Pemilik space, admin |
 | `POST /auth/logout` (mencabut access token, dan refresh token jika dikirim) | Semua user login |
@@ -249,6 +252,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /admin/kyc?status=`, `PATCH /admin/kyc/:id/review` `{status, reason}` | Admin. KYC milik `co_admin` hanya untuk `superadmin` |
 | `GET /banks?country=` | Publik. Tanpa `country` memakai `APP_COUNTRY` |
 | `POST /bank-accounts/link` `{bank_code, account_number}`, `GET /bank-accounts/me`, `DELETE /bank-accounts/:id` | Pemilik rekening. Bank harus dari negara akun. Pengecekannya mengikuti `PAYMENT_PROVIDER` |
+| `POST /auth/password/forgot`, `POST /auth/admin/password/forgot` `{email}` | Publik. Jawabannya selalu sama, ada atau tidak akunnya. Link berlaku 1 jam, paling banyak 3 beruntun per email |
+| `POST /auth/password/reset` `{token, password}` | Publik, token dari email dan sekali pakai (`410 RESET_EXPIRED`). Semua sesi lama gugur |
 | `GET /auth/oauth/:provider?challenge=`, `GET` atau `POST /auth/oauth/:provider/callback`, `POST /auth/oauth/exchange` `{code, verifier}` | Publik. `provider`: `google` atau `apple` |
 | `POST /users/me/complete-profile` `{username, phone, location}` | Akun baru dari Google atau Apple |
 
@@ -414,6 +419,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `revoked_tokens` (`token_hash` [SHA-256], `expires_at`): token yang sudah logout
   * `customer_balances` (`user_id`, `currency`, `balance`) dan `balance_transactions` (`user_id`, `type`, `amount`, `currency`, `booking_id`, `description`, `balance_after`); kolom lama `users.customer_balance` tidak dipakai lagi: saldo customer dari refund, terpisah dari finance space owner yang dihitung dari `bookings`
   * Refund: pembatalan `APPROVED` di `booking_db` memanggil `POST /internal/refunds` di auth-service (HMAC `JWT_SECRET`, satu kali per booking), lalu mengisi `booking_cancellations.refund_credited_at` dan mengirim event `refund.credited`. Yang belum masuk diulang tiap menit.
+  * `password_resets` (`user_id` [PK], `token_hash` [SHA-256], `email`, `expires_at`, `created_at`)
   * `admin_invitations` (`id`, `email`, `invited_by`, `token` [hash SHA-256], `expires_at`, `accepted_at`, `created_at`)
   * `notifications` (`id`, `event_id`, `user_id`, `type`, `title`, `body`, `link_url`, `is_read`, `created_at`), unik per (`event_id`, `user_id`)
   * `conversations` (`id`, `space_id`, `space_title`, `space_slug`, `host_display_name` [salinan dari `spaces`], `customer_id`, `owner_id`, waktu), unik per (`space_id`, `customer_id`, `owner_id`). `space_id` tanpa foreign key karena space ada di `space_db`.

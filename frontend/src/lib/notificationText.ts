@@ -28,6 +28,8 @@ export function useNotificationText() {
         if (!refund || !currency) return n;
         return { title: t("refundCredited"), body: t("refundCreditedBody", { amount: f.money(Number(refund[2].replaceAll(".", "")), currency), space: refund[3] }) };
       }
+      case "space.taken_down":
+        return { title: t("takenDown", { space: n.title.replace(/ diturunkan admin$/, "") }), body: n.body };
       case "message.received":
         return { title: t("message", { name: n.title.replace(/^Pesan dari /, "") }), body: n.body };
       case "ticket.created":

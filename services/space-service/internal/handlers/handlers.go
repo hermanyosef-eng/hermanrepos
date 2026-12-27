@@ -18,11 +18,12 @@ import (
 type Handler struct {
 	repo    *repository.Repo
 	uploads *services.Uploads
+	owners  *services.Owners
 	secret  string
 }
 
-func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, jwtSecret string) {
-	h := &Handler{repo, uploads, jwtSecret}
+func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, owners *services.Owners, jwtSecret string) {
+	h := &Handler{repo, uploads, owners, jwtSecret}
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "space-service"})
 	})
@@ -42,6 +43,7 @@ func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, jwt
 	provider := v1.Group("/provider", middleware.Owner(jwtSecret))
 	provider.GET("/spaces", h.mySpaces)
 	provider.PUT("/spaces/:id/operating-hours", validID, h.updateHours)
+	provider.PUT("/spaces/:id/pause", validID, h.setPaused)
 	provider.PUT("/spaces/:id/location", validID, h.updateLocation(false))
 	provider.PUT("/spaces/:id/media", validID, h.updateMedia(false))
 	provider.POST("/media", h.uploadMedia)

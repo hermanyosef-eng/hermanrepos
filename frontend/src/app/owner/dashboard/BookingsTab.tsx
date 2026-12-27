@@ -52,7 +52,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
                 </p>
               </div>
               {c.status === "PENDING_OWNER" ? (
-                <CancelResponse id={c.id} label={c.booking.space_title} onDone={finished} />
+                <CancelResponse id={c.id} booking={c.booking} onDone={finished} />
               ) : (
                 <p className={CANCELLATION_BADGE[c.status]}>{t(`status${c.status}`)}</p>
               )}

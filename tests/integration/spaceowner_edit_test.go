@@ -57,7 +57,7 @@ func TestPemilikEditSpace(t *testing.T) {
 	body["media"] = media
 
 	// Diturunkan admin: approved_at tetap terisi, dan mengedit tidak menayangkannya lagi.
-	call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+s.ID, superadmin(t).Token, map[string]bool{"is_active": false})
+	call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+s.ID, superadmin(t).Token, map[string]any{"is_active": false, "reason": "Uji diturunkan"})
 	call(t, http.StatusOK, http.MethodPut, path, owner.Token, body)
 	got = mine()
 	assert.False(t, got.IsActive)

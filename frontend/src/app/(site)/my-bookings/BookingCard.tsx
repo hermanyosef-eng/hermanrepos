@@ -108,7 +108,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
               <p className="font-semibold">{t(`bookings.cancel${c.status}`)}</p>
               {c.reason && <p className="wrap-anywhere">{t("bookings.reason", { reason: c.reason })}</p>}
             </div>
-            {c.status === "PENDING_CUSTOMER" && <CancelResponse id={c.id} label={b.space_title} onDone={onDone} />}
+            {c.status === "PENDING_CUSTOMER" && <CancelResponse id={c.id} booking={b} mine onDone={onDone} />}
           </div>
         )
       )}

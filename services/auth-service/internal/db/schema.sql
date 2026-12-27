@@ -437,3 +437,12 @@ ALTER TABLE balance_transactions ADD COLUMN IF NOT EXISTS currency text NOT NULL
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS owner_contact_phone varchar(32),
     ADD COLUMN IF NOT EXISTS owner_contact_email varchar(150);
+
+-- Link atur ulang password. Satu link per akun; yang disimpan hash-nya. email mencegah link lama berlaku setelah email diganti.
+CREATE TABLE IF NOT EXISTS password_resets (
+    user_id    uuid PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    token_hash text        NOT NULL UNIQUE,
+    email      text        NOT NULL,
+    expires_at timestamptz NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);

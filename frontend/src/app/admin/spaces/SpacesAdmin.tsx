@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { LocationForm } from "@/components/LocationForm";
@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import type { LandingTile, Space } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
+import { useSubmit } from "@/lib/useSubmit";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { ROW } from "../row";
 
@@ -24,6 +25,7 @@ function Content() {
   const [data, setData] = useState<{ spaces: Space[]; tiles: LandingTile[] } | null>(null);
   const [locating, setLocating] = useState<Space | null>(null);
   const [editingMedia, setEditingMedia] = useState<Space | null>(null);
+  const [takingDown, setTakingDown] = useState<Space | null>(null);
   const load = useCallback(async () => {
     const [spaces, tiles] = await Promise.all([api<Space[]>("/admin/spaces"), api<LandingTile[]>("/admin/landing-tiles")]);
     setData({ spaces, tiles });
@@ -59,6 +61,16 @@ function Content() {
           />
         </Modal>
       )}
+      {takingDown && (
+        <TakedownModal
+          space={takingDown}
+          onClose={() => setTakingDown(null)}
+          onDone={async () => {
+            setTakingDown(null);
+            await run();
+          }}
+        />
+      )}
       {data && (
         <ul className="glass-panel px-6 py-2 sm:px-8">
           {data.spaces.length === 0 && <li className="py-4">{t("admin.noSpaces")}</li>}
@@ -67,10 +79,11 @@ function Content() {
               <div>
                 <h2 className="text-base">{s.title}</h2>
                 <p>
-                  {t(!s.is_active ? "admin.spacePending" : s.is_available ? "admin.spaceLive" : "admin.spaceHidden", {
+                  {t(!s.is_active ? "admin.spacePending" : s.is_available ? "admin.spaceLive" : s.is_paused ? "admin.spacePaused" : "admin.spaceHidden", {
                     place: t("space.categoryIn", { category: categoryName(s.category_slug, s.category_name), city: s.location_city }),
                   })}
                 </p>
+                {s.takedown_reason && <p className="wrap-anywhere">{t("admin.takenDownFor", { reason: s.takedown_reason })}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-quiet" aria-label={t("admin.editLocationOf", { title: s.title })} onClick={() => setLocating(s)}>
@@ -88,14 +101,56 @@ function Content() {
                     {t("admin.showOnLanding")}
                   </button>
                 )}
-                <button type="button" className="btn-quiet" onClick={() => void send("PATCH", `/admin/spaces/${s.id}`, { is_active: !s.is_active })}>
-                  {s.is_active ? t("admin.takeDown") : t("admin.approve")}
-                </button>
+                {s.is_active ? (
+                  <button type="button" className="btn-quiet" aria-label={t("admin.takeDownOf", { title: s.title })} onClick={() => setTakingDown(s)}>
+                    {t("admin.takeDown")}
+                  </button>
+                ) : (
+                  <button type="button" className="btn-quiet" onClick={() => void send("PATCH", `/admin/spaces/${s.id}`, { is_active: true })}>
+                    {t("admin.approve")}
+                  </button>
+                )}
               </div>
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+/** Menurunkan space mematikan tempat usaha orang, jadi harus ada alasannya dan pemiliknya dikabari. */
+function TakedownModal({ space, onClose, onDone }: { space: Space; onClose: () => void; onDone: () => Promise<void> }) {
+  const t = useTranslations("admin");
+  const common = useTranslations("common");
+  const { error, busy, run } = useSubmit(() => void onDone());
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const reason = String(new FormData(e.currentTarget).get("reason"));
+    void run(async () => {
+      await api(`/admin/spaces/${space.id}`, { method: "PATCH", body: { is_active: false, reason } });
+      return "";
+    });
+  }
+  return (
+    <Modal title={t("takeDownOf", { title: space.title })} onClose={onClose}>
+      <form onSubmit={submit} className="grid gap-4">
+        <p>{t("takeDownNote")}</p>
+        <label className="field">
+          {t("takeDownReason")}
+          <textarea name="reason" rows={3} required minLength={5} maxLength={500} dir="auto" className="glass-input" />
+          <span className="field-hint">{t("takeDownHint")}</span>
+        </label>
+        <FormError error={error} />
+        <div className="flex flex-wrap gap-3">
+          <button className="btn-danger" disabled={busy}>
+            {t("takeDown")}
+          </button>
+          <button type="button" className="btn-quiet px-6" onClick={onClose}>
+            {common("cancel")}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }

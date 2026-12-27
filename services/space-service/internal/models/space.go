@@ -66,11 +66,15 @@ type Space struct {
 	OperatingHours []OperatingHours `json:"operating_hours"`
 	Policy
 
-	// IsAvailable: sudah disetujui admin dan akun pemiliknya aktif. Hanya space seperti ini yang bisa dibooking.
+	// IsAvailable: sudah disetujui admin, tidak dijeda, dan akun pemiliknya aktif. Hanya space seperti ini yang bisa dibooking.
 	IsAvailable bool `json:"is_available"`
 
 	// ApprovedAt kosong berarti belum pernah disetujui. Kalau terisi tetapi IsActive false, space diturunkan admin.
 	ApprovedAt *time.Time `json:"approved_at"`
+
+	// IsPaused: dijeda pemiliknya sendiri. TakedownReason terisi hanya selama space diturunkan admin, jadi tidak pernah tampil ke publik.
+	IsPaused       bool   `json:"is_paused"`
+	TakedownReason string `json:"takedown_reason,omitempty"`
 
 	// Rooms berisi room yang aktif. Harga, kapasitas, dan durasi minimal di atas adalah yang termurah, terbesar, dan tersingkat.
 	Rooms []Room `json:"rooms"`
@@ -100,6 +104,8 @@ type SpaceSummary struct {
 	Address     string `json:"address"` // jalan dan kota, untuk kalender
 	// Nomor khusus lokasi ini. booking-service hanya meneruskannya ke customer yang sudah membayar.
 	ContactPhone string `json:"contact_phone"`
+	// Disetujui admin tetapi sedang dijeda pemiliknya.
+	IsPaused bool `json:"is_paused"`
 }
 
 // RoomSchedule adalah room aktif beserta jam buka space-nya, untuk menghitung okupansi di booking-service.

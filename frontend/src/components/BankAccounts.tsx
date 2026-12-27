@@ -7,6 +7,7 @@ import type { Country } from "@/lib/address";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import type { Bank, BankAccount } from "@/lib/types";
 import { useSubmit } from "@/lib/useSubmit";
+import { ConfirmModal } from "./ConfirmModal";
 import { FormError } from "./FormError";
 import { useCountry } from "./RegionConfig";
 
@@ -21,7 +22,8 @@ interface Props {
 export function BankAccounts({ country, accounts, onChanged }: Props) {
   const t = useTranslations("onboarding");
   const [adding, setAdding] = useState(false);
-  const { error, busy, run } = useSubmit(() => undefined);
+  const [removing, setRemoving] = useState<BankAccount | null>(null);
+  const { error, busy, run } = useSubmit(() => setRemoving(null));
   const unlink = (id: string) =>
     void run(async () => {
       await api(`/bank-accounts/${id}`, { method: "DELETE" });
@@ -48,8 +50,7 @@ export function BankAccounts({ country, accounts, onChanged }: Props) {
                 type="button"
                 className="grid size-10 shrink-0 place-items-center rounded-full transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] dark:hover:bg-white/10"
                 aria-label={t("unlink", { account: `${a.bank_name} ${a.account_number}` })}
-                disabled={busy}
-                onClick={() => unlink(a.id)}
+                onClick={() => setRemoving(a)}
               >
                 <X className="size-5" strokeWidth={1.5} aria-hidden />
               </button>
@@ -57,7 +58,14 @@ export function BankAccounts({ country, accounts, onChanged }: Props) {
           ))}
         </ul>
       )}
-      <FormError error={error} />
+      {removing && (
+        <ConfirmModal title={t("unlinkTitle")} confirm={t("unlinkConfirm")} danger busy={busy} error={error} onConfirm={() => unlink(removing.id)} onClose={() => setRemoving(null)}>
+          <p className="font-semibold">
+            {removing.bank_name} <bdi dir="ltr">{removing.account_number}</bdi>
+          </p>
+          <p>{t(accounts.length === 1 ? "unlinkLast" : "unlinkNote")}</p>
+        </ConfirmModal>
+      )}
       {accounts.length === 0 || adding ? (
         <LinkForm
           country={country}

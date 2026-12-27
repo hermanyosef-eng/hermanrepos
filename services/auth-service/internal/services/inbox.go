@@ -60,6 +60,7 @@ type Space struct {
 	Slug        string `json:"slug"`
 	HostName    string `json:"host_display_name"`
 	IsAvailable bool   `json:"is_available"`
+	IsPaused    bool   `json:"is_paused"`
 }
 
 // ContactGate menjawab apakah customer dan pemilik space boleh bertukar kontak.
@@ -105,7 +106,7 @@ func (s *Inbox) publish(eventType string, data any) {
 
 // InboxEvents adalah event yang menghasilkan notifikasi di aplikasi.
 var InboxEvents = []string{events.BookingCreated, events.CancellationRequiresAdmin, events.MessageReceived, events.TicketCreated, events.TicketReplied, events.RefundCredited,
-	events.KYCSubmitted, events.KYCReviewed}
+	events.KYCSubmitted, events.KYCReviewed, events.SpaceTakenDown}
 
 func conversationLink(id string) string { return "/messages?c=" + id }
 func ticketLink(id string) string       { return "/help/tickets?t=" + id }
@@ -194,6 +195,13 @@ func (s *Inbox) notificationsFor(ctx context.Context, e events.Event) ([]models.
 		return []models.Notification{{UserID: r.UserID, Title: "Refund masuk ke saldo",
 			Body: money(r.Amount, r.Currency) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}}, nil
 
+	case events.SpaceTakenDown:
+		var d events.Takedown
+		if err := json.Unmarshal(e.Data, &d); err != nil {
+			return nil, err
+		}
+		return []models.Notification{{UserID: d.OwnerID, Title: d.SpaceTitle + " diturunkan admin", Body: shorten(d.Reason), LinkURL: "/owner/spaces"}}, nil
+
 	case events.KYCSubmitted:
 		var k events.KYC
 		if err := json.Unmarshal(e.Data, &k); err != nil {
@@ -242,6 +250,16 @@ func shorten(s string) string {
 	return s
 }
 
+// SpaceTakenDown mengabari pemilik space lewat email dan notifikasi di aplikasi.
+func (s *Inbox) SpaceTakenDown(ctx context.Context, d events.Takedown) error {
+	if err := s.bus.Publish(ctx, events.SpaceTakenDown, d); err != nil {
+		return err
+	}
+	return s.bus.Publish(ctx, events.NotificationSend, events.Notification{UserID: d.OwnerID, Subject: "Space kamu diturunkan admin",
+		Body: fmt.Sprintf("%s tidak lagi tampil di LockinSpace dan tidak bisa dibooking.\n\nAlasan: %s\n\n"+
+			"Booking yang sudah dibayar tetap berlaku. Kalau sudah diperbaiki, hubungi admin lewat tiket bantuan.", d.SpaceTitle, d.Reason)})
+}
+
 func (s *Inbox) Notifications(ctx context.Context, userID string) (models.NotificationList, error) {
 	return s.store.Notifications(ctx, userID)
 }
@@ -263,7 +281,8 @@ func (s *Inbox) StartConversation(ctx context.Context, customerID, spaceID strin
 	if space.OwnerID == customerID {
 		return models.Conversation{}, ErrOwnSpace
 	}
-	if !space.IsAvailable {
+	// Space yang dijeda pemiliknya tetap bisa dihubungi, karena booking yang sudah ada masih berjalan.
+	if !space.IsAvailable && !space.IsPaused {
 		return models.Conversation{}, ErrSpaceInactive
 	}
 	return s.store.OpenConversation(ctx, models.Conversation{

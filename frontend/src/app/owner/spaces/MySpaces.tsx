@@ -59,7 +59,7 @@ export function MySpaces() {
       {spaces?.length === 0 && <p className="glass-panel p-6 sm:p-8">{t("spaces.empty")}</p>}
       <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
         {spaces?.map((s) => (
-          <SpaceCard key={s.id} space={s} onEdit={(part) => setEditing({ space: s, part })} />
+          <SpaceCard key={s.id} space={s} onEdit={(part) => setEditing({ space: s, part })} onChanged={load} />
         ))}
       </ul>
       {editing?.part === "location" && (
@@ -76,12 +76,19 @@ export function MySpaces() {
   );
 }
 
-function SpaceCard({ space: s, onEdit }: { space: Space; onEdit: (part: Editing["part"]) => void }) {
+function SpaceCard({ space: s, onEdit, onChanged }: { space: Space; onEdit: (part: Editing["part"]) => void; onChanged: () => Promise<void> }) {
   const t = useTranslations();
   const f = useFormat();
   const categoryName = useCategoryName();
   const cover = s.media.find((m) => m.media_type === "IMAGE");
   const status = spaceStatus(s);
+  const { error, busy, run } = useSubmit(() => undefined);
+  const togglePause = () =>
+    void run(async () => {
+      await api(`/provider/spaces/${s.id}/pause`, { method: "PUT", body: { is_paused: !s.is_paused } });
+      await onChanged();
+      return "";
+    });
   return (
     <li className="glass-panel flex flex-col overflow-hidden">
       <div className="relative aspect-[16/10] bg-zinc-900/[0.06] dark:bg-white/5">
@@ -110,6 +117,16 @@ function SpaceCard({ space: s, onEdit }: { space: Space; onEdit: (part: Editing[
           <p className="text-lg font-semibold tabular-nums">{t(s.rooms.length > 1 ? "rooms.from" : "common.perHour", { price: f.money(s.price_per_hour, s.currency) })}</p>
           <p className="font-semibold">{t("rooms.count", { count: s.rooms.length })}</p>
         </div>
+        {status === "paused" && <p className="text-sm">{t("spaces.pausedNote")}</p>}
+        {s.takedown_reason && (
+          <p className="wrap-anywhere rounded-2xl bg-danger/10 p-3 text-sm text-rose-800 dark:bg-danger-soft/15 dark:text-rose-200">
+            {t("spaces.takenDown", { reason: s.takedown_reason })}{" "}
+            <Link href="/help/tickets" className="font-semibold underline underline-offset-4">
+              {t("spaces.askAdmin")}
+            </Link>
+          </p>
+        )}
+        <FormError error={error} />
         <div className="flex flex-wrap gap-2">
           <Link href={`/owner/spaces/${s.id}/rooms`} className="btn-quiet" aria-label={t("rooms.manageOf", { title: s.title })}>
             {t("rooms.manage")}
@@ -126,6 +143,18 @@ function SpaceCard({ space: s, onEdit }: { space: Space; onEdit: (part: Editing[
           <Link href={`/owner/spaces/${s.id}/edit`} className="btn-quiet" aria-label={t("common.editItem", { name: s.title })}>
             {t("common.edit")}
           </Link>
+          {s.is_active && (
+            <button
+              type="button"
+              className="btn-quiet"
+              disabled={busy}
+              aria-label={t(s.is_paused ? "spaces.resumeOf" : "spaces.pauseOf", { title: s.title })}
+              title={s.is_paused ? undefined : t("spaces.pauseHint")}
+              onClick={togglePause}
+            >
+              {t(s.is_paused ? "spaces.resume" : "spaces.pause")}
+            </button>
+          )}
         </div>
       </div>
     </li>

@@ -35,6 +35,8 @@ const (
 	// Pengajuan verifikasi identitas masuk, dan keputusannya.
 	KYCSubmitted = "kyc.submitted"
 	KYCReviewed  = "kyc.reviewed"
+	// Admin menurunkan space.
+	SpaceTakenDown = "space.taken_down"
 )
 
 // Notification adalah isi event notification.send. auth-service mencari email dari UserID, kecuali Email diisi:
@@ -114,6 +116,13 @@ type KYC struct {
 	UserRole string `json:"user_role"`
 	Status   string `json:"status"`
 	Reason   string `json:"reason,omitempty"`
+}
+
+// Takedown adalah isi event space.taken_down.
+type Takedown struct {
+	OwnerID    string `json:"owner_id" binding:"required"`
+	SpaceTitle string `json:"space_title" binding:"required"`
+	Reason     string `json:"reason" binding:"required"`
 }
 
 // Event adalah amplop semua pesan. ID bisa dipakai consumer untuk mengenali pesan yang terkirim ulang.
