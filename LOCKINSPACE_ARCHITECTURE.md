@@ -273,6 +273,8 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /admin/payouts?status=`, `PATCH /admin/payouts/:id` `{status, admin_note}` | Admin, selain itu `404`. `REJECTED` wajib bercatatan; status akhir dijawab `409 PAYOUT_FINAL` |
 | `GET /owner/analytics`, `GET /admin/analytics` | Space owner (miliknya sendiri); admin, selain itu `404` |
 | `GET /admin/logs?level=&q=&date=&limit=` | Admin, selain itu `404`. `level`: `ERROR` (bawaan), `WARN`, `INFO`, `ALL`; `limit` bawaan 100, maksimal 500. Method lain dijawab `405` |
+| `GET /admin/metrics` | Admin, selain itu `404`. Dijawab gateway: ringkasan HTTP, runtime, pool database, endpoint teratas, dan 60 titik grafik |
+| `GET /admin/metrics/prometheus` | Format teks Prometheus. Admin, atau `Authorization: Bearer <METRICS_TOKEN>` |
 | `POST /profile/delete-account` `{current_password, confirm}` | Pemilik akun. `confirm`: `DELETE` atau `HAPUS`. `422 WRONG_PASSWORD`, `409 ACTIVE_BOOKINGS`, `409 OPEN_PAYOUT`, `403 REAUTH_REQUIRED` |
 
 * **Naik jadi space owner:** `become-spaceowner` menolak selama email (`EMAIL_UNVERIFIED`), nomor WhatsApp (`PHONE_UNVERIFIED`), atau KYC (`KYC_NOT_SUBMITTED`) belum lengkap. Wizard-nya di `/become-spaceowner`; yang sudah menjadi space owner dialihkan ke `/owner/spaces` dan mengurus verifikasi serta rekeningnya di `/owner/onboarding`. `/register?intent=spaceowner` membuka formulir daftar dengan pilihan space owner.
@@ -287,6 +289,10 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
   * Satu request dicatat sekali: yang gagal oleh service yang menolaknya, yang berhasil (`INFO`) atau ditolak sebelum diteruskan oleh gateway. `request_id` dibuat gateway, diteruskan ke service, dan dikirim ke klien di header `X-Request-Id`.
   * Path dicatat tanpa query. Password, token, cookie, header `Authorization`, email, dan nomor telepon disensor sebelum ditulis, di stdout maupun di file. Kode OTP development hanya dicetak ke stdout.
   * `auth-service` membaca file semua service untuk `/admin/logs`. `date` memakai `APP_TIMEZONE`. Tanpa `date`, yang dibaca hanya `app.log` dan satu arsip terakhir. Tidak ada endpoint untuk mengubah atau menghapus log.
+* **Metrik sistem:** disimpan di memori `api-gateway` (`internal/metrics`), jadi mulai dari nol saat gateway di-restart dan hanya benar untuk satu instance gateway.
+  * Metrik HTTP dihitung di gateway, yang dilewati semua traffic. RPS, persentase error, dan persentil memakai 5 menit terakhir, maksimal 8.192 request; health check, `OPTIONS`, dan `/admin/metrics` tidak dihitung.
+  * Endpoint dikelompokkan menurut pola rute, yang dikirim service lewat header `X-Route` dan dibuang gateway. Request yang ditolak gateway tercatat dengan pola rute gateway, misalnya `/api/v1/*`.
+  * Setiap 15 detik, dan setiap halaman dibuka, gateway menanyai `GET /internal/metrics` di `auth-service`, `space-service`, dan `booking-service` (token internal) untuk memori, goroutine, dan pool database. `payment-mock-service` tidak ikut karena hanya simulasi.
 * **Cookie:** pilihan di banner disimpan di `localStorage` (`lockinspace_cookie_consent`: `all` atau `essential`). Saat ini hanya ada cookie esensial. Skrip opsional yang ditambahkan nanti harus memeriksa `readConsent()` di `frontend/src/lib/cookieConsent.ts`.
 * **`co_admin`:** wajib ganti password saat pertama masuk dan setiap 30 hari (`PASSWORD_CHANGE_REQUIRED`), lalu mengirim KYC (`KYC_REQUIRED`). Sebelum itu semua `/api/v1/admin/*` dijawab `403`, dan `/admin` mengalihkan ke `/admin/force-password-change` atau `/admin/verify-identity`. `superadmin` dikecualikan.
 * **Dokumen KYC per negara:** `ID` menerima KTP (16 digit) dan paspor; `AU` SIM, Photo ID (6–12 huruf atau angka), dan paspor; `JP` My Number Card dan SIM (12 digit), kartu residen (12 huruf atau angka), dan paspor. Nomor paspor 6–9 huruf atau angka. Aturannya di `models/identity.go` dan `lib/identityDocs.ts`.

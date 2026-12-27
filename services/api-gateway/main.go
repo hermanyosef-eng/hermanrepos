@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"slices"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -24,6 +25,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 
 	"lockinspace/api-gateway/internal/logger"
+	"lockinspace/api-gateway/internal/metrics"
 )
 
 const (
@@ -67,8 +69,15 @@ func main() {
 	authURL := mustEnv("AUTH_SERVICE_URL")
 	trustProxy := os.Getenv("TRUST_PROXY_HEADERS") == "true"
 	auth := newProxy(authURL, trustProxy)
-	space := newProxy(mustEnv("SPACE_SERVICE_URL"), trustProxy)
-	booking := newProxy(mustEnv("BOOKING_SERVICE_URL"), trustProxy)
+	spaceURL, bookingURL := mustEnv("SPACE_SERVICE_URL"), mustEnv("BOOKING_SERVICE_URL")
+	space := newProxy(spaceURL, trustProxy)
+	booking := newProxy(bookingURL, trustProxy)
+	monitor := metrics.NewMonitor(internalToken(secret), metrics.Target{Name: "auth-service", URL: authURL},
+		metrics.Target{Name: "space-service", URL: spaceURL}, metrics.Target{Name: "booking-service", URL: bookingURL})
+	metricsToken := os.Getenv("METRICS_TOKEN")
+	if metricsToken != "" && len(metricsToken) < minTokenLength {
+		fatal("METRICS_TOKEN harus kosong atau nilai acak minimal 32 karakter")
+	}
 
 	limit, err := strconv.Atoi(mustEnv("RATE_LIMIT_PER_MINUTE"))
 	if err != nil || limit < 1 {
@@ -76,7 +85,7 @@ func main() {
 	}
 
 	r := chi.NewRouter()
-	r.Use(securityHeaders(production))
+	r.Use(monitor.Middleware, securityHeaders(production))
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   origins,
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
@@ -90,7 +99,7 @@ func main() {
 
 	// Hanya prefix di bawah ini yang diteruskan. Rute /internal/* milik service tidak pernah terekspos.
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Use(limiter(limit), limitBody, checkOrigin(origins),
+		r.Use(limiter(limit), scrape(monitor, metricsToken), limitBody, checkOrigin(origins),
 			checkJWT(secret, newSessions(authURL), cookies{os.Getenv("COOKIE_DOMAIN"), production}))
 
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
@@ -104,6 +113,8 @@ func main() {
 		mount(r, space, "/bookings/{id}/review", "/owner/reviews")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
 		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
+		r.Handle("/admin/metrics", metricsHandler(monitor, secret))
+		r.Handle("/admin/metrics/prometheus", metricsHandler(monitor, secret))
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
 		r.Post("/payments/webhook", booking.ServeHTTP)
 		limited(r, auth, space, booking)
@@ -112,12 +123,17 @@ func main() {
 		writeError(w, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
 	})
 
-	serve(logger.Edge(r, func(r *http.Request) string {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	var background sync.WaitGroup
+	background.Go(func() { monitor.Run(ctx) })
+	serve(ctx, logger.Edge(r, func(r *http.Request) string {
 		if ip := visitorIP(r); trustProxy && ip != "" {
 			return ip
 		}
 		return logger.RemoteIP(r)
 	}))
+	background.Wait()
 }
 
 // limited membatasi rute yang rawan disalahgunakan. Harus dipasang setelah mount, karena Handle untuk path yang sama
@@ -210,7 +226,7 @@ func limitBody(next http.Handler) http.Handler {
 // isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
 func isHidden(path string) bool {
 	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/careers", "/api/v1/admin/categories", "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/commission-tiers",
-		"/api/v1/admin/payouts", "/api/v1/admin/analytics", "/api/v1/admin/logs"}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
+		"/api/v1/admin/payouts", "/api/v1/admin/analytics", "/api/v1/admin/logs", metricsPath}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 
 // checkJWT menolak token yang rusak/kedaluwarsa dan mewajibkan token di area privat. Token dibaca dari header Authorization,
@@ -344,10 +360,8 @@ func fatal(msg string) {
 	os.Exit(1)
 }
 
-func serve(h http.Handler) {
+func serve(ctx context.Context, h http.Handler) {
 	srv := &http.Server{Addr: os.Getenv("HOST") + ":" + mustEnv("PORT"), Handler: h, ReadHeaderTimeout: 5 * time.Second}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	go func() {
 		<-ctx.Done()
 		sctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)

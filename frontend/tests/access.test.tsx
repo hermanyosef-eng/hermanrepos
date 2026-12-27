@@ -11,6 +11,7 @@ import OwnerFinancePage from "@/app/owner/finance/page";
 import OwnerVouchersPage from "@/app/owner/vouchers/page";
 import AdminAnalyticsPage from "@/app/admin/analytics/page";
 import AdminLogsPage from "@/app/admin/logs/page";
+import AdminMetricsPage from "@/app/admin/metrics/page";
 import PayoutsPage from "@/app/admin/payouts/page";
 import ReportsPage from "@/app/admin/reports/page";
 import OwnerAnalyticsPage from "@/app/owner/analytics/page";
@@ -73,6 +74,8 @@ describe("route guard", () => {
     ["spaceowner membuka /admin/vouchers", owner, VouchersPage],
     ["customer membuka /admin/reports", plain, ReportsPage],
     ["spaceowner membuka /admin/reports", owner, ReportsPage],
+    ["customer membuka /admin/metrics", plain, AdminMetricsPage],
+    ["spaceowner membuka /admin/metrics", owner, AdminMetricsPage],
     ["customer membuka /admin/logs", plain, AdminLogsPage],
     ["spaceowner membuka /admin/logs", owner, AdminLogsPage],
     ["customer membuka /admin/analytics", plain, AdminAnalyticsPage],

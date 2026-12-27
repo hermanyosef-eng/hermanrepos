@@ -8,14 +8,15 @@ import { TABLE } from "@/app/owner/dashboard/Stats";
 const Plot = dynamic(() => import("./plots"), { ssr: false, loading: () => <div className="h-60" /> });
 
 export interface ChartProps {
-  /** bars = batang mendatar, counts = batang tegak berisi jumlah. */
-  kind: "area" | "columns" | "counts" | "bars";
+  /** line = area tanpa isian, untuk garis yang saling menimpa. bars = batang mendatar, counts = batang tegak berisi jumlah. */
+  kind: "area" | "line" | "columns" | "counts" | "bars";
   rows: readonly {
     label: string;
     /** Nama lengkap untuk tooltip dan tabel. */
     title?: string;
     note?: string;
-    values: Record<string, number>;
+    /** null = tidak ada data; garisnya terputus. */
+    values: Record<string, number | null>;
   }[];
   series: readonly { key: string; label: string; color: string }[];
   format: (n: number) => string;
@@ -32,11 +33,14 @@ interface Props extends ChartProps {
   className?: string;
 }
 
+/** Angka di tooltip dan tabel. */
+export const show = (value: number | null, format: ChartProps["format"]) => (value === null ? "–" : format(value));
+
 /** Satu grafik dengan judul, legenda, dan tabel angkanya. */
 export function ChartCard({ title, note, by, empty, className = "", ...chart }: Props) {
   const t = useTranslations("analytics");
   const { rows, series, format } = chart;
-  const blank = rows.every((r) => series.every((s) => r.values[s.key] === 0));
+  const blank = rows.every((r) => series.every((s) => !r.values[s.key]));
   return (
     <section aria-label={title} className={`glass-panel grid min-w-0 content-start gap-4 p-6 sm:p-8 ${className}`}>
       <div>
@@ -81,7 +85,7 @@ export function ChartCard({ title, note, by, empty, className = "", ...chart }: 
                       </td>
                       {series.map((s) => (
                         <td key={s.key} className="text-end tabular-nums">
-                          {format(r.values[s.key])}
+                          {show(r.values[s.key], format)}
                         </td>
                       ))}
                     </tr>
