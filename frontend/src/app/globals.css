@@ -288,3 +288,19 @@
 .leaflet-container {
   font-family: inherit;
 }
+
+/* Poster QR check-in: hanya muncul saat dicetak, dan hanya posternya yang tercetak. */
+.print-poster {
+  display: none;
+}
+@media print {
+  body:has(> .print-poster) > :not(.print-poster) {
+    display: none !important;
+  }
+  body > .print-poster {
+    display: block;
+    width: 100%;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+}

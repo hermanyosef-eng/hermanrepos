@@ -380,6 +380,51 @@ export interface CheckinResult extends CheckinTicket {
   already_checked_in: boolean;
 }
 
+export interface SelfCheckinResult extends CheckinTicket {
+  already_checked_in: boolean;
+}
+
+/** Isi halaman yang dibuka customer dari QR di lokasi. */
+export interface SelfCheckin {
+  space_title: string;
+  timezone: string;
+  /** null kalau belum ada booking yang bisa check-in sekarang. */
+  booking: CheckinTicket | null;
+  next_start_time: string | null;
+  opens_at: string | null;
+}
+
+export interface CheckinSettings {
+  space_title: string;
+  checkin_code: string;
+  staff_pin_set: boolean;
+  staff_pin_updated_at: string | null;
+  customer_url: string;
+  staff_url: string;
+}
+
+export interface StaffSession {
+  token: string;
+  expires_at: string;
+}
+
+export interface StaffBooking {
+  id: string;
+  booking_code: string;
+  room_name: string;
+  customer_display_name: string;
+  start_at: string;
+  end_at: string;
+  status: Booking["status"];
+  checked_in_at: string | null;
+}
+
+export interface StaffDay {
+  space_title: string;
+  timezone: string;
+  bookings: StaffBooking[];
+}
+
 export interface Review {
   id: string;
   /** Kosong kalau namanya sedang tidak bisa dimuat. */

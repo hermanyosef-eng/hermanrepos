@@ -40,6 +40,7 @@ const (
 	bannersPath    = "/api/v1/admin/banners"
 	faqsPath       = "/api/v1/admin/faqs"
 	reviewPhotos   = "/review/photos" // akhiran /api/v1/bookings/{id}/review/photos; batasnya sama dengan maxAdminImage
+	staffPath      = "/api/v1/staff/"
 	logoutPath     = "/api/v1/auth/logout"
 	deletePath     = "/api/v1/profile/delete-account"
 
@@ -52,6 +53,7 @@ const (
 	imagesPerMinute   = 30 // banner dan gambar panduan FAQ
 	mediaPerMinute    = 60 // satu listing bisa berisi puluhan foto
 	vouchersPerMinute = 20
+	pinsPerMinute     = 10 // PIN portal staf; space-service juga membatasi per space
 	pricesPerMinute   = 60 // dipanggil setiap kali customer memilih jam
 )
 
@@ -109,10 +111,10 @@ func main() {
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
-		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /owner/*. Upload fotonya dipasang di limited.
-		mount(r, space, "/owner/reviews")
+		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /owner/*, begitu juga kode dan PIN check-in. Upload fotonya dipasang di limited.
+		mount(r, space, "/owner/reviews", "/owner/spaces")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
-		mount(r, booking, "/bookings", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
+		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
 		r.Handle("/admin/metrics", metricsHandler(monitor, secret))
 		r.Handle("/admin/metrics/prometheus", metricsHandler(monitor, secret))
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
@@ -156,6 +158,7 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
 	// Keduanya menjawab apakah sebuah kode voucher berlaku, jadi dibatasi supaya kodenya tidak bisa ditebak satu per satu.
 	r.With(limiter(vouchersPerMinute)).Post("/vouchers/validate", booking.ServeHTTP)
+	r.With(limiter(pinsPerMinute)).Post("/staff/checkin/{code}/verify", booking.ServeHTTP)
 	r.With(limiter(pricesPerMinute)).Post("/bookings/calculate", booking.ServeHTTP)
 	r.With(limiter(photosPerMinute)).Post("/bookings/{id}/review/photos", space.ServeHTTP)
 	images := r.With(limiter(imagesPerMinute))
@@ -235,6 +238,11 @@ func isHidden(path string) bool {
 func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, staffPath) { // Token staf bukan token login; booking-service yang memeriksanya.
+				r.Header.Del("Cookie")
+				next.ServeHTTP(w, r)
+				return
+			}
 			header, fromCookie := r.Header.Get("Authorization"), false
 			if c, err := r.Cookie(tokenCookie); err == nil && header == "" && c.Value != "" {
 				header, fromCookie = "Bearer "+c.Value, true
@@ -322,7 +330,7 @@ func isPrivate(r *http.Request) bool {
 	if r.Method == http.MethodGet && calendarFeed.MatchString(p) { // Dibuka aplikasi kalender; booking-service memeriksa token di URL.
 		return false
 	}
-	for _, prefix := range []string{"/bookings", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
+	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
 		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp"} {
 		if strings.HasPrefix(p, prefix) {
 			return true

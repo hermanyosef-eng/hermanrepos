@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -38,7 +39,7 @@ func (r *Bookings) ByCheckinToken(ctx context.Context, token string) (models.Boo
 // yang sudah tercatat.
 func (r *Bookings) CheckIn(ctx context.Context, id, actorID string) (b models.Booking, first bool, err error) {
 	err = r.locked(ctx, id, func(tx pgx.Tx) error {
-		b, err = scan(tx.QueryRow(ctx, `UPDATE bookings b SET status = 'CHECKED_IN', checked_in_at = now(), checked_in_by = $2
+		b, err = scan(tx.QueryRow(ctx, `UPDATE bookings b SET status = 'CHECKED_IN', checked_in_at = now(), checked_in_by = NULLIF($2, '')::uuid
 			WHERE id = $1 AND status = 'CONFIRMED' AND checked_in_at IS NULL RETURNING `+columns, id, actorID))
 		return err
 	})
@@ -47,6 +48,15 @@ func (r *Bookings) CheckIn(ctx context.Context, id, actorID string) (b models.Bo
 	}
 	b, err = r.ByID(ctx, id)
 	return b, false, err
+}
+
+func (r *Bookings) PaidBetween(ctx context.Context, spaceID string, from, to time.Time) ([]models.Booking, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+columns+` FROM bookings b WHERE b.space_id = $1 AND b.start_time < $3 AND b.end_time > $2
+		AND b.status IN ('CONFIRMED', 'CHECKED_IN', 'COMPLETED') ORDER BY b.start_time, b.id`, spaceID, from, to)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.Booking, error) { return scan(row) })
 }
 
 // CompleteFinished menandai selesai semua booking yang sesinya sudah lewat, termasuk yang tidak pernah di-scan. Yang pembatalannya masih

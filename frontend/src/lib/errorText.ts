@@ -123,6 +123,8 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   rescheduleRange: "Batas reschedule harus 1 sampai 60 hari sebelum jadwal",
   freeCancelRange: "Batas bebas denda harus 0 sampai 60 hari sebelum jadwal",
   penaltyRange: "Denda pembatalan harus 0 sampai 100 persen",
+  staffPin: "PIN harus 6 digit angka",
+  staffPinWeak: "PIN ini mudah ditebak. Jangan pakai angka yang sama semua atau berurutan",
   sameSchedule: "Pilih jadwal yang berbeda dari jadwal sekarang",
   tierRate: "Komisi harus antara 10 dan 25 persen dan tidak boleh naik di tier berikutnya",
 };

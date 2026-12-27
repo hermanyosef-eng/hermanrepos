@@ -64,7 +64,9 @@ export function OwnerShell({ children }: { children: ReactNode }) {
         ? t("meta.ownerSpaceEdit")
         : pathname.endsWith("/rooms")
           ? t("meta.ownerSpaceRooms")
-          : t(`owner.tab-${current}`);
+          : /^\/owner\/spaces\/[^/]+\/checkin$/.test(pathname)
+            ? t("meta.ownerSpaceCheckin")
+            : t(`owner.tab-${current}`);
   return (
     <DashboardShell
       mode="owner"

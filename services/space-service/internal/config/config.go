@@ -17,7 +17,7 @@ type Config struct {
 	SeedFile                     string
 	BookingServiceURL            string
 	AuthServiceURL               string
-	PublicAPIURL                 string
+	PublicAPIURL, PublicAppURL   string
 	Region                       Region
 	Media                        storage.Options
 	Production                   bool
@@ -36,6 +36,7 @@ func Load() (Config, error) {
 		BookingServiceURL: strings.TrimRight(l.must("BOOKING_SERVICE_URL"), "/"),
 		AuthServiceURL:    strings.TrimRight(l.must("AUTH_SERVICE_URL"), "/"),
 		PublicAPIURL:      strings.TrimRight(l.must("PUBLIC_API_URL"), "/"),
+		PublicAppURL:      strings.TrimRight(l.must("PUBLIC_APP_URL"), "/"),
 		Production: env == "production",
 		Geo: geoip.Options{TrustHeaders: os.Getenv("TRUST_PROXY_HEADERS") == "true", DBPath: os.Getenv("GEOIP_DB_PATH"),
 			DevCountry: os.Getenv("DEV_DEFAULT_COUNTRY")},

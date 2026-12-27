@@ -60,6 +60,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner.GET("/finance", h.ownerFinance)
 	owner.GET("/cancellations", h.ownerCancellations)
 	owner.POST("/checkin/verify", h.verifyCheckin)
+	h.webCheckinRoutes(r, cfg)
 	h.financeRoutes(r, cfg.JWTSecret)
 	r.GET("/api/v1/admin/notifications", middleware.Auth(cfg.JWTSecret, models.Admins...), h.adminNotifications)
 	// Keaslian webhook diperiksa di dalam handler. Simulasi mengirim dari network internal; gateway sungguhan lewat api-gateway.

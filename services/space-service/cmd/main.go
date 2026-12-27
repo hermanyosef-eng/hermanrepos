@@ -108,6 +108,7 @@ func run() error {
 	handlers.FAQRoutes(r, repo, uploads, cfg.JWTSecret)
 	handlers.CareerRoutes(r, repo, cfg.JWTSecret)
 	handlers.ReviewRoutes(r, repo, services.NewBookings(cfg.BookingServiceURL, internal), owners, uploads, cfg.JWTSecret)
+	handlers.CheckinRoutes(r, repo, cfg.PublicAppURL, cfg.JWTSecret)
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)
 }

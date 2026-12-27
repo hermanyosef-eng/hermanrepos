@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { vi } from "vitest";
 import { RegionConfigProvider } from "@/components/RegionConfig";
 import type { AppLocale } from "@/i18n/config";
+import { withEnglish } from "@/i18n/fallback";
 import type { RegionConfig } from "@/lib/region-config";
 import ar from "../messages/ar.json";
 import de from "../messages/de.json";
@@ -20,7 +21,16 @@ import type { Availability, MyBooking, Price, Session, Space } from "@/lib/types
 /** Router palsu yang dipakai semua komponen di test. */
 export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 
-export const MESSAGES: Record<AppLocale, typeof en> = { en, id, ja, zh, fr, de, ar };
+/** Seperti di i18n/request.ts: teks yang belum diterjemahkan memakai bahasa Inggris. */
+export const MESSAGES: Record<AppLocale, typeof en> = {
+  en,
+  id,
+  ja: withEnglish(en, ja),
+  zh: withEnglish(en, zh),
+  fr: withEnglish(en, fr),
+  de: withEnglish(en, de),
+  ar: withEnglish(en, ar),
+};
 
 /** Isi GET /config/public, ditulis dan dijaga tetap sama oleh TestConfigPublic di auth-service. */
 export const REGIONS = { AU: regionAU, JP: regionJP, global: regionGlobal } as Record<"AU" | "JP" | "global", RegionConfig>;

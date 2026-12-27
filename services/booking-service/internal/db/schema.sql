@@ -254,7 +254,7 @@ CREATE INDEX IF NOT EXISTS payout_requests_owner_idx ON payout_requests (owner_i
 CREATE INDEX IF NOT EXISTS payout_requests_status_idx ON payout_requests (status, created_at);
 
 -- Check-in di lokasi. Token dibuat saat booking lunas dan tampil sebagai QR milik penyewanya. checked_in_by adalah pemilik space
--- yang men-scan; tanpa foreign key karena tabel users ada di auth_db.
+-- yang men-scan, atau penyewa yang check-in sendiri lewat QR di lokasi; NULL untuk portal staf. Tanpa foreign key karena tabel users ada di auth_db.
 ALTER TABLE bookings
     ADD COLUMN IF NOT EXISTS checkin_token varchar(64) UNIQUE,
     ADD COLUMN IF NOT EXISTS checked_in_at timestamptz,
