@@ -13,9 +13,9 @@ export function FilterPanel({ filters, currency, onChange }: { filters: Filters;
   const { min_duration, min_capacity, min_price, max_price } = filters;
   const any = t("explore.any");
   return (
-    <div className="glass-panel grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="glass-panel grid gap-x-6 gap-y-5 p-5 lg:grid-cols-2">
       {/* Jarak bawah bawaan Pills untuk bayangannya sudah ditutup jarak grid. */}
-      <div className="-mb-4 min-w-0 sm:col-span-2">
+      <div className="-mb-4 min-w-0">
         <p className="field-label">{t("explore.minDuration")}</p>
         <Pills
           label={t("explore.minDuration")}
@@ -33,7 +33,7 @@ export function FilterPanel({ filters, currency, onChange }: { filters: Filters;
 /** Angka dan slider menulis ke nilai yang sama, jadi keduanya selalu sejalan. Nol berarti bebas. */
 function Capacity(p: { label: string; value: number; any: string; text: string; onChange: (n: number) => void }) {
   return (
-    <div className="grid content-start gap-1.5 sm:col-span-2">
+    <div className="grid content-start gap-1.5">
       <span className="field-label">{p.label}</span>
       <div className="flex min-h-11 items-center gap-4">
         <input
