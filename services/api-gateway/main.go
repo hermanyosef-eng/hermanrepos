@@ -340,7 +340,7 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp", "/auth/session"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

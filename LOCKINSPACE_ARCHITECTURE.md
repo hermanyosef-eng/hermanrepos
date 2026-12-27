@@ -42,8 +42,8 @@
 4. **Admin (`superadmin` dan `co_admin`):**
    * Masuk melalui halaman khusus tersembunyi/terproteksi (`/admin/login`, tidak ditautkan di navbar atau footer), lalu bekerja di `/admin`. Area ini punya kerangka sendiri: sidebar di sisi awal (kanan pada bahasa Arab), top bar berisi judul halaman dan notifikasi, tanpa navbar dan footer publik. `/admin-portal` lama dialihkan ke `/admin`.
    * `superadmin` dibuat dari `.env`. `co_admin` hanya bisa dibuat lewat undangan email dari `superadmin`, dan tidak bisa mengelola akun admin lain.
-   * `superadmin` menjaga sistem: mengundang admin dan mengubah tier komisi. `co_admin` mengerjakan operasional harian dan hanya membaca tier komisi. Tidak ada admin yang bisa memutuskan penarikannya sendiri (`403 PAYOUT_OWN`).
-   * Sesi `superadmin` diperpanjang otomatis selama ada tab LockinSpace yang terbuka, paling lama `JWT_REFRESH_EXPIRES_IN` sejak login. Role lain login lagi setelah `JWT_EXPIRES_IN`.
+   * `superadmin` mengurus user dan sistem: akun, verifikasi identitas, undangan admin, log, dan metrik. `co_admin` mengurus customer dan space owner, termasuk space dan keuangannya. Halaman bagian `co_admin` tetap bisa dibuka `superadmin` dari grup Operasional di sidebar. Tier komisi hanya bisa diubah `superadmin`. Tidak ada admin yang bisa memutuskan penarikannya sendiri (`403 PAYOUT_OWN`).
+   * Sesi semua akun, termasuk `superadmin`, habis setelah `JWT_EXPIRES_IN`. Username `superadmin` permanen setelah terisi (`403 USERNAME_LOCKED`), karena akun ini adalah jalan masuk darurat.
    * Menonaktifkan dan mengaktifkan user di `/admin/users`. Space milik akun nonaktif tersembunyi dari Explore dan tidak bisa dibooking.
    * Memutuskan refund di `/admin/cancellations` jika salah satu pihak nonaktif.
    * Boleh memiliki space sendiri di `/owner/dashboard`; space milik admin langsung tayang.
@@ -249,7 +249,6 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 
 | Endpoint | Akses |
 | :--- | :--- |
-| `POST /auth/session/renew` (memperpanjang sesi yang masih berlaku) | `superadmin` |
 | `POST /auth/otp/send` `{channel}`, `POST /auth/otp/verify` `{channel, code}` | Semua user login. `channel`: `email` atau `whatsapp`. Kode 6 digit berlaku 5 menit, jeda kirim ulang 60 detik, 5 kode per jam, 5 kali salah |
 | `POST /kyc/files` (multipart, field `file`) | Semua user login. JPG, PNG, atau WebP, maksimal 10 MB. Membalas `{name}` |
 | `GET /kyc/files/:name` | Pemilik foto dan admin yang boleh memeriksanya |

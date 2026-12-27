@@ -17,6 +17,7 @@ var (
 	ErrSamePassword  = errors.New("password baru sama dengan yang lama")
 	ErrNotAllowed    = errors.New("admin tidak berhak mengelola akun ini")
 	ErrNameLocked    = errors.New("nama asli terkunci setelah identitas terverifikasi")
+	ErrUsernameFixed = errors.New("username superadmin permanen")
 	ErrInviteOnly    = errors.New("co_admin hanya bisa dibuat lewat undangan")
 )
 
@@ -87,6 +88,10 @@ func (a *Auth) AdminUpdateUser(ctx context.Context, adminID, id string, in model
 		if models.IsAdmin(*in.Role) {
 			return target, false, ErrInviteOnly
 		}
+	}
+	// Superadmin adalah jalan masuk darurat, jadi username-nya tidak boleh berubah. Yang masih kosong boleh diisi sekali.
+	if name := deref(target.Username); target.Role == models.RoleSuperadmin && name != "" && in.Username != nil && *in.Username != name {
+		return target, false, ErrUsernameFixed
 	}
 	return a.UpdateUser(ctx, id, in, id == adminID)
 }

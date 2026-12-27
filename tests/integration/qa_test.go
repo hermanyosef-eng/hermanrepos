@@ -159,14 +159,21 @@ func TestPemilikSaatBookingMengurusPembatalan(t *testing.T) {
 	call(t, http.StatusOK, http.MethodPost, "/cancellations/"+c.ID+"/respond", seller.Token, approve)
 }
 
-func TestPerpanjangSesiSuperadmin(t *testing.T) {
+func TestUsernameSuperadminPermanen(t *testing.T) {
 	admin := superadmin(t)
-	call(t, http.StatusUnauthorized, http.MethodPost, "/auth/session/renew", "", nil)
-	call(t, http.StatusForbidden, http.MethodPost, "/auth/session/renew", register(t, "RENTER").Token, nil)
-	next := decode[struct {
-		Token   string `json:"access_token"`
-		Expires int    `json:"expires_in"`
-	}](t, call(t, http.StatusOK, http.MethodPost, "/auth/session/renew", admin.Token, nil))
-	assert.Positive(t, next.Expires)
-	call(t, http.StatusOK, http.MethodGet, "/admin/users", next.Token, nil)
+	path := "/admin/users/" + admin.User.ID
+	type named struct {
+		Username *string `json:"username"`
+	}
+	name := "penjaga.uji"
+	if u := decode[named](t, call(t, http.StatusOK, http.MethodPatch, path, admin.Token, map[string]string{})).Username; u != nil {
+		name = *u
+	}
+	set := func(want int, v string) envelope {
+		return call(t, want, http.MethodPatch, path, admin.Token, map[string]string{"username": v})
+	}
+	set(http.StatusOK, name) // Yang masih kosong boleh diisi sekali; nilai yang sama tidak dihitung perubahan.
+	assert.Equal(t, "USERNAME_LOCKED", set(http.StatusForbidden, "nama.lain").code())
+	assert.Equal(t, "USERNAME_LOCKED", set(http.StatusForbidden, "").code())
+	login(t, "/auth/admin/login", name, env["ADMIN_SEED_PASSWORD"])
 }

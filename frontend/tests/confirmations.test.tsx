@@ -87,7 +87,15 @@ test("menurunkan space butuh alasan; menyetujui tidak", async () => {
   await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringContaining("/admin/spaces/s2"), expect.objectContaining({ body: '{"is_active":true}' })));
 });
 
+test("ringkasan superadmin hanya memuat user dan sistem", async () => {
+  stubApi({ "GET /admin/kyc": [{ id: "k1" }], "GET /admin/users": [{ role: "superadmin", is_active: true }, { role: "customer", is_active: false }] });
+  render(<Overview />);
+  expect(await screen.findByRole("link", { name: /Kelola user/ })).toHaveAttribute("href", "/admin/users");
+  expect(screen.queryByRole("link", { name: /Payout/ })).not.toBeInTheDocument();
+});
+
 test("payout yang menunggu muncul di Perlu tindakan", async () => {
+  setSession({ ...customer, user: { ...customer.user, role: "co_admin" } });
   const api = stubApi({
     "GET /admin/notifications": { count: 0, cancellations: [] }, "GET /admin/spaces": [], "GET /admin/tickets": [], "GET /admin/kyc": [],
     "GET /admin/payouts": [{ id: "p1" }, { id: "p2" }], "GET /admin/users": [], "GET /admin/blog/posts": [],

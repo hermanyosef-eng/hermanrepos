@@ -58,7 +58,6 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	g.POST("/admin/password/forgot", h.forgotPassword(true))
 	g.POST("/password/reset", h.resetPassword)
 	g.POST("/refresh", h.refresh)
-	g.POST("/session/renew", middleware.Auth(jwtSecret, models.RoleSuperadmin), h.renew)
 	g.POST("/logout", middleware.Auth(jwtSecret), h.logout)
 	g.GET("/verify-email", h.verifyEmail)
 	g.GET("/me", middleware.Auth(jwtSecret), h.me)
@@ -175,21 +174,6 @@ func (h *Handler) refresh(c *gin.Context) {
 		return
 	}
 	h.session(c, http.StatusOK, "Token diperbarui", s)
-}
-
-// renew memperpanjang sesi superadmin yang masih berlaku. Token barunya ada di cookie HttpOnly, sama seperti login.
-func (h *Handler) renew(c *gin.Context) {
-	s, err := h.auth.Renew(c, strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer "))
-	switch {
-	case errors.Is(err, services.ErrInvalidToken):
-		response.Fail(c, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi berakhir, silakan login lagi")
-	case errors.Is(err, services.ErrNotAllowed):
-		response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Akun kamu tidak punya akses ke fitur ini")
-	case err != nil:
-		response.Internal(c, err)
-	default:
-		h.session(c, http.StatusOK, "Sesi diperpanjang", s)
-	}
 }
 
 // logout mencabut token di header, dan refresh_token di body kalau dikirim.
