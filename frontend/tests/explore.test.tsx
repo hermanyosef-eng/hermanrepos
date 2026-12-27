@@ -121,6 +121,83 @@ describe("rentang harga", () => {
     expect(screen.getByRole("textbox", { name: "Harga tertinggi (Rp/jam)" })).toBeInvalid();
     await settle();
   });
+
+  const LOW = "Harga terendah (Rp/jam)";
+  const HIGH = "Harga tertinggi (Rp/jam)";
+  const field = (name: string) => screen.getByRole("textbox", { name });
+  const thumb = (name: string) => screen.getByRole("slider", { name });
+  const drag = (name: string, value: number) => fireEvent.change(thumb(name), { target: { value } });
+
+  test("slider mengubah kedua angka, dan ujungnya berarti tidak disaring", async () => {
+    const request = show();
+    await settle();
+    expect([thumb(LOW), thumb(HIGH)].map((x) => (x as HTMLInputElement).value)).toEqual(["0", "2000000"]);
+    expect(thumb(HIGH)).toHaveAttribute("aria-valuetext", "Bebas");
+    drag(LOW, 150000);
+    drag(HIGH, 500000);
+    expect(field(LOW)).toHaveValue("150.000");
+    expect(field(HIGH)).toHaveValue("500.000");
+    expect(thumb(HIGH)).toHaveAttribute("aria-valuetext", "Rp500.000");
+    await settle();
+    expect(queries(request)).toEqual(["", "?min_price=150000&max_price=500000"]);
+    drag(LOW, 0);
+    drag(HIGH, 2000000);
+    expect(field(HIGH)).toHaveValue("");
+    await settle();
+    expect(queries(request).at(-1)).toBe("");
+  });
+
+  test("angka yang diketik menggeser slider", () => {
+    show();
+    fireEvent.change(field(LOW), { target: { value: "300000" } });
+    fireEvent.change(field(HIGH), { target: { value: "750000" } });
+    expect(thumb(LOW)).toHaveValue("300000");
+    expect(thumb(HIGH)).toHaveValue("750000");
+  });
+
+  test("klik di garis memindahkan thumb terdekat", () => {
+    show({ min_price: 200000, max_price: 1000000 });
+    const track = thumb(LOW).parentElement!;
+    track.getBoundingClientRect = () => ({ left: 0, width: 420 }) as DOMRect; // 400px untuk Rp2.000.000
+    fireEvent.click(track, { clientX: 10 + 80 });
+    expect(field(LOW)).toHaveValue("400.000");
+    fireEvent.click(track, { clientX: 10 + 300 });
+    expect(field(HIGH)).toHaveValue("1.500.000");
+  });
+
+  test("thumb tidak bisa saling melewati", () => {
+    show({ min_price: 200000, max_price: 500000 });
+    drag(LOW, 900000);
+    expect(field(LOW)).toHaveValue("500.000");
+    drag(LOW, 200000);
+    drag(HIGH, 50000);
+    expect(field(HIGH)).toHaveValue("200.000");
+  });
+
+  test("ketikan yang melewati batas dirapikan setelah selesai", () => {
+    show({ min_price: 200000 });
+    fireEvent.change(field(HIGH), { target: { value: "50000" } });
+    fireEvent.blur(field(HIGH));
+    expect(field(HIGH)).toHaveValue("200.000");
+    fireEvent.change(field(LOW), { target: { value: "900000" } });
+    fireEvent.keyDown(field(LOW), { key: "Enter" });
+    expect(field(LOW)).toHaveValue("200.000");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    fireEvent.change(field(HIGH), { target: { value: "2000000" } });
+    fireEvent.blur(field(HIGH));
+    expect(field(HIGH)).toHaveValue("");
+  });
+
+  test("Reset Filter mengembalikan angka dan slider", async () => {
+    const request = show({ min_price: 200000, max_price: 500000 });
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Reset Filter" }));
+    await settle();
+    expect(field(LOW)).toHaveValue("");
+    expect(field(HIGH)).toHaveValue("");
+    expect([thumb(LOW), thumb(HIGH)].map((x) => (x as HTMLInputElement).value)).toEqual(["0", "2000000"]);
+    expect(queries(request).at(-1)).toBe("");
+  });
 });
 
 test("durasi minimum dipilih lewat pill", async () => {
@@ -281,6 +358,7 @@ test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
   // Link lama dengan 4.5 tetap menyaring, dan nilai di luar 1 sampai 5 dibatasi.
   for (const [raw, want] of [["4.5", 4], ["9", 5], ["-2", 0]] as const) expect(fromParams({ min_rating: raw }, cities).min_rating).toBe(want);
   expect(fromParams({ min_duration: "6", min_capacity: "150" }, cities)).toEqual({ ...EMPTY_FILTERS, min_duration: 4, min_capacity: 100 });
+  expect(fromParams({ min_price: "500000", max_price: "100000" }, cities)).toEqual({ ...EMPTY_FILTERS, min_price: 100000, max_price: 500000 });
   expect(fromParams({ country: "AU" }, cities)).toEqual(EMPTY_FILTERS);
   expect(isFiltered(EMPTY_FILTERS)).toBe(false);
   expect(isFiltered({ ...EMPTY_FILTERS, sort: "price_asc" })).toBe(true);

@@ -160,6 +160,26 @@
   @apply inline-flex items-center justify-center rounded-full bg-danger px-6 py-3 font-semibold text-white transition-all duration-300 hover:bg-rose-700 active:scale-[0.98] disabled:opacity-45 dark:bg-danger-soft dark:text-ink dark:hover:bg-rose-300;
 }
 
+/* Input range yang hanya terlihat thumb-nya. Garisnya digambar RangeSlider, dan hanya thumb yang menerima klik, karena dua input bisa bertumpuk. */
+@utility range-thumb {
+  @apply pointer-events-none m-0 appearance-none bg-transparent outline-none;
+
+  &::-webkit-slider-thumb {
+    @apply pointer-events-auto size-5 cursor-grab appearance-none rounded-full border-2 border-solid border-white bg-brand shadow-[0_2px_8px_rgba(0,0,0,0.25)] active:cursor-grabbing dark:border-zinc-900;
+  }
+  &::-moz-range-thumb {
+    @apply pointer-events-auto box-border size-5 cursor-grab rounded-full border-2 border-solid border-white bg-brand shadow-[0_2px_8px_rgba(0,0,0,0.25)] active:cursor-grabbing dark:border-zinc-900;
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  &:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
 /* Label kecil di atas input. `field` = label + input dalam satu <label>. */
 @utility field-label {
   @apply text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase rtl:text-[13px] dark:text-zinc-400;

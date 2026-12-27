@@ -14,12 +14,14 @@ interface Props {
   /** id pesan peringatan, kalau nilainya bermasalah. */
   warningId?: string;
   onChange: (value: number) => void;
+  /** Selesai mengetik: pindah dari kotaknya atau menekan Enter. */
+  onCommit: () => void;
 }
 
 const digitsIn = (text: string) => text.replace(/\D/g, "");
 
 /** Input harga yang menulis pemisah ribuan sendiri saat diketik. */
-export function PriceInput({ symbol, label, value, placeholder, warningId, onChange }: Props) {
+export function PriceInput({ symbol, label, value, placeholder, warningId, onChange, onCommit }: Props) {
   const f = useFormat();
   const input = useRef<HTMLInputElement>(null);
   // Jumlah angka di kanan kursor. Pemisah ribuan bisa bertambah atau hilang, jadi posisi kursor dihitung dari angkanya.
@@ -63,6 +65,8 @@ export function PriceInput({ symbol, label, value, placeholder, warningId, onCha
           aria-invalid={!!warningId}
           aria-describedby={warningId}
           onChange={change}
+          onBlur={onCommit}
+          onKeyDown={(e) => e.key === "Enter" && onCommit()}
           className="w-full min-w-0 bg-transparent font-semibold outline-none placeholder:font-normal placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
         />
       </span>
