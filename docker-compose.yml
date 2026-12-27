@@ -375,7 +375,7 @@ volumes:
   wpdata:
   uploads:
   kyc:
-  # Satu subfolder per service; auth-service membacanya untuk /admin/logs.
+  # Dipasang di semua service: masing-masing menulis <service>.log, dan auth-service membacanya untuk /admin/logs.
   logs:
 
 networks:

@@ -27,8 +27,8 @@ func lines(t *testing.T, raw []byte) (out []map[string]any) {
 }
 
 func TestMenulisJSONKeFile(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "logs", "uji") // foldernya belum ada
-	f, err := openFile(dir)
+	dir := filepath.Join(t.TempDir(), "logs") // foldernya belum ada
+	f, err := openFile(dir, "uji")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestMenulisJSONKeFile(t *testing.T) {
 	if err := f.Close(); err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, FileName))
+	raw, err := os.ReadFile(filepath.Join(dir, "uji.log"))
 	if err != nil {
 		t.Fatal(err)
 	}

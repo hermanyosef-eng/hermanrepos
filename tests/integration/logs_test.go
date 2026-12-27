@@ -42,6 +42,15 @@ func TestLogSistem(t *testing.T) {
 	assert.NotEmpty(t, e.Error)
 	assert.Len(t, find(url.Values{"level": {"ALL"}, "q": {e.RequestID}}), 1)
 	assert.Empty(t, find(url.Values{"level": {"ERROR"}, "q": {missing}}))
+	assert.Len(t, find(url.Values{"service": {"booking-service"}, "level": {"WARN"}, "q": {missing}}), 1)
+	assert.Empty(t, find(url.Values{"service": {"space-service"}, "level": {"WARN"}, "q": {missing}}))
+	for _, service := range []string{"api-gateway", "auth-service", "space-service", "booking-service"} {
+		own := find(url.Values{"service": {service}, "level": {"ALL"}})
+		require.NotEmpty(t, own, service)
+		for _, e := range own {
+			assert.Equal(t, service, e.Service)
+		}
+	}
 
 	// Ditolak gateway sendiri, dan query-nya tidak ikut tercatat.
 	call(t, http.StatusUnauthorized, http.MethodGet, "/bookings/me?token=rahasia-sekali", "", nil)
