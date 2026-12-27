@@ -16,6 +16,7 @@ const (
 type CheckinSettings struct {
 	SpaceTitle        string     `json:"space_title"`
 	CheckinCode       string     `json:"checkin_code"`
+	StaffCode         string     `json:"-"`
 	StaffPINSet       bool       `json:"staff_pin_set"`
 	StaffPINUpdatedAt *time.Time `json:"staff_pin_updated_at"`
 	CustomerURL       string     `json:"customer_url"` // isi QR di poster

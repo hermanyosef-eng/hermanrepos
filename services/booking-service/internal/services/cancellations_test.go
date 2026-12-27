@@ -84,10 +84,10 @@ func TestRespond(t *testing.T) {
 			store.On("Cancellation", "c1").Return(models.CancellationDetail{
 				Cancellation: models.Cancellation{ID: "c1", BookingID: "b1", Status: tc.status}, Booking: booking}, nil)
 			if tc.responder != "" {
-				store.On("Resolve", tc.responder, tc.actor.ID, true).Return(nil)
+				store.On("Resolve", tc.responder, tc.actor.ID, true, "").Return(nil)
 				store.On("MarkRefundCredited", "c1").Return(true, nil)
 			}
-			_, err := s.Respond(t.Context(), tc.actor, "c1", true)
+			_, err := s.Respond(t.Context(), tc.actor, "c1", true, "")
 			assert.ErrorIs(t, err, tc.want)
 			var got []string
 			refunds := 0
@@ -105,9 +105,29 @@ func TestRespond(t *testing.T) {
 	}
 }
 
+// Space bisa berpindah tangan setelah dibooking. Yang menjawab tetap pemilik saat booking dibuat, dan alasannya sampai ke customer.
+func TestTolakPembatalanOlehPemilikLama(t *testing.T) {
+	old := booking
+	old.OwnerID = "lama"
+	detail := models.CancellationDetail{Cancellation: models.Cancellation{ID: "c1", BookingID: "b1", Status: models.CancelPendingOwner}, Booking: old}
+	s, store, b := newService(t, world{})
+	store.On("Cancellation", "c1").Return(detail, nil)
+	store.On("Resolve", models.RoleSpaceowner, "lama", false, "Studio sudah disiapkan").Return(nil)
+
+	_, err := s.Respond(t.Context(), Actor{"owner", models.RoleSpaceowner}, "c1", false, "Studio sudah disiapkan")
+	assert.ErrorIs(t, err, repository.ErrNotFound, "pemilik baru")
+	_, err = s.Respond(t.Context(), Actor{"lama", models.RoleSpaceowner}, "c1", false, "Studio sudah disiapkan")
+	require.NoError(t, err)
+	n, ok := b.next(t).data.(events.Notification)
+	require.True(t, ok)
+	assert.Equal(t, "cust", n.UserID)
+	assert.Contains(t, n.Body, "Alasan: Studio sudah disiapkan")
+	b.none(t)
+}
+
 func TestUserDeactivated(t *testing.T) {
 	s, store, b := newService(t, world{})
-	store.On("EscalateFor", "owner", []string{"s1"}).Return([]models.CancellationDetail{
+	store.On("EscalateFor", "owner").Return([]models.CancellationDetail{
 		{Cancellation: models.Cancellation{ID: "c1", BookingID: "b1", Status: models.CancelPendingAdmin}, Booking: booking}}, nil)
 	require.NoError(t, s.UserDeactivated(t.Context(), "owner"))
 	assert.Equal(t, events.CancellationRequiresAdmin, b.next(t).event)

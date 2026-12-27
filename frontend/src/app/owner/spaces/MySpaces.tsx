@@ -16,6 +16,7 @@ import type { Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
+import { PauseModal } from "./PauseModal";
 
 type Editing = { space: Space; part: "location" | "hours" };
 
@@ -83,9 +84,10 @@ function SpaceCard({ space: s, onEdit, onChanged }: { space: Space; onEdit: (par
   const cover = s.media.find((m) => m.media_type === "IMAGE");
   const status = spaceStatus(s);
   const { error, busy, run } = useSubmit(() => undefined);
-  const togglePause = () =>
+  const [pausing, setPausing] = useState(false);
+  const resume = () =>
     void run(async () => {
-      await api(`/provider/spaces/${s.id}/pause`, { method: "PUT", body: { is_paused: !s.is_paused } });
+      await api(`/provider/spaces/${s.id}/pause`, { method: "PUT", body: { is_paused: false } });
       await onChanged();
       return "";
     });
@@ -150,13 +152,14 @@ function SpaceCard({ space: s, onEdit, onChanged }: { space: Space; onEdit: (par
               disabled={busy}
               aria-label={t(s.is_paused ? "spaces.resumeOf" : "spaces.pauseOf", { title: s.title })}
               title={s.is_paused ? undefined : t("spaces.pauseHint")}
-              onClick={togglePause}
+              onClick={s.is_paused ? resume : () => setPausing(true)}
             >
               {t(s.is_paused ? "spaces.resume" : "spaces.pause")}
             </button>
           )}
         </div>
       </div>
+      {pausing && <PauseModal space={s} onClose={() => setPausing(false)} onPaused={onChanged} />}
     </li>
   );
 }

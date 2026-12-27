@@ -17,13 +17,13 @@ var (
 
 const (
 	cancelColumns = `c.id::text, c.booking_id::text, c.requested_by::text, c.requester_role, c.reason, c.status,
-	c.owner_approved, c.customer_approved, c.admin_resolved_by::text, c.created_at, c.updated_at`
+	c.owner_approved, c.customer_approved, c.admin_resolved_by::text, c.response_note, c.created_at, c.updated_at`
 	isPending = `c.status IN ('PENDING_OWNER', 'PENDING_CUSTOMER', 'PENDING_ADMIN')`
 )
 
 func cancelDest(c *models.Cancellation) []any {
 	return []any{&c.ID, &c.BookingID, &c.RequestedBy, &c.RequesterRole, &c.Reason, &c.Status,
-		&c.OwnerApproved, &c.CustomerApproved, &c.AdminResolvedBy, &c.CreatedAt, &c.UpdatedAt}
+		&c.OwnerApproved, &c.CustomerApproved, &c.AdminResolvedBy, &c.ResponseNote, &c.CreatedAt, &c.UpdatedAt}
 }
 
 func scanDetail(row pgx.CollectableRow) (d models.CancellationDetail, err error) {
@@ -60,9 +60,9 @@ func (r *Bookings) PendingAdmin(ctx context.Context) ([]models.CancellationDetai
 	return r.details(ctx, `WHERE c.status = 'PENDING_ADMIN' ORDER BY c.created_at`)
 }
 
-// CancellationsBySpaces mendahulukan permintaan yang masih menunggu.
-func (r *Bookings) CancellationsBySpaces(ctx context.Context, spaceIDs []string) ([]models.CancellationDetail, error) {
-	return r.details(ctx, `WHERE b.space_id = ANY($1::uuid[]) ORDER BY `+isPending+` DESC, c.created_at DESC LIMIT 200`, spaceIDs)
+// CancellationsByOwner mendahulukan permintaan yang masih menunggu. Pemiliknya adalah pemilik saat booking dibuat, yang menerima uangnya.
+func (r *Bookings) CancellationsByOwner(ctx context.Context, ownerID string) ([]models.CancellationDetail, error) {
+	return r.details(ctx, `WHERE b.owner_id = $1 ORDER BY `+isPending+` DESC, c.created_at DESC LIMIT 200`, ownerID)
 }
 
 // LatestCancellations mengembalikan permintaan terakhir per booking.
@@ -108,7 +108,7 @@ func (r *Bookings) RequestCancellation(ctx context.Context, in models.Cancellati
 
 // Resolve menyimpan jawaban responder. Jika disetujui, booking batal dalam transaksi yang sama sehingga
 // slotnya langsung bisa dipakai orang lain. Jawaban kedua untuk permintaan yang sama ditolak.
-func (r *Bookings) Resolve(ctx context.Context, d models.CancellationDetail, responder, actorID string, approve bool) (out models.Cancellation, err error) {
+func (r *Bookings) Resolve(ctx context.Context, d models.CancellationDetail, responder, actorID string, approve bool, note string) (out models.Cancellation, err error) {
 	status := models.CancelRejected
 	if approve {
 		status = models.CancelApproved
@@ -122,9 +122,10 @@ func (r *Bookings) Resolve(ctx context.Context, d models.CancellationDetail, res
 			`UPDATE booking_cancellations AS c SET status = $3, updated_at = now(),
 			   owner_approved    = CASE WHEN $4 = 'spaceowner' THEN $5 ELSE owner_approved END,
 			   customer_approved = CASE WHEN $4 = 'customer' THEN $5 ELSE customer_approved END,
-			   admin_resolved_by = CASE WHEN $4 = 'admin' THEN $6::uuid END
+			   admin_resolved_by = CASE WHEN $4 = 'admin' THEN $6::uuid END,
+			   response_note     = NULLIF($7::text, '')
 			 WHERE id = $1 AND status = $2 RETURNING `+cancelColumns,
-			d.ID, d.Status, status, responder, approve, actorID).Scan(cancelDest(&out)...)
+			d.ID, d.Status, status, responder, approve, actorID, note).Scan(cancelDest(&out)...)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrResolved
 		}
@@ -181,13 +182,12 @@ func (r *Bookings) CancelByRenter(ctx context.Context, b models.Booking, s model
 }
 
 // EscalateFor mengalihkan ke admin semua permintaan yang menunggu jawaban user ini.
-// ownedSpaces adalah space milik user tersebut.
-func (r *Bookings) EscalateFor(ctx context.Context, userID string, ownedSpaces []string) ([]models.CancellationDetail, error) {
+func (r *Bookings) EscalateFor(ctx context.Context, userID string) ([]models.CancellationDetail, error) {
 	rows, err := r.pool.Query(ctx,
 		`UPDATE booking_cancellations c SET status = 'PENDING_ADMIN', updated_at = now() FROM bookings b
 		 WHERE b.id = c.booking_id AND ((c.status = 'PENDING_CUSTOMER' AND b.renter_id = $1)
-		    OR (c.status = 'PENDING_OWNER' AND b.space_id = ANY($2::uuid[])))
-		 RETURNING `+cancelColumns+`, `+columns, userID, ownedSpaces)
+		    OR (c.status = 'PENDING_OWNER' AND b.owner_id = $1))
+		 RETURNING `+cancelColumns+`, `+columns, userID)
 	if err != nil {
 		return nil, err
 	}

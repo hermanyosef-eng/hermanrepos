@@ -8,6 +8,7 @@ type MyBooking struct {
 	// Kosong jika space tidak bisa dibuka (diturunkan admin) atau space-service sedang tidak merespons.
 	SpaceSlug      string        `json:"space_slug"`
 	SpaceAvailable bool          `json:"space_available"`
+	SpaceServing   bool          `json:"space_serving"` // masih melayani booking yang sudah ada; juga true saat dijeda
 	SpaceAddress   string        `json:"space_address"`
 	Cancellation   *Cancellation `json:"cancellation"`
 	// CanReschedule dan CancelQuote dihitung saat daftar ini dimuat. CancelQuote kosong kalau booking tidak bisa dibatalkan sendiri.
@@ -39,6 +40,7 @@ type SpaceSummary struct {
 	Slug        string `json:"slug"`
 	IsActive    bool   `json:"is_active"`
 	IsAvailable bool   `json:"is_available"`
+	IsServing   bool   `json:"is_serving"`
 	Views       int64  `json:"views"`
 	Address     string `json:"address"`
 	ContactPhone string `json:"contact_phone"`

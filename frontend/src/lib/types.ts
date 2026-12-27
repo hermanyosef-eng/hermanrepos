@@ -235,6 +235,8 @@ export interface Cancellation {
   requester_role: "customer" | "spaceowner";
   reason: string;
   status: "PENDING_OWNER" | "PENDING_CUSTOMER" | "PENDING_ADMIN" | "APPROVED" | "REJECTED";
+  /** Alasan penolakan. null kalau tidak ditolak, atau ditolak sebelum alasannya diwajibkan. */
+  response_note: string | null;
   created_at: string;
 }
 
@@ -365,6 +367,8 @@ export interface MyBooking extends Booking, BookingPolicy {
   /** Kosong jika halaman space tidak bisa dibuka. */
   space_slug: string;
   space_available: boolean;
+  /** Masih melayani booking yang sudah ada. Tetap true saat space-nya dijeda. */
+  space_serving: boolean;
   /** null kalau belum dibayar, sudah selesai, dibatalkan, atau host tidak mengisinya. */
   host_contact: { phone: string; email: string } | null;
   cancellation: Cancellation | null;
@@ -512,6 +516,7 @@ export interface Payout {
   admin_note: string | null;
   processed_at: string | null;
   created_at: string;
+  owner_id: string;
   owner_name?: string;
 }
 

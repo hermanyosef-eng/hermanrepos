@@ -41,7 +41,9 @@
      * **Aturan Durasi Booking:** Penyedia menentukan minimal jam per sesi (misal: min. 2 jam) dan kelipatan jam yang bisa dibooking (misal: per 1 jam atau paket 3 jam).
 4. **Admin (`superadmin` dan `co_admin`):**
    * Masuk melalui halaman khusus tersembunyi/terproteksi (`/admin/login`, tidak ditautkan di navbar atau footer), lalu bekerja di `/admin`. Area ini punya kerangka sendiri: sidebar di sisi awal (kanan pada bahasa Arab), top bar berisi judul halaman dan notifikasi, tanpa navbar dan footer publik. `/admin-portal` lama dialihkan ke `/admin`.
-   * `superadmin` dibuat dari `.env`. `co_admin` hanya bisa dibuat lewat undangan email dari `superadmin` atau `co_admin` lain, dan tidak bisa mengelola akun admin lain.
+   * `superadmin` dibuat dari `.env`. `co_admin` hanya bisa dibuat lewat undangan email dari `superadmin`, dan tidak bisa mengelola akun admin lain.
+   * `superadmin` menjaga sistem: mengundang admin dan mengubah tier komisi. `co_admin` mengerjakan operasional harian dan hanya membaca tier komisi. Tidak ada admin yang bisa memutuskan penarikannya sendiri (`403 PAYOUT_OWN`).
+   * Sesi `superadmin` diperpanjang otomatis selama ada tab LockinSpace yang terbuka, paling lama `JWT_REFRESH_EXPIRES_IN` sejak login. Role lain login lagi setelah `JWT_EXPIRES_IN`.
    * Menonaktifkan dan mengaktifkan user di `/admin/users`. Space milik akun nonaktif tersembunyi dari Explore dan tidak bisa dibooking.
    * Memutuskan refund di `/admin/cancellations` jika salah satu pihak nonaktif.
    * Boleh memiliki space sendiri di `/owner/dashboard`; space milik admin langsung tayang.
@@ -62,7 +64,7 @@
 * **Tiket:** `checkin_token` (16 byte dari `crypto/rand`, 32 karakter hex) dibuat saat pembayaran masuk. Booking lama mendapatkannya saat QR pertama kali dibuka. Token hanya keluar lewat `GET /bookings/:id/checkin-qr`.
 * **Scan:** hanya pemilik space. Scan ulang menampilkan waktu check-in pertama tanpa menimpanya. Check-in sebelum hari booking tidak dicegah; jadwalnya tampil di hasil scan.
 * **QR di lokasi** (`/checkin/{checkin_code}`): poster per space dari `/owner/spaces/:id/checkin`. Customer yang login check-in sendiri untuk booking `CONFIRMED` miliknya di space itu, mulai 60 menit sebelum jadwal sampai sesinya selesai. `checkin_code` bukan rahasia; tanpa booking di jam itu kodenya tidak berguna.
-* **Portal staf** (`/staff/checkin/{checkin_code}`): tanpa akun, cukup PIN 6 digit dari owner. PIN disimpan sebagai hash bcrypt di `space_db`; angka kembar atau berurutan ditolak. Sesi staf adalah JWT 8 jam yang hanya berlaku untuk satu `space_id`, dengan kunci turunan dari `JWT_SECRET` sehingga tidak pernah diterima sebagai token login. Token memuat versi PIN dan dicocokkan di setiap request, jadi mengganti atau mematikan PIN langsung memutus semua sesi staf.
+* **Portal staf** (`/staff/checkin/{staff_code}`): kodenya acak dan berbeda dari kode di poster, supaya pengunjung tidak bisa mengunci PIN staf. Tanpa akun, cukup PIN 6 digit dari owner. PIN disimpan sebagai hash bcrypt di `space_db`; angka kembar atau berurutan ditolak. Sesi staf adalah JWT 8 jam yang hanya berlaku untuk satu `space_id`, dengan kunci turunan dari `JWT_SECRET` sehingga tidak pernah diterima sebagai token login. Token memuat versi PIN dan dicocokkan di setiap request, jadi mengganti atau mematikan PIN langsung memutus semua sesi staf.
 * **Batas tebakan PIN:** 10 percobaan per 15 menit per space (dicatat atomik di database sebelum PIN diperiksa) dan 10 per menit per IP di gateway. Setelah batas per space habis, PIN yang benar pun ditolak sampai 15 menit lewat atau owner mengganti PIN.
 * **Yang dilihat staf:** booking lunas hari ini menurut zona waktu space, dengan nama alias customer. Harga, komisi, kontak, dan data space lain tidak dikirim.
 * **Ulasan:** satu per booking `COMPLETED`. `space-service` menanyakan booking-nya ke `booking-service` (`GET /internal/bookings/:id`), lalu menyimpan ulasannya. Trigger `space_reviews_rating` menghitung ulang `avg_rating` dan `review_count` di transaksi yang sama setiap kali ulasan ditambah, diubah ratingnya, atau dihapus. Nama lengkap penulisnya tampil untuk umum.
@@ -178,7 +180,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 **Pencarian space** (publik, awalan `/api/v1`):
 
 * `GET /cities`: daftar kota (`name`, `country`) yang punya space tayang di negara pengunjung.
-* `/sitemap.xml` dan `/robots.txt` dibuat Next.js saat diminta. Sitemap berisi space di negara bawaan server, artikel, dan halaman publik. Alamat admin sengaja tidak disebut di keduanya.
+* `/sitemap.xml` dan `/robots.txt` dibuat Next.js saat diminta. Daftar di sitemap disimpan di memori server selama satu jam. Sitemap berisi space di negara bawaan server, artikel, dan halaman publik. Alamat admin sengaja tidak disebut di keduanya.
 * `GET /spaces`: semua parameter opsional, 24 hasil per `page`. Jumlah semua hasil ada di header `X-Total-Count`.
 
 | Parameter | Arti |
@@ -223,7 +225,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /provider/spaces/:id/rooms` (termasuk yang nonaktif) | Pemilik space, admin |
 | `PATCH /rooms/:id` (hanya kolom yang dikirim; `is_active: true` mengaktifkan lagi), `DELETE /rooms/:id` (menonaktifkan, datanya tetap ada untuk booking lama). Room aktif terakhir dijawab `409 LAST_ROOM`. | Pemilik space, admin |
 | `POST /spaces` dengan `rooms` (opsional, maksimal 20). Tanpa itu satu room default dibuat dari isian space. Space di luar negara akun dijawab `403 COUNTRY_LOCKED`, juga di `PATCH` dan `PUT`. | Pemilik space |
-| `GET /spaces/:id/availability?room_id=&date=&duration=`, `POST /bookings` `{space_id, room_id, start_time, end_time}`. `room_id` wajib kalau room aktifnya lebih dari satu (`422 ROOM_REQUIRED`). | Publik; customer |
+| `GET /spaces/:id/availability?room_id=&date=&duration=`, `POST /bookings` `{space_id, room_id, start_time, end_time}`. `room_id` wajib kalau room aktifnya lebih dari satu (`422 ROOM_REQUIRED`). Header opsional `Idempotency-Key` (16 sampai 64 huruf, angka, atau tanda hubung): permintaan yang sama dijawab dengan booking pertamanya. Paling banyak 3 booking yang belum dibayar per customer (`409 TOO_MANY_UNPAID`). | Publik; customer |
 | `PATCH /spaces/:id` (hanya kolom yang dikirim; `media` dan `operating_hours` diganti utuh) | Pemilik space |
 | `PUT /provider/spaces/:id/pause` `{is_paused}` | Pemilik space. Berhenti menerima booking baru, terpisah dari persetujuan admin. Booking yang sudah ada tetap berjalan |
 | `GET /admin/spaces?q=&status=&page=` | Admin. 20 per halaman, jumlahnya di `X-Total-Count`. `status`: `pending`, `live`, `paused`, `hidden` (pemilik nonaktif), `down` (diturunkan) |
@@ -247,6 +249,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 
 | Endpoint | Akses |
 | :--- | :--- |
+| `POST /auth/session/renew` (memperpanjang sesi yang masih berlaku) | `superadmin` |
 | `POST /auth/otp/send` `{channel}`, `POST /auth/otp/verify` `{channel, code}` | Semua user login. `channel`: `email` atau `whatsapp`. Kode 6 digit berlaku 5 menit, jeda kirim ulang 60 detik, 5 kode per jam, 5 kali salah |
 | `POST /kyc/files` (multipart, field `file`) | Semua user login. JPG, PNG, atau WebP, maksimal 10 MB. Membalas `{name}` |
 | `GET /kyc/files/:name` | Pemilik foto dan admin yang boleh memeriksanya |
@@ -261,7 +264,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 
 | `POST /bookings/calculate` `{space_id, room_id, start_time, end_time, voucher_code}` | Publik. Rincian harga tanpa membuat booking |
 | `POST /vouchers/validate` `{code, space_id, subtotal_amount}` | Customer. Kode error: `VOUCHER_INVALID`, `VOUCHER_EXPIRED`, `VOUCHER_USED_UP`, `VOUCHER_MINIMUM`, `VOUCHER_ZERO` |
-| `POST /bookings/:id/reschedule` `{start_time}` | Penyewa booking. `400 RESCHEDULE_TOO_LATE`, `400 RESCHEDULE_LIMIT`, `409 SLOT_TAKEN` |
+| `POST /bookings/:id/reschedule` `{start_time}` | Penyewa booking. Tetap bisa saat space-nya dijeda pemiliknya. `400 RESCHEDULE_TOO_LATE`, `400 RESCHEDULE_LIMIT`, `409 SLOT_TAKEN` |
 | `POST /bookings/:id/cancel` `{reason, refund_amount}` (opsional). `refund_amount` adalah angka yang disetujui customer; kalau sudah berbeda dijawab `409 BOOKING_CHANGED` | Penyewa booking |
 | `GET /bookings` (sama dengan `/bookings/me`), `GET /bookings/:id` | Penyewa booking; selain itu `404`. `host_contact` terisi hanya kalau lunas dan belum selesai |
 | `GET /bookings/:id/payment` | Penyewa booking; selain itu `404`. Alamat pembayaran yang sama seperti saat booking dibuat. `409 PAYMENT_CLOSED` kalau sudah dibayar, batal, atau lewat batas waktu |
@@ -281,13 +284,14 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `GET /rooms/:id/calendar.ics?token=` | Publik dengan token; token salah dijawab `404` |
 | `GET /bookings/:id/receipt?lang=` | PDF. Penyewa booking itu dan admin; selain itu `404`. Belum dibayar: `409` |
 | `GET`, `POST /admin/vouchers`, `PATCH`, `DELETE /admin/vouchers/:id` | Admin |
-| `GET`, `PUT /admin/commission-tiers` `{currency, tiers: [{min_monthly_revenue, commission_rate}]}` | Admin. Mengganti semua tier satu mata uang |
+| `GET`, `PUT /admin/commission-tiers` `{currency, tiers: [{min_monthly_revenue, commission_rate}]}` | Admin membaca, hanya `superadmin` yang mengubah (`403`). Mengganti semua tier satu mata uang |
 | `GET /admin/reports/finance?month=&year=&format=&lang=` | Admin. `format`: kosong (JSON), `csv`, atau `pdf` |
 | `GET`, `POST /owner/vouchers`, `PATCH`, `DELETE /owner/vouchers/:id` | Space owner, hanya voucher miliknya |
 | `GET /owner/vouchers/platform`, `PUT`, `DELETE /owner/vouchers/platform/:id` | Space owner. Mengaktifkan atau mematikan voucher platform di space-nya |
 | `GET /owner/reports/finance?month=&year=&format=&lang=` | Space owner, hanya transaksinya sendiri |
 
 | `GET`, `POST /owner/payouts` `{amount, currency}` | Space owner. `400 PAYOUT_BALANCE`, `400 PAYOUT_BANK_MISSING`, `403 PAYOUT_KYC` |
+| `POST /cancellations/:id/respond` `{action, reason}`. `action`: `approve` atau `reject`; `reason` (5 sampai 500 karakter) wajib saat menolak, tersimpan di `response_note` dan dikirim ke pihak lain | Pihak yang gilirannya menjawab: penyewa, pemilik saat booking dibuat, atau admin |
 | `GET /admin/payouts?status=`, `PATCH /admin/payouts/:id` `{status, admin_note}` | Admin, selain itu `404`. `REJECTED` wajib bercatatan; status akhir dijawab `409 PAYOUT_FINAL` |
 | `GET /owner/analytics`, `GET /admin/analytics` | Space owner (miliknya sendiri); admin, selain itu `404` |
 | `GET /admin/logs?service=&level=&q=&date=&limit=` | Admin, selain itu `404`. `service`: `all` (bawaan), `api-gateway`, `auth-service`, `space-service`, `booking-service`; `level`: `ERROR` (bawaan), `WARN`, `INFO`, `ALL`; `limit` bawaan 100, maksimal 500. Method lain dijawab `405` |
@@ -430,6 +434,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `ticket_messages` (`id`, `ticket_id`, `sender_id` [NULL untuk tamu], `sender_role`, `body`, `created_at`)
 * **`space_db`**:
   * `space_categories` (`id`, `slug`, `name`, `icon`, `is_highlighted`, `is_active`, `display_order`, `created_at`, `updated_at`): sumber tunggal kategori. `rooms.category` merujuk `slug`, jadi slug tidak pernah berubah. `other` (Lainnya) selalu aktif dan selalu terakhir
+  * `space_moderations` (`space_id`, `admin_id`, `is_active`, `reason`, `created_at`): riwayat persetujuan dan penurunan space oleh admin.
   * `spaces` (`id`, `provider_id`, `host_display_name` [opsional], `contact_phone` [opsional], `category_id`, `title`, `slug`, `description`, `area_sqm`, `max_capacity`, `price_per_hour`, `min_duration_hours`, `buffer_minutes` (jeda antar booking, 0-240), `reschedule_deadline_days`, `cancel_free_days_before`, `late_cancel_penalty_percent`, `location_city` (nama kota untuk kartu dan filter, diturunkan dari `regency_district`), `address` (jalan dan nomor), `country` (`ID`, `AU`, `JP`), `province_state`, `regency_district`, `subdistrict` (kecamatan, hanya `ID`), `postal_code`, `po_box`, `timezone` (harus sesuai negaranya), `latitude`, `longitude`, `google_maps_url`, `avg_rating` dan `review_count` (salinan ringkas dari `space_reviews`), `checkin_code` [UNIQUE], `staff_pin_hash` [bcrypt, NULL = portal staf nonaktif], `staff_pin_updated_at`, `staff_pin_attempts` dan `staff_pin_window_at` [batas tebakan], `is_active`, `created_at`)
   * `space_reviews` (`id`, `booking_id` [UNIQUE, ID di `booking_db`], `space_id`, `room_id`, `user_id`, `rating` [smallint, 1 sampai 5], `comment`, `photo_urls` [maksimal 3], `owner_reply`, `owner_replied_at`, `created_at`, `updated_at`)
   * `rooms` (`id`, `space_id`, `name`, `category` [slug kategori], `description`, `area_sqm`, `capacity`, `price_per_hour`, `min_duration_hours`, `duration_step_hours`, `buffer_minutes`, `ical_feed_token` [UNIQUE], `is_active`, waktu). Room default memakai ID yang sama dengan space-nya.

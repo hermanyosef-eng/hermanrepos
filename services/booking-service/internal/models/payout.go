@@ -19,6 +19,7 @@ const (
 var (
 	ErrPayoutBalance = errors.New("nominal melebihi saldo")
 	ErrPayoutFinal   = errors.New("status payout tidak bisa diubah lagi")
+	ErrPayoutOwn     = errors.New("payout sendiri harus diputuskan admin lain")
 )
 
 // payoutMoves berisi perpindahan status yang diizinkan. PAID dan REJECTED sudah final.
@@ -118,8 +119,12 @@ func (d *PayoutDecision) Normalize() []string {
 	return errs
 }
 
-// Decide memindahkan status dan dompet sekaligus. Penolakan mengembalikan nominalnya ke saldo owner.
-func (p Payout) Decide(w Wallet, status string) (Wallet, error) {
+// Decide memindahkan status dan dompet sekaligus. Penolakan mengembalikan nominalnya ke saldo owner. Admin tidak bisa memutuskan
+// penarikannya sendiri, termasuk superadmin.
+func (p Payout) Decide(w Wallet, status, adminID string) (Wallet, error) {
+	if strings.EqualFold(p.OwnerID, adminID) {
+		return w, ErrPayoutOwn
+	}
 	for _, next := range payoutMoves[p.Status] {
 		if next != status {
 			continue

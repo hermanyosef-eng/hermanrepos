@@ -298,7 +298,8 @@ ALTER TABLE spaces ADD COLUMN IF NOT EXISTS host_display_name varchar(100);
 -- Nomor telepon khusus lokasi ini, hanya untuk customer yang booking-nya sudah dibayar. NULL berarti memakai kontak brand di akun pemiliknya.
 ALTER TABLE spaces ADD COLUMN IF NOT EXISTS contact_phone varchar(32);
 
--- Check-in lewat web. checkin_code ada di URL QR poster dan portal staf; bukan rahasia, karena posternya ditempel di lokasi.
+-- Check-in lewat web. checkin_code ada di URL QR poster; bukan rahasia, karena posternya ditempel di lokasi. Portal staf memakai staff_code
+-- sendiri, supaya orang yang melihat poster tidak bisa mengunci PIN staf dengan sengaja salah menebak.
 -- staff_pin_hash NULL berarti portal staf nonaktif. Dua kolom terakhir membatasi tebakan PIN per space.
 ALTER TABLE spaces
     ADD COLUMN IF NOT EXISTS checkin_code         varchar(64) NOT NULL UNIQUE DEFAULT left(replace(gen_random_uuid()::text, '-', ''), 12),
@@ -311,3 +312,17 @@ ALTER TABLE spaces
 ALTER TABLE spaces
     ADD COLUMN IF NOT EXISTS paused_at       timestamptz,
     ADD COLUMN IF NOT EXISTS takedown_reason text;
+
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS staff_code varchar(64) NOT NULL UNIQUE DEFAULT replace(gen_random_uuid()::text, '-', '');
+
+-- Riwayat persetujuan dan penurunan space. takedown_reason hanya berisi alasan yang sedang berlaku. admin_id tanpa foreign key karena
+-- tabel users ada di auth_db.
+CREATE TABLE IF NOT EXISTS space_moderations (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    space_id   uuid        NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
+    admin_id   uuid        NOT NULL,
+    is_active  boolean     NOT NULL,
+    reason     text        NOT NULL DEFAULT '',
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS space_moderations_space_idx ON space_moderations (space_id, created_at DESC);

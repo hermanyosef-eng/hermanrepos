@@ -6,21 +6,13 @@ import (
 	"lockinspace/booking-service/internal/models"
 )
 
-func spaceIDs(spaces []models.SpaceSummary) []string {
-	ids := make([]string, len(spaces))
-	for i, sp := range spaces {
-		ids[i] = sp.ID
-	}
-	return ids
-}
-
 func (s *Bookings) Analytics(ctx context.Context, ownerID string) (models.Analytics, error) {
 	out := models.Analytics{Spaces: []models.SpaceAnalytics{}}
 	spaces, err := s.spacesByOwner(ctx, ownerID)
 	if err != nil {
 		return out, err
 	}
-	stats, err := s.repo.Stats(ctx, spaceIDs(spaces))
+	stats, err := s.repo.Stats(ctx, ownerID)
 	if err != nil {
 		return out, err
 	}
@@ -28,6 +20,8 @@ func (s *Bookings) Analytics(ctx context.Context, ownerID string) (models.Analyt
 		st := stats[sp.ID]
 		out.Spaces = append(out.Spaces, models.SpaceAnalytics{SpaceID: sp.ID, Title: sp.Title, Slug: sp.Slug, Views: sp.Views, SpaceStats: st})
 		out.TotalViews += sp.Views
+	}
+	for _, st := range stats { // Termasuk booking di space yang sekarang milik orang lain.
 		out.TotalBookings += st.TotalBookings
 		out.ActiveBookings += st.ActiveBookings
 		out.PendingCancellations += st.PendingCancellations

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { VoucherManager } from "@/components/VoucherManager";
+import { isSuperadmin } from "@/lib/roles";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { CommissionTiers } from "./CommissionTiers";
 
@@ -18,7 +19,7 @@ export function VouchersAdmin() {
         </div>
         <VoucherManager path="/admin/vouchers" />
       </section>
-      <CommissionTiers />
+      <CommissionTiers editable={isSuperadmin(session.user.role)} />
     </div>
   );
 }

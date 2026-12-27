@@ -55,6 +55,7 @@ func TestBookingPerRoom(t *testing.T) {
 	assert.Equal(t, []int{10, 8}, []int{free(a), free(b)})
 
 	// Dua request bersamaan untuk room yang sama: tepat satu yang menang.
+	settle(t, customer, other)
 	for hour := 16; hour < 20; hour++ {
 		var wg sync.WaitGroup
 		statuses, errs := make([]int, 2), make([]error, 2)
@@ -67,6 +68,7 @@ func TestBookingPerRoom(t *testing.T) {
 		require.NoError(t, errs[0])
 		require.NoError(t, errs[1])
 		assert.ElementsMatch(t, []int{http.StatusCreated, http.StatusConflict}, statuses)
+		settle(t, customer, other)
 	}
 }
 

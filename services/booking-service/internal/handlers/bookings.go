@@ -22,6 +22,8 @@ import (
 
 var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
 
+var keyRe = regexp.MustCompile(`^[A-Za-z0-9-]{16,64}$`)
+
 type Handler struct {
 	svc    *services.Bookings
 	locale string         // bahasa dokumen kalau ?lang= kosong
@@ -99,6 +101,10 @@ func (h *Handler) create(c *gin.Context) {
 	if !ok {
 		return
 	}
+	if o.Key = c.GetHeader("Idempotency-Key"); o.Key != "" && !keyRe.MatchString(o.Key) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "Idempotency-Key harus 16 sampai 64 huruf, angka, atau tanda hubung")
+		return
+	}
 	out, err := h.svc.Create(c, middleware.UserID(c), o)
 	if err != nil {
 		failFinance(c, err)
@@ -142,6 +148,14 @@ func failBooking(c *gin.Context, err error) {
 		response.Fail(c, http.StatusForbidden, "ACCOUNT_INACTIVE", "Akun ini dinonaktifkan, jadi tidak bisa membuat booking baru")
 	case errors.Is(err, repository.ErrOverlap):
 		response.Fail(c, http.StatusConflict, "SLOT_TAKEN", "Jam ini sudah dibooking orang lain. Pilih jam lain.")
+	case errors.Is(err, repository.ErrUnpaid):
+		response.Fail(c, http.StatusConflict, "TOO_MANY_UNPAID", "Masih ada 3 booking yang belum dibayar. Bayar dulu, atau tunggu sampai batas waktunya lewat.")
+	case errors.Is(err, services.ErrStillCreating):
+		response.Fail(c, http.StatusConflict, "BOOKING_IN_PROGRESS", "Booking ini masih diproses. Coba lagi sebentar lagi.")
+	case errors.Is(err, services.ErrKeyReused):
+		response.Fail(c, http.StatusConflict, "IDEMPOTENCY_CONFLICT", "Kunci permintaan ini sudah dipakai untuk booking lain")
+	case errors.Is(err, services.ErrPaymentClosed):
+		response.Fail(c, http.StatusConflict, "PAYMENT_CLOSED", "Booking ini tidak bisa dibayar lagi")
 	default:
 		response.Internal(c, err)
 	}

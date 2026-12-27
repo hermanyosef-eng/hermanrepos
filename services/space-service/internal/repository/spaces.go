@@ -44,8 +44,11 @@ func translate(err error) error {
 // rating dibulatkan seperti yang dilihat pengunjung, supaya filter dan urutannya cocok dengan angka di kartu.
 const rating = `round(s.avg_rating, 1)`
 
-// available: disetujui admin, tidak dijeda, dan pemiliknya tidak nonaktif.
-const available = `(s.is_active AND s.paused_at IS NULL AND NOT EXISTS (SELECT 1 FROM inactive_users u WHERE u.user_id = s.provider_id))`
+// serving: disetujui admin dan pemiliknya tidak nonaktif, jadi booking yang sudah ada tetap dilayani walau space-nya dijeda.
+const serving = `(s.is_active AND NOT EXISTS (SELECT 1 FROM inactive_users u WHERE u.user_id = s.provider_id))`
+
+// available: menerima booking baru.
+const available = `(s.paused_at IS NULL AND ` + serving + `)`
 
 const selectSpace = `
 	SELECT s.id::text, s.provider_id::text, s.category_id::text, c.name, c.slug, s.title, s.slug, s.description,
@@ -69,7 +72,7 @@ const selectSpace = `
 	                 'created_at', r.created_at, 'updated_at', r.updated_at) ORDER BY r.created_at, r.id)
 	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]'),
 	       ` + rating + `::float8, s.review_count, COALESCE(s.host_display_name, ''), COALESCE(s.contact_phone, ''),
-	       s.paused_at IS NOT NULL, COALESCE(s.takedown_reason, '')
+	       s.paused_at IS NOT NULL, COALESCE(s.takedown_reason, ''), ` + serving + `
 	FROM spaces s JOIN space_categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
@@ -79,7 +82,7 @@ func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
 		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox,
 		&s.RescheduleDeadlineDays, &s.CancelFreeDaysBefore, &s.LateCancelPenaltyPercent, &s.Rooms, &s.AvgRating, &s.ReviewCount, &s.HostDisplayName, &s.ContactPhone,
-		&s.IsPaused, &s.TakedownReason)
+		&s.IsPaused, &s.TakedownReason, &s.IsServing)
 	s.Currency = models.Currency(s.Country)
 	return s, err
 }
@@ -351,10 +354,17 @@ func (r *Repo) BySlug(ctx context.Context, slug string) (models.Space, error) {
 	return r.one(ctx, `WHERE s.slug = $1`, slug)
 }
 
-// SetActive menyetujui atau menurunkan space. reason hanya tersimpan selama space-nya diturunkan.
-func (r *Repo) SetActive(ctx context.Context, id string, active bool, reason string) (ownerID, title string, err error) {
-	err = r.pool.QueryRow(ctx, `UPDATE spaces SET is_active = $2, takedown_reason = CASE WHEN $2 THEN NULL ELSE $3 END,
-		approved_at = COALESCE(approved_at, CASE WHEN $2 THEN now() END) WHERE id = $1 RETURNING provider_id::text, title`, id, active, reason).Scan(&ownerID, &title)
+// SetActive menyetujui atau menurunkan space, dan mencatat admin serta alasannya di space_moderations. Alasan di space-nya sendiri
+// hanya tersimpan selama space itu diturunkan.
+func (r *Repo) SetActive(ctx context.Context, id, adminID string, active bool, reason string) (ownerID, title string, err error) {
+	err = r.pool.QueryRow(ctx, `
+		WITH changed AS (
+			UPDATE spaces SET is_active = $2, takedown_reason = CASE WHEN $2 THEN NULL ELSE $3::text END,
+				approved_at = COALESCE(approved_at, CASE WHEN $2 THEN now() END) WHERE id = $1 RETURNING id, provider_id, title
+		), logged AS (
+			INSERT INTO space_moderations (space_id, admin_id, is_active, reason) SELECT id, $4::uuid, $2, CASE WHEN $2 THEN '' ELSE $3::text END FROM changed
+		)
+		SELECT provider_id::text, title FROM changed`, id, active, reason, adminID).Scan(&ownerID, &title)
 	return ownerID, title, translate(err)
 }
 

@@ -68,8 +68,8 @@ func TestRefundDisetujuiMenambahSaldoCustomerSaja(t *testing.T) {
 	}{{"c1", "b1", 160_000}, {"c2", "b2", 75_500}} {
 		store.On("Cancellation", x.id).Return(pendingOwner(x.id, paid(x.booking, x.price)), nil)
 		store.On("MarkRefundCredited", x.id).Return(true, nil)
-		store.On("Resolve", models.RoleSpaceowner, "owner", true).Return(nil)
-		_, err := s.Respond(t.Context(), spaceOwner, x.id, true)
+		store.On("Resolve", models.RoleSpaceowner, "owner", true, "").Return(nil)
+		_, err := s.Respond(t.Context(), spaceOwner, x.id, true, "")
 		require.NoError(t, err)
 		var refund any
 		for range 2 { // email persetujuan dan event refund, urutannya bebas
@@ -87,8 +87,8 @@ func TestPembatalanDitolakTidakMenambahSaldo(t *testing.T) {
 	l := newLedger()
 	s, store, b := newService(t, world{refund: l.receive})
 	store.On("Cancellation", "c1").Return(pendingOwner("c1", paid("b1", 160_000)), nil)
-	store.On("Resolve", models.RoleSpaceowner, "owner", false).Return(nil)
-	_, err := s.Respond(t.Context(), spaceOwner, "c1", false)
+	store.On("Resolve", models.RoleSpaceowner, "owner", false, "Sudah disiapkan").Return(nil)
+	_, err := s.Respond(t.Context(), spaceOwner, "c1", false, "Sudah disiapkan")
 	require.NoError(t, err)
 	assert.Equal(t, events.NotificationSend, b.next(t).event)
 	b.none(t)
@@ -100,8 +100,8 @@ func TestRefundDiulangSaatAuthServiceMati(t *testing.T) {
 	l.down = true
 	s, store, b := newService(t, world{refund: l.receive})
 	store.On("Cancellation", "c1").Return(pendingOwner("c1", paid("b1", 160_000)), nil)
-	store.On("Resolve", models.RoleSpaceowner, "owner", true).Return(nil)
-	_, err := s.Respond(t.Context(), spaceOwner, "c1", true)
+	store.On("Resolve", models.RoleSpaceowner, "owner", true, "").Return(nil)
+	_, err := s.Respond(t.Context(), spaceOwner, "c1", true, "")
 	require.NoError(t, err, "pembatalan tetap berlaku walau saldo belum bertambah")
 	assert.Equal(t, events.NotificationSend, b.next(t).event)
 	b.none(t)

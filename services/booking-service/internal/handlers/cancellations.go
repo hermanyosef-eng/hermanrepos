@@ -70,13 +70,21 @@ func (h *Handler) requestCancel(c *gin.Context) {
 func (h *Handler) respondCancel(c *gin.Context) {
 	var in struct {
 		Action string `json:"action" binding:"max=20"`
+		Reason string `json:"reason" binding:"max=5000"` // wajib saat menolak
 	}
 	if err := c.ShouldBindJSON(&in); err != nil || (in.Action != "approve" && in.Action != "reject") {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "action harus approve atau reject")
 		return
 	}
-	approve := in.Action == "approve"
-	out, err := h.svc.Respond(c, actor(c), c.Param("id"), approve)
+	approve, note := in.Action == "approve", ""
+	if !approve {
+		var ok bool
+		if note, ok = models.CleanReason(in.Reason); !ok {
+			response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Alasan harus 5 sampai 500 karakter")
+			return
+		}
+	}
+	out, err := h.svc.Respond(c, actor(c), c.Param("id"), approve, note)
 	if err != nil {
 		failCancellation(c, err)
 		return

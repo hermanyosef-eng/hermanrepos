@@ -50,12 +50,16 @@ func TestWallet(t *testing.T) {
 	_, err := w.Withdraw(1)
 	assert.ErrorIs(t, err, ErrPayoutBalance)
 	for status, ok := range map[string]bool{PayoutPending: true, PayoutProcessing: true, PayoutPaid: false, PayoutRejected: false} {
-		got, err := Payout{Amount: 30, Status: status}.Decide(w, PayoutRejected)
+		got, err := Payout{Amount: 30, Status: status}.Decide(w, PayoutRejected, "admin")
 		assert.Equal(t, ok, err == nil, status)
 		if ok {
 			assert.Equal(t, int64(100), got.Withdrawn)
 		}
 	}
-	_, err = Payout{Status: PayoutProcessing}.Decide(w, PayoutPending)
+	_, err = Payout{Status: PayoutProcessing}.Decide(w, PayoutPending, "admin")
 	assert.ErrorIs(t, err, ErrPayoutFinal)
+	for _, status := range []string{PayoutPaid, PayoutRejected} {
+		_, err = Payout{Status: PayoutPending, OwnerID: "admin"}.Decide(w, status, "ADMIN")
+		assert.ErrorIs(t, err, ErrPayoutOwn)
+	}
 }

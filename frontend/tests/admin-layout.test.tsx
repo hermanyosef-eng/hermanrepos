@@ -64,14 +64,14 @@ test("halaman admin memakai sidebar, tanpa navbar dan footer publik", async () =
   expect(screen.queryByRole("navigation", { name: MESSAGES.id.nav.main })).not.toBeInTheDocument();
 });
 
-test("co-admin melihat labelnya dan menu undangan, lalu keluar tanpa dialihkan ke login admin", async () => {
+test("co-admin melihat labelnya tanpa menu undangan, lalu keluar tanpa dialihkan ke login admin", async () => {
   goTo("/admin");
   login("co_admin");
   stubApi({ ...ADMIN_API, "POST /auth/logout": null });
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, pathname: "/admin", protocol: "http:", assign });
   render(admin);
-  expect(within(await sidebar()).getByRole("link", { name: "Undangan co-admin" })).toBeInTheDocument();
+  expect(within(await sidebar()).queryByRole("link", { name: "Undangan co-admin" })).not.toBeInTheDocument();
   expect(screen.getByRole("complementary")).toHaveTextContent("Co-Admin");
   fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
   await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
@@ -101,7 +101,7 @@ test("sesi admin yang berakhir di tengah jalan diarahkan ke login admin tanpa me
 });
 
 test("undangan co-admin dikirim dan form dikosongkan", async () => {
-  login("co_admin");
+  login("superadmin");
   const api = stubApi({ "POST /admin/invitations": {} });
   render(<InviteAdmin />);
   const email = await screen.findByLabelText("Email");

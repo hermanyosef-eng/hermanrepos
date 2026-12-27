@@ -320,6 +320,8 @@
     "pay": "Lanjutkan pembayaran",
     "payAria": "Lanjutkan pembayaran {space}",
     "payUntil": "Bayar sebelum <time></time>, atau slotnya dilepas.",
+    "payLeft": "Sisa <time></time>",
+    "declineReason": "Alasan ditolak: {reason}",
     "payExpired": "Waktu bayarnya sudah habis dan slotnya dilepas.",
     "againAria": "Booking lagi {space}",
     "cancelAPPROVED": "Pembatalan disetujui. Pembayarannya kembali ke saldomu.",
@@ -357,6 +359,8 @@
     "feeKept": "Biaya admin {amount} tidak dikembalikan.",
     "approveNote": "Booking dibatalkan dan slotnya terbuka untuk orang lain. Ini tidak bisa diurungkan.",
     "declineNote": "Tidak ada uang yang dikembalikan, dan booking tetap berjalan sesuai jadwal.",
+    "declineReason": "Alasan penolakan",
+    "declineReasonHint": "Alasan ini dilihat pihak yang meminta dan dikirim lewat email.",
     "approved": "Pembatalan {space} disetujui. Booking sudah dibatalkan.",
     "declined": "Pembatalan {space} ditolak. Booking tetap berlaku.",
     "open": "Batalkan booking",
@@ -635,6 +639,11 @@
     "pause": "Jeda",
     "pauseOf": "Jeda {title}",
     "pauseHint": "Berhenti menerima booking baru sementara waktu",
+    "pauseTitle": "Jeda {title}?",
+    "pauseBody": "Space ini hilang dari pencarian dan tidak menerima booking baru sampai kamu membukanya lagi.",
+    "pauseActive": "{count, plural, =0 {Tidak ada booking yang masih harus dilayani.} other {# booking yang sudah dibayar tetap berjalan dan harus kamu layani.}}",
+    "pauseExisting": "Booking yang sudah dibayar tetap berjalan.",
+    "pauseConfirm": "Jeda space",
     "resume": "Buka lagi",
     "resumeOf": "Buka lagi {title}",
     "pausedNote": "Tidak tampil di pencarian dan tidak menerima booking baru. Booking yang sudah ada tetap berjalan.",
@@ -1082,7 +1091,11 @@
     "STAFF_PIN_WRONG": "PIN salah. Coba lagi.",
     "STAFF_PIN_LOCKED": "PIN terlalu sering salah. Coba lagi 15 menit lagi, atau minta pemilik space mengganti PIN.",
     "STAFF_SESSION": "Sesi staf sudah berakhir. Masukkan PIN lagi.",
-    "RESET_EXPIRED": "Link ini sudah dipakai atau kedaluwarsa. Minta link baru."
+    "RESET_EXPIRED": "Link ini sudah dipakai atau kedaluwarsa. Minta link baru.",
+    "PAYOUT_OWN": "Penarikanmu sendiri harus diputuskan admin lain.",
+    "TOO_MANY_UNPAID": "Masih ada 3 booking yang belum kamu bayar. Bayar dulu di Booking saya, atau tunggu sampai batas waktunya lewat.",
+    "BOOKING_IN_PROGRESS": "Booking ini masih diproses. Coba lagi sebentar lagi.",
+    "IDEMPOTENCY_CONFLICT": "Permintaan ini sudah dipakai untuk booking lain. Muat ulang halaman, lalu coba lagi."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1505,6 +1518,7 @@
   "tiers": {
     "title": "Tier komisi",
     "intro": "Komisi ditentukan dari pendapatan owner selama 30 hari terakhir. Perubahan hanya berlaku untuk booking baru.",
+    "readOnly": "Hanya superadmin yang bisa mengubah tier ini.",
     "formLabel": "Tier komisi {currency}",
     "from": "Pendapatan mulai ({symbol})",
     "rate": "Komisi (%)",
@@ -1638,7 +1652,8 @@
     "confirmREJECTED": "{amount} dikembalikan ke saldo {name}. Status ini tidak bisa diubah lagi.",
     "savedPROCESSING": "Payout {name} sedang diproses.",
     "savedPAID": "Payout {amount} untuk {name} ditandai sudah dibayar.",
-    "savedREJECTED": "Payout ditolak. {amount} kembali ke saldo {name}."
+    "savedREJECTED": "Payout ditolak. {amount} kembali ke saldo {name}.",
+    "own": "Ini penarikanmu sendiri, jadi harus diputuskan admin lain."
   },
   "analytics": {
     "loading": "Memuat analitik…",

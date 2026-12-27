@@ -5,13 +5,13 @@ import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { Success } from "@/components/Success";
 import { api } from "@/lib/api";
-import { canInviteAdmin } from "@/lib/roles";
+import { isSuperadmin } from "@/lib/roles";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { useSubmit } from "@/lib/useSubmit";
 
 export function InviteAdmin() {
   const session = useAdminSession();
-  return session && canInviteAdmin(session.user.role) ? <InviteAdminForm /> : null;
+  return session && isSuperadmin(session.user.role) ? <InviteAdminForm /> : null;
 }
 
 function InviteAdminForm() {

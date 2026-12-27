@@ -96,7 +96,7 @@ func (r *Bookings) DecidePayout(ctx context.Context, id, adminID string, d model
 		if err != nil {
 			return err
 		}
-		if w, err = p.Decide(w, d.Status); err != nil {
+		if w, err = p.Decide(w, d.Status, adminID); err != nil {
 			return err
 		}
 		if err := saveWallet(ctx, tx, p.OwnerID, p.Currency, w); err != nil {

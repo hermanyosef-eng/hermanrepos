@@ -75,10 +75,19 @@ test("booking yang belum dibayar bisa dilanjutkan, selama slotnya masih ditahan"
   render(<MyBookings />);
   const button = await screen.findByRole("button", { name: "Lanjutkan pembayaran Ruang Gema" });
   expect(button.closest("li")).toHaveTextContent(/Bayar sebelum .+, atau slotnya dilepas\./);
+  expect(screen.getByRole("timer")).toHaveTextContent(/^Sisa (10:00|09:5\d)$/);
   expect(screen.queryByRole("button", { name: "Lanjutkan pembayaran Terlambat" })).not.toBeInTheDocument();
   expect(screen.getByText("Waktu bayarnya sudah habis dan slotnya dilepas.")).toBeInTheDocument();
   fireEvent.click(button);
   await waitFor(() => expect(assign).toHaveBeenCalledWith("http://pay.test/checkout/PAY-1"));
+});
+
+test("tombol bayar hilang saat hitung mundurnya habis", async () => {
+  serve({ "GET /bookings/me": list({ status: "PENDING_PAYMENT", invoice_number: null, cancel_quote: null, can_reschedule: false, payable_until: new Date(Date.now() + 1500).toISOString() }) });
+  render(<MyBookings />);
+  expect(await screen.findByRole("button", { name: "Lanjutkan pembayaran Ruang Gema" })).toBeInTheDocument();
+  expect(await screen.findByText("Waktu bayarnya sudah habis dan slotnya dilepas.", undefined, { timeout: 4000 })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Lanjutkan pembayaran Ruang Gema" })).not.toBeInTheDocument();
 });
 
 test("aksi tambahan ada di balik Lainnya", async () => {

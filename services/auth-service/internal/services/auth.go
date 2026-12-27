@@ -43,6 +43,8 @@ type Claims struct {
 	// Hanya diisi di token OAuth. Challenge adalah hash rahasia milik browser yang memulai login.
 	Provider  string `json:"provider,omitempty"`
 	Challenge string `json:"challenge,omitempty"`
+	// LoginAt (detik Unix) tidak berubah saat sesi diperpanjang, jadi satu login tetap punya batas umur. Lihat Renew.
+	LoginAt int64 `json:"login_at,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -157,6 +159,31 @@ func (a *Auth) Refresh(ctx context.Context, token string) (Session, error) {
 	return a.session(u)
 }
 
+// Renew memperpanjang access token superadmin yang sedang bekerja, supaya penjaga sistem tidak keluar sendiri di tengah pekerjaan.
+// Paling lama RefreshTTL sejak login; setelah itu, dan setelah logout atau ganti password, harus login lagi.
+func (a *Auth) Renew(ctx context.Context, token string) (Session, error) {
+	u, cl, err := a.userFromToken(ctx, token, typeAccess)
+	if err != nil {
+		return Session{}, err
+	}
+	if cl.Role != u.Role || issuedBeforePasswordChange(cl, u) {
+		return Session{}, ErrInvalidToken
+	}
+	if u.Role != models.RoleSuperadmin {
+		return Session{}, ErrNotAllowed
+	}
+	login := cl.LoginAt
+	if login == 0 && cl.IssuedAt != nil { // Token dari sebelum ada LoginAt.
+		login = cl.IssuedAt.Unix()
+	}
+	ttl := min(a.cfg.AccessTTL, time.Until(time.Unix(login, 0).Add(a.cfg.RefreshTTL)))
+	if ttl <= 0 {
+		return Session{}, ErrInvalidToken
+	}
+	access, err := a.signSince(u, typeAccess, ttl, login)
+	return Session{AccessToken: access, ExpiresIn: int(ttl.Seconds()), User: u}, err
+}
+
 func issuedBeforePasswordChange(cl Claims, u models.User) bool {
 	t := u.PasswordChangedAt
 	// Waktu terbit token hanya sampai detik, jadi pembandingnya dibulatkan juga.
@@ -215,12 +242,16 @@ func (a *Auth) session(u models.User) (Session, error) {
 }
 
 func (a *Auth) sign(u models.User, typ string, ttl time.Duration) (string, error) {
+	return a.signSince(u, typ, ttl, time.Now().Unix())
+}
+
+func (a *Auth) signSince(u models.User, typ string, ttl time.Duration, login int64) (string, error) {
 	now := time.Now()
 	email := ""
 	if typ == typeVerify {
 		email = u.Email
 	}
-	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Email: email,
+	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Email: email, LoginAt: login,
 		RegisteredClaims: jwt.RegisteredClaims{
 			// ID membuat dua token yang terbit di detik yang sama tetap berbeda, jadi mencabut satu tidak mencabut yang lain.
 			ID: rand.Text(), Subject: u.ID, IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),

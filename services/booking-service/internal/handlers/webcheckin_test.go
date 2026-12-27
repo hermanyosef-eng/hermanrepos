@@ -67,10 +67,10 @@ func newDesk(t *testing.T, bookings ...models.Booking) *desk {
 		switch r.URL.Path {
 		case "/internal/users":
 			data = []map[string]any{{"id": "customer", "name": "Sari Rahasia", "public_name": "Sari R.", "contact_phone": "+628111"}}
-		case "/internal/checkin/" + deskCode:
-		case "/internal/checkin/" + deskOther:
+		case "/internal/checkin/" + deskCode, "/internal/staff-checkin/" + deskCode:
+		case "/internal/checkin/" + deskOther, "/internal/staff-checkin/" + deskOther:
 			space["id"] = thirdID
-		case "/internal/checkin/" + deskCode + "/verify-pin":
+		case "/internal/staff-checkin/" + deskCode + "/verify-pin":
 			var in struct{ PIN string }
 			_ = json.NewDecoder(r.Body).Decode(&in)
 			switch {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, toApiError, type ApiError } from "./api";
 import { dateIn, hoursOn } from "./hours";
@@ -9,6 +9,9 @@ import type { Price, Room, SlotOption, Space } from "./types";
 import { useSession } from "./useSession";
 
 const MAX_DURATION = 72; // Sama dengan MaxDurationHours di booking-service.
+
+/** Kunci satu permintaan booking. crypto.randomUUID tidak dipakai karena hanya ada di halaman https. */
+const newKey = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
 
 const isVoucherError = (err: ApiError) => err.code.startsWith("VOUCHER_");
 
@@ -37,6 +40,9 @@ export function useBooking(space: Space, returnTo: string) {
     setEarliest(week[0]);
     setDate(week.find((d) => hoursOn(space.operating_hours, d)) ?? week[0]);
   }, [space.timezone, space.operating_hours]);
+
+  // Pilihan yang sama dikirim ulang dengan kunci yang sama, misalnya setelah koneksi putus, jadi tidak menjadi dua booking.
+  const request = useRef({ selection: "", id: "" });
 
   // Harga selalu dihitung backend: diskon, biaya admin, dan pajaknya tidak pernah ditebak di sini.
   const key = slot && [room.id, slot.start_time, slot.end_time, voucher].join("|");
@@ -68,7 +74,7 @@ export function useBooking(space: Space, returnTo: string) {
   }
 
   async function book() {
-    if (!slot) return;
+    if (!slot || !key) return;
     if (!session) {
       // Room yang dipilih tetap terpilih setelah masuk.
       const back = space.rooms.length > 1 ? `${returnTo}?room=${room.id}` : returnTo;
@@ -76,16 +82,21 @@ export function useBooking(space: Space, returnTo: string) {
       return;
     }
     setSending(true);
+    if (request.current.selection !== key) request.current = { selection: key, id: newKey() };
     setError(null);
     try {
       const res = await api<{ payment_url: string }>("/bookings", {
         method: "POST",
+        headers: { "Idempotency-Key": request.current.id },
         body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher },
       });
       window.location.assign(res.payment_url);
     } catch (err) {
       const apiErr = toApiError(err);
       setSending(false);
+      const waiting = apiErr.code === "BOOKING_IN_PROGRESS";
+      // Ditolak backend, jadi percobaan berikutnya adalah permintaan baru.
+      if (apiErr.status >= 400 && apiErr.status < 500 && !waiting) request.current = { selection: "", id: "" };
       if (isVoucherError(apiErr)) {
         // Kuotanya habis atau masanya lewat sejak harga dihitung. Slotnya sendiri masih kosong.
         setVoucherError(apiErr);
@@ -93,6 +104,7 @@ export function useBooking(space: Space, returnTo: string) {
         return;
       }
       setError(apiErr);
+      if (waiting || apiErr.code === "TOO_MANY_UNPAID") return; // Slotnya sendiri tidak bermasalah.
       if (apiErr.code === "BOOKING_TOO_SOON") setEarliest(dateIn(space.timezone, 1)); // Hari berganti selama halaman terbuka.
       if (apiErr.status === 400 || apiErr.status === 409 || apiErr.status === 422) {
         setSlot(null);

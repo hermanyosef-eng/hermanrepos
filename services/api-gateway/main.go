@@ -96,7 +96,7 @@ func main() {
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   origins,
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowedHeaders:   []string{"Authorization", "Content-Type"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type", "Idempotency-Key"},
 		AllowCredentials: true, // Sesi browser ada di cookie HttpOnly.
 		ExposedHeaders:   []string{"X-Total-Count"}, // jumlah semua hasil GET /spaces
 		MaxAge:           300,
@@ -340,7 +340,7 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp", "/auth/session"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

@@ -199,13 +199,17 @@ func usedCount(t *testing.T, path, token, id string) int {
 
 // Dua belas customer berebut voucher berkuota tiga, di jam yang berbeda supaya yang diuji hanya kuotanya.
 func TestKuotaVoucherTidakTerlampaui(t *testing.T) {
-	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	owner := register(t, "PROVIDER")
 	s, second := newSpace(t, owner, 0), newSpace(t, owner, 0)
 	v := newVoucher(t, "/owner/vouchers", owner.Token, map[string]any{"code": "REBUTAN", "usage_limit": 3})
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 	codes, urls := map[string]int{}, []string{}
-	for i := range 12 {
+	rivals := make([]account, 12) // Satu customer hanya boleh menahan tiga booking.
+	for i := range rivals {
+		rivals[i] = register(t, "RENTER")
+	}
+	for i, customer := range rivals {
 		wg.Go(func() {
 			target := s
 			if i%2 == 1 {

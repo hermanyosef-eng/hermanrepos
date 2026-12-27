@@ -39,7 +39,7 @@ func (s *Bookings) SaveVoucher(ctx context.Context, role, userID, id string, in 
 		if err != nil {
 			return models.Voucher{}, err
 		}
-		if !slices.Contains(spaceIDs(spaces), *in.SpaceID) {
+		if !slices.ContainsFunc(spaces, func(sp models.SpaceSummary) bool { return sp.ID == *in.SpaceID }) {
 			errs = append(errs, "Space ini tidak ada di akunmu")
 		}
 	}

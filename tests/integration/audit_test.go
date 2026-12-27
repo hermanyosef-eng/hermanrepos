@@ -83,6 +83,13 @@ func TestAlasanSpaceDiturunkan(t *testing.T) {
 
 	call(t, http.StatusOK, http.MethodPatch, path, admin, map[string]any{"is_active": true})
 	assert.Equal(t, []mine{{}}, get[[]mine](t, "/provider/spaces", owner.Token))
+	conn, err := pgx.Connect(t.Context(), schemaDSN("space"))
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	var kept string
+	require.NoError(t, conn.QueryRow(t.Context(), `SELECT reason FROM space_moderations WHERE space_id = $1 AND NOT is_active AND admin_id = $2`,
+		s.ID, superadmin(t).User.ID).Scan(&kept), "riwayatnya tetap ada setelah disetujui lagi")
+	assert.Equal(t, reason, kept)
 }
 
 func TestDaftarSpaceAdmin(t *testing.T) {

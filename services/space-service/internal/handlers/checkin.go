@@ -19,6 +19,7 @@ type CheckinStore interface {
 	CheckinSettings(ctx context.Context, id, ownerID string) (models.CheckinSettings, error)
 	SetStaffPIN(ctx context.Context, id, ownerID, hash string) (models.CheckinSettings, error)
 	CheckinSpace(ctx context.Context, code string) (models.CheckinSpace, error)
+	StaffSpace(ctx context.Context, code string) (models.CheckinSpace, error)
 	AttemptStaffPIN(ctx context.Context, code string) (hash string, out models.CheckinSpace, err error)
 	ClearPINAttempts(ctx context.Context, spaceID string) error
 }
@@ -34,14 +35,15 @@ func CheckinRoutes(r *gin.Engine, store CheckinStore, appURL, jwtSecret string) 
 	owner := r.Group("/api/v1/owner/spaces/:id", middleware.Owner(jwtSecret), validID)
 	owner.GET("/checkin-settings", h.settings)
 	owner.POST("/staff-pin", h.setPIN)
-	internal := r.Group("/internal/checkin/:code", middleware.Internal(jwtSecret))
-	internal.GET("", h.space)
-	internal.POST("/verify-pin", h.verifyPIN)
+	internal := r.Group("/internal", middleware.Internal(jwtSecret))
+	internal.GET("/checkin/:code", h.space(store.CheckinSpace))
+	internal.GET("/staff-checkin/:code", h.space(store.StaffSpace))
+	internal.POST("/staff-checkin/:code/verify-pin", h.verifyPIN)
 }
 
 func (h *checkinHandler) send(c *gin.Context, msg string, out models.CheckinSettings, err error) {
 	out.CustomerURL = h.appURL + "/checkin/" + out.CheckinCode
-	out.StaffURL = h.appURL + "/staff/checkin/" + out.CheckinCode
+	out.StaffURL = h.appURL + "/staff/checkin/" + out.StaffCode
 	c.Header("Cache-Control", "private, no-store")
 	reply(c, http.StatusOK, msg, out, err)
 }
@@ -69,9 +71,11 @@ func (h *checkinHandler) setPIN(c *gin.Context) {
 	h.send(c, msg, out, err)
 }
 
-func (h *checkinHandler) space(c *gin.Context) {
-	out, err := h.store.CheckinSpace(c, c.Param("code"))
-	reply(c, http.StatusOK, "OK", out, err)
+func (h *checkinHandler) space(find func(context.Context, string) (models.CheckinSpace, error)) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		out, err := find(c, c.Param("code"))
+		reply(c, http.StatusOK, "OK", out, err)
+	}
 }
 
 func (h *checkinHandler) verifyPIN(c *gin.Context) {
