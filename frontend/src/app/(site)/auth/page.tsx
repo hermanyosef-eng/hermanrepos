@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getViewer } from "@/lib/guard";
@@ -19,8 +20,13 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function AuthPage({ searchParams }: { searchParams: Search }) {
   const { mode, role, next, verified, oauth } = await searchParams;
+  const viewer = await getViewer();
   // Yang sudah login cukup meng-upgrade akunnya, tidak perlu mendaftar lagi.
-  if (mode === "register" && role === "PROVIDER" && (await getViewer())) redirect("/become-spaceowner");
+  if (viewer && mode === "register" && role === "PROVIDER") redirect("/become-spaceowner");
+  const wanted = safeNext(next);
+  const home = wanted && !/^\/auth(?![\w-])/.test(wanted) ? wanted : "/explore";
+  // Hasil konfirmasi email dan login provider tetap dibacakan dulu.
+  if (viewer && !verified && !oauth) redirect(home);
   const t = await getTranslations("auth");
   const errors = await getTranslations("errors");
   const oauthError = typeof oauth === "string" ? OAUTH_ERRORS[oauth] : undefined;
@@ -41,11 +47,13 @@ export default async function AuthPage({ searchParams }: { searchParams: Search 
           {errors(oauthError)}
         </p>
       )}
-      <AuthForm
-        initialMode={mode === "register" ? "register" : "login"}
-        initialRole={role === "PROVIDER" ? "PROVIDER" : "RENTER"}
-        next={safeNext(next)}
-      />
+      {viewer ? (
+        <Link href={home} className="btn">
+          {t("continue")}
+        </Link>
+      ) : (
+        <AuthForm initialMode={mode === "register" ? "register" : "login"} initialRole={role === "PROVIDER" ? "PROVIDER" : "RENTER"} next={wanted} />
+      )}
     </div>
   );
 }

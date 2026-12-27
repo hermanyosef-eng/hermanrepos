@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
-import { api, setSession } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useSubmit } from "@/lib/useSubmit";
 
 /** Dibuka dari link di email. Token-nya ada setelah "#", jadi tidak pernah sampai ke log server. */
@@ -17,7 +17,6 @@ export function ResetPasswordForm() {
     const password = String(new FormData(e.currentTarget).get("password"));
     void run(async () => {
       const { is_admin } = await api<{ is_admin: boolean }>("/auth/password/reset", { method: "POST", body: { password, token: window.location.hash.slice(1) } });
-      setSession(null); // Sesi lama di browser ini juga sudah tidak berlaku.
       window.history.replaceState(null, "", window.location.pathname);
       return is_admin ? "/admin/login" : "/auth";
     });

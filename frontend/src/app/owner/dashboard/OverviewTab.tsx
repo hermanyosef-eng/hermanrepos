@@ -18,7 +18,12 @@ export function OverviewTab({ data }: { data: Analytics }) {
         ]}
       />
       {data.spaces.length === 0 ? (
-        <p className="glass-panel p-6">{t("noSpaces")}</p>
+        <div className="glass-panel grid justify-items-start gap-4 p-6">
+          <p>{t("noSpaces")}</p>
+          <Link href="/owner/spaces/new" className="btn">
+            {t("registerSpace")}
+          </Link>
+        </div>
       ) : (
         <div className="glass-panel overflow-x-auto p-3" tabIndex={0} role="region" aria-label={t("trafficTable")}>
           <table className={TABLE}>
