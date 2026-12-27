@@ -64,6 +64,23 @@ test("invoice ada di samping status, juga untuk booking batal, dan penolakannya 
   expect(await screen.findByRole("alert")).toHaveTextContent("Invoice tersedia setelah booking dibayar.");
 });
 
+test("booking yang belum dibayar bisa dilanjutkan, selama slotnya masih ditahan", async () => {
+  const assign = vi.fn();
+  vi.stubGlobal("location", { ...window.location, assign });
+  const unpaid = { status: "PENDING_PAYMENT", invoice_number: null, cancel_quote: null, can_reschedule: false } as const;
+  serve({
+    "GET /bookings/me": list({ ...unpaid, payable_until: new Date(Date.now() + 600_000).toISOString() }, { ...unpaid, id: "b2", space_title: "Terlambat" }),
+    "GET /bookings/b1/payment": () => ({ payment_url: "http://pay.test/checkout/PAY-1" }),
+  });
+  render(<MyBookings />);
+  const button = await screen.findByRole("button", { name: "Lanjutkan pembayaran Ruang Gema" });
+  expect(button.closest("li")).toHaveTextContent(/Bayar sebelum .+, atau slotnya dilepas\./);
+  expect(screen.queryByRole("button", { name: "Lanjutkan pembayaran Terlambat" })).not.toBeInTheDocument();
+  expect(screen.getByText("Waktu bayarnya sudah habis dan slotnya dilepas.")).toBeInTheDocument();
+  fireEvent.click(button);
+  await waitFor(() => expect(assign).toHaveBeenCalledWith("http://pay.test/checkout/PAY-1"));
+});
+
 test("kalender: link Google berisi jadwal, dan .ics terunduh", async () => {
   URL.createObjectURL = vi.fn(() => "blob:ics");
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);

@@ -352,3 +352,19 @@ test("alamat halaman dibaca balik, nilai aneh diabaikan", () => {
   expect(isFiltered(EMPTY_FILTERS)).toBe(false);
   expect(isFiltered({ ...EMPTY_FILTERS, sort: "price_asc" })).toBe(true);
 });
+
+test("Muat lagi menambah halaman berikutnya tanpa kembar, lalu hilang", async () => {
+  const pages: Record<string, unknown[]> = { "1": [{ ...space, id: "a", title: "Satu" }, { ...space, id: "b", title: "Dua" }], "2": [{ ...space, id: "b", title: "Dua" }, { ...space, id: "c", title: "Tiga" }] };
+  const request = vi.fn(async (input: string) =>
+    Response.json({ success: true, message: "OK", data: pages[new URL(input).searchParams.get("page") ?? "1"], error: null }, { headers: { "X-Total-Count": "3" } }),
+  );
+  show({ q: "studio" });
+  vi.stubGlobal("fetch", request);
+  await settle();
+  expect(screen.getByRole("status")).toHaveTextContent("Menampilkan 2 dari 3 ruang");
+  fireEvent.click(screen.getByRole("button", { name: "Muat lagi" }));
+  await settle();
+  expect(request.mock.calls.at(-1)![0]).toMatch(/\/spaces\?q=studio&page=2$/);
+  expect(screen.getByRole("status")).toHaveTextContent("Menampilkan 3 ruang");
+  expect(screen.queryByRole("button", { name: "Muat lagi" })).not.toBeInTheDocument();
+});

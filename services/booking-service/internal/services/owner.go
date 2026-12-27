@@ -49,11 +49,7 @@ func holdPayouts(f *models.Finance) {
 }
 
 func (s *Bookings) Finance(ctx context.Context, ownerID string) (models.Finance, error) {
-	spaces, err := s.spacesByOwner(ctx, ownerID)
-	if err != nil {
-		return models.Finance{}, err
-	}
-	f, err := s.repo.Finance(ctx, spaceIDs(spaces))
+	f, err := s.repo.Finance(ctx, ownerID)
 	if err != nil {
 		return f, err
 	}

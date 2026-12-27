@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, Download, QrCode, Star } from "lucide-react";
+import { CalendarPlus, CreditCard, Download, QrCode, Star } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { CancelResponse } from "@/components/CancelResponse";
@@ -8,6 +8,7 @@ import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { FormError } from "@/components/FormError";
 import { HostContact } from "@/components/HostContact";
 import { InactiveButton } from "@/components/InactiveButton";
+import { api } from "@/lib/api";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { download } from "@/lib/download";
 import { useFormat } from "@/lib/format";
@@ -41,6 +42,13 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   const save = (path: string, filename: string) =>
     void file.run(async () => {
       await download(`/bookings/${b.id}/${path}`, filename);
+      return "";
+    });
+
+  const pay = () =>
+    void file.run(async () => {
+      const { payment_url } = await api<{ payment_url: string }>(`/bookings/${b.id}/payment`);
+      window.location.assign(payment_url);
       return "";
     });
 
@@ -104,7 +112,18 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
           </div>
         )
       )}
+      {b.status === "PENDING_PAYMENT" && (
+        <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
+          {b.payable_until ? t.rich("bookings.payUntil", { time: () => <bdi>{f.shortTime(b.payable_until!)}</bdi> }) : t("bookings.payExpired")}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
+        {b.payable_until && (
+          <button type="button" className={primary} aria-label={t("bookings.payAria", label)} disabled={file.busy} onClick={pay}>
+            <CreditCard className="size-4.5" strokeWidth={1.75} aria-hidden />
+            {t("bookings.pay")}
+          </button>
+        )}
         {ticket && (
           <button type="button" className={primary} aria-label={t("checkin.showAria", label)} onClick={onCheckin}>
             <QrCode className="size-4.5" strokeWidth={1.75} aria-hidden />
@@ -142,7 +161,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
           </>
         )}
         {b.space_available ? (
-          <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={ticket || b.can_review ? quiet : primary}>
+          <Link href={`/spaces/${b.space_slug}`} aria-label={t("bookings.againAria", label)} className={ticket || b.can_review || b.payable_until ? quiet : primary}>
             {t("bookings.again")}
           </Link>
         ) : (

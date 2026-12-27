@@ -143,6 +143,7 @@ export const booking: MyBooking = {
   invoice_number: "INV-ID-202612-0001",
   status: "CONFIRMED",
   checked_in_at: null,
+  payable_until: null,
   can_review: false,
   cancellation: null,
   reschedule_deadline_days: 1,

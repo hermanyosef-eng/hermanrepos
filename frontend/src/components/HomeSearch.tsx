@@ -2,14 +2,15 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { api, toApiError, type ApiError } from "@/lib/api";
+import { apiPage, toApiError, type ApiError } from "@/lib/api";
 import type { Category, Region, Space } from "@/lib/types";
 import { FloatingSpaceSearch, type SpaceSearchParams } from "./FloatingSpaceSearch";
 import { FormError } from "./FormError";
+import { appendSpaces, MoreSpaces } from "./MoreSpaces";
 import { RegionBadge, RegionNotice } from "./Region";
 import { SpaceTile } from "./SpaceTile";
 
-type State = { status: "idle" | "loading" } | { status: "done"; spaces: Space[] } | { status: "error"; error: ApiError };
+type State = { status: "idle" | "loading" } | { status: "done"; spaces: Space[]; query: string; total: number } | { status: "error"; error: ApiError };
 
 /** Search di atas Home. Setelah tombol Cari diklik, hasilnya menggantikan `children` (grid landing). */
 export function HomeSearch({ region, categories, children }: { region: Region | null; categories: Category[]; children: ReactNode }) {
@@ -28,8 +29,8 @@ export function HomeSearch({ region, categories, children }: { region: Region | 
 
     setState({ status: "loading" });
     try {
-      const spaces = await api<Space[]>(`/spaces?${params}`, { signal: ctrl.signal });
-      if (!ctrl.signal.aborted) setState({ status: "done", spaces });
+      const { items, total } = await apiPage<Space>(`/spaces?${params}`, { signal: ctrl.signal });
+      if (!ctrl.signal.aborted) setState({ status: "done", spaces: items, query: String(params), total });
     } catch (err) {
       if (!ctrl.signal.aborted) setState({ status: "error", error: toApiError(err) });
     }
@@ -54,7 +55,7 @@ export function HomeSearch({ region, categories, children }: { region: Region | 
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 role="status" className="text-2xl">
               {state.status === "loading" && t("loading")}
-              {state.status === "done" && (state.spaces.length ? t("found", { count: state.spaces.length }) : t("none"))}
+              {state.status === "done" && (state.spaces.length ? t("found", { count: state.total }) : t("none"))}
               {state.status === "error" && t("failed")}
             </h2>
             <button type="button" className="btn-quiet" onClick={reset}>
@@ -71,6 +72,9 @@ export function HomeSearch({ region, categories, children }: { region: Region | 
                 <SpaceTile key={s.id} space={s} className="h-64" />
               ))}
             </div>
+          )}
+          {state.status === "done" && (
+            <MoreSpaces key={state.query} query={state.query} shown={state.spaces.length} total={state.total} onLoaded={(next) => setState({ ...state, spaces: appendSpaces(state.spaces, next) })} />
           )}
         </section>
       )}

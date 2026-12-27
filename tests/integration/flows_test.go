@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -88,6 +89,28 @@ func TestSpaceownerNonaktif(t *testing.T) {
 	setActive(t, owner.User.ID, true)
 	assert.True(t, listed(t, s), "space tampil lagi setelah owner diaktifkan")
 	call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 14, 15))
+}
+
+func TestLanjutkanPembayaran(t *testing.T) {
+	customer := register(t, "RENTER")
+	s := newSpace(t, register(t, "PROVIDER"), 0)
+	b := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 10, 11)))
+	path := "/bookings/" + b.Booking.ID + "/payment"
+	type payment struct {
+		PaymentURL string    `json:"payment_url"`
+		ExpiresAt  time.Time `json:"expires_at"`
+	}
+	p := get[payment](t, path, customer.Token)
+	assert.Equal(t, b.PaymentURL, p.PaymentURL)
+	assert.True(t, p.ExpiresAt.After(time.Now()))
+	call(t, http.StatusNotFound, http.MethodGet, path, register(t, "RENTER").Token, nil)
+	call(t, http.StatusUnauthorized, http.MethodGet, path, "", nil)
+
+	bookingSQL(t, `UPDATE bookings SET created_at = now() - interval '1 day' WHERE id = $1`, b.Booking.ID)
+	assert.Equal(t, "PAYMENT_CLOSED", call(t, http.StatusConflict, http.MethodGet, path, customer.Token, nil).code(), "batas waktunya lewat")
+
+	paid := confirmedBooking(t, customer, s, 12, 13)
+	assert.Equal(t, "PAYMENT_CLOSED", call(t, http.StatusConflict, http.MethodGet, "/bookings/"+paid+"/payment", customer.Token, nil).code())
 }
 
 func TestDoubleBooking(t *testing.T) {
@@ -355,4 +378,22 @@ func cityNames(t *testing.T) (names []string) {
 		names = append(names, c.Name)
 	}
 	return names
+}
+
+// Pendapatan tetap milik owner saat booking dibuat, walaupun space-nya kemudian pindah tangan.
+func TestKeuanganMengikutiPemilikSaatBooking(t *testing.T) {
+	seller, buyer, customer := register(t, "PROVIDER"), register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, seller, 0)
+	confirmedBooking(t, customer, s, 10, 12)
+	before := get[finance](t, "/owner/finance", seller.Token).Totals
+	require.NotEmpty(t, before)
+
+	conn, err := pgx.Connect(t.Context(), schemaDSN("space"))
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	_, err = conn.Exec(t.Context(), `UPDATE spaces SET provider_id = $2 WHERE id = $1`, s.ID, buyer.User.ID)
+	require.NoError(t, err)
+
+	assert.Equal(t, before, get[finance](t, "/owner/finance", seller.Token).Totals)
+	assert.Empty(t, get[finance](t, "/owner/finance", buyer.Token).Transactions)
 }

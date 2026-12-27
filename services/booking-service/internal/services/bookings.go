@@ -28,6 +28,9 @@ var ErrRenterInactive = errors.New("akun penyewa nonaktif")
 // ErrOwnSpace: pemilik space yang juga customer mencoba menyewa space-nya sendiri.
 var ErrOwnSpace = errors.New("space milik sendiri")
 
+// ErrPaymentClosed: booking sudah dibayar, dibatalkan, atau batas waktu bayarnya lewat.
+var ErrPaymentClosed = errors.New("booking tidak bisa dibayar lagi")
+
 type Bookings struct {
 	cfg  config.Config
 	repo Store
@@ -150,7 +153,7 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 		ReturnURL: s.cfg.PublicAppURL + "/my-bookings", ExpiresIn: s.cfg.HoldDuration,
 	})
 	if err == nil {
-		err = s.repo.SetPaymentRef(ctx, b.ID, charge.Ref)
+		err = s.repo.SetPayment(ctx, b.ID, charge.Ref, charge.URL)
 	}
 	if err != nil {
 		// Tanpa tagihan booking tidak bisa dibayar, jadi slotnya langsung dilepas.
@@ -165,6 +168,38 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 		OwnerID string `json:"owner_id"`
 	}{b, space.OwnerID})
 	return Created{b, charge.URL, b.CreatedAt.Add(s.cfg.HoldDuration)}, nil
+}
+
+// Payment adalah alamat pembayaran booking yang belum dibayar.
+type Payment struct {
+	PaymentURL string    `json:"payment_url"`
+	ExpiresAt  time.Time `json:"expires_at"`
+}
+
+// ResumePayment mengembalikan alamat pembayaran yang sama, bukan tagihan baru, supaya satu booking tidak bisa terbayar dua kali.
+func (s *Bookings) ResumePayment(ctx context.Context, renterID, id string) (Payment, error) {
+	b, err := s.renterBooking(ctx, renterID, id)
+	if err != nil {
+		return Payment{}, err
+	}
+	until := s.payableUntil(b, time.Now())
+	if until == nil {
+		return Payment{}, ErrPaymentClosed
+	}
+	url, err := s.repo.PaymentURL(ctx, id)
+	if err == nil && url == "" {
+		err = ErrPaymentClosed
+	}
+	return Payment{url, *until}, err
+}
+
+// payableUntil adalah batas waktu bayar, atau nil kalau booking tidak bisa dibayar lagi.
+func (s *Bookings) payableUntil(b models.Booking, now time.Time) *time.Time {
+	until := b.CreatedAt.Add(s.cfg.HoldDuration)
+	if b.Status != models.StatusPending || !until.After(now) {
+		return nil
+	}
+	return &until
 }
 
 // ParseWebhook memeriksa webhook dengan aturan penyedia yang dipakai.
@@ -260,6 +295,7 @@ func (s *Bookings) mine(ctx context.Context, renterID string, list []models.Book
 		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID]}
 		out[i].CanReview = b.Status == models.StatusCompleted && reviewed != nil && !reviewed[b.ID]
 		s.addActions(&out[i], now)
+		out[i].PayableUntil = s.payableUntil(b, now)
 		if sp.IsActive {
 			out[i].SpaceSlug = sp.Slug
 		}

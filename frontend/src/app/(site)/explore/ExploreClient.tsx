@@ -7,8 +7,9 @@ import { CategoryPills } from "@/components/CategoryPills";
 import { FormError } from "@/components/FormError";
 import { RegionBadge, RegionNotice } from "@/components/Region";
 import { useRegionConfig } from "@/components/RegionConfig";
+import { appendSpaces, MoreSpaces } from "@/components/MoreSpaces";
 import { SpaceTile } from "@/components/SpaceTile";
-import { api, toApiError, type ApiError } from "@/lib/api";
+import { apiPage, toApiError, type ApiError } from "@/lib/api";
 import { EMPTY_FILTERS, isFiltered, toQuery, type Filters } from "@/lib/exploreFilters";
 import type { Category, City, Region, Space } from "@/lib/types";
 import { FilterPanel } from "./FilterPanel";
@@ -43,6 +44,7 @@ function Results({ region, categories, cities, initial }: Props) {
   const { currency: home } = useRegionConfig();
   const [filters, setFilters] = useState(initial);
   const [spaces, setSpaces] = useState<Space[] | null>(null);
+  const [found, setFound] = useState({ query: "", total: 0 });
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
   const delay = useRef(0);
@@ -59,10 +61,11 @@ function Results({ region, categories, cities, initial }: Props) {
     const timer = setTimeout(() => {
       window.history.replaceState(null, "", query.size ? `?${query}` : window.location.pathname);
       setLoading(true);
-      api<Space[]>(`/spaces?${query}`, { signal: ctrl.signal })
-        .then((list) => {
+      apiPage<Space>(`/spaces?${query}`, { signal: ctrl.signal })
+        .then(({ items, total }) => {
           if (ctrl.signal.aborted) return;
-          setSpaces(list);
+          setSpaces(items);
+          setFound({ query: String(query), total });
           setError(null);
           setLoading(false);
         })
@@ -86,7 +89,7 @@ function Results({ region, categories, cities, initial }: Props) {
 
       <div className="mt-6 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3">
         <p role="status" className="font-semibold">
-          {!error && (spaces ? t("showing", { count: spaces.length }) : t("loading"))}
+          {!error && (spaces ? (found.total > spaces.length ? t("showingOf", { count: spaces.length, total: found.total }) : t("showing", { count: spaces.length })) : t("loading"))}
         </p>
         <button type="button" className="btn-quiet gap-2 text-sm" disabled={!isFiltered(filters)} onClick={() => set(EMPTY_FILTERS)}>
           <RotateCcw className="size-4 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
@@ -102,6 +105,9 @@ function Results({ region, categories, cities, initial }: Props) {
             <SpaceTile key={s.id} space={s} className="h-64" />
           ))}
         </div>
+      )}
+      {!error && !loading && spaces && (
+        <MoreSpaces key={found.query} query={found.query} shown={spaces.length} total={found.total} onLoaded={(next) => setSpaces(appendSpaces(spaces, next))} />
       )}
     </>
   );

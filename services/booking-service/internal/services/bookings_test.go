@@ -40,8 +40,12 @@ func (m *storeMock) Create(_ context.Context, b models.Booking, in models.PriceI
 	b.ID = "b1"
 	return b, a.Error(0)
 }
-func (m *storeMock) SetPaymentRef(_ context.Context, id, ref string) error {
-	return m.Called(id, ref).Error(0)
+func (m *storeMock) SetPayment(_ context.Context, id, ref, url string) error {
+	return m.Called(id, ref, url).Error(0)
+}
+func (m *storeMock) PaymentURL(_ context.Context, id string) (string, error) {
+	a := m.Called(id)
+	return a.String(0), a.Error(1)
 }
 func (m *storeMock) Cancel(_ context.Context, id string) error { return m.Called(id).Error(0) }
 func (m *storeMock) ByID(_ context.Context, id string) (models.Booking, error) {
@@ -202,7 +206,7 @@ func TestCreate(t *testing.T) {
 		store.On("Create", mock.MatchedBy(func(b models.Booking) bool {
 			return b.RoomID == "s1" && b.SpaceTitle == "Ruang" && b.TotalPrice == 300_000+5_000+33_000 && b.SubtotalAmount == 300_000 && b.OwnerNetAmount == 225_000 && b.OwnerID == "owner" && b.DurationHours == 3 && b.RenterID == "cust"
 		}), 30*time.Minute).Return(nil)
-		store.On("SetPaymentRef", "b1", "PAY-1").Return(nil)
+		store.On("SetPayment", "b1", "PAY-1", "http://pay/checkout/PAY-1").Return(nil)
 		out, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", RoomID: "", Start: start, End: end})
 		require.NoError(t, err)
 		assert.Equal(t, "http://pay/checkout/PAY-1", out.PaymentURL)
@@ -245,7 +249,7 @@ func TestCreate(t *testing.T) {
 	t.Run("kebijakan space disalin ke booking", func(t *testing.T) {
 		s, store, _ := newService(t, world{})
 		store.On("Create", mock.MatchedBy(func(b models.Booking) bool { return b.Policy == models.Policy{RescheduleDeadlineDays: 1, CancelFreeDaysBefore: 3, LateCancelPenaltyPercent: 5000} }), mock.Anything).Return(nil)
-		store.On("SetPaymentRef", "b1", "PAY-1").Return(nil)
+		store.On("SetPayment", "b1", "PAY-1", "http://pay/checkout/PAY-1").Return(nil)
 		_, err := s.Create(t.Context(), "cust", Order{SpaceID: "s1", Start: start, End: end})
 		require.NoError(t, err)
 	})
@@ -289,7 +293,7 @@ func (m *roomStore) Create(_ context.Context, b models.Booking, in models.PriceI
 	return b, nil
 }
 
-func (m *roomStore) SetPaymentRef(context.Context, string, string) error { return nil }
+func (m *roomStore) SetPayment(context.Context, string, string, string) error { return nil }
 
 func (m *roomStore) Busy(_ context.Context, ids []string, _, _ time.Time, except string) (map[string][]models.Slot, error) {
 	out := map[string][]models.Slot{}

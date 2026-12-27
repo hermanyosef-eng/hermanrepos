@@ -14,6 +14,8 @@ type MyBooking struct {
 	CanReschedule bool        `json:"can_reschedule"`
 	CancelQuote   *Settlement `json:"cancel_quote"`
 	CanReview     bool        `json:"can_review"` // sudah selesai dan belum diulas
+	// PayableUntil null kalau booking tidak sedang menunggu pembayaran, atau batas waktunya sudah lewat.
+	PayableUntil *time.Time `json:"payable_until"`
 	// HostContact null kalau kontaknya belum boleh dilihat atau tidak diisi.
 	HostContact *HostContact `json:"host_contact"`
 }

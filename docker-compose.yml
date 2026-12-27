@@ -329,6 +329,7 @@ services:
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
+      SSR_TOKEN: ${SSR_TOKEN:-}
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
     volumes:
       - logs:/data/logs
@@ -355,6 +356,7 @@ services:
       CMS_PROVIDER: ${CMS_PROVIDER:-local}
       PORT: "3000"
       INTERNAL_API_URL: ${INTERNAL_API_URL}
+      SSR_TOKEN: ${SSR_TOKEN:-}
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
       # Halaman private memeriksa sesi langsung ke sini sebelum dirender.
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
