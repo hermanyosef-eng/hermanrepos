@@ -208,7 +208,6 @@
     "sort-rating_desc": "評価の高い順",
     "minDuration": "最短利用時間",
     "minCapacity": "最低定員",
-    "minRating": "最低評価",
     "minPrice": "最低料金（{currency}/時間）",
     "maxPrice": "最高料金（{currency}/時間）",
     "priceOrder": "最高料金が最低料金を下回っています。",

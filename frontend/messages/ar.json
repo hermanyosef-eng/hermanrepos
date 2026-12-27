@@ -208,7 +208,6 @@
     "sort-rating_desc": "الأعلى تقييمًا",
     "minDuration": "أقل مدة",
     "minCapacity": "أقل سعة",
-    "minRating": "أقل تقييم",
     "minPrice": "أقل سعر ({currency}/ساعة)",
     "maxPrice": "أعلى سعر ({currency}/ساعة)",
     "priceOrder": "أعلى سعر أصغر من أقل سعر.",

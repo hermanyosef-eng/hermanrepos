@@ -34,10 +34,10 @@ export function PriceRange({ min, max, currency, onChange }: { min: number; max:
     else if (max >= scale.max) onChange({ max_price: 0 });
   };
   return (
-    <div className="grid grid-cols-2 content-start gap-x-4 sm:col-span-2">
+    <div className="grid grid-cols-2 content-start gap-x-4 sm:col-span-full lg:grid-cols-4 lg:gap-x-6">
       <PriceInput symbol={symbol} label={low} value={min} placeholder={any} onChange={(n) => onChange({ min_price: n })} onCommit={commitMin} />
       <PriceInput symbol={symbol} label={high} value={max} placeholder={any} warningId={swapped ? warning : undefined} onChange={(n) => onChange({ max_price: n })} onCommit={commitMax} />
-      <div className="col-span-2">
+      <div className="col-span-2 self-end">
         <RangeSlider
           max={scale.max}
           step={scale.step}
@@ -48,7 +48,7 @@ export function PriceRange({ min, max, currency, onChange }: { min: number; max:
         />
       </div>
       {swapped && (
-        <p id={warning} role="alert" className="col-span-2 text-sm text-rose-700 dark:text-rose-300">
+        <p id={warning} role="alert" className="col-span-full text-sm text-rose-700 dark:text-rose-300">
           {t("priceOrder")}
         </p>
       )}

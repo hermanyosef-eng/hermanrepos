@@ -208,7 +208,6 @@
     "sort-rating_desc": "Mieux notés",
     "minDuration": "Durée minimale",
     "minCapacity": "Capacité minimale",
-    "minRating": "Note minimale",
     "minPrice": "Prix minimum ({currency}/heure)",
     "maxPrice": "Prix maximum ({currency}/heure)",
     "priceOrder": "Le prix maximum est inférieur au prix minimum.",

@@ -211,7 +211,6 @@
     "sort-rating_desc": "Rating: highest first",
     "minDuration": "Minimum duration",
     "minCapacity": "Minimum capacity",
-    "minRating": "Minimum rating",
     "minPrice": "Lowest price ({currency}/hour)",
     "maxPrice": "Highest price ({currency}/hour)",
     "priceOrder": "The highest price is below the lowest price.",
