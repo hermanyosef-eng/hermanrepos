@@ -159,3 +159,45 @@ func TestAsalPengunjungTidakBisaDipalsukan(t *testing.T) {
 		t.Errorf("X-Forwarded-For = %q, seharusnya alamat yang ditulis proxy terdekat", v)
 	}
 }
+
+func TestSesiAdminDigantikan(t *testing.T) {
+	const secret = "rahasia"
+	replaced, calls := false, 0
+	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		if !replaced {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		writeError(w, http.StatusUnauthorized, "SESSION_REPLACED", "digantikan")
+	}))
+	defer auth.Close()
+	h := checkJWT(secret, newSessions(auth.URL), cookies{})(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	send := func(claims jwt.MapClaims) func() *httptest.ResponseRecorder {
+		claims["exp"] = time.Now().Add(time.Hour).Unix()
+		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return func() *httptest.ResponseRecorder {
+			req := httptest.NewRequest(http.MethodGet, "/api/v1/users/me", nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, req)
+			return w
+		}
+	}
+	admin, customer := send(jwt.MapClaims{"sid": "s1"}), send(jwt.MapClaims{})
+	if a, c := admin(), customer(); a.Code != 200 || c.Code != 200 {
+		t.Fatalf("sebelum diganti: admin %d, customer %d", a.Code, c.Code)
+	}
+	replaced = true
+	// Jawaban untuk admin tidak diingat, jadi request berikutnya langsung ditolak.
+	if w := admin(); w.Code != 401 || !strings.Contains(w.Body.String(), "SESSION_REPLACED") {
+		t.Errorf("admin: %d %s", w.Code, w.Body)
+	}
+	before := calls
+	if w := customer(); w.Code != 200 || calls != before {
+		t.Errorf("customer memakai jawaban yang diingat: %d", w.Code)
+	}
+}

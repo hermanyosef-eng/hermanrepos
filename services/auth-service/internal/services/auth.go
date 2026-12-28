@@ -68,6 +68,9 @@ type Auth struct {
 	resets    *throttle // link atur ulang password per email
 }
 
+// ErrSessionReplaced: admin sudah login di perangkat lain. Tetap dihitung token tidak berlaku.
+var ErrSessionReplaced = fmt.Errorf("sesi digantikan login lain: %w", ErrInvalidToken)
+
 // Cookie mengembalikan atribut cookie login yang berbeda per environment.
 func (a *Auth) Cookie() (domain string, secure bool) {
 	return a.cfg.CookieDomain, a.cfg.Env == "production"
@@ -206,7 +209,7 @@ func (a *Auth) userFromToken(ctx context.Context, raw, typ string) (models.User,
 	}
 	// Admin sudah login di tempat lain.
 	if err == nil && typ != typeVerify && models.IsAdmin(u.Role) && cl.SessionID != u.ActiveSession {
-		return u, cl, ErrInvalidToken
+		return u, cl, ErrSessionReplaced
 	}
 	return u, cl, err
 }

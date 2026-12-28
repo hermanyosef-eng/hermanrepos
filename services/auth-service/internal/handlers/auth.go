@@ -165,6 +165,10 @@ func (h *Handler) refresh(c *gin.Context) {
 		return
 	}
 	s, err := h.auth.Refresh(c, in.RefreshToken)
+	if errors.Is(err, services.ErrSessionReplaced) {
+		failReplaced(c)
+		return
+	}
 	if errors.Is(err, services.ErrInvalidToken) {
 		response.Fail(c, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi berakhir, silakan login lagi")
 		return
@@ -174,6 +178,10 @@ func (h *Handler) refresh(c *gin.Context) {
 		return
 	}
 	h.session(c, http.StatusOK, "Token diperbarui", s)
+}
+
+func failReplaced(c *gin.Context) {
+	response.Fail(c, http.StatusUnauthorized, "SESSION_REPLACED", "Akunmu baru saja login di perangkat lain, jadi sesi ini diakhiri")
 }
 
 // logout mencabut token di header, dan refresh_token di body kalau dikirim.

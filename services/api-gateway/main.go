@@ -257,11 +257,11 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 				header, fromCookie = "Bearer "+c.Value, true
 			}
 			r.Header.Del("Cookie") // Service tidak memerlukannya.
-			reject := func(msg string) {
+			reject := func(code, msg string) {
 				if fromCookie {
 					cookie.clear(w)
 				}
-				writeError(w, http.StatusUnauthorized, "INVALID_TOKEN", msg)
+				writeError(w, http.StatusUnauthorized, code, msg)
 			}
 			if header == "" {
 				if isHidden(r.URL.Path) {
@@ -285,7 +285,7 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 					next.ServeHTTP(w, r)
 					return
 				}
-				reject("Sesi tidak valid atau sudah berakhir, silakan login lagi")
+				reject("INVALID_TOKEN", "Sesi tidak valid atau sudah berakhir, silakan login lagi")
 				return
 			}
 			r.Header.Set("Authorization", header)
@@ -293,14 +293,20 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 				logger.SetUser(w, id)
 			}
 			if isPrivate(r) || isNewTicket(r) {
-				active, gate, err := live.check(r.Context(), raw)
+				// Hanya token admin yang punya sid.
+				claims, _ := token.Claims.(jwt.MapClaims)
+				active, gate, err := live.check(r.Context(), raw, claims["sid"] == nil)
 				if err != nil {
 					logger.Note(w, "cek sesi gagal: "+err.Error())
 					writeError(w, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "Layanan sedang tidak tersedia, coba lagi sebentar lagi")
 					return
 				}
 				if !active {
-					reject("Sesi tidak berlaku lagi, silakan login lagi")
+					if gate == "SESSION_REPLACED" {
+						reject(gate, "Akunmu baru saja login di perangkat lain, jadi sesi ini diakhiri")
+						return
+					}
+					reject("INVALID_TOKEN", "Sesi tidak berlaku lagi, silakan login lagi")
 					return
 				}
 				// Area admin tersebar di tiga service, jadi co_admin yang tertahan ditolak di sini untuk semuanya.

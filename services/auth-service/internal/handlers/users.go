@@ -234,6 +234,10 @@ func (h *Handler) userIDs(c *gin.Context) {
 // checkSession dipanggil api-gateway, tidak diteruskan ke publik.
 func (h *Handler) checkSession(c *gin.Context) {
 	gate, err := h.auth.CheckAccess(c, strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer "))
+	if errors.Is(err, services.ErrSessionReplaced) {
+		failReplaced(c)
+		return
+	}
 	if errors.Is(err, services.ErrInvalidToken) {
 		response.Fail(c, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi tidak berlaku lagi, silakan login lagi")
 		return

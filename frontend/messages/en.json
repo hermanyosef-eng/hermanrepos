@@ -1010,6 +1010,7 @@
     "MAIL_FAILED": "The invitation email couldn’t be sent. Try again.",
     "NOT_FOUND": "That couldn’t be found",
     "OWN_ACCOUNT": "You can’t deactivate your own account or change its role",
+    "SESSION_REPLACED": "Your account just signed in on another device, so this session was ended. If that wasn’t you, sign in again and change your password.",
     "SUPERADMIN_PROTECTED": "A superadmin account can’t be deactivated or have its role changed.",
     "OWN_SPACE": "This is your own space",
     "RATE_LIMITED": "Too many requests. Wait about a minute.",
