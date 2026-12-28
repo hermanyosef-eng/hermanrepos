@@ -193,7 +193,7 @@ func TestSetUserStatus(t *testing.T) {
 		want          error
 	}{
 		{"superadmin ke co_admin", user("a", models.RoleSuperadmin, true), user("b", models.RoleCoAdmin, true), nil},
-		{"superadmin ke superadmin lain", user("a", models.RoleSuperadmin, true), user("b", models.RoleSuperadmin, true), nil},
+		{"superadmin ke superadmin lain", user("a", models.RoleSuperadmin, true), user("b", models.RoleSuperadmin, true), ErrSuperadminOn},
 		{"co_admin ke spaceowner", user("a", models.RoleCoAdmin, true), user("b", models.RoleSpaceowner, true), nil},
 		{"co_admin ke superadmin", user("a", models.RoleCoAdmin, true), user("b", models.RoleSuperadmin, true), ErrNotAllowed},
 		{"co_admin ke co_admin lain", user("a", models.RoleCoAdmin, true), user("b", models.RoleCoAdmin, true), ErrNotAllowed},

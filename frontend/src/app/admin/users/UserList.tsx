@@ -8,7 +8,7 @@ import { Avatar } from "@/components/Avatar";
 import { FormError } from "@/components/FormError";
 import { Success } from "@/components/Success";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
-import { canManage, ROLES } from "@/lib/roles";
+import { canManage, isSuperadmin, ROLES } from "@/lib/roles";
 import type { Role, UserView } from "@/lib/types";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { EditUserModal, StatusModal } from "./UserModals";
@@ -79,7 +79,7 @@ export function UserList() {
         <span className="px-2 py-1.5 text-sm">{t("users.superadminOnly")}</span>
       )}
       {u.id === me && <span className="self-center px-2 text-sm whitespace-nowrap">{t("users.you")}</span>}
-      {u.id !== me && canManage(session.user, u) && (
+      {u.id !== me && canManage(session.user, u) && !(isSuperadmin(u.role) && u.is_active) && (
         <button
           type="button"
           className={`btn-quiet px-3 py-1.5 text-sm ${u.is_active ? "text-danger dark:text-danger-soft" : ""}`}

@@ -938,6 +938,7 @@
     "MAIL_FAILED": "Die Einladungsmail konnte nicht gesendet werden. Versuch es noch einmal.",
     "NOT_FOUND": "Nicht gefunden",
     "OWN_ACCOUNT": "Du kannst dein eigenes Konto weder deaktivieren noch seine Rolle ändern",
+    "SUPERADMIN_PROTECTED": "Ein Superadmin-Konto kann nicht deaktiviert werden.",
     "OWN_SPACE": "Das ist dein eigener Raum",
     "RATE_LIMITED": "Zu viele Anfragen. Warte etwa eine Minute.",
     "RECIPIENT_INACTIVE": "Das andere Konto ist inaktiv, deshalb können keine Nachrichten gesendet werden",
