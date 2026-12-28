@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
-import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import { api, REPLACED_KEY, setSession, toApiError, type ApiError } from "@/lib/api";
 import { isAdmin } from "@/lib/roles";
 import type { Session } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
@@ -17,6 +17,8 @@ export function AdminLoginForm() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const loggedIn = isAdmin(session?.user.role);
+  const [replaced, setReplaced] = useState(false);
+  useEffect(() => setReplaced(localStorage.getItem(REPLACED_KEY) !== null), []);
 
   // Berlaku setelah login berhasil dan juga saat admin yang sudah login membuka halaman ini.
   useEffect(() => {
@@ -29,7 +31,9 @@ export function AdminLoginForm() {
     setBusy(true);
     setError(null);
     try {
-      setSession(await api<Session>("/auth/admin/login", { method: "POST", body }));
+      const next = await api<Session>("/auth/admin/login", { method: "POST", body });
+      localStorage.removeItem(REPLACED_KEY);
+      setSession(next);
     } catch (err) {
       setError(toApiError(err));
       setBusy(false);
@@ -40,6 +44,11 @@ export function AdminLoginForm() {
   return (
     <form onSubmit={submit} className="glass-panel mx-auto mt-6 grid max-w-md gap-4 p-5 sm:p-8">
       <h1>{t("admin.login")}</h1>
+      {replaced && (
+        <p role="alert" className="badge-danger">
+          {t("errors.SESSION_REPLACED")}
+        </p>
+      )}
       <FormError error={error} />
       <label className="field">
         {t("common.identifier")}

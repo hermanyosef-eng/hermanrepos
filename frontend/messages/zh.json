@@ -939,6 +939,7 @@
     "MAIL_FAILED": "邀请邮件发送失败，请重试。",
     "NOT_FOUND": "未找到相关数据",
     "OWN_ACCOUNT": "不能停用自己的账号或更改自己的角色",
+    "SESSION_REPLACED": "你的账号刚刚在另一台设备登录，因此本次会话已结束。如果不是你本人，请重新登录并修改密码。",
     "SUPERADMIN_PROTECTED": "超级管理员账号无法停用或更改角色。",
     "OWN_SPACE": "这是你自己的空间",
     "RATE_LIMITED": "请求过于频繁，请等待约一分钟。",

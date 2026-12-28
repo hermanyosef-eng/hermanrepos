@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"sync"
@@ -27,14 +29,15 @@ func newSessions(authURL string) *sessions {
 	}
 }
 
-// check juga mengembalikan gate: alasan co_admin belum boleh memakai area admin. Jawaban dengan gate tidak diingat,
-// supaya aksesnya langsung terbuka setelah password diganti atau KYC dikirim.
-func (s *sessions) check(ctx context.Context, token string) (active bool, gate string, err error) {
+// check juga mengembalikan code. Untuk sesi aktif: alasan co_admin belum boleh memakai area admin. Untuk sesi yang ditolak:
+// kode error dari auth-service. Jawaban dengan gate tidak diingat, supaya aksesnya langsung terbuka setelah password diganti
+// atau KYC dikirim. remember false untuk sesi admin, supaya sesi yang digantikan login lain langsung ditolak.
+func (s *sessions) check(ctx context.Context, token string, remember bool) (active bool, code string, err error) {
 	now := time.Now()
 	s.mu.Lock()
 	until := s.valid[token]
 	s.mu.Unlock()
-	if now.Before(until) {
+	if remember && now.Before(until) {
 		return true, "", nil
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.url, nil)
@@ -50,12 +53,18 @@ func (s *sessions) check(ctx context.Context, token string) (active bool, gate s
 	switch res.StatusCode {
 	case http.StatusNoContent:
 	case http.StatusUnauthorized:
-		return false, "", nil
+		var body struct {
+			Error struct {
+				Code string `json:"code"`
+			} `json:"error"`
+		}
+		_ = json.NewDecoder(io.LimitReader(res.Body, 4096)).Decode(&body) // Tanpa kode dianggap token tidak berlaku.
+		return false, body.Error.Code, nil
 	default:
 		return false, "", fmt.Errorf("auth-service membalas %s", res.Status)
 	}
-	if gate = res.Header.Get("X-Admin-Gate"); gate != "" {
-		return true, gate, nil
+	if code = res.Header.Get("X-Admin-Gate"); code != "" || !remember {
+		return true, code, nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()

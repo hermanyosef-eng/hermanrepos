@@ -359,10 +359,11 @@ func TestAdminSatuPerangkat(t *testing.T) {
 	for _, tc := range []struct {
 		role string
 		lama error
-	}{{models.RoleSuperadmin, ErrInvalidToken}, {models.RoleCoAdmin, ErrInvalidToken}, {models.RoleCustomer, nil}} {
+	}{{models.RoleSuperadmin, ErrSessionReplaced}, {models.RoleCoAdmin, ErrSessionReplaced}, {models.RoleCustomer, nil}, {models.RoleSpaceowner, nil}} {
 		t.Run(tc.role, func(t *testing.T) {
 			a, store, _ := newAuth(t, config.Config{})
 			u := user("a", tc.role, true)
+			u.IsSpaceowner = tc.role == models.RoleSpaceowner
 			first, err := a.session(t.Context(), u)
 			require.NoError(t, err)
 			second, err := a.session(t.Context(), u)
