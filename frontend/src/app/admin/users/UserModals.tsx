@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api, getSession, setSession } from "@/lib/api";
-import { canOwnSpaces, isAdmin } from "@/lib/roles";
+import { canOwnSpaces, isAdmin, isSuperadmin } from "@/lib/roles";
 import type { UserView } from "@/lib/types";
 import { useSubmit } from "@/lib/useSubmit";
 
@@ -72,15 +72,15 @@ export function EditUserModal({ user, isSelf, onClose, onSaved }: Props & { isSe
         </label>
         <label className="field sm:col-span-2">
           {t("common.role")}
-          {/* Select yang disabled tidak ikut terkirim, jadi role akun sendiri tidak berubah. */}
-          <select name="role" defaultValue={!isAdmin(user.role) && user.is_spaceowner ? "spaceowner" : user.role} disabled={isSelf} className="glass-input disabled:opacity-60">
+          {/* Select yang disabled tidak ikut terkirim, jadi role akun sendiri dan superadmin tidak berubah. */}
+          <select name="role" defaultValue={!isAdmin(user.role) && user.is_spaceowner ? "spaceowner" : user.role} disabled={isSelf || isSuperadmin(user.role)} className="glass-input disabled:opacity-60">
             <option value="customer">{t("roles.customer")}</option>
             <option value="spaceowner">{t("roles.spaceowner")}</option>
             {/* Admin baru hanya lewat undangan, jadi role admin cuma muncul untuk yang sudah admin. */}
             {isAdmin(user.role) && <option value={user.role}>{t(`roles.${user.role}`)}</option>}
           </select>
           <span className="field-hint">
-            {isSelf ? t("users.roleSelf") : t("users.roleOther")}
+            {isSelf ? t("users.roleSelf") : isSuperadmin(user.role) ? t("users.roleFixed") : t("users.roleOther")}
           </span>
         </label>
         <div className="grid gap-4 sm:col-span-2">

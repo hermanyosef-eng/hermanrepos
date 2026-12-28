@@ -267,8 +267,8 @@ func failTarget(c *gin.Context, err error) {
 		response.Fail(c, http.StatusNotFound, "USER_NOT_FOUND", "User tidak ditemukan")
 	case errors.Is(err, services.ErrOwnAccount):
 		response.Fail(c, http.StatusConflict, "OWN_ACCOUNT", "Kamu tidak bisa menonaktifkan atau mengganti role akunmu sendiri")
-	case errors.Is(err, services.ErrSuperadminOn):
-		response.Fail(c, http.StatusForbidden, "SUPERADMIN_PROTECTED", "Akun superadmin tidak bisa dinonaktifkan")
+	case errors.Is(err, services.ErrSuperadmin):
+		response.Fail(c, http.StatusForbidden, "SUPERADMIN_PROTECTED", "Akun superadmin tidak bisa dinonaktifkan atau diganti rolenya")
 	case errors.Is(err, services.ErrNotAllowed):
 		response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Co-admin tidak bisa mengelola akun admin lain. Minta superadmin melakukannya.")
 	case errors.Is(err, services.ErrInviteOnly):
