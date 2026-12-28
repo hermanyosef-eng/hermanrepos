@@ -193,7 +193,7 @@ func TestSetUserStatus(t *testing.T) {
 		want          error
 	}{
 		{"superadmin ke co_admin", user("a", models.RoleSuperadmin, true), user("b", models.RoleCoAdmin, true), nil},
-		{"superadmin ke superadmin lain", user("a", models.RoleSuperadmin, true), user("b", models.RoleSuperadmin, true), ErrSuperadminOn},
+		{"superadmin ke superadmin lain", user("a", models.RoleSuperadmin, true), user("b", models.RoleSuperadmin, true), ErrSuperadmin},
 		{"co_admin ke spaceowner", user("a", models.RoleCoAdmin, true), user("b", models.RoleSpaceowner, true), nil},
 		{"co_admin ke superadmin", user("a", models.RoleCoAdmin, true), user("b", models.RoleSuperadmin, true), ErrNotAllowed},
 		{"co_admin ke co_admin lain", user("a", models.RoleCoAdmin, true), user("b", models.RoleCoAdmin, true), ErrNotAllowed},
@@ -249,6 +249,9 @@ func TestAdminUpdateUser(t *testing.T) {
 		{"superadmin mengedit co_admin", models.RoleSuperadmin, user("b", models.RoleCoAdmin, true), models.AdminUserInput{}, nil},
 		{"customer menjadi spaceowner", models.RoleCoAdmin, user("b", models.RoleCustomer, true), role(models.RoleSpaceowner), nil},
 		{"customer menjadi admin tanpa undangan", models.RoleSuperadmin, user("b", models.RoleCustomer, true), role(models.RoleCoAdmin), ErrInviteOnly},
+		{"mengganti role superadmin lain", models.RoleSuperadmin, user("b", models.RoleSuperadmin, true), role(models.RoleCustomer), ErrSuperadmin},
+		{"menurunkan superadmin menjadi co_admin", models.RoleSuperadmin, user("b", models.RoleSuperadmin, true), role(models.RoleCoAdmin), ErrSuperadmin},
+		{"co_admin menjadi superadmin", models.RoleSuperadmin, user("b", models.RoleCoAdmin, true), role(models.RoleSuperadmin), ErrInviteOnly},
 		{"mengganti username superadmin", models.RoleSuperadmin, named("b", "penjaga"), username("lain"), ErrUsernameFixed},
 		{"mengosongkan username superadmin", models.RoleSuperadmin, named("b", "penjaga"), username(""), ErrUsernameFixed},
 		{"username superadmin dikirim tanpa berubah", models.RoleSuperadmin, named("b", "penjaga"), username("penjaga"), nil},
