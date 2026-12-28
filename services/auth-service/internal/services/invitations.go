@@ -62,5 +62,5 @@ func (a *Auth) AcceptInvitation(ctx context.Context, in models.AcceptInvitationI
 	if err != nil {
 		return Session{}, err
 	}
-	return a.session(u)
+	return a.session(ctx, u)
 }

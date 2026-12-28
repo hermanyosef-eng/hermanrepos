@@ -65,6 +65,7 @@ type User struct {
 	CreatedAt    time.Time `json:"created_at"`
 	// nil berarti password belum pernah diganti.
 	PasswordChangedAt *time.Time `json:"-"`
+	ActiveSession     string     `json:"-"` // sesi admin yang berlaku; login baru menggantinya
 	IsActive          bool       `json:"-"`
 	// Kebijakan password, hanya dipakai untuk co_admin.
 	MustChangePassword bool       `json:"-"`

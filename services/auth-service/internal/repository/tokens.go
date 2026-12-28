@@ -18,3 +18,9 @@ func (r *Users) TokenRevoked(ctx context.Context, hash string) (revoked bool, er
 	err = r.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM revoked_tokens WHERE token_hash = $1)`, hash).Scan(&revoked)
 	return revoked, err
 }
+
+// SetActiveSession mengganti sesi admin yang berlaku, sehingga token dari login sebelumnya ditolak.
+func (r *Users) SetActiveSession(ctx context.Context, userID, sessionID string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE users SET active_session = $2 WHERE id = $1`, userID, sessionID)
+	return err
+}

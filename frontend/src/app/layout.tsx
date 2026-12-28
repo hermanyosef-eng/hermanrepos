@@ -6,6 +6,7 @@ import { Alexandria, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { ActiveLanguageProvider } from "@/components/ActiveLanguage";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { SingleDevice } from "@/components/SingleDevice";
 import { Providers } from "@/components/Providers";
 import { RegionConfigProvider } from "@/components/RegionConfig";
 import { getActiveLanguage } from "@/i18n/active";
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <ActiveLanguageProvider value={await getActiveLanguage()}>{children}</ActiveLanguageProvider>
             </RegionConfigProvider>
             <CookieConsentBanner />
+            <SingleDevice />
           </Providers>
         </NextIntlClientProvider>
       </body>
