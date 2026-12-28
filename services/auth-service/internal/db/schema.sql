@@ -446,3 +446,6 @@ CREATE TABLE IF NOT EXISTS password_resets (
     expires_at timestamptz NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Admin hanya boleh login di satu perangkat: token admin dengan ID sesi selain ini ditolak.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS active_session text;

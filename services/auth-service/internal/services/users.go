@@ -164,5 +164,5 @@ func (a *Auth) ChangePassword(ctx context.Context, id, current, next string) (Se
 	if err := a.users.SetPassword(ctx, id, string(hash)); err != nil {
 		return Session{}, err
 	}
-	return a.session(u)
+	return a.session(ctx, u)
 }

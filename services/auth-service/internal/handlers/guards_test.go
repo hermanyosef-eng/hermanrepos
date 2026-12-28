@@ -50,6 +50,8 @@ func (s accounts) Update(_ context.Context, id string, _ models.AdminUserInput) 
 	return s.byID[id], nil
 }
 
+func (s accounts) SetActiveSession(context.Context, string, string) error { return nil }
+
 func openGate(context.Context, string) (string, error) { return "", nil }
 
 func bearer(t *testing.T, id, role string) string {

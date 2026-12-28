@@ -24,11 +24,17 @@ import (
 type storeMock struct {
 	mock.Mock
 	Store
-	revoked map[string]bool
+	revoked  map[string]bool
+	sessions map[string]string
 }
 
 func (m *storeMock) RevokeToken(_ context.Context, hash string, _ time.Time) error {
 	m.revoked[hash] = true
+	return nil
+}
+
+func (m *storeMock) SetActiveSession(_ context.Context, id, sid string) error {
+	m.sessions[id] = sid
 	return nil
 }
 
@@ -97,7 +103,7 @@ func newAuth(t *testing.T, cfg config.Config) (*Auth, *storeMock, *mailMock) {
 	files, err := storage.NewLocal(cmp.Or(cfg.Media.Dir, t.TempDir()))
 	require.NoError(t, err)
 	cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL = "secret-khusus-unit-test-32-karakter", time.Hour, 24*time.Hour
-	store, mail := &storeMock{revoked: map[string]bool{}}, &mailMock{}
+	store, mail := &storeMock{revoked: map[string]bool{}, sessions: map[string]string{}}, &mailMock{}
 	a, err := NewAuth(cfg, store, mail, files)
 	require.NoError(t, err)
 	t.Cleanup(func() { store.AssertExpectations(t); mail.AssertExpectations(t) })
@@ -151,7 +157,7 @@ func TestLogin(t *testing.T) {
 
 func TestCheckAccess(t *testing.T) {
 	a, store, _ := newAuth(t, config.Config{})
-	s, err := a.session(user("u1", models.RoleCustomer, true))
+	s, err := a.session(t.Context(), user("u1", models.RoleCustomer, true))
 	require.NoError(t, err)
 
 	changed := time.Now().Add(time.Minute)
@@ -347,4 +353,32 @@ func TestChangePassword(t *testing.T) {
 		assert.ErrorIs(t, err, down)
 		assert.Empty(t, s.AccessToken)
 	})
+}
+
+func TestAdminSatuPerangkat(t *testing.T) {
+	for _, tc := range []struct {
+		role string
+		lama error
+	}{{models.RoleSuperadmin, ErrInvalidToken}, {models.RoleCoAdmin, ErrInvalidToken}, {models.RoleCustomer, nil}} {
+		t.Run(tc.role, func(t *testing.T) {
+			a, store, _ := newAuth(t, config.Config{})
+			u := user("a", tc.role, true)
+			first, err := a.session(t.Context(), u)
+			require.NoError(t, err)
+			second, err := a.session(t.Context(), u)
+			require.NoError(t, err)
+			u.ActiveSession = store.sessions["a"]
+			store.On("ByID", "a").Return(u, nil)
+
+			assert.ErrorIs(t, access(a, first.AccessToken), tc.lama)
+			_, err = a.Refresh(t.Context(), first.RefreshToken)
+			assert.ErrorIs(t, err, tc.lama)
+			assert.NoError(t, access(a, second.AccessToken))
+			// Refresh meneruskan sesi yang sama, jadi token sebelumnya tidak ikut mati.
+			renewed, err := a.Refresh(t.Context(), second.RefreshToken)
+			require.NoError(t, err)
+			assert.NoError(t, access(a, renewed.AccessToken))
+			assert.NoError(t, access(a, second.AccessToken))
+		})
+	}
 }

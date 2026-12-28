@@ -43,6 +43,8 @@ type Claims struct {
 	// Hanya diisi di token OAuth. Challenge adalah hash rahasia milik browser yang memulai login.
 	Provider  string `json:"provider,omitempty"`
 	Challenge string `json:"challenge,omitempty"`
+	// ID sesi, hanya untuk admin. Harus sama dengan active_session di database.
+	SessionID string `json:"sid,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -103,11 +105,11 @@ func (a *Auth) Register(ctx context.Context, in models.RegisterInput) (Session, 
 	if err := a.sendVerification(u); err != nil {
 		return Session{}, err
 	}
-	return a.session(u)
+	return a.session(ctx, u)
 }
 
 func (a *Auth) sendVerification(u models.User) error {
-	token, err := a.sign(u, typeVerify, verifyTTL)
+	token, err := a.sign(u, typeVerify, verifyTTL, "")
 	if err != nil {
 		return err
 	}
@@ -143,7 +145,7 @@ func (a *Auth) Login(ctx context.Context, login, password string, admin bool) (S
 	if !u.IsActive { // Diperiksa setelah password cocok, supaya status akun tidak bocor ke orang lain.
 		return Session{}, ErrInactive
 	}
-	return a.session(u)
+	return a.session(ctx, u)
 }
 
 func (a *Auth) Refresh(ctx context.Context, token string) (Session, error) {
@@ -154,7 +156,7 @@ func (a *Auth) Refresh(ctx context.Context, token string) (Session, error) {
 	if issuedBeforePasswordChange(cl, u) {
 		return Session{}, ErrInvalidToken
 	}
-	return a.session(u)
+	return a.tokens(u, cl.SessionID) // sesi yang sama diteruskan, bukan login baru
 }
 
 func issuedBeforePasswordChange(cl Claims, u models.User) bool {
@@ -202,25 +204,41 @@ func (a *Auth) userFromToken(ctx context.Context, raw, typ string) (models.User,
 	if errors.Is(err, repository.ErrNotFound) || (err == nil && !u.IsActive) {
 		return u, cl, ErrInvalidToken
 	}
+	// Admin sudah login di tempat lain.
+	if err == nil && typ != typeVerify && models.IsAdmin(u.Role) && cl.SessionID != u.ActiveSession {
+		return u, cl, ErrInvalidToken
+	}
 	return u, cl, err
 }
 
-func (a *Auth) session(u models.User) (Session, error) {
-	access, err := a.sign(u, typeAccess, a.cfg.AccessTTL)
+// session memulai login baru. Untuk admin, login ini menggantikan sesi di perangkat lain.
+func (a *Auth) session(ctx context.Context, u models.User) (Session, error) {
+	sid := ""
+	if models.IsAdmin(u.Role) {
+		sid = rand.Text()
+		if err := a.users.SetActiveSession(ctx, u.ID, sid); err != nil {
+			return Session{}, err
+		}
+	}
+	return a.tokens(u, sid)
+}
+
+func (a *Auth) tokens(u models.User, sid string) (Session, error) {
+	access, err := a.sign(u, typeAccess, a.cfg.AccessTTL, sid)
 	if err != nil {
 		return Session{}, err
 	}
-	refresh, err := a.sign(u, typeRefresh, a.cfg.RefreshTTL)
+	refresh, err := a.sign(u, typeRefresh, a.cfg.RefreshTTL, sid)
 	return Session{access, refresh, int(a.cfg.AccessTTL.Seconds()), u}, err
 }
 
-func (a *Auth) sign(u models.User, typ string, ttl time.Duration) (string, error) {
+func (a *Auth) sign(u models.User, typ string, ttl time.Duration, sid string) (string, error) {
 	now := time.Now()
 	email := ""
 	if typ == typeVerify {
 		email = u.Email
 	}
-	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Email: email,
+	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Email: email, SessionID: sid,
 		RegisteredClaims: jwt.RegisteredClaims{
 			// ID membuat dua token yang terbit di detik yang sama tetap berbeda, jadi mencabut satu tidak mencabut yang lain.
 			ID: rand.Text(), Subject: u.ID, IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),

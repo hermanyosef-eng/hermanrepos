@@ -152,9 +152,9 @@ func TestCheckAccessModeSpaceowner(t *testing.T) {
 	before := user("u1", models.RoleCustomer, true)
 	owner := before
 	owner.IsSpaceowner = true
-	old, err := a.session(before)
+	old, err := a.session(t.Context(), before)
 	require.NoError(t, err)
-	upgraded, err := a.session(owner)
+	upgraded, err := a.session(t.Context(), owner)
 	require.NoError(t, err)
 
 	store.On("ByID", "u1").Return(owner, nil).Once()

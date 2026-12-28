@@ -34,6 +34,7 @@ type Store interface {
 	LinkOAuth(ctx context.Context, id, provider, subject string) error
 	ConsumeToken(ctx context.Context, hash string, expires time.Time) (fresh bool, err error)
 
+	SetActiveSession(ctx context.Context, userID, sessionID string) error
 	RevokeToken(ctx context.Context, hash string, expires time.Time) error
 	TokenRevoked(ctx context.Context, hash string) (bool, error)
 

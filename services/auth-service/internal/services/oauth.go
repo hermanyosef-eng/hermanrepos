@@ -246,7 +246,7 @@ func (a *Auth) OAuthExchange(ctx context.Context, code, verifier string) (Sessio
 	if err != nil {
 		return Session{}, err
 	}
-	return a.session(u)
+	return a.session(ctx, u)
 }
 
 // CompleteProfile mengisi username, telepon, dan lokasi akun OAuth baru.
@@ -261,7 +261,7 @@ func (a *Auth) CompleteProfile(ctx context.Context, id string, in models.Profile
 	if err != nil {
 		return Session{}, err
 	}
-	return a.session(u)
+	return a.session(ctx, u)
 }
 
 // signClaims menandatangani token jangka pendek yang bukan sesi.

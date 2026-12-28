@@ -57,7 +57,7 @@ func TestDeleteAccount(t *testing.T) {
 		s := &deletedStore{user: user("u1", models.RoleCustomer, true)}
 		s.user.PasswordHash = hash
 		a.users = s
-		session, err := a.session(s.user)
+		session, err := a.session(t.Context(), s.user)
 		require.NoError(t, err)
 		obligations, down, synced = `{"active_bookings":0,"open_payouts":0}`, false, 0
 		return a, s, session.AccessToken
