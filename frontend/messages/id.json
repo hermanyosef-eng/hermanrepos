@@ -1009,6 +1009,7 @@
     "MAIL_FAILED": "Email undangan gagal dikirim. Coba lagi.",
     "NOT_FOUND": "Data tidak ditemukan",
     "OWN_ACCOUNT": "Kamu tidak bisa menonaktifkan atau mengganti role akunmu sendiri",
+    "SUPERADMIN_PROTECTED": "Akun superadmin tidak bisa dinonaktifkan.",
     "OWN_SPACE": "Ini space milikmu sendiri",
     "RATE_LIMITED": "Terlalu banyak request, tunggu sekitar satu menit",
     "RECIPIENT_INACTIVE": "Akun lawan bicaramu sedang nonaktif, jadi pesan belum bisa dikirim",

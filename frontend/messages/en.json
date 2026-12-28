@@ -1009,6 +1009,7 @@
     "MAIL_FAILED": "The invitation email couldn’t be sent. Try again.",
     "NOT_FOUND": "That couldn’t be found",
     "OWN_ACCOUNT": "You can’t deactivate your own account or change its role",
+    "SUPERADMIN_PROTECTED": "A superadmin account can’t be deactivated.",
     "OWN_SPACE": "This is your own space",
     "RATE_LIMITED": "Too many requests. Wait about a minute.",
     "RECIPIENT_INACTIVE": "The other person’s account is inactive, so messages can’t be sent",

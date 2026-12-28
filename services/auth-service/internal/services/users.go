@@ -18,6 +18,7 @@ var (
 	ErrNotAllowed    = errors.New("admin tidak berhak mengelola akun ini")
 	ErrNameLocked    = errors.New("nama asli terkunci setelah identitas terverifikasi")
 	ErrUsernameFixed = errors.New("username superadmin permanen")
+	ErrSuperadminOn  = errors.New("akun superadmin tidak bisa dinonaktifkan")
 	ErrInviteOnly    = errors.New("co_admin hanya bisa dibuat lewat undangan")
 )
 
@@ -98,11 +99,16 @@ func (a *Auth) AdminUpdateUser(ctx context.Context, adminID, id string, in model
 
 // SetUserStatus mengaktifkan atau menonaktifkan akun, sekaligus menyembunyikan atau menampilkan space miliknya.
 func (a *Auth) SetUserStatus(ctx context.Context, adminID, id string, active bool) (models.User, error) {
-	if target, err := a.managed(ctx, adminID, id); err != nil {
+	target, err := a.managed(ctx, adminID, id)
+	if err != nil {
 		return target, err
 	}
 	if id == adminID {
 		return models.User{}, ErrOwnAccount
+	}
+	// Superadmin adalah jalan masuk darurat, jadi tidak bisa dinonaktifkan siapa pun. Mengaktifkan kembali tetap boleh.
+	if target.Role == models.RoleSuperadmin && !active {
+		return models.User{}, ErrSuperadminOn
 	}
 	return a.users.SetActive(ctx, id, active, func() error { return a.syncStatus(ctx, id, active) })
 }

@@ -938,6 +938,7 @@
     "MAIL_FAILED": "邀请邮件发送失败，请重试。",
     "NOT_FOUND": "未找到相关数据",
     "OWN_ACCOUNT": "不能停用自己的账号或更改自己的角色",
+    "SUPERADMIN_PROTECTED": "超级管理员账号无法停用。",
     "OWN_SPACE": "这是你自己的空间",
     "RATE_LIMITED": "请求过于频繁，请等待约一分钟。",
     "RECIPIENT_INACTIVE": "对方账号已停用，暂时无法发送消息",
