@@ -1,8 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { AdminLoginForm } from "@/app/(site)/admin/login/AdminLoginForm";
 import { AuthForm } from "@/app/(site)/auth/AuthForm";
-import { ResetPasswordForm } from "@/app/(site)/reset-password/ResetPasswordForm";
 import { ForgotPasswordForm } from "@/components/ForgotPasswordForm";
 import { setSession } from "@/lib/api";
 import { render, stubApi } from "./helpers";
@@ -20,34 +19,27 @@ test("tautan lupa password ada di kedua halaman login, tidak di pendaftaran", ()
 });
 
 test.each([
-  [false, "/auth/password/forgot", "/auth"],
-  [true, "/auth/admin/password/forgot", "/admin/login"],
-])("minta link, admin=%s", async (admin, path, back) => {
-  const api = stubApi({ [`POST ${path}`]: null });
+  [false, "/auth"],
+  [true, "/admin/login"],
+])("password diganti dengan kode, admin=%s", async (admin, back) => {
+  const api = stubApi({ "POST /auth/code/request": { challenge_id: "c1", expires_in: 300 }, "POST /auth/code/reset": { is_admin: admin } });
   render(<ForgotPasswordForm admin={admin} />);
-  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@test.local" } });
-  fireEvent.click(screen.getByRole("button", { name: "Kirim link" }));
-  expect(await screen.findByRole("status")).toHaveTextContent("Kalau ada@test.local punya akun");
+  fireEvent.change(screen.getByLabelText("Username atau email"), { target: { value: "ada@test.local" } });
+  fireEvent.click(screen.getByRole("button", { name: "Kirim kode" }));
+  fireEvent.change(await screen.findByLabelText(/Kode 6 digit/), { target: { value: "123456" } });
+  fireEvent.change(screen.getByLabelText(/Password/), { target: { value: "password-baru-1" } });
+  fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("Semua perangkat sudah dikeluarkan");
   expect(screen.getByRole("link")).toHaveAttribute("href", back);
-  expect(api).toHaveBeenCalledOnce();
+  expect(api).toHaveBeenCalledTimes(2);
 });
 
-test.each([[false, "/auth"], [true, "/admin/login"]])("password baru memakai token dari link, admin=%s", async (is_admin, login) => {
-  window.history.replaceState(null, "", "/reset-password#TOKEN123");
-  const api = stubApi({ "POST /auth/password/reset": { is_admin } });
-  render(<ResetPasswordForm />);
-  fireEvent.change(screen.getByLabelText(/Password/), { target: { value: "password-baru-1" } });
-  fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
-  expect(await screen.findByRole("link", { name: "Masuk" })).toHaveAttribute("href", login);
-  expect(api).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ body: '{"password":"password-baru-1","token":"TOKEN123"}' }));
-  expect(window.location.hash).toBe("");
-});
-
-test("link kedaluwarsa menawarkan link baru", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: false, message: "x", data: null, error: { code: "RESET_EXPIRED" } }, { status: 410 })));
-  render(<ResetPasswordForm />);
-  fireEvent.change(screen.getByLabelText(/Password/), { target: { value: "password-baru-1" } });
-  fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("sudah dipakai atau kedaluwarsa");
-  expect(screen.getByRole("link", { name: "Minta link baru" })).toHaveAttribute("href", "/forgot-password");
+test("login dari browser baru meminta kode", async () => {
+  setSession(null);
+  stubApi({ "POST /auth/login": { otp_required: true, challenge_id: "c1", expires_in: 300 } });
+  render(<AuthForm initialMode="login" initialRole="RENTER" />);
+  fireEvent.change(screen.getByLabelText("Username atau email"), { target: { value: "ada" } });
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password-lama" } });
+  fireEvent.click(screen.getByRole("button", { name: "Masuk" }));
+  expect(await screen.findByLabelText(/Kode 6 digit/)).toBeInTheDocument();
 });

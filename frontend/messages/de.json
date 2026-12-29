@@ -1810,5 +1810,19 @@
     "noErrors": "Keine fehlgeschlagenen Anfragen.",
     "other": "Weitere Endpunkte",
     "dbOnly": "Datenbank {status}"
+  },
+  "code": {
+    "title": "Mit Code anmelden",
+    "note": "Wir senden einen Einmalcode an einen bestätigten Kontakt deines Kontos.",
+    "deviceTitle": "Diesen Browser bestätigen",
+    "deviceNote": "Wir kennen diesen Browser noch nicht. Gib den Code aus deiner E-Mail ein.",
+    "send": "Code senden",
+    "code": "6-stelliger Code",
+    "sent": "Falls das Konto existiert, ist der Code unterwegs. Er gilt 5 Minuten.",
+    "verify": "Anmelden",
+    "channel": "Senden per",
+    "byEmail": "E-Mail",
+    "phoneHint": "Nur für eine bestätigte Nummer.",
+    "withPassword": "Mit Passwort anmelden"
   }
 }

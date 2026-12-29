@@ -14,23 +14,29 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var resetLink = regexp.MustCompile(`/reset-password#(\S+)`)
+var mailedCode = regexp.MustCompile(`\b(\d{6})\b`)
 
 func TestLupaPassword(t *testing.T) {
 	u := register(t, "RENTER")
 	email := u.User.Email
 	const next = "password-baru-uji-1"
-	call(t, http.StatusOK, http.MethodPost, "/auth/password/forgot", "", map[string]string{"email": "tidak-ada@test.local"})
-	call(t, http.StatusUnprocessableEntity, http.MethodPost, "/auth/password/forgot", "", map[string]string{"email": "bukan email"})
-	call(t, http.StatusOK, http.MethodPost, "/auth/password/forgot", "", map[string]string{"email": email})
-	link := resetLink.FindStringSubmatch(mailbox.wait(t, email, "/reset-password#"))
-	require.Len(t, link, 2)
+	type sent struct {
+		ID string `json:"challenge_id"`
+	}
+	request := func(identifier string) string {
+		return decode[sent](t, call(t, http.StatusOK, http.MethodPost, "/auth/code/request", "", map[string]string{"identifier": identifier, "purpose": "reset"})).ID
+	}
+	assert.Len(t, request("tidak-ada@test.local"), 36, "akun yang tidak ada dijawab sama")
+	id := request(email)
+	code := mailedCode.FindStringSubmatch(mailbox.wait(t, email, "Kode verifikasi kamu"))
+	require.Len(t, code, 2)
 
-	call(t, http.StatusUnprocessableEntity, http.MethodPost, "/auth/password/reset", "", map[string]string{"token": link[1], "password": "pendek"})
+	body := map[string]string{"challenge_id": id, "code": code[1], "password": "pendek"}
+	call(t, http.StatusUnprocessableEntity, http.MethodPost, "/auth/code/reset", "", body)
 	time.Sleep(1100 * time.Millisecond) // Waktu terbit token hanya sampai detik.
-	call(t, http.StatusOK, http.MethodPost, "/auth/password/reset", "", map[string]string{"token": link[1], "password": next})
-	assert.Equal(t, "RESET_EXPIRED", call(t, http.StatusGone, http.MethodPost, "/auth/password/reset", "",
-		map[string]string{"token": link[1], "password": "password-lain-lagi"}).code(), "link hanya sekali pakai")
+	body["password"] = next
+	call(t, http.StatusOK, http.MethodPost, "/auth/code/reset", "", body)
+	assert.Equal(t, "OTP_INVALID", call(t, http.StatusUnprocessableEntity, http.MethodPost, "/auth/code/reset", "", body).code(), "kode hanya sekali pakai")
 
 	call(t, http.StatusUnauthorized, http.MethodGet, "/users/me", u.Token, nil) // sesi lama gugur
 	call(t, http.StatusUnauthorized, http.MethodPost, "/auth/refresh", "", map[string]string{"refresh_token": u.Refresh})

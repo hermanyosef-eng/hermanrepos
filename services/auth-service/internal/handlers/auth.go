@@ -54,9 +54,9 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	g.POST("/login", h.login(false))
 	g.POST("/admin/login", h.login(true))
 	g.POST("/admin/invitations/accept", h.acceptInvitation)
-	g.POST("/password/forgot", h.forgotPassword(false))
-	g.POST("/admin/password/forgot", h.forgotPassword(true))
-	g.POST("/password/reset", h.resetPassword)
+	g.POST("/code/request", h.requestCode)
+	g.POST("/code/verify", h.verifyCode)
+	g.POST("/code/reset", h.resetWithCode)
 	g.POST("/refresh", h.refresh)
 	g.POST("/logout", middleware.Auth(jwtSecret), h.logout)
 	g.GET("/verify-email", h.verifyEmail)
@@ -119,6 +119,7 @@ func (h *Handler) register(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
+	h.rememberDevice(c, s.User)
 	h.session(c, http.StatusCreated, "Akun dibuat. Cek email untuk konfirmasi.", s)
 }
 
@@ -135,7 +136,7 @@ func (h *Handler) login(admin bool) gin.HandlerFunc {
 			response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Username atau email dan password wajib diisi")
 			return
 		}
-		s, err := h.auth.Login(c, login, in.Password, admin)
+		s, err := h.auth.Login(c, login, in.Password, admin, c.GetHeader(deviceHeader))
 		if errors.Is(err, services.ErrInvalidCredentials) {
 			response.Fail(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Username/email atau password salah")
 			return
@@ -151,6 +152,18 @@ func (h *Handler) login(admin bool) gin.HandlerFunc {
 		if err != nil {
 			response.Internal(c, err)
 			return
+		}
+		if s.Challenge != nil {
+			response.OK(c, http.StatusOK, "Masukkan kode yang dikirim ke email kamu", struct {
+				OTPRequired bool `json:"otp_required"`
+				services.Challenge
+			}{true, *s.Challenge})
+			return
+		}
+		if admin {
+			h.auth.NotifyAdminLogin(s.User, c.ClientIP(), c.Request.UserAgent())
+		} else {
+			h.rememberDevice(c, s.User)
 		}
 		h.session(c, http.StatusOK, "Login berhasil", s)
 	}

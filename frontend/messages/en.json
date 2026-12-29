@@ -5,7 +5,6 @@
     "homeDescription": "Book music studios, photo studios, meeting rooms, stages and podcast rooms by the hour.",
     "auth": "Sign in or sign up",
     "forgotPassword": "Forgot password",
-    "resetPassword": "Set a new password",
     "explore": "Explore",
     "blog": "Blog",
     "blogDescription": "Articles and announcements from LockinSpace.",
@@ -1102,7 +1101,6 @@
     "STAFF_PIN_WRONG": "Wrong PIN. Try again.",
     "STAFF_PIN_LOCKED": "Too many wrong PINs. Try again in 15 minutes, or ask the space owner to change the PIN.",
     "STAFF_SESSION": "Your staff session has ended. Enter the PIN again.",
-    "RESET_EXPIRED": "This link has already been used or has expired. Request a new one.",
     "PAYOUT_OWN": "Another admin has to decide your own payout.",
     "TOO_MANY_UNPAID": "You already have 3 unpaid bookings. Pay for one in My bookings, or wait until its payment window closes.",
     "BOOKING_IN_PROGRESS": "This booking is still being processed. Try again in a moment.",
@@ -1960,15 +1958,26 @@
   },
   "reset": {
     "forgot": "Forgot your password?",
-    "forgotNote": "Enter your account email. We'll send a link to set a new password.",
-    "send": "Send link",
-    "sentTitle": "Check your email",
-    "sent": "If {email} has an account, a link is on its way. It works once and expires in 1 hour.",
+    "forgotNote": "Enter your username or email. We’ll send a code to set a new password.",
+    "send": "Send code",
     "back": "Back to sign in",
     "newTitle": "Set a new password",
     "save": "Save password",
-    "again": "Request a new link",
     "doneTitle": "Password changed",
     "done": "You've been signed out on every device. Sign in with your new password."
+  },
+  "code": {
+    "title": "Sign in with a code",
+    "note": "We send a one-time code to a confirmed contact on your account.",
+    "deviceTitle": "Confirm this browser",
+    "deviceNote": "We don’t recognise this browser. Enter the code we sent to your email.",
+    "send": "Send code",
+    "code": "6-digit code",
+    "sent": "If the account exists, the code is on its way. It expires in 5 minutes.",
+    "verify": "Sign in",
+    "channel": "Send by",
+    "byEmail": "Email",
+    "phoneHint": "Only for a verified number.",
+    "withPassword": "Sign in with password"
   }
 }

@@ -201,3 +201,27 @@ func TestSesiAdminDigantikan(t *testing.T) {
 		t.Errorf("customer memakai jawaban yang diingat: %d", w.Code)
 	}
 }
+
+// Header penanda browser hanya boleh berasal dari cookie, bukan kiriman client.
+func TestPenandaBrowserHanyaDariCookie(t *testing.T) {
+	var got string
+	h := checkJWT("rahasia", newSessions("http://127.0.0.1:1"), cookies{})(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get(deviceHeader)
+	}))
+	send := func(cookie string) string {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", nil)
+		req.Header.Set(deviceHeader, "palsu")
+		if cookie != "" {
+			req.AddCookie(&http.Cookie{Name: deviceCookie, Value: cookie})
+		}
+		got = ""
+		h.ServeHTTP(httptest.NewRecorder(), req)
+		return got
+	}
+	if v := send(""); v != "" {
+		t.Errorf("header kiriman client diteruskan: %q", v)
+	}
+	if v := send("asli"); v != "asli" {
+		t.Errorf("cookie tidak diteruskan: %q", v)
+	}
+}

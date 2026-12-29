@@ -46,7 +46,7 @@ func newThrottle(limit int, window time.Duration) *throttle {
 // UseRedis memindahkan hitungan percobaan ke Redis.
 func (a *Auth) UseRedis(rdb redis.UniversalClient) {
 	a.failures.rdb, a.failures.prefix = rdb, "lock:login:"
-	a.resets.rdb, a.resets.prefix = rdb, "lock:reset:"
+	a.codes.rdb, a.codes.prefix = rdb, "lock:code:"
 }
 
 func redisContext() (context.Context, context.CancelFunc) {

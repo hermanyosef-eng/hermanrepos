@@ -163,3 +163,10 @@ type SimulationAccount struct {
 	KYC      *KYC   `json:"-"`
 	Reviewer string `json:"-"` // email admin yang tercatat memeriksa KYC
 }
+
+// AuthCode adalah kode sekali pakai untuk masuk, reset password, atau mengenali browser baru.
+type AuthCode struct {
+	ID, UserID, Purpose, Channel, CodeHash string
+	ExpiresAt, CreatedAt                   time.Time
+	Attempts                               int
+}

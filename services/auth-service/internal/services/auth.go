@@ -53,6 +53,8 @@ type Session struct {
 	RefreshToken string      `json:"refresh_token,omitempty"`
 	ExpiresIn    int         `json:"expires_in"`
 	User         models.User `json:"user"`
+	// Challenge terisi berarti belum ada sesi: kode dari email harus dimasukkan dulu.
+	Challenge *Challenge `json:"-"`
 }
 
 type Auth struct {
@@ -65,7 +67,9 @@ type Auth struct {
 	// Dibandingkan saat akun tidak ditemukan supaya waktu respons tidak membocorkan akun terdaftar.
 	dummyHash []byte
 	failures  *throttle // login gagal per akun
-	resets    *throttle // link atur ulang password per email
+	otp         OTPProvider
+	deviceCheck bool // password dari browser baru masih meminta kode
+	codes     *throttle // kode login dan reset per akun
 }
 
 // ErrSessionReplaced: admin sudah login di perangkat lain. Tetap dihitung token tidak berlaku.
@@ -79,7 +83,7 @@ func (a *Auth) Cookie() (domain string, secure bool) {
 func NewAuth(cfg config.Config, users Store, sender Mailer, files storage.Provider) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
 	return &Auth{cfg: cfg, users: users, mail: sender, files: files, oauth: oauthProviders(cfg), dummyHash: dummy, failures: newThrottle(maxLoginFailures, loginLockout),
-		resets: newThrottle(maxResets, maxResets*resetEvery)}, err
+		codes: newThrottle(maxCodes, codeWindow)}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {
@@ -126,7 +130,8 @@ func (a *Auth) sendVerification(u models.User) error {
 }
 
 // Login memisahkan pintu masuk admin dan user biasa; ketidakcocokan dibalas sama seperti password salah.
-func (a *Auth) Login(ctx context.Context, login, password string, admin bool) (Session, error) {
+// Login: device adalah token browser yang pernah lolos kode. Tanpa token itu sesinya belum diberikan kalau deviceCheck menyala.
+func (a *Auth) Login(ctx context.Context, login, password string, admin bool, device ...string) (Session, error) {
 	u, err := a.users.ByLogin(ctx, models.NormalizeLogin(login))
 	if err != nil && !errors.Is(err, repository.ErrNotFound) {
 		return Session{}, err
@@ -152,6 +157,10 @@ func (a *Auth) Login(ctx context.Context, login, password string, admin bool) (S
 	a.failures.clear(account)
 	if !u.IsActive { // Diperiksa setelah password cocok, supaya status akun tidak bocor ke orang lain.
 		return Session{}, ErrInactive
+	}
+	if a.deviceCheck && !admin && (len(device) == 0 || !a.knownDevice(u, device[0])) {
+		c, err := a.sendCode(ctx, u, models.ChannelEmail, purposeDevice)
+		return Session{Challenge: &c}, err
 	}
 	return a.session(ctx, u)
 }
@@ -237,7 +246,7 @@ func (a *Auth) tokens(u models.User, sid string) (Session, error) {
 		return Session{}, err
 	}
 	refresh, err := a.sign(u, typeRefresh, a.cfg.RefreshTTL, sid)
-	return Session{access, refresh, int(a.cfg.AccessTTL.Seconds()), u}, err
+	return Session{AccessToken: access, RefreshToken: refresh, ExpiresIn: int(a.cfg.AccessTTL.Seconds()), User: u}, err
 }
 
 func (a *Auth) sign(u models.User, typ string, ttl time.Duration, sid string) (string, error) {

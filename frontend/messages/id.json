@@ -5,7 +5,6 @@
     "homeDescription": "Booking studio musik, studio foto, ruang meeting, panggung, dan ruang podcast per jam.",
     "auth": "Masuk atau daftar",
     "forgotPassword": "Lupa password",
-    "resetPassword": "Buat password baru",
     "explore": "Explore",
     "blog": "Blog",
     "blogDescription": "Artikel dan pemberitahuan dari LockinSpace.",
@@ -1102,7 +1101,6 @@
     "STAFF_PIN_WRONG": "PIN salah. Coba lagi.",
     "STAFF_PIN_LOCKED": "PIN terlalu sering salah. Coba lagi 15 menit lagi, atau minta pemilik space mengganti PIN.",
     "STAFF_SESSION": "Sesi staf sudah berakhir. Masukkan PIN lagi.",
-    "RESET_EXPIRED": "Link ini sudah dipakai atau kedaluwarsa. Minta link baru.",
     "PAYOUT_OWN": "Penarikanmu sendiri harus diputuskan admin lain.",
     "TOO_MANY_UNPAID": "Masih ada 3 booking yang belum kamu bayar. Bayar dulu di Booking saya, atau tunggu sampai batas waktunya lewat.",
     "BOOKING_IN_PROGRESS": "Booking ini masih diproses. Coba lagi sebentar lagi.",
@@ -1960,15 +1958,26 @@
   },
   "reset": {
     "forgot": "Lupa password?",
-    "forgotNote": "Isi email akunmu. Kami kirim link untuk membuat password baru.",
-    "send": "Kirim link",
-    "sentTitle": "Cek email kamu",
-    "sent": "Kalau {email} punya akun, link-nya sedang dikirim. Link berlaku 1 jam dan hanya sekali pakai.",
+    "forgotNote": "Isi username atau email akunmu. Kami kirim kode untuk membuat password baru.",
+    "send": "Kirim kode",
     "back": "Kembali ke halaman masuk",
     "newTitle": "Buat password baru",
     "save": "Simpan password",
-    "again": "Minta link baru",
     "doneTitle": "Password sudah diganti",
     "done": "Semua perangkat sudah dikeluarkan dari akunmu. Masuk lagi dengan password baru."
+  },
+  "code": {
+    "title": "Masuk dengan kode",
+    "note": "Kami kirim kode sekali pakai ke kontak akunmu yang sudah dikonfirmasi.",
+    "deviceTitle": "Konfirmasi browser baru",
+    "deviceNote": "Browser ini belum dikenali. Masukkan kode yang kami kirim ke email kamu.",
+    "send": "Kirim kode",
+    "code": "Kode 6 digit",
+    "sent": "Kalau akunnya ada, kode sudah dikirim. Berlaku 5 menit.",
+    "verify": "Masuk",
+    "channel": "Kirim lewat",
+    "byEmail": "Email",
+    "phoneHint": "Hanya untuk nomor yang sudah terverifikasi.",
+    "withPassword": "Masuk dengan password"
   }
 }
