@@ -939,6 +939,7 @@
     "MAIL_FAILED": "L’e-mail d’invitation n’a pas pu être envoyé. Réessaie.",
     "NOT_FOUND": "Introuvable",
     "OWN_ACCOUNT": "Tu ne peux ni désactiver ton compte ni changer ton rôle",
+    "ACCOUNT_LOCKED": "Ce compte est bloqué pendant 15 minutes après trop de mots de passe erronés.",
     "SESSION_REPLACED": "Ton compte vient de se connecter sur un autre appareil, cette session a donc été fermée. Si ce n’était pas toi, reconnecte-toi et change ton mot de passe.",
     "SUPERADMIN_PROTECTED": "Un compte superadmin ne peut ni être désactivé ni changer de rôle.",
     "OWN_SPACE": "C’est ton propre espace",

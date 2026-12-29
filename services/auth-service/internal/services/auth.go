@@ -78,8 +78,8 @@ func (a *Auth) Cookie() (domain string, secure bool) {
 
 func NewAuth(cfg config.Config, users Store, sender Mailer, files storage.Provider) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
-	return &Auth{cfg: cfg, users: users, mail: sender, files: files, oauth: oauthProviders(cfg), dummyHash: dummy, failures: newThrottle(maxLoginFailures, time.Minute),
-		resets: newThrottle(maxResets, resetEvery)}, err
+	return &Auth{cfg: cfg, users: users, mail: sender, files: files, oauth: oauthProviders(cfg), dummyHash: dummy, failures: newThrottle(maxLoginFailures, loginLockout),
+		resets: newThrottle(maxResets, maxResets*resetEvery)}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {
@@ -141,10 +141,15 @@ func (a *Auth) Login(ctx context.Context, login, password string, admin bool) (S
 		hash = a.dummyHash
 	}
 	match := bcrypt.CompareHashAndPassword(hash, []byte(password)) == nil
-	if err != nil || !match || models.IsAdmin(u.Role) != admin {
+	if err != nil || !match {
 		a.failures.add(account)
 		return Session{}, ErrInvalidCredentials
 	}
+	// Pintu yang salah dijawab sama, tetapi tidak dihitung: passwordnya benar.
+	if models.IsAdmin(u.Role) != admin {
+		return Session{}, ErrInvalidCredentials
+	}
+	a.failures.clear(account)
 	if !u.IsActive { // Diperiksa setelah password cocok, supaya status akun tidak bocor ke orang lain.
 		return Session{}, ErrInactive
 	}

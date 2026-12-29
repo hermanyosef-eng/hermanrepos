@@ -1,49 +1,84 @@
 package services
 
 import (
+	"context"
 	"errors"
+	"log/slog"
 	"sync"
 	"time"
+
+	"github.com/redis/go-redis/v9"
 )
 
-// maxLoginFailures: percobaan gagal beruntun per akun. Setelah habis, satu percobaan baru dibuka tiap menit, jadi password
-// tidak bisa ditebak dari banyak alamat IP sekaligus, dan pemilik akun tidak terkunci permanen.
-const maxLoginFailures = 10
+// Akun terkunci setelah maxLoginFailures password salah beruntun, dan terbuka sendiri setelah loginLockout. Login yang berhasil
+// mengulang hitungannya dari nol.
+const (
+	maxLoginFailures = 5
+	loginLockout     = 15 * time.Minute
+)
 
 var ErrThrottled = errors.New("terlalu banyak percobaan gagal")
 
-// throttle adalah token bucket di memori. Isinya per proses; pakai Redis kalau auth-service dijalankan lebih dari satu.
+// throttle menghitung percobaan per kunci. Hitungannya hilang window setelah percobaan terakhir. Selalu dicatat di memori; kalau
+// Redis dipasang juga dicatat di sana, supaya bertahan setelah restart dan berlaku untuk semua instance. Redis yang mati tidak
+// membuka kunci yang sudah tercatat di instance ini.
 type throttle struct {
-	mu     sync.Mutex
-	burst  float64
-	every  time.Duration
+	limit  int
+	window time.Duration
 	now    func() time.Time
+
+	rdb    redis.UniversalClient
+	prefix string
+
+	mu     sync.Mutex
 	bucket map[string]bucket
 }
 
 type bucket struct {
-	used float64
-	at   time.Time
+	used  int
+	until time.Time
 }
 
-func newThrottle(burst int, every time.Duration) *throttle {
-	return &throttle{burst: float64(burst), every: every, now: time.Now, bucket: map[string]bucket{}}
+func newThrottle(limit int, window time.Duration) *throttle {
+	return &throttle{limit: limit, window: window, now: time.Now, bucket: map[string]bucket{}}
 }
 
-func (t *throttle) used(key string) float64 {
-	b := t.bucket[key]
-	return max(0, b.used-float64(t.now().Sub(b.at))/float64(t.every))
+// UseRedis memindahkan hitungan percobaan ke Redis.
+func (a *Auth) UseRedis(rdb redis.UniversalClient) {
+	a.failures.rdb, a.failures.prefix = rdb, "lock:login:"
+	a.resets.rdb, a.resets.prefix = rdb, "lock:reset:"
+}
+
+func redisContext() (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), 500*time.Millisecond)
+}
+
+// used harus dipanggil dengan mu terkunci.
+func (t *throttle) used(key string) int {
+	if b := t.bucket[key]; t.now().Before(b.until) {
+		return b.used
+	}
+	return 0
 }
 
 func (t *throttle) blocked(key string) bool {
 	t.mu.Lock()
-	defer t.mu.Unlock()
-	return t.used(key)+1 > t.burst
+	local := t.used(key)
+	t.mu.Unlock()
+	if local >= t.limit || t.rdb == nil {
+		return local >= t.limit
+	}
+	ctx, cancel := redisContext()
+	defer cancel()
+	n, err := t.rdb.Get(ctx, t.prefix+key).Int()
+	if err != nil && !errors.Is(err, redis.Nil) {
+		slog.Error("redis tidak bisa dibaca, memakai hitungan di memori", "err", err)
+	}
+	return n >= t.limit
 }
 
 func (t *throttle) add(key string) {
 	t.mu.Lock()
-	defer t.mu.Unlock()
 	if len(t.bucket) >= 10_000 { // Batas memori: buang yang sudah pulih.
 		for k := range t.bucket {
 			if t.used(k) == 0 {
@@ -51,11 +86,32 @@ func (t *throttle) add(key string) {
 			}
 		}
 	}
-	t.bucket[key] = bucket{min(t.used(key)+1, t.burst), t.now()}
+	t.bucket[key] = bucket{t.used(key) + 1, t.now().Add(t.window)}
+	t.mu.Unlock()
+	if t.rdb == nil {
+		return
+	}
+	ctx, cancel := redisContext()
+	defer cancel()
+	if _, err := t.rdb.TxPipelined(ctx, func(p redis.Pipeliner) error {
+		p.Incr(ctx, t.prefix+key)
+		p.Expire(ctx, t.prefix+key, t.window)
+		return nil
+	}); err != nil {
+		slog.Error("redis tidak bisa ditulis", "err", err)
+	}
 }
 
 func (t *throttle) clear(key string) {
 	t.mu.Lock()
-	defer t.mu.Unlock()
 	delete(t.bucket, key)
+	t.mu.Unlock()
+	if t.rdb == nil {
+		return
+	}
+	ctx, cancel := redisContext()
+	defer cancel()
+	if err := t.rdb.Del(ctx, t.prefix+key).Err(); err != nil {
+		slog.Error("redis tidak bisa ditulis", "err", err)
+	}
 }

@@ -939,6 +939,7 @@
     "MAIL_FAILED": "Die Einladungsmail konnte nicht gesendet werden. Versuch es noch einmal.",
     "NOT_FOUND": "Nicht gefunden",
     "OWN_ACCOUNT": "Du kannst dein eigenes Konto weder deaktivieren noch seine Rolle ändern",
+    "ACCOUNT_LOCKED": "Nach zu vielen falschen Passwörtern ist dieses Konto 15 Minuten gesperrt.",
     "SESSION_REPLACED": "Dein Konto wurde gerade auf einem anderen Gerät angemeldet, deshalb wurde diese Sitzung beendet. Warst du das nicht, melde dich erneut an und ändere dein Passwort.",
     "SUPERADMIN_PROTECTED": "Ein Superadmin-Konto kann weder deaktiviert noch in seiner Rolle geändert werden.",
     "OWN_SPACE": "Das ist dein eigener Raum",

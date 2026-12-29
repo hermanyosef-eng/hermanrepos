@@ -22,7 +22,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
 	"github.com/go-chi/httprate"
+	httprateredis "github.com/go-chi/httprate-redis"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/redis/go-redis/v9"
 
 	"lockinspace/api-gateway/internal/logger"
 	"lockinspace/api-gateway/internal/metrics"
@@ -84,6 +86,14 @@ func main() {
 	ssrToken := os.Getenv("SSR_TOKEN")
 	if ssrToken != "" && len(ssrToken) < minTokenLength {
 		fatal("SSR_TOKEN harus kosong atau nilai acak minimal 32 karakter")
+	}
+
+	if raw := os.Getenv("REDIS_URL"); raw != "" {
+		opts, err := redis.ParseURL(raw)
+		if err != nil {
+			fatal("REDIS_URL tidak valid")
+		}
+		limitStore = redis.NewClient(opts)
 	}
 
 	limit, err := strconv.Atoi(mustEnv("RATE_LIMIT_PER_MINUTE"))
@@ -205,12 +215,28 @@ func newProxy(target string, trustProxy bool) *httputil.ReverseProxy {
 	}
 }
 
+// limitStore diisi kalau REDIS_URL ada, supaya hitungan bertahan setelah restart. Tanpa itu hitungannya di memori.
+var (
+	limitStore redis.UniversalClient
+	limiters   int
+)
+
 func limiter(perMinute int) func(http.Handler) http.Handler {
-	return httprate.Limit(perMinute, time.Minute,
+	options := []httprate.Option{}
+	if limitStore != nil {
+		// Tiap limiter punya prefix sendiri, supaya jatahnya tidak tercampur. Redis mati: otomatis memakai memori.
+		limiters++
+		counter, err := httprateredis.NewRedisLimitCounter(&httprateredis.Config{Client: limitStore, PrefixKey: "rl:" + strconv.Itoa(limiters)})
+		if err != nil {
+			fatal("REDIS_URL tidak bisa dipakai untuk rate limit")
+		}
+		options = append(options, httprate.WithLimitCounter(counter))
+	}
+	return httprate.Limit(perMinute, time.Minute, append(options,
 		httprate.WithKeyFuncs(httprate.KeyByIP),
 		httprate.WithLimitHandler(func(w http.ResponseWriter, _ *http.Request) {
 			writeError(w, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak request, tunggu sekitar satu menit")
-		}))
+		}))...)
 }
 
 func limitBody(next http.Handler) http.Handler {

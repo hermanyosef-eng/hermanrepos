@@ -141,7 +141,7 @@ func (h *Handler) login(admin bool) gin.HandlerFunc {
 			return
 		}
 		if errors.Is(err, services.ErrThrottled) {
-			response.Fail(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak percobaan login untuk akun ini. Tunggu sekitar satu menit.")
+			response.Fail(c, http.StatusTooManyRequests, "ACCOUNT_LOCKED", "Akun dikunci 15 menit karena terlalu banyak password salah")
 			return
 		}
 		if errors.Is(err, services.ErrInactive) {

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"fmt"
 	"time"
 	"context"
 	"log/slog"
@@ -11,6 +12,7 @@ import (
 	"syscall"
 
 	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
 
 	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/db"
@@ -64,6 +66,15 @@ func run() error {
 		return err
 	}
 	auth.UseKYCFiles(kycFiles)
+	if cfg.RedisURL != "" {
+		opts, err := redis.ParseURL(cfg.RedisURL)
+		if err != nil {
+			return fmt.Errorf("REDIS_URL tidak valid") // tanpa isinya, karena memuat password
+		}
+		rdb := redis.NewClient(opts)
+		defer rdb.Close()
+		auth.UseRedis(rdb)
+	}
 	if err := auth.SeedAdmin(ctx); err != nil {
 		return err
 	}

@@ -150,10 +150,11 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 
 ## P1 — Autentikasi & Sesi
 
-- [ ] **[AUTH-01] OTP untuk user**
-  - **Selesai jika:** OTP diminta saat lupa password dan saat login dari browser yang belum dikenali. Browser yang lolos OTP diingat.
-  - **Usulan:** browser diingat 30 hari; OTP berlaku 5 menit; maksimal 5 percobaan. Pakai OTP provider yang sudah ada (mock di development).
-- [ ] **[AUTH-02] Kunci login setelah gagal berulang**
+- [ ] **[AUTH-01] OTP lewat email dan WhatsApp**
+  - **Selesai jika:** reset password memakai kode OTP; user bisa masuk tanpa password dengan OTP; login berpassword dari browser yang belum dikenali meminta OTP, dan browser yang lolos diingat.
+  - **Tambahan 2026-12-30:** login tanpa password dan pengiriman lewat email atau WhatsApp API.
+  - **Usulan:** browser diingat 30 hari; OTP berlaku 5 menit; maksimal 5 percobaan. Admin tetap wajib password.
+- [x] **[AUTH-02] Kunci login setelah gagal berulang**
   - **Selesai jika:** akun terkunci sementara setelah beberapa kali gagal, dengan pesan yang jelas; hitungan tetap ada setelah restart (lihat OPS-02).
   - **Keputusan 2026-12-29:** hanya password salah yang dihitung. 5 kali gagal, terkunci 15 menit.
 - [ ] **[AUTH-03] Auto logout admin saat idle**
@@ -184,7 +185,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 
 ## P2 — Infrastruktur
 
-- [ ] **[OPS-02] Redis di Docker**
+- [x] **[OPS-02] Redis di Docker**
   - **Selesai jika:** service `redis` ada di `docker-compose.yml` (URL dan password dari `.env`), dipakai untuk rate limit, kunci login, dan sesi idle.
 - [ ] **[OPS-03] Backup database terjadwal**
   - **Selesai jika:** ada backup otomatis ketiga database dan langkah restore yang sudah diuji.

@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -182,7 +183,8 @@ func TestRateLimitLoginDanOTP(t *testing.T) {
 		token := register(t, "RENTER").Token
 		var last int
 		for i := range 11 {
-			req, err := http.NewRequest(http.MethodPost, gatewayURL+"/api/v1"+path, strings.NewReader(`{"identifier":"tidak-ada","password":"salah-sekali","channel":"email","code":"000000"}`))
+			// Akun berbeda tiap kali, supaya yang diuji batas per alamat IP, bukan kunci akun.
+			req, err := http.NewRequest(http.MethodPost, gatewayURL+"/api/v1"+path, strings.NewReader(`{"identifier":"tidak-ada-`+strconv.Itoa(i)+`","password":"salah-sekali","channel":"email","code":"000000"}`))
 			require.NoError(t, err)
 			if strings.Contains(path, "otp") {
 				req.Header.Set("Authorization", "Bearer "+token)
@@ -206,7 +208,7 @@ func TestLoginDibatasiPerAkun(t *testing.T) {
 		require.NoError(t, err)
 		return status
 	}
-	for range 10 {
+	for range 5 {
 		assert.Equal(t, http.StatusUnauthorized, try("tebakan-salah"))
 	}
 	assert.Equal(t, http.StatusTooManyRequests, try("tebakan-salah"))
