@@ -106,7 +106,7 @@ func main() {
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   origins,
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowedHeaders:   []string{"Authorization", "Content-Type", "Idempotency-Key"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type", "Idempotency-Key", "X-PIN-Token"},
 		AllowCredentials: true, // Sesi browser ada di cookie HttpOnly.
 		ExposedHeaders:   []string{"X-Total-Count"}, // jumlah semua hasil GET /spaces
 		MaxAge:           300,
@@ -123,7 +123,7 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/admin/logs", "/banks", "/bank-accounts", "/config")
+			"/kyc", "/admin/kyc", "/admin/logs", "/banks", "/bank-accounts", "/pin", "/config")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
@@ -164,6 +164,10 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	login.Post("/auth/register", auth.ServeHTTP)
 	passwords := r.With(limiter(loginPerMinute))
 	passwords.Post("/auth/code/*", auth.ServeHTTP)
+	// PIN punya jatah sendiri supaya tidak menghabiskan jatah reset password.
+	pins := r.With(limiter(loginPerMinute))
+	pins.Post("/pin/*", auth.ServeHTTP)
+	pins.Put("/pin", auth.ServeHTTP)
 	r.With(limiter(loginPerMinute)).Post("/profile/delete-account", auth.ServeHTTP)
 	r.With(limiter(otpPerMinute)).Post("/auth/otp/*", auth.ServeHTTP)
 	r.With(limiter(authPerMinute)).Post("/auth/*", auth.ServeHTTP)
@@ -382,7 +386,7 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/auth/otp"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/auth/otp"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

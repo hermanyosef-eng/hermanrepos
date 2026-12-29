@@ -1105,7 +1105,12 @@
     "TOO_MANY_UNPAID": "Masih ada 3 booking yang belum kamu bayar. Bayar dulu di Booking saya, atau tunggu sampai batas waktunya lewat.",
     "BOOKING_IN_PROGRESS": "Booking ini masih diproses. Coba lagi sebentar lagi.",
     "IDEMPOTENCY_CONFLICT": "Permintaan ini sudah dipakai untuk booking lain. Muat ulang halaman, lalu coba lagi.",
-    "SESSION_IDLE": "Sesi diakhiri karena 15 menit tidak ada aktivitas. Silakan masuk lagi."
+    "SESSION_IDLE": "Sesi diakhiri karena 15 menit tidak ada aktivitas. Silakan masuk lagi.",
+    "PIN_REQUIRED": "Masukkan PIN transaksi untuk melanjutkan",
+    "PIN_NOT_SET": "Buat PIN transaksi dulu",
+    "PIN_WRONG": "PIN salah",
+    "PIN_LOCKED": "PIN terkunci 15 menit karena terlalu banyak salah",
+    "PIN_WEAK": "PIN terlalu mudah ditebak. Hindari angka berurutan atau berulang."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1983,5 +1988,17 @@
     "idleTitle": "Masih di sana?",
     "idleNote": "Sesi admin akan diakhiri dalam 1 menit karena tidak ada aktivitas.",
     "stay": "Tetap masuk"
+  },
+  "pin": {
+    "title": "Masukkan PIN",
+    "note": "PIN transaksi diperlukan untuk melanjutkan.",
+    "pin": "PIN 6 digit",
+    "confirm": "Lanjutkan",
+    "forgot": "Lupa PIN?",
+    "createTitle": "Buat PIN transaksi",
+    "createNote": "PIN melindungi pembayaran, penarikan saldo, dan rekening kamu. Kami kirim kode ke email dulu.",
+    "newPin": "PIN baru (6 digit)",
+    "sendCode": "Kirim kode",
+    "save": "Simpan PIN"
   }
 }

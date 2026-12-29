@@ -116,6 +116,7 @@ func fileStatus(t *testing.T, path, token string) int {
 	require.NoError(t, err)
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("X-PIN-Token", pinFor(token))
 	}
 	res, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)

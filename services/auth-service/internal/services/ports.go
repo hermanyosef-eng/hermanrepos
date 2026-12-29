@@ -34,6 +34,8 @@ type Store interface {
 	LinkOAuth(ctx context.Context, id, provider, subject string) error
 	ConsumeToken(ctx context.Context, hash string, expires time.Time) (fresh bool, err error)
 
+	PINHash(ctx context.Context, userID string) (string, error)
+	SetPIN(ctx context.Context, userID, hash string) error
 	TouchSession(ctx context.Context, userID, sessionID string) error
 	HasSuperadmin(ctx context.Context) (bool, error)
 	RecoverSuperadmin(ctx context.Context, email, hash string) (models.User, error)

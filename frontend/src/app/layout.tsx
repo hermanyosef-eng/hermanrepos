@@ -6,6 +6,7 @@ import { Alexandria, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { ActiveLanguageProvider } from "@/components/ActiveLanguage";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { PinDialog } from "@/components/PinDialog";
 import { SingleDevice } from "@/components/SingleDevice";
 import { Providers } from "@/components/Providers";
 import { RegionConfigProvider } from "@/components/RegionConfig";
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </RegionConfigProvider>
             <CookieConsentBanner />
             <SingleDevice />
+            <PinDialog />
           </Providers>
         </NextIntlClientProvider>
       </body>

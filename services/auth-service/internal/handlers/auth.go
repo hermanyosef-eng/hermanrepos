@@ -55,6 +55,7 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	g.POST("/admin/login", h.login(true))
 	g.POST("/admin/invitations/accept", h.acceptInvitation)
 	g.POST("/activity", middleware.Auth(jwtSecret), h.activity)
+	h.pinRoutes(r.Group("/api/v1"), middleware.Auth(jwtSecret))
 	g.POST("/code/request", h.requestCode)
 	g.POST("/code/verify", h.verifyCode)
 	g.POST("/code/reset", h.resetWithCode)

@@ -194,6 +194,7 @@ func TestRateLimitLoginDanOTP(t *testing.T) {
 			require.NoError(t, err)
 			if strings.Contains(path, "otp") {
 				req.Header.Set("Authorization", "Bearer "+token)
+				req.Header.Set("X-PIN-Token", pinFor(token))
 			}
 			res, err := client.Do(req)
 			require.NoError(t, err)

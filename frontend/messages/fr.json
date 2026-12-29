@@ -1023,7 +1023,12 @@
     "NAME_LOCKED": "Ton nom légal est verrouillé car ton identité est vérifiée. Contacte un admin pour le modifier.",
     "RESCHEDULE_LIMIT": "Une réservation ne peut être déplacée qu’une seule fois.",
     "CONTACT_BLOCKED": "Les numéros de téléphone, e-mails et liens de chat peuvent être envoyés une fois la réservation payée.",
-    "SESSION_IDLE": "Session fermée après 15 minutes d’inactivité. Reconnecte-toi."
+    "SESSION_IDLE": "Session fermée après 15 minutes d’inactivité. Reconnecte-toi.",
+    "PIN_REQUIRED": "Saisis ton code PIN pour continuer",
+    "PIN_NOT_SET": "Crée d’abord un code PIN",
+    "PIN_WRONG": "Code PIN incorrect",
+    "PIN_LOCKED": "Trop d’erreurs. Bloqué pendant 15 minutes.",
+    "PIN_WEAK": "Ce code est trop facile à deviner. Évite les suites et répétitions."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1828,5 +1833,17 @@
     "idleTitle": "Toujours là ?",
     "idleNote": "Ta session admin se termine dans 1 minute pour inactivité.",
     "stay": "Rester connecté"
+  },
+  "pin": {
+    "title": "Saisis ton code PIN",
+    "note": "Ton code PIN de transaction est requis pour continuer.",
+    "pin": "Code PIN à 6 chiffres",
+    "confirm": "Continuer",
+    "forgot": "Code PIN oublié ?",
+    "createTitle": "Créer un code PIN de transaction",
+    "createNote": "Le code PIN protège tes paiements, retraits et ton compte bancaire. Nous t’envoyons d’abord un code par e-mail.",
+    "newPin": "Nouveau code PIN (6 chiffres)",
+    "sendCode": "Envoyer le code",
+    "save": "Enregistrer le PIN"
   }
 }

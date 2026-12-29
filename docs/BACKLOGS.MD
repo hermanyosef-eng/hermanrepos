@@ -169,7 +169,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 
 ## P1 — Transaksi
 
-- [ ] **[PAY-01] PIN wajib untuk konfirmasi pembayaran (customer & spaceowner)**
+- [x] **[PAY-01] PIN wajib untuk konfirmasi pembayaran (customer & spaceowner)**
   - **Selesai jika:** user wajib membuat PIN 6 digit; PIN diminta sebelum pembayaran (customer) dan payout/ubah rekening (spaceowner). PIN disimpan sebagai hash, ditolak kalau mudah ditebak, terkunci setelah gagal berulang, dan bisa direset lewat OTP. Berlaku juga untuk akun Google/Apple.
 
 ## P1 — Riwayat & Data

@@ -70,6 +70,7 @@ type Auth struct {
 	otp         OTPProvider
 	deviceCheck bool // password dari browser baru masih meminta kode
 	codes     *throttle // kode login dan reset per akun
+	pins      *throttle // tebakan PIN per akun
 }
 
 // ErrSessionReplaced: admin sudah login di perangkat lain. Tetap dihitung token tidak berlaku.
@@ -88,7 +89,7 @@ func (a *Auth) Cookie() (domain string, secure bool) {
 func NewAuth(cfg config.Config, users Store, sender Mailer, files storage.Provider) (*Auth, error) {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
 	return &Auth{cfg: cfg, users: users, mail: sender, files: files, oauth: oauthProviders(cfg), dummyHash: dummy, failures: newThrottle(maxLoginFailures, loginLockout),
-		codes: newThrottle(maxCodes, codeWindow)}, err
+		codes: newThrottle(maxCodes, codeWindow), pins: newThrottle(maxPINFailures, pinLockout)}, err
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {

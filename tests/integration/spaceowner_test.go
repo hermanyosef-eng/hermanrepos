@@ -91,6 +91,7 @@ func uploadFile(t *testing.T, base, path, token, name string, content []byte) (i
 	require.NoError(t, err)
 	req.Header.Set("Content-Type", form.FormDataContentType())
 	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("X-PIN-Token", pinFor(token))
 	res, err := http.DefaultClient.Do(req)
 	require.NoError(t, err)
 	defer res.Body.Close()

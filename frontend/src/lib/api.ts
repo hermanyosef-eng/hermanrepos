@@ -51,9 +51,30 @@ async function send(path: string, { method = "GET", body, signal, headers }: Opt
   }
 }
 
+type PinPrompt = () => Promise<string | null>;
+let askPin: PinPrompt | null = null;
+
+/** Dipasang PinDialog. Mengembalikan fungsi untuk melepasnya. */
+export function onPinRequired(prompt: PinPrompt) {
+  askPin = prompt;
+  return () => {
+    if (askPin === prompt) askPin = null;
+  };
+}
+
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
-  const res = await send(path, options);
-  return unwrap<T>(res.status, await res.json().catch(() => null));
+  const once = async (extra?: Record<string, string>) => {
+    const res = await send(path, extra ? { ...options, headers: { ...options.headers, ...extra } } : options);
+    return unwrap<T>(res.status, await res.json().catch(() => null));
+  };
+  try {
+    return await once();
+  } catch (err) {
+    if (toApiError(err).code !== "PIN_REQUIRED" || !askPin) throw err;
+    const token = await askPin();
+    if (!token) throw err;
+    return once({ "X-PIN-Token": token });
+  }
 }
 
 /** Satu halaman dari daftar yang panjang, dengan jumlah semua hasilnya dari header X-Total-Count. */

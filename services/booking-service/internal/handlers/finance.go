@@ -36,7 +36,7 @@ func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	h.voucherRoutes(owner, models.VoucherByOwner)
 	owner.GET("/reports/finance", h.report(false))
 	admin.GET("/analytics", h.adminAnalytics)
-	h.payoutRoutes(admin, owner)
+	h.payoutRoutes(admin, owner, middleware.PIN(secret))
 }
 
 // superadminOnly dipasang setelah pemeriksaan admin, untuk pengaturan yang berlaku ke seluruh platform.
