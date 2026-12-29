@@ -113,7 +113,12 @@ type account struct {
 
 func login(t *testing.T, path, identifier, pass string) account {
 	t.Helper()
-	return decode[account](t, call(t, http.StatusOK, http.MethodPost, path, "", map[string]string{"identifier": identifier, "password": pass}))
+	a := decode[account](t, call(t, http.StatusOK, http.MethodPost, path, "", map[string]string{"identifier": identifier, "password": pass}))
+	// Admin hanya punya satu sesi, jadi login ulang superadmin menggantikan sesi yang dibagi antar test.
+	if a.User.ID == superadminSession.User.ID {
+		superadminSession = a
+	}
+	return a
 }
 
 var superadminSession account
