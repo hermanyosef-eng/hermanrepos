@@ -12,6 +12,7 @@ type Config struct {
 	Port, DatabaseURL, JWTSecret string
 	SpaceServiceURL              string
 	AuthServiceURL               string
+	ArchiveAfterYears int // 0 berarti 3 tahun
 	PaymentURL, PublicPaymentURL string
 	WebhookSecret, PublicAppURL  string
 	RabbitURL                    string
@@ -43,6 +44,11 @@ func Load() (Config, error) {
 	}
 	c.Production, c.SeedFile = env == "production", getenv("SEED_FILE")
 	c.HoldDuration = time.Duration(minutes) * time.Minute
+	if raw := getenv("ARCHIVE_AFTER_YEARS"); raw != "" {
+		if c.ArchiveAfterYears, err = strconv.Atoi(raw); err != nil || c.ArchiveAfterYears < 1 {
+			return c, fmt.Errorf("ARCHIVE_AFTER_YEARS harus bilangan bulat positif")
+		}
+	}
 	if c.Region, err = LoadRegion(); err != nil {
 		return c, err
 	}

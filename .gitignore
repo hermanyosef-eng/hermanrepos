@@ -17,3 +17,6 @@ bin/
 # Database MaxMind GeoLite2; lisensinya melarang dibagikan ulang
 *.mmdb
 .DS_Store
+
+# Dump database: berisi data pribadi
+/backups/

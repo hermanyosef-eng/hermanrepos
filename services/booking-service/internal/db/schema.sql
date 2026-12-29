@@ -347,3 +347,8 @@ CREATE OR REPLACE TRIGGER voucher_activations_history AFTER INSERT OR UPDATE OR 
 CREATE OR REPLACE TRIGGER payout_requests_history AFTER INSERT OR UPDATE OR DELETE ON payout_requests
     FOR EACH ROW EXECUTE FUNCTION record_change('owner_id',
     'status,amount,currency,bank_name,account_number,admin_note', '');
+
+-- Arsip: data lama tidak dihapus, hanya disembunyikan dari daftar customer dan spaceowner. Saldo, laporan pajak, dan unduhan
+-- bulanan tetap menghitungnya, dan admin membacanya lewat GET /admin/archive.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+ALTER TABLE payout_requests ADD COLUMN IF NOT EXISTS archived_at timestamptz;

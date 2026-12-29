@@ -91,6 +91,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 		s.releaseVouchers(ctx)
 		s.completeFinished(ctx)
 		s.fillOwners(ctx)
+		s.archiveOld(ctx)
 		select {
 		case <-ctx.Done():
 			return

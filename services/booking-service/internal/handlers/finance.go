@@ -36,6 +36,7 @@ func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	h.voucherRoutes(owner, models.VoucherByOwner)
 	owner.GET("/reports/finance", h.report(false))
 	admin.GET("/analytics", h.adminAnalytics)
+	admin.GET("/archive", h.archive)
 	h.payoutRoutes(admin, owner, middleware.PIN(secret))
 }
 
