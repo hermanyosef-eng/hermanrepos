@@ -43,7 +43,7 @@ const paidRows = `
 const paidBookings = `WITH paid AS (` + paidRows + `AND b.owner_id = $1) `
 
 // Finance menjumlahkan pendapatan bersih owner (setelah diskon owner dan komisi) dari semua transaksi. Yang dihitung adalah pemilik
-// saat booking dibuat, sama seperti analitik, laporan, dan saldo payout. Daftar transaksinya dibatasi 200 yang terbaru.
+// saat booking dibuat, sama seperti analitik, laporan, dan saldo payout. Daftar transaksinya 200 yang terbaru, atau satu halaman.
 func (r *Bookings) Finance(ctx context.Context, ownerID string) (f models.Finance, err error) {
 	totals, err := r.pool.Query(ctx, paidBookings+`
 		SELECT currency, COALESCE(sum(owner_net_amount), 0)::bigint,
@@ -56,10 +56,19 @@ func (r *Bookings) Finance(ctx context.Context, ownerID string) (f models.Financ
 	if f.Totals, err = pgx.CollectRows(totals, pgx.RowToStructByPos[models.Totals]); err != nil {
 		return f, err
 	}
+	// Saat dibagi per halaman, daftarnya hanya booking yang masih berlaku: itulah yang ditampilkan tab booking.
+	where, limit, offset := "", 200, 0
+	if p := models.PagerFrom(ctx); p != nil {
+		where = `WHERE payout <> 'REFUNDED' AND cancel_penalty_amount = 0 `
+		if err := r.pool.QueryRow(ctx, paidBookings+`SELECT count(*) FROM paid `+where, ownerID).Scan(&p.Total); err != nil {
+			return f, err
+		}
+		limit, offset = models.PageSize, p.Offset()
+	}
 	rows, err := r.pool.Query(ctx, paidBookings+`
 		SELECT id::text, space_id::text, space_title, renter_id::text, '', start_time, end_time, duration_hours,
 		       CASE WHEN payout = 'REFUNDED' THEN refund_amount ELSE owner_net_amount END, cancel_penalty_amount, currency, timezone, payment_ref_id, payout, cancel_status, created_at
-		FROM paid ORDER BY created_at DESC LIMIT 200`, ownerID)
+		FROM paid `+where+`ORDER BY created_at DESC, id LIMIT $2 OFFSET $3`, ownerID, limit, offset)
 	if err != nil {
 		return f, err
 	}

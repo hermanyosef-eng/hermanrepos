@@ -22,7 +22,12 @@ func (h *Handler) internalSpace(c *gin.Context) {
 }
 
 func (h *Handler) mySpaces(c *gin.Context) {
+	send, ok := paged(c)
+	if !ok {
+		return
+	}
 	list, err := h.repo.ByProvider(c, middleware.UserID(c))
+	send()
 	reply(c, http.StatusOK, "OK", list, err)
 }
 

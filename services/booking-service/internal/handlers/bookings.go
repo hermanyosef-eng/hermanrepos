@@ -163,11 +163,16 @@ func failBooking(c *gin.Context, err error) {
 }
 
 func (h *Handler) mine(c *gin.Context) {
+	send, ok := paged(c)
+	if !ok {
+		return
+	}
 	list, err := h.svc.Mine(c, middleware.UserID(c))
 	if err != nil {
 		response.Internal(c, err)
 		return
 	}
+	send()
 	response.OK(c, http.StatusOK, "OK", list)
 }
 

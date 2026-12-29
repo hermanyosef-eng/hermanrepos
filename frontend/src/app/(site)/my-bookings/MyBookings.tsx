@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
+import { Pager } from "@/components/Pager";
 import { Success } from "@/components/Success";
-import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import { api, apiPage, setSession, toApiError, type ApiError } from "@/lib/api";
 import type { MyBooking } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { BookingCard } from "./BookingCard";
@@ -19,6 +20,8 @@ export function MyBookings() {
   const session = useSession();
   const [bookings, setBookings] = useState<MyBooking[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [done, setDone] = useState<string | null>(null);
   const [open, setOpen] = useState<{ id: string; action: "cancel" | "reschedule" | "checkin" | "review" } | null>(null);
   const isCustomer = session?.user.role === "customer";
@@ -26,14 +29,22 @@ export function MyBookings() {
   const load = useCallback(async () => {
     if (!isCustomer) return;
     try {
-      setBookings(await api<MyBooking[]>("/bookings/me"));
+      const { items, total } = await apiPage<MyBooking>(`/bookings/me?page=${page}`);
+      // Link dari riwayat saldo bisa menunjuk booking di halaman lain, jadi diambil sendiri dan ditaruh di atas.
+      const linked = window.location.hash.match(/^#booking-([0-9a-f-]{36})$/)?.[1];
+      if (linked && page === 1 && !items.some((b) => b.id === linked)) {
+        const found = await api<MyBooking>(`/bookings/${linked}`).catch(() => null);
+        if (found) items.unshift(found);
+      }
+      setBookings(items);
+      setTotal(total);
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [isCustomer]);
+  }, [isCustomer, page]);
   useEffect(() => void load(), [load]);
 
   // Link dari riwayat saldo menunjuk satu booking, sedangkan daftarnya baru ada setelah dimuat.
@@ -84,6 +95,7 @@ export function MyBookings() {
           />
         ))}
       </ul>
+      {isCustomer && <Pager page={page} total={total} size={20} onPage={setPage} />}
       {isCustomer && active && open.action === "reschedule" && <RescheduleModal booking={active} onClose={close} onDone={finished} />}
       {isCustomer && active && open.action === "checkin" && (
         <CheckinModal

@@ -8,7 +8,8 @@ import { FormError } from "@/components/FormError";
 import { LocationForm } from "@/components/LocationForm";
 import { Modal } from "@/components/Modal";
 import { OperatingHoursEditor } from "@/components/OperatingHoursEditor";
-import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import { Pager } from "@/components/Pager";
+import { api, apiPage, setSession, toApiError, type ApiError } from "@/lib/api";
 import { categoryStyle } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
 import { SPACE_BADGE, spaceStatus } from "@/lib/status";
@@ -26,18 +27,22 @@ export function MySpaces() {
   const [spaces, setSpaces] = useState<Space[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   const load = useCallback(async () => {
     if (!signedIn) return;
     try {
-      setSpaces(await api<Space[]>("/provider/spaces"));
+      const found = await apiPage<Space>(`/provider/spaces?page=${page}`);
+      setSpaces(found.items);
+      setTotal(found.total);
       setError(null);
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.status === 401) setSession(null);
       setError(apiErr);
     }
-  }, [signedIn]);
+  }, [signedIn, page]);
   useEffect(() => void load(), [load]);
 
   if (!signedIn) return null;
@@ -49,7 +54,7 @@ export function MySpaces() {
     <div className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p role="status" className="px-1 font-semibold">
-          {spaces ? t("spaces.count", { count: spaces.length }) : !error && t("spaces.loading")}
+          {spaces ? t("spaces.count", { count: total }) : !error && t("spaces.loading")}
         </p>
         <Link href="/owner/spaces/new" className="btn gap-2 ps-5">
           <Plus className="size-5" strokeWidth={1.75} aria-hidden />
@@ -63,6 +68,7 @@ export function MySpaces() {
           <SpaceCard key={s.id} space={s} onEdit={(part) => setEditing({ space: s, part })} onChanged={load} />
         ))}
       </ul>
+      <Pager page={page} total={total} size={20} onPage={setPage} />
       {editing?.part === "location" && (
         <Modal title={t("admin.locationOf", { title: editing.space.title })} onClose={() => setEditing(null)}>
           <LocationForm space={editing.space} path={`/provider/spaces/${editing.space.id}/location`} onSaved={saved} />
