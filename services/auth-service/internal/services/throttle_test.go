@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alicebob/miniredis/v2"
+	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -18,7 +20,23 @@ func TestThrottle(t *testing.T) {
 	assert.True(t, th.blocked("a"))
 	assert.False(t, th.blocked("b"), "akun lain tidak ikut tertahan")
 	now = now.Add(time.Minute)
-	assert.False(t, th.blocked("a"), "satu percobaan terbuka lagi setelah satu menit")
-	th.add("a")
-	assert.True(t, th.blocked("a"))
+	assert.False(t, th.blocked("a"), "terbuka lagi setelah waktunya lewat")
+}
+
+func TestThrottleRedisBertahanSetelahRestart(t *testing.T) {
+	server := miniredis.RunT(t)
+	start := func() *throttle {
+		th := newThrottle(2, time.Minute)
+		th.rdb, th.prefix = redis.NewClient(&redis.Options{Addr: server.Addr()}), "uji:"
+		return th
+	}
+	first := start()
+	first.add("a")
+	first.add("a")
+	assert.True(t, start().blocked("a"), "instance baru membaca hitungan yang sama")
+	server.FastForward(time.Minute)
+	assert.False(t, start().blocked("a"))
+	start().add("b")
+	start().clear("b")
+	assert.False(t, start().blocked("b"))
 }

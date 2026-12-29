@@ -1010,6 +1010,7 @@
     "MAIL_FAILED": "Email undangan gagal dikirim. Coba lagi.",
     "NOT_FOUND": "Data tidak ditemukan",
     "OWN_ACCOUNT": "Kamu tidak bisa menonaktifkan atau mengganti role akunmu sendiri",
+    "ACCOUNT_LOCKED": "Akun dikunci 15 menit karena terlalu banyak password salah.",
     "SESSION_REPLACED": "Akunmu baru saja login di perangkat lain, jadi sesi ini diakhiri. Kalau bukan kamu, login lagi lalu ganti password.",
     "SUPERADMIN_PROTECTED": "Akun superadmin tidak bisa dinonaktifkan atau diganti rolenya.",
     "OWN_SPACE": "Ini space milikmu sendiri",

@@ -38,7 +38,7 @@ func (h *Handler) deleteAccount(c *gin.Context) {
 	case errors.Is(err, services.ErrReauth):
 		response.Fail(c, http.StatusForbidden, "REAUTH_REQUIRED", "Keluar lalu masuk lagi, kemudian ulangi dalam 10 menit")
 	case errors.Is(err, services.ErrThrottled):
-		response.Fail(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak percobaan. Tunggu sekitar satu menit.")
+		response.Fail(c, http.StatusTooManyRequests, "ACCOUNT_LOCKED", "Akun dikunci 15 menit karena terlalu banyak password salah")
 	case errors.Is(err, services.ErrNotAllowed):
 		response.Fail(c, http.StatusForbidden, "FORBIDDEN", "Akun admin tidak bisa dihapus sendiri")
 	case errors.Is(err, services.ErrSync):

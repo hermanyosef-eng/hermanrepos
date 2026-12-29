@@ -37,6 +37,7 @@ type Config struct {
 	SeedFile                   string
 	PublicAPIURL, PublicAppURL string
 	RabbitURL                  string
+	RedisURL string
 	SpaceServiceURL            string
 	Region                     Region
 	Media                      storage.Options
@@ -57,6 +58,7 @@ func Load() (Config, error) {
 		AdminEmail: l.must("ADMIN_SEED_EMAIL"), AdminPassword: l.must("ADMIN_SEED_PASSWORD"),
 		PublicAPIURL: l.must("PUBLIC_API_URL"), PublicAppURL: l.must("PUBLIC_APP_URL"),
 		RabbitURL:         l.must("RABBITMQ_URL"),
+		RedisURL:          os.Getenv("REDIS_URL"), // kosong: hitungan percobaan login hanya di memori
 		Google:            OAuthClient{os.Getenv("GOOGLE_CLIENT_ID"), os.Getenv("GOOGLE_CLIENT_SECRET")},
 		Apple:             OAuthClient{os.Getenv("APPLE_CLIENT_ID"), os.Getenv("APPLE_CLIENT_SECRET")},
 		SpaceServiceURL:   strings.TrimRight(l.must("SPACE_SERVICE_URL"), "/"),

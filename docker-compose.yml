@@ -52,6 +52,19 @@ services:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d booking_db"]
     networks: [lockin]
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD belum diisi di .env}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDISCLI_AUTH\""]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "redis-cli", "ping"]
+    networks: [lockin]
+
   rabbitmq:
     image: rabbitmq:3-management-alpine
     # Data RabbitMQ disimpan per hostname, jadi namanya harus tetap.
@@ -105,6 +118,7 @@ services:
       LOG_DIR: /data/logs
       DATABASE_URL: ${AUTH_DB_URL}
       JWT_SECRET: ${JWT_SECRET}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN}
@@ -146,6 +160,7 @@ services:
     ports:
       - "127.0.0.1:8001:8001"
     depends_on:
+      redis: { condition: service_healthy }
       postgres: { condition: service_healthy }
       mailhog: { condition: service_started }
       rabbitmq: { condition: service_healthy }
@@ -318,6 +333,7 @@ services:
     environment:
       PORT: "8000"
       JWT_SECRET: ${JWT_SECRET}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
@@ -336,6 +352,7 @@ services:
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:8000:8000"
     depends_on:
+      redis: { condition: service_healthy }
       auth-service: { condition: service_healthy }
       space-service: { condition: service_healthy }
       booking-service: { condition: service_healthy }
@@ -374,6 +391,7 @@ services:
 volumes:
   pgdata:
   rabbitmqdata:
+  redisdata:
   wpdb:
   wpdata:
   uploads:
