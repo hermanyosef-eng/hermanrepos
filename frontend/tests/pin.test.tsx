@@ -27,7 +27,8 @@ test("request yang butuh PIN diulang dengan token setelah PIN benar", async () =
   render(<PinDialog />);
   const result = api<{ ok: boolean }>("/owner/payouts", { method: "POST", body: { amount: 1 } });
   fireEvent.change(await screen.findByLabelText("PIN 6 digit"), { target: { value: "402913" } });
-  fireEvent.click(screen.getByRole("button", { name: "Lanjutkan" }));
+  // findByRole, bukan getByRole: tombolnya baru "terlihat" setelah efek Modal membuka dialognya.
+  fireEvent.click(await screen.findByRole("button", { name: "Lanjutkan" }));
   await expect(result).resolves.toEqual({ ok: true });
 });
 
