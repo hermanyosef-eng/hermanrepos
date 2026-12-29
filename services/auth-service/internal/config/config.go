@@ -39,6 +39,8 @@ type Config struct {
 	RabbitURL                  string
 	RedisURL string
 	DeviceOTP bool // minta kode saat login password dari browser yang belum dikenali
+	SuperadminReset bool          // pulihkan password superadmin saat start
+	AdminIdle       time.Duration // 0 berarti 15 menit
 	SpaceServiceURL            string
 	Region                     Region
 	Media                      storage.Options
@@ -71,6 +73,7 @@ func Load() (Config, error) {
 			{Name: "Customer", Username: os.Getenv("CUSTOMER_USERNAME"), Password: os.Getenv("CUSTOMER_PASSWORD"), Role: "customer"},
 		},
 		DeviceOTP: os.Getenv("DEVICE_OTP") == "true",
+		SuperadminReset: os.Getenv("SUPERADMIN_RESET") == "true",
 		SeedDemo: os.Getenv("SEED_DEMO_DATA") == "true", SeedFile: os.Getenv("SEED_FILE"),
 		Mail: Mail{
 			Host: l.must("MAIL_HOST"), Port: l.must("MAIL_PORT"),
@@ -84,6 +87,11 @@ func Load() (Config, error) {
 		return c, err
 	}
 	var err error
+	if raw := os.Getenv("ADMIN_IDLE_TIMEOUT"); raw != "" {
+		if c.AdminIdle, err = time.ParseDuration(raw); err != nil {
+			return c, fmt.Errorf("ADMIN_IDLE_TIMEOUT: %w", err)
+		}
+	}
 	if c.AccessTTL, err = time.ParseDuration(access); err != nil {
 		return c, fmt.Errorf("JWT_EXPIRES_IN: %w", err)
 	}

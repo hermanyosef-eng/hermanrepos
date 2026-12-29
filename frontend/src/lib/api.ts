@@ -70,7 +70,7 @@ export function unwrap<T>(status: number, body: unknown): T {
   if (status === 403 && isGate(code) && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(GATE_EVENT, { detail: GATE_PAGES[code] }));
   }
-  if (status === 401 && code === "SESSION_REPLACED" && typeof window !== "undefined") endReplacedSession();
+  if (status === 401 && (code === "SESSION_REPLACED" || code === "SESSION_IDLE") && typeof window !== "undefined") endSession(code);
   if (status < 200 || status >= 300 || !json) {
     throw new ApiError(json?.message ?? "Server sedang bermasalah.", status, json?.error?.details, json?.error?.code ?? "SERVER");
   }
@@ -81,11 +81,11 @@ export function toApiError(err: unknown): ApiError {
   return err instanceof ApiError ? err : new ApiError("Terjadi kesalahan.", 0, [], "UNKNOWN");
 }
 
-/** Diisi saat admin terkena session_replaced, dibaca halaman login untuk menjelaskan kenapa ia keluar. */
+/** Diisi alasan sesi admin diakhiri server, dibaca halaman login untuk menjelaskannya. */
 export const REPLACED_KEY = "lockinspace.replaced";
 
-function endReplacedSession() {
-  localStorage.setItem(REPLACED_KEY, "1");
+function endSession(reason: string) {
+  localStorage.setItem(REPLACED_KEY, reason);
   setSession(null);
   if (window.location.pathname !== "/admin/login") window.location.assign("/admin/login");
 }

@@ -13,7 +13,7 @@ describe("session_replaced", () => {
     localStorage.setItem("lockinspace.session", "{}");
     expect(() => unwrap(401, { success: false, message: "x", data: null, error: { code: "SESSION_REPLACED" } })).toThrow(ApiError);
     expect(localStorage.getItem("lockinspace.session")).toBeNull();
-    expect(localStorage.getItem(REPLACED_KEY)).toBe("1");
+    expect(localStorage.getItem(REPLACED_KEY)).toBe("SESSION_REPLACED");
     expect(assign).toHaveBeenCalledWith("/admin/login");
   });
 

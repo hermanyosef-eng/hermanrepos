@@ -30,13 +30,13 @@ const (
 
 const columns = `id::text, full_name, username, email, password_hash, role, is_verified, created_at,
 	phone, location, password_changed_at, is_active, is_spaceowner, display_name, owner_display_name, owner_contact_phone, owner_contact_email, avatar_url,
-	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, coalesce(active_session, ''), registered_country, ` + latestKYC + `, ` + latestKYCCountry
+	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, coalesce(active_session, ''), session_seen_at, registered_country, ` + latestKYC + `, ` + latestKYCCountry
 
 func scan(row pgx.Row) (models.User, error) {
 	var u models.User
 	err := row.Scan(&u.ID, &u.FullName, &u.Username, &u.Email, &u.PasswordHash, &u.Role, &u.IsVerified, &u.CreatedAt,
 		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.DisplayName, &u.OwnerDisplayName, &u.OwnerContactPhone, &u.OwnerContactEmail, &u.AvatarURL,
-		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.ActiveSession, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry)
+		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.ActiveSession, &u.SessionSeenAt, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}

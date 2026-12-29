@@ -463,3 +463,6 @@ CREATE TABLE IF NOT EXISTS auth_codes (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS auth_codes_user_idx ON auth_codes (user_id, purpose, created_at DESC);
+
+-- Aktivitas terakhir sesi admin, untuk auto logout saat idle.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS session_seen_at timestamptz;

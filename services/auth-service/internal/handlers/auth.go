@@ -54,6 +54,7 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	g.POST("/login", h.login(false))
 	g.POST("/admin/login", h.login(true))
 	g.POST("/admin/invitations/accept", h.acceptInvitation)
+	g.POST("/activity", middleware.Auth(jwtSecret), h.activity)
 	g.POST("/code/request", h.requestCode)
 	g.POST("/code/verify", h.verifyCode)
 	g.POST("/code/reset", h.resetWithCode)
@@ -178,12 +179,7 @@ func (h *Handler) refresh(c *gin.Context) {
 		return
 	}
 	s, err := h.auth.Refresh(c, in.RefreshToken)
-	if errors.Is(err, services.ErrSessionReplaced) {
-		failReplaced(c)
-		return
-	}
-	if errors.Is(err, services.ErrInvalidToken) {
-		response.Fail(c, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi berakhir, silakan login lagi")
+	if failSession(c, err) {
 		return
 	}
 	if err != nil {
@@ -191,6 +187,33 @@ func (h *Handler) refresh(c *gin.Context) {
 		return
 	}
 	h.session(c, http.StatusOK, "Token diperbarui", s)
+}
+
+func (h *Handler) activity(c *gin.Context) {
+	err := h.auth.Activity(c, strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer "))
+	if failSession(c, err) {
+		return
+	}
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+// failSession menjawab token yang sudah tidak berlaku, dengan kode yang menjelaskan alasannya.
+func failSession(c *gin.Context, err error) bool {
+	switch {
+	case errors.Is(err, services.ErrSessionReplaced):
+		failReplaced(c)
+	case errors.Is(err, services.ErrSessionIdle):
+		response.Fail(c, http.StatusUnauthorized, "SESSION_IDLE", "Sesi diakhiri karena terlalu lama tidak ada aktivitas")
+	case errors.Is(err, services.ErrInvalidToken):
+		response.Fail(c, http.StatusUnauthorized, "INVALID_TOKEN", "Sesi tidak berlaku lagi, silakan login lagi")
+	default:
+		return false
+	}
+	return true
 }
 
 func failReplaced(c *gin.Context) {

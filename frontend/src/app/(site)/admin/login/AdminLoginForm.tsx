@@ -17,8 +17,8 @@ export function AdminLoginForm() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const loggedIn = isAdmin(session?.user.role);
-  const [replaced, setReplaced] = useState(false);
-  useEffect(() => setReplaced(localStorage.getItem(REPLACED_KEY) !== null), []);
+  const [ended, setEnded] = useState<string | null>(null);
+  useEffect(() => setEnded(localStorage.getItem(REPLACED_KEY)), []);
 
   // Berlaku setelah login berhasil dan juga saat admin yang sudah login membuka halaman ini.
   useEffect(() => {
@@ -44,9 +44,9 @@ export function AdminLoginForm() {
   return (
     <form onSubmit={submit} className="glass-panel mx-auto mt-6 grid max-w-md gap-4 p-5 sm:p-8">
       <h1>{t("admin.login")}</h1>
-      {replaced && (
+      {ended && (
         <p role="alert" className="badge-danger">
-          {t("errors.SESSION_REPLACED")}
+          {t(ended === "SESSION_IDLE" ? "errors.SESSION_IDLE" : "errors.SESSION_REPLACED")}
         </p>
       )}
       <FormError error={error} />

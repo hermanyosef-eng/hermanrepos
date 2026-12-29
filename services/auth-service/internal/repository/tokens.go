@@ -21,6 +21,6 @@ func (r *Users) TokenRevoked(ctx context.Context, hash string) (revoked bool, er
 
 // SetActiveSession mengganti sesi admin yang berlaku, sehingga token dari login sebelumnya ditolak.
 func (r *Users) SetActiveSession(ctx context.Context, userID, sessionID string) error {
-	_, err := r.pool.Exec(ctx, `UPDATE users SET active_session = $2 WHERE id = $1`, userID, sessionID)
+	_, err := r.pool.Exec(ctx, `UPDATE users SET active_session = $2, session_seen_at = now() WHERE id = $1`, userID, sessionID)
 	return err
 }

@@ -75,6 +75,11 @@ type Auth struct {
 // ErrSessionReplaced: admin sudah login di perangkat lain. Tetap dihitung token tidak berlaku.
 var ErrSessionReplaced = fmt.Errorf("sesi digantikan login lain: %w", ErrInvalidToken)
 
+// ErrSessionIdle: sesi admin terlalu lama tanpa aktivitas.
+var ErrSessionIdle = fmt.Errorf("sesi admin idle: %w", ErrInvalidToken)
+
+const defaultAdminIdle = 15 * time.Minute
+
 // Cookie mengembalikan atribut cookie login yang berbeda per environment.
 func (a *Auth) Cookie() (domain string, secure bool) {
 	return a.cfg.CookieDomain, a.cfg.Env == "production"
@@ -87,6 +92,17 @@ func NewAuth(cfg config.Config, users Store, sender Mailer, files storage.Provid
 }
 
 func (a *Auth) SeedAdmin(ctx context.Context) error {
+	found, err := a.users.HasSuperadmin(ctx)
+	if err != nil {
+		return err
+	}
+	// Superadmin hanya satu: mengganti ADMIN_SEED_EMAIL tidak boleh membuat akun kedua.
+	if found {
+		if a.cfg.SuperadminReset {
+			return a.recoverSuperadmin(ctx)
+		}
+		return nil
+	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(a.cfg.AdminPassword), bcrypt.DefaultCost)
 	if err != nil {
 		return err
@@ -225,6 +241,10 @@ func (a *Auth) userFromToken(ctx context.Context, raw, typ string) (models.User,
 	if err == nil && typ != typeVerify && models.IsAdmin(u.Role) && cl.SessionID != u.ActiveSession {
 		return u, cl, ErrSessionReplaced
 	}
+	if err == nil && typ != typeVerify && typ != typeDevice && models.IsAdmin(u.Role) && u.SessionSeenAt != nil &&
+		time.Since(*u.SessionSeenAt) > cmp.Or(a.cfg.AdminIdle, defaultAdminIdle) {
+		return u, cl, ErrSessionIdle
+	}
 	return u, cl, err
 }
 
@@ -264,4 +284,30 @@ func (a *Auth) sign(u models.User, typ string, ttl time.Duration, sid string) (s
 		return "", fmt.Errorf("menandatangani token: %w", err)
 	}
 	return s, nil
+}
+
+// recoverSuperadmin adalah jalan masuk darurat: hanya yang menguasai .env dan bisa me-restart service yang bisa memakainya.
+func (a *Auth) recoverSuperadmin(ctx context.Context) error {
+	hash, err := bcrypt.GenerateFromPassword([]byte(a.cfg.AdminPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	u, err := a.users.RecoverSuperadmin(ctx, models.NormalizeLogin(a.cfg.AdminEmail), string(hash))
+	if err != nil {
+		return fmt.Errorf("pemulihan superadmin gagal: %w", err)
+	}
+	a.failures.clear(u.ID)
+	slog.Warn("password superadmin DIPULIHKAN dari ADMIN_SEED_PASSWORD; kembalikan SUPERADMIN_RESET=false supaya tidak terulang di restart berikutnya", "user_id", u.ID)
+	a.notify(u, "Password superadmin dipulihkan", "Password akun superadmin baru saja dipulihkan lewat konfigurasi server, dan semua sesi lama dikeluarkan.\n\n"+
+		"Kalau bukan timmu yang melakukannya, segera periksa akses ke server.")
+	return nil
+}
+
+// Activity memperpanjang sesi admin. Dipanggil browser saat user benar-benar memakai halamannya, bukan oleh pengecekan berkala.
+func (a *Auth) Activity(ctx context.Context, token string) error {
+	u, cl, err := a.userFromToken(ctx, token, typeAccess)
+	if err != nil || !models.IsAdmin(u.Role) {
+		return err
+	}
+	return a.users.TouchSession(ctx, u.ID, cl.SessionID)
 }
