@@ -61,10 +61,18 @@ jobs:
       - run: cp .env.example .env
       - run: make test-integration
 
+  # Update image dasar hanya teruji kalau image-nya benar-benar dibangun.
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cp .env.example .env
+      - run: docker compose build
+
   # Hanya patch dan minor, dan hanya setelah semua pemeriksaan di atas hijau. Major ditinjau manual.
   automerge:
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
-    needs: [go, frontend, integration]
+    needs: [go, frontend, integration, images]
     runs-on: ubuntu-latest
     permissions:
       contents: write
