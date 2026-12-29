@@ -142,7 +142,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **[SEC-02] Lengkapi template env per negara**
   - **Area:** `.env.example.id`, `.au`, `.jp`
   - **Selesai jika:** `BIND_ADDRESS` dan `SSR_TOKEN` ada dan `TestTemplateEnvPerNegara` lulus.
-- [ ] **[SEC-03] Test kepemilikan yang belum ada**
+- [x] **[SEC-03] Test kepemilikan yang belum ada**
   - **Selesai jika:** ada test "user lain ditolak" untuk edit, pause, lokasi, media, dan jam operasional space, lanjutkan pembayaran, serta daftar payout dan pembatalan.
 - [ ] **[OPS-01] CI GitHub Actions + update dependency otomatis**
   - **Selesai jika:** setiap push/PR menjalankan test Go semua service, type check dan test frontend, `govulncheck`, dan `npm audit`. Lint frontend punya konfigurasi ESLint.
