@@ -3,3 +3,5 @@
 *.jpg binary
 *.mp4 binary
 *.ico binary
+# Dijalankan di container Linux.
+*.sh text eol=lf

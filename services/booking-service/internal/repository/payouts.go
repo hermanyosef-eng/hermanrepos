@@ -115,7 +115,7 @@ func (r *Bookings) DecidePayout(ctx context.Context, id, adminID string, d model
 
 // Payouts: ownerID dan status kosong berarti semuanya. Antrean admin menaruh yang belum selesai di atas, dari yang paling lama menunggu.
 func (r *Bookings) Payouts(ctx context.Context, ownerID, status string) ([]models.Payout, error) {
-	const where = ` WHERE ($1::text = '' OR owner_id::text = $1::text) AND ($2::text = '' OR status = $2::text)`
+	const where = ` WHERE ($1::text = '' OR owner_id::text = $1::text) AND ($2::text = '' OR status = $2::text) AND archived_at IS NULL`
 	limit, offset := 200, 0
 	if p := models.PagerFrom(ctx); p != nil {
 		if err := r.pool.QueryRow(ctx, `SELECT count(*) FROM payout_requests`+where, ownerID, status).Scan(&p.Total); err != nil {

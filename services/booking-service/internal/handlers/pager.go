@@ -12,8 +12,11 @@ import (
 
 // paged memasang halaman yang diminta. send mengisi header X-Total-Count; panggil sebelum menulis jawaban.
 // ok false berarti ?page tidak sah dan jawabannya sudah ditulis.
-func paged(c *gin.Context) (send func(), ok bool) {
+func paged(c *gin.Context, fallback ...string) (send func(), ok bool) {
 	raw := c.Query("page")
+	if raw == "" && len(fallback) > 0 {
+		raw = fallback[0] // untuk daftar yang selalu dibagi per halaman
+	}
 	if raw == "" {
 		return func() {}, true
 	}

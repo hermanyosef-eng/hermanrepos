@@ -57,9 +57,9 @@ func (r *Bookings) Finance(ctx context.Context, ownerID string) (f models.Financ
 		return f, err
 	}
 	// Saat dibagi per halaman, daftarnya hanya booking yang masih berlaku: itulah yang ditampilkan tab booking.
-	where, limit, offset := "", 200, 0
+	where, limit, offset := `WHERE archived_at IS NULL `, 200, 0
 	if p := models.PagerFrom(ctx); p != nil {
-		where = `WHERE payout <> 'REFUNDED' AND cancel_penalty_amount = 0 `
+		where += `AND payout <> 'REFUNDED' AND cancel_penalty_amount = 0 `
 		if err := r.pool.QueryRow(ctx, paidBookings+`SELECT count(*) FROM paid `+where, ownerID).Scan(&p.Total); err != nil {
 			return f, err
 		}

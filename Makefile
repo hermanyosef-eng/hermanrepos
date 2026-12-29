@@ -34,3 +34,9 @@ test-integration: .env ## Kelima service diuji dengan database dan vhost khusus 
 
 reset: ## PERINGATAN: menghapus seluruh data database dan file upload lokal
 	docker compose down -v
+
+backup: ## Backup ketiga database sekarang juga ke ./backups
+	docker compose exec db-backup sh /scripts/backup.sh once
+
+restore: ## Pulihkan satu database, isinya DIGANTI: make restore DB=auth_db FILE=auth_db-YYYYMMDD-HHMMSS.dump
+	docker compose exec db-backup sh /scripts/restore.sh $(DB) $(FILE)

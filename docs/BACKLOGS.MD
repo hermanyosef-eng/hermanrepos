@@ -179,16 +179,18 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Catatan:** data sensitif (password, PIN, nomor dokumen) tidak ikut tercatat; riwayat tidak bisa diedit atau dihapus lewat aplikasi.
 - [x] **[HIST-02] Pagination riwayat booking customer & data spaceowner**
   - **Selesai jika:** backend dan frontend memakai pagination untuk booking history, daftar space, keuangan, dan payout.
-- [ ] **[HIST-03] Retensi dan arsip data**
+- [x] **[HIST-03] Retensi dan arsip data**
   - **Selesai jika:** data lama dipindahkan ke arsip (bukan dihapus) setelah batas retensi, dan tetap bisa diambil admin.
   - **Usulan:** tampil aktif 3 tahun, arsip sesudahnya. **Perlu dicek ke akuntan/legal:** catatan transaksi di Indonesia umumnya wajib disimpan 10 tahun (UU KUP), jadi penghapusan permanen setelah 5 tahun bisa melanggar.
+  - **Dikerjakan:** arsip ditandai di tempat (`archived_at`), bukan dipindah tabel, karena saldo payout dan laporan pajak dihitung dari baris yang sama. Berlaku untuk booking dan payout, default 3 tahun (`ARCHIVE_AFTER_YEARS`), tidak ada yang dihapus. Admin mengambilnya lewat `GET /api/v1/admin/archive` (belum ada halaman UI). Masa retensi tetap perlu dicek akuntan/legal.
 
 ## P2 — Infrastruktur
 
 - [x] **[OPS-02] Redis di Docker**
   - **Selesai jika:** service `redis` ada di `docker-compose.yml` (URL dan password dari `.env`), dipakai untuk rate limit, kunci login, dan sesi idle.
-- [ ] **[OPS-03] Backup database terjadwal**
+- [x] **[OPS-03] Backup database terjadwal**
   - **Selesai jika:** ada backup otomatis ketiga database dan langkah restore yang sudah diuji.
+  - **Dikerjakan:** service `db-backup` di compose (tiap 24 jam, simpan 30 hari, folder `./backups`), `make backup` dan `make restore`. Restore sudah diuji. Salinan ke luar server belum diatur.
 
 ## Urutan yang Disarankan
 1. `SEC-02` → `OPS-01` → `SEC-01` → `SEC-03`
