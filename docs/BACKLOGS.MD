@@ -144,7 +144,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Selesai jika:** `BIND_ADDRESS` dan `SSR_TOKEN` ada dan `TestTemplateEnvPerNegara` lulus.
 - [x] **[SEC-03] Test kepemilikan yang belum ada**
   - **Selesai jika:** ada test "user lain ditolak" untuk edit, pause, lokasi, media, dan jam operasional space, lanjutkan pembayaran, serta daftar payout dan pembatalan.
-- [ ] **[OPS-01] CI GitHub Actions + update dependency otomatis**
+- [x] **[OPS-01] CI GitHub Actions + update dependency otomatis**
   - **Selesai jika:** setiap push/PR menjalankan test Go semua service, type check dan test frontend, `govulncheck`, dan `npm audit`. Lint frontend punya konfigurasi ESLint.
   - **Usulan:** Dependabot membuat PR; versi patch/minor boleh auto-merge kalau CI hijau, versi major ditinjau manual.
 
