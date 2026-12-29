@@ -20,6 +20,7 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("konfigurasi database: %w", err)
 	}
 	cfg.ConnConfig.RuntimeParams["timezone"] = "UTC" // Apa pun setelan server databasenya.
+	cfg.PrepareConn = setActor
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("konfigurasi database: %w", err)

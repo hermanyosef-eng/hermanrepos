@@ -471,3 +471,72 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS session_seen_at timestamptz;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_hash text;
 ALTER TABLE auth_codes DROP CONSTRAINT IF EXISTS auth_codes_purpose_check;
 ALTER TABLE auth_codes ADD CONSTRAINT auth_codes_purpose_check CHECK (purpose IN ('login', 'reset', 'device', 'pin'));
+
+-- Riwayat perubahan. Dicatat trigger, jadi semua jalur perubahan tercatat tanpa bergantung pada kode aplikasi.
+-- changes: {kolom: [sebelum, sesudah]}; null berarti nilainya rahasia dan hanya dicatat bahwa ia berubah.
+CREATE TABLE IF NOT EXISTS change_history (
+    id         bigserial PRIMARY KEY,
+    entity     text        NOT NULL,
+    row_id     text        NOT NULL DEFAULT '',
+    action     text        NOT NULL,
+    actor_id   text        NOT NULL DEFAULT '', -- kosong berarti sistem, atau pengunjung tanpa login
+    actor_role text        NOT NULL DEFAULT '',
+    owners     text[]      NOT NULL DEFAULT '{}', -- selain admin, hanya mereka yang boleh melihatnya
+    changes    jsonb       NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS change_history_owners_idx ON change_history USING gin (owners);
+
+-- Argumen: kolom pemilik, kolom yang dicatat, kolom rahasia. Kolom pemilik "space_id" diterjemahkan ke pemilik space-nya.
+CREATE OR REPLACE FUNCTION record_change() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    o     jsonb := CASE WHEN TG_OP = 'INSERT' THEN '{}'::jsonb ELSE to_jsonb(OLD) END;
+    n     jsonb := CASE WHEN TG_OP = 'DELETE' THEN '{}'::jsonb ELSE to_jsonb(NEW) END;
+    diff  jsonb := '{}';
+    who   text[] := '{}';
+    actor text := coalesce(current_setting('app.actor', true), '');
+    col   text;
+    v     text;
+BEGIN
+    FOREACH col IN ARRAY string_to_array(TG_ARGV[1], ',') LOOP
+        CONTINUE WHEN coalesce(o -> col, 'null') = coalesce(n -> col, 'null');
+        IF col = ANY (string_to_array(TG_ARGV[2], ',')) THEN
+            diff := diff || jsonb_build_object(col, NULL);
+        ELSIF col = 'account_number' THEN
+            diff := diff || jsonb_build_object(col, jsonb_build_array('••••' || right(o ->> col, 4), '••••' || right(n ->> col, 4)));
+        ELSE
+            diff := diff || jsonb_build_object(col, jsonb_build_array(o -> col, n -> col));
+        END IF;
+    END LOOP;
+    IF diff = '{}' THEN
+        RETURN NULL;
+    END IF;
+    FOREACH col IN ARRAY string_to_array(TG_ARGV[0], ',') LOOP
+        v := coalesce(n ->> col, o ->> col);
+        IF col = 'space_id' THEN
+            SELECT provider_id::text INTO v FROM spaces WHERE id = v::uuid;
+        END IF;
+        IF v IS NOT NULL THEN
+            who := who || v;
+        END IF;
+    END LOOP;
+    INSERT INTO change_history (entity, row_id, action, actor_id, actor_role, owners, changes)
+    VALUES (TG_TABLE_NAME, coalesce(n ->> 'id', o ->> 'id', ''), lower(TG_OP), split_part(actor, '|', 1), split_part(actor, '|', 2), who, diff);
+    RETURN NULL;
+END $$;
+
+CREATE OR REPLACE FUNCTION keep_history() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'riwayat perubahan tidak boleh diubah atau dihapus';
+END $$;
+CREATE OR REPLACE TRIGGER change_history_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON change_history
+    FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
+CREATE OR REPLACE TRIGGER users_history AFTER INSERT OR UPDATE OR DELETE ON users
+    FOR EACH ROW EXECUTE FUNCTION record_change('id',
+    'full_name,username,email,phone,location,role,is_active,is_verified,is_spaceowner,display_name,owner_display_name,owner_contact_phone,owner_contact_email,deleted_at,password_hash,pin_hash', 'password_hash,pin_hash');
+CREATE OR REPLACE TRIGGER kyc_verifications_history AFTER INSERT OR UPDATE OR DELETE ON kyc_verifications
+    FOR EACH ROW EXECUTE FUNCTION record_change('user_id',
+    'status,rejection_reason,document_type,country', '');
+CREATE OR REPLACE TRIGGER user_bank_accounts_history AFTER INSERT OR UPDATE OR DELETE ON user_bank_accounts
+    FOR EACH ROW EXECUTE FUNCTION record_change('user_id',
+    'bank_code,account_number,account_holder_name,is_primary,is_verified', '');

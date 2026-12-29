@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CalendarDays, Check, Compass, LogOut, ShieldCheck, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { Building2, CalendarDays, Check, Compass, LogOut, ShieldCheck, UserRound, Wallet, type LucideIcon, History } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
@@ -105,6 +105,7 @@ function Dropdown({ user }: { user: User }) {
             {item("/my-bookings", CalendarDays, t("nav.myBookings"))}
             {item("/my-balance", Wallet, t("meta.myBalance"))}
             {item("/profile", UserRound, t("meta.profile"))}
+          {item("/history", History, t("meta.history"))}
           </div>
 
           <div className={DIVIDER}>

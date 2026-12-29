@@ -117,6 +117,8 @@ func run() error {
 
 	auth.UseOTP(otp, cfg.DeviceOTP)
 	handlers.Routes(r, auth, cfg.JWTSecret, cfg.PublicAppURL)
+	handlers.History(r, pool, middleware.Member(cfg.JWTSecret, auth.AdminGate))
+	handlers.HistoryActors(r, pool, middleware.Member(cfg.JWTSecret, auth.AdminGate))
 	handlers.ConfigRoutes(r, cfg.Region, otp.PhoneChannel())
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
