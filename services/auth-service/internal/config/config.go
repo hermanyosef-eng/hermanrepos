@@ -38,6 +38,7 @@ type Config struct {
 	PublicAPIURL, PublicAppURL string
 	RabbitURL                  string
 	RedisURL string
+	DeviceOTP bool // minta kode saat login password dari browser yang belum dikenali
 	SpaceServiceURL            string
 	Region                     Region
 	Media                      storage.Options
@@ -69,6 +70,7 @@ func Load() (Config, error) {
 				OwnerName: "Studio Ruang Kreatif", DisplayName: "Raka P.", OldName: "Space Owner"},
 			{Name: "Customer", Username: os.Getenv("CUSTOMER_USERNAME"), Password: os.Getenv("CUSTOMER_PASSWORD"), Role: "customer"},
 		},
+		DeviceOTP: os.Getenv("DEVICE_OTP") == "true",
 		SeedDemo: os.Getenv("SEED_DEMO_DATA") == "true", SeedFile: os.Getenv("SEED_FILE"),
 		Mail: Mail{
 			Host: l.must("MAIL_HOST"), Port: l.must("MAIL_PORT"),

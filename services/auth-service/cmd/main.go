@@ -115,6 +115,7 @@ func run() error {
 		"pembayaran", cfg.Payment.Provider, "otp", cfg.OTP.Provider, "storage", cfg.Media.Kind)
 	go bus.Consume(ctx, "auth-service.otp", services.OTPEvents, identity.HandleOTP)
 
+	auth.UseOTP(otp, cfg.DeviceOTP)
 	handlers.Routes(r, auth, cfg.JWTSecret, cfg.PublicAppURL)
 	handlers.ConfigRoutes(r, cfg.Region, otp.PhoneChannel())
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)

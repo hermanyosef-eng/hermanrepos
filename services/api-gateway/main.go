@@ -163,8 +163,7 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	login.Post("/auth/admin/login", auth.ServeHTTP)
 	login.Post("/auth/register", auth.ServeHTTP)
 	passwords := r.With(limiter(loginPerMinute))
-	passwords.Post("/auth/password/*", auth.ServeHTTP)
-	passwords.Post("/auth/admin/password/*", auth.ServeHTTP)
+	passwords.Post("/auth/code/*", auth.ServeHTTP)
 	r.With(limiter(loginPerMinute)).Post("/profile/delete-account", auth.ServeHTTP)
 	r.With(limiter(otpPerMinute)).Post("/auth/otp/*", auth.ServeHTTP)
 	r.With(limiter(authPerMinute)).Post("/auth/*", auth.ServeHTTP)
@@ -281,6 +280,11 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 			header, fromCookie := r.Header.Get("Authorization"), false
 			if c, err := r.Cookie(tokenCookie); err == nil && header == "" && c.Value != "" {
 				header, fromCookie = "Bearer "+c.Value, true
+			}
+			// Hanya cookie browser yang dikenali yang diteruskan, sebagai header. Header kiriman client dibuang.
+			r.Header.Del(deviceHeader)
+			if c, err := r.Cookie(deviceCookie); err == nil {
+				r.Header.Set(deviceHeader, c.Value)
 			}
 			r.Header.Del("Cookie") // Service tidak memerlukannya.
 			reject := func(code, msg string) {

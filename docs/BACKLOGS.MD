@@ -150,7 +150,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 
 ## P1 — Autentikasi & Sesi
 
-- [ ] **[AUTH-01] OTP lewat email dan WhatsApp**
+- [x] **[AUTH-01] OTP lewat email dan WhatsApp**
   - **Selesai jika:** reset password memakai kode OTP; user bisa masuk tanpa password dengan OTP; login berpassword dari browser yang belum dikenali meminta OTP, dan browser yang lolos diingat.
   - **Tambahan 2026-12-30:** login tanpa password dan pengiriman lewat email atau WhatsApp API.
   - **Usulan:** browser diingat 30 hari; OTP berlaku 5 menit; maksimal 5 percobaan. Admin tetap wajib password.
@@ -164,7 +164,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [ ] **[AUTH-05] Pemulihan superadmin lewat `.env`**
   - **Selesai jika:** mengisi password baru di `.env`, menyalakan flag reset, lalu restart auth-service akan mengganti password superadmin, mengaktifkan akunnya, dan mencabut sesi lama.
   - **Catatan:** pakai flag (mis. `SUPERADMIN_RESET=true`) supaya password tidak tertimpa di setiap restart; pemakaiannya dicatat di log. Tidak membuat superadmin kedua.
-- [ ] **[AUTH-06] Email peringatan saat admin login**
+- [x] **[AUTH-06] Email peringatan saat admin login**
   - **Selesai jika:** pemilik akun mendapat email berisi waktu, IP, dan browser.
 
 ## P1 — Transaksi

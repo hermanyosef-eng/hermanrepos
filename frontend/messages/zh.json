@@ -1810,5 +1810,19 @@
     "noErrors": "没有失败的请求。",
     "other": "其他端点",
     "dbOnly": "数据库{status}"
+  },
+  "code": {
+    "title": "用验证码登录",
+    "note": "我们会向你账号中已验证的联系方式发送一次性验证码。",
+    "deviceTitle": "确认此浏览器",
+    "deviceNote": "无法识别此浏览器。请输入发送到你邮箱的验证码。",
+    "send": "发送验证码",
+    "code": "6 位验证码",
+    "sent": "如果账号存在，验证码已发送，5 分钟内有效。",
+    "verify": "登录",
+    "channel": "发送方式",
+    "byEmail": "邮件",
+    "phoneHint": "仅限已验证的号码。",
+    "withPassword": "用密码登录"
   }
 }

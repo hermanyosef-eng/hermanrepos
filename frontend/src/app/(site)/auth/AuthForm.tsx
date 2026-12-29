@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import type { Challenge } from "@/components/CodeFields";
+import { CodeLogin } from "@/components/CodeLogin";
 import { CountrySelect } from "@/components/CountrySelect";
 import { FormError } from "@/components/FormError";
 import { OAuthButtons } from "@/components/OAuthButtons";
@@ -29,6 +31,13 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
   const [role, setRole] = useState(initialRole);
   const [country, setCountry] = useState<Country>(useRegionConfig().country);
   const register = mode === "register";
+  // undefined: form password; {}: masuk dengan kode; berisi challenge: browser baru menunggu kodenya.
+  const [code, setCode] = useState<{ challenge?: Challenge }>();
+
+  function signedIn(session: Session) {
+    setSession(session);
+    router.push(next ?? (session.user.is_spaceowner ? (register ? "/owner/onboarding" : "/owner/dashboard") : "/explore"));
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,15 +48,18 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
     setBusy(true);
     setError(null);
     try {
-      const session = await api<Session>(register ? "/auth/register" : "/auth/login", { method: "POST", body });
-      setSession(session);
-      router.push(next ?? (session.user.is_spaceowner ? (register ? "/owner/onboarding" : "/owner/dashboard") : "/explore"));
+      const result = await api<Session | (Challenge & { otp_required: true })>(register ? "/auth/register" : "/auth/login", { method: "POST", body });
+      if ("otp_required" in result) {
+        setCode({ challenge: result });
+        setBusy(false);
+      } else signedIn(result);
     } catch (err) {
       setError(toApiError(err));
       setBusy(false);
     }
   }
 
+  if (code) return <CodeLogin initial={code.challenge} onSession={signedIn} onBack={() => setCode(undefined)} />;
   return (
     <form onSubmit={submit} className="glass-panel grid gap-4 p-5 sm:p-8">
       <h1>{register ? t("auth.signUp") : t("auth.signIn")}</h1>
@@ -131,6 +143,11 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
       <button className="btn" disabled={busy}>
         {register ? t("auth.signUp") : t("auth.signIn")}
       </button>
+      {!register && (
+        <button type="button" className="btn-quiet justify-center py-3 font-semibold" onClick={() => setCode({})}>
+          {t("code.title")}
+        </button>
+      )}
       <OAuthButtons next={next} />
       <button
         type="button"

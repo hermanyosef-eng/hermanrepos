@@ -134,10 +134,16 @@ func TestSesiBrowserDanCSRF(t *testing.T) {
 	assert.Equal(t, "true", res.Header.Get("Access-Control-Allow-Credentials"))
 	assert.Equal(t, "nosniff", strings.Join(res.Header.Values("X-Content-Type-Options"), "|"))
 	assert.Equal(t, "DENY", res.Header.Get("X-Frame-Options"))
-	require.Len(t, res.Cookies(), 1)
-	cookie := res.Cookies()[0]
-	assert.True(t, cookie.HttpOnly)
-	assert.Equal(t, http.SameSiteLaxMode, cookie.SameSite)
+	require.Len(t, res.Cookies(), 2) // sesi, dan penanda browser yang dikenali
+	var cookie *http.Cookie
+	for _, c := range res.Cookies() {
+		assert.True(t, c.HttpOnly, c.Name)
+		assert.Equal(t, http.SameSiteLaxMode, c.SameSite, c.Name)
+		if c.Name == "lockinspace.token" {
+			cookie = c
+		}
+	}
+	require.NotNil(t, cookie)
 
 	assert.Equal(t, http.StatusOK, browser(t, http.MethodGet, "/users/me", app, "", cookie).StatusCode)
 	assert.Equal(t, http.StatusOK, browser(t, http.MethodPatch, "/users/me", app, `{"name":"Nama Baru"}`, cookie).StatusCode)

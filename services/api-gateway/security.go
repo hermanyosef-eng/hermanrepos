@@ -14,6 +14,12 @@ import (
 // tokenCookie dibuat auth-service saat login. HttpOnly, jadi skrip di halaman tidak bisa membacanya.
 const tokenCookie = "lockinspace.token"
 
+// Nama cookie dan header browser yang dikenali, sama dengan handlers/codes.go di auth-service.
+const (
+	deviceCookie = "lockinspace.device"
+	deviceHeader = "X-Device-Token"
+)
+
 // parseOrigins membaca ALLOWED_ORIGINS. Wildcard ditolak, karena cookie login ikut terkirim ke origin yang diizinkan.
 func parseOrigins(raw string, production bool) ([]string, error) {
 	var out []string

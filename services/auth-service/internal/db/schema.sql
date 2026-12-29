@@ -449,3 +449,17 @@ CREATE TABLE IF NOT EXISTS password_resets (
 
 -- Admin hanya boleh login di satu perangkat: token admin dengan ID sesi selain ini ditolak.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS active_session text;
+
+-- Kode sekali pakai sebelum login (masuk, reset password, browser baru). code_hash adalah HMAC-SHA256.
+CREATE TABLE IF NOT EXISTS auth_codes (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id    uuid        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    purpose    varchar(16) NOT NULL CHECK (purpose IN ('login', 'reset', 'device')),
+    channel    varchar(16) NOT NULL CHECK (channel IN ('email', 'whatsapp')),
+    code_hash  text        NOT NULL,
+    expires_at timestamptz NOT NULL,
+    used_at    timestamptz,
+    attempts   int         NOT NULL DEFAULT 0,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS auth_codes_user_idx ON auth_codes (user_id, purpose, created_at DESC);

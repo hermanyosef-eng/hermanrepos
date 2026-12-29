@@ -1810,5 +1810,19 @@
     "noErrors": "Aucune requête en échec.",
     "other": "Autres endpoints",
     "dbOnly": "Base de données {status}"
+  },
+  "code": {
+    "title": "Se connecter avec un code",
+    "note": "Nous envoyons un code à usage unique à un contact confirmé de ton compte.",
+    "deviceTitle": "Confirmer ce navigateur",
+    "deviceNote": "Ce navigateur n’est pas reconnu. Saisis le code envoyé à ton e-mail.",
+    "send": "Envoyer le code",
+    "code": "Code à 6 chiffres",
+    "sent": "Si le compte existe, le code est en route. Il expire dans 5 minutes.",
+    "verify": "Se connecter",
+    "channel": "Envoyer par",
+    "byEmail": "E-mail",
+    "phoneHint": "Uniquement pour un numéro vérifié.",
+    "withPassword": "Se connecter avec un mot de passe"
   }
 }

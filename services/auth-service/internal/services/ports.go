@@ -41,8 +41,10 @@ type Store interface {
 	Balance(ctx context.Context, userID string) (models.Balance, error)
 	CreditRefund(ctx context.Context, in models.RefundInput) (credited bool, err error)
 
-	CreatePasswordReset(ctx context.Context, userID, email, tokenHash string, expires time.Time) error
-	ResetPassword(ctx context.Context, tokenHash, hash string) (models.User, error)
+	CreateCode(ctx context.Context, c models.AuthCode) (id string, err error)
+	LatestCode(ctx context.Context, userID, purpose string) (models.AuthCode, error)
+	AttemptCode(ctx context.Context, id string) (models.AuthCode, error)
+	ConsumeCode(ctx context.Context, id string) (fresh bool, err error)
 
 	CreateInvitation(ctx context.Context, email, invitedBy, tokenHash string, expires time.Time) (models.Invitation, error)
 	AcceptInvitation(ctx context.Context, tokenHash, name, username, hash string) (models.User, error)
