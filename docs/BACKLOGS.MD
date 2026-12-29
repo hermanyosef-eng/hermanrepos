@@ -197,3 +197,34 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 2. `OPS-02` → `AUTH-02` → `AUTH-03` → `AUTH-05`
 3. `AUTH-01` → `PAY-01` → `AUTH-06`
 4. `HIST-01` → `HIST-02` → `HIST-03` → `OPS-03`
+
+
+# Backlog Improvement Tambahan (Customer, Owner, Performa & DevOps)
+
+## P1 — Tinggi (Customer & Booking)
+- [ ] **[IMP-01] Notifikasi Proaktif (Pengingat Jadwal & Batas Bayar)**
+  - **Selesai jika:** pengingat otomatis H-1 dan 1 jam sebelum jadwal, serta peringatan 5 menit sebelum batas waktu bayar 15 menit habis terkirim ke customer.
+- [ ] **[IMP-02] Transparansi Reschedule Mandiri**
+  - **Selesai jika:** sisa kuota `reschedule_count` dan tanggal `original_start_at` tampil jelas di kartu booking customer (`/my-bookings`).
+- [ ] **[IMP-03] Kalender Ketersediaan Real-time**
+  - **Selesai jika:** halaman detail space menampilkan grid/kalender visual slot jam yang sudah terisi sehingga customer tidak perlu *trial-and-error*.
+
+## P2 — Sedang (Operasional Owner & Admin)
+- [ ] **[IMP-04] Kalender Blokir Manual (*Blackout Dates*)**
+  - **Selesai jika:** owner bisa memblokir tanggal/jam tertentu secara manual (perawatan studio / sewa offline) tanpa memengaruhi booking yang sudah terkonfirmasi.
+- [ ] **[IMP-05] Export Laporan Keuangan (CSV/PDF)**
+  - **Selesai jika:** owner dan admin bisa mengunduh laporan bulanan di `/owner/finance` dan `/admin/payouts`.
+
+## P2 — Sedang (Performa, SEO & Arsitektur)
+- [ ] **[PERF-01] Caching Katalog `/explore`**
+  - **Selesai jika:** kategori, banner, dan daftar halaman pertama `/explore` ter-cache (via Redis dari `OPS-02`) dengan invalidasi saat ada perubahan data.
+- [ ] **[SEO-02] Optimasi Gambar & Dynamic Metadata SEO**
+  - **Selesai jika:** foto space menggunakan format ringan (WebP / Next `<Image>`) dan setiap halaman detail space memiliki dynamic `og:image`, judul, dan deskripsi untuk preview share link.
+- [ ] **[OPS-04] Health Check `/health` & Alerting Log Error**
+  - **Selesai jika:** keempat service memiliki endpoint `/health` dan ada alert otomatis (Discord/Telegram webhook) saat log `ERROR` muncul berulang di `logs/*.log`.
+
+## P3 — Rendah (Software Factory / Claude Code)
+- [ ] **[DEV-01] E2E Smoke Test Otomatis (Playwright)**
+  - **Selesai jika:** ada 1 alur kritis otomatis (*Login → Explore → Book → Resume Payment → Check-in QR*) yang bisa dijalankan di CI (`OPS-01`).
+- [ ] **[DEV-02] Git Worktree / Branch Otomatis di `/ship-backlog`**
+  - **Selesai jika:** command `/ship-backlog` otomatis membuat branch baru sebelum menulis kode sehingga branch `main` selalu bersih.
