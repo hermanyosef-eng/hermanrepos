@@ -47,6 +47,7 @@ func newThrottle(limit int, window time.Duration) *throttle {
 func (a *Auth) UseRedis(rdb redis.UniversalClient) {
 	a.failures.rdb, a.failures.prefix = rdb, "lock:login:"
 	a.codes.rdb, a.codes.prefix = rdb, "lock:code:"
+	a.pins.rdb, a.pins.prefix = rdb, "lock:pin:"
 }
 
 func redisContext() (context.Context, context.CancelFunc) {
@@ -100,6 +101,32 @@ func (t *throttle) add(key string) {
 	}); err != nil {
 		slog.Error("redis tidak bisa ditulis", "err", err)
 	}
+}
+
+// take mencatat satu percobaan dan memberi tahu apakah masih dalam batas. Pencatatan dan pengecekannya satu langkah, jadi
+// percobaan paralel tidak bisa melewati batas.
+func (t *throttle) take(key string) bool {
+	t.mu.Lock()
+	local := t.used(key)
+	if local < t.limit {
+		t.bucket[key] = bucket{local + 1, t.now().Add(t.window)}
+	}
+	t.mu.Unlock()
+	if local >= t.limit || t.rdb == nil {
+		return local < t.limit
+	}
+	ctx, cancel := redisContext()
+	defer cancel()
+	var n *redis.IntCmd
+	if _, err := t.rdb.TxPipelined(ctx, func(p redis.Pipeliner) error {
+		n = p.Incr(ctx, t.prefix+key)
+		p.Expire(ctx, t.prefix+key, t.window)
+		return nil
+	}); err != nil {
+		slog.Error("redis tidak bisa ditulis, memakai hitungan di memori", "err", err)
+		return true
+	}
+	return n.Val() <= int64(t.limit)
 }
 
 func (t *throttle) clear(key string) {

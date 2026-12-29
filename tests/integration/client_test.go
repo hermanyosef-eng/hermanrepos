@@ -49,6 +49,8 @@ func send(method, target, token string, body any) (int, envelope, error) {
 	req.Header.Set("Content-Type", "application/json")
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+		// Skenario di sini menguji hal lain, jadi bukti PIN-nya dibuat langsung. Alur PIN sendiri diuji di pin_test.go.
+		req.Header.Set("X-PIN-Token", pinFor(token))
 	}
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {

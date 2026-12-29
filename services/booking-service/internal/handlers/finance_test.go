@@ -149,6 +149,9 @@ func (c client) do(who, method, path, body string) *httptest.ResponseRecorder {
 		token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"sub": id, "role": role, "typ": "access", "exp": time.Now().Add(time.Hour).Unix()}).SignedString([]byte(secret))
 		require.NoError(c.t, err)
 		req.Header.Set("Authorization", "Bearer "+token)
+		pin, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"sub": id, "typ": "pin", "exp": time.Now().Add(time.Minute).Unix()}).SignedString([]byte(secret))
+		require.NoError(c.t, err)
+		req.Header.Set("X-PIN-Token", pin)
 	}
 	w := httptest.NewRecorder()
 	c.r.ServeHTTP(w, req)

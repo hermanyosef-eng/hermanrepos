@@ -1105,7 +1105,12 @@
     "TOO_MANY_UNPAID": "You already have 3 unpaid bookings. Pay for one in My bookings, or wait until its payment window closes.",
     "BOOKING_IN_PROGRESS": "This booking is still being processed. Try again in a moment.",
     "IDEMPOTENCY_CONFLICT": "This request was already used for another booking. Reload the page and try again.",
-    "SESSION_IDLE": "Your session ended after 15 minutes without activity. Please sign in again."
+    "SESSION_IDLE": "Your session ended after 15 minutes without activity. Please sign in again.",
+    "PIN_REQUIRED": "Enter your transaction PIN to continue",
+    "PIN_NOT_SET": "Create a transaction PIN first",
+    "PIN_WRONG": "Wrong PIN",
+    "PIN_LOCKED": "Too many wrong PINs. Locked for 15 minutes.",
+    "PIN_WEAK": "That PIN is too easy to guess. Avoid sequences and repeats."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1983,5 +1988,17 @@
     "idleTitle": "Still there?",
     "idleNote": "Your admin session ends in 1 minute because of inactivity.",
     "stay": "Stay signed in"
+  },
+  "pin": {
+    "title": "Enter your PIN",
+    "note": "Your transaction PIN is needed to continue.",
+    "pin": "6-digit PIN",
+    "confirm": "Continue",
+    "forgot": "Forgot PIN?",
+    "createTitle": "Create a transaction PIN",
+    "createNote": "The PIN protects your payments, withdrawals and bank account. We’ll email you a code first.",
+    "newPin": "New PIN (6 digits)",
+    "sendCode": "Send code",
+    "save": "Save PIN"
   }
 }

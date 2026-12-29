@@ -466,3 +466,8 @@ CREATE INDEX IF NOT EXISTS auth_codes_user_idx ON auth_codes (user_id, purpose, 
 
 -- Aktivitas terakhir sesi admin, untuk auto logout saat idle.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS session_seen_at timestamptz;
+
+-- PIN transaksi (bcrypt). Kode email juga dipakai untuk membuatnya.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_hash text;
+ALTER TABLE auth_codes DROP CONSTRAINT IF EXISTS auth_codes_purpose_check;
+ALTER TABLE auth_codes ADD CONSTRAINT auth_codes_purpose_check CHECK (purpose IN ('login', 'reset', 'device', 'pin'));

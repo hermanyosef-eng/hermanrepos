@@ -1023,7 +1023,12 @@
     "NAME_LOCKED": "你的身份已验证，真实姓名已锁定。如需修改，请联系管理员。",
     "RESCHEDULE_LIMIT": "预订最多只能改期 1 次。",
     "CONTACT_BLOCKED": "电话号码、邮箱和聊天链接需在预订付款后才能发送。",
-    "SESSION_IDLE": "由于 15 分钟无操作，会话已结束。请重新登录。"
+    "SESSION_IDLE": "由于 15 分钟无操作，会话已结束。请重新登录。",
+    "PIN_REQUIRED": "请输入交易 PIN 以继续",
+    "PIN_NOT_SET": "请先创建交易 PIN",
+    "PIN_WRONG": "PIN 错误",
+    "PIN_LOCKED": "错误次数过多，已锁定 15 分钟",
+    "PIN_WEAK": "PIN 太容易被猜到，请避免连续或重复数字。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1828,5 +1833,17 @@
     "idleTitle": "还在吗？",
     "idleNote": "由于长时间没有操作，管理员会话将在 1 分钟后结束。",
     "stay": "保持登录"
+  },
+  "pin": {
+    "title": "输入 PIN",
+    "note": "继续操作需要交易 PIN。",
+    "pin": "6 位 PIN",
+    "confirm": "继续",
+    "forgot": "忘记 PIN？",
+    "createTitle": "创建交易 PIN",
+    "createNote": "PIN 用于保护你的付款、提现和银行账户。我们会先向你的邮箱发送验证码。",
+    "newPin": "新 PIN（6 位）",
+    "sendCode": "发送验证码",
+    "save": "保存 PIN"
   }
 }

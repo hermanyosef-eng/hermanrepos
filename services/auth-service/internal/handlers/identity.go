@@ -39,9 +39,9 @@ func IdentityRoutes(r *gin.Engine, identity *services.Identity, jwtSecret string
 	v1.PATCH("/admin/kyc/:id/review", admin, pathID, h.reviewKYC)
 
 	v1.GET("/banks", h.banks)
-	v1.POST("/bank-accounts/link", member, h.linkBank)
+	v1.POST("/bank-accounts/link", member, middleware.PIN(jwtSecret), h.linkBank)
 	v1.GET("/bank-accounts/me", member, h.bankAccounts)
-	v1.DELETE("/bank-accounts/:id", member, pathID, h.deleteBank)
+	v1.DELETE("/bank-accounts/:id", member, pathID, middleware.PIN(jwtSecret), h.deleteBank)
 	// Dipakai booking-service saat owner menarik saldo; tidak diteruskan api-gateway.
 	r.GET("/internal/users/:id/bank-account", middleware.Internal(jwtSecret), pathID, h.payoutAccount)
 }

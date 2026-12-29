@@ -14,9 +14,9 @@ import (
 	"lockinspace/booking-service/internal/services"
 )
 
-func (h *Handler) payoutRoutes(admin, owner *gin.RouterGroup) {
+func (h *Handler) payoutRoutes(admin, owner *gin.RouterGroup, pin gin.HandlerFunc) {
 	owner.GET("/payouts", h.ownerPayouts)
-	owner.POST("/payouts", h.requestPayout)
+	owner.POST("/payouts", pin, h.requestPayout)
 	admin.GET("/payouts", h.adminPayouts)
 	admin.PATCH("/payouts/:id", validID, h.decidePayout)
 }

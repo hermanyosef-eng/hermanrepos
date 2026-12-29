@@ -24,6 +24,7 @@ func book(token, key string, body map[string]string) (status int, code, id, url 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Idempotency-Key", key)
+	req.Header.Set("X-PIN-Token", pinFor(token))
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return
