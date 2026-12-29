@@ -351,8 +351,20 @@ type Availability struct {
 }
 
 // Availability menyusun slot satu room. roomID boleh kosong kalau space-nya punya satu room, dan hours 0 berarti durasi minimalnya.
-// except adalah booking yang akan dipindah, jadi jamnya sendiri dihitung kosong.
-func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date string, hours int, except string) (Availability, error) {
+// except adalah booking yang akan dipindah, jadi jamnya sendiri dihitung kosong. Hanya berlaku untuk penyewa booking itu di space
+// ini; untuk orang lain diabaikan, supaya jam booking orang tidak bisa ditebak dan space yang dijeda tetap tertutup.
+func (s *Bookings) Availability(ctx context.Context, spaceID, roomID, date string, hours int, except, renterID string) (Availability, error) {
+	if except != "" {
+		b, err := s.renterBooking(ctx, renterID, except)
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			except = ""
+		case err != nil:
+			return Availability{}, err
+		case b.SpaceID != spaceID:
+			except = ""
+		}
+	}
 	space, err := s.fetchSpaceFor(ctx, spaceID, except != "")
 	if err != nil {
 		return Availability{}, err

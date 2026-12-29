@@ -28,10 +28,11 @@ type Handler struct {
 	svc    *services.Bookings
 	locale string         // bahasa dokumen kalau ?lang= kosong
 	home   *time.Location // menentukan "bulan ini" di laporan
+	secret string         // JWT, untuk rute publik yang mengenali pemiliknya
 }
 
 func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
-	h := &Handler{svc, cfg.Region.DefaultLocale, time.UTC}
+	h := &Handler{svc, cfg.Region.DefaultLocale, time.UTC, cfg.JWTSecret}
 	if loc, err := time.LoadLocation(cfg.Region.Timezone); err == nil {
 		h.home = loc
 	}
@@ -226,7 +227,7 @@ func (h *Handler) availability(c *gin.Context) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "except_booking harus UUID")
 		return
 	}
-	out, err := h.svc.Availability(c, id, roomID, c.Query("date"), hours, except)
+	out, err := h.svc.Availability(c, id, roomID, c.Query("date"), hours, except, middleware.Subject(h.secret, c.GetHeader("Authorization")))
 	if err != nil {
 		failBooking(c, err)
 		return
