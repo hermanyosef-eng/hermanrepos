@@ -174,7 +174,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 
 ## P1 — Riwayat & Data
 
-- [ ] **[HIST-01] Change history untuk admin, spaceowner, dan customer**
+- [x] **[HIST-01] Change history untuk admin, spaceowner, dan customer**
   - **Selesai jika:** perubahan penting tercatat (siapa, apa, sebelum → sesudah, kapan) dan tampil sebagai **list/tabel, bukan card**. Admin melihat semua aksi (nonaktifkan user, role, KYC, payout, komisi, moderasi space); spaceowner dan customer hanya riwayat miliknya.
   - **Catatan:** data sensitif (password, PIN, nomor dokumen) tidak ikut tercatat; riwayat tidak bisa diedit atau dihapus lewat aplikasi.
 - [ ] **[HIST-02] Pagination riwayat booking customer & data spaceowner**

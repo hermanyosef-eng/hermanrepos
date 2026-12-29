@@ -326,3 +326,78 @@ CREATE TABLE IF NOT EXISTS space_moderations (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS space_moderations_space_idx ON space_moderations (space_id, created_at DESC);
+
+-- Riwayat perubahan. Dicatat trigger, jadi semua jalur perubahan tercatat tanpa bergantung pada kode aplikasi.
+-- changes: {kolom: [sebelum, sesudah]}; null berarti nilainya rahasia dan hanya dicatat bahwa ia berubah.
+CREATE TABLE IF NOT EXISTS change_history (
+    id         bigserial PRIMARY KEY,
+    entity     text        NOT NULL,
+    row_id     text        NOT NULL DEFAULT '',
+    action     text        NOT NULL,
+    actor_id   text        NOT NULL DEFAULT '', -- kosong berarti sistem, atau pengunjung tanpa login
+    actor_role text        NOT NULL DEFAULT '',
+    owners     text[]      NOT NULL DEFAULT '{}', -- selain admin, hanya mereka yang boleh melihatnya
+    changes    jsonb       NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS change_history_owners_idx ON change_history USING gin (owners);
+
+-- Argumen: kolom pemilik, kolom yang dicatat, kolom rahasia. Kolom pemilik "space_id" diterjemahkan ke pemilik space-nya.
+CREATE OR REPLACE FUNCTION record_change() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    o     jsonb := CASE WHEN TG_OP = 'INSERT' THEN '{}'::jsonb ELSE to_jsonb(OLD) END;
+    n     jsonb := CASE WHEN TG_OP = 'DELETE' THEN '{}'::jsonb ELSE to_jsonb(NEW) END;
+    diff  jsonb := '{}';
+    who   text[] := '{}';
+    actor text := coalesce(current_setting('app.actor', true), '');
+    col   text;
+    v     text;
+BEGIN
+    FOREACH col IN ARRAY string_to_array(TG_ARGV[1], ',') LOOP
+        CONTINUE WHEN coalesce(o -> col, 'null') = coalesce(n -> col, 'null');
+        IF col = ANY (string_to_array(TG_ARGV[2], ',')) THEN
+            diff := diff || jsonb_build_object(col, NULL);
+        ELSIF col = 'account_number' THEN
+            diff := diff || jsonb_build_object(col, jsonb_build_array('••••' || right(o ->> col, 4), '••••' || right(n ->> col, 4)));
+        ELSE
+            diff := diff || jsonb_build_object(col, jsonb_build_array(o -> col, n -> col));
+        END IF;
+    END LOOP;
+    IF diff = '{}' THEN
+        RETURN NULL;
+    END IF;
+    FOREACH col IN ARRAY string_to_array(TG_ARGV[0], ',') LOOP
+        v := coalesce(n ->> col, o ->> col);
+        IF col = 'space_id' THEN
+            SELECT provider_id::text INTO v FROM spaces WHERE id = v::uuid;
+        END IF;
+        IF v IS NOT NULL THEN
+            who := who || v;
+        END IF;
+    END LOOP;
+    INSERT INTO change_history (entity, row_id, action, actor_id, actor_role, owners, changes)
+    VALUES (TG_TABLE_NAME, coalesce(n ->> 'id', o ->> 'id', ''), lower(TG_OP), split_part(actor, '|', 1), split_part(actor, '|', 2), who, diff);
+    RETURN NULL;
+END $$;
+
+CREATE OR REPLACE FUNCTION keep_history() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'riwayat perubahan tidak boleh diubah atau dihapus';
+END $$;
+CREATE OR REPLACE TRIGGER change_history_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON change_history
+    FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
+CREATE OR REPLACE TRIGGER spaces_history AFTER INSERT OR UPDATE OR DELETE ON spaces
+    FOR EACH ROW EXECUTE FUNCTION record_change('provider_id',
+    'title,price_per_hour,max_capacity,area_sqm,min_duration_hours,address,location_city,is_active,paused_at,takedown_reason,staff_pin_hash', 'staff_pin_hash');
+CREATE OR REPLACE TRIGGER rooms_history AFTER INSERT OR UPDATE OR DELETE ON rooms
+    FOR EACH ROW EXECUTE FUNCTION record_change('space_id',
+    'name,price_per_hour,capacity,min_duration_hours,is_active', '');
+CREATE OR REPLACE TRIGGER space_categories_history AFTER INSERT OR UPDATE OR DELETE ON space_categories
+    FOR EACH ROW EXECUTE FUNCTION record_change('',
+    'name,is_active,is_highlighted', '');
+CREATE OR REPLACE TRIGGER space_moderations_history AFTER INSERT OR UPDATE OR DELETE ON space_moderations
+    FOR EACH ROW EXECUTE FUNCTION record_change('space_id',
+    'is_active,reason', '');
+CREATE OR REPLACE TRIGGER space_reviews_history AFTER INSERT OR UPDATE OR DELETE ON space_reviews
+    FOR EACH ROW EXECUTE FUNCTION record_change('user_id,space_id',
+    'rating,comment,owner_reply', '');

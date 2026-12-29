@@ -123,14 +123,15 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/admin/logs", "/banks", "/bank-accounts", "/pin", "/config")
+			"/kyc", "/admin/kyc", "/admin/logs", "/banks", "/bank-accounts", "/pin", "/config", "/history/account")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
 		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /owner/*, begitu juga kode dan PIN check-in. Upload fotonya dipasang di limited.
 		mount(r, space, "/owner/reviews", "/owner/spaces")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
-		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics")
+		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/owner", "/vouchers", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics", "/history/booking")
+		mount(r, space, "/history/space")
 		r.Handle("/admin/metrics", metricsHandler(monitor, secret))
 		r.Handle("/admin/metrics/prometheus", metricsHandler(monitor, secret))
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
@@ -386,7 +387,7 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/auth/otp"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

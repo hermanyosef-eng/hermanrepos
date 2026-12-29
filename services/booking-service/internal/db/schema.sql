@@ -269,3 +269,81 @@ ALTER TABLE bookings
     ADD COLUMN IF NOT EXISTS checked_in_at timestamptz,
     ADD COLUMN IF NOT EXISTS checked_in_by uuid;
 CREATE INDEX IF NOT EXISTS bookings_unfinished_idx ON bookings (end_time) WHERE status IN ('CONFIRMED', 'CHECKED_IN');
+
+-- Riwayat perubahan. Dicatat trigger, jadi semua jalur perubahan tercatat tanpa bergantung pada kode aplikasi.
+-- changes: {kolom: [sebelum, sesudah]}; null berarti nilainya rahasia dan hanya dicatat bahwa ia berubah.
+CREATE TABLE IF NOT EXISTS change_history (
+    id         bigserial PRIMARY KEY,
+    entity     text        NOT NULL,
+    row_id     text        NOT NULL DEFAULT '',
+    action     text        NOT NULL,
+    actor_id   text        NOT NULL DEFAULT '', -- kosong berarti sistem, atau pengunjung tanpa login
+    actor_role text        NOT NULL DEFAULT '',
+    owners     text[]      NOT NULL DEFAULT '{}', -- selain admin, hanya mereka yang boleh melihatnya
+    changes    jsonb       NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS change_history_owners_idx ON change_history USING gin (owners);
+
+-- Argumen: kolom pemilik, kolom yang dicatat, kolom rahasia. Kolom pemilik "space_id" diterjemahkan ke pemilik space-nya.
+CREATE OR REPLACE FUNCTION record_change() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    o     jsonb := CASE WHEN TG_OP = 'INSERT' THEN '{}'::jsonb ELSE to_jsonb(OLD) END;
+    n     jsonb := CASE WHEN TG_OP = 'DELETE' THEN '{}'::jsonb ELSE to_jsonb(NEW) END;
+    diff  jsonb := '{}';
+    who   text[] := '{}';
+    actor text := coalesce(current_setting('app.actor', true), '');
+    col   text;
+    v     text;
+BEGIN
+    FOREACH col IN ARRAY string_to_array(TG_ARGV[1], ',') LOOP
+        CONTINUE WHEN coalesce(o -> col, 'null') = coalesce(n -> col, 'null');
+        IF col = ANY (string_to_array(TG_ARGV[2], ',')) THEN
+            diff := diff || jsonb_build_object(col, NULL);
+        ELSIF col = 'account_number' THEN
+            diff := diff || jsonb_build_object(col, jsonb_build_array('••••' || right(o ->> col, 4), '••••' || right(n ->> col, 4)));
+        ELSE
+            diff := diff || jsonb_build_object(col, jsonb_build_array(o -> col, n -> col));
+        END IF;
+    END LOOP;
+    IF diff = '{}' THEN
+        RETURN NULL;
+    END IF;
+    FOREACH col IN ARRAY string_to_array(TG_ARGV[0], ',') LOOP
+        v := coalesce(n ->> col, o ->> col);
+        IF col = 'space_id' THEN
+            SELECT provider_id::text INTO v FROM spaces WHERE id = v::uuid;
+        END IF;
+        IF v IS NOT NULL THEN
+            who := who || v;
+        END IF;
+    END LOOP;
+    INSERT INTO change_history (entity, row_id, action, actor_id, actor_role, owners, changes)
+    VALUES (TG_TABLE_NAME, coalesce(n ->> 'id', o ->> 'id', ''), lower(TG_OP), split_part(actor, '|', 1), split_part(actor, '|', 2), who, diff);
+    RETURN NULL;
+END $$;
+
+CREATE OR REPLACE FUNCTION keep_history() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'riwayat perubahan tidak boleh diubah atau dihapus';
+END $$;
+CREATE OR REPLACE TRIGGER change_history_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON change_history
+    FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
+CREATE OR REPLACE TRIGGER bookings_history AFTER INSERT OR UPDATE OR DELETE ON bookings
+    FOR EACH ROW EXECUTE FUNCTION record_change('renter_id,owner_id',
+    'status,space_title,start_time,end_time,total_price', '');
+CREATE OR REPLACE TRIGGER booking_cancellations_history AFTER INSERT OR UPDATE OR DELETE ON booking_cancellations
+    FOR EACH ROW EXECUTE FUNCTION record_change('requested_by',
+    'status,reason,owner_approved,customer_approved,response_note', '');
+CREATE OR REPLACE TRIGGER commission_tiers_history AFTER INSERT OR UPDATE OR DELETE ON commission_tiers
+    FOR EACH ROW EXECUTE FUNCTION record_change('',
+    'currency,min_monthly_revenue,max_monthly_revenue,commission_rate', '');
+CREATE OR REPLACE TRIGGER vouchers_history AFTER INSERT OR UPDATE OR DELETE ON vouchers
+    FOR EACH ROW EXECUTE FUNCTION record_change('created_by_user_id',
+    'code,name,discount_percent,max_discount_amount,min_transaction,usage_limit,starts_at,ends_at,is_active', '');
+CREATE OR REPLACE TRIGGER voucher_activations_history AFTER INSERT OR UPDATE OR DELETE ON voucher_activations
+    FOR EACH ROW EXECUTE FUNCTION record_change('owner_id',
+    'voucher_id', '');
+CREATE OR REPLACE TRIGGER payout_requests_history AFTER INSERT OR UPDATE OR DELETE ON payout_requests
+    FOR EACH ROW EXECUTE FUNCTION record_change('owner_id',
+    'status,amount,currency,bank_name,account_number,admin_note', '');

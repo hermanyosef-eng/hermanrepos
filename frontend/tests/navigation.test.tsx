@@ -50,7 +50,7 @@ function menuGroups() {
 }
 
 // Sama untuk semua akun dan semua layout.
-const ACCOUNT = ["Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile"];
+const ACCOUNT = ["Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile", "Riwayat /history"];
 
 test.each<[string, Partial<User>, string[]]>([
   ["customer", { is_spaceowner: false }, ["Upgrade ke Space Owner /become-spaceowner", "Customer View /explore"]],
