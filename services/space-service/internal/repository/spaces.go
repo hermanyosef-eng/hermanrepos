@@ -196,7 +196,14 @@ func (r *Repo) ActiveByID(ctx context.Context, id string) (models.Space, error) 
 }
 
 func (r *Repo) ByProvider(ctx context.Context, providerID string) ([]models.Space, error) {
-	return r.spaces(ctx, `WHERE s.provider_id = $1 ORDER BY s.created_at DESC LIMIT 100`, providerID)
+	limit, offset := 100, 0
+	if p := models.PagerFrom(ctx); p != nil {
+		if err := r.pool.QueryRow(ctx, `SELECT count(*) FROM spaces WHERE provider_id = $1`, providerID).Scan(&p.Total); err != nil {
+			return nil, err
+		}
+		limit, offset = models.PageSize, p.Offset()
+	}
+	return r.spaces(ctx, `WHERE s.provider_id = $1 ORDER BY s.created_at DESC, s.id LIMIT $2 OFFSET $3`, providerID, limit, offset)
 }
 
 // adminStatus adalah syarat setiap pilihan status di /admin/spaces. Nilainya konstanta, jadi aman disambung ke query.

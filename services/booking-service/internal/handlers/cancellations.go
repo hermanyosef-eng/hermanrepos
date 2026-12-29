@@ -124,11 +124,16 @@ func (h *Handler) ownerAnalytics(c *gin.Context) {
 }
 
 func (h *Handler) ownerFinance(c *gin.Context) {
+	send, ok := paged(c)
+	if !ok {
+		return
+	}
 	out, err := h.svc.Finance(c, middleware.UserID(c))
 	if err != nil {
 		response.Internal(c, err)
 		return
 	}
+	send()
 	response.OK(c, http.StatusOK, "OK", out)
 }
 

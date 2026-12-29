@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useTranslations } from "next-intl";
 import { CancelRequestModal } from "@/components/CancelRequestModal";
 import { CancelResponse } from "@/components/CancelResponse";
+import { Pager } from "@/components/Pager";
 import { Success } from "@/components/Success";
 import { useFormat } from "@/lib/format";
 import { CANCELLATION_BADGE } from "@/lib/status";
@@ -13,9 +14,10 @@ interface Props {
   transactions: Transaction[];
   cancellations: CancellationDetail[];
   onChanged: () => Promise<void>;
+  pager?: ComponentProps<typeof Pager>;
 }
 
-export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
+export function BookingsTab({ transactions, cancellations, onChanged, pager }: Props) {
   const t = useTranslations("owner");
   const common = useTranslations("common");
   const cancellation = useTranslations("cancellation");
@@ -86,6 +88,7 @@ export function BookingsTab({ transactions, cancellations, onChanged }: Props) {
             </li>
           ))}
         </ul>
+        {pager && <Pager {...pager} />}
       </section>
       {cancelling && (
         <CancelRequestModal

@@ -291,8 +291,15 @@ func (r *Bookings) ApplyPayment(ctx context.Context, id, ref string, amount int6
 }
 
 func (r *Bookings) ByRenter(ctx context.Context, renterID string) ([]models.Booking, error) {
+	limit, offset := 100, 0
+	if p := models.PagerFrom(ctx); p != nil {
+		if err := r.pool.QueryRow(ctx, `SELECT count(*) FROM bookings WHERE renter_id = $1`, renterID).Scan(&p.Total); err != nil {
+			return nil, err
+		}
+		limit, offset = models.PageSize, p.Offset()
+	}
 	rows, err := r.pool.Query(ctx,
-		`SELECT `+columns+` FROM bookings b WHERE renter_id = $1 ORDER BY created_at DESC LIMIT 100`, renterID)
+		`SELECT `+columns+` FROM bookings b WHERE renter_id = $1 ORDER BY created_at DESC, id LIMIT $2 OFFSET $3`, renterID, limit, offset)
 	if err != nil {
 		return nil, err
 	}

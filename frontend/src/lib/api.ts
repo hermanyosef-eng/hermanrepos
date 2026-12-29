@@ -77,11 +77,17 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   }
 }
 
-/** Satu halaman dari daftar yang panjang, dengan jumlah semua hasilnya dari header X-Total-Count. */
-export async function apiPage<T>(path: string, options: Options = {}): Promise<{ items: T[]; total: number }> {
+/** Data satu halaman beserta jumlah semua hasilnya dari header X-Total-Count; 0 kalau backend tidak mengirimnya. */
+export async function apiCounted<T>(path: string, options: Options = {}): Promise<{ data: T; total: number }> {
   const res = await send(path, options);
-  const items = unwrap<T[]>(res.status, await res.json().catch(() => null));
-  return { items, total: Number(res.headers.get("X-Total-Count") ?? items.length) };
+  const data = unwrap<T>(res.status, await res.json().catch(() => null));
+  return { data, total: Number(res.headers.get("X-Total-Count") ?? 0) };
+}
+
+/** Satu halaman dari daftar yang panjang, dengan jumlah semua hasilnya. */
+export async function apiPage<T>(path: string, options: Options = {}): Promise<{ items: T[]; total: number }> {
+  const { data, total } = await apiCounted<T[]>(path, options);
+  return { items: data, total: total || data.length };
 }
 
 /** Mengambil data dari balasan backend, atau melempar ApiError. body null berarti bukan JSON. */

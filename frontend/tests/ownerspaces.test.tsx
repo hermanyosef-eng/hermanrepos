@@ -73,7 +73,7 @@ test("jeda space: status terpisah dari persetujuan admin, dan alasan admin tampi
   await waitFor(() => expect(dialog).toHaveTextContent("2 booking yang sudah dibayar tetap berjalan"));
   expect(api).not.toHaveBeenCalledWith(expect.stringContaining("/s1/pause"), expect.anything());
   fireEvent.click(within(dialog).getByRole("button", { name: "Jeda space" }));
-  await waitFor(() => expect(api.mock.calls.filter(([url]) => url.endsWith("/provider/spaces"))).toHaveLength(2));
+  await waitFor(() => expect(api.mock.calls.filter(([url]) => url.endsWith("/provider/spaces?page=1"))).toHaveLength(2));
   expect(api).toHaveBeenCalledWith(expect.stringContaining("/s1/pause"), expect.objectContaining({ method: "PUT", body: '{"is_paused":true}' }));
 });
 

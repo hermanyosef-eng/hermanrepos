@@ -22,11 +22,16 @@ func (h *Handler) payoutRoutes(admin, owner *gin.RouterGroup, pin gin.HandlerFun
 }
 
 func (h *Handler) ownerPayouts(c *gin.Context) {
+	send, ok := paged(c)
+	if !ok {
+		return
+	}
 	out, err := h.svc.OwnerPayouts(c, middleware.UserID(c))
 	if err != nil {
 		response.Internal(c, err)
 		return
 	}
+	send()
 	response.OK(c, http.StatusOK, "OK", out)
 }
 

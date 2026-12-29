@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useCallback, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
-import { api } from "@/lib/api";
+import { Pager } from "@/components/Pager";
+import { api, apiCounted } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import type { Currency } from "@/lib/money";
 import { PAYOUT_REQUEST_BADGE } from "@/lib/status";
@@ -18,7 +19,13 @@ import { useOwner } from "../OwnerShell";
 export function PayoutCard() {
   const t = useTranslations("payouts");
   const [data, setData] = useState<OwnerPayouts | null>(null);
-  const load = useCallback(async () => setData(await api<OwnerPayouts>("/owner/payouts")), []);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const load = useCallback(async () => {
+    const found = await apiCounted<OwnerPayouts>(`/owner/payouts?page=${page}`);
+    setData(found.data);
+    setTotal(found.total);
+  }, [page]);
   const { error, run } = useAdminActions(load);
   return (
     <section className="grid grid-cols-1 gap-5" aria-labelledby="payout-title">
@@ -27,6 +34,7 @@ export function PayoutCard() {
       {!data && !error && <p role="status">{t("loading")}</p>}
       {data?.balances.map((b) => <Withdraw key={b.currency} data={data} balance={b} onDone={() => void run()} />)}
       {data && <History rows={data.payouts} />}
+      <Pager page={page} total={total} size={20} onPage={setPage} />
     </section>
   );
 }
