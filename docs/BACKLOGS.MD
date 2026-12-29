@@ -1,0 +1,196 @@
+# Product Backlog — Perbaikan Audit Usability LockinSpace
+
+Dokumen ini merupakan daftar tugas (*backlog*) terstruktur berdasarkan **Laporan Audit Usability LockinSpace** (`c8a05c6`), diurutkan dari **paling penting (P0)** hingga **kurang penting (P3)** serta dikelompokkan per kategori.
+
+> **Referensi Quick Wins (Cepat & Berdampak):** Lihat item dengan label ⚡ **Quick Win**.
+
+---
+
+## P0 — Kritis & Blocker (Wajib Segera Dikerjakan)
+Masalah teknis yang menyebabkan fungsi inti gagal, berpotensi memicu error 500 saat trafik naik, atau menghambat transaksi customer.
+
+### Infrastruktur & Stabilitas
+- [x] **[BUG-01] Perbaiki Rate Limiter di API Gateway**
+  - **Role:** Semua | **Area:** `services/api-gateway/main.go` (`limiter`)
+  - **Masalah:** Batas 300 req/menit dihitung dari IP koneksi langsung sehingga semua request SSR berbagi 1 kuota (menyebabkan halaman kosong & error 500 saat ramai). Di belakang CDN, batas login 10 req/menit juga terbagi ke semua pengunjung.
+  - **Solusi:** Gunakan IP pengunjung asli jika berada di belakang *trusted proxy*, dan bebaskan request internal dari frontend SSR menggunakan *internal token*.
+
+### Alur Transaksi & Keuangan
+- [x] **[BUG-02] Tambahkan Tombol & Endpoint "Lanjutkan Pembayaran"**
+  - **Role:** Customer | **Area:** `/my-bookings`, `BookingCard.tsx`
+  - **Masalah:** Booking berstatus *Menunggu pembayaran* tidak punya tombol bayar karena link pembayaran hanya dikirim sekali saat dibuat. Jika tab tertutup, customer terpaksa menunggu 15 menit hingga slot lepas.
+  - **Solusi:** Buat endpoint untuk mengambil ulang link pembayaran yang masih aktif dan tampilkan tombol **"Lanjutkan pembayaran"** pada kartu booking.
+
+- [x] **[BUG-03] Selaraskan Perhitungan Owner di Analitik & Keuangan**
+  - **Role:** Spaceowner | **Area:** `/owner/analytics` & `/owner/finance`
+  - **Masalah:** Analitik menghitung berdasarkan pemilik saat transaksi, sedangkan Keuangan menghitung berdasarkan pemilik space saat ini (terjadi selisih data jika space berpindah kepemilikan).
+  - **Solusi:** Standarkan query kedua modul menggunakan `owner_id` yang konsisten.
+
+---
+
+## P1 — Tinggi (Fitur Inti & Operasional Penting)
+Fitur penting yang belum ada atau celah kontrol operasional untuk Customer, Spaceowner, dan Admin.
+
+### Autentikasi & Katalog
+- [x] **[UX-01] Implementasi Fitur "Lupa Password"**
+  - **Role:** Semua | **Area:** `/auth`, `/admin/login` (Backend & Frontend)
+  - **Masalah:** Belum ada alur reset password jika pengguna lupa kata sandi.
+  - **Solusi:** Buat alur reset password via link email sekali pakai yang memiliki batas waktu kedaluwarsa.
+
+- [x] **[BUG-04] ⚡ Quick Win — Tambahkan Pagination / "Muat Lagi" di Explore**
+  - **Role:** Customer, Spaceowner | **Area:** `/explore`, `ExploreClient.tsx`
+  - **Masalah:** Backend mengirim 24 space per halaman, namun frontend belum memiliki tombol untuk memuat halaman berikutnya (space ke-25 dst tidak akan terlihat).
+  - **Solusi:** Tambahkan tombol **"Muat lagi"** dan tampilkan total jumlah space dari backend (`page` param sudah didukung backend).
+
+### Manajemen Space & Admin
+- [x] **[UX-02] Fitur Jeda / Nonaktifkan Space Sementara oleh Owner**
+  - **Role:** Spaceowner | **Area:** `/owner/spaces`
+  - **Masalah:** Owner tidak bisa menonaktifkan space-nya sendiri secara keseluruhan (hanya bisa mematikan room satu per satu).
+  - **Solusi:** Tambahkan tombol jeda/aktifkan space yang terpisah dari status persetujuan admin.
+
+- [x] **[UX-03] ⚡ Quick Win — Tampilkan Payout Menunggu di Ringkasan Admin**
+  - **Role:** Admin | **Area:** `/admin` (`Overview.tsx`)
+  - **Masalah:** Bagian *"Perlu tindakan"* tidak menampilkan payout yang masih berstatus `PENDING`.
+  - **Solusi:** Ambil data `/admin/payouts`, hitung yang berstatus `PENDING`, lalu tampilkan baris ringkasannya di dashboard.
+
+- [x] **[UX-04] ⚡ Quick Win — Dialog Konfirmasi "Turunkan" Space (Admin)**
+  - **Role:** Admin | **Area:** `/admin/spaces` (`SpacesAdmin.tsx`)
+  - **Masalah:** Tombol *"Turunkan"* langsung menyembunyikan space tanpa konfirmasi.
+  - **Solusi:** Gunakan komponen `Modal` yang sudah ada untuk meminta konfirmasi beserta alasan yang akan dikirim ke owner.
+
+---
+
+## P2 — Sedang (Pengalaman Pengguna & Pengaman Aksi Berisiko)
+Perbaikan keamanan UX untuk mencegah salah klik serta peningkatan kenyamanan di perangkat mobile (390px).
+
+### Konfirmasi Aksi Berisiko
+- [x] **[UX-05] ⚡ Quick Win — Dialog Konfirmasi Permintaan Pembatalan**
+  - **Role:** Semua | **Area:** `CancelResponse.tsx`
+  - **Masalah:** Aksi setuju/tolak pembatalan langsung diproses tanpa peringatan nominal refund.
+  - **Solusi:** Tampilkan `Modal` konfirmasi yang mencantumkan nominal refund dengan jelas.
+
+- [x] **[UX-06] ⚡ Quick Win — Dialog Konfirmasi Hapus Rekening Bank**
+  - **Role:** Spaceowner | **Area:** `BankAccounts.tsx`
+  - **Masalah:** Tombol `X` langsung melepas rekening payout tanpa konfirmasi.
+  - **Solusi:** Bungkus aksi dengan `Modal` konfirmasi sebelum menghapus.
+
+### Operasional & Navigasi Data
+- [x] **[UX-07] Pencarian, Filter Status, & Pagination di Daftar Space Admin**
+  - **Role:** Admin | **Area:** `/admin/spaces`
+  - **Masalah:** Tidak ada pencarian/filter, dan daftar berhenti di 200 item tanpa pemberitahuan.
+  - **Solusi:** Tambahkan search bar, filter status, dan kontrol pagination.
+
+- [x] **[UX-08] Peringatan Unsaved Changes di Form Space Baru**
+  - **Role:** Spaceowner | **Area:** `/owner/spaces/new`
+  - **Masalah:** Tidak ada peringatan saat user tidak sengaja meninggalkan form panjang yang belum disimpan.
+  - **Solusi:** Gunakan kembali mekanisme peringatan perubahan belum disimpan yang sudah ada di editor blog.
+
+### Optimasi Tampilan Mobile (390px)
+- [x] **[UX-09] Rapikan Tata Letak Detail Space di HP**
+  - **Role:** Customer | **Area:** `/spaces/[slug]`
+  - **Masalah:** Video dan 5 foto memenuhi layar pertama sehingga nama dan harga space baru terlihat setelah di-scroll.
+  - **Solusi:** Ubah menjadi galeri geser (*carousel*) dan letakkan nama serta harga di area atas (*above the fold*).
+
+- [x] **[UX-10] Sederhanakan Tombol Aksi pada Kartu Booking di HP**
+  - **Role:** Customer | **Area:** `/my-bookings`
+  - **Masalah:** Satu kartu bisa menampilkan hingga 8 tombol yang terlihat setara dan penuh.
+  - **Solusi:** Tampilkan tombol utama saja (QR & Pesan), lalu masukkan aksi sekunder ke dalam menu dropdown **"Lainnya"**.
+
+- [x] **[UX-11] Perbaiki Crop Teks Banner Beranda di HP**
+  - **Role:** Customer | **Area:** Beranda (`/`)
+  - **Masalah:** Teks di sisi kiri banner terpotong pada layar mobile.
+  - **Solusi:** Gunakan gambar khusus mobile atau pisahkan teks ke luar gambar (sebagai elemen HTML).
+
+---
+
+## P3 — Rendah (Polish & SEO)
+Penyempurnaan minor dan fondasi mesin pencari yang bisa dikerjakan setelah item P0–P2 selesai.
+
+- [x] **[UX-12] Redirect User yang Sudah Login dari `/auth`**
+  - **Role:** Semua | **Area:** `/auth`
+  - **Masalah:** User yang masih memiliki sesi aktif tetap melihat form login jika membuka `/auth`.
+  - **Solusi:** Otomatis alihkan (*redirect*) ke `/explore` atau halaman tujuan sebelumnya.
+
+- [x] **[UX-13] Tambahkan Tombol CTA di Dashboard Spaceowner Kosong**
+  - **Role:** Spaceowner | **Area:** `/owner/dashboard`
+  - **Masalah:** Teks mengarahkan owner membuka menu *"Spaces saya"*, tanpa tombol langsung.
+  - **Solusi:** Tambahkan tombol **"Daftarkan space"** menuju `/owner/spaces/new`.
+
+- [x] **[SEO-01] Tambahkan `sitemap.xml` dan `robots.txt`**
+  - **Role:** Semua | **Area:** Root / Metadata Next.js
+  - **Masalah:** Belum ada file sitemap dan robots untuk indexing mesin pencari.
+  - **Solusi:** Generate keduanya secara otomatis, pastikan seluruh route `/admin/*` dikecualikan dari indexing.
+
+---
+
+## Rekomendasi Urutan Sprint
+1. **Sprint 1 (Stabilitas & Transaksi):** `BUG-01` → `BUG-02` → `BUG-03` → `BUG-04`
+2. **Sprint 2 (Aksi Cepat & Fitur Inti):** `UX-03` → `UX-04` → `UX-05` → `UX-06` → `UX-01` → `UX-02`
+3. **Sprint 3 (Admin & Mobile Polish):** `UX-07` → `UX-08` → `UX-09` → `UX-10` → `UX-11`
+4. **Sprint 4 (Finishing & SEO):** `UX-12` → `UX-13` → `SEO-01`
+---
+
+# Backlog Keamanan, Flow & Improvement (ditambahkan 2026-12-29)
+
+Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terblokir. Catatan *"Usulan"* adalah nilai default yang belum dikonfirmasi.
+
+## P0 — Fondasi & Kebocoran
+
+- [x] **[SEC-01] Tutup kebocoran `except_booking` di availability**
+  - **Area:** `booking-service` (`GET /api/v1/spaces/:id/availability`)
+  - **Selesai jika:** `except_booking` hanya berlaku untuk pemilik booking tersebut; tamu atau user lain tidak bisa membaca jam booking atau jadwal space yang di-pause.
+- [x] **[SEC-02] Lengkapi template env per negara**
+  - **Area:** `.env.example.id`, `.au`, `.jp`
+  - **Selesai jika:** `BIND_ADDRESS` dan `SSR_TOKEN` ada dan `TestTemplateEnvPerNegara` lulus.
+- [ ] **[SEC-03] Test kepemilikan yang belum ada**
+  - **Selesai jika:** ada test "user lain ditolak" untuk edit, pause, lokasi, media, dan jam operasional space, lanjutkan pembayaran, serta daftar payout dan pembatalan.
+- [ ] **[OPS-01] CI GitHub Actions + update dependency otomatis**
+  - **Selesai jika:** setiap push/PR menjalankan test Go semua service, type check dan test frontend, `govulncheck`, dan `npm audit`. Lint frontend punya konfigurasi ESLint.
+  - **Usulan:** Dependabot membuat PR; versi patch/minor boleh auto-merge kalau CI hijau, versi major ditinjau manual.
+
+## P1 — Autentikasi & Sesi
+
+- [ ] **[AUTH-01] OTP untuk user**
+  - **Selesai jika:** OTP diminta saat lupa password dan saat login dari browser yang belum dikenali. Browser yang lolos OTP diingat.
+  - **Usulan:** browser diingat 30 hari; OTP berlaku 5 menit; maksimal 5 percobaan. Pakai OTP provider yang sudah ada (mock di development).
+- [ ] **[AUTH-02] Kunci login setelah gagal berulang**
+  - **Selesai jika:** akun terkunci sementara setelah beberapa kali gagal, dengan pesan yang jelas; hitungan tetap ada setelah restart (lihat OPS-02).
+  - **Keputusan 2026-12-29:** hanya password salah yang dihitung. 5 kali gagal, terkunci 15 menit.
+- [ ] **[AUTH-03] Auto logout admin saat idle**
+  - **Selesai jika:** sesi admin tanpa aktivitas berakhir di server, dengan peringatan sebelum logout. Polling `SingleDevice` tidak dihitung aktivitas.
+  - **Keputusan 2026-12-29:** hanya admin, 15 menit. Customer dan spaceowner tidak diubah.
+- **[AUTH-04] Batas waktu sesi admin — dibatalkan (2026-12-29):** sesi admin tidak dibatasi durasinya.
+- [ ] **[AUTH-05] Pemulihan superadmin lewat `.env`**
+  - **Selesai jika:** mengisi password baru di `.env`, menyalakan flag reset, lalu restart auth-service akan mengganti password superadmin, mengaktifkan akunnya, dan mencabut sesi lama.
+  - **Catatan:** pakai flag (mis. `SUPERADMIN_RESET=true`) supaya password tidak tertimpa di setiap restart; pemakaiannya dicatat di log. Tidak membuat superadmin kedua.
+- [ ] **[AUTH-06] Email peringatan saat admin login**
+  - **Selesai jika:** pemilik akun mendapat email berisi waktu, IP, dan browser.
+
+## P1 — Transaksi
+
+- [ ] **[PAY-01] PIN wajib untuk konfirmasi pembayaran (customer & spaceowner)**
+  - **Selesai jika:** user wajib membuat PIN 6 digit; PIN diminta sebelum pembayaran (customer) dan payout/ubah rekening (spaceowner). PIN disimpan sebagai hash, ditolak kalau mudah ditebak, terkunci setelah gagal berulang, dan bisa direset lewat OTP. Berlaku juga untuk akun Google/Apple.
+
+## P1 — Riwayat & Data
+
+- [ ] **[HIST-01] Change history untuk admin, spaceowner, dan customer**
+  - **Selesai jika:** perubahan penting tercatat (siapa, apa, sebelum → sesudah, kapan) dan tampil sebagai **list/tabel, bukan card**. Admin melihat semua aksi (nonaktifkan user, role, KYC, payout, komisi, moderasi space); spaceowner dan customer hanya riwayat miliknya.
+  - **Catatan:** data sensitif (password, PIN, nomor dokumen) tidak ikut tercatat; riwayat tidak bisa diedit atau dihapus lewat aplikasi.
+- [ ] **[HIST-02] Pagination riwayat booking customer & data spaceowner**
+  - **Selesai jika:** backend dan frontend memakai pagination untuk booking history, daftar space, keuangan, dan payout.
+- [ ] **[HIST-03] Retensi dan arsip data**
+  - **Selesai jika:** data lama dipindahkan ke arsip (bukan dihapus) setelah batas retensi, dan tetap bisa diambil admin.
+  - **Usulan:** tampil aktif 3 tahun, arsip sesudahnya. **Perlu dicek ke akuntan/legal:** catatan transaksi di Indonesia umumnya wajib disimpan 10 tahun (UU KUP), jadi penghapusan permanen setelah 5 tahun bisa melanggar.
+
+## P2 — Infrastruktur
+
+- [ ] **[OPS-02] Redis di Docker**
+  - **Selesai jika:** service `redis` ada di `docker-compose.yml` (URL dan password dari `.env`), dipakai untuk rate limit, kunci login, dan sesi idle.
+- [ ] **[OPS-03] Backup database terjadwal**
+  - **Selesai jika:** ada backup otomatis ketiga database dan langkah restore yang sudah diuji.
+
+## Urutan yang Disarankan
+1. `SEC-02` → `OPS-01` → `SEC-01` → `SEC-03`
+2. `OPS-02` → `AUTH-02` → `AUTH-03` → `AUTH-05`
+3. `AUTH-01` → `PAY-01` → `AUTH-06`
+4. `HIST-01` → `HIST-02` → `HIST-03` → `OPS-03`

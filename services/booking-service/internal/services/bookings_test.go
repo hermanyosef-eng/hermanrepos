@@ -335,6 +335,15 @@ func (m *roomStore) Create(_ context.Context, b models.Booking, in models.PriceI
 
 func (m *roomStore) SetPayment(context.Context, string, string, string) error { return nil }
 
+func (m *roomStore) ByID(_ context.Context, id string) (models.Booking, error) {
+	for _, b := range m.saved {
+		if b.ID == id {
+			return b, nil
+		}
+	}
+	return models.Booking{}, repository.ErrNotFound
+}
+
 func (m *roomStore) Busy(_ context.Context, ids []string, _, _ time.Time, except string) (map[string][]models.Slot, error) {
 	out := map[string][]models.Slot{}
 	for _, b := range m.saved {
@@ -366,7 +375,7 @@ func TestBentrokPerRoom(t *testing.T) {
 	assert.Len(t, store.saved, 2)
 
 	free := func(room string) (hours []int) {
-		out, err := s.Availability(t.Context(), "s1", room, start.Format(time.DateOnly), 0, "")
+		out, err := s.Availability(t.Context(), "s1", room, start.Format(time.DateOnly), 0, "", "cust")
 		require.NoError(t, err)
 		assert.Equal(t, room, out.RoomID)
 		for _, x := range out.Slots {
@@ -378,10 +387,15 @@ func TestBentrokPerRoom(t *testing.T) {
 	}
 	assert.Equal(t, []int{9, 12, 13, 14, 15, 16, 17, 18, 19, 20}, free("a"))
 	assert.Equal(t, []int{12, 13, 14, 15, 16, 17, 18, 19}, free("b"), "durasi minimalnya 2 jam")
-	moving, err := s.Availability(t.Context(), "s1", "a", start.Format(time.DateOnly), 0, "ba")
+	moving, err := s.Availability(t.Context(), "s1", "a", start.Format(time.DateOnly), 0, "ba", "cust")
 	require.NoError(t, err)
 	assert.True(t, moving.Slots[1].Available, "jam booking yang sedang dipindah dihitung kosong")
-	today, err := s.Availability(t.Context(), "s1", "a", start.AddDate(0, 0, -2).Format(time.DateOnly), 0, "")
+	for _, orang := range []string{"", "lain"} {
+		out, err := s.Availability(t.Context(), "s1", "a", start.Format(time.DateOnly), 0, "ba", orang)
+		require.NoError(t, err)
+		assert.False(t, out.Slots[1].Available, "except_booking milik orang lain diabaikan")
+	}
+	today, err := s.Availability(t.Context(), "s1", "a", start.AddDate(0, 0, -2).Format(time.DateOnly), 0, "", "cust")
 	require.NoError(t, err)
 	for _, x := range today.Slots {
 		assert.False(t, x.Available, "hari ini tidak bisa dibooking")

@@ -82,3 +82,11 @@ func identify(c *gin.Context, cl claims) {
 func UserID(c *gin.Context) string { return c.GetString(userIDKey) }
 
 func Role(c *gin.Context) string { return c.GetString(roleKey) }
+
+// Subject mengembalikan ID user dari access token yang valid, atau kosong. Untuk rute publik yang memberi lebih kepada pemiliknya.
+func Subject(secret, header string) string {
+	if cl, ok := parse(secret, header); ok {
+		return cl.Subject
+	}
+	return ""
+}
