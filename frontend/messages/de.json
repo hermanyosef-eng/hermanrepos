@@ -1022,7 +1022,8 @@
     "REVIEW_PHOTO_INVALID": "Das Foto wurde nicht gefunden. Lade es noch einmal hoch.",
     "NAME_LOCKED": "Dein rechtlicher Name ist gesperrt, weil deine Identität bestätigt ist. Wende dich für Änderungen an einen Admin.",
     "RESCHEDULE_LIMIT": "Eine Buchung kann nur einmal verschoben werden.",
-    "CONTACT_BLOCKED": "Telefonnummern, E-Mails und Chat-Links können erst nach Bezahlung einer Buchung gesendet werden."
+    "CONTACT_BLOCKED": "Telefonnummern, E-Mails und Chat-Links können erst nach Bezahlung einer Buchung gesendet werden.",
+    "SESSION_IDLE": "Die Sitzung wurde nach 15 Minuten ohne Aktivität beendet. Bitte melde dich erneut an."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1823,6 +1824,9 @@
     "channel": "Senden per",
     "byEmail": "E-Mail",
     "phoneHint": "Nur für eine bestätigte Nummer.",
-    "withPassword": "Mit Passwort anmelden"
+    "withPassword": "Mit Passwort anmelden",
+    "idleTitle": "Bist du noch da?",
+    "idleNote": "Deine Admin-Sitzung endet in 1 Minute wegen Inaktivität.",
+    "stay": "Angemeldet bleiben"
   }
 }

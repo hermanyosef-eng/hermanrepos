@@ -1104,7 +1104,8 @@
     "PAYOUT_OWN": "Penarikanmu sendiri harus diputuskan admin lain.",
     "TOO_MANY_UNPAID": "Masih ada 3 booking yang belum kamu bayar. Bayar dulu di Booking saya, atau tunggu sampai batas waktunya lewat.",
     "BOOKING_IN_PROGRESS": "Booking ini masih diproses. Coba lagi sebentar lagi.",
-    "IDEMPOTENCY_CONFLICT": "Permintaan ini sudah dipakai untuk booking lain. Muat ulang halaman, lalu coba lagi."
+    "IDEMPOTENCY_CONFLICT": "Permintaan ini sudah dipakai untuk booking lain. Muat ulang halaman, lalu coba lagi.",
+    "SESSION_IDLE": "Sesi diakhiri karena 15 menit tidak ada aktivitas. Silakan masuk lagi."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1978,6 +1979,9 @@
     "channel": "Kirim lewat",
     "byEmail": "Email",
     "phoneHint": "Hanya untuk nomor yang sudah terverifikasi.",
-    "withPassword": "Masuk dengan password"
+    "withPassword": "Masuk dengan password",
+    "idleTitle": "Masih di sana?",
+    "idleNote": "Sesi admin akan diakhiri dalam 1 menit karena tidak ada aktivitas.",
+    "stay": "Tetap masuk"
   }
 }

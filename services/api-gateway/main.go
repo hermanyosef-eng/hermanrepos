@@ -332,8 +332,8 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 					return
 				}
 				if !active {
-					if gate == "SESSION_REPLACED" {
-						reject(gate, "Akunmu baru saja login di perangkat lain, jadi sesi ini diakhiri")
+					if msg := sessionMessages[gate]; msg != "" {
+						reject(gate, msg)
 						return
 					}
 					reject("INVALID_TOKEN", "Sesi tidak berlaku lagi, silakan login lagi")
@@ -351,6 +351,12 @@ func checkJWT(secret string, live *sessions, cookie cookies) func(http.Handler) 
 			}
 		})
 	}
+}
+
+// sessionMessages: alasan penolakan dari auth-service yang diteruskan ke client.
+var sessionMessages = map[string]string{
+	"SESSION_REPLACED": "Akunmu baru saja login di perangkat lain, jadi sesi ini diakhiri",
+	"SESSION_IDLE":     "Sesi diakhiri karena terlalu lama tidak ada aktivitas",
 }
 
 func gateMessage(gate string) string {

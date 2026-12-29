@@ -157,11 +157,11 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **[AUTH-02] Kunci login setelah gagal berulang**
   - **Selesai jika:** akun terkunci sementara setelah beberapa kali gagal, dengan pesan yang jelas; hitungan tetap ada setelah restart (lihat OPS-02).
   - **Keputusan 2026-12-29:** hanya password salah yang dihitung. 5 kali gagal, terkunci 15 menit.
-- [ ] **[AUTH-03] Auto logout admin saat idle**
+- [x] **[AUTH-03] Auto logout admin saat idle**
   - **Selesai jika:** sesi admin tanpa aktivitas berakhir di server, dengan peringatan sebelum logout. Polling `SingleDevice` tidak dihitung aktivitas.
   - **Keputusan 2026-12-29:** hanya admin, 15 menit. Customer dan spaceowner tidak diubah.
 - **[AUTH-04] Batas waktu sesi admin — dibatalkan (2026-12-29):** sesi admin tidak dibatasi durasinya.
-- [ ] **[AUTH-05] Pemulihan superadmin lewat `.env`**
+- [x] **[AUTH-05] Pemulihan superadmin lewat `.env`**
   - **Selesai jika:** mengisi password baru di `.env`, menyalakan flag reset, lalu restart auth-service akan mengganti password superadmin, mengaktifkan akunnya, dan mencabut sesi lama.
   - **Catatan:** pakai flag (mis. `SUPERADMIN_RESET=true`) supaya password tidak tertimpa di setiap restart; pemakaiannya dicatat di log. Tidak membuat superadmin kedua.
 - [x] **[AUTH-06] Email peringatan saat admin login**

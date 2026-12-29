@@ -1104,7 +1104,8 @@
     "PAYOUT_OWN": "Another admin has to decide your own payout.",
     "TOO_MANY_UNPAID": "You already have 3 unpaid bookings. Pay for one in My bookings, or wait until its payment window closes.",
     "BOOKING_IN_PROGRESS": "This booking is still being processed. Try again in a moment.",
-    "IDEMPOTENCY_CONFLICT": "This request was already used for another booking. Reload the page and try again."
+    "IDEMPOTENCY_CONFLICT": "This request was already used for another booking. Reload the page and try again.",
+    "SESSION_IDLE": "Your session ended after 15 minutes without activity. Please sign in again."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1978,6 +1979,9 @@
     "channel": "Send by",
     "byEmail": "Email",
     "phoneHint": "Only for a verified number.",
-    "withPassword": "Sign in with password"
+    "withPassword": "Sign in with password",
+    "idleTitle": "Still there?",
+    "idleNote": "Your admin session ends in 1 minute because of inactivity.",
+    "stay": "Stay signed in"
   }
 }

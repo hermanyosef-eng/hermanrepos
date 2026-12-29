@@ -1022,7 +1022,8 @@
     "REVIEW_PHOTO_INVALID": "Photo introuvable. Envoie-la à nouveau.",
     "NAME_LOCKED": "Ton nom légal est verrouillé car ton identité est vérifiée. Contacte un admin pour le modifier.",
     "RESCHEDULE_LIMIT": "Une réservation ne peut être déplacée qu’une seule fois.",
-    "CONTACT_BLOCKED": "Les numéros de téléphone, e-mails et liens de chat peuvent être envoyés une fois la réservation payée."
+    "CONTACT_BLOCKED": "Les numéros de téléphone, e-mails et liens de chat peuvent être envoyés une fois la réservation payée.",
+    "SESSION_IDLE": "Session fermée après 15 minutes d’inactivité. Reconnecte-toi."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1823,6 +1824,9 @@
     "channel": "Envoyer par",
     "byEmail": "E-mail",
     "phoneHint": "Uniquement pour un numéro vérifié.",
-    "withPassword": "Se connecter avec un mot de passe"
+    "withPassword": "Se connecter avec un mot de passe",
+    "idleTitle": "Toujours là ?",
+    "idleNote": "Ta session admin se termine dans 1 minute pour inactivité.",
+    "stay": "Rester connecté"
   }
 }
