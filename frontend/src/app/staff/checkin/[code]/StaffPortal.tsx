@@ -95,9 +95,9 @@ function Today({ code, token, onClose }: { code: string; token: string; onClose:
   const [busy, setBusy] = useState("");
 
   const request = useCallback(
-    async (path: string, method: "GET" | "POST", use: (data: never) => void) => {
+    async (path: string, method: "GET" | "POST", apply: (data: never) => void) => {
       try {
-        use(await api<never>(path, { method, headers: { Authorization: `Bearer ${token}` } }));
+        apply(await api<never>(path, { method, headers: { Authorization: `Bearer ${token}` } }));
         setError(null);
       } catch (err) {
         const apiErr = toApiError(err);
