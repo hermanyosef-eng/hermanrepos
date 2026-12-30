@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { Country } from "@/lib/address";
 import { api, ApiError } from "@/lib/api";
@@ -41,6 +41,7 @@ const EMPTY = {
   marital_status: "",
   occupation: "",
 };
+type Field = keyof typeof EMPTY;
 
 // Batasnya sama dengan auth-service, yang tetap memeriksa isi filenya.
 function checkPhoto(file: File): ApiError | null {
@@ -91,9 +92,8 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
   const hint = t(format.digits ? "hintDigits" : format.min === format.max ? "hintExact" : "hintRange", { min: format.min, max: format.max });
   // Nomor dan foto dokumen sebelumnya tidak ikut terbawa ke dokumen yang lain.
   const chosen = `${country}-${type}`;
-  const [fields, setFields] = useState({ ...EMPTY, full_name: account.name ?? "" });
-  // Kolom yang sudah diketik sendiri tidak ditimpa hasil OCR.
-  const typed = useRef(new Set<keyof typeof fields>());
+  // typed: kolom yang sudah diketik sendiri, supaya tidak ditimpa hasil OCR.
+  const [{ fields }, setEntry] = useState(() => ({ fields: { ...EMPTY, full_name: account.name ?? "" }, typed: [] as Field[] }));
   const [reading, setReading] = useState<"busy" | "filled" | "unread" | null>(null);
   const photo = type === "KTP" ? names.document : undefined;
 
@@ -105,10 +105,10 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
       .then((data) => {
         if (stale) return;
         const found: Partial<Record<keyof typeof EMPTY, string>> = { ...data.details, id_number: data.id_number, full_name: data.name, address: data.address };
-        setFields((now) => {
-          const next = { ...now };
-          for (const key of Object.keys(found) as (keyof typeof EMPTY)[]) if (found[key] && !typed.current.has(key)) next[key] = found[key];
-          return next;
+        setEntry((now) => {
+          const next = { ...now.fields };
+          for (const key of Object.keys(found) as Field[]) if (found[key] && !now.typed.includes(key)) next[key] = found[key];
+          return { ...now, fields: next };
         });
         setReading(Object.values(found).some(Boolean) ? "filled" : "unread");
       })
@@ -118,19 +118,16 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
     };
   }, [photo]);
 
-  const bind = (key: keyof typeof fields) => ({
+  const bind = (key: Field) => ({
     name: key,
     value: fields[key],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-      typed.current.add(key);
-      setFields((now) => ({ ...now, [key]: e.target.value }));
+      const { value } = e.target;
+      setEntry((now) => ({ fields: { ...now.fields, [key]: value }, typed: now.typed.includes(key) ? now.typed : [...now.typed, key] }));
     },
   });
   // Nomor dokumen lain tidak ikut terbawa.
-  const clearNumber = () => {
-    typed.current.delete("id_number");
-    setFields((now) => ({ ...now, id_number: "" }));
-  };
+  const clearNumber = () => setEntry((now) => ({ fields: { ...now.fields, id_number: "" }, typed: now.typed.filter((key) => key !== "id_number") }));
   const ready = (["document", "selfie", ...ANGLES] as const).every((slot) => names[slot]);
 
   function submit(e: FormEvent<HTMLFormElement>) {
