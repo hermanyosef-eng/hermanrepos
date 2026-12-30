@@ -214,3 +214,24 @@ func TestWebhookDepositBersamaan(t *testing.T) {
 	assert.Equal(t, map[int]int{http.StatusOK: 10}, got)
 	assert.EqualValues(t, 250_000, balanceOf(t, customer))
 }
+
+// Tagihan deposit berlaku 24 jam: pembayaran sesudahnya tidak menambah saldo.
+func TestDepositKedaluwarsa(t *testing.T) {
+	customer := register(t, "RENTER")
+	e := call(t, http.StatusCreated, http.MethodPost, "/wallet/topups", customer.Token, map[string]any{"amount": 250_000, "currency": "IDR"})
+	conn, err := pgx.Connect(t.Context(), schemaDSN("auth"))
+	require.NoError(t, err)
+	defer conn.Close(t.Context())
+	_, err = conn.Exec(t.Context(), `UPDATE balance_topups SET created_at = now() - interval '25 hours' WHERE user_id = $1`, customer.User.ID)
+	require.NoError(t, err)
+	res, err := http.PostForm(decode[struct {
+		URL string `json:"payment_url"`
+	}](t, e).URL, url.Values{"result": {"success"}})
+	require.NoError(t, err)
+	defer res.Body.Close()
+	assert.Equal(t, http.StatusBadGateway, res.StatusCode)
+	assert.Zero(t, balanceOf(t, customer))
+	var status string
+	require.NoError(t, conn.QueryRow(t.Context(), `SELECT status FROM balance_topups WHERE user_id = $1`, customer.User.ID).Scan(&status))
+	assert.Equal(t, "FAILED", status)
+}

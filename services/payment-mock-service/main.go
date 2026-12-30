@@ -240,7 +240,7 @@ func (s *server) complete(w http.ResponseWriter, r *http.Request) {
 	if c.Status == "PENDING" {
 		if err := s.sendWebhook(r.Context(), *c, status); err != nil {
 			logger.Note(w, "webhook "+c.Ref+" gagal: "+err.Error())
-			s.render(w, http.StatusBadGateway, *c, "Booking tidak bisa diperbarui. Batas waktu bayar mungkin sudah lewat, atau booking-service sedang tidak aktif.")
+			s.render(w, http.StatusBadGateway, *c, "Pembayaran tidak bisa diterima. Batas waktu bayar mungkin sudah lewat, atau layanannya sedang tidak aktif.")
 			return
 		}
 		c.Status = status

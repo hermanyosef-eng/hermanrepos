@@ -1,7 +1,7 @@
 {
   "wallet": {
     "topupTitle": "残高をチャージ",
-    "topupNote": "バーチャルアカウントで支払います。残高の上限は{max}です。",
+    "topupNote": "バーチャルアカウントで支払います。残高の上限は{max}です。24時間以内にお支払いください。",
     "amount": "金額",
     "minimum": "最低{amount}。",
     "topup": "チャージする",

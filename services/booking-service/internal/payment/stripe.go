@@ -114,3 +114,11 @@ func (s stripe) signed(header string, body []byte) bool {
 	}
 	return false
 }
+
+// Window adalah lama tagihan bisa dibayar di gateway. Stripe tidak menerima yang lebih pendek dari stripeMinExpiry.
+func Window(provider string, hold time.Duration) time.Duration {
+	if provider == "stripe" {
+		return max(hold, stripeMinExpiry)
+	}
+	return hold
+}

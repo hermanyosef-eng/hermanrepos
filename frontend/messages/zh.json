@@ -1,7 +1,7 @@
 {
   "wallet": {
     "topupTitle": "充值余额",
-    "topupNote": "通过虚拟账户付款。余额上限为 {max}。",
+    "topupNote": "通过虚拟账户付款。余额上限为 {max}。请在 24 小时内付款。",
     "amount": "金额",
     "minimum": "最低 {amount}。",
     "topup": "充值",

@@ -1,7 +1,7 @@
 {
   "wallet": {
     "topupTitle": "Isi saldo",
-    "topupNote": "Bayar lewat Virtual Account. Saldo maksimal {max}.",
+    "topupNote": "Bayar lewat Virtual Account. Saldo maksimal {max}. Bayar dalam 24 jam.",
     "amount": "Nominal",
     "minimum": "Minimal {amount}.",
     "topup": "Isi saldo",

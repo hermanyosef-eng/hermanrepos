@@ -1,7 +1,7 @@
 {
   "wallet": {
     "topupTitle": "Guthaben aufladen",
-    "topupNote": "Zahlung per virtuellem Konto. Höchstguthaben: {max}.",
+    "topupNote": "Zahlung per virtuellem Konto. Höchstguthaben: {max}. Zahle innerhalb von 24 Stunden.",
     "amount": "Betrag",
     "minimum": "Mindestens {amount}.",
     "topup": "Aufladen",

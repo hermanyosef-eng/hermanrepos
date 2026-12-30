@@ -186,7 +186,8 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [ ] **[PAY-05] Sambungkan Metode Pembayaran ke Gateway Asli (dikerjakan menjelang go-live)**
   - **Role:** Admin | **Area:** `booking-service`, `auth-service`
   - **Masalah:** pilihan metode, biaya kartu 2%, refund ke kartu, deposit Virtual Account, dan bayar pakai saldo baru jalan di `PAYMENT_PROVIDER=dummy`.
-  - **Selesai jika:** diuji di sandbox gateway yang dipilih; izin uang elektronik dan batas saldo sudah dicek legal; tagihan deposit punya masa berlaku; batas waktu bayar booking ditegakkan di webhook.
+  - **Selesai jika:** diuji di sandbox gateway yang dipilih; izin uang elektronik dan batas saldo sudah dicek legal; pembayaran VA yang datang setelah masa berlaku dikembalikan ke customer (simulasi hanya menolaknya, karena tidak ada uang sungguhan).
+  - **Sudah:** tagihan deposit berlaku 24 jam, dan batas waktu bayar booking ditegakkan di webhook (toleransi 5 menit).
 
 - [x] **[PAY-02] Penarikan Saldo (Withdraw) Customer ke Bank Pribadi**
   - **Role:** Customer, Admin | **Area:** `/my-balance`, `/admin/payouts`, `booking-service`
