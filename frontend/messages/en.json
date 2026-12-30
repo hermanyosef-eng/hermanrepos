@@ -1,4 +1,31 @@
 {
+  "wallet": {
+    "topupTitle": "Add funds",
+    "topupNote": "Pay by virtual account. Maximum balance {max}.",
+    "amount": "Amount",
+    "minimum": "Minimum {amount}.",
+    "topup": "Add funds",
+    "withdrawTitle": "Withdraw to bank",
+    "needKyc": "Verify your identity to withdraw.",
+    "verifyNow": "Verify now",
+    "fee": "Admin fee {amount}.",
+    "noFee": "No admin fee.",
+    "withdraw": "Request withdrawal",
+    "requested": "Withdrawal requested. An admin will transfer it.",
+    "statusPENDING": "Pending",
+    "statusPROCESSING": "Processing",
+    "statusPAID": "Transferred",
+    "statusREJECTED": "Rejected",
+    "loading": "Loading...",
+    "queueEmpty": "No withdrawal requests yet.",
+    "note": "Note (required to reject)",
+    "doPROCESSING": "Process",
+    "doPAID": "Mark as transferred",
+    "doREJECTED": "Reject",
+    "tabs": "Payout type",
+    "tab-owner": "Space owners",
+    "tab-customer": "Customers"
+  },
   "meta": {
     "ownerSpaceRooms": "Rooms",
     "home": "LockinSpace: book studios and creative spaces by the hour",
@@ -543,6 +570,7 @@
     "failedFiles": "{count, plural, one {# file} other {# files}} failed to upload. Try again or remove them."
   },
   "balance": {
+    "typeWITHDRAWAL_RETURN": "Withdrawal returned",
     "title": "My balance",
     "signIn": "Sign in to see your balance",
     "loading": "Loading your balance…",
@@ -975,6 +1003,15 @@
     "faqs": "FAQ & Help"
   },
   "errors": {
+    "BALANCE_INSUFFICIENT": "Not enough balance.",
+    "BALANCE_VOIDED": "This balance payment was cancelled.",
+    "BALANCE_LIMIT": "That exceeds the balance limit. Verifying your identity raises it.",
+    "WITHDRAWAL_CLOSED": "This withdrawal has already been completed.",
+    "WITHDRAWAL_KYC": "Verify your identity before withdrawing.",
+    "WITHDRAWAL_BANK": "Add a bank account first.",
+    "WITHDRAWAL_CURRENCY": "This account can't receive that currency.",
+    "AMOUNT_TOO_SMALL": "Amount is below the minimum.",
+    "TOPUP_UNAVAILABLE": "Adding funds isn't available yet.",
     "ROOM_NOT_FOUND": "This room is no longer available. Choose another room.",
     "ROOM_REQUIRED": "Choose a room first",
     "LAST_ROOM": "A space needs at least one active room",
@@ -1477,6 +1514,13 @@
     "deleteNote": "“{title}” can’t be restored. To hide it for a while, turn it off instead."
   },
   "price": {
+    "method-balance": "Balance",
+    "method": "Payment method",
+    "method-qris": "QRIS",
+    "method-va": "Virtual account",
+    "method-card": "Credit card",
+    "cardNote": "2% fee",
+    "cardFee": "Credit card fee",
     "title": "Price details",
     "voucher": "Voucher code",
     "apply": "Apply",
@@ -2045,6 +2089,7 @@
     "entity": {
       "users": "Account",
       "kyc_verifications": "Identity check",
+      "withdrawals": "Withdrawals",
       "user_bank_accounts": "Bank account",
       "bookings": "Booking",
       "booking_cancellations": "Cancellation",

@@ -109,6 +109,7 @@ type Refund struct {
 	SpaceTitle string `json:"space_title"`
 	Amount     int64  `json:"amount"`
 	Currency   string `json:"currency"`
+	Method     string `json:"method,omitempty"` // "card": dikembalikan ke kartu, bukan ke saldo
 }
 
 // OTP adalah isi event otp.email.send dan otp.whatsapp.send.

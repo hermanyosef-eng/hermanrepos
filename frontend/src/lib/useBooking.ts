@@ -5,13 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, toApiError, type ApiError } from "./api";
 import { dateIn, hoursOn } from "./hours";
-import type { Price, Room, SlotOption, Space } from "./types";
+import { newKey } from "./newKey";
+import type { PaymentMethod, Price, Room, SlotOption, Space } from "./types";
 import { useSession } from "./useSession";
 
 const MAX_DURATION = 72; // Sama dengan MaxDurationHours di booking-service.
 
-/** Kunci satu permintaan booking. crypto.randomUUID tidak dipakai karena hanya ada di halaman https. */
-const newKey = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
 
 const isVoucherError = (err: ApiError) => err.code.startsWith("VOUCHER_");
 
@@ -31,6 +30,8 @@ export function useBooking(space: Space, returnTo: string) {
   const [error, setError] = useState<ApiError | null>(null);
   const [sending, setSending] = useState(false);
   const [voucher, setVoucher] = useState("");
+  // Kosong berarti backend memakai pilihan pertama.
+  const [method, setMethod] = useState<PaymentMethod | "">("");
   const [voucherError, setVoucherError] = useState<ApiError | null>(null);
   const [quote, setQuote] = useState<{ key: string; price: Price } | null>(null);
 
@@ -45,11 +46,11 @@ export function useBooking(space: Space, returnTo: string) {
   const request = useRef({ selection: "", id: "" });
 
   // Harga selalu dihitung backend: diskon, biaya admin, dan pajaknya tidak pernah ditebak di sini.
-  const key = slot && [room.id, slot.start_time, slot.end_time, voucher].join("|");
+  const key = slot && [room.id, slot.start_time, slot.end_time, voucher, method].join("|");
   useEffect(() => {
     if (!slot || !key) return;
     const abort = new AbortController();
-    const body = { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher };
+    const body = { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method };
     api<Price>("/bookings/calculate", { method: "POST", body, signal: abort.signal })
       .then((price) => setQuote({ key, price }))
       .catch((err: unknown) => {
@@ -61,7 +62,7 @@ export function useBooking(space: Space, returnTo: string) {
         } else setError(apiErr);
       });
     return () => abort.abort();
-  }, [key, slot, voucher, room.id, space.id]);
+  }, [key, slot, voucher, method, room.id, space.id]);
 
   const durations = Array.from({ length: 6 }, (_, i) => room.min_duration_hours + i * room.duration_step_hours).filter(
     (d) => d <= MAX_DURATION,
@@ -88,7 +89,7 @@ export function useBooking(space: Space, returnTo: string) {
       const res = await api<{ payment_url: string }>("/bookings", {
         method: "POST",
         headers: { "Idempotency-Key": request.current.id },
-        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher },
+        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method },
       });
       window.location.assign(res.payment_url);
     } catch (err) {
@@ -139,6 +140,8 @@ export function useBooking(space: Space, returnTo: string) {
     price: slot && quote ? quote.price : null,
     pricing: !!slot && quote?.key !== key,
     voucherError,
+    method,
+    pickMethod: setMethod,
     applyVoucher: (code: string) => {
       setVoucherError(null);
       setVoucher(code.trim().toUpperCase());

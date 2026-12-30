@@ -12,7 +12,7 @@ import { Modal } from "./Modal";
 
 interface Props {
   id: string;
-  booking: Pick<Booking, "space_title" | "total_price" | "admin_fee_amount" | "currency">;
+  booking: Pick<Booking, "space_title" | "total_price" | "admin_fee_amount" | "card_fee_amount" | "currency">;
   /** Yang menjawab adalah customer-nya sendiri, jadi refundnya masuk ke saldonya. */
   mine?: boolean;
   onDone: (message: string) => void;
@@ -22,6 +22,7 @@ interface Props {
 export function CancelResponse({ id, booking, mine, onDone }: Props) {
   const t = useTranslations("cancellation");
   const f = useFormat();
+  const kept = booking.admin_fee_amount + (booking.card_fee_amount ?? 0); // tidak ikut dikembalikan
   const [asking, setAsking] = useState<"approve" | "reject" | null>(null);
   const label = { space: booking.space_title };
   const { error, busy, run } = useSubmit((message) => {
@@ -54,8 +55,8 @@ export function CancelResponse({ id, booking, mine, onDone }: Props) {
           <div className="rounded-2xl bg-zinc-900/[0.05] p-4 dark:bg-white/10">
             <p>{t(mine ? "refundMine" : "refundCustomer")}</p>
             {/* Pembatalan yang disetujui dua pihak tidak kena denda; hanya biaya admin yang tidak kembali (AgreedRefund di booking-service). */}
-            <p className="text-2xl font-semibold tabular-nums">{f.money(booking.total_price - booking.admin_fee_amount, booking.currency)}</p>
-            {booking.admin_fee_amount > 0 && <p className="text-sm">{t("feeKept", { amount: f.money(booking.admin_fee_amount, booking.currency) })}</p>}
+            <p className="text-2xl font-semibold tabular-nums">{f.money(booking.total_price - kept, booking.currency)}</p>
+            {kept > 0 && <p className="text-sm">{t("feeKept", { amount: f.money(kept, booking.currency) })}</p>}
           </div>
           <p>{t("approveNote")}</p>
         </ConfirmModal>

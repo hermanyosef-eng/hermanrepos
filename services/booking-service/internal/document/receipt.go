@@ -60,6 +60,9 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 		}
 		rows = append(rows, [2]string{name, "-" + p.money(r.DiscountAmount, r.Currency)})
 	}
+	if r.CardFeeAmount > 0 {
+		rows = append(rows, [2]string{p.t("cardFee"), p.money(r.CardFeeAmount, r.Currency)})
+	}
 	rows = append(rows, [2]string{p.t("adminFee"), p.money(r.AdminFeeAmount, r.Currency)},
 		[2]string{fmt.Sprintf("%s %s", p.taxName(r.Currency), p.percent(r.TaxRate)), p.money(r.TaxAmount, r.Currency)})
 	p.fill(p.margin, y-4, p.width-2*p.margin, float64(len(rows))*8+20, soft)

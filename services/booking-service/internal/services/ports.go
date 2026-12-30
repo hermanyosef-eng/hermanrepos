@@ -26,6 +26,8 @@ type Store interface {
 	SetPayment(ctx context.Context, id, ref, url string) error
 	PaymentURL(ctx context.Context, id string) (string, error)
 	Cancel(ctx context.Context, id string) error
+	VoidedCandidates(ctx context.Context) ([]string, error)
+	MarkBalanceVoided(ctx context.Context, id string) error
 	ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error)
 	Busy(ctx context.Context, roomIDs []string, from, to time.Time, except string) (map[string][]models.Slot, error)
 	Reschedule(ctx context.Context, b models.Booking, start, end time.Time, buffer time.Duration) (models.Booking, error)

@@ -172,6 +172,26 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **[PAY-01] PIN wajib untuk konfirmasi pembayaran (customer & spaceowner)**
   - **Selesai jika:** user wajib membuat PIN 6 digit; PIN diminta sebelum pembayaran (customer) dan payout/ubah rekening (spaceowner). PIN disimpan sebagai hash, ditolak kalau mudah ditebak, terkunci setelah gagal berulang, dan bisa direset lewat OTP. Berlaku juga untuk akun Google/Apple.
 
+- [x] **[PAY-03] Metode Pembayaran: QRIS, Virtual Account, Kartu Kredit (simulasi)**
+  - **Role:** Customer | **Area:** `booking-service`, `payment-mock-service`
+  - **Selesai jika:** customer memilih metode sebelum membayar; kartu kredit kena biaya 2% yang tidak ikut dikembalikan; pembatalan booking kartu kredit dikembalikan ke kartu (bukan ke saldo, jadi tanpa KYC).
+  - **Catatan:** baru di pembayaran simulasi (`PAYMENT_PROVIDER=dummy`). Midtrans/Xendit/Stripe perlu akun sandbox untuk menyambungkan biaya dan refund kartu.
+
+- [x] **[PAY-04] Deposit Saldo lewat Virtual Account dan Bayar Pakai Saldo (uang elektronik)**
+  - **Role:** Customer | **Area:** `/my-balance`, `auth-service`, `booking-service`
+  - **Selesai jika:** deposit lewat VA menambah saldo tepat satu kali; booking bisa dibayar pakai saldo dengan PIN; batas saldo Rp2.000.000 tanpa KYC dan Rp20.000.000 dengan KYC (konstanta di `auth-service/internal/models/wallet.go`, perlu dicek legal); refund tidak pernah ditolak oleh batas.
+  - **Nanti:** saldo juga bisa dipakai membayar ke partner.
+  - **Catatan:** dompet dikelola `auth-service` (saldo ada di `auth_db`, bukan di `booking-service`). Deposit dan bayar pakai saldo hanya di pembayaran simulasi. Penarikan: minimum Rp50.000 / A$10 / ¥1.000, tanpa biaya, wajib KYC dan PIN.
+
+- [x] **[PAY-02] Penarikan Saldo (Withdraw) Customer ke Bank Pribadi**
+  - **Role:** Customer, Admin | **Area:** `/my-balance`, `/admin/payouts`, `booking-service`
+  - **Masalah:** Saldo customer (mis. dari refund) belum bisa ditarik ke rekening bank pribadi.
+  - **Selesai jika:**
+    - Customer bisa menambah/memilih rekening bank pribadi dan mengajukan penarikan saldo (dengan batas minimum & transparansi biaya admin jika ada).
+    - Wajib verifikasi PIN 6 digit (`PAY-01`) saat ubah rekening dan ajukan penarikan.
+    - Pemotongan saldo menggunakan transaksi atomik di DB (anti double-withdraw saat request paralel).
+    - Request penarikan muncul di antrean admin (`/admin/payouts`) dan tercatat di change history (`HIST-01`).
+
 ## P1 — Riwayat & Data
 
 - [x] **[HIST-01] Change history untuk admin, spaceowner, dan customer**

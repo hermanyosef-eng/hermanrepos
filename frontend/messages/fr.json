@@ -1,4 +1,31 @@
 {
+  "wallet": {
+    "topupTitle": "Alimenter le solde",
+    "topupNote": "Payez par compte virtuel. Solde maximal : {max}.",
+    "amount": "Montant",
+    "minimum": "Minimum {amount}.",
+    "topup": "Alimenter",
+    "withdrawTitle": "Retirer vers la banque",
+    "needKyc": "Vérifiez votre identité pour retirer des fonds.",
+    "verifyNow": "Vérifier",
+    "fee": "Frais : {amount}.",
+    "noFee": "Sans frais.",
+    "withdraw": "Demander le retrait",
+    "requested": "Retrait demandé. Un administrateur fera le virement.",
+    "statusPENDING": "En attente",
+    "statusPROCESSING": "En cours",
+    "statusPAID": "Viré",
+    "statusREJECTED": "Refusé",
+    "loading": "Chargement...",
+    "queueEmpty": "Aucune demande de retrait.",
+    "note": "Note (obligatoire pour refuser)",
+    "doPROCESSING": "Traiter",
+    "doPAID": "Marquer comme viré",
+    "doREJECTED": "Refuser",
+    "tabs": "Type de versement",
+    "tab-owner": "Propriétaires",
+    "tab-customer": "Clients"
+  },
   "meta": {
     "ownerSpaceRooms": "Salles",
     "home": "LockinSpace : réserve studios et espaces créatifs à l’heure",
@@ -514,6 +541,7 @@
     "failedFiles": "{count, plural, one {# fichier n’a pas pu être envoyé} other {# fichiers n’ont pas pu être envoyés}}. Réessaie ou retire-les."
   },
   "balance": {
+    "typeWITHDRAWAL_RETURN": "Retrait restitué",
     "title": "Mon solde",
     "signIn": "Connecte-toi pour voir ton solde",
     "loading": "Chargement du solde…",
@@ -905,6 +933,15 @@
     "faqs": "FAQ et aide"
   },
   "errors": {
+    "BALANCE_INSUFFICIENT": "Solde insuffisant.",
+    "BALANCE_VOIDED": "Ce paiement par solde a été annulé.",
+    "BALANCE_LIMIT": "Cela dépasse la limite du solde. La vérification d'identité l'augmente.",
+    "WITHDRAWAL_CLOSED": "Ce retrait a déjà été traité.",
+    "WITHDRAWAL_KYC": "Vérifiez votre identité avant de retirer.",
+    "WITHDRAWAL_BANK": "Ajoutez d'abord un compte bancaire.",
+    "WITHDRAWAL_CURRENCY": "Ce compte ne peut pas recevoir cette devise.",
+    "AMOUNT_TOO_SMALL": "Montant inférieur au minimum.",
+    "TOPUP_UNAVAILABLE": "L'alimentation du solde n'est pas encore disponible.",
     "ROOM_NOT_FOUND": "Cette salle n’est plus disponible. Choisis-en une autre.",
     "ROOM_REQUIRED": "Choisis d’abord une salle",
     "LAST_ROOM": "Un espace doit garder au moins une salle active",
@@ -1389,6 +1426,13 @@
     "deleteNote": "« {title} » ne pourra pas être restaurée. Pour la masquer un temps, désactive-la."
   },
   "price": {
+    "method-balance": "Solde",
+    "method": "Moyen de paiement",
+    "method-qris": "QRIS",
+    "method-va": "Compte virtuel",
+    "method-card": "Carte de crédit",
+    "cardNote": "Frais de 2 %",
+    "cardFee": "Frais de carte",
     "title": "Détail du prix",
     "voucher": "Code de réduction",
     "apply": "Appliquer",
@@ -1890,6 +1934,7 @@
     "entity": {
       "users": "Compte",
       "kyc_verifications": "Vérification d’identité",
+      "withdrawals": "Retraits",
       "user_bank_accounts": "Compte bancaire",
       "bookings": "Réservation",
       "booking_cancellations": "Annulation",

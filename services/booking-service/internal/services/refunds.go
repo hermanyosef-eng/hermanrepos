@@ -22,7 +22,7 @@ func (s *Bookings) creditRefund(ctx context.Context, r models.Refund) error {
 	}
 	first, err := s.repo.MarkRefundCredited(ctx, r.CancellationID)
 	if err == nil && first {
-		s.publish(events.RefundCredited, events.Refund{UserID: r.UserID, BookingID: r.BookingID, SpaceTitle: r.SpaceTitle, Amount: r.Amount, Currency: r.Currency})
+		s.publish(events.RefundCredited, events.Refund{UserID: r.UserID, BookingID: r.BookingID, SpaceTitle: r.SpaceTitle, Amount: r.Amount, Currency: r.Currency, Method: r.Method})
 	}
 	return err
 }
@@ -88,6 +88,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 	defer tick.Stop()
 	for {
 		s.CreditPendingRefunds(ctx)
+		s.ReverseBalances(ctx)
 		s.releaseVouchers(ctx)
 		s.completeFinished(ctx)
 		s.fillOwners(ctx)

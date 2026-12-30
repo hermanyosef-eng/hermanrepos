@@ -59,6 +59,7 @@ type Refund struct {
 	Amount         int64  `json:"amount"`
 	Currency       string `json:"currency"`
 	SpaceTitle     string `json:"description"`
+	Method         string `json:"-"` // metode bayar booking-nya; kartu kredit dikembalikan ke kartu
 }
 
 // NewCancellation menentukan siapa yang harus menjawab. Pihak lawan yang nonaktif digantikan admin.

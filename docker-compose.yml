@@ -119,6 +119,10 @@ services:
       <<: [*region-env, *storage-env]
       S3_KYC_BUCKET: ${S3_KYC_BUCKET:-}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-dummy}
+      # Deposit saldo lewat pembayaran simulasi.
+      PAYMENT_GATEWAY_URL: ${PAYMENT_GATEWAY_URL:-}
+      PUBLIC_PAYMENT_URL: ${PUBLIC_PAYMENT_URL:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
       MIDTRANS_IRIS_API_KEY: ${MIDTRANS_IRIS_API_KEY:-}
       MIDTRANS_PRODUCTION: ${MIDTRANS_PRODUCTION:-false}
       OTP_PROVIDER: ${OTP_PROVIDER:-mock}
@@ -284,6 +288,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_DIR: /data/logs
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
     volumes:
       - logs:/data/logs

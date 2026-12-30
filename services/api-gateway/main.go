@@ -123,7 +123,7 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/admin/logs", "/banks", "/bank-accounts", "/pin", "/config", "/history/account")
+			"/kyc", "/admin/kyc", "/admin/logs", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
@@ -388,7 +388,7 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

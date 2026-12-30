@@ -1,4 +1,31 @@
 {
+  "wallet": {
+    "topupTitle": "Guthaben aufladen",
+    "topupNote": "Zahlung per virtuellem Konto. Höchstguthaben: {max}.",
+    "amount": "Betrag",
+    "minimum": "Mindestens {amount}.",
+    "topup": "Aufladen",
+    "withdrawTitle": "Auf Bankkonto auszahlen",
+    "needKyc": "Bitte bestätige zuerst deine Identität.",
+    "verifyNow": "Jetzt bestätigen",
+    "fee": "Gebühr: {amount}.",
+    "noFee": "Keine Gebühr.",
+    "withdraw": "Auszahlung beantragen",
+    "requested": "Auszahlung beantragt. Ein Admin überweist sie.",
+    "statusPENDING": "Ausstehend",
+    "statusPROCESSING": "In Bearbeitung",
+    "statusPAID": "Überwiesen",
+    "statusREJECTED": "Abgelehnt",
+    "loading": "Wird geladen...",
+    "queueEmpty": "Noch keine Auszahlungsanträge.",
+    "note": "Notiz (zum Ablehnen erforderlich)",
+    "doPROCESSING": "Bearbeiten",
+    "doPAID": "Als überwiesen markieren",
+    "doREJECTED": "Ablehnen",
+    "tabs": "Auszahlungsart",
+    "tab-owner": "Anbieter",
+    "tab-customer": "Kunden"
+  },
   "meta": {
     "ownerSpaceRooms": "Räume",
     "home": "LockinSpace: Studios und kreative Räume stundenweise buchen",
@@ -514,6 +541,7 @@
     "failedFiles": "{count, plural, one {# Datei wurde} other {# Dateien wurden}} nicht hochgeladen. Versuch es erneut oder entfern sie."
   },
   "balance": {
+    "typeWITHDRAWAL_RETURN": "Auszahlung zurückgebucht",
     "title": "Mein Guthaben",
     "signIn": "Melde dich an, um dein Guthaben zu sehen",
     "loading": "Guthaben wird geladen…",
@@ -905,6 +933,15 @@
     "faqs": "FAQ & Hilfe"
   },
   "errors": {
+    "BALANCE_INSUFFICIENT": "Nicht genug Guthaben.",
+    "BALANCE_VOIDED": "Diese Guthabenzahlung wurde storniert.",
+    "BALANCE_LIMIT": "Das überschreitet das Guthabenlimit. Eine Identitätsprüfung erhöht es.",
+    "WITHDRAWAL_CLOSED": "Diese Auszahlung wurde bereits bearbeitet.",
+    "WITHDRAWAL_KYC": "Bitte bestätige vor der Auszahlung deine Identität.",
+    "WITHDRAWAL_BANK": "Füge zuerst ein Bankkonto hinzu.",
+    "WITHDRAWAL_CURRENCY": "Dieses Konto kann diese Währung nicht empfangen.",
+    "AMOUNT_TOO_SMALL": "Betrag liegt unter dem Minimum.",
+    "TOPUP_UNAVAILABLE": "Aufladen ist noch nicht verfügbar.",
     "ROOM_NOT_FOUND": "Dieser Raum ist nicht mehr verfügbar. Wähl einen anderen.",
     "ROOM_REQUIRED": "Wähl zuerst einen Raum",
     "LAST_ROOM": "Ein Space braucht mindestens einen aktiven Raum",
@@ -1389,6 +1426,13 @@
     "deleteNote": "„{title}“ lässt sich nicht wiederherstellen. Zum Ausblenden reicht es, sie auszuschalten."
   },
   "price": {
+    "method-balance": "Guthaben",
+    "method": "Zahlungsart",
+    "method-qris": "QRIS",
+    "method-va": "Virtuelles Konto",
+    "method-card": "Kreditkarte",
+    "cardNote": "2 % Gebühr",
+    "cardFee": "Kartengebühr",
     "title": "Preisdetails",
     "voucher": "Gutscheincode",
     "apply": "Einlösen",
@@ -1890,6 +1934,7 @@
     "entity": {
       "users": "Konto",
       "kyc_verifications": "Identitätsprüfung",
+      "withdrawals": "Auszahlungen",
       "user_bank_accounts": "Bankkonto",
       "bookings": "Buchung",
       "booking_cancellations": "Stornierung",

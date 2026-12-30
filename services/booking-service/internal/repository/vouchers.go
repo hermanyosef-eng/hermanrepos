@@ -78,6 +78,10 @@ func price(ctx context.Context, q querier, in models.PriceInput) (models.Price, 
 		return models.Price{}, err
 	}
 	p := models.Calculate(in.Subtotal, in.Fees, models.RateFor(tiers, revenue), voucher)
+	if in.Method == models.MethodCard {
+		p.CardFeeAmount = models.CardFee.Of(p.TotalPaidAmount)
+		p.TotalPaidAmount += p.CardFeeAmount
+	}
 	if p.TotalPaidAmount <= 0 { // Payment gateway tidak menerima tagihan nol.
 		return p, models.ErrVoucherZero
 	}

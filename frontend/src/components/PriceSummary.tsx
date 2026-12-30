@@ -77,10 +77,23 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
           )}
         </form>
       )}
+      {!!price.methods?.length && (
+        <fieldset className="grid gap-2">
+          <legend className="field-label mb-1.5">{t("method")}</legend>
+          {price.methods.map((m) => (
+            <label key={m} className="glass-input flex cursor-pointer items-center gap-3 has-checked:ring-2 has-checked:ring-brand">
+              <input type="radio" name="payment-method" value={m} checked={(booking.method || price.methods?.[0]) === m} onChange={() => booking.pickMethod(m)} />
+              <span className="font-semibold">{t(`method-${m}`)}</span>
+              {m === "card" && <span className="ms-auto text-sm text-zinc-600 dark:text-zinc-300">{t("cardNote")}</span>}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <dl aria-live="polite" aria-busy={pricing} className={`grid gap-2 transition-opacity duration-300 ${pricing ? "opacity-50" : ""}`}>
         {row(t("subtotal"), price.subtotal_amount)}
         {price.discount_amount > 0 && row(t("discount"), price.discount_amount, true)}
         {row(t("adminFee"), price.admin_fee_amount)}
+        {!!price.card_fee_amount && row(t("cardFee"), price.card_fee_amount)}
         {row(t(`tax-${currency}`, { rate: f.percent(price.tax_rate) }), price.tax_amount)}
         <div className="flex justify-between gap-4 border-t border-zinc-900/10 pt-3 text-lg font-semibold dark:border-white/10">
           <dt>{t("total")}</dt>

@@ -10,6 +10,7 @@ import { useRegionConfig } from "@/components/RegionConfig";
 import { useFormat } from "@/lib/format";
 import type { Balance, BalanceTransaction } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
+import { WalletPanel } from "./WalletPanel";
 
 export function MyBalance() {
   const t = useTranslations("balance");
@@ -56,6 +57,7 @@ export function MyBalance() {
             ))}
             <p className="text-pretty text-zinc-600 dark:text-zinc-300">{t("note")}</p>
           </section>
+          {session.user.role === "customer" && <WalletPanel onChanged={load} />}
           <section className="glass-panel p-6 sm:p-8" aria-labelledby="mutasi">
             <h2 id="mutasi" className="mb-2">
               {t("history")}
@@ -76,7 +78,7 @@ export function MyBalance() {
   );
 }
 
-const INCOMING: BalanceTransaction["type"][] = ["REFUND_CREDIT", "TOPUP"];
+const INCOMING: BalanceTransaction["type"][] = ["REFUND_CREDIT", "TOPUP", "WITHDRAWAL_RETURN"];
 
 function Row({ item: x }: { item: BalanceTransaction }) {
   const t = useTranslations("balance");

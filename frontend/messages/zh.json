@@ -1,4 +1,31 @@
 {
+  "wallet": {
+    "topupTitle": "充值余额",
+    "topupNote": "通过虚拟账户付款。余额上限为 {max}。",
+    "amount": "金额",
+    "minimum": "最低 {amount}。",
+    "topup": "充值",
+    "withdrawTitle": "提现到银行账户",
+    "needKyc": "提现前请先验证身份。",
+    "verifyNow": "立即验证",
+    "fee": "手续费 {amount}。",
+    "noFee": "免手续费。",
+    "withdraw": "申请提现",
+    "requested": "提现申请已提交，管理员将转账。",
+    "statusPENDING": "待处理",
+    "statusPROCESSING": "处理中",
+    "statusPAID": "已转账",
+    "statusREJECTED": "已拒绝",
+    "loading": "加载中...",
+    "queueEmpty": "暂无提现申请。",
+    "note": "备注（拒绝时必填）",
+    "doPROCESSING": "处理",
+    "doPAID": "标记为已转账",
+    "doREJECTED": "拒绝",
+    "tabs": "提现类型",
+    "tab-owner": "场地主",
+    "tab-customer": "顾客"
+  },
   "meta": {
     "ownerSpaceRooms": "房间管理",
     "home": "LockinSpace：按小时预订工作室和创意空间",
@@ -514,6 +541,7 @@
     "failedFiles": "{count, plural, other {# 个文件}}上传失败。请重试或移除。"
   },
   "balance": {
+    "typeWITHDRAWAL_RETURN": "提现退回",
     "title": "我的余额",
     "signIn": "登录查看余额",
     "loading": "正在加载余额…",
@@ -905,6 +933,15 @@
     "faqs": "常见问题与帮助"
   },
   "errors": {
+    "BALANCE_INSUFFICIENT": "余额不足。",
+    "BALANCE_VOIDED": "此余额付款已取消。",
+    "BALANCE_LIMIT": "超过余额上限。验证身份可提高上限。",
+    "WITHDRAWAL_CLOSED": "此提现已处理完毕。",
+    "WITHDRAWAL_KYC": "提现前请先验证身份。",
+    "WITHDRAWAL_BANK": "请先添加银行账户。",
+    "WITHDRAWAL_CURRENCY": "该账户无法接收此货币。",
+    "AMOUNT_TOO_SMALL": "金额低于最低限额。",
+    "TOPUP_UNAVAILABLE": "暂不支持充值。",
     "ROOM_NOT_FOUND": "该房间已不可用，请选择其他房间。",
     "ROOM_REQUIRED": "请先选择房间",
     "LAST_ROOM": "空间至少需要一个启用的房间",
@@ -1389,6 +1426,13 @@
     "deleteNote": "“{title}”删除后无法恢复。如只想暂时隐藏，请停用它。"
   },
   "price": {
+    "method-balance": "余额",
+    "method": "支付方式",
+    "method-qris": "QRIS",
+    "method-va": "虚拟账户",
+    "method-card": "信用卡",
+    "cardNote": "手续费 2%",
+    "cardFee": "信用卡手续费",
     "title": "价格明细",
     "voucher": "优惠码",
     "apply": "使用",
@@ -1890,6 +1934,7 @@
     "entity": {
       "users": "账户",
       "kyc_verifications": "身份验证",
+      "withdrawals": "提现",
       "user_bank_accounts": "银行账户",
       "bookings": "预订",
       "booking_cancellations": "取消",

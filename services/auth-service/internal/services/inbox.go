@@ -192,8 +192,12 @@ func (s *Inbox) notificationsFor(ctx context.Context, e events.Event) ([]models.
 		if err := json.Unmarshal(e.Data, &r); err != nil {
 			return nil, err
 		}
-		return []models.Notification{{UserID: r.UserID, Title: "Refund masuk ke saldo",
-			Body: money(r.Amount, r.Currency) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}}, nil
+		n := models.Notification{UserID: r.UserID, Title: "Refund masuk ke saldo",
+			Body: money(r.Amount, r.Currency) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}
+		if r.Method == "card" {
+			n.Title, n.LinkURL = "Refund dikembalikan ke kartu", "/my-bookings"
+		}
+		return []models.Notification{n}, nil
 
 	case events.BookingReminder:
 		var r events.Reminder

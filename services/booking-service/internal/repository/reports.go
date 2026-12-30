@@ -23,9 +23,9 @@ const reportRows = `WITH paid AS (` + paidRows + `
 		       CASE WHEN status = 'CANCELLED' THEN 0 ELSE subtotal_amount END AS rent,
 		       CASE WHEN status <> 'CANCELLED' AND voucher_funded_by = 'admin' THEN discount_amount ELSE 0 END AS platform_discount,
 		       CASE WHEN status <> 'CANCELLED' AND voucher_funded_by = 'spaceowner' THEN discount_amount ELSE 0 END AS owner_discount,
-		       CASE WHEN status = 'CANCELLED' THEN least(admin_fee_amount, total_paid_amount - refund_amount - cancel_penalty_amount)
-		            ELSE admin_fee_amount END AS fee,
-		       CASE WHEN status = 'CANCELLED' THEN greatest(total_paid_amount - refund_amount - cancel_penalty_amount - admin_fee_amount, 0)
+		       CASE WHEN status = 'CANCELLED' THEN least((admin_fee_amount + card_fee_amount), total_paid_amount - refund_amount - cancel_penalty_amount)
+		            ELSE (admin_fee_amount + card_fee_amount) END AS fee,
+		       CASE WHEN status = 'CANCELLED' THEN greatest(total_paid_amount - refund_amount - cancel_penalty_amount - (admin_fee_amount + card_fee_amount), 0)
 		            ELSE tax_amount END AS tax
 		FROM paid) `
 
