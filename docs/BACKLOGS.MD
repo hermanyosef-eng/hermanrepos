@@ -204,7 +204,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 ## P1 — Tinggi (Customer & Booking)
 - [ ] **[IMP-01] Notifikasi Proaktif (Pengingat Jadwal & Batas Bayar)**
   - **Selesai jika:** pengingat otomatis H-1 dan 1 jam sebelum jadwal, serta peringatan 5 menit sebelum batas waktu bayar 15 menit habis terkirim ke customer.
-- [ ] **[IMP-02] Transparansi Reschedule Mandiri**
+- [x] **[IMP-02] Transparansi Reschedule Mandiri**
   - **Selesai jika:** sisa kuota `reschedule_count` dan tanggal `original_start_at` tampil jelas di kartu booking customer (`/my-bookings`).
 - [ ] **[IMP-03] Kalender Ketersediaan Real-time**
   - **Selesai jika:** halaman detail space menampilkan grid/kalender visual slot jam yang sudah terisi sehingga customer tidak perlu *trial-and-error*.
@@ -212,14 +212,16 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 ## P2 — Sedang (Operasional Owner & Admin)
 - [ ] **[IMP-04] Kalender Blokir Manual (*Blackout Dates*)**
   - **Selesai jika:** owner bisa memblokir tanggal/jam tertentu secara manual (perawatan studio / sewa offline) tanpa memengaruhi booking yang sudah terkonfirmasi.
-- [ ] **[IMP-05] Export Laporan Keuangan (CSV/PDF)**
+- [x] **[IMP-05] Export Laporan Keuangan (CSV/PDF)**
   - **Selesai jika:** owner dan admin bisa mengunduh laporan bulanan di `/owner/finance` dan `/admin/payouts`.
+  - **Dikerjakan:** CSV/PDF di `/owner/finance` (sudah ada), ditambah CSV payout bulanan di `/admin/payouts`.
 
 ## P2 — Sedang (Performa, SEO & Arsitektur)
 - [ ] **[PERF-01] Caching Katalog `/explore`**
   - **Selesai jika:** kategori, banner, dan daftar halaman pertama `/explore` ter-cache (via Redis dari `OPS-02`) dengan invalidasi saat ada perubahan data.
-- [ ] **[SEO-02] Optimasi Gambar & Dynamic Metadata SEO**
+- [x] **[SEO-02] Optimasi Gambar & Dynamic Metadata SEO**
   - **Selesai jika:** foto space menggunakan format ringan (WebP / Next `<Image>`) dan setiap halaman detail space memiliki dynamic `og:image`, judul, dan deskripsi untuk preview share link.
+  - **Dikerjakan:** `og:image`, judul, deskripsi per space; foto space baru diubah ke WebP (maks. 2048 px) di browser sebelum diunggah. Foto yang sudah ada tidak dikonversi.
 - [ ] **[OPS-04] Health Check `/health` & Alerting Log Error**
   - **Selesai jika:** keempat service memiliki endpoint `/health` dan ada alert otomatis (Discord/Telegram webhook) saat log `ERROR` muncul berulang di `logs/*.log`.
 

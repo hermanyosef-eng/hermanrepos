@@ -13,6 +13,7 @@ type Store interface {
 	Quote(ctx context.Context, in models.PriceInput) (models.Price, error)
 	ExpiredWithVoucher(ctx context.Context) ([]string, error)
 	ByID(ctx context.Context, id string) (models.Booking, error)
+	PayoutsBetween(ctx context.Context, from, to time.Time) ([]models.Payout, error)
 	Archive(ctx context.Context, before time.Time) (int64, error)
 	ArchivedBookings(ctx context.Context) ([]models.Booking, error)
 	ArchivedPayouts(ctx context.Context) ([]models.Payout, error)

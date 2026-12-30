@@ -208,6 +208,12 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
           </div>
         )}
       </div>
+      {(upcoming || b.reschedule_count > 0) && b.status !== "CANCELLED" && (
+        <p className="text-sm">
+          {t("reschedule.quota", { left: Math.max(1 - b.reschedule_count, 0) })}
+          {b.reschedule_count > 0 && ` · ${t("reschedule.original", { time: f.localTime(b.original_start_at, b.timezone) })}`}
+        </p>
+      )}
       {b.host_contact && <HostContact contact={b.host_contact} />}
       {b.cancel_quote && !b.can_reschedule && (
         <p id={`deadline-${b.id}`} className="text-sm text-zinc-600 dark:text-zinc-300">

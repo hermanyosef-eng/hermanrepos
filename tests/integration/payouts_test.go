@@ -3,6 +3,7 @@
 package integration
 
 import (
+	"io"
 	"net/http"
 	"sync"
 	"testing"
@@ -245,4 +246,19 @@ func TestAnalytics(t *testing.T) {
 		call(t, http.StatusNotFound, http.MethodGet, "/admin/analytics", token, nil)
 	}
 	call(t, http.StatusForbidden, http.MethodGet, "/owner/analytics", customer.Token, nil)
+}
+
+func TestUnduhPayoutBulanan(t *testing.T) {
+	req, err := http.NewRequest(http.MethodGet, gatewayURL+"/api/v1/admin/payouts/export", nil)
+	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+superadmin(t).Token)
+	res, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	defer res.Body.Close()
+	body, err := io.ReadAll(res.Body)
+	require.NoError(t, err)
+	require.Equal(t, http.StatusOK, res.StatusCode, string(body))
+	assert.Contains(t, res.Header.Get("Content-Disposition"), "lockinspace-payouts-")
+	assert.Contains(t, string(body), "requested_at,owner,bank")
+	call(t, http.StatusNotFound, http.MethodGet, "/admin/payouts/export", register(t, "PROVIDER").Token, nil)
 }
