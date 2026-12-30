@@ -61,8 +61,23 @@ func (r *Bookings) PaidBetween(ctx context.Context, spaceID string, from, to tim
 
 // CompleteFinished menandai selesai semua booking yang sesinya sudah lewat, termasuk yang tidak pernah di-scan. Yang pembatalannya masih
 // menunggu jawaban dilewati, karena uangnya belum pasti milik siapa.
-func (r *Bookings) CompleteFinished(ctx context.Context) (int64, error) {
-	tag, err := r.pool.Exec(ctx, `UPDATE bookings b SET status = 'COMPLETED' WHERE b.`+isActive+` AND b.end_time <= now()
-		AND NOT EXISTS (SELECT 1 FROM booking_cancellations c WHERE c.booking_id = b.id AND `+isPending+`)`)
-	return tag.RowsAffected(), err
+//
+// Barisnya dikunci dulu, baru pembatalannya diperiksa lewat perintah terpisah: permintaan batal yang sedang disimpan memegang lock yang
+// sama, jadi barisnya dilewati sekarang (diproses putaran berikutnya) alih-alih ditutup berdasarkan data lama.
+func (r *Bookings) CompleteFinished(ctx context.Context) (n int64, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT id::text FROM bookings WHERE `+isActive+` AND end_time <= now() FOR UPDATE SKIP LOCKED`)
+		if err != nil {
+			return err
+		}
+		ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil || len(ids) == 0 {
+			return err
+		}
+		tag, err := tx.Exec(ctx, `UPDATE bookings b SET status = 'COMPLETED' WHERE b.id = ANY($1::uuid[])
+			AND NOT EXISTS (SELECT 1 FROM booking_cancellations c WHERE c.booking_id = b.id AND `+isPending+`)`, ids)
+		n = tag.RowsAffected()
+		return err
+	})
+	return n, err
 }
