@@ -200,6 +200,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_DIR: /data/logs
       DATABASE_URL: ${SPACE_DB_URL}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       JWT_SECRET: ${JWT_SECRET}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
@@ -223,6 +224,7 @@ services:
     ports:
       - "127.0.0.1:8002:8002"
     depends_on:
+      redis: { condition: service_healthy }
       postgres: { condition: service_healthy }
       auth-service: { condition: service_healthy } # pemilik space demo
     healthcheck:
@@ -367,6 +369,11 @@ services:
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
+      # Peringatan saat error berulang di log. Kosong berarti mati.
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      ALERT_ERROR_THRESHOLD: ${ALERT_ERROR_THRESHOLD:-5}
       SSR_TOKEN: ${SSR_TOKEN:-}
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
     volumes:

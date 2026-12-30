@@ -146,6 +146,7 @@ func main() {
 	defer stop()
 	var background sync.WaitGroup
 	background.Go(func() { monitor.Run(ctx) })
+	startAlerts(ctx, logger.Dir())
 	serve(ctx, logger.Edge(r, func(r *http.Request) string {
 		if ip := visitorIP(r); trustProxy && ip != "" {
 			return ip

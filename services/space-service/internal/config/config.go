@@ -23,6 +23,7 @@ type Config struct {
 	Production                   bool
 	Geo                          geoip.Options
 	CMSProvider                  string // local atau wordpress
+	RedisURL                     string // kosong: katalog publik tidak di-cache
 	// Hanya untuk CMS_PROVIDER=wordpress. Kalau ketiganya diisi, artikel blog disalin ke WordPress.
 	WordPressURL, WordPressUser, WordPressAppPassword string
 }
@@ -33,6 +34,7 @@ func Load() (Config, error) {
 	c := Config{
 		Port: l.must("PORT"), DatabaseURL: l.must("DATABASE_URL"), JWTSecret: l.must("JWT_SECRET"),
 		SeedDemo: os.Getenv("SEED_DEMO_DATA") == "true", SeedFile: os.Getenv("SEED_FILE"),
+		RedisURL:          os.Getenv("REDIS_URL"),
 		BookingServiceURL: strings.TrimRight(l.must("BOOKING_SERVICE_URL"), "/"),
 		AuthServiceURL:    strings.TrimRight(l.must("AUTH_SERVICE_URL"), "/"),
 		PublicAPIURL:      strings.TrimRight(l.must("PUBLIC_API_URL"), "/"),

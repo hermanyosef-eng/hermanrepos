@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
 
 	"lockinspace/space-service/internal/config"
 	"lockinspace/space-service/internal/db"
@@ -87,6 +88,15 @@ func run() error {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(middleware.Route, middleware.LimitBody("/api/v1/provider/media", handlers.BannerImagePath, handlers.FAQImagePath, handlers.ReviewPhotoPath), geoip.GeoIPMiddleware(geo))
+	if cfg.RedisURL != "" {
+		opts, err := redis.ParseURL(cfg.RedisURL)
+		if err != nil {
+			return errors.New("REDIS_URL tidak valid") // Isi err memuat password.
+		}
+		rdb := redis.NewClient(opts)
+		defer rdb.Close()
+		r.Use(middleware.CatalogCache(rdb))
+	}
 	internal := middleware.InternalToken(cfg.JWTSecret)
 	media, err := storage.New(ctx, cfg.Media)
 	if err != nil {
