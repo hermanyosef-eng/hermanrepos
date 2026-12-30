@@ -13,6 +13,7 @@ test("booking yang dikirim ulang setelah koneksi putus memakai kunci yang sama, 
   vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
     if (input.includes("/availability")) return reply(availability);
     if (input.endsWith("/bookings/calculate")) return reply(price);
+    if (input.includes("/vouchers/saved")) return reply([]);
     keys.push(new Headers(init?.headers).get("Idempotency-Key") ?? "");
     if (keys.length === 1) throw new TypeError("koneksi putus");
     return keys.length === 2 ? reply(null, 409, "TOO_MANY_UNPAID") : reply({ payment_url: "http://pay.test" });

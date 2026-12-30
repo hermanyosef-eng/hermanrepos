@@ -8,6 +8,15 @@
 - **Belum ada penanda voucher publik.** Kode voucher sekarang hanya diketahui orang yang diberi tahu, jadi tidak boleh langsung ditampilkan.
 - **Belum ada paket bundling** dan belum ada harga khusus per jam.
 
+## Ralat saat dikerjakan (30 Des 2026)
+Yang berlaku, menggantikan bagian di bawah kalau bertentangan:
+- Tanpa filter dan tanpa search (`PROMO-04` dibatalkan). Kartu mendatar dalam baris yang digeser ke samping.
+- Ada halaman detail `/promo/KODE`; gambar, deskripsi, dan ketentuan diisi di formulir voucher.
+- Customer bisa menyimpan voucher publik dan memilihnya saat booking.
+- Kode bisa diketik (dicek sudah dipakai atau belum) atau dibuat otomatis.
+- Syarat pemakaian: beberapa jadwal (hari dan jam sampai menit), room, minimal jam, dan minimal transaksi. Syarat ini juga diperiksa saat jadwal ulang.
+- Belum di-cache di Redis; daftar promo diambil langsung dari database.
+
 ## Ruang lingkup
 | Masuk | Tidak masuk |
 | :-- | :-- |

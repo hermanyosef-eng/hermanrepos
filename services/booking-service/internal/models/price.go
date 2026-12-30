@@ -65,6 +65,7 @@ type PriceInput struct {
 	Fees                       Fees
 	VoucherCode                string // kosong berarti tanpa voucher
 	Method                     string // Method*; kosong berarti dipilih di halaman payment gateway
+	Schedule                   Schedule
 }
 
 // Calculate menghitung semua angka dari subtotal. v nil berarti tanpa voucher; voucher-nya sudah lolos Voucher.Check.

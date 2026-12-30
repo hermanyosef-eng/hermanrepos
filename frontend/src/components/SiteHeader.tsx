@@ -33,6 +33,9 @@ export function SiteHeader() {
           <Compass className="size-6 sm:hidden" strokeWidth={1.5} aria-hidden />
           <span className="max-sm:hidden">{t("meta.explore")}</span>
         </Link>
+        <Link href="/promo" className={`hidden md:inline-flex ${link}`}>
+          {t("meta.promo")}
+        </Link>
         {!session && (
           <Link href="/auth" aria-label={t("common.signIn")} className={`hidden md:inline-flex ${link}`}>
             <LogIn className="size-6 min-[360px]:hidden rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />

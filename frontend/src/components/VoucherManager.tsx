@@ -8,6 +8,7 @@ import { Modal } from "@/components/Modal";
 import { Toggle } from "@/components/Toggle";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
+import { useVoucherRequirements } from "@/lib/useVoucherRequirements";
 import type { Space, Voucher } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { VOUCHER_BADGE, voucherStatus } from "@/lib/vouchers";
@@ -113,6 +114,7 @@ interface CardProps {
 export function VoucherCard({ voucher: v, scope, space, action, children }: CardProps) {
   const t = useTranslations("vouchers");
   const f = useFormat();
+  const requirements = useVoucherRequirements();
   const status = voucherStatus(v, Date.now());
   const facts = [
     v.max_discount_amount !== null && t("upTo", { amount: f.money(v.max_discount_amount, v.currency) }),
@@ -122,6 +124,7 @@ export function VoucherCard({ voucher: v, scope, space, action, children }: Card
     scope === "admin" && t("activations", { count: v.activations }),
     v.starts_at && t("from", { time: f.fullTime(v.starts_at) }),
     v.ends_at && t("until", { time: f.fullTime(v.ends_at) }),
+    ...requirements(v),
   ];
   return (
     <li className="glass-panel grid content-start gap-4 p-5 sm:p-6">
@@ -129,6 +132,7 @@ export function VoucherCard({ voucher: v, scope, space, action, children }: Card
         <div className="min-w-0">
           <h3 className="wrap-anywhere">
             <bdi>{v.code}</bdi>
+            {v.is_public && <span className="badge-info ms-2 align-middle text-xs">{t("public")}</span>}
           </h3>
           <p dir="auto" className="wrap-anywhere text-zinc-600 dark:text-zinc-300">
             {v.name}

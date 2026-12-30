@@ -22,6 +22,7 @@ import (
 // financeRoutes memasang voucher, tier komisi, dan laporan. Rute admin menjawab 404 untuk selain admin.
 func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	r.POST("/api/v1/vouchers/validate", middleware.Auth(secret, models.RoleCustomer), h.validateVoucher)
+	h.promoRoutes(r, secret)
 
 	admin := r.Group("/api/v1/admin", middleware.HiddenAdmin(secret))
 	h.voucherRoutes(admin, models.VoucherByAdmin)
@@ -78,6 +79,16 @@ func (h *Handler) voucherRoutes(g *gin.RouterGroup, role string) {
 			return
 		}
 		h.saveVoucher(c, role, v.ID, in)
+	})
+	// Tanpa ?code= dibuatkan kode baru.
+	g.GET("/vouchers/code", func(c *gin.Context) {
+		code := c.Query("code")
+		if len(code) > 64 {
+			badJSON(c)
+			return
+		}
+		out, err := h.svc.CheckCode(c, code)
+		promoReply(c, "OK", out, err)
 	})
 	g.DELETE("/vouchers/:id", validID, func(c *gin.Context) {
 		if err := h.svc.DeleteVoucher(c, role, middleware.UserID(c), c.Param("id")); err != nil {

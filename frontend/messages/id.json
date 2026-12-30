@@ -83,7 +83,8 @@
     "ownerSpaceCheckin": "Check-in & Staf",
     "selfCheckin": "Check-in",
     "staffCheckin": "Portal Staf",
-    "history": "Riwayat"
+    "history": "Riwayat",
+    "promo": "Promo"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -1164,7 +1165,11 @@
     "PIN_WRONG": "PIN salah",
     "PIN_LOCKED": "PIN terkunci 15 menit karena terlalu banyak salah",
     "PIN_WEAK": "PIN terlalu mudah ditebak. Hindari angka berurutan atau berulang.",
-    "BLACKOUT_BOOKED": "Sudah ada booking di rentang itu. Pilih waktu lain."
+    "BLACKOUT_BOOKED": "Sudah ada booking di rentang itu. Pilih waktu lain.",
+    "VOUCHER_DAY": "Voucher ini tidak berlaku di hari yang dipilih",
+    "VOUCHER_HOURS": "Voucher ini tidak berlaku di jam yang dipilih",
+    "VOUCHER_ROOM": "Voucher ini tidak berlaku untuk room yang dipilih",
+    "VOUCHER_DURATION": "Durasi booking belum mencapai minimum voucher ini"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1289,7 +1294,16 @@
     "staffPin": "PIN harus 6 digit angka",
     "staffPinWeak": "PIN ini mudah ditebak. Jangan pakai angka yang sama semua atau berurutan",
     "mykadNumber": "Nomor MyKad harus 12 digit angka",
-    "nricNumber": "Nomor NRIC atau FIN harus 9 huruf atau angka"
+    "nricNumber": "Nomor NRIC atau FIN harus 9 huruf atau angka",
+    "voucherText": "Deskripsi serta syarat dan ketentuan maksimal 1000 karakter",
+    "voucherImage": "Alamat gambar tidak valid",
+    "voucherPublicLimit": "Voucher platform yang publik wajib punya kuota dan tanggal berakhir",
+    "voucherContact": "Nomor telepon, email, dan link chat tidak boleh ada di voucher",
+    "voucherDays": "Hari berlaku tidak dikenal",
+    "voucherHours": "Jam berlaku harus diisi dari dan sampai, dengan jam selesai setelah jam mulai",
+    "voucherMinHours": "Minimal durasi voucher harus 0 sampai 72 jam",
+    "voucherRooms": "Room harus berada di space yang dipilih",
+    "voucherWindows": "Jadwal voucher maksimal 14 baris"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1577,7 +1591,10 @@
     "tax-JPY": "Pajak konsumsi ({rate})",
     "total": "Total bayar",
     "tax-MYR": "Pajak (SST {rate})",
-    "tax-SGD": "Pajak (GST {rate})"
+    "tax-SGD": "Pajak (GST {rate})",
+    "savedVouchers": "Voucher tersimpan",
+    "noSaved": "Tidak ada voucher tersimpan untuk space ini.",
+    "seePromos": "Lihat promo"
   },
   "vouchers": {
     "loading": "Memuat voucher…",
@@ -1622,7 +1639,36 @@
     "timeHint": "Waktu mengikuti jam di perangkat ini. Kosongkan untuk langsung berlaku atau tanpa batas akhir.",
     "activate": "Voucher bisa dipakai",
     "deleteTitle": "Hapus voucher ini?",
-    "deleteNote": "{code} tidak bisa dipakai atau dikembalikan lagi. Booking yang sudah memakainya tetap dengan harganya."
+    "deleteNote": "{code} tidak bisa dipakai atau dikembalikan lagi. Booking yang sudah memakainya tetap dengan harganya.",
+    "promoTitle": "Halaman Promo",
+    "isPublic": "Tampilkan di halaman Promo",
+    "publicHint": "Kodenya bisa dilihat siapa saja. Jangan tulis nomor telepon, email, atau link chat.",
+    "publicAdminHint": "Kodenya bisa dilihat siapa saja. Kuota dan tanggal berakhir wajib diisi.",
+    "public": "Publik",
+    "description": "Deskripsi",
+    "terms": "Syarat dan ketentuan",
+    "image": "Pilih gambar",
+    "imageHint": "Opsional. Tanpa gambar, dipakai foto space.",
+    "removeImage": "Hapus gambar",
+    "generate": "Buat kode otomatis",
+    "codeFree": "Kode ini bisa dipakai.",
+    "codeTaken": "Kode ini sudah dipakai. Pilih kode lain.",
+    "rulesTitle": "Syarat pemakaian",
+    "rulesHint": "Kosongkan kalau tidak dibatasi. Tambah jadwal sebanyak yang perlu; booking harus muat di salah satunya. Jam mengikuti zona waktu space.",
+    "hourFrom": "Dari jam",
+    "hourTo": "Sampai jam",
+    "minHours": "Minimal jam per booking",
+    "rooms": "Hanya untuk room ini",
+    "reqMinHours": "Minimal {count} jam per booking",
+    "reqRooms": "Room: {rooms}",
+    "day": "Hari",
+    "everyDay": "Setiap hari",
+    "weekdays": "Senin sampai Jumat",
+    "weekend": "Sabtu dan Minggu",
+    "window": "Jadwal {number}",
+    "addWindow": "Tambah hari dan jam",
+    "removeWindow": "Hapus jadwal {number}",
+    "reqWindow": "Berlaku {days}, jam {from}–{to}"
   },
   "tiers": {
     "title": "Tier komisi",
@@ -2236,9 +2282,6 @@
     "home": "Beranda",
     "explore": "Jelajah",
     "bookings": "Booking",
-    "balance": "Saldo",
-    "account": "Akun",
-    "help": "Bantuan",
     "signIn": "Masuk",
     "spaces": "Space",
     "checkin": "Check-in",
@@ -2251,6 +2294,40 @@
     "dismiss": "Tutup ajakan pasang",
     "offlineTitle": "Kamu sedang offline",
     "offlineBody": "Cek koneksi internetmu, lalu coba lagi. Data booking dan saldo tidak disimpan di perangkat, jadi perlu koneksi.",
-    "retry": "Coba lagi"
+    "retry": "Coba lagi",
+    "promo": "Promo"
+  },
+  "promo": {
+    "title": "Promo & diskon",
+    "intro": "Voucher yang bisa kamu pakai sekarang. Ketuk kartunya untuk lihat detail dan kodenya.",
+    "none": "Tidak ada voucher saat ini.",
+    "loadError": "Promo belum bisa dimuat. Coba lagi sebentar.",
+    "fromPlatform": "Dari LockinSpace",
+    "fromOwners": "Dari space owner",
+    "savedTitle": "Voucher tersimpan",
+    "noneSaved": "Tidak ada voucher tersimpan.",
+    "off": "Diskon {percent}",
+    "from": "Mulai {date}",
+    "until": "Berakhir {date}",
+    "noEnd": "Tanpa batas waktu",
+    "soon": "Belum berlaku",
+    "moreSpaces": "+{count} lainnya",
+    "upTo": "Maksimal {amount}",
+    "minSpend": "Minimum transaksi {amount}",
+    "remaining": "Sisa {count}",
+    "code": "Kode voucher",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "save": "Simpan voucher",
+    "saved": "Tersimpan",
+    "signInToSave": "Masuk untuk menyimpan",
+    "terms": "Ketentuan lain",
+    "spaces": "Berlaku di",
+    "priceFrom": "Mulai {price}/jam",
+    "book": "Booking pakai voucher",
+    "bookAt": "Booking {space} pakai voucher ini",
+    "all": "Semua promo",
+    "requirements": "Syarat pemakaian",
+    "onePerBooking": "Satu voucher per booking"
   }
 }

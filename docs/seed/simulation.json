@@ -95,6 +95,24 @@
     {
       "code": "KEMANG10", "name": "Diskon 10% Kemang Creative Hub", "created_by": "owner.kemang@lockinspace.test",
       "discount_percent": 10, "days": 14, "space": "kemang-creative-hub"
+    },
+    {
+      "code": "AKHIRTAHUN", "name": "Promo akhir tahun 20%", "created_by": "admin@lockinspace.test",
+      "discount_percent": 20, "max_discount_amount": 100000, "usage_limit": 100, "days": 30, "is_public": true,
+      "description": "Potongan untuk semua sesi latihan, rekaman, dan foto di space yang ikut promo.",
+      "terms": "Satu voucher per booking. Berlaku selama kuota masih ada.",
+      "activated_by": ["owner.kemang@lockinspace.test", "owner.bandung@lockinspace.test"]
+    },
+    {
+      "code": "PODCAST15", "name": "Rekaman podcast lebih hemat", "created_by": "owner.kemang@lockinspace.test",
+      "discount_percent": 15, "days": 21, "space": "kemang-creative-hub", "is_public": true,
+      "description": "Diskon 15% untuk sesi podcast di Kemang Creative Hub.",
+      "windows": [{ "days": [1, 2, 3, 4, 5], "from": "09:00", "to": "17:00" }], "min_hours": 2
+    },
+    {
+      "code": "DAGO30", "name": "Sesi foto di Dago diskon 30%", "created_by": "owner.bandung@lockinspace.test",
+      "discount_percent": 30, "max_discount_amount": 200000, "usage_limit": 20, "days": 10, "space": "dago-studio-collective", "is_public": true,
+      "terms": "Minimal durasi mengikuti ketentuan room."
     }
   ],
   "bookings": [

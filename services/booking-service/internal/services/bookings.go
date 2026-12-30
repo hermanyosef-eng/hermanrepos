@@ -114,6 +114,7 @@ func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) 
 		OwnerID: out.space.OwnerID, SpaceID: out.space.ID, Currency: out.space.Currency,
 		Subtotal: models.Subtotal(out.hours, out.room.PricePerHour), VoucherCode: models.CleanCode(o.VoucherCode),
 		Fees: models.Fees{Admin: country.CustomerAdminFee, Tax: models.Fraction(country.TaxRate)},
+		Schedule: models.Schedule{RoomID: out.room.ID, Start: o.Start, End: o.End, Location: loc},
 	}
 	if out.price.Method, err = s.method(o.Method); err != nil {
 		return out, err

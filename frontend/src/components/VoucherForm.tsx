@@ -1,16 +1,22 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "@/components/Check";
 import { FormError } from "@/components/FormError";
+import { MediaPicker } from "@/components/MediaPicker";
 import { Modal } from "@/components/Modal";
 import { useRegionConfig } from "@/components/RegionConfig";
 import { api } from "@/lib/api";
 import { fromInput, toInput } from "@/lib/inputTime";
 import { SYMBOL, type Currency } from "@/lib/money";
-import type { Space, Voucher } from "@/lib/types";
+import { toWebp } from "@/lib/toWebp";
+import type { Media, Space, Voucher } from "@/lib/types";
+import { checkMedia } from "@/lib/upload";
 import { useSubmit } from "@/lib/useSubmit";
+import { useUploads } from "@/lib/useUploads";
+import { VoucherRuleFields } from "./VoucherRuleFields";
 
 interface Props {
   path: string;
@@ -31,6 +37,23 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
   // Voucher untuk satu space selalu memakai mata uang space itu.
   const fixed = spaces?.find((s) => s.id === spaceId)?.currency;
   const currency = fixed ?? picked;
+  const uploads = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "image"), prepare: toWebp });
+  const [kept, setKept] = useState(voucher?.image_url ?? "");
+  const image = uploads.results[0]?.url ?? kept;
+  const [code, setCode] = useState(voucher?.code ?? "");
+  // Hasil pengecekan hanya berlaku untuk kode yang ditanyakan.
+  const [checked, setChecked] = useState<{ code: string; available: boolean } | null>(null);
+  const status = checked && checked.code === code.trim().toUpperCase() ? checked : null;
+
+  /** Tanpa kode, server membuatkan yang belum dipakai. */
+  function checkCode(value: string) {
+    api<{ code: string; available: boolean }>(`${path}/code?code=${encodeURIComponent(value)}`)
+      .then((res) => {
+        setChecked(res);
+        if (!value) setCode(res.code);
+      })
+      .catch(() => setChecked(null)); // Saat disimpan backend tetap menolak kode kembar.
+  }
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,7 +64,7 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
       await api(voucher ? `${path}/${voucher.id}` : path, {
         method: voucher ? "PATCH" : "POST",
         body: {
-          code: text("code"),
+          code: code.trim().toUpperCase(),
           name: text("name"),
           discount_percent: number("discount_percent"),
           max_discount_amount: number("max_discount_amount"),
@@ -52,6 +75,17 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
           starts_at: fromInput(text("starts_at")),
           ends_at: fromInput(text("ends_at")),
           is_active: form.has("is_active"),
+          is_public: form.has("is_public"),
+          description: text("description"),
+          terms: text("terms"),
+          image_url: image,
+          windows: form.getAll("window_days").map((days, i) => ({
+            days: String(days).split(",").filter(Boolean).map(Number),
+            from: String(form.getAll("window_from")[i]),
+            to: String(form.getAll("window_to")[i]),
+          })),
+          min_hours: number("min_hours") ?? 0,
+          room_ids: form.getAll("room_ids"),
         },
       });
       return "";
@@ -64,23 +98,38 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
         <p className={`rounded-2xl p-4 sm:col-span-2 ${spaces ? "bg-amber-500/15 text-amber-900 dark:text-amber-200" : "bg-zinc-900/[0.05] dark:bg-white/10"}`}>
           {t(spaces ? "vouchers.ownerNote" : "vouchers.adminNote")}
         </p>
-        <label className="field">
-          {t("vouchers.code")}
-          <input
-            name="code"
-            defaultValue={voucher?.code}
-            required
-            minLength={3}
-            maxLength={32}
-            pattern="[A-Za-z0-9_\-]+"
-            title={t("vouchers.codeHint")}
-            dir="ltr"
-            autoComplete="off"
-            spellCheck={false}
-            className="glass-input uppercase"
-          />
-          <span className="field-hint">{t("vouchers.codeHint")}</span>
-        </label>
+        <div className="grid content-start gap-1.5">
+          <label className="field">
+            {t("vouchers.code")}
+            <input
+              name="code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              onBlur={() => {
+                const value = code.trim().toUpperCase();
+                if (value.length >= 3 && value !== voucher?.code) checkCode(value);
+              }}
+              required
+              minLength={3}
+              maxLength={32}
+              pattern="[A-Za-z0-9_\-]+"
+              title={t("vouchers.codeHint")}
+              dir="ltr"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={status?.available === false}
+              className="glass-input uppercase"
+            />
+            <span className="field-hint">{t("vouchers.codeHint")}</span>
+          </label>
+          <button type="button" className="btn-quiet min-h-11 w-fit gap-2 px-4" onClick={() => checkCode("")}>
+            <Sparkles className="size-5" strokeWidth={1.5} aria-hidden />
+            {t("vouchers.generate")}
+          </button>
+          <p role="status" className={`text-sm font-semibold ${status?.available === false ? "text-rose-700 dark:text-rose-300" : "text-emerald-800 dark:text-emerald-300"}`}>
+            {status && t(status.available ? "vouchers.codeFree" : "vouchers.codeTaken")}
+          </p>
+        </div>
         <label className="field">
           {t("vouchers.name")}
           <input name="name" defaultValue={voucher?.name} required maxLength={120} dir="auto" className="glass-input" />
@@ -137,14 +186,45 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
           <input name="ends_at" type="datetime-local" defaultValue={toInput(voucher?.ends_at)} className="glass-input" />
         </label>
         <p className="text-sm text-zinc-600 sm:col-span-2 dark:text-zinc-300">{t("vouchers.timeHint")}</p>
+        {/* key: ganti space berarti daftar room-nya lain. */}
+        <VoucherRuleFields key={spaceId} voucher={voucher} rooms={spaces?.find((s) => s.id === spaceId)?.rooms ?? []} />
         <Check name="is_active" label={t("vouchers.activate")} on={voucher?.is_active ?? true} />
+        <fieldset className="grid gap-4 sm:grid-cols-2 border-t border-zinc-900/10 pt-4 sm:col-span-2 dark:border-white/10 sm:[&>*:not(legend)]:col-span-2">
+          <legend className="pe-2 font-semibold">{t("vouchers.promoTitle")}</legend>
+          <Check name="is_public" label={t("vouchers.isPublic")} on={voucher?.is_public ?? false} />
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">{t(spaces ? "vouchers.publicHint" : "vouchers.publicAdminHint")}</p>
+          {image && (
+            <div className="grid gap-2">
+              <img src={image} alt="" className="aspect-[3/1] w-full rounded-2xl object-cover" />
+              <button
+                type="button"
+                className="btn-quiet w-fit px-4"
+                onClick={() => {
+                  uploads.clear();
+                  setKept("");
+                }}
+              >
+                {t("vouchers.removeImage")}
+              </button>
+            </div>
+          )}
+          <MediaPicker label={t("vouchers.image")} hint={t("vouchers.imageHint")} accept="image/jpeg,image/png,image/webp" uploads={uploads} />
+          <label className="field">
+            {t("vouchers.description")}
+            <textarea name="description" defaultValue={voucher?.description} maxLength={1000} rows={3} dir="auto" className="glass-input" />
+          </label>
+          <label className="field">
+            {t("vouchers.terms")}
+            <textarea name="terms" defaultValue={voucher?.terms} maxLength={1000} rows={3} dir="auto" className="glass-input" />
+          </label>
+        </fieldset>
         <div className="grid gap-4 sm:col-span-2">
           <FormError error={error} />
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" className="btn-quiet px-6 py-3" onClick={onClose}>
               {t("common.cancel")}
             </button>
-            <button className="btn" disabled={busy}>
+            <button className="btn" disabled={busy || uploads.busy}>
               {t("common.save")}
             </button>
           </div>

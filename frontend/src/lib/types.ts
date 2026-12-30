@@ -282,7 +282,8 @@ export interface Wallet {
   withdrawals: Withdrawal[];
 }
 
-export interface Voucher {
+export interface Voucher extends VoucherRules {
+  room_ids: string[];
   id: string;
   code: string;
   name: string;
@@ -301,6 +302,56 @@ export interface Voucher {
   activations: number;
   /** Owner yang sedang login memakainya. */
   activated: boolean;
+  is_public: boolean;
+  description: string;
+  terms: string;
+  image_url: string;
+}
+
+export interface VoucherWindow {
+  /** 0 = Minggu; kosong berarti setiap hari. */
+  days: number[];
+  /** HH:MM; `to` "00:00" berarti tengah malam. */
+  from: string;
+  to: string;
+}
+
+/** Syarat pemakaian voucher; nilai kosong berarti tidak dibatasi. */
+export interface VoucherRules {
+  /** Booking harus muat di salah satunya. */
+  windows: VoucherWindow[];
+  min_hours: number;
+}
+
+export interface PromoSpace {
+  id: string;
+  title: string;
+  slug: string;
+  city: string;
+  image_url: string;
+  currency: Currency;
+  price_from: number;
+}
+
+/** Voucher publik seperti yang dilihat customer. */
+export interface Promo extends VoucherRules {
+  /** Kosong berarti semua room. */
+  room_names: string[];
+  code: string;
+  name: string;
+  discount_percent: number;
+  max_discount_amount: number | null;
+  min_transaction: number;
+  currency: Currency;
+  starts_at: string | null;
+  ends_at: string | null;
+  description: string;
+  terms: string;
+  image_url: string;
+  funded_by: "admin" | "spaceowner";
+  /** null berarti tanpa kuota. */
+  remaining: number | null;
+  spaces: PromoSpace[];
 }
 
 export interface CommissionTier {

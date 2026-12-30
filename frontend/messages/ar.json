@@ -79,7 +79,8 @@
     "ownerProfile": "ملف المتجر",
     "adminLogs": "سجلات النظام",
     "adminMetrics": "مقاييس النظام",
-    "history": "السجل"
+    "history": "السجل",
+    "promo": "Promos"
   },
   "common": {
     "hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
@@ -1082,7 +1083,11 @@
     "PIN_WRONG": "الرمز السري خاطئ",
     "PIN_LOCKED": "محاولات خاطئة كثيرة. تم القفل لمدة 15 دقيقة.",
     "PIN_WEAK": "الرمز سهل التخمين. تجنب الأرقام المتسلسلة أو المكررة.",
-    "BLACKOUT_BOOKED": "يوجد حجز بالفعل في هذه الفترة. اختر وقتًا آخر."
+    "BLACKOUT_BOOKED": "يوجد حجز بالفعل في هذه الفترة. اختر وقتًا آخر.",
+    "VOUCHER_DAY": "This voucher is not valid on the chosen day",
+    "VOUCHER_HOURS": "This voucher is not valid at the chosen time",
+    "VOUCHER_ROOM": "This voucher is not valid for the chosen room",
+    "VOUCHER_DURATION": "The booking is shorter than this voucher requires"
   },
   "rules": {
     "phoneCountry": "يجب أن يبدأ رقم الهاتف بـ +{a} ليطابق بلد الحساب",
@@ -1205,7 +1210,16 @@
     "careerLink": "يجب أن يبدأ رابط التقديم بـ https:// أو http:// أو أن يكون بريدًا إلكترونيًا",
     "contactText": "لا يمكن أن يحتوي العنوان أو الوصف أو اسم المضيف على أرقام هواتف أو بريد أو روابط دردشة. استخدم حقل التواصل",
     "mykadNumber": "يجب أن يتكون رقم MyKad من 12 رقمًا",
-    "nricNumber": "يجب أن يتكون NRIC أو FIN من 9 أحرف أو أرقام"
+    "nricNumber": "يجب أن يتكون NRIC أو FIN من 9 أحرف أو أرقام",
+    "voucherText": "Description and terms can be at most 1000 characters",
+    "voucherImage": "The picture address is not valid",
+    "voucherPublicLimit": "A public platform voucher needs a quota and an end date",
+    "voucherContact": "Phone numbers, emails and chat links are not allowed in a voucher",
+    "voucherDays": "Unknown day",
+    "voucherHours": "Fill in both times, with the end after the start",
+    "voucherMinHours": "Voucher minimum duration must be 0 to 72 hours",
+    "voucherRooms": "The room must belong to the selected space",
+    "voucherWindows": "A voucher can have at most 14 schedules"
   },
   "onboarding": {
     "phone": "رقم الهاتف",
@@ -1489,7 +1503,10 @@
     "tax-JPY": "ضريبة الاستهلاك ({rate})",
     "total": "الإجمالي المستحق",
     "tax-MYR": "ضريبة SST ({rate})",
-    "tax-SGD": "ضريبة GST ({rate})"
+    "tax-SGD": "ضريبة GST ({rate})",
+    "savedVouchers": "Saved vouchers",
+    "noSaved": "You have no saved voucher for this space.",
+    "seePromos": "See promos"
   },
   "vouchers": {
     "loading": "جارٍ تحميل القسائم…",
@@ -1534,7 +1551,36 @@
     "timeHint": "الأوقات بحسب ساعة هذا الجهاز. اتركها فارغة لتبدأ الآن أو دون انتهاء.",
     "activate": "يمكن استخدام القسيمة",
     "deleteTitle": "حذف هذه القسيمة؟",
-    "deleteNote": "لن يمكن استخدام {code} أو استعادتها. تحتفظ الحجوزات السابقة بسعرها."
+    "deleteNote": "لن يمكن استخدام {code} أو استعادتها. تحتفظ الحجوزات السابقة بسعرها.",
+    "promoTitle": "Promo page",
+    "isPublic": "Show on the Promo page",
+    "publicHint": "Anyone can see the code. Do not write phone numbers, emails or chat links.",
+    "publicAdminHint": "Anyone can see the code. A quota and an end date are required.",
+    "public": "Public",
+    "description": "Description",
+    "terms": "Terms and conditions",
+    "image": "Choose a picture",
+    "imageHint": "Optional. Without one, the space photo is used.",
+    "removeImage": "Remove picture",
+    "generate": "Generate code",
+    "codeFree": "This code is available.",
+    "codeTaken": "This code is already used. Pick another one.",
+    "rulesTitle": "Requirements",
+    "rulesHint": "Leave empty for no restriction. Add as many schedules as you need; a booking must fit inside one of them. Times follow the time zone of the space.",
+    "hourFrom": "From",
+    "hourTo": "Until",
+    "minHours": "Minimum hours per booking",
+    "rooms": "Only for these rooms",
+    "reqMinHours": "At least {count} hours per booking",
+    "reqRooms": "Rooms: {rooms}",
+    "day": "Day",
+    "everyDay": "Every day",
+    "weekdays": "Monday to Friday",
+    "weekend": "Saturday and Sunday",
+    "window": "Schedule {number}",
+    "addWindow": "Add day and time",
+    "removeWindow": "Remove schedule {number}",
+    "reqWindow": "Valid {days}, {from}–{to}"
   },
   "tiers": {
     "title": "شرائح العمولة",
@@ -2081,9 +2127,6 @@
     "home": "الرئيسية",
     "explore": "استكشاف",
     "bookings": "الحجوزات",
-    "balance": "الرصيد",
-    "account": "الحساب",
-    "help": "المساعدة",
     "signIn": "تسجيل الدخول",
     "spaces": "المساحات",
     "checkin": "تسجيل الحضور",
@@ -2096,6 +2139,40 @@
     "dismiss": "إغلاق دعوة التثبيت",
     "offlineTitle": "أنت غير متصل",
     "offlineBody": "تحقق من اتصالك وحاول مرة أخرى. لا تُحفظ بيانات الحجز والرصيد على هذا الجهاز.",
-    "retry": "أعد المحاولة"
+    "retry": "أعد المحاولة",
+    "promo": "Promos"
+  },
+  "promo": {
+    "title": "Promos & deals",
+    "intro": "Vouchers you can use right now. Tap a card for the details and the code.",
+    "none": "There are no vouchers right now.",
+    "loadError": "Promos could not be loaded. Try again in a moment.",
+    "fromPlatform": "From LockinSpace",
+    "fromOwners": "From space owners",
+    "savedTitle": "Your saved vouchers",
+    "noneSaved": "You have no saved vouchers.",
+    "off": "{percent} off",
+    "from": "Starts {date}",
+    "until": "Ends {date}",
+    "noEnd": "No expiry date",
+    "soon": "Not active yet",
+    "moreSpaces": "+{count} more",
+    "upTo": "Up to {amount}",
+    "minSpend": "Minimum spend {amount}",
+    "remaining": "{count} left",
+    "code": "Voucher code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "save": "Save voucher",
+    "saved": "Saved",
+    "signInToSave": "Sign in to save",
+    "terms": "Other terms",
+    "spaces": "Where you can use it",
+    "priceFrom": "From {price}/hour",
+    "book": "Book with voucher",
+    "bookAt": "Book {space} with this voucher",
+    "all": "All promos",
+    "requirements": "Requirements",
+    "onePerBooking": "One voucher per booking"
   }
 }

@@ -83,7 +83,8 @@
     "ownerSpaceCheckin": "Daftar masuk & kakitangan",
     "selfCheckin": "Daftar masuk",
     "staffCheckin": "Portal kakitangan",
-    "history": "Sejarah"
+    "history": "Sejarah",
+    "promo": "Promos"
   },
   "common": {
     "hours": "{count, plural, one {# jam} other {# jam}}",
@@ -1164,7 +1165,11 @@
     "PIN_WRONG": "PIN salah",
     "PIN_LOCKED": "Terlalu banyak PIN salah. Dikunci selama 15 minit.",
     "PIN_WEAK": "PIN itu terlalu mudah diteka. Elakkan nombor berturutan dan berulang.",
-    "BLACKOUT_BOOKED": "Sudah ada tempahan dalam julat itu. Pilih masa lain."
+    "BLACKOUT_BOOKED": "Sudah ada tempahan dalam julat itu. Pilih masa lain.",
+    "VOUCHER_DAY": "This voucher is not valid on the chosen day",
+    "VOUCHER_HOURS": "This voucher is not valid at the chosen time",
+    "VOUCHER_ROOM": "This voucher is not valid for the chosen room",
+    "VOUCHER_DURATION": "The booking is shorter than this voucher requires"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1289,7 +1294,16 @@
     "staffPin": "PIN mestilah 6 digit",
     "staffPinWeak": "PIN ini mudah diteka. Jangan gunakan digit yang sama semuanya atau berturutan",
     "mykadNumber": "Nombor MyKad mestilah 12 digit",
-    "nricNumber": "NRIC atau FIN mestilah 9 huruf atau digit"
+    "nricNumber": "NRIC atau FIN mestilah 9 huruf atau digit",
+    "voucherText": "Description and terms can be at most 1000 characters",
+    "voucherImage": "The picture address is not valid",
+    "voucherPublicLimit": "A public platform voucher needs a quota and an end date",
+    "voucherContact": "Phone numbers, emails and chat links are not allowed in a voucher",
+    "voucherDays": "Unknown day",
+    "voucherHours": "Fill in both times, with the end after the start",
+    "voucherMinHours": "Voucher minimum duration must be 0 to 72 hours",
+    "voucherRooms": "The room must belong to the selected space",
+    "voucherWindows": "A voucher can have at most 14 schedules"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -1577,7 +1591,10 @@
     "tax-JPY": "Cukai penggunaan ({rate})",
     "total": "Jumlah perlu dibayar",
     "tax-MYR": "SST ({rate})",
-    "tax-SGD": "GST ({rate})"
+    "tax-SGD": "GST ({rate})",
+    "savedVouchers": "Saved vouchers",
+    "noSaved": "You have no saved voucher for this space.",
+    "seePromos": "See promos"
   },
   "vouchers": {
     "loading": "Memuatkan baucar…",
@@ -1622,7 +1639,36 @@
     "timeHint": "Masa mengikut jam pada peranti ini. Biarkan kosong untuk bermula sekarang atau tidak akan tamat tempoh.",
     "activate": "Baucar boleh digunakan",
     "deleteTitle": "Padam baucar ini?",
-    "deleteNote": "{code} tidak boleh digunakan atau dipulihkan selepas ini. Tempahan yang telah menggunakannya kekal dengan harganya."
+    "deleteNote": "{code} tidak boleh digunakan atau dipulihkan selepas ini. Tempahan yang telah menggunakannya kekal dengan harganya.",
+    "promoTitle": "Promo page",
+    "isPublic": "Show on the Promo page",
+    "publicHint": "Anyone can see the code. Do not write phone numbers, emails or chat links.",
+    "publicAdminHint": "Anyone can see the code. A quota and an end date are required.",
+    "public": "Public",
+    "description": "Description",
+    "terms": "Terms and conditions",
+    "image": "Choose a picture",
+    "imageHint": "Optional. Without one, the space photo is used.",
+    "removeImage": "Remove picture",
+    "generate": "Generate code",
+    "codeFree": "This code is available.",
+    "codeTaken": "This code is already used. Pick another one.",
+    "rulesTitle": "Requirements",
+    "rulesHint": "Leave empty for no restriction. Add as many schedules as you need; a booking must fit inside one of them. Times follow the time zone of the space.",
+    "hourFrom": "From",
+    "hourTo": "Until",
+    "minHours": "Minimum hours per booking",
+    "rooms": "Only for these rooms",
+    "reqMinHours": "At least {count} hours per booking",
+    "reqRooms": "Rooms: {rooms}",
+    "day": "Day",
+    "everyDay": "Every day",
+    "weekdays": "Monday to Friday",
+    "weekend": "Saturday and Sunday",
+    "window": "Schedule {number}",
+    "addWindow": "Add day and time",
+    "removeWindow": "Remove schedule {number}",
+    "reqWindow": "Valid {days}, {from}–{to}"
   },
   "tiers": {
     "title": "Peringkat komisen",
@@ -2236,9 +2282,6 @@
     "home": "Utama",
     "explore": "Teroka",
     "bookings": "Tempahan",
-    "balance": "Baki",
-    "account": "Akaun",
-    "help": "Bantuan",
     "signIn": "Log masuk",
     "spaces": "Ruang",
     "checkin": "Daftar masuk",
@@ -2251,6 +2294,40 @@
     "dismiss": "Tutup ajakan pasang",
     "offlineTitle": "Anda di luar talian",
     "offlineBody": "Semak sambungan internet anda, kemudian cuba lagi. Data tempahan dan baki tidak disimpan pada peranti ini.",
-    "retry": "Cuba lagi"
+    "retry": "Cuba lagi",
+    "promo": "Promos"
+  },
+  "promo": {
+    "title": "Promos & deals",
+    "intro": "Vouchers you can use right now. Tap a card for the details and the code.",
+    "none": "There are no vouchers right now.",
+    "loadError": "Promos could not be loaded. Try again in a moment.",
+    "fromPlatform": "From LockinSpace",
+    "fromOwners": "From space owners",
+    "savedTitle": "Your saved vouchers",
+    "noneSaved": "You have no saved vouchers.",
+    "off": "{percent} off",
+    "from": "Starts {date}",
+    "until": "Ends {date}",
+    "noEnd": "No expiry date",
+    "soon": "Not active yet",
+    "moreSpaces": "+{count} more",
+    "upTo": "Up to {amount}",
+    "minSpend": "Minimum spend {amount}",
+    "remaining": "{count} left",
+    "code": "Voucher code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "save": "Save voucher",
+    "saved": "Saved",
+    "signInToSave": "Sign in to save",
+    "terms": "Other terms",
+    "spaces": "Where you can use it",
+    "priceFrom": "From {price}/hour",
+    "book": "Book with voucher",
+    "bookAt": "Book {space} with this voucher",
+    "all": "All promos",
+    "requirements": "Requirements",
+    "onePerBooking": "One voucher per booking"
   }
 }
