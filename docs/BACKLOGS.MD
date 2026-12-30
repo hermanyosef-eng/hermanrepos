@@ -226,7 +226,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Selesai jika:** keempat service memiliki endpoint `/health` dan ada alert otomatis (Discord/Telegram webhook) saat log `ERROR` muncul berulang di `logs/*.log`.
 
 ## P3 — Rendah (Software Factory / Claude Code)
-- [ ] **[DEV-01] E2E Smoke Test Otomatis (Playwright)**
+- [x] **[DEV-01] E2E Smoke Test Otomatis (Playwright)**
   - **Selesai jika:** ada 1 alur kritis otomatis (*Login → Explore → Book → Resume Payment → Check-in QR*) yang bisa dijalankan di CI (`OPS-01`).
-- [ ] **[DEV-02] Git Worktree / Branch Otomatis di `/ship-backlog`**
+- [x] **[DEV-02] Git Worktree / Branch Otomatis di `/ship-backlog`**
   - **Selesai jika:** command `/ship-backlog` otomatis membuat branch baru sebelum menulis kode sehingga branch `main` selalu bersih.
