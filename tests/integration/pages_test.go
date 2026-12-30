@@ -21,7 +21,7 @@ type sitePage struct {
 
 func TestHalamanSitus(t *testing.T) {
 	admin := superadmin(t)
-	require.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 18, "isi bawaan: 2 halaman x 9 bahasa")
+	require.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 20, "isi bawaan: About Us dan Privacy x 9 bahasa, Contact Us en dan id")
 	assert.Equal(t, "ar", get[sitePage](t, "/pages/privacy?locale=ar", "").Locale)
 	assert.Equal(t, "en", get[sitePage](t, "/pages/privacy?locale=es", "").Locale, "bahasa yang belum ada memakai versi Inggris")
 
@@ -40,5 +40,5 @@ func TestHalamanSitus(t *testing.T) {
 	assert.Equal(t, "Bantuan Baru", p.Title)
 	assert.Contains(t, p.HTML, "<strong>semua</strong>")
 	assert.NotEqual(t, "Bantuan Baru", get[sitePage](t, "/pages/about-us?locale=en", "").Title, "bahasa lain tidak ikut berubah")
-	assert.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 18, "halaman diperbarui, bukan ditambah")
+	assert.Len(t, get[[]sitePage](t, "/admin/pages", admin.Token), 20, "halaman diperbarui, bukan ditambah")
 }
