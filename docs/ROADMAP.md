@@ -17,16 +17,18 @@ Agar navigasi tetap bersih dan nyaman di layar mobile (`390px` / Bottom Tab Bar)
 
 ---
 
-## 2. Fase 1 — Promo & Deals (`/promo`)
+## 2. Fase 1 — Promo & Deals (`/promo`) — selesai
 
-**Tujuan:** Mendorong konversi cepat untuk slot kosong dengan memanfaatkan sistem voucher/diskon yang sudah ada di `booking-service`.
+**Tujuan:** Mendorong konversi cepat untuk slot kosong dengan memanfaatkan sistem voucher/diskon di `booking-service`.
 
-* **Fitur Utama:**
-  * Menampilkan daftar space yang memiliki voucher aktif, diskon paket, atau *last-minute deals* (slot kosong hari ini dengan harga miring).
-  * Filter cepat: `Hari Ini`, `Diskon Terbesar`, `Bundling`.
-* **Perubahan Teknis Ringan:**
-  * Backend (`booking-service` / `space-service`): Endpoint atau query param filter untuk space dengan promo/voucher publik aktif.
-  * Frontend: Halaman `/promo` dengan card bergaya `.glass-panel` dan badge potongan harga yang jelas.
+* **Yang sudah jadi:**
+  * `/promo` berisi voucher publik yang masih berlaku, dengan kartu memanjang yang digeser ke samping; tanpa search dan filter.
+  * Halaman detail `/promo/KODE`: gambar, kode, deskripsi, syarat, tanggal mulai dan berakhir.
+  * Customer menyimpan voucher lalu memakainya saat booking; harga dihitung backend.
+  * Owner dan admin mengisi gambar, deskripsi, ketentuan, dan syarat detail (beberapa jadwal hari dan jam, room, minimal jam, minimal transaksi). Kode diketik atau dibuat otomatis.
+  * Formulir voucher selebar layar di desktop, satu kolom di ponsel.
+* **Belum dibuat:** bundling, *last-minute deals* otomatis.
+* Rincian: [`roadmap/FASE-1-PROMO.md`](roadmap/FASE-1-PROMO.md).
 
 ---
 
@@ -49,6 +51,16 @@ Agar navigasi tetap bersih dan nyaman di layar mobile (`390px` / Bottom Tab Bar)
 * **Pengajuan dari Space Owner:** Space owner tidak perlu input mandiri di tahap ini—cukup **menghubungi admin** (via email/kontak di footer) jika ada acara publik di tempat mereka agar dimasukkan ke kalender event.
 
 * **Tampilan Frontend (`/events`):** Next.js menarik data event dari WordPress REST API dan menampilkannya sebagai daftar/kalender sederhana berdasarkan tanggal.
+
+* ** Tampilan & Aturan Data Frontend (`/events`):
+
+  - Next.js menarik data event dari WordPress REST API dan menampilkannya sebagai daftar/kalender sederhana berdasarkan tanggal.
+
+  - Pagination: Halaman /events wajib menggunakan pagination agar tetap ringan dan rapi saat jumlah event bertambah (mis. 9–12 event per halaman).
+
+  - Prioritas Urutan: Event yang di-pin (sticky) oleh admin selalu ditampilkan paling atas, diikuti oleh event terbaru (latest).
+
+  - Auto-Hide Event Lama (Kedaluwarsa): Event yang tanggalnya sudah terlalu lama lewat tidak lagi ditampilkan di halaman publik (di-filter di query API / arsip WordPress atau otomatis diubah statusnya agar tidak mengotori database aktif & halaman depan).
 
 ### B. Penambahan "Contact Us" di Footer
 
@@ -74,13 +86,13 @@ Karena penyedia jasa/talent **bukan Space Owner** (mereka tidak mengelola ruanga
 
 3. **Verifikasi Identitas (KYC KTP):** Talent wajib **upload KTP** (memanfaatkan alur KYC yang sudah ada di `auth-service`) untuk validasi admin sebelum listing bisa tayang.
 
-4. **Registrasi Talent (`/talent/register`):** Setelah KYC disetujui (atau status menunggu verifikasi), user mengisi profil talent, kategori jasa, kota jangkauan, dan memposting paket jasa.
+4. **Registrasi Talent (`/talent/register`):** Setelah KYC disetujui (atau status menunggu verifikasi), user mengisi profil talent, upload foto pribadi talent, kategori jasa, kota jangkauan, dan memposting paket jasa.
 
 ### B. Model "Freelance Job" (Paket Harga Tetap — Tanpa Nego Rumit)
 
 Untuk menghindari negosiasi harga yang membingungkan di chat maupun kerumitan escrow di tahap awal:
 
-* **Listing Paket Harga Tetap:** Talent memposting kartu jasa/paket dengan harga & cakupan jelas (mis. *Paket Foto Studio 2 Jam — Rp750.000*, *Sound Engineer Full Day — Rp1.200.000*).
+* **Listing Paket Harga Tetap:** Talent memposting kartu jasa/paket dengan harga & cakupan jelas (mis. *Paket Foto Studio 2 Jam — Rp750.000*, *Sound Engineer Full Day — Rp1.200.000*), model foto, gym trainer, dsbnya.
 
 * **Booking Request Sederhana:** Customer memilih tanggal, durasi, lokasi space (opsional terhubung ke booking studio aktif), lalu klik **Ajukan Job / Pesan**.
 
@@ -117,6 +129,6 @@ Untuk menghindari negosiasi harga yang membingungkan di chat maupun kerumitan es
 ## 5. Urutan Eksekusi yang Disarankan
 
 1. **Selesaikan P0 & P1 `BACKLOGS.MD`** terlebih dahulu (`SEC-03`, `OPS-01`, `OPS-02`, `AUTH-*`, `PAY-01`, dan `UX-14` PWA).
-2. **Eksekusi Fase 1 (`/promo`)** — paling cepat karena menumpang infrastruktur voucher yang ada.
+2. ~~**Eksekusi Fase 1 (`/promo`)**~~ — selesai.
 3. **Eksekusi Fase 2 (`/events`)** — fitur pembeda utama yang langsung menaikkan eksposur space partner.
 4. **Eksekusi Fase 3 (`/talent` & `/talent/dashboard`)** — mulai dari direktori portofolio & chat tanpa escrow.

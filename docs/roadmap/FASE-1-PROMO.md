@@ -1,64 +1,59 @@
 # Fase 1: Promo & Deals (`/promo`)
 
-**Tujuan:** slot kosong lebih cepat terisi dengan menampilkan diskon yang sudah ada.
+**Status: selesai** (31 Des 2026). Dokumen ini mencatat apa yang dibangun.
 
-## Kondisi sekarang
-- Tabel `vouchers` di `booking-service` sudah punya persen diskon, batas potongan, minimum transaksi, kuota, masa berlaku, mata uang, dan `space_id`.
-- Voucher owner berlaku di satu space atau semua space miliknya. Voucher admin hanya berlaku di space milik owner yang mengaktifkannya.
-- **Belum ada penanda voucher publik.** Kode voucher sekarang hanya diketahui orang yang diberi tahu, jadi tidak boleh langsung ditampilkan.
-- **Belum ada paket bundling** dan belum ada harga khusus per jam.
+**Tujuan:** slot kosong lebih cepat terisi dengan menampilkan diskon dari voucher yang sudah ada.
 
-## Ralat saat dikerjakan (30 Des 2026)
-Yang berlaku, menggantikan bagian di bawah kalau bertentangan:
-- Tanpa filter dan tanpa search (`PROMO-04` dibatalkan). Kartu mendatar dalam baris yang digeser ke samping.
-- Ada halaman detail `/promo/KODE`; gambar, deskripsi, dan ketentuan diisi di formulir voucher.
-- Customer bisa menyimpan voucher publik dan memilihnya saat booking.
-- Kode bisa diketik (dicek sudah dipakai atau belum) atau dibuat otomatis.
-- Syarat pemakaian: beberapa jadwal (hari dan jam sampai menit), room, minimal jam, dan minimal transaksi. Syarat ini juga diperiksa saat jadwal ulang.
-- Belum di-cache di Redis; daftar promo diambil langsung dari database.
+## Yang dibangun
 
-## Ruang lingkup
-| Masuk | Tidak masuk |
+### Halaman
+| Rute | Isi |
 | :-- | :-- |
-| Halaman `/promo` berisi space dengan voucher publik yang masih berlaku | Bundling atau paket |
-| Filter `Diskon Terbesar` dan `Hari Ini` | Harga dinamis per jam |
-| Owner dan admin memilih voucher mana yang publik | Notifikasi atau email promo |
-| Kode voucher bisa disalin dan terisi otomatis saat booking | |
+| `/promo` | Voucher publik yang masih berlaku, dipisah "Dari LockinSpace" dan "Dari space owner". Voucher tersimpan milik customer tampil di atasnya. Kalau tidak ada, tertulis tidak ada. |
+| `/promo/KODE` | Detail: gambar, kode (salin dan simpan), deskripsi, syarat pemakaian, ketentuan, tanggal mulai dan berakhir, daftar space. |
 
-## Keputusan
-- **P1. Bundling.** *Usulan:* ditunda. Ini fitur harga baru (paket, perhitungan, komisi, refund), bukan tampilan voucher. Filternya tidak ditampilkan dulu.
-- **P2. Arti "Hari Ini".** *Usulan:* space berpromo yang masih punya slot kosong hari ini menurut zona waktu space. Tidak ada diskon tambahan khusus last-minute.
-- **P3. Voucher lama.** *Usulan:* semuanya tetap privat; pemiliknya yang menyalakan "Tampilkan di halaman Promo".
+### Layout
+- Kartu memanjang ke samping (gambar di kiri), dalam baris yang digeser. Di ponsel satu kartu hampir selebar layar.
+- Formulir voucher (owner dan admin): mulai lebar 1024px selebar layar dalam tiga kolom (isian utama, syarat, halaman Promo); di ponsel satu kolom yang digulir.
+- Navigasi: `Promo` di navbar desktop dan tab bar ponsel.
 
-## Rancangan
-**Data:** `vouchers.is_public boolean NOT NULL DEFAULT false`.
+### Voucher
+- **Publik itu pilihan.** Voucher lama tetap privat sampai "Tampilkan di halaman Promo" dicentang.
+- **Gambar** opsional; tanpa gambar dipakai foto space.
+- **Kode** bisa diketik (dicek sudah dipakai atau belum) atau dibuat otomatis.
+- **Disimpan customer**, lalu dipilih atau diketik saat booking; harga langsung terpotong. Harga selalu dihitung backend.
+- **Syarat pemakaian:**
+  - sampai 14 jadwal, tiap jadwal berisi hari dan jam sampai menit (contoh: Rabu 09.00–13.00), menurut zona waktu space;
+  - room tertentu, minimal jam per booking, minimal transaksi;
+  - diperiksa saat booking dan saat jadwal ulang.
 
-**API** (`booking-service`, lewat gateway):
-- `GET /api/v1/promos?sort=discount&today=true&currency=IDR&page=1`, tanpa login, dengan rate limit.
-- Hasil: space (judul, slug, foto, kota, harga mulai) beserta voucher terbaiknya (kode, persen, batas, minimum, berakhir).
-- Hanya voucher `is_public`, aktif, dalam masa berlaku, kuota belum habis, dan space-nya tayang serta owner-nya aktif.
-- Data space diambil dari `space-service` lewat endpoint internal untuk banyak ID sekaligus.
-- Di-cache di Redis, dibuang saat voucher atau space berubah.
+### Aturan keamanan
+- Voucher publik dari admin wajib punya kuota dan tanggal berakhir.
+- Nama, deskripsi, dan ketentuan voucher owner tidak boleh berisi nomor telepon, email, atau link chat.
 
-**Frontend:**
-- `/promo`: kartu `.glass-panel` dengan badge potongan; keadaan kosong yang jelas.
-- Formulir voucher owner dan admin: toggle "Tampilkan di halaman Promo".
-- `/spaces/[slug]/book?voucher=KODE`: kode terisi, tetap divalidasi backend.
-- Navigasi: `Promo` di navbar desktop dan tab bar ponsel (K2).
+### API (`booking-service`, lewat gateway)
+| Endpoint | Akses |
+| :-- | :-- |
+| `GET /api/v1/promos`, `GET /api/v1/promos/{kode}` | publik |
+| `GET /api/v1/vouchers/saved`, `PUT`/`DELETE /api/v1/vouchers/saved/{kode}` | customer |
+| `GET /api/v1/owner/vouchers/code`, `GET /api/v1/admin/vouchers/code` | owner, admin |
+
+```bash
+curl http://localhost:8000/api/v1/promos
+curl http://localhost:8000/api/v1/promos/AKHIRTAHUN
+```
 
 ## Task
-| ID | Isi | Selesai jika |
+| ID | Isi | Status |
 | :-- | :-- | :-- |
-| PROMO-01 | Kolom `is_public` dan toggle di formulir voucher | voucher lama tetap privat; owner tidak bisa mengubah voucher orang lain |
-| PROMO-02 | `GET /promos` | voucher privat, kedaluwarsa, habis, atau milik space nonaktif tidak pernah muncul (ada test) |
-| PROMO-03 | Halaman `/promo` dan kode terisi otomatis | bisa dari kartu promo sampai halaman bayar dengan diskon yang benar |
-| PROMO-04 | Filter `Hari Ini` | space yang hari ini penuh, tutup, atau diblokir tidak muncul |
-| PROMO-05 | Navigasi, sitemap, seed contoh | tab bar sesuai K2; data simulasi punya minimal 3 promo |
+| PROMO-01 | Voucher publik dan isian halaman Promo | selesai |
+| PROMO-02 | `GET /promos` | selesai |
+| PROMO-03 | Halaman `/promo`, detail, voucher di halaman booking | selesai |
+| PROMO-04 | Filter `Hari Ini` dan `Diskon Terbesar` | dibatalkan (tanpa search dan filter) |
+| PROMO-05 | Navigasi, sitemap, data contoh | selesai |
 
-## Risiko
-- Voucher admin memotong pendapatan platform. Sebelum dipublikasikan, pastikan `usage_limit` dan masa berlakunya diisi; formulir akan mewajibkan keduanya untuk voucher admin yang publik.
-
-## Contoh uji
-```bash
-curl "http://localhost:8000/api/v1/promos?sort=discount&today=true"
-```
+## Belum dibuat
+- **Bundling atau paket.** Itu fitur harga baru (perhitungan, komisi, refund).
+- **Last-minute deals** otomatis untuk slot kosong hari ini.
+- **Cache Redis**; daftar promo diambil langsung dari database.
+- Voucher tidak bisa ditambahkan setelah tagihan dibuat, supaya tidak terjadi bayar dobel.

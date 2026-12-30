@@ -1,57 +1,96 @@
-# Fase 3: Jasa & Talent (`/talent`)
+# Fase 3: Jasa & Talent (`/talent`) dengan model Freelance Job
 
-**Tujuan:** direktori EO, fotografer, videografer, sound engineer, dan MC yang bisa dihubungi penyewa space. Tahap ini tanpa pembayaran dan tanpa jadwal.
+**Tujuan:** direktori dan permintaan job untuk jasa kreatif (EO, fotografer, videografer, sound engineer, MC/moderator, model foto, gym trainer, dan lainnya), bisa dikaitkan dengan space yang dipesan. Belum ada pembayaran di platform.
 
 ## Kondisi sekarang
-- Satu akun sudah bisa merangkap space owner lewat penanda `is_spaceowner`.
-- Chat terikat pada space: `conversations` mewajibkan `space_id` dan unik per (space, customer, owner). Chat talent butuh perubahan di sini.
-- Chat menolak nomor telepon, email, dan link chat.
+- Akun customer sudah punya email dan nomor telepon beserta status verifikasinya.
+- KYC KTP sudah ada di `auth-service`.
+- Chat terikat pada space: `conversations` mewajibkan `space_id`. Chat talent butuh perubahan di sini.
 
 ## Ruang lingkup
 | Masuk | Tidak masuk |
 | :-- | :-- |
-| Daftar jadi talent dengan akun yang sama | Escrow, pembayaran, komisi |
-| Profil, portofolio, rate card "mulai dari" | Kalender jadwal |
-| Direktori dan filter | Rating dan ulasan talent |
-| Chat di dalam platform | Kontrak atau penawaran otomatis |
-| Status `Tersedia` / `Penuh` | |
+| Daftar talent dengan akun customer yang sama | Escrow, pembayaran, komisi |
+| Profil, foto pribadi, portofolio, paket harga tetap | Nego harga di dalam platform |
+| Job request: ajukan, terima, tolak, selesai | Kalender jadwal per jam |
+| Chat, telepon/WhatsApp, dan email | Rating dan ulasan |
+| Status `Tersedia` / `Penuh` | Langganan berbayar (tahap ramai) |
+
+## Alur
+1. Login sebagai customer, buka `/talent/register`.
+2. Cek email dan nomor telepon sudah terverifikasi.
+3. Upload KTP (KYC yang sudah ada).
+4. Isi profil, **foto pribadi**, kategori, kota jangkauan, dan paket pertama. Boleh diisi selagi KYC menunggu.
+5. Profil tayang setelah KYC disetujui dan admin menyetujui profil.
+6. Customer memilih paket, tanggal, durasi, lokasi (opsional dari booking aktifnya), lalu **Ajukan Job**.
+7. Talent **Terima** atau **Tolak**, lalu menandai **Selesai**.
+
+Status job: `REQUESTED` → `CONFIRMED` → `COMPLETED`, atau `REQUESTED` → `REJECTED`.
 
 ## Keputusan
-- **T1. Role atau penanda.** *Usulan:* penanda `is_talent`, bukan role baru. Customer dan owner bisa jadi talent tanpa akun kedua, dan aturan role yang ada tidak berubah.
-- **T2. Verifikasi.** *Usulan:* wajib KYC (sudah ada) sebelum profil tayang, lalu dimoderasi admin sekali. Orang akan menemui talent secara langsung.
-- **T3. Kontak.** *Usulan:* hanya lewat chat LockinSpace (K3). Link portofolio ke domain yang diizinkan (misalnya Instagram, YouTube) boleh ditampilkan. Perlu disadari: tanpa pembayaran di platform, kesepakatan tetap bisa pindah keluar, jadi fase ini belum menghasilkan pendapatan.
-- **T4. Letak di navigasi.** Sesuai roadmap: sub-tab `Spaces | Talent & EO` di `/explore`, plus link `Jasa / Talent` di navbar desktop. Tidak menambah tab bawah.
+- **T1. Role atau penanda.** *Usulan:* penanda `is_talent`, bukan role baru.
+- **T2. Kapan kontak terlihat.** Roadmap menyebut "setelah job diajukan/dikonfirmasi". *Usulan:* nomor dan email muncul ke kedua pihak setelah **CONFIRMED**; sebelum itu hanya chat. Ini mencegah nomor talent dikumpulkan lewat permintaan asal-asalan.
+- **T3. Pembatalan.** Roadmap belum mengaturnya. *Usulan:* tambah `CANCELLED`, boleh oleh customer atau talent sebelum tanggal job.
+- **T4. Kuota gratis.** *Usulan:* maksimal 3 paket aktif per akun.
+- **T5. Teks profil.** *Usulan:* nomor, email, dan link chat tetap ditolak di bio dan paket; kontak hanya keluar lewat T2. Link portofolio ke domain yang diizinkan (Instagram, YouTube) boleh.
 
 ## Rancangan
-**Data** (`auth_db`, dekat akun, chat, dan KYC):
+
+### Data (`auth_db`, dekat akun, KYC, chat, dan notifikasi)
 - `users.is_talent`
-- `talent_profiles`: `user_id`, `slug`, `headline`, `bio`, `categories`, `cities`, `price_from`, `currency`, `availability`, `status` (`DRAFT`, `PENDING`, `PUBLISHED`, `REJECTED`, `HIDDEN`)
+- `talent_profiles`: `user_id`, `slug`, `headline`, `bio`, `photo_url`, `categories`, `cities`, `availability` (`AVAILABLE`, `FULL`), `status` (`DRAFT`, `PENDING`, `PUBLISHED`, `REJECTED`, `HIDDEN`)
 - `talent_portfolio`: `profile_id`, `media_url`, `media_type`, `caption`, `position`
-- `conversations`: tambah jenis (`space` atau `talent`); `space_id` boleh kosong untuk jenis `talent`, dengan CHECK dan indeks unik sendiri
+- `talent_packages`: `profile_id`, `title`, `description`, `price`, `currency`, `duration_hours`, `is_active`
+- `talent_jobs`: `package_id`, `customer_id`, `title` dan `price` (disalin saat diajukan), `job_date`, `duration_hours`, `location`, `booking_id` (opsional), `note`, `status`, `rejection_reason`
+- `conversations`: tambah jenis (`space` atau `talent`); `space_id` boleh kosong untuk `talent`, dengan CHECK dan indeks unik sendiri
 
-**API:**
-- `GET /api/v1/talents`, `GET /api/v1/talents/{slug}` (publik)
-- `POST /api/v1/talent/register`, `GET|PUT /api/v1/talent/me`
-- `POST /api/v1/talent/me/portfolio`, `PATCH /api/v1/talent/me/availability`
-- `POST /api/v1/talents/{slug}/conversations` (wajib login)
-- `PATCH /api/v1/admin/talents/{id}/status`
+Harga job diambil backend dari paket, bukan dari client. `booking_id` hanya diterima kalau milik customer itu.
 
-**Frontend:** `/talent`, `/talent/[slug]`, `/talent/register`, `/talent/dashboard` (profil, portofolio, status, pesan). Dashboard memakai kerangka yang sama dengan area owner tetapi menunya sendiri.
+### API
+| Endpoint | Akses |
+| :-- | :-- |
+| `GET /api/v1/talents`, `GET /api/v1/talents/{slug}` | publik |
+| `GET`/`PUT /api/v1/talent/me`, `.../portfolio`, `.../packages`, `PATCH .../availability` | talent |
+| `POST /api/v1/talents/{slug}/jobs`, `GET /api/v1/jobs`, `PATCH /api/v1/jobs/{id}/cancel` | customer |
+| `GET /api/v1/talent/me/jobs`, `PATCH /api/v1/talent/me/jobs/{id}/status` | talent |
+| `POST /api/v1/talents/{slug}/conversations` | wajib login |
+| `PATCH /api/v1/admin/talents/{id}/status` | admin |
+
+### Halaman
+| Rute | Isi |
+| :-- | :-- |
+| `/talent` | Direktori: filter kategori, kota, rentang harga; pagination |
+| `/talent/[slug]` | Foto, profil, portofolio, paket, tombol **Ajukan Job** dan **Hubungi** |
+| `/talent/register` | Pendaftaran bertahap |
+| `/talent/dashboard` | Profil, portofolio, paket dan ketersediaan, Job Request, Lead & Chat |
+
+### Layout
+| Bagian | Desktop | Ponsel (390px) |
+| :-- | :-- | :-- |
+| Masuk ke direktori | link `Jasa / Talent` di navbar; sub-tab `Spaces \| Talent & EO` di `/explore` | sub-tab di Jelajah; tidak menambah tab bawah |
+| Kartu talent | foto di kiri, nama, kategori, kota, harga mulai; 2–3 kolom | 1 kolom |
+| Profil | foto dan portofolio di kiri, paket menempel di kanan | ditumpuk; tombol Ajukan menempel di bawah |
+| Formulir profil dan paket | selebar layar, beberapa kolom, tanpa scroll | satu kolom yang digulir |
+| Job Request | daftar, bukan kartu, dengan tombol Terima/Tolak/Selesai | baris yang ditumpuk |
 
 ## Task
 | ID | Isi | Selesai jika |
 | :-- | :-- | :-- |
-| TALENT-01 | Penanda, profil, onboarding | akun lama tidak terpengaruh; kontak di teks profil ditolak |
-| TALENT-02 | Portofolio | hanya pemilik yang bisa mengubah (ada test) |
-| TALENT-03 | Moderasi admin dan syarat KYC | profil belum disetujui tidak bisa dibaca publik |
-| TALENT-04 | Direktori dan halaman profil | filter kategori, kota, harga jalan di 390px |
-| TALENT-05 | Chat talent | chat space yang lama tetap jalan, dan migrasinya aman pada data yang sudah ada |
-| TALENT-06 | Dashboard, navigasi, sitemap, seed | talent tanpa space tidak melihat menu owner |
-| TALENT-07 | Hapus akun dan arsip | menghapus akun ikut menurunkan profil dan portofolio |
+| TALENT-01 | Penanda, profil, foto, pendaftaran dengan syarat kontak dan KYC | akun lama tidak terpengaruh; profil belum disetujui tidak bisa dibaca publik |
+| TALENT-02 | Portofolio dan paket harga tetap | hanya pemilik yang bisa mengubah; kuota paket ditegakkan |
+| TALENT-03 | Direktori, halaman profil, sub-tab Jelajah, moderasi admin | filter jalan di 390px dan desktop |
+| TALENT-04 | Job request dan notifikasi | hanya pihak terkait yang bisa membaca; kontak muncul sesuai T2 (ada test) |
+| TALENT-05 | Chat talent | chat space lama tetap jalan; migrasi diuji pada database berisi |
+| TALENT-06 | Dashboard talent | talent tanpa space tidak melihat menu owner |
+| TALENT-07 | Hapus akun dan arsip | profil, portofolio, dan paket ikut turun; job berjalan dibatalkan |
+
+## Tahap ramai (belum dikerjakan)
+Langganan bulanan untuk kuota paket lebih banyak, badge **Verified / Featured**, dan prioritas urutan di `/talent`.
 
 ## Risiko
-- Perubahan `conversations` menyentuh data chat yang sudah ada. Migrasi diuji dengan database berisi, bukan hanya database kosong.
-- Fase ini paling besar. Kalau mau lebih kecil, rilis TALENT-01 sampai 04 dulu dan chat menyusul.
+- Tanpa pembayaran di platform, LockinSpace tidak bisa menengahi sengketa dan belum mendapat pendapatan. Halaman job perlu mengatakan bahwa pembayaran diurus langsung.
+- Foto pribadi dan nomor telepon adalah data pribadi: kebijakan privasi perlu diperbarui.
+- Perubahan `conversations` menyentuh chat yang sudah ada. Kalau mau lebih kecil, rilis TALENT-01 sampai 04 dulu.
 
 ## Contoh uji
 ```bash
