@@ -27,7 +27,12 @@ func (r *Bookings) MarkRefundCredited(ctx context.Context, cancellationID string
 }
 
 // VoidedCandidates adalah booking saldo yang batal tanpa pernah lunas, yang saldonya belum dipastikan.
+// Booking saldo yang masih menunggu setelah dua menit berarti prosesnya terputus di tengah jalan, jadi dibatalkan dulu di sini.
 func (r *Bookings) VoidedCandidates(ctx context.Context) ([]string, error) {
+	if _, err := r.pool.Exec(ctx, `UPDATE bookings SET status = 'CANCELLED', idempotency_key = NULL
+		WHERE payment_method = 'balance' AND status = 'PENDING_PAYMENT' AND created_at < now() - interval '2 minutes'`); err != nil {
+		return nil, err
+	}
 	rows, err := r.pool.Query(ctx, `SELECT id::text FROM bookings
 		WHERE payment_method = 'balance' AND status = 'CANCELLED' AND paid_at IS NULL AND balance_voided_at IS NULL
 		ORDER BY created_at LIMIT 100`)

@@ -11,6 +11,7 @@ import (
 
 var (
 	ErrInsufficient = errors.New("saldo tidak cukup")
+	ErrKeyReused    = errors.New("kunci permintaan sudah dipakai untuk penarikan lain")
 	ErrVoided       = errors.New("pembayaran booking ini sudah dibatalkan")
 	ErrLimit        = errors.New("melewati batas saldo")
 	ErrMove         = errors.New("status penarikan tidak bisa diubah ke situ")
@@ -182,7 +183,17 @@ func (r *Users) CreateWithdrawal(ctx context.Context, w models.Withdrawal, key s
 		tag, err := tx.Exec(ctx, `INSERT INTO withdrawals (user_id, currency, amount, fee, bank_name, account_number, account_holder, idempotency_key)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (user_id, idempotency_key) DO NOTHING`,
 			w.UserID, w.Currency, w.Amount, w.Fee, w.BankName, w.AccountNumber, w.AccountHolder, key)
-		if err != nil || tag.RowsAffected() == 0 {
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			// Permintaan ulang hanya dianggap berhasil kalau isinya sama.
+			var same bool
+			err = tx.QueryRow(ctx, `SELECT amount = $3 AND currency = $4 FROM withdrawals WHERE user_id = $1 AND idempotency_key = $2`,
+				w.UserID, key, w.Amount, w.Currency).Scan(&same)
+			if err == nil && !same {
+				err = ErrKeyReused
+			}
 			return err
 		}
 		after, err := takeBalance(ctx, tx, w.UserID, w.Currency, w.Amount)
