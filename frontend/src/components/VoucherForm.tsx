@@ -93,47 +93,51 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
   }
 
   return (
-    <Modal title={t(voucher ? "vouchers.editTitle" : "vouchers.add")} onClose={onClose}>
-      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-        <p className={`rounded-2xl p-4 sm:col-span-2 ${spaces ? "bg-amber-500/15 text-amber-900 dark:text-amber-200" : "bg-zinc-900/[0.05] dark:bg-white/10"}`}>
+    <Modal title={t(voucher ? "vouchers.editTitle" : "vouchers.add")} onClose={onClose} wide>
+      <form
+        onSubmit={submit}
+        className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-6 lg:gap-y-3 lg:[&_.field]:gap-1 lg:[&_.glass-input]:px-3 lg:[&_.glass-input]:py-2"
+      >
+        <p className={`rounded-2xl p-4 lg:col-span-2 lg:row-start-2 lg:self-end lg:py-2 ${spaces ? "bg-amber-500/15 text-amber-900 dark:text-amber-200" : "bg-zinc-900/[0.05] dark:bg-white/10"}`}>
           {t(spaces ? "vouchers.ownerNote" : "vouchers.adminNote")}
         </p>
-        <div className="grid content-start gap-1.5">
-          <label className="field">
-            {t("vouchers.code")}
-            <input
-              name="code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              onBlur={() => {
-                const value = code.trim().toUpperCase();
-                if (value.length >= 3 && value !== voucher?.code) checkCode(value);
-              }}
-              required
-              minLength={3}
-              maxLength={32}
-              pattern="[A-Za-z0-9_\-]+"
-              title={t("vouchers.codeHint")}
-              dir="ltr"
-              autoComplete="off"
-              spellCheck={false}
-              aria-invalid={status?.available === false}
-              className="glass-input uppercase"
-            />
-            <span className="field-hint">{t("vouchers.codeHint")}</span>
-          </label>
-          <button type="button" className="btn-quiet min-h-11 w-fit gap-2 px-4" onClick={() => checkCode("")}>
-            <Sparkles className="size-5" strokeWidth={1.5} aria-hidden />
-            {t("vouchers.generate")}
-          </button>
-          <p role="status" className={`text-sm font-semibold ${status?.available === false ? "text-rose-700 dark:text-rose-300" : "text-emerald-800 dark:text-emerald-300"}`}>
-            {status && t(status.available ? "vouchers.codeFree" : "vouchers.codeTaken")}
+        <div className="grid content-start gap-4 sm:grid-cols-2 lg:gap-3">
+        <div className="grid content-start gap-1 sm:col-span-2">
+          <div className="flex items-end gap-2">
+            <label className="field min-w-0 flex-1">
+              {t("vouchers.code")}
+              <input
+                name="code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                onBlur={() => {
+                  const value = code.trim().toUpperCase();
+                  if (value.length >= 3 && value !== voucher?.code) checkCode(value);
+                }}
+                required
+                minLength={3}
+                maxLength={32}
+                pattern="[A-Za-z0-9_\-]+"
+                title={t("vouchers.codeHint")}
+                dir="ltr"
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={status?.available === false}
+                className="glass-input uppercase"
+              />
+            </label>
+            <button type="button" className="btn-quiet min-h-11 shrink-0 gap-2 px-4" onClick={() => checkCode("")}>
+              <Sparkles className="size-5" strokeWidth={1.5} aria-hidden />
+              {t("vouchers.generate")}
+            </button>
+          </div>
+          <p role="status" className={`text-sm ${!status ? "text-zinc-600 dark:text-zinc-300" : status.available ? "font-semibold text-emerald-800 dark:text-emerald-300" : "font-semibold text-rose-700 dark:text-rose-300"}`}>
+            {t(!status ? "vouchers.codeHint" : status.available ? "vouchers.codeFree" : "vouchers.codeTaken")}
           </p>
         </div>
-        <label className="field">
+        <label className="field sm:col-span-2">
           {t("vouchers.name")}
           <input name="name" defaultValue={voucher?.name} required maxLength={120} dir="auto" className="glass-input" />
-          <span className="field-hint">{t("vouchers.nameHint")}</span>
         </label>
         <label className="field">
           {t("vouchers.percent")}
@@ -164,38 +168,37 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
         )}
         <label className="field">
           {t("vouchers.max", { symbol: SYMBOL[currency] })}
-          <input name="max_discount_amount" type="number" defaultValue={voucher?.max_discount_amount ?? ""} min={1} className="glass-input" />
-          <span className="field-hint">{t("vouchers.noLimit")}</span>
+          <input name="max_discount_amount" type="number" placeholder={t("vouchers.unlimited")} defaultValue={voucher?.max_discount_amount ?? ""} min={1} className="glass-input" />
         </label>
         <label className="field">
           {t("vouchers.min", { symbol: SYMBOL[currency] })}
-          <input name="min_transaction" type="number" defaultValue={voucher?.min_transaction || ""} min={0} className="glass-input" />
-          <span className="field-hint">{t("vouchers.noLimit")}</span>
+          <input name="min_transaction" type="number" placeholder={t("vouchers.unlimited")} defaultValue={voucher?.min_transaction || ""} min={0} className="glass-input" />
         </label>
-        <label className="field">
-          {t("vouchers.quota")}
-          <input name="usage_limit" type="number" defaultValue={voucher?.usage_limit ?? ""} min={1} max={2_000_000_000} className="glass-input" />
-          <span className="field-hint">{t("vouchers.noLimit")}</span>
-        </label>
-        <label className="field sm:col-start-1">
+        <label className="field min-w-0 lg:col-span-2 xl:col-span-1">
           {t("vouchers.startsAt")}
           <input name="starts_at" type="datetime-local" defaultValue={toInput(voucher?.starts_at)} className="glass-input" />
         </label>
-        <label className="field">
+        <label className="field min-w-0 lg:col-span-2 xl:col-span-1">
           {t("vouchers.endsAt")}
           <input name="ends_at" type="datetime-local" defaultValue={toInput(voucher?.ends_at)} className="glass-input" />
         </label>
         <p className="text-sm text-zinc-600 sm:col-span-2 dark:text-zinc-300">{t("vouchers.timeHint")}</p>
-        {/* key: ganti space berarti daftar room-nya lain. */}
-        <VoucherRuleFields key={spaceId} voucher={voucher} rooms={spaces?.find((s) => s.id === spaceId)?.rooms ?? []} />
-        <Check name="is_active" label={t("vouchers.activate")} on={voucher?.is_active ?? true} />
-        <fieldset className="grid gap-4 sm:grid-cols-2 border-t border-zinc-900/10 pt-4 sm:col-span-2 dark:border-white/10 sm:[&>*:not(legend)]:col-span-2">
+        </div>
+        <VoucherRuleFields voucher={voucher} rooms={spaces?.find((s) => s.id === spaceId)?.rooms ?? []}>
+        <label className="field">
+          {t("vouchers.quota")}
+          <input name="usage_limit" type="number" placeholder={t("vouchers.unlimited")} defaultValue={voucher?.usage_limit ?? ""} min={1} max={2_000_000_000} className="glass-input" />
+        </label>
+        </VoucherRuleFields>
+        <div className="grid content-start gap-4 border-t border-zinc-900/10 pt-4 lg:gap-3 lg:border-t-0 lg:border-s lg:ps-6 lg:pt-0 dark:border-white/10">
+          <Check name="is_active" label={t("vouchers.activate")} on={voucher?.is_active ?? true} />
+        <fieldset className="grid content-start gap-4 lg:gap-3">
           <legend className="pe-2 font-semibold">{t("vouchers.promoTitle")}</legend>
           <Check name="is_public" label={t("vouchers.isPublic")} on={voucher?.is_public ?? false} />
           <p className="text-sm text-zinc-600 dark:text-zinc-300">{t(spaces ? "vouchers.publicHint" : "vouchers.publicAdminHint")}</p>
           {image && (
             <div className="grid gap-2">
-              <img src={image} alt="" className="aspect-[3/1] w-full rounded-2xl object-cover" />
+              <img src={image} alt="" className="aspect-[3/1] w-full rounded-2xl object-cover lg:aspect-auto lg:h-20" />
               <button
                 type="button"
                 className="btn-quiet w-fit px-4"
@@ -211,14 +214,15 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
           <MediaPicker label={t("vouchers.image")} hint={t("vouchers.imageHint")} accept="image/jpeg,image/png,image/webp" uploads={uploads} />
           <label className="field">
             {t("vouchers.description")}
-            <textarea name="description" defaultValue={voucher?.description} maxLength={1000} rows={3} dir="auto" className="glass-input" />
+            <textarea name="description" defaultValue={voucher?.description} maxLength={1000} rows={2} dir="auto" className="glass-input" />
           </label>
           <label className="field">
             {t("vouchers.terms")}
-            <textarea name="terms" defaultValue={voucher?.terms} maxLength={1000} rows={3} dir="auto" className="glass-input" />
+            <textarea name="terms" defaultValue={voucher?.terms} maxLength={1000} rows={2} dir="auto" className="glass-input" />
           </label>
         </fieldset>
-        <div className="grid gap-4 sm:col-span-2">
+        </div>
+        <div className="grid gap-3 lg:col-start-3 lg:row-start-2 lg:self-end">
           <FormError error={error} />
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" className="btn-quiet px-6 py-3" onClick={onClose}>
