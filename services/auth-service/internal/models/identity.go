@@ -108,6 +108,10 @@ type KYCInput struct {
 	// Hanya dibutuhkan kalau akunnya belum punya nomor telepon.
 	Phone        string   `json:"phone" binding:"max=100"`
 	IDNumber     string   `json:"id_number" binding:"max=64"`
+	// Sesuai dokumen; boleh terisi otomatis dari OCR lalu dikoreksi. Nama yang diisi menggantikan nama asli akun.
+	FullName     string   `json:"full_name" binding:"max=500"`
+	Address      string     `json:"address" binding:"max=1000"`
+	Details      KTPDetails `json:"details"`
 	IDDocument   string   `json:"id_document" binding:"max=200"`
 	SelfieWithID string   `json:"selfie_with_id" binding:"max=200"`
 	Photo360     []string `json:"photo_360" binding:"max=10,dive,max=200"`
@@ -117,6 +121,15 @@ func (in *KYCInput) Normalize() []string {
 	var errs []string
 	in.Phone = strings.TrimSpace(in.Phone)
 	in.IDNumber = strings.ToUpper(strings.TrimSpace(in.IDNumber))
+	in.FullName = strings.TrimSpace(in.FullName)
+	in.Address = strings.TrimSpace(in.Address)
+	if in.FullName != "" && !validName(in.FullName) {
+		errs = append(errs, "Nama harus 2 sampai 100 karakter")
+	}
+	if utf8.RuneCountInString(in.Address) > maxAddress {
+		errs = append(errs, "Alamat maksimal 500 karakter")
+	}
+	errs = append(errs, in.Details.normalize()...)
 	if problem := checkIDNumber(in.Country, in.DocumentType, in.IDNumber); problem != "" {
 		errs = append(errs, problem)
 	}
@@ -146,6 +159,9 @@ type KYC struct {
 	Country         string     `json:"country"`
 	DocumentType    string     `json:"document_type"`
 	IDNumber        string     `json:"id_number"`
+	FullName        string     `json:"full_name"`
+	Address         string     `json:"address"`
+	Details         KTPDetails `json:"details"`
 	IDDocumentURL   string     `json:"id_document_url"`
 	SelfieWithIDURL string     `json:"selfie_with_id_url"`
 	Photo360URL     []string   `json:"photo_360_url"`
@@ -220,4 +236,73 @@ func maskNumber(s string) string {
 		return s
 	}
 	return strings.Repeat("•", len(s)-4) + s[len(s)-4:]
+}
+
+const maxAddress = 500
+
+// KTPDetails adalah isi KTP di luar NIK, nama, dan alamat jalan. Semuanya opsional. Agama dan golongan darah sengaja tidak disimpan.
+type KTPDetails struct {
+	BirthPlace    string `json:"birth_place,omitempty" binding:"max=200"`
+	BirthDate     string `json:"birth_date,omitempty" binding:"max=10"` // YYYY-MM-DD
+	Gender        string `json:"gender,omitempty" binding:"max=1"`      // M atau F
+	RTRW          string `json:"rt_rw,omitempty" binding:"max=200"`
+	Village       string `json:"village,omitempty" binding:"max=200"`
+	District      string `json:"district,omitempty" binding:"max=200"`
+	City          string `json:"city,omitempty" binding:"max=200"`
+	Province      string `json:"province,omitempty" binding:"max=200"`
+	MaritalStatus string `json:"marital_status,omitempty" binding:"max=200"`
+	Occupation    string `json:"occupation,omitempty" binding:"max=200"`
+}
+
+const maxDetail = 100
+
+func (d *KTPDetails) texts() []*string {
+	return []*string{&d.BirthPlace, &d.BirthDate, &d.Gender, &d.RTRW, &d.Village, &d.District, &d.City, &d.Province, &d.MaritalStatus, &d.Occupation}
+}
+
+func (d *KTPDetails) normalize() (errs []string) {
+	for _, v := range d.texts() {
+		if *v = strings.TrimSpace(*v); utf8.RuneCountInString(*v) > maxDetail {
+			return []string{"Isian data KTP maksimal 100 karakter"}
+		}
+	}
+	if d.BirthDate != "" {
+		if born, err := time.Parse(time.DateOnly, d.BirthDate); err != nil || born.After(time.Now()) || born.Year() < 1900 {
+			errs = append(errs, "Tanggal lahir tidak valid")
+		}
+	}
+	if d.Gender != "" && d.Gender != "M" && d.Gender != "F" {
+		errs = append(errs, "Jenis kelamin tidak valid")
+	}
+	return errs
+}
+
+// KTPData adalah hasil bacaan OCR untuk mengisi formulir.
+type KTPData struct {
+	IDNumber string `json:"id_number"`
+	Name     string `json:"name"`
+	Address  string     `json:"address"`
+	Details  KTPDetails `json:"details"`
+}
+
+// Clean membuang isian yang tidak akan lolos pemeriksaan formulir.
+func (d KTPData) Clean() KTPData {
+	d.IDNumber, d.Name, d.Address = strings.TrimSpace(d.IDNumber), strings.TrimSpace(d.Name), strings.TrimSpace(d.Address)
+	if checkIDNumber("ID", DocKTP, d.IDNumber) != "" {
+		d.IDNumber = ""
+	}
+	if !validName(d.Name) {
+		d.Name = ""
+	}
+	if r := []rune(d.Address); len(r) > maxAddress {
+		d.Address = string(r[:maxAddress])
+	}
+	for _, v := range d.Details.texts() {
+		if r := []rune(strings.TrimSpace(*v)); len(r) > maxDetail {
+			*v = ""
+		} else {
+			*v = string(r)
+		}
+	}
+	return d
 }

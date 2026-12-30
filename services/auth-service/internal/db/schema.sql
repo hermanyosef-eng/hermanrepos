@@ -229,6 +229,11 @@ ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS document_type varchar(32)
     CHECK (document_type IN ('KTP', 'PASSPORT', 'DRIVER_LICENSE', 'PHOTO_ID', 'MY_NUMBER', 'RESIDENCE_CARD'));
 CREATE INDEX IF NOT EXISTS kyc_verifications_user_idx ON kyc_verifications (user_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS kyc_verifications_status_idx ON kyc_verifications (status, submitted_at);
+-- Nama dan alamat seperti di dokumen. Pengajuan lama kosong.
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS full_name varchar(100) NOT NULL DEFAULT '';
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS address varchar(500) NOT NULL DEFAULT '';
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS details jsonb NOT NULL DEFAULT '{}';
+
 -- Pengajuan baru hanya boleh setelah yang lama ditolak.
 CREATE UNIQUE INDEX IF NOT EXISTS kyc_verifications_one_active ON kyc_verifications (user_id) WHERE status <> 'REJECTED';
 

@@ -646,6 +646,9 @@ export interface Kyc {
   document_type: DocumentType;
   /** Untuk pemiliknya hanya empat karakter terakhir yang terbaca. */
   id_number: string;
+  full_name: string;
+  address: string;
+  details: KtpDetails;
   /** Path API yang butuh login, bukan alamat gambar publik. */
   id_document_url: string;
   selfie_with_id_url: string;
@@ -835,3 +838,15 @@ export interface BlogPost {
 
 /** Baris di daftar artikel admin; isinya tidak ikut dikirim. */
 export type BlogPostSummary = Omit<BlogPost, "content">;
+
+/** Hasil bacaan OCR KTP; kolom yang tidak terbaca kosong. */
+export interface KtpData {
+  id_number: string;
+  name: string;
+  address: string;
+  details: KtpDetails;
+}
+
+export type KtpDetails = Partial<
+  Record<"birth_place" | "birth_date" | "gender" | "rt_rw" | "village" | "district" | "city" | "province" | "marital_status" | "occupation", string>
+>;

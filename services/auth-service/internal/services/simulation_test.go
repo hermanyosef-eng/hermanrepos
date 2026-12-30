@@ -18,8 +18,9 @@ func TestSimulasiAkun(t *testing.T) {
 		assert.False(t, seen[u.Email] || seen[u.Phone], u.Email)
 		seen[u.Email], seen[u.Phone] = true, true
 		owner := u.OwnerDisplayName != "" && u.Role != models.RoleSuperadmin
-		assert.Equal(t, owner, u.KYC != nil, u.Email)
-		if owner {
+		verified := owner || u.Username == "customer1" // satu customer contoh yang sudah terverifikasi
+		assert.Equal(t, verified, u.KYC != nil, u.Email)
+		if verified {
 			assert.Equal(t, "admin@lockinspace.test", u.Reviewer)
 			assert.NotEmpty(t, u.BankCode)
 		}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { Country } from "@/lib/address";
 import { api, ApiError } from "@/lib/api";
@@ -8,7 +8,7 @@ import { numberPattern, optionLabel } from "@/lib/identityDocs";
 import { KYC_BADGE } from "@/lib/status";
 import { phoneCountry } from "@/lib/phone";
 import { countryConfig } from "@/lib/region-config";
-import type { DocumentType, Kyc, Profile } from "@/lib/types";
+import type { DocumentType, Kyc, KtpData, Profile } from "@/lib/types";
 import { MB } from "@/lib/upload";
 import { useSubmit } from "@/lib/useSubmit";
 import { useUploads } from "@/lib/useUploads";
@@ -20,6 +20,27 @@ import { useRegionConfig } from "./RegionConfig";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ANGLES = ["front", "left", "right"] as const;
+const DETAILS = ["birth_place", "birth_date", "gender", "rt_rw", "village", "district", "city", "province", "marital_status", "occupation"] as const;
+/** Hanya kolom yang terisi; tanpa satu pun, details tidak dikirim. */
+function filled(entries: [string, string][]) {
+  const kept = entries.filter(([, value]) => value);
+  return kept.length ? Object.fromEntries(kept) : undefined;
+}
+const EMPTY = {
+  id_number: "",
+  full_name: "",
+  address: "",
+  birth_place: "",
+  birth_date: "",
+  gender: "",
+  rt_rw: "",
+  village: "",
+  district: "",
+  city: "",
+  province: "",
+  marital_status: "",
+  occupation: "",
+};
 
 // Batasnya sama dengan auth-service, yang tetap memeriksa isi filenya.
 function checkPhoto(file: File): ApiError | null {
@@ -29,7 +50,7 @@ function checkPhoto(file: File): ApiError | null {
 
 interface Props {
   kyc: Kyc | null;
-  account: Pick<Profile, "registered_country" | "phone">;
+  account: Pick<Profile, "registered_country" | "phone"> & Partial<Pick<Profile, "name">>;
   onSubmitted: (kyc: Kyc) => void;
 }
 
@@ -70,6 +91,46 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
   const hint = t(format.digits ? "hintDigits" : format.min === format.max ? "hintExact" : "hintRange", { min: format.min, max: format.max });
   // Nomor dan foto dokumen sebelumnya tidak ikut terbawa ke dokumen yang lain.
   const chosen = `${country}-${type}`;
+  const [fields, setFields] = useState({ ...EMPTY, full_name: account.name ?? "" });
+  // Kolom yang sudah diketik sendiri tidak ditimpa hasil OCR.
+  const typed = useRef(new Set<keyof typeof fields>());
+  const [reading, setReading] = useState<"busy" | "filled" | "unread" | null>(null);
+  const photo = type === "KTP" ? names.document : undefined;
+
+  useEffect(() => {
+    if (!photo) return setReading(null);
+    let stale = false;
+    setReading("busy");
+    api<KtpData>("/kyc/ocr", { method: "POST", body: { file: photo } })
+      .then((data) => {
+        if (stale) return;
+        const found: Partial<Record<keyof typeof EMPTY, string>> = { ...data.details, id_number: data.id_number, full_name: data.name, address: data.address };
+        setFields((now) => {
+          const next = { ...now };
+          for (const key of Object.keys(found) as (keyof typeof EMPTY)[]) if (found[key] && !typed.current.has(key)) next[key] = found[key];
+          return next;
+        });
+        setReading(Object.values(found).some(Boolean) ? "filled" : "unread");
+      })
+      .catch(() => !stale && setReading("unread"));
+    return () => {
+      stale = true;
+    };
+  }, [photo]);
+
+  const bind = (key: keyof typeof fields) => ({
+    name: key,
+    value: fields[key],
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      typed.current.add(key);
+      setFields((now) => ({ ...now, [key]: e.target.value }));
+    },
+  });
+  // Nomor dokumen lain tidak ikut terbawa.
+  const clearNumber = () => {
+    typed.current.delete("id_number");
+    setFields((now) => ({ ...now, id_number: "" }));
+  };
   const ready = (["document", "selfie", ...ANGLES] as const).every((slot) => names[slot]);
 
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -79,7 +140,10 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
       country,
       phone: data.get("phone") ?? undefined,
       document_type: type,
-      id_number: data.get("id_number"),
+      id_number: fields.id_number,
+      full_name: fields.full_name,
+      address: fields.address || undefined,
+      details: type === "KTP" ? filled(DETAILS.map((key) => [key, fields[key]])) : undefined,
       id_document: names.document,
       selfie_with_id: names.selfie,
       photo_360: ANGLES.map((a) => names[a]),
@@ -101,6 +165,7 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
               ? undefined
               : (next) => {
                   setCountry(next);
+                  clearNumber();
                   setType(countryConfig(region, next).kyc_documents[0].type);
                 }
           }
@@ -109,7 +174,10 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
         </CountrySelect>
         <label className="field">
           {t("documentType")}
-          <select value={type} onChange={(e) => setType((documents.find((d) => d.type === e.target.value) ?? documents[0]).type)} className="glass-input">
+          <select value={type} onChange={(e) => {
+              setType((documents.find((d) => d.type === e.target.value) ?? documents[0]).type);
+              clearNumber();
+            }} className="glass-input">
             {documents.map((d) => (
               <option key={d.type} value={d.type}>
                 {t(optionLabel(country, d.type))}
@@ -119,11 +187,20 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
         </label>
       </div>
       {!account.phone && <PhoneInput label={t("phone")} country={country} required />}
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <PhotoSlot key={`document-${chosen}`} slot="document" label={t("photoOf", { document })} hint={t("documentHint")} onName={setNames} />
+        <PhotoSlot key={`selfie-${chosen}`} slot="selfie" label={t("selfieWith", { document })} hint={t("selfieHint")} onName={setNames} />
+      </div>
+      {reading && (
+        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-300">
+          {t(`ocr.${reading}`)}
+        </p>
+      )}
       <label className="field">
         {type === "KTP" ? t("nik") : t("numberOf", { document })}
         <input
           key={chosen}
-          name="id_number"
+          {...bind("id_number")}
           required
           inputMode={format.digits ? "numeric" : "text"}
           pattern={numberPattern(format)}
@@ -137,10 +214,32 @@ function Form({ account, onSubmitted }: Omit<Props, "kyc">) {
         />
         <span className="field-hint">{hint}</span>
       </label>
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        <PhotoSlot key={`document-${chosen}`} slot="document" label={t("photoOf", { document })} hint={t("documentHint")} onName={setNames} />
-        <PhotoSlot key={`selfie-${chosen}`} slot="selfie" label={t("selfieWith", { document })} hint={t("selfieHint")} onName={setNames} />
-      </div>
+      <label className="field">
+        {t("legalName")}
+        <input {...bind("full_name")} required maxLength={100} autoComplete="name" className="glass-input" />
+      </label>
+      <label className="field">
+        {t("address")}
+        <textarea {...bind("address")} rows={3} maxLength={500} className="glass-input" />
+      </label>
+      {type === "KTP" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {DETAILS.map((key) => (
+            <label key={key} className="field">
+              {t(`ktp.${key}`)}
+              {key === "gender" ? (
+                <select {...bind(key)} className="glass-input">
+                  <option value="">-</option>
+                  <option value="M">{t("ktp.male")}</option>
+                  <option value="F">{t("ktp.female")}</option>
+                </select>
+              ) : (
+                <input {...bind(key)} type={key === "birth_date" ? "date" : "text"} maxLength={100} className="glass-input" />
+              )}
+            </label>
+          ))}
+        </div>
+      )}
       <fieldset>
         <legend className="font-semibold">{t("angles")}</legend>
         <p className="mb-3 text-sm">{t("anglesHint")}</p>

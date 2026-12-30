@@ -35,12 +35,23 @@ func (r *Users) SeedSimulation(ctx context.Context, a models.SimulationAccount, 
 			// Akun simulasi dari sebelum ada username.
 			_, err = tx.Exec(ctx, `UPDATE users SET username = $2 WHERE email = $1 AND phone = $3 AND username IS NULL
 				AND NOT EXISTS (SELECT 1 FROM users WHERE username = $2)`, a.Email, a.Username, a.Phone)
+			if err != nil || a.KYC == nil {
+				return err
+			}
+			// Akun simulasi yang identitasnya baru ditambahkan ke file seed.
+			err = tx.QueryRow(ctx, `SELECT id::text FROM users u WHERE email = $1 AND phone = $2 AND deleted_at IS NULL
+				AND NOT EXISTS (SELECT 1 FROM kyc_verifications k WHERE k.user_id = u.id)`, a.Email, a.Phone).Scan(&id)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+		} else if err != nil {
 			return err
+		} else {
+			created = true
 		}
-		if err != nil {
-			return err
-		}
-		created = true
 		if a.KYC == nil {
 			return nil
 		}
@@ -59,7 +70,7 @@ func (r *Users) SeedSimulation(ctx context.Context, a models.SimulationAccount, 
 			return err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO user_bank_accounts (user_id, bank_code, account_number, account_holder_name, is_verified, is_primary)
-			VALUES ($1, $2, $3, upper($4), true, true)`, id, a.BankCode, a.AccountNumber, a.FullName)
+			SELECT $1::uuid, $2, $3, upper($4), true, true WHERE NOT EXISTS (SELECT 1 FROM user_bank_accounts WHERE user_id = $1::uuid)`, id, a.BankCode, a.AccountNumber, a.FullName)
 		return err
 	})
 	return created, err

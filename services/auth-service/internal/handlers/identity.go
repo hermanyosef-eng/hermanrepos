@@ -34,6 +34,7 @@ func IdentityRoutes(r *gin.Engine, identity *services.Identity, jwtSecret string
 	v1.POST("/kyc/files", applicant, h.uploadKYCFile)
 	v1.GET("/kyc/files/:name", login, h.kycFile)
 	v1.POST("/kyc/submit", applicant, h.submitKYC)
+	v1.POST("/kyc/ocr", applicant, h.readKTP)
 	v1.GET("/kyc/me", login, h.myKYC)
 	v1.GET("/admin/kyc", admin, h.kycQueue)
 	v1.PATCH("/admin/kyc/:id/review", admin, pathID, h.reviewKYC)
@@ -104,6 +105,19 @@ func (h *identityHandler) kycFile(c *gin.Context) {
 	c.Header("X-Content-Type-Options", "nosniff")
 	defer file.Close()
 	http.ServeContent(c.Writer, c.Request, c.Param("name"), file.Modified, file)
+}
+
+// readKTP mengisi formulir dari foto KTP yang sudah diupload.
+func (h *identityHandler) readKTP(c *gin.Context) {
+	var in struct {
+		File string `json:"file" binding:"required,max=200"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
+		return
+	}
+	data, err := h.identity.ReadKTP(c, middleware.UserID(c), in.File)
+	replyIdentity(c, http.StatusOK, "OK", data, err)
 }
 
 func (h *identityHandler) submitKYC(c *gin.Context) {
