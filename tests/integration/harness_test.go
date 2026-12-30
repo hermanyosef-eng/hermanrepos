@@ -293,7 +293,7 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 		}
 		pay, gateway := base["payment-mock-service"], base["api-gateway"]
 		common := map[string]string{
-			"HOST": "127.0.0.1", "APP_ENV": "development", "LOG_LEVEL": "info", "JWT_SECRET": jwtSecret, "RABBITMQ_URL": rabbit,
+			"HOST": "127.0.0.1", "APP_ENV": "development", "KYC_AUTO_VERIFY": "false", "LOG_LEVEL": "info", "JWT_SECRET": jwtSecret, "RABBITMQ_URL": rabbit,
 			"PAYMENT_WEBHOOK_SECRET": webhookSecret, "AUTH_SERVICE_URL": base["auth-service"], "SPACE_SERVICE_URL": base["space-service"],
 			"BOOKING_SERVICE_URL": base["booking-service"],
 			"APP_COUNTRY":         "ID", "APP_DEPLOYMENT_MODE": "global", // test-nya memakai akun dari tiga negara

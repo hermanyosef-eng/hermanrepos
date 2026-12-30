@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
+import { IdentityForm } from "@/components/IdentityForm";
 import { PasswordForm } from "@/components/PasswordForm";
 import { PhoneInput } from "@/components/PhoneInput";
 import { useCountry } from "@/components/RegionConfig";
 import { Success } from "@/components/Success";
 import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
 import { isAdmin, OFFICIAL_HOST } from "@/lib/roles";
-import type { Profile } from "@/lib/types";
+import type { Kyc, Profile } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { AvatarEditor } from "./AvatarEditor";
@@ -73,6 +74,7 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
           >
             <ModeSummary mode={mode} profile={profile} />
           </AvatarEditor>
+          {mode === "customer" && !isAdmin(profile.role) && profile.kyc_status !== "VERIFIED" && <CustomerIdentity profile={profile} onChanged={load} />}
           {mode === "customer" && !profile.is_spaceowner && <OwnerInvite />}
           {mode === "owner" ? (
             <BrandForm profile={profile} uploading={uploading} onSaved={setProfile} />
@@ -87,6 +89,31 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
         </>
       )}
     </div>
+  );
+}
+
+/** Verifikasi identitas customer. Hilang begitu terverifikasi; statusnya lalu tampil sebagai centang hijau di ringkasan. */
+function CustomerIdentity({ profile, onChanged }: { profile: Profile; onChanged: () => Promise<void> }) {
+  const t = useTranslations("profile");
+  const [kyc, setKyc] = useState<Kyc | null | undefined>(undefined);
+  useEffect(() => {
+    api<Kyc | null>("/kyc/me")
+      .then(setKyc)
+      .catch(() => setKyc(null));
+  }, []);
+  if (kyc === undefined) return null;
+  return (
+    <section id="identity" className="glass-panel grid scroll-mt-24 gap-4 p-6 sm:p-8" aria-labelledby="identity-title">
+      <h2 id="identity-title">{t("identity")}</h2>
+      <IdentityForm
+        kyc={kyc}
+        account={profile}
+        onSubmitted={(k) => {
+          setKyc(k);
+          void onChanged();
+        }}
+      />
+    </section>
   );
 }
 

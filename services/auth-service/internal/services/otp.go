@@ -70,6 +70,8 @@ type IdentityConfig struct {
 	Secret string
 	Files  storage.Provider // privat, terpisah dari file yang disajikan /media
 	Dev    bool
+	// AutoVerify meloloskan pengajuan KYC begitu dikirim, tanpa diperiksa admin.
+	AutoVerify bool
 }
 
 // Identity mengurus verifikasi email dan WhatsApp, KYC, dan rekening bank.

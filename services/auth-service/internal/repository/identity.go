@@ -211,7 +211,7 @@ func (r *Users) KYCQueue(ctx context.Context, status string) ([]models.KYCReview
 // ReviewKYC hanya memutuskan pengajuan yang masih menunggu, jadi dua admin tidak bisa saling menimpa.
 func (r *Users) ReviewKYC(ctx context.Context, id, reviewerID string, d models.KYCDecision) (models.KYC, error) {
 	k, err := scanKYC(r.pool.QueryRow(ctx,
-		`UPDATE kyc_verifications k SET status = $3, rejection_reason = NULLIF($4, ''), reviewed_by = $2, reviewed_at = now()
+		`UPDATE kyc_verifications k SET status = $3, rejection_reason = NULLIF($4, ''), reviewed_by = NULLIF($2, '')::uuid, reviewed_at = now()
 		 WHERE k.id = $1 AND k.status = 'PENDING' RETURNING `+kycColumns, id, reviewerID, d.Status, d.Reason))
 	if errors.Is(err, ErrNotFound) {
 		return k, ErrKYCReviewed
