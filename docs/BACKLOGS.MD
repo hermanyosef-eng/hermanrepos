@@ -183,6 +183,11 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Nanti:** saldo juga bisa dipakai membayar ke partner.
   - **Catatan:** dompet dikelola `auth-service` (saldo ada di `auth_db`, bukan di `booking-service`). Deposit dan bayar pakai saldo hanya di pembayaran simulasi. Penarikan: minimum Rp50.000 / A$10 / ¥1.000, tanpa biaya, wajib KYC dan PIN.
 
+- [ ] **[PAY-05] Sambungkan Metode Pembayaran ke Gateway Asli (dikerjakan menjelang go-live)**
+  - **Role:** Admin | **Area:** `booking-service`, `auth-service`
+  - **Masalah:** pilihan metode, biaya kartu 2%, refund ke kartu, deposit Virtual Account, dan bayar pakai saldo baru jalan di `PAYMENT_PROVIDER=dummy`.
+  - **Selesai jika:** diuji di sandbox gateway yang dipilih; izin uang elektronik dan batas saldo sudah dicek legal; tagihan deposit punya masa berlaku; batas waktu bayar booking ditegakkan di webhook.
+
 - [x] **[PAY-02] Penarikan Saldo (Withdraw) Customer ke Bank Pribadi**
   - **Role:** Customer, Admin | **Area:** `/my-balance`, `/admin/payouts`, `booking-service`
   - **Masalah:** Saldo customer (mis. dari refund) belum bisa ditarik ke rekening bank pribadi.
