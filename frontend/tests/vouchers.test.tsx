@@ -121,6 +121,8 @@ describe("owner", () => {
     fireEvent.change(codeInput, { target: { value: "SYD5" } });
     fireEvent.change(within(form).getByLabelText(/^Nama/), { target: { value: "Sydney" } });
     fireEvent.change(within(form).getByLabelText("Diskon (%)"), { target: { value: "12.5" } });
+    // Ganti space tidak boleh menghapus isian yang sudah ada.
+    fireEvent.change(within(form).getByLabelText("Kuota pemakaian"), { target: { value: "5" } });
     fireEvent.change(within(form).getByLabelText("Berlaku di"), { target: { value: "s2" } });
     expect(within(form).getByLabelText("Mata uang")).toBeDisabled();
     expect(within(form).getByLabelText("Mata uang")).toHaveValue("AUD");
@@ -130,7 +132,7 @@ describe("owner", () => {
     fireEvent.change(within(form).getByLabelText(/^Minimal jam per booking/), { target: { value: "2" } });
     fireEvent.click(within(form).getByRole("button", { name: "Simpan" }));
     await waitFor(() => expect(saved).toHaveBeenCalled());
-    expect(saved.mock.calls[0][0]).toEqual({ code: "SYD5", name: "Sydney", discount_percent: 12.5, max_discount_amount: null, min_transaction: 0, usage_limit: null,
+    expect(saved.mock.calls[0][0]).toEqual({ code: "SYD5", name: "Sydney", discount_percent: 12.5, max_discount_amount: null, min_transaction: 0, usage_limit: 5,
       currency: "AUD", space_id: "s2", starts_at: null, ends_at: null, is_active: true, is_public: false, description: "", terms: "", image_url: "", windows: [{ days: [3], from: "09:00", to: "13:00" }], min_hours: 2, room_ids: [] });
 
     const use = screen.getByRole("switch", { name: "Pakai PLATFORM10 di space saya" });

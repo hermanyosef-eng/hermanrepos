@@ -1580,7 +1580,8 @@
     "window": "Schedule {number}",
     "addWindow": "Add day and time",
     "removeWindow": "Remove schedule {number}",
-    "reqWindow": "Valid {days}, {from}–{to}"
+    "reqWindow": "Valid {days}, {from}–{to}",
+    "unlimited": "No limit"
   },
   "tiers": {
     "title": "佣金档位",

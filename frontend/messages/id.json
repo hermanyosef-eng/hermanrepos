@@ -1668,7 +1668,8 @@
     "window": "Jadwal {number}",
     "addWindow": "Tambah hari dan jam",
     "removeWindow": "Hapus jadwal {number}",
-    "reqWindow": "Berlaku {days}, jam {from}–{to}"
+    "reqWindow": "Berlaku {days}, jam {from}–{to}",
+    "unlimited": "Tanpa batas"
   },
   "tiers": {
     "title": "Tier komisi",
