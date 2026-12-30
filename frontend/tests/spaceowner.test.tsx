@@ -68,7 +68,7 @@ test("profil: ajakan upgrade hanya untuk customer yang belum menjadi space owner
 test("profil: foto diunggah dengan preview, ikut berubah di sesi, lalu dihapus", async () => {
   setSession(customer);
   const sent = stubXHR();
-  const api = stubApi({ "GET /users/me": profile, "GET /users/me/balance": NO_BALANCE, "DELETE /users/me/avatar": { avatar_url: null } });
+  const api = stubApi({ "GET /users/me": profile, "GET /users/me/balance": NO_BALANCE, "GET /kyc/me": null, "DELETE /users/me/avatar": { avatar_url: null } });
   const { container } = render(<ProfileSettings mode="customer" />);
   await screen.findByRole("button", { name: "Tambah Foto Profil" });
   const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
@@ -78,7 +78,7 @@ test("profil: foto diunggah dengan preview, ikut berubah di sesi, lalu dihapus",
   expect(await screen.findByRole("alert")).toHaveTextContent("Foto profil harus JPG, PNG, atau WebP");
   pick(new File([new Uint8Array(5 * 1024 * 1024 + 1)], "a.png", { type: "image/png" }));
   expect(screen.getByRole("alert")).toHaveTextContent("Ukuran foto profil maksimal 5 MB");
-  expect(api).toHaveBeenCalledTimes(2); // Profil dan saldo, tanpa upload.
+  expect(api).toHaveBeenCalledTimes(3); // Profil, saldo, dan status KYC, tanpa upload.
 
   pick(new File(["x"], "a.png", { type: "image/png" }));
   expect(container.querySelector("img")).toHaveAttribute("src", "blob:preview");

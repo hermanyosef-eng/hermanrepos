@@ -130,7 +130,14 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 	if _, err := s.pruneKYCFiles(ctx, userID, 0); err != nil {
 		slog.Warn("foto KYC yang tidak dipakai belum dibersihkan", "err", err)
 	}
-	s.publish(events.KYCSubmitted, events.KYC{ID: k.ID, UserID: userID, UserName: u.FullName, UserRole: u.Role, Status: k.Status})
+	event := events.KYCSubmitted
+	if s.cfg.AutoVerify {
+		if k, err = s.store.ReviewKYC(ctx, k.ID, "", models.KYCDecision{Status: models.KYCVerified}); err != nil {
+			return k, err
+		}
+		event = events.KYCReviewed // Admin tidak diminta memeriksa apa pun; yang diberi tahu pengirimnya.
+	}
+	s.publish(event, events.KYC{ID: k.ID, UserID: userID, UserName: u.FullName, UserRole: u.Role, Status: k.Status})
 	return k.Masked(), nil
 }
 

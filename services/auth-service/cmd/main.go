@@ -110,7 +110,7 @@ func run() error {
 	r.Use(middleware.Route, middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
 	dev := cfg.Env == "development"
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
-	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev},
+	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev, AutoVerify: kycAutoVerify(dev)},
 		users, bus, otp, services.NewPaymentProvider(cfg.Payment))
 	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode,
 		"pembayaran", cfg.Payment.Provider, "otp", cfg.OTP.Provider, "storage", cfg.Media.Kind)
@@ -137,4 +137,10 @@ func walletGateway(appURL string) services.Gateway {
 		g.URL = ""
 	}
 	return g
+}
+
+// kycAutoVerify: di development bawaannya aktif; di environment lain harus ditulis sendiri, karena pengajuan apa pun langsung lolos.
+func kycAutoVerify(dev bool) bool {
+	v := os.Getenv("KYC_AUTO_VERIFY")
+	return v == "true" || v == "" && dev
 }

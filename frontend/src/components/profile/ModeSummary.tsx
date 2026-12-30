@@ -8,6 +8,7 @@ import { api, toApiError, type ApiError } from "@/lib/api";
 import { usePhoneLabel, useRegionConfig } from "@/components/RegionConfig";
 import { useFormat } from "@/lib/format";
 import { isAdmin } from "@/lib/roles";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { KYC_BADGE } from "@/lib/status";
 import type { Balance, BankAccount, Profile } from "@/lib/types";
 
@@ -65,7 +66,8 @@ function OwnerSummary({ profile }: { profile: Profile }) {
         )}
       </Facts>
       <FormError error={error} />
-      {member && (
+      {/* Setelah terverifikasi dan punya rekening, tidak ada lagi yang perlu diurus di onboarding. */}
+      {member && !(profile.kyc_status === "VERIFIED" && bank) && (
         <Link href="/owner/onboarding" className="btn-quiet justify-self-start">
           {t("manageVerification")}
         </Link>
@@ -97,6 +99,7 @@ function CustomerSummary({ profile }: { profile: Profile }) {
         <Fact label={phoneLabel}>
           <Confirmed done={profile.phone_verified} />
         </Fact>
+        <Identity profile={profile} />
       </Facts>
       <FormError error={error} />
       <Link href="/my-balance" className="btn-quiet justify-self-start">
@@ -129,6 +132,8 @@ function Identity({ profile }: { profile: Profile }) {
     <Fact label={t("profile.identity")}>
       {profile.role === "superadmin" ? (
         t("profile.identityExempt")
+      ) : status === "VERIFIED" ? (
+        <VerifiedBadge />
       ) : (
         <span className={status ? KYC_BADGE[status] : "badge"}>{status ? t(`onboarding.status${status}`) : t("profile.identityNone")}</span>
       )}

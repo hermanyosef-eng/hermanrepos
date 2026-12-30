@@ -60,7 +60,7 @@ export function WalletPanel({ onChanged }: { onChanged: () => Promise<void> }) {
         {!wallet.verified && (
           <p className="font-semibold">
             {t("needKyc")}{" "}
-            <a href="/profile" className="text-brand underline underline-offset-4">
+            <a href="/profile#identity" className="text-brand underline underline-offset-4">
               {t("verifyNow")}
             </a>
           </p>

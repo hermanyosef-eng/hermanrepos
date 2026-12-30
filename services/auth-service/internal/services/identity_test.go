@@ -501,3 +501,12 @@ func TestNotifikasiKYC(t *testing.T) {
 	assert.Equal(t, "Foto buram", list[0].Body)
 	assert.Equal(t, "/owner/onboarding", list[0].LinkURL)
 }
+
+func TestKYCOtomatisLolos(t *testing.T) {
+	s, _, bus := newIdentity(t)
+	s.cfg.AutoVerify = true
+	k, err := s.SubmitKYC(t.Context(), ownerID, kycPhotos(t, s, ownerID))
+	require.NoError(t, err)
+	assert.Equal(t, models.KYCVerified, k.Status)
+	assert.Equal(t, events.KYCReviewed, (<-bus.sent).Type, "admin tidak diminta memeriksa")
+}
