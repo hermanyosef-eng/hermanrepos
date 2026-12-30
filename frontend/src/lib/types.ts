@@ -223,6 +223,7 @@ export interface Booking {
   total_price: number;
   /** Tidak pernah dikembalikan. */
   admin_fee_amount: number;
+  card_fee_amount?: number;
   currency: Currency;
   /** Zona waktu space saat dibooking. */
   timezone: string;
@@ -250,7 +251,13 @@ export interface Price {
   tax_amount: number;
   total_paid_amount: number;
   voucher_code: string | null;
+  /** Hanya terisi kalau membayar dengan kartu kredit. */
+  card_fee_amount?: number;
+  /** Pilihan metode bayar. Kosong berarti dipilih di halaman payment gateway. */
+  methods?: PaymentMethod[];
 }
+
+export type PaymentMethod = "qris" | "va" | "card";
 
 export interface Voucher {
   id: string;

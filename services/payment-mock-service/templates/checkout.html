@@ -18,19 +18,42 @@
       {{if .Error}}<p role="alert" class="mt-5 bg-red-100 text-red-900 p-3 rounded">{{.Error}}</p>{{end}}
 
       {{if eq .Charge.Status "PENDING"}}
-      <form method="post" class="mt-6">
-        <fieldset class="grid gap-2">
-          <legend class="mb-2 font-medium">Metode pembayaran</legend>
-          <label class="flex gap-3 border border-slate-300 rounded p-3 has-checked:border-sky-700 has-checked:bg-sky-50"><input type="radio" name="method" value="QRIS" checked> QRIS</label>
-          <label class="flex gap-3 border border-slate-300 rounded p-3 has-checked:border-sky-700 has-checked:bg-sky-50"><input type="radio" name="method" value="Virtual Account"> Virtual Account</label>
-          <label class="flex gap-3 border border-slate-300 rounded p-3 has-checked:border-sky-700 has-checked:bg-sky-50"><input type="radio" name="method" value="E-Wallet"> E-Wallet</label>
-        </fieldset>
-        <button name="result" value="success" class="mt-6 w-full rounded bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 cursor-pointer">Simulate Payment Success</button>
+      {{if not .Charge.Method}}
+      <nav class="mt-6 grid gap-2" aria-label="Metode pembayaran">
+        <p class="font-medium">Metode pembayaran</p>
+        <a class="border border-slate-300 rounded p-3" href="?method=qris">QRIS</a>
+        <a class="border border-slate-300 rounded p-3" href="?method=va">Virtual Account</a>
+        <a class="border border-slate-300 rounded p-3" href="?method=card">Kartu kredit</a>
+      </nav>
+      {{else}}
+      <section class="mt-6 border border-slate-300 rounded p-4" aria-label="{{.Charge.MethodName}}">
+        <h2 class="font-medium">{{.Charge.MethodName}}</h2>
+        {{if eq .Charge.Method "qris"}}
+        <svg viewBox="-1 -1 23 23" class="mx-auto mt-3 w-48 h-48 bg-white" role="img" aria-label="Kode QRIS simulasi">
+          {{range .Charge.QRDots}}<rect x="{{.X}}" y="{{.Y}}" width="1" height="1"/>{{end}}
+        </svg>
+        <p class="mt-2 text-center text-sm text-slate-600">Scan dengan aplikasi bank atau e-wallet, lalu tekan tombol simulasi.</p>
+        {{else if eq .Charge.Method "va"}}
+        <p class="mt-2 text-sm text-slate-600">Transfer tepat sebesar tagihan ke nomor ini:</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums">{{.Charge.VANumber}}</p>
+        {{else}}
+        <p class="mt-2 text-sm text-slate-600">Kartu uji. Isiannya tidak dikirim ke mana pun; jangan pakai kartu sungguhan.</p>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <input class="col-span-2 border border-slate-300 rounded p-2" aria-label="Nomor kartu" value="4111 1111 1111 1111" readonly>
+          <input class="border border-slate-300 rounded p-2" aria-label="Berlaku sampai" value="12/34" readonly>
+          <input class="border border-slate-300 rounded p-2" aria-label="CVV" value="123" readonly>
+        </div>
+        {{end}}
+      </section>
+      <form method="post" class="mt-2">
+        <input type="hidden" name="method" value="{{.Charge.Method}}">
+        <button name="result" value="success" class="mt-4 w-full rounded bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 cursor-pointer">Simulate Payment Success</button>
         <button name="result" value="failure" class="mt-2 w-full rounded text-slate-700 hover:bg-slate-100 py-3 cursor-pointer">Simulate Payment Failure</button>
       </form>
+      {{end}}
       {{else}}
       <p role="status" class="mt-6 p-4 rounded {{if eq .Charge.Status "PAID"}}bg-emerald-100 text-emerald-950{{else}}bg-red-100 text-red-950{{end}}">
-        {{if eq .Charge.Status "PAID"}}Pembayaran berhasil{{if .Charge.Method}} lewat {{.Charge.Method}}{{end}}. Booking kamu sudah dikonfirmasi.{{else}}Pembayaran gagal. Booking dibatalkan dan slotnya dibuka lagi.{{end}}
+        {{if eq .Charge.Status "PAID"}}Pembayaran berhasil{{if .Charge.Method}} lewat {{.Charge.MethodName}}{{end}}. Booking kamu sudah dikonfirmasi.{{else}}Pembayaran gagal. Booking dibatalkan dan slotnya dibuka lagi.{{end}}
       </p>
       {{end}}
       {{if .Charge.ReturnURL}}<a href="{{.Charge.ReturnURL}}" class="mt-4 block text-center text-sky-800 underline">Kembali ke LockinSpace</a>{{end}}

@@ -92,12 +92,13 @@ func order(c *gin.Context) (services.Order, bool) {
 		StartTime   time.Time `json:"start_time"`
 		EndTime     time.Time `json:"end_time"`
 		VoucherCode string    `json:"voucher_code" binding:"max=64"`
+		Method      string    `json:"payment_method" binding:"max=16"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil || !uuidRe.MatchString(in.SpaceID) || !optionalID(in.RoomID) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "space_id, start_time, dan end_time (RFC 3339) wajib diisi")
 		return services.Order{}, false
 	}
-	return services.Order{SpaceID: in.SpaceID, RoomID: in.RoomID, Start: in.StartTime, End: in.EndTime, VoucherCode: in.VoucherCode}, true
+	return services.Order{SpaceID: in.SpaceID, RoomID: in.RoomID, Start: in.StartTime, End: in.EndTime, VoucherCode: in.VoucherCode, Method: in.Method}, true
 }
 
 func (h *Handler) create(c *gin.Context) {

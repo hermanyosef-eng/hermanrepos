@@ -39,6 +39,7 @@ type Charge struct {
 	BookingID, Description, Currency, ReturnURL string
 	Amount                                      int64
 	ExpiresIn                                   time.Duration
+	Method                                      string // hanya dipakai pembayaran simulasi
 }
 
 type Checkout struct{ Ref, URL string }

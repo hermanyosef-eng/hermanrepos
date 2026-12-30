@@ -1389,6 +1389,12 @@
     "deleteNote": "“{title}”删除后无法恢复。如只想暂时隐藏，请停用它。"
   },
   "price": {
+    "method": "支付方式",
+    "method-qris": "QRIS",
+    "method-va": "虚拟账户",
+    "method-card": "信用卡",
+    "cardNote": "手续费 2%",
+    "cardFee": "信用卡手续费",
     "title": "价格明细",
     "voucher": "优惠码",
     "apply": "使用",

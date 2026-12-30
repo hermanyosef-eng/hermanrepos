@@ -1477,6 +1477,12 @@
     "deleteNote": "“{title}” tidak bisa dikembalikan. Kalau hanya mau disembunyikan, nonaktifkan saja."
   },
   "price": {
+    "method": "Cara bayar",
+    "method-qris": "QRIS",
+    "method-va": "Virtual Account",
+    "method-card": "Kartu kredit",
+    "cardNote": "Biaya 2%",
+    "cardFee": "Biaya kartu kredit",
     "title": "Rincian harga",
     "voucher": "Kode voucher",
     "apply": "Pakai",

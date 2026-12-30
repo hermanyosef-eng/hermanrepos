@@ -42,6 +42,7 @@ type Price struct {
 	TaxRate         Rate    `json:"tax_rate"`
 	TaxAmount       int64   `json:"tax_amount"`
 	TotalPaidAmount int64   `json:"total_paid_amount"`
+	CardFeeAmount   int64   `json:"card_fee_amount"` // hanya untuk kartu kredit
 	VoucherCode     *string `json:"voucher_code"`
 
 	VoucherID        *string `json:"-"`
@@ -63,6 +64,7 @@ type PriceInput struct {
 	Subtotal                   int64
 	Fees                       Fees
 	VoucherCode                string // kosong berarti tanpa voucher
+	Method                     string // Method*; kosong berarti dipilih di halaman payment gateway
 }
 
 // Calculate menghitung semua angka dari subtotal. v nil berarti tanpa voucher; voucher-nya sudah lolos Voucher.Check.

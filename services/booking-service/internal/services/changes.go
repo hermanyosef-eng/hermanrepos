@@ -106,7 +106,7 @@ func (s *Bookings) Cancel(ctx context.Context, renterID, id, reason string, expe
 		return out, err
 	}
 	if out.RefundAmount > 0 {
-		refund := models.Refund{CancellationID: cancellationID, UserID: b.RenterID, BookingID: b.ID, Amount: out.RefundAmount, Currency: b.Currency, SpaceTitle: b.SpaceTitle}
+		refund := models.Refund{CancellationID: cancellationID, UserID: b.RenterID, BookingID: b.ID, Amount: out.RefundAmount, Currency: b.Currency, SpaceTitle: b.SpaceTitle, Method: b.PaymentMethod}
 		if err := s.creditRefund(context.WithoutCancel(ctx), refund); err != nil {
 			slog.Error("refund belum masuk ke saldo, akan dicoba lagi", "booking_id", b.ID, "err", err)
 		}

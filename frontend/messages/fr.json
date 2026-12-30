@@ -1389,6 +1389,12 @@
     "deleteNote": "« {title} » ne pourra pas être restaurée. Pour la masquer un temps, désactive-la."
   },
   "price": {
+    "method": "Moyen de paiement",
+    "method-qris": "QRIS",
+    "method-va": "Compte virtuel",
+    "method-card": "Carte de crédit",
+    "cardNote": "Frais de 2 %",
+    "cardFee": "Frais de carte",
     "title": "Détail du prix",
     "voucher": "Code de réduction",
     "apply": "Appliquer",

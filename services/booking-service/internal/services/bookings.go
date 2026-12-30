@@ -73,6 +73,7 @@ type Order struct {
 	Start, End      time.Time
 	VoucherCode     string
 	Key             string // Idempotency-Key, boleh kosong
+	Method          string // metode bayar; kosong memakai pilihan bawaan
 }
 
 // checked adalah Order yang sudah lolos aturan space, dan siap dihitung harganya.
@@ -113,6 +114,9 @@ func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) 
 		Subtotal: models.Subtotal(out.hours, out.room.PricePerHour), VoucherCode: models.CleanCode(o.VoucherCode),
 		Fees: models.Fees{Admin: country.CustomerAdminFee, Tax: models.Fraction(country.TaxRate)},
 	}
+	if out.price.Method, err = s.method(o.Method); err != nil {
+		return out, err
+	}
 	return out, nil
 }
 
@@ -121,6 +125,7 @@ type Quote struct {
 	Currency      string `json:"currency"`
 	DurationHours int    `json:"duration_hours"`
 	models.Price
+	Methods []string `json:"methods"` // pilihan metode bayar; kosong berarti dipilih di halaman gateway
 }
 
 func (s *Bookings) Calculate(ctx context.Context, o Order) (Quote, error) {
@@ -129,7 +134,7 @@ func (s *Bookings) Calculate(ctx context.Context, o Order) (Quote, error) {
 		return Quote{}, err
 	}
 	p, err := s.repo.Quote(ctx, v.price)
-	return Quote{v.space.Currency, v.hours, p}, err
+	return Quote{v.space.Currency, v.hours, p, s.methods()}, err
 }
 
 // Create: periksa jadwal -> kunci slot dan voucher -> buat tagihan.
@@ -155,6 +160,7 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 		DurationHours: v.hours, Currency: space.Currency, Timezone: space.Timezone, Policy: space.Policy, IdempotencyKey: o.Key,
 	}, v.price, room.Buffer())
 	if errors.Is(err, repository.ErrRepeated) {
+		o.Method = v.price.Method
 		return s.repeated(ctx, b, room.ID, o)
 	}
 	if err != nil {
@@ -162,7 +168,7 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 	}
 	charge, err := s.pay.CreateCharge(ctx, payment.Charge{
 		BookingID: b.ID, Description: fmt.Sprintf("%s, %d jam", b.SpaceTitle, b.DurationHours), Amount: b.TotalPrice, Currency: b.Currency,
-		ReturnURL: s.cfg.PublicAppURL + "/my-bookings", ExpiresIn: s.cfg.HoldDuration,
+		ReturnURL: s.cfg.PublicAppURL + "/my-bookings", ExpiresIn: s.cfg.HoldDuration, Method: v.price.Method,
 	})
 	if err == nil {
 		err = s.repo.SetPayment(ctx, b.ID, charge.Ref, charge.URL)
@@ -188,7 +194,7 @@ func (s *Bookings) repeated(ctx context.Context, b models.Booking, roomID string
 	if b.VoucherCode != nil {
 		voucher = *b.VoucherCode
 	}
-	if !strings.EqualFold(b.RoomID, roomID) || !b.StartTime.Equal(o.Start) || !b.EndTime.Equal(o.End) || voucher != models.CleanCode(o.VoucherCode) {
+	if !strings.EqualFold(b.RoomID, roomID) || !b.StartTime.Equal(o.Start) || !b.EndTime.Equal(o.End) || voucher != models.CleanCode(o.VoucherCode) || b.PaymentMethod != "" && b.PaymentMethod != o.Method {
 		return Created{}, ErrKeyReused
 	}
 	until := s.payableUntil(b, time.Now())
@@ -266,13 +272,13 @@ func (s *Bookings) ApplyPayment(ctx context.Context, e payment.Event) error {
 
 // refundLate gagal kalau auth-service tidak menjawab; payment gateway akan mengirim webhook-nya lagi.
 func (s *Bookings) refundLate(ctx context.Context, b models.Booking) error {
-	first, err := s.pay.Refund(ctx, models.Refund{UserID: b.RenterID, BookingID: b.ID, Amount: b.TotalPrice, Currency: b.Currency, SpaceTitle: b.SpaceTitle})
+	first, err := s.pay.Refund(ctx, models.Refund{UserID: b.RenterID, BookingID: b.ID, Amount: b.TotalPrice, Currency: b.Currency, SpaceTitle: b.SpaceTitle, Method: b.PaymentMethod})
 	if err != nil {
 		return err
 	}
 	if first {
 		slog.Warn("pembayaran masuk setelah slot dilepas, dikembalikan ke saldo customer", "booking_id", b.ID)
-		s.publish(events.RefundCredited, events.Refund{UserID: b.RenterID, BookingID: b.ID, SpaceTitle: b.SpaceTitle, Amount: b.TotalPrice, Currency: b.Currency})
+		s.publish(events.RefundCredited, events.Refund{UserID: b.RenterID, BookingID: b.ID, SpaceTitle: b.SpaceTitle, Amount: b.TotalPrice, Currency: b.Currency, Method: b.PaymentMethod})
 	}
 	return nil
 }
@@ -438,4 +444,24 @@ func (s *Bookings) slots(ctx context.Context, spaces []models.SpaceRules, date s
 		out[sp.ID] = sp.Slots(local, h, busy[sp.ID], now)
 	}
 	return out, nil
+}
+
+// methods: metode yang dipilih sebelum membayar. Gateway sungguhan menampilkan pilihannya sendiri, dan biaya kartu serta refund ke
+// kartu belum disambungkan ke sana, jadi untuk sekarang hanya pembayaran simulasi yang menawarkannya.
+func (s *Bookings) methods() []string {
+	if s.pay.ChargesMoney() {
+		return []string{}
+	}
+	return []string{models.MethodQRIS, models.MethodVA, models.MethodCard}
+}
+
+func (s *Bookings) method(chosen string) (string, error) {
+	list := s.methods()
+	switch {
+	case chosen == "" && len(list) > 0:
+		return list[0], nil
+	case chosen != "" && !slices.Contains(list, chosen):
+		return "", RuleError{"Metode pembayaran tidak tersedia"}
+	}
+	return chosen, nil
 }

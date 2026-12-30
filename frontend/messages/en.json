@@ -1477,6 +1477,12 @@
     "deleteNote": "“{title}” can’t be restored. To hide it for a while, turn it off instead."
   },
   "price": {
+    "method": "Payment method",
+    "method-qris": "QRIS",
+    "method-va": "Virtual account",
+    "method-card": "Credit card",
+    "cardNote": "2% fee",
+    "cardFee": "Credit card fee",
     "title": "Price details",
     "voucher": "Voucher code",
     "apply": "Apply",

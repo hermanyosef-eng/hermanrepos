@@ -9,6 +9,7 @@ import (
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -41,7 +42,38 @@ type Charge struct {
 	Currency    string `json:"currency"`
 	ReturnURL   string `json:"return_url"`
 	Status      string `json:"status"` // PENDING, PAID, FAILED
-	Method      string `json:"method"`
+	Method      string `json:"method"` // qris, va, card, atau kosong: dipilih di halaman checkout
+}
+
+// MethodName untuk ditampilkan.
+func (c Charge) MethodName() string {
+	return map[string]string{"qris": "QRIS", "va": "Virtual Account", "card": "Kartu kredit"}[c.Method]
+}
+
+// VANumber dan QR hanya hiasan simulasi, diturunkan dari Ref supaya tetap sama saat halaman dimuat ulang.
+func (c Charge) VANumber() string {
+	sum := sha256.Sum256([]byte(c.Ref))
+	return fmt.Sprintf("8808 %04d %04d %04d", binary.BigEndian.Uint16(sum[0:])%10000, binary.BigEndian.Uint16(sum[2:])%10000, binary.BigEndian.Uint16(sum[4:])%10000)
+}
+
+// Dot adalah satu kotak hitam pada QR palsu berukuran 21x21.
+type Dot struct{ X, Y int }
+
+func (c Charge) QRDots() (dots []Dot) {
+	sum := sha256.Sum256([]byte(c.Ref))
+	for y := range 21 {
+		for x := range 21 {
+			if finder := (x < 7 || x > 13) && y < 7 || x < 7 && y > 13; finder {
+				dx, dy := x%14, y%14
+				if dx == 0 || dx == 6 || dy == 0 || dy == 6 || dx > 1 && dx < 5 && dy > 1 && dy < 5 {
+					dots = append(dots, Dot{x, y})
+				}
+			} else if i := y*21 + x; sum[i/8%len(sum)]>>(i%8)&1 == 1 {
+				dots = append(dots, Dot{x, y})
+			}
+		}
+	}
+	return dots
 }
 
 var symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥"}
@@ -57,6 +89,7 @@ func (c Charge) AmountText() string {
 type server struct {
 	mu         sync.Mutex
 	charges    map[string]*Charge
+	refunds    map[string]int64 // booking_id -> nominal yang dikembalikan ke kartu
 	secret     []byte
 	bookingURL string
 	tmpl       *template.Template
@@ -78,6 +111,7 @@ func main() {
 	}
 	s := &server{
 		charges:    map[string]*Charge{},
+		refunds:    map[string]int64{},
 		secret:     []byte(mustEnv("PAYMENT_WEBHOOK_SECRET")),
 		bookingURL: strings.TrimRight(mustEnv("BOOKING_SERVICE_URL"), "/"),
 		tmpl:       template.Must(template.ParseFS(templateFS, "templates/checkout.html")),
@@ -85,6 +119,7 @@ func main() {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/v1/charges", s.createCharge)
+	mux.HandleFunc("POST /api/v1/refunds", s.refund)
 	mux.HandleFunc("GET /checkout/{ref}", s.checkout)
 	mux.HandleFunc("POST /checkout/{ref}", s.complete)
 	listen(mux)
@@ -136,6 +171,34 @@ func (s *server) createCharge(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// refund mensimulasikan pembatalan transaksi kartu kredit. Satu booking hanya dikembalikan sekali.
+func (s *server) refund(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<10))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "INVALID_BODY", "Body tidak terbaca")
+		return
+	}
+	if !hmac.Equal([]byte(r.Header.Get(signatureHeader)), []byte(s.sign(body))) {
+		writeError(w, http.StatusUnauthorized, "INVALID_SIGNATURE", "Signature tidak valid")
+		return
+	}
+	var in struct {
+		BookingID string `json:"booking_id"`
+		Amount    int64  `json:"amount"`
+	}
+	if err := json.Unmarshal(body, &in); err != nil || in.BookingID == "" || in.Amount <= 0 {
+		writeError(w, http.StatusBadRequest, "INVALID_BODY", "booking_id dan amount wajib diisi")
+		return
+	}
+	s.mu.Lock()
+	_, done := s.refunds[in.BookingID]
+	if !done {
+		s.refunds[in.BookingID] = in.Amount
+	}
+	s.mu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]any{"success": true, "message": "Dikembalikan ke kartu", "error": nil, "data": map[string]bool{"refunded": !done}})
+}
+
 func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	c, ok := s.charges[r.PathValue("ref")]
@@ -147,6 +210,10 @@ func (s *server) checkout(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		http.Error(w, "Tagihan tidak ditemukan. Kembali ke LockinSpace dan buat booking baru.", http.StatusNotFound)
 		return
+	}
+	// Tagihan tanpa metode: customer memilih di sini lewat ?method=.
+	if m := r.URL.Query().Get("method"); view.Method == "" && (Charge{Method: m}).MethodName() != "" {
+		view.Method = m
 	}
 	s.render(w, http.StatusOK, view, "")
 }
@@ -173,7 +240,10 @@ func (s *server) complete(w http.ResponseWriter, r *http.Request) {
 			s.render(w, http.StatusBadGateway, *c, "Booking tidak bisa diperbarui. Batas waktu bayar mungkin sudah lewat, atau booking-service sedang tidak aktif.")
 			return
 		}
-		c.Status, c.Method = status, r.FormValue("method")
+		c.Status = status
+		if m := r.FormValue("method"); c.Method == "" && (Charge{Method: m}).MethodName() != "" {
+			c.Method = m
+		}
 	}
 	http.Redirect(w, r, "/checkout/"+c.Ref, http.StatusSeeOther)
 }

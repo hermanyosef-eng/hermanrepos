@@ -1389,6 +1389,12 @@
     "deleteNote": "„{title}“ lässt sich nicht wiederherstellen. Zum Ausblenden reicht es, sie auszuschalten."
   },
   "price": {
+    "method": "Zahlungsart",
+    "method-qris": "QRIS",
+    "method-va": "Virtuelles Konto",
+    "method-card": "Kreditkarte",
+    "cardNote": "2 % Gebühr",
+    "cardFee": "Kartengebühr",
     "title": "Preisdetails",
     "voucher": "Gutscheincode",
     "apply": "Einlösen",

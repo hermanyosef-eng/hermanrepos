@@ -1389,6 +1389,12 @@
     "deleteNote": "「{title}」は元に戻せません。一時的に隠すだけなら、オフにしてください。"
   },
   "price": {
+    "method": "お支払い方法",
+    "method-qris": "QRIS",
+    "method-va": "バーチャルアカウント",
+    "method-card": "クレジットカード",
+    "cardNote": "手数料2%",
+    "cardFee": "クレジットカード手数料",
     "title": "料金の内訳",
     "voucher": "クーポンコード",
     "apply": "適用",

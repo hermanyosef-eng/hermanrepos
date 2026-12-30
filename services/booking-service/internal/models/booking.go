@@ -44,6 +44,7 @@ type Booking struct {
 	PaidAt        *time.Time `json:"paid_at"`
 	Price
 	Policy
+	PaymentMethod string `json:"payment_method"`
 
 	IdempotencyKey string `json:"-"` // hanya diisi saat membuat booking
 
