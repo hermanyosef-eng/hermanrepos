@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePath } from "@/lib/usePath";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { DashboardShell } from "@/components/DashboardShell";
@@ -26,7 +27,7 @@ export const useOwner = () => useContext(OwnerContext);
 export function OwnerShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
   const session = useSession();
-  const pathname = usePathname();
+  const pathname = usePath();
   const current = ownerNavId(pathname, useSearchParams());
   const [waiting, setWaiting] = useState(0);
   const [message, setMessage] = useState<string | null>(null);

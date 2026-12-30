@@ -28,7 +28,7 @@ export function SidebarDrawer({ label, onClose, children }: Props) {
         onClose();
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="glass-panel fixed start-0 top-0 my-3 ms-3 me-auto h-[calc(100dvh-1.5rem)] max-h-none w-72 max-w-[calc(100%-1.5rem)] overflow-visible bg-white/90 p-0 text-ink transition-all duration-300 backdrop:bg-black/40 lg:hidden starting:opacity-0 dark:bg-zinc-900/90 dark:text-paper starting:-translate-x-6 rtl:starting:translate-x-6"
+      className="glass-panel fixed start-0 top-0 my-3 ms-3 me-auto h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-h-none w-72 max-w-[calc(100%-1.5rem)] overflow-visible bg-white/90 p-0 text-ink transition-all duration-300 backdrop:bg-black/40 lg:hidden starting:opacity-0 dark:bg-zinc-900/90 dark:text-paper starting:-translate-x-6 rtl:starting:translate-x-6"
     >
       <div className="h-full p-4">
         {children}

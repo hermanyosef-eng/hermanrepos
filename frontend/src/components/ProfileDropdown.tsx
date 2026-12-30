@@ -2,7 +2,7 @@
 
 import { Building2, CalendarDays, Check, Compass, LogOut, ShieldCheck, UserRound, Wallet, type LucideIcon, History } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePath } from "@/lib/usePath";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLogout } from "@/lib/logout";
@@ -35,7 +35,7 @@ export function ProfileDropdown() {
 
 function Dropdown({ user }: { user: User }) {
   const t = useTranslations();
-  const pathname = usePathname();
+  const pathname = usePath();
   const { busy, logout } = useLogout();
   const [open, setOpen] = useState(false);
   const admin = isAdmin(user.role);

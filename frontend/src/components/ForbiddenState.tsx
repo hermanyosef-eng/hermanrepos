@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePath } from "@/lib/usePath";
 import { useTranslations } from "next-intl";
 import { useSession } from "@/lib/useSession";
 
@@ -10,14 +11,14 @@ export function ForbiddenState({ reason }: { reason: "guest" | "owner" }) {
   const t = useTranslations("forbidden");
   const nav = useTranslations("nav");
   const session = useSession();
-  const pathname = usePathname();
+  const pathname = usePath();
   const query = useSearchParams().toString();
   const here = query ? `${pathname}?${query}` : pathname;
   // Wizard-nya butuh sesi di browser. Kalau sesinya hilang di sini, user perlu masuk lagi.
   const guest = reason === "guest" || session === null;
   return (
     <div className="glass-panel mx-auto mt-6 grid max-w-xl justify-items-center gap-3 px-6 py-14 text-center sm:px-12">
-      <p className="text-8xl font-semibold tracking-[-0.04em] text-brand tabular-nums sm:text-9xl" aria-hidden>
+      <p className="text-7xl font-semibold tracking-[-0.04em] text-brand tabular-nums sm:text-9xl" aria-hidden>
         403
       </p>
       <h1>{t(guest ? "guestTitle" : "ownerTitle")}</h1>

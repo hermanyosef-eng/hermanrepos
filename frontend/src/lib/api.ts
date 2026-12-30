@@ -1,3 +1,4 @@
+import { toWeb } from "./mobile";
 import { GATE_EVENT, GATE_PAGES, isGate } from "./adminGate";
 import { ROLES } from "./roles";
 import type { Session, User } from "./types";
@@ -114,7 +115,7 @@ export const REPLACED_KEY = "lockinspace.replaced";
 function endSession(reason: string) {
   localStorage.setItem(REPLACED_KEY, reason);
   setSession(null);
-  if (window.location.pathname !== "/admin/login") window.location.assign("/admin/login");
+  if (toWeb(window.location.pathname) !== "/admin/login") window.location.assign("/admin/login");
 }
 
 // Yang disimpan hanya data untuk tampilan (nama, role). Hak akses ditentukan backend dari cookie login.

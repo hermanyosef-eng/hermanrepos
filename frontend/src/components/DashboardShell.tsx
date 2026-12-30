@@ -10,6 +10,7 @@ import { NotificationBell } from "./NotificationBell";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { Sidebar, type SidebarProps } from "./Sidebar";
 import { SidebarDrawer } from "./SidebarDrawer";
+import { TabBar } from "./TabBar";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface Props {
@@ -37,13 +38,13 @@ export function DashboardShell({ mode, title, back, sidebar, children }: Props) 
         </SidebarDrawer>
       )}
       <div className="grid min-w-0 flex-1 grid-cols-1 gap-5">
-        <header className={`glass-pill sticky top-3 z-40 flex min-h-15 items-center gap-1 px-2 sm:top-6 ${back ? "" : "lg:ps-6"}`}>
+        <header className={`glass-pill sticky top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex min-h-15 items-center gap-1 px-2 sm:top-6 ${back ? "" : "lg:ps-6"}`}>
           <button
             type="button"
             aria-label={t("openMenu")}
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className="grid size-11 shrink-0 place-items-center rounded-full transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] lg:hidden dark:hover:bg-white/10"
+            className="grid size-11 shrink-0 place-items-center rounded-full transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] max-md:hidden lg:hidden dark:hover:bg-white/10"
           >
             <Menu className="size-5" strokeWidth={1.5} aria-hidden />
           </button>
@@ -65,6 +66,7 @@ export function DashboardShell({ mode, title, back, sidebar, children }: Props) 
         </header>
         <main className="min-w-0 pb-6">{children}</main>
       </div>
+      <TabBar area={mode} onMenu={() => setOpen(true)} />
     </div>
   );
 }

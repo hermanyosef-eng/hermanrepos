@@ -12,10 +12,19 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    // Browser harus selalu memeriksa versi service worker terbaru.
+    { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+  ],
   output: "standalone",
   // Mengaktifkan forbidden() dan app/forbidden.tsx.
   experimental: { authInterrupts: true },
+  // Alamat ponsel /m/... memakai halaman yang sama; lihat src/lib/mobile.ts.
+  rewrites: async () => [
+    { source: "/m", destination: "/" },
+    { source: "/m/:path*", destination: "/:path*" },
+  ],
   // Alamat lama masih ada di email dan bookmark.
   redirects: async () => [
     { source: "/login", destination: "/auth", permanent: false },

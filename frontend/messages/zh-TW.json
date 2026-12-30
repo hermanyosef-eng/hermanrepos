@@ -2075,5 +2075,27 @@
     "add": "遮蔽",
     "empty": "還沒有遮蔽的時段。",
     "remove": "解除遮蔽"
+  },
+  "pwa": {
+    "tabs": "底部導覽",
+    "home": "首頁",
+    "explore": "探索",
+    "bookings": "預訂",
+    "balance": "餘額",
+    "account": "帳戶",
+    "help": "說明",
+    "signIn": "登入",
+    "spaces": "空間",
+    "checkin": "報到",
+    "finance": "財務",
+    "dashboard": "總覽",
+    "users": "使用者",
+    "tickets": "工單",
+    "menu": "選單",
+    "install": "安裝應用程式",
+    "dismiss": "關閉安裝提示",
+    "offlineTitle": "你目前離線",
+    "offlineBody": "請檢查網路後再試一次。預訂與餘額資料不會儲存在本裝置，需要連線查看。",
+    "retry": "再試一次"
   }
 }

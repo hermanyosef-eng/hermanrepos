@@ -2075,5 +2075,27 @@
     "add": "Sperren",
     "empty": "Noch keine gesperrten Zeiten.",
     "remove": "Freigeben"
+  },
+  "pwa": {
+    "tabs": "Untere Navigation",
+    "home": "Start",
+    "explore": "Entdecken",
+    "bookings": "Buchungen",
+    "balance": "Guthaben",
+    "account": "Konto",
+    "help": "Hilfe",
+    "signIn": "Anmelden",
+    "spaces": "Räume",
+    "checkin": "Check-in",
+    "finance": "Finanzen",
+    "dashboard": "Übersicht",
+    "users": "Nutzer",
+    "tickets": "Tickets",
+    "menu": "Menü",
+    "install": "App installieren",
+    "dismiss": "Hinweis schließen",
+    "offlineTitle": "Du bist offline",
+    "offlineBody": "Prüfe deine Verbindung und versuche es erneut. Buchungen und Guthaben werden nicht auf diesem Gerät gespeichert.",
+    "retry": "Erneut versuchen"
   }
 }

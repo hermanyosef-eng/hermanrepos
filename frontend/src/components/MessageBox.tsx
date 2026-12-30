@@ -2,7 +2,7 @@
 
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePath } from "@/lib/usePath";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api } from "@/lib/api";
@@ -17,7 +17,7 @@ const POLL_MS = 15_000;
 export function MessageBox() {
   const t = useTranslations("nav");
   const [unread, setUnread] = useState(0);
-  const pathname = usePathname();
+  const pathname = usePath();
   const reading = pathname === "/messages";
 
   const load = useCallback(async () => {

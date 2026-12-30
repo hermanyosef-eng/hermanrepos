@@ -1,7 +1,8 @@
 "use client";
 
 import { Globe } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePath } from "@/lib/usePath";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { DashboardShell } from "@/components/DashboardShell";
@@ -25,7 +26,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
 function Shell({ session, children }: { session: Session; children: ReactNode }) {
   const t = useTranslations();
-  const pathname = usePathname();
+  const pathname = usePath();
   const page = adminPage(pathname);
   const [message, setMessage] = useState<string | null>(null);
   const title = pathname === "/admin/blog/new" ? "meta.blogNew" : /^\/admin\/blog\/.+\/edit$/.test(pathname) ? "meta.blogEdit" : page.label;
