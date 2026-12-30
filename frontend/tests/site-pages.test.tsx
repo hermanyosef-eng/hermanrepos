@@ -64,7 +64,7 @@ test("tulisan tidak hilang saat berpindah halaman atau bahasa", async () => {
   render(<PagesAdmin />);
   fireEvent.click(await screen.findByRole("button", { name: "About Us" }));
   fireEvent.change(await screen.findByLabelText("Judul"), { target: { value: "Belum disimpan" } });
-  expect(within(screen.getByRole("group", { name: "Halaman" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["FAQ & Help", "About Us", "Privacy & Legal"]);
+  expect(within(screen.getByRole("group", { name: "Halaman" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["FAQ & Help", "About Us", "Privacy & Legal", "Contact Us"]);
   fireEvent.click(screen.getByRole("button", { name: "Privacy & Legal" }));
   expect(screen.getByLabelText("Judul")).toHaveValue("Privasi");
   expect(screen.getByText("Isi bawaan, belum pernah diedit")).toBeInTheDocument();

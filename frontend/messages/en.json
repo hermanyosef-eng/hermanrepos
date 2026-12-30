@@ -84,7 +84,8 @@
     "selfCheckin": "Check-in",
     "staffCheckin": "Staff portal",
     "history": "History",
-    "promo": "Promos"
+    "promo": "Promos",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -155,7 +156,8 @@
     "help": "Help",
     "faqs": "FAQs",
     "career": "Career",
-    "privacy": "Privacy & Legal"
+    "privacy": "Privacy & Legal",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "Notifications",
@@ -2296,7 +2298,8 @@
     "offlineTitle": "You're offline",
     "offlineBody": "Check your connection and try again. Booking and balance data are not stored on this device, so you need to be online.",
     "retry": "Try again",
-    "promo": "Promos"
+    "promo": "Promos",
+    "event": "Event"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2330,5 +2333,19 @@
     "all": "All promos",
     "requirements": "Requirements",
     "onePerBooking": "One voucher per booking"
+  },
+  "events": {
+    "title": "Events & community",
+    "intro": "Public events at partner spaces. Pinned events come first, then the soonest.",
+    "date": "Date",
+    "show": "Show",
+    "allDates": "All dates",
+    "none": "No events yet.",
+    "noneOnDate": "No events on this date.",
+    "unavailable": "Events cannot be loaded right now. Please try again shortly.",
+    "pinned": "Pinned",
+    "all": "All events",
+    "viewSpace": "View space",
+    "register": "Register or get tickets"
   }
 }

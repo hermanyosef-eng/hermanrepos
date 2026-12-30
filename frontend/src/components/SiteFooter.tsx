@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 const LINKS = [
   { href: "/info/about-us", label: "footer.about-us" },
   { href: "/help", label: "footer.help" },
+  { href: "/info/contact", label: "footer.contact" },
   { href: "/info/faqs", label: "footer.faqs" },
   { href: "/careers", label: "footer.career" },
   { href: "/info/privacy", label: "footer.privacy" },

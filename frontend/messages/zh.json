@@ -80,7 +80,8 @@
     "adminLogs": "系统日志",
     "adminMetrics": "系统指标",
     "history": "记录",
-    "promo": "Promos"
+    "promo": "Promos",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -149,7 +150,8 @@
     "help": "帮助",
     "faqs": "常见问题",
     "career": "招聘",
-    "privacy": "隐私与法律"
+    "privacy": "隐私与法律",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "通知",
@@ -2141,7 +2143,8 @@
     "offlineTitle": "你目前处于离线状态",
     "offlineBody": "请检查网络后重试。预订和余额数据不会保存在本设备上，需要联网查看。",
     "retry": "重试",
-    "promo": "Promos"
+    "promo": "Promos",
+    "event": "Event"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2175,5 +2178,19 @@
     "all": "All promos",
     "requirements": "Requirements",
     "onePerBooking": "One voucher per booking"
+  },
+  "events": {
+    "title": "Events & community",
+    "intro": "Public events at partner spaces. Pinned events come first, then the soonest.",
+    "date": "Date",
+    "show": "Show",
+    "allDates": "All dates",
+    "none": "No events yet.",
+    "noneOnDate": "No events on this date.",
+    "unavailable": "Events cannot be loaded right now. Please try again shortly.",
+    "pinned": "Pinned",
+    "all": "All events",
+    "viewSpace": "View space",
+    "register": "Register or get tickets"
   }
 }

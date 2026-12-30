@@ -34,6 +34,8 @@ Agar navigasi tetap bersih dan nyaman di layar mobile (`390px` / Bottom Tab Bar)
 
 ## 3. Fase 2 — Komunitas & Event (`/events`) + Contact Us via WordPress
 
+> **Selesai** (31 Des 2026). Berbeda dari rencana di bawah: Contact Us, About Us, Privacy, dan FAQ diedit di `/admin/pages` (CMS bawaan); WordPress dipakai untuk Event dan Blog. Rincian: [`roadmap/FASE-2-EVENTS.md`](roadmap/FASE-2-EVENTS.md).
+
 **Tujuan:** Membuat direktori acara publik yang **ringan dan sederhana** dengan memanfaatkan **WordPress yang sudah ada** (tanpa perlu membuat tabel/CMS event baru di microservice Go).
 
 ### A. Alur Event via WordPress (Simple MVP)
@@ -130,5 +132,5 @@ Untuk menghindari negosiasi harga yang membingungkan di chat maupun kerumitan es
 
 1. **Selesaikan P0 & P1 `BACKLOGS.MD`** terlebih dahulu (`SEC-03`, `OPS-01`, `OPS-02`, `AUTH-*`, `PAY-01`, dan `UX-14` PWA).
 2. ~~**Eksekusi Fase 1 (`/promo`)**~~ — selesai.
-3. **Eksekusi Fase 2 (`/events`)** — fitur pembeda utama yang langsung menaikkan eksposur space partner.
+3. ~~**Eksekusi Fase 2 (`/events`)**~~ — selesai.
 4. **Eksekusi Fase 3 (`/talent` & `/talent/dashboard`)** — mulai dari direktori portofolio & chat tanpa escrow.

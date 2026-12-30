@@ -80,7 +80,8 @@
     "adminLogs": "Journaux système",
     "adminMetrics": "Métriques système",
     "history": "Historique",
-    "promo": "Promos"
+    "promo": "Promos",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -149,7 +150,8 @@
     "help": "Aide",
     "faqs": "FAQ",
     "career": "Carrières",
-    "privacy": "Confidentialité et mentions légales"
+    "privacy": "Confidentialité et mentions légales",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "Notifications",
@@ -2141,7 +2143,8 @@
     "offlineTitle": "Vous êtes hors ligne",
     "offlineBody": "Vérifiez votre connexion et réessayez. Les réservations et le solde ne sont pas enregistrés sur cet appareil.",
     "retry": "Réessayer",
-    "promo": "Promos"
+    "promo": "Promos",
+    "event": "Event"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2175,5 +2178,19 @@
     "all": "All promos",
     "requirements": "Requirements",
     "onePerBooking": "One voucher per booking"
+  },
+  "events": {
+    "title": "Events & community",
+    "intro": "Public events at partner spaces. Pinned events come first, then the soonest.",
+    "date": "Date",
+    "show": "Show",
+    "allDates": "All dates",
+    "none": "No events yet.",
+    "noneOnDate": "No events on this date.",
+    "unavailable": "Events cannot be loaded right now. Please try again shortly.",
+    "pinned": "Pinned",
+    "all": "All events",
+    "viewSpace": "View space",
+    "register": "Register or get tickets"
   }
 }

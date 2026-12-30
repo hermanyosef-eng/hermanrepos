@@ -80,7 +80,8 @@
     "adminLogs": "سجلات النظام",
     "adminMetrics": "مقاييس النظام",
     "history": "السجل",
-    "promo": "Promos"
+    "promo": "Promos",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
@@ -149,7 +150,8 @@
     "help": "المساعدة",
     "faqs": "الأسئلة الشائعة",
     "career": "الوظائف",
-    "privacy": "الخصوصية والشروط"
+    "privacy": "الخصوصية والشروط",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "الإشعارات",
@@ -2141,7 +2143,8 @@
     "offlineTitle": "أنت غير متصل",
     "offlineBody": "تحقق من اتصالك وحاول مرة أخرى. لا تُحفظ بيانات الحجز والرصيد على هذا الجهاز.",
     "retry": "أعد المحاولة",
-    "promo": "Promos"
+    "promo": "Promos",
+    "event": "Event"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2175,5 +2178,19 @@
     "all": "All promos",
     "requirements": "Requirements",
     "onePerBooking": "One voucher per booking"
+  },
+  "events": {
+    "title": "Events & community",
+    "intro": "Public events at partner spaces. Pinned events come first, then the soonest.",
+    "date": "Date",
+    "show": "Show",
+    "allDates": "All dates",
+    "none": "No events yet.",
+    "noneOnDate": "No events on this date.",
+    "unavailable": "Events cannot be loaded right now. Please try again shortly.",
+    "pinned": "Pinned",
+    "all": "All events",
+    "viewSpace": "View space",
+    "register": "Register or get tickets"
   }
 }

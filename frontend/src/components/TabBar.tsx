@@ -3,6 +3,7 @@
 import {
   Building2,
   CalendarCheck,
+  CalendarDays,
   ChartColumn,
   House,
   LayoutGrid,
@@ -24,11 +25,11 @@ import { usePhone } from "@/lib/usePhone";
 import { useSession } from "@/lib/useSession";
 
 export type TabArea = "site" | "owner" | "admin";
-type Tab = [href: string, label: "home" | "explore" | "bookings" | "promo" | "signIn" | "spaces" | "checkin" | "finance" | "dashboard" | "users" | "tickets", Icon: LucideIcon];
+type Tab = [href: string, label: "home" | "explore" | "bookings" | "event" | "promo" | "signIn" | "spaces" | "checkin" | "finance" | "dashboard" | "users" | "tickets", Icon: LucideIcon];
 
-const GUEST: Tab[] = [["/", "home", House], ["/explore", "explore", Search], ["/promo", "promo", TicketPercent], ["/auth", "signIn", LogIn]];
+const GUEST: Tab[] = [["/", "home", House], ["/explore", "explore", Search], ["/events", "event", CalendarDays], ["/promo", "promo", TicketPercent], ["/auth", "signIn", LogIn]];
 const TABS: Record<TabArea, Tab[]> = {
-  site: [["/", "home", House], ["/explore", "explore", Search], ["/promo", "promo", TicketPercent], ["/my-bookings", "bookings", CalendarCheck]],
+  site: [["/", "home", House], ["/explore", "explore", Search], ["/events", "event", CalendarDays], ["/promo", "promo", TicketPercent], ["/my-bookings", "bookings", CalendarCheck]],
   owner: [["/owner/dashboard", "dashboard", ChartColumn], ["/owner/spaces", "spaces", Building2], ["/owner/checkin", "checkin", QrCode], ["/owner/finance", "finance", ReceiptText]],
   admin: [["/admin", "dashboard", LayoutGrid], ["/admin/users", "users", Users], ["/admin/spaces", "spaces", Building2], ["/admin/tickets", "tickets", Ticket]],
 };

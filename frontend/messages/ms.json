@@ -84,7 +84,8 @@
     "selfCheckin": "Daftar masuk",
     "staffCheckin": "Portal kakitangan",
     "history": "Sejarah",
-    "promo": "Promos"
+    "promo": "Promos",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, one {# jam} other {# jam}}",
@@ -155,7 +156,8 @@
     "help": "Bantuan",
     "faqs": "Soalan Lazim",
     "career": "Kerjaya",
-    "privacy": "Privasi & Perundangan"
+    "privacy": "Privasi & Perundangan",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "Pemberitahuan",
@@ -2296,7 +2298,8 @@
     "offlineTitle": "Anda di luar talian",
     "offlineBody": "Semak sambungan internet anda, kemudian cuba lagi. Data tempahan dan baki tidak disimpan pada peranti ini.",
     "retry": "Cuba lagi",
-    "promo": "Promos"
+    "promo": "Promos",
+    "event": "Event"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2330,5 +2333,19 @@
     "all": "All promos",
     "requirements": "Requirements",
     "onePerBooking": "One voucher per booking"
+  },
+  "events": {
+    "title": "Events & community",
+    "intro": "Public events at partner spaces. Pinned events come first, then the soonest.",
+    "date": "Date",
+    "show": "Show",
+    "allDates": "All dates",
+    "none": "No events yet.",
+    "noneOnDate": "No events on this date.",
+    "unavailable": "Events cannot be loaded right now. Please try again shortly.",
+    "pinned": "Pinned",
+    "all": "All events",
+    "viewSpace": "View space",
+    "register": "Register or get tickets"
   }
 }

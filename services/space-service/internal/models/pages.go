@@ -9,7 +9,7 @@ import (
 
 // Halaman /info yang bisa diedit admin dan bahasa yang didukung frontend. FAQ & Help ada di tabel faq_items.
 var (
-	PageSlugs = []string{"about-us", "privacy"}
+	PageSlugs = []string{"about-us", "privacy", "contact"}
 	Locales   = []string{"en", "id", "ms", "ja", "zh", "zh-TW", "fr", "de", "ar"}
 )
 

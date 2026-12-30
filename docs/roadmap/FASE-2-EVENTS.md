@@ -1,5 +1,14 @@
 # Fase 2: Event (`/events`) dan Contact Us lewat WordPress
 
+**Status: selesai** (31 Des 2026).
+
+**Perubahan saat dikerjakan** (menggantikan bagian di bawah kalau bertentangan):
+- **Contact Us, About Us, Privacy, dan FAQ memakai CMS bawaan** (`/admin/pages`), bukan WordPress. Contact Us ada di `/info/contact`.
+- **Blog juga memakai WordPress:** `/blog` menampilkan tulisan wp-admin bersama artikel `/admin/blog`.
+- Satu saklar: `CMS_PROVIDER=wordpress` dan `COMPOSE_PROFILES=wordpress`. Tanpa itu `/events` memberi tahu bahwa event belum tersedia.
+- WordPress dibuat hemat memori (sekitar 200 MB berdua dengan MariaDB). Susunan microservice tidak diubah: memecahnya justru menambah memori.
+- Contoh event diisi kalau `WORDPRESS_SEED_EVENTS=true`.
+
 **Tujuan:** direktori acara publik yang ringan. Event ditulis admin di WordPress; tidak ada tabel atau CMS event baru di service Go.
 
 ## Kondisi sekarang
