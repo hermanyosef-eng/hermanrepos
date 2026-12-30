@@ -1,18 +1,27 @@
+# Paling banyak dua PR per ekosistem tiap minggu: satu untuk minor/patch, satu untuk major (yang perlu dicek lebih teliti).
 version: 2
 updates:
   - package-ecosystem: gomod
     directories: ["/services/*", "/tests/integration"]
     schedule: { interval: weekly }
     groups:
-      go-minor: { update-types: [minor, patch] }
+      go-minor: { patterns: ["*"], update-types: [minor, patch] }
+      go-major: { patterns: ["*"], update-types: [major] }
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
     groups:
-      npm-minor: { update-types: [minor, patch] }
+      npm-minor: { patterns: ["*"], update-types: [minor, patch] }
+      npm-major: { patterns: ["*"], update-types: [major] }
   - package-ecosystem: docker
     directories: ["/services/*", "/frontend"]
     schedule: { interval: weekly }
+    groups:
+      docker-minor: { patterns: ["*"], update-types: [minor, patch] }
+      docker-major: { patterns: ["*"], update-types: [major] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    groups:
+      actions-minor: { patterns: ["*"], update-types: [minor, patch] }
+      actions-major: { patterns: ["*"], update-types: [major] }
