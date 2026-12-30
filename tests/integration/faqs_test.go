@@ -30,10 +30,10 @@ func TestFAQ(t *testing.T) {
 		call(t, http.StatusNotFound, http.MethodPost, path, token, map[string]string{})
 	}
 
-	// Isi awalnya berasal dari FAQ lama di site_pages.
+	// Isi awalnya berasal dari FAQ lama di site_pages, ditambah pertanyaan pembayaran.
 	for _, locale := range []string{"en", "id", "ja", "zh", "fr", "de", "ar"} {
 		list := get[[]faq](t, "/faqs?locale="+locale, "")
-		require.Len(t, list, 8, locale)
+		require.Len(t, list, 14, locale)
 		assert.Equal(t, locale, list[0].Locale)
 		assert.Equal(t, "Payment", list[0].Category)
 		assert.Contains(t, list[0].HTML, "<p>")
@@ -46,7 +46,7 @@ func TestFAQ(t *testing.T) {
 			map[string]string{"locale": "id", "category": category, "question": question, "answer": answer}))
 	}
 	promo := add("General", "Apakah ada diskon 100%_gratis?", "Tidak. Lihat **promo** di halaman utama.")
-	assert.Equal(t, 8, get[[]faq](t, path+"?locale=id", admin.Token)[8].Order, "pertanyaan baru masuk di urutan terakhir")
+	assert.Equal(t, 14, get[[]faq](t, path+"?locale=id", admin.Token)[14].Order, "pertanyaan baru masuk di urutan terakhir")
 	assert.Equal(t, admin.User.ID, *promo.UpdatedBy)
 
 	find := func(q, category string) (out []string) {
@@ -56,7 +56,7 @@ func TestFAQ(t *testing.T) {
 		return out
 	}
 	assert.Equal(t, []string{promo.Question}, find("PROMO diskon", ""))
-	assert.Equal(t, []string{promo.Question}, find("%", ""), "% bukan wildcard")
+	assert.Equal(t, []string{promo.Question}, find("%_", ""), "% bukan wildcard")
 	assert.Equal(t, []string{promo.Question}, find("0%_g", ""))
 	assert.Empty(t, find("' OR 1=1 --", ""))
 	assert.Empty(t, find("promo", "Booking"))
@@ -76,5 +76,5 @@ func TestFAQ(t *testing.T) {
 	patch(map[string]any{"is_active": false})
 	assert.Empty(t, find("promo", ""))
 	call(t, http.StatusOK, http.MethodDelete, path+"/"+promo.ID, admin.Token, nil)
-	assert.Len(t, get[[]faq](t, path+"?locale=id", admin.Token), 8)
+	assert.Len(t, get[[]faq](t, path+"?locale=id", admin.Token), 14)
 }

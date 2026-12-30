@@ -16,6 +16,9 @@ var schema string
 //go:embed site_pages.sql
 var sitePages string
 
+//go:embed site_legal.sql
+var siteLegal string
+
 //go:embed faq_items.sql
 var faqItems string
 
@@ -41,7 +44,7 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 		}
 		time.Sleep(2 * time.Second)
 	}
-	if _, err = pool.Exec(ctx, schema+sitePages+faqItems); err != nil {
+	if _, err = pool.Exec(ctx, schema+sitePages+faqItems+siteLegal); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("menerapkan skema: %w", err)
 	}
