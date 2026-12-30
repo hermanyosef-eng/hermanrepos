@@ -1,7 +1,7 @@
 {
   "wallet": {
     "topupTitle": "Add funds",
-    "topupNote": "Pay by virtual account. Maximum balance {max}.",
+    "topupNote": "Pay by virtual account. Maximum balance {max}. Pay within 24 hours.",
     "amount": "Amount",
     "minimum": "Minimum {amount}.",
     "topup": "Add funds",

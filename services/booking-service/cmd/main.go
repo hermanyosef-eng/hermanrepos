@@ -64,7 +64,9 @@ func run() error {
 	}
 	defer bus.Close()
 
-	bookings := services.NewBookings(cfg, repository.NewBookings(pool, cfg.HoldDuration), bus, payment.New(cfg))
+	repo := repository.NewBookings(pool, cfg.HoldDuration)
+	repo.SetPayWindow(payment.Window(cfg.Payment.Provider, cfg.HoldDuration))
+	bookings := services.NewBookings(cfg, repo, bus, payment.New(cfg))
 	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode, "pembayaran", cfg.Payment.Provider)
 	go bookings.Maintain(ctx)
 

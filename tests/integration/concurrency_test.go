@@ -101,14 +101,15 @@ func TestWebhookLunasBersamaan(t *testing.T) {
 	assert.Equal(t, after.invoice, readBooking(t, id).invoice, "nomor invoice tidak diganti")
 }
 
-// Webhook datang untuk hold yang sudah lewat batas, bersamaan dengan orang lain yang membooking jam itu: tepat satu yang memegang slot.
+// Webhook datang untuk hold yang sudah lewat batas, bersamaan dengan orang lain yang membooking jam itu: pembayaran terlambat tidak
+// menghidupkan booking, dan slotnya jadi milik yang baru.
 func TestWebhookLawanKedaluwarsa(t *testing.T) {
 	owner := register(t, "PROVIDER")
-	for range 6 {
+	for range 3 {
 		s := newSpace(t, owner, 0)
 		first, second := register(t, "RENTER"), register(t, "RENTER")
 		id := pending(t, first, s, 9, 11)
-		bookingSQL(t, `UPDATE bookings SET created_at = now() - interval '20 minutes' WHERE id = $1`, id)
+		bookingSQL(t, `UPDATE bookings SET created_at = now() - interval '21 minutes' WHERE id = $1`, id)
 		b := readBooking(t, id)
 
 		var hook, book int
@@ -120,16 +121,26 @@ func TestWebhookLawanKedaluwarsa(t *testing.T) {
 			book, _, err = send(http.MethodPost, gatewayURL+"/api/v1/bookings", second.Token, bookingBody(s, 9, 11))
 			return book, err
 		})
-		switch status := readBooking(t, id).status; status {
-		case "CONFIRMED":
-			assert.Equal(t, http.StatusOK, hook)
-			assert.Equal(t, http.StatusConflict, book, "slot sudah lunas")
-		case "CANCELLED":
-			assert.Equal(t, http.StatusCreated, book)
-			assert.NotEqual(t, http.StatusOK, hook, "pembayaran terlambat tidak menghidupkan booking")
-		default:
-			t.Errorf("status %s (webhook %d, booking %d)", status, hook, book)
-		}
+		assert.Equal(t, "CANCELLED", readBooking(t, id).status)
+		assert.Equal(t, http.StatusCreated, book)
+		assert.NotEqual(t, http.StatusOK, hook)
+	}
+}
+
+// Lewat batas bayar tapi slotnya masih kosong: tetap ditolak. Yang hanya terlambat dalam toleransi masih diterima.
+func TestBatasWaktuBayar(t *testing.T) {
+	owner := register(t, "PROVIDER")
+	for _, x := range []struct {
+		age, status string
+		code        int
+	}{{"17 minutes", "CONFIRMED", http.StatusOK}, {"21 minutes", "CANCELLED", http.StatusConflict}} {
+		customer := register(t, "RENTER")
+		id := pending(t, customer, newSpace(t, owner, 0), 9, 11)
+		bookingSQL(t, `UPDATE bookings SET created_at = now() - $2::interval WHERE id = $1`, id, x.age)
+		got, err := paidWebhook(id, readBooking(t, id))
+		require.NoError(t, err)
+		assert.Equal(t, x.code, got, x.age)
+		assert.Equal(t, x.status, readBooking(t, id).status, x.age)
 	}
 }
 

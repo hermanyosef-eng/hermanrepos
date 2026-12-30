@@ -262,7 +262,7 @@ func (s *Bookings) ApplyPayment(ctx context.Context, e payment.Event) error {
 		if errors.Is(err, repository.ErrState) && status == models.StatusConfirmed && s.pay.ChargesMoney() {
 			return s.refundLate(ctx, b)
 		}
-		slog.Warn("webhook pembayaran ditolak", "ref", e.PaymentRef, "status", e.Status, "err", err)
+		slog.Warn("webhook pembayaran ditolak", "ref", e.PaymentRef, "payment_status", e.Status, "err", err)
 		return err
 	}
 	// changed false berarti webhook yang sama datang lagi; event-nya sudah pernah dikirim.

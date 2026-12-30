@@ -1,7 +1,7 @@
 {
   "wallet": {
     "topupTitle": "Alimenter le solde",
-    "topupNote": "Payez par compte virtuel. Solde maximal : {max}.",
+    "topupNote": "Payez par compte virtuel. Solde maximal : {max}. Payez dans les 24 heures.",
     "amount": "Montant",
     "minimum": "Minimum {amount}.",
     "topup": "Alimenter",

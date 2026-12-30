@@ -26,9 +26,19 @@ var (
 type Bookings struct {
 	pool *pgxpool.Pool
 	hold time.Duration
+	payWindow time.Duration // batas menerima pembayaran, dihitung dari saat booking dibuat
 }
 
-func NewBookings(pool *pgxpool.Pool, hold time.Duration) *Bookings { return &Bookings{pool, hold} }
+// PayGrace adalah toleransi untuk webhook yang tiba sedikit setelah batas waktu bayar, karena pembayaran dan kedaluwarsanya
+// tidak diproses serentak.
+const PayGrace = 5 * time.Minute
+
+func NewBookings(pool *pgxpool.Pool, hold time.Duration) *Bookings {
+	return &Bookings{pool, hold, hold + PayGrace}
+}
+
+// SetPayWindow dipakai kalau tagihan gateway hidup lebih lama dari hold, supaya pembayaran yang sah tidak ditolak.
+func (r *Bookings) SetPayWindow(d time.Duration) { r.payWindow = d + PayGrace }
 
 // roomID: booking dari sebelum ada room memakai room default, yang ID-nya sama dengan ID space.
 const roomID = `COALESCE(room_id, space_id)`
@@ -278,6 +288,18 @@ func (r *Bookings) ExpiredWithVoucher(ctx context.Context) ([]string, error) {
 // ApplyPayment mengubah status dari hasil pembayaran. Idempotent: webhook yang sama boleh datang berulang,
 // dan changed hanya true untuk panggilan yang benar-benar mengubah status. Booking yang lunas langsung mendapat nomor invoice dan token check-in.
 func (r *Bookings) ApplyPayment(ctx context.Context, id, ref string, amount int64, currency, status string) (b models.Booking, changed bool, err error) {
+	// Pembayaran yang lewat batas tidak menghidupkan booking: hold-nya ditutup lebih dulu, di transaksi sendiri supaya tidak ikut
+	// dibatalkan ketika pembayarannya ditolak di bawah. Setelah itu ia ditangani sebagai uang terlambat.
+	if status == models.StatusConfirmed {
+		err = r.locked(ctx, id, func(tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, `UPDATE bookings SET status = 'CANCELLED', idempotency_key = NULL
+				WHERE id = $1 AND payment_ref_id = $2 AND status = 'PENDING_PAYMENT' AND created_at < $3`, id, ref, time.Now().Add(-r.payWindow))
+			return err
+		})
+		if err != nil {
+			return b, false, err
+		}
+	}
 	err = r.locked(ctx, id, func(tx pgx.Tx) error {
 		b, err = scan(tx.QueryRow(ctx,
 			`UPDATE bookings b SET status = $4::text,

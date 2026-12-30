@@ -29,6 +29,12 @@ func RulesFor(currency string, verified bool) (WalletRules, bool) {
 	return r, ok
 }
 
+// TopupWindow adalah masa berlaku tagihan Virtual Account; TopupGrace toleransi untuk webhook yang tiba sedikit terlambat.
+const (
+	TopupWindow = 24 * time.Hour
+	TopupGrace  = 5 * time.Minute
+)
+
 const (
 	TopupPending = "PENDING"
 	TopupPaid    = "PAID"

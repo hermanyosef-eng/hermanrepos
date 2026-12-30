@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -11,6 +12,7 @@ import (
 
 var (
 	ErrInsufficient = errors.New("saldo tidak cukup")
+	ErrExpired      = errors.New("batas waktu bayar deposit sudah lewat")
 	ErrKeyReused    = errors.New("kunci permintaan sudah dipakai untuk penarikan lain")
 	ErrVoided       = errors.New("pembayaran booking ini sudah dibatalkan")
 	ErrLimit        = errors.New("melewati batas saldo")
@@ -113,7 +115,7 @@ func (r *Users) CreateTopup(ctx context.Context, userID, currency string, amount
 		var held int64
 		if err := tx.QueryRow(ctx, `SELECT COALESCE((SELECT balance FROM customer_balances WHERE user_id = $1 AND currency = $2), 0)
 			+ COALESCE((SELECT sum(amount) FROM balance_topups WHERE user_id = $1 AND currency = $2 AND status = 'PENDING'
-			            AND created_at > now() - interval '1 day'), 0)`, userID, currency).Scan(&held); err != nil {
+			            AND created_at > $3), 0)`, userID, currency, time.Now().Add(-models.TopupWindow-models.TopupGrace)).Scan(&held); err != nil {
 			return err
 		}
 		if amount > limit-held {
@@ -134,25 +136,30 @@ func (r *Users) SetTopupRef(ctx context.Context, id, ref string) error {
 // SettleTopup menerapkan webhook deposit. Status hanya berpindah dari PENDING, jadi webhook yang datang berkali-kali menambah
 // saldo satu kali. ref, amount, dan currency harus cocok dengan tagihannya.
 func (r *Users) SettleTopup(ctx context.Context, id, ref, currency string, amount int64, paid bool) error {
-	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+	expired := false
+	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		var userID, status, ownRef, ownCurrency string
 		var ownAmount int64
-		err := tx.QueryRow(ctx, `SELECT user_id::text, status, COALESCE(payment_ref, ''), currency, amount FROM balance_topups WHERE id = $1 FOR UPDATE`, id).
-			Scan(&userID, &status, &ownRef, &ownCurrency, &ownAmount)
+		var created time.Time
+		err := tx.QueryRow(ctx, `SELECT user_id::text, status, COALESCE(payment_ref, ''), currency, amount, created_at FROM balance_topups WHERE id = $1 FOR UPDATE`, id).
+			Scan(&userID, &status, &ownRef, &ownCurrency, &ownAmount, &created)
 		if errors.Is(err, pgx.ErrNoRows) || err == nil && (ownRef != ref || ownCurrency != currency || ownAmount != amount) {
 			return ErrNotFound
 		}
+		expired = paid && status == models.TopupFailed && time.Since(created) > models.TopupWindow+models.TopupGrace
 		if err != nil || status != models.TopupPending {
 			return err
 		}
+		// Pembayaran yang lewat masa berlaku tidak menambah saldo; tagihannya ditutup.
+		expired = paid && time.Since(created) > models.TopupWindow+models.TopupGrace
 		next := models.TopupFailed
-		if paid {
+		if paid && !expired {
 			next = models.TopupPaid
 		}
 		if _, err := tx.Exec(ctx, `UPDATE balance_topups SET status = $2, paid_at = CASE WHEN $2 = 'PAID' THEN now() END WHERE id = $1`, id, next); err != nil {
 			return err
 		}
-		if !paid {
+		if !paid || expired {
 			return nil
 		}
 		after, err := addBalance(ctx, tx, userID, currency, amount)
@@ -161,6 +168,10 @@ func (r *Users) SettleTopup(ctx context.Context, id, ref, currency string, amoun
 		}
 		return record(ctx, tx, userID, "TOPUP", currency, amount, after, nil, "Virtual Account")
 	})
+	if err == nil && expired {
+		err = ErrExpired
+	}
+	return err
 }
 
 const withdrawalColumns = `w.id::text, w.user_id::text, u.full_name, w.currency, w.amount, w.fee, w.bank_name, w.account_number,

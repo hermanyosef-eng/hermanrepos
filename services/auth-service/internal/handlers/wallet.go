@@ -47,6 +47,8 @@ func replyWallet(c *gin.Context, status int, msg string, data any, err error) {
 		response.OK(c, status, msg, data)
 	case errors.Is(err, repository.ErrInsufficient):
 		fail(http.StatusConflict, "BALANCE_INSUFFICIENT")
+	case errors.Is(err, repository.ErrExpired):
+		fail(http.StatusConflict, "PAYMENT_CLOSED")
 	case errors.Is(err, repository.ErrKeyReused):
 		fail(http.StatusConflict, "IDEMPOTENCY_CONFLICT")
 	case errors.Is(err, repository.ErrVoided):
