@@ -86,7 +86,7 @@ func TestSeedDemo(t *testing.T) {
 	require.NoError(t, conn.QueryRow(t.Context(), `SELECT count(*) FROM seed_space.spaces WHERE description ~ '^(Ini ruang contoh, bukan tempat sungguhan\. ){1}[^I]'`).Scan(&labelled))
 	assert.Equal(t, 8, labelled, "keterangan contoh ditulis tepat sekali")
 	for table, want := range map[string]int{"auth.kyc_verifications": 3, "space.spaces": 10, "space.rooms": 13, "space.space_reviews": 27, "space.home_banners": 3, "space.blog_posts": 2,
-		"space.career_jobs": 2, "booking.vouchers": 2, "booking.voucher_activations": 2, "booking.bookings": 5, "booking.payout_requests": 1} {
+		"space.career_jobs": 2, "booking.vouchers": 5, "booking.voucher_activations": 4, "booking.bookings": 5, "booking.payout_requests": 1} {
 		assert.Equal(t, want, first[table], table)
 	}
 

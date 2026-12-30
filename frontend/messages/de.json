@@ -79,7 +79,8 @@
     "ownerProfile": "Shop-Profil",
     "adminLogs": "Systemprotokolle",
     "adminMetrics": "Systemmetriken",
-    "history": "Verlauf"
+    "history": "Verlauf",
+    "promo": "Promos"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -1082,7 +1083,11 @@
     "PIN_WRONG": "Falsche PIN",
     "PIN_LOCKED": "Zu viele falsche PINs. 15 Minuten gesperrt.",
     "PIN_WEAK": "Diese PIN ist zu leicht zu erraten. Vermeide Folgen und Wiederholungen.",
-    "BLACKOUT_BOOKED": "In diesem Zeitraum gibt es bereits eine Buchung. Wähle eine andere Zeit."
+    "BLACKOUT_BOOKED": "In diesem Zeitraum gibt es bereits eine Buchung. Wähle eine andere Zeit.",
+    "VOUCHER_DAY": "This voucher is not valid on the chosen day",
+    "VOUCHER_HOURS": "This voucher is not valid at the chosen time",
+    "VOUCHER_ROOM": "This voucher is not valid for the chosen room",
+    "VOUCHER_DURATION": "The booking is shorter than this voucher requires"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1205,7 +1210,16 @@
     "careerLink": "Der Bewerbungslink muss mit https:// oder http:// beginnen oder eine E-Mail-Adresse sein",
     "contactText": "Titel, Beschreibung und Anbietername dürfen keine Telefonnummern, E-Mails oder Chat-Links enthalten. Nutze dafür das Kontaktfeld",
     "mykadNumber": "Die MyKad-Nummer muss 12 Ziffern haben",
-    "nricNumber": "NRIC oder FIN muss 9 Buchstaben oder Ziffern haben"
+    "nricNumber": "NRIC oder FIN muss 9 Buchstaben oder Ziffern haben",
+    "voucherText": "Description and terms can be at most 1000 characters",
+    "voucherImage": "The picture address is not valid",
+    "voucherPublicLimit": "A public platform voucher needs a quota and an end date",
+    "voucherContact": "Phone numbers, emails and chat links are not allowed in a voucher",
+    "voucherDays": "Unknown day",
+    "voucherHours": "Fill in both times, with the end after the start",
+    "voucherMinHours": "Voucher minimum duration must be 0 to 72 hours",
+    "voucherRooms": "The room must belong to the selected space",
+    "voucherWindows": "A voucher can have at most 14 schedules"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1489,7 +1503,10 @@
     "tax-JPY": "Verbrauchssteuer ({rate})",
     "total": "Gesamtbetrag",
     "tax-MYR": "SST ({rate})",
-    "tax-SGD": "GST ({rate})"
+    "tax-SGD": "GST ({rate})",
+    "savedVouchers": "Saved vouchers",
+    "noSaved": "You have no saved voucher for this space.",
+    "seePromos": "See promos"
   },
   "vouchers": {
     "loading": "Gutscheine werden geladen…",
@@ -1534,7 +1551,36 @@
     "timeHint": "Es gilt die Uhrzeit dieses Geräts. Leer lassen für sofortigen Beginn oder ohne Ablauf.",
     "activate": "Gutschein ist einlösbar",
     "deleteTitle": "Diesen Gutschein löschen?",
-    "deleteNote": "{code} lässt sich danach nicht mehr einlösen oder wiederherstellen. Bestehende Buchungen behalten ihren Preis."
+    "deleteNote": "{code} lässt sich danach nicht mehr einlösen oder wiederherstellen. Bestehende Buchungen behalten ihren Preis.",
+    "promoTitle": "Promo page",
+    "isPublic": "Show on the Promo page",
+    "publicHint": "Anyone can see the code. Do not write phone numbers, emails or chat links.",
+    "publicAdminHint": "Anyone can see the code. A quota and an end date are required.",
+    "public": "Public",
+    "description": "Description",
+    "terms": "Terms and conditions",
+    "image": "Choose a picture",
+    "imageHint": "Optional. Without one, the space photo is used.",
+    "removeImage": "Remove picture",
+    "generate": "Generate code",
+    "codeFree": "This code is available.",
+    "codeTaken": "This code is already used. Pick another one.",
+    "rulesTitle": "Requirements",
+    "rulesHint": "Leave empty for no restriction. Add as many schedules as you need; a booking must fit inside one of them. Times follow the time zone of the space.",
+    "hourFrom": "From",
+    "hourTo": "Until",
+    "minHours": "Minimum hours per booking",
+    "rooms": "Only for these rooms",
+    "reqMinHours": "At least {count} hours per booking",
+    "reqRooms": "Rooms: {rooms}",
+    "day": "Day",
+    "everyDay": "Every day",
+    "weekdays": "Monday to Friday",
+    "weekend": "Saturday and Sunday",
+    "window": "Schedule {number}",
+    "addWindow": "Add day and time",
+    "removeWindow": "Remove schedule {number}",
+    "reqWindow": "Valid {days}, {from}–{to}"
   },
   "tiers": {
     "title": "Provisionsstufen",
@@ -2081,9 +2127,6 @@
     "home": "Start",
     "explore": "Entdecken",
     "bookings": "Buchungen",
-    "balance": "Guthaben",
-    "account": "Konto",
-    "help": "Hilfe",
     "signIn": "Anmelden",
     "spaces": "Räume",
     "checkin": "Check-in",
@@ -2096,6 +2139,40 @@
     "dismiss": "Hinweis schließen",
     "offlineTitle": "Du bist offline",
     "offlineBody": "Prüfe deine Verbindung und versuche es erneut. Buchungen und Guthaben werden nicht auf diesem Gerät gespeichert.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "promo": "Promos"
+  },
+  "promo": {
+    "title": "Promos & deals",
+    "intro": "Vouchers you can use right now. Tap a card for the details and the code.",
+    "none": "There are no vouchers right now.",
+    "loadError": "Promos could not be loaded. Try again in a moment.",
+    "fromPlatform": "From LockinSpace",
+    "fromOwners": "From space owners",
+    "savedTitle": "Your saved vouchers",
+    "noneSaved": "You have no saved vouchers.",
+    "off": "{percent} off",
+    "from": "Starts {date}",
+    "until": "Ends {date}",
+    "noEnd": "No expiry date",
+    "soon": "Not active yet",
+    "moreSpaces": "+{count} more",
+    "upTo": "Up to {amount}",
+    "minSpend": "Minimum spend {amount}",
+    "remaining": "{count} left",
+    "code": "Voucher code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "save": "Save voucher",
+    "saved": "Saved",
+    "signInToSave": "Sign in to save",
+    "terms": "Other terms",
+    "spaces": "Where you can use it",
+    "priceFrom": "From {price}/hour",
+    "book": "Book with voucher",
+    "bookAt": "Book {space} with this voucher",
+    "all": "All promos",
+    "requirements": "Requirements",
+    "onePerBooking": "One voucher per booking"
   }
 }

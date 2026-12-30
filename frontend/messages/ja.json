@@ -79,7 +79,8 @@
     "ownerProfile": "店舗プロフィール",
     "adminLogs": "システムログ",
     "adminMetrics": "システムメトリクス",
-    "history": "履歴"
+    "history": "履歴",
+    "promo": "Promos"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -1082,7 +1083,11 @@
     "PIN_WRONG": "PINが違います",
     "PIN_LOCKED": "誤入力が多いため15分間ロックされました",
     "PIN_WEAK": "推測されやすいPINです。連番や繰り返しは避けてください。",
-    "BLACKOUT_BOOKED": "その時間帯にはすでに予約があります。別の時間を選んでください。"
+    "BLACKOUT_BOOKED": "その時間帯にはすでに予約があります。別の時間を選んでください。",
+    "VOUCHER_DAY": "This voucher is not valid on the chosen day",
+    "VOUCHER_HOURS": "This voucher is not valid at the chosen time",
+    "VOUCHER_ROOM": "This voucher is not valid for the chosen room",
+    "VOUCHER_DURATION": "The booking is shorter than this voucher requires"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1205,7 +1210,16 @@
     "careerLink": "応募リンクは https:// か http:// で始まるURL、またはメールアドレスにしてください",
     "contactText": "タイトル、説明、ホスト名に電話番号、メールアドレス、チャットのリンクは入れられません。連絡先欄に入力してください",
     "mykadNumber": "MyKad番号は12桁の数字です",
-    "nricNumber": "NRICまたはFINは9文字の英数字です"
+    "nricNumber": "NRICまたはFINは9文字の英数字です",
+    "voucherText": "Description and terms can be at most 1000 characters",
+    "voucherImage": "The picture address is not valid",
+    "voucherPublicLimit": "A public platform voucher needs a quota and an end date",
+    "voucherContact": "Phone numbers, emails and chat links are not allowed in a voucher",
+    "voucherDays": "Unknown day",
+    "voucherHours": "Fill in both times, with the end after the start",
+    "voucherMinHours": "Voucher minimum duration must be 0 to 72 hours",
+    "voucherRooms": "The room must belong to the selected space",
+    "voucherWindows": "A voucher can have at most 14 schedules"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1489,7 +1503,10 @@
     "tax-JPY": "消費税（{rate}）",
     "total": "お支払い合計",
     "tax-MYR": "SST（{rate}）",
-    "tax-SGD": "GST（{rate}）"
+    "tax-SGD": "GST（{rate}）",
+    "savedVouchers": "Saved vouchers",
+    "noSaved": "You have no saved voucher for this space.",
+    "seePromos": "See promos"
   },
   "vouchers": {
     "loading": "クーポンを読み込み中…",
@@ -1534,7 +1551,36 @@
     "timeHint": "時刻はこの端末の時計に従います。空欄ならすぐに開始、または無期限です。",
     "activate": "クーポンを利用可能にする",
     "deleteTitle": "このクーポンを削除しますか？",
-    "deleteNote": "{code}は使えなくなり、元に戻せません。適用済みの予約の料金は変わりません。"
+    "deleteNote": "{code}は使えなくなり、元に戻せません。適用済みの予約の料金は変わりません。",
+    "promoTitle": "Promo page",
+    "isPublic": "Show on the Promo page",
+    "publicHint": "Anyone can see the code. Do not write phone numbers, emails or chat links.",
+    "publicAdminHint": "Anyone can see the code. A quota and an end date are required.",
+    "public": "Public",
+    "description": "Description",
+    "terms": "Terms and conditions",
+    "image": "Choose a picture",
+    "imageHint": "Optional. Without one, the space photo is used.",
+    "removeImage": "Remove picture",
+    "generate": "Generate code",
+    "codeFree": "This code is available.",
+    "codeTaken": "This code is already used. Pick another one.",
+    "rulesTitle": "Requirements",
+    "rulesHint": "Leave empty for no restriction. Add as many schedules as you need; a booking must fit inside one of them. Times follow the time zone of the space.",
+    "hourFrom": "From",
+    "hourTo": "Until",
+    "minHours": "Minimum hours per booking",
+    "rooms": "Only for these rooms",
+    "reqMinHours": "At least {count} hours per booking",
+    "reqRooms": "Rooms: {rooms}",
+    "day": "Day",
+    "everyDay": "Every day",
+    "weekdays": "Monday to Friday",
+    "weekend": "Saturday and Sunday",
+    "window": "Schedule {number}",
+    "addWindow": "Add day and time",
+    "removeWindow": "Remove schedule {number}",
+    "reqWindow": "Valid {days}, {from}–{to}"
   },
   "tiers": {
     "title": "手数料の区分",
@@ -2081,9 +2127,6 @@
     "home": "ホーム",
     "explore": "探す",
     "bookings": "予約",
-    "balance": "残高",
-    "account": "アカウント",
-    "help": "ヘルプ",
     "signIn": "ログイン",
     "spaces": "スペース",
     "checkin": "チェックイン",
@@ -2096,6 +2139,40 @@
     "dismiss": "インストール案内を閉じる",
     "offlineTitle": "オフラインです",
     "offlineBody": "接続を確認してもう一度お試しください。予約と残高のデータはこの端末に保存されないため、接続が必要です。",
-    "retry": "再試行"
+    "retry": "再試行",
+    "promo": "Promos"
+  },
+  "promo": {
+    "title": "Promos & deals",
+    "intro": "Vouchers you can use right now. Tap a card for the details and the code.",
+    "none": "There are no vouchers right now.",
+    "loadError": "Promos could not be loaded. Try again in a moment.",
+    "fromPlatform": "From LockinSpace",
+    "fromOwners": "From space owners",
+    "savedTitle": "Your saved vouchers",
+    "noneSaved": "You have no saved vouchers.",
+    "off": "{percent} off",
+    "from": "Starts {date}",
+    "until": "Ends {date}",
+    "noEnd": "No expiry date",
+    "soon": "Not active yet",
+    "moreSpaces": "+{count} more",
+    "upTo": "Up to {amount}",
+    "minSpend": "Minimum spend {amount}",
+    "remaining": "{count} left",
+    "code": "Voucher code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "save": "Save voucher",
+    "saved": "Saved",
+    "signInToSave": "Sign in to save",
+    "terms": "Other terms",
+    "spaces": "Where you can use it",
+    "priceFrom": "From {price}/hour",
+    "book": "Book with voucher",
+    "bookAt": "Book {space} with this voucher",
+    "all": "All promos",
+    "requirements": "Requirements",
+    "onePerBooking": "One voucher per booking"
   }
 }

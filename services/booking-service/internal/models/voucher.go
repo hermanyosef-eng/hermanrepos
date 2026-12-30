@@ -39,6 +39,14 @@ type VoucherInput struct {
 	StartsAt    *time.Time `json:"starts_at"`
 	EndsAt      *time.Time `json:"ends_at"`
 	IsActive    *bool      `json:"is_active"`
+
+	// Isian halaman Promo. IsPublic menampilkan kodenya ke siapa saja.
+	IsPublic    bool   `json:"is_public"`
+	Description string `json:"description"`
+	Terms       string `json:"terms"`
+	ImageURL    string `json:"image_url"`
+
+	VoucherRules
 }
 
 type Voucher struct {
@@ -80,6 +88,17 @@ func (in *VoucherInput) Normalize(currencies []string) (errs []string) {
 		in.SpaceID = nil
 	}
 	errs = checkCurrency(errs, in.Currency, currencies)
+	errs = in.VoucherRules.normalize(errs)
+	if in.SpaceID == nil { // room hanya bisa dipilih untuk satu space
+		in.RoomIDs = []string{}
+	}
+	in.Description, in.Terms, in.ImageURL = strings.TrimSpace(in.Description), strings.TrimSpace(in.Terms), strings.TrimSpace(in.ImageURL)
+	if utf8.RuneCountInString(in.Description) > 1000 || utf8.RuneCountInString(in.Terms) > 1000 {
+		errs = append(errs, "Deskripsi serta syarat dan ketentuan maksimal 1000 karakter")
+	}
+	if in.ImageURL != "" && (len(in.ImageURL) > 500 || !strings.HasPrefix(in.ImageURL, "https://") && !strings.HasPrefix(in.ImageURL, "http://")) {
+		errs = append(errs, "Alamat gambar tidak valid")
+	}
 	if !voucherCode.MatchString(in.Code) {
 		errs = append(errs, "Kode voucher harus 3 sampai 32 karakter: huruf, angka, strip, atau garis bawah")
 	}
@@ -119,7 +138,11 @@ func (v Voucher) Check(in PriceInput, now time.Time) error {
 	case in.Subtotal < v.MinSpend:
 		return ErrVoucherMinimum
 	}
-	return nil
+	// Jadwal kosong: hanya kodenya yang ditanyakan (POST /vouchers/validate).
+	if in.Schedule.Start.IsZero() {
+		return nil
+	}
+	return v.Allows(in.Schedule)
 }
 
 // Discount tidak pernah melebihi batas voucher maupun subtotal.

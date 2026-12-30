@@ -128,6 +128,28 @@ CREATE TABLE IF NOT EXISTS vouchers (
 );
 CREATE INDEX IF NOT EXISTS vouchers_owner_idx ON vouchers (created_by_role, created_by_user_id, created_at DESC);
 
+-- Voucher lama tetap privat: kodenya baru terlihat di halaman Promo setelah pemiliknya menyalakannya.
+ALTER TABLE vouchers
+    ADD COLUMN IF NOT EXISTS is_public   boolean       NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS description varchar(1000) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS terms       varchar(1000) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS image_url   varchar(500)  NOT NULL DEFAULT '';
+
+-- Syarat pemakaian. Array kosong dan 0 berarti tidak dibatasi. windows berisi [{"days":[3],"from":"09:00","to":"13:00"}]:
+-- hari 0 = Minggu, jam menurut zona waktu space.
+ALTER TABLE vouchers
+    ADD COLUMN IF NOT EXISTS windows    jsonb      NOT NULL DEFAULT '[]',
+    ADD COLUMN IF NOT EXISTS min_hours  int        NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS room_ids   uuid[]     NOT NULL DEFAULT '{}';
+
+-- Voucher publik yang disimpan customer untuk dipakai saat booking. users ada di database lain.
+CREATE TABLE IF NOT EXISTS saved_vouchers (
+    user_id    uuid        NOT NULL,
+    voucher_id uuid        NOT NULL REFERENCES vouchers (id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, voucher_id)
+);
+
 CREATE TABLE IF NOT EXISTS voucher_activations (
     voucher_id uuid        NOT NULL REFERENCES vouchers (id) ON DELETE CASCADE,
     owner_id   uuid        NOT NULL,

@@ -79,7 +79,8 @@
     "ownerProfile": "店鋪資料",
     "adminLogs": "系統日誌",
     "adminMetrics": "系統指標",
-    "history": "記錄"
+    "history": "記錄",
+    "promo": "Promos"
   },
   "common": {
     "hours": "{count, plural, other {# 小時}}",
@@ -1082,7 +1083,11 @@
     "PIN_WRONG": "PIN 錯誤",
     "PIN_LOCKED": "錯誤次數過多，已鎖定 15 分鐘",
     "PIN_WEAK": "PIN 太容易被猜到，請避免連續或重複數字。",
-    "BLACKOUT_BOOKED": "該時段已有預訂，請選擇其他時間。"
+    "BLACKOUT_BOOKED": "該時段已有預訂，請選擇其他時間。",
+    "VOUCHER_DAY": "This voucher is not valid on the chosen day",
+    "VOUCHER_HOURS": "This voucher is not valid at the chosen time",
+    "VOUCHER_ROOM": "This voucher is not valid for the chosen room",
+    "VOUCHER_DURATION": "The booking is shorter than this voucher requires"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1205,7 +1210,16 @@
     "careerLink": "申請連結須以 https:// 或 http:// 開頭，或填寫郵箱地址",
     "contactText": "標題、描述和場地主名稱不能包含電話號碼、郵箱或聊天連結。請填寫在聯絡方式欄",
     "mykadNumber": "MyKad 號碼須為 12 位數字",
-    "nricNumber": "NRIC 或 FIN 須為 9 位字母或數字"
+    "nricNumber": "NRIC 或 FIN 須為 9 位字母或數字",
+    "voucherText": "Description and terms can be at most 1000 characters",
+    "voucherImage": "The picture address is not valid",
+    "voucherPublicLimit": "A public platform voucher needs a quota and an end date",
+    "voucherContact": "Phone numbers, emails and chat links are not allowed in a voucher",
+    "voucherDays": "Unknown day",
+    "voucherHours": "Fill in both times, with the end after the start",
+    "voucherMinHours": "Voucher minimum duration must be 0 to 72 hours",
+    "voucherRooms": "The room must belong to the selected space",
+    "voucherWindows": "A voucher can have at most 14 schedules"
   },
   "onboarding": {
     "phone": "手機號",
@@ -1489,7 +1503,10 @@
     "tax-JPY": "消費稅（{rate}）",
     "total": "應付總額",
     "tax-MYR": "銷售與服務稅（SST {rate}）",
-    "tax-SGD": "商品及服務稅（GST {rate}）"
+    "tax-SGD": "商品及服務稅（GST {rate}）",
+    "savedVouchers": "Saved vouchers",
+    "noSaved": "You have no saved voucher for this space.",
+    "seePromos": "See promos"
   },
   "vouchers": {
     "loading": "正在載入優惠券…",
@@ -1534,7 +1551,36 @@
     "timeHint": "時間以此裝置的時鐘為準。留空表示立即生效或永不過期。",
     "activate": "優惠券可使用",
     "deleteTitle": "刪除這張優惠券？",
-    "deleteNote": "{code} 將無法再使用或恢復。已使用它的預訂價格不變。"
+    "deleteNote": "{code} 將無法再使用或恢復。已使用它的預訂價格不變。",
+    "promoTitle": "Promo page",
+    "isPublic": "Show on the Promo page",
+    "publicHint": "Anyone can see the code. Do not write phone numbers, emails or chat links.",
+    "publicAdminHint": "Anyone can see the code. A quota and an end date are required.",
+    "public": "Public",
+    "description": "Description",
+    "terms": "Terms and conditions",
+    "image": "Choose a picture",
+    "imageHint": "Optional. Without one, the space photo is used.",
+    "removeImage": "Remove picture",
+    "generate": "Generate code",
+    "codeFree": "This code is available.",
+    "codeTaken": "This code is already used. Pick another one.",
+    "rulesTitle": "Requirements",
+    "rulesHint": "Leave empty for no restriction. Add as many schedules as you need; a booking must fit inside one of them. Times follow the time zone of the space.",
+    "hourFrom": "From",
+    "hourTo": "Until",
+    "minHours": "Minimum hours per booking",
+    "rooms": "Only for these rooms",
+    "reqMinHours": "At least {count} hours per booking",
+    "reqRooms": "Rooms: {rooms}",
+    "day": "Day",
+    "everyDay": "Every day",
+    "weekdays": "Monday to Friday",
+    "weekend": "Saturday and Sunday",
+    "window": "Schedule {number}",
+    "addWindow": "Add day and time",
+    "removeWindow": "Remove schedule {number}",
+    "reqWindow": "Valid {days}, {from}–{to}"
   },
   "tiers": {
     "title": "佣金檔位",
@@ -2081,9 +2127,6 @@
     "home": "首頁",
     "explore": "探索",
     "bookings": "預訂",
-    "balance": "餘額",
-    "account": "帳戶",
-    "help": "說明",
     "signIn": "登入",
     "spaces": "空間",
     "checkin": "報到",
@@ -2096,6 +2139,40 @@
     "dismiss": "關閉安裝提示",
     "offlineTitle": "你目前離線",
     "offlineBody": "請檢查網路後再試一次。預訂與餘額資料不會儲存在本裝置，需要連線查看。",
-    "retry": "再試一次"
+    "retry": "再試一次",
+    "promo": "Promos"
+  },
+  "promo": {
+    "title": "Promos & deals",
+    "intro": "Vouchers you can use right now. Tap a card for the details and the code.",
+    "none": "There are no vouchers right now.",
+    "loadError": "Promos could not be loaded. Try again in a moment.",
+    "fromPlatform": "From LockinSpace",
+    "fromOwners": "From space owners",
+    "savedTitle": "Your saved vouchers",
+    "noneSaved": "You have no saved vouchers.",
+    "off": "{percent} off",
+    "from": "Starts {date}",
+    "until": "Ends {date}",
+    "noEnd": "No expiry date",
+    "soon": "Not active yet",
+    "moreSpaces": "+{count} more",
+    "upTo": "Up to {amount}",
+    "minSpend": "Minimum spend {amount}",
+    "remaining": "{count} left",
+    "code": "Voucher code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "save": "Save voucher",
+    "saved": "Saved",
+    "signInToSave": "Sign in to save",
+    "terms": "Other terms",
+    "spaces": "Where you can use it",
+    "priceFrom": "From {price}/hour",
+    "book": "Book with voucher",
+    "bookAt": "Book {space} with this voucher",
+    "all": "All promos",
+    "requirements": "Requirements",
+    "onePerBooking": "One voucher per booking"
   }
 }

@@ -72,6 +72,18 @@ func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start ti
 	if err := room.CheckOpen(start, end); err != nil {
 		return b, RuleError{err.Error()}
 	}
+	// Syarat voucher tetap berlaku di jadwal baru, supaya diskon hari kerja tidak bisa dipindah ke akhir pekan.
+	if b.VoucherCode != nil {
+		v, err := s.repo.VoucherByCode(ctx, *b.VoucherCode)
+		if err != nil && !errors.Is(err, repository.ErrVoucherNotFound) {
+			return b, err
+		}
+		if err == nil {
+			if err := v.Allows(models.Schedule{RoomID: b.RoomID, Start: start, End: end, Location: loc}); err != nil {
+				return b, RuleError{err.Error()}
+			}
+		}
+	}
 	moved, err := s.repo.Reschedule(ctx, b, start, end, room.Buffer())
 	if err != nil {
 		return b, err

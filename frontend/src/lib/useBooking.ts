@@ -29,7 +29,9 @@ export function useBooking(space: Space, returnTo: string) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState<ApiError | null>(null);
   const [sending, setSending] = useState(false);
-  const [voucher, setVoucher] = useState("");
+  // Tautan dari halaman promo membawa kodenya; tetap diperiksa backend seperti kode yang diketik.
+  const promo = useSearchParams().get("voucher");
+  const [voucher, setVoucher] = useState(promo?.trim().toUpperCase().slice(0, 32) ?? "");
   // Kosong berarti backend memakai pilihan pertama.
   const [method, setMethod] = useState<PaymentMethod | "">("");
   const [voucherError, setVoucherError] = useState<ApiError | null>(null);
@@ -118,6 +120,7 @@ export function useBooking(space: Space, returnTo: string) {
     session && session.user.role !== "customer" ? t("wrongRole") : session?.user.id === space.provider_id ? t("ownSpace") : null;
   return {
     room,
+    spaceId: space.id,
     /** Tanggal pertama yang bisa dibooking. */
     earliest,
     date,

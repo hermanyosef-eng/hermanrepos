@@ -267,3 +267,21 @@ func ValidMediaURL(raw string) bool {
 	}
 	return (u.Scheme == "https" || u.Scheme == "http") && u.Host != ""
 }
+
+// PromoSpace adalah kartu space di halaman Promo.
+type PromoSpace struct {
+	ID        string `json:"id"`
+	OwnerID   string `json:"provider_id"`
+	Title     string `json:"title"`
+	Slug      string `json:"slug"`
+	City      string `json:"city"`
+	ImageURL  string `json:"image_url"`
+	Currency  string `json:"currency"`
+	PriceFrom int64  `json:"price_from"`
+	Rooms     []PromoRoom `json:"rooms"`
+}
+
+type PromoRoom struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}

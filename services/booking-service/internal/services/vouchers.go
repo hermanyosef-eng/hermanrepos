@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"lockinspace/booking-service/internal/models"
 )
@@ -42,6 +43,27 @@ func (s *Bookings) SaveVoucher(ctx context.Context, role, userID, id string, in 
 		if !slices.ContainsFunc(spaces, func(sp models.SpaceSummary) bool { return sp.ID == *in.SpaceID }) {
 			errs = append(errs, "Space ini tidak ada di akunmu")
 		}
+	}
+	// Room yang dipilih harus milik space voucher ini.
+	if len(errs) == 0 && len(in.RoomIDs) > 0 {
+		space, err := s.fetchSpaceFor(ctx, *in.SpaceID, true)
+		if err != nil {
+			return models.Voucher{}, err
+		}
+		for _, id := range in.RoomIDs {
+			if !slices.ContainsFunc(space.Rooms, func(r models.Room) bool { return strings.EqualFold(r.ID, id) }) {
+				errs = append(errs, "Room harus berada di space yang dipilih")
+				break
+			}
+		}
+	}
+	// Diskon platform yang dipajang ke semua orang dibiayai LockinSpace, jadi harus punya batas.
+	if in.IsPublic && role == models.VoucherByAdmin && (in.UsageLimit == nil || in.EndsAt == nil) {
+		errs = append(errs, "Voucher platform yang publik wajib punya kuota dan tanggal berakhir")
+	}
+	// Teks milik owner dibaca semua orang, jadi aturan kontaknya sama dengan deskripsi space.
+	if role == models.VoucherByOwner && (models.HasContact(in.Name) || models.HasContact(in.Description) || models.HasContact(in.Terms)) {
+		errs = append(errs, "Nomor telepon, email, dan link chat tidak boleh ada di voucher")
 	}
 	if len(errs) > 0 {
 		return models.Voucher{}, InvalidInput(errs)

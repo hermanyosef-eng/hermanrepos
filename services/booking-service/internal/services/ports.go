@@ -69,6 +69,12 @@ type Store interface {
 	PlatformMonths(ctx context.Context, firstMonth string) ([]models.PlatformMonth, error)
 	TopVouchers(ctx context.Context, limit int) ([]models.VoucherUse, error)
 
+	VoucherByCode(ctx context.Context, code string) (models.Voucher, error)
+	PublicVouchers(ctx context.Context, currencies []string) ([]models.Voucher, error)
+	SavedVouchers(ctx context.Context, userID string) ([]models.Voucher, error)
+	ActivationOwners(ctx context.Context, ids []string) (map[string][]string, error)
+	SaveForUser(ctx context.Context, userID, code string) error
+	Unsave(ctx context.Context, userID, code string) error
 	Vouchers(ctx context.Context, role, userID string) ([]models.Voucher, error)
 	Voucher(ctx context.Context, role, userID, id string) (models.Voucher, error)
 	SaveVoucher(ctx context.Context, role, userID, id string, in models.VoucherInput) (models.Voucher, error)

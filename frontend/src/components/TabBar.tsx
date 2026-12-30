@@ -4,18 +4,16 @@ import {
   Building2,
   CalendarCheck,
   ChartColumn,
-  CircleUserRound,
   House,
   LayoutGrid,
-  LifeBuoy,
   LogIn,
   Menu,
   QrCode,
   ReceiptText,
   Search,
   Ticket,
+  TicketPercent,
   Users,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -26,11 +24,11 @@ import { usePhone } from "@/lib/usePhone";
 import { useSession } from "@/lib/useSession";
 
 export type TabArea = "site" | "owner" | "admin";
-type Tab = [href: string, label: "home" | "explore" | "bookings" | "balance" | "account" | "help" | "signIn" | "spaces" | "checkin" | "finance" | "dashboard" | "users" | "tickets", Icon: LucideIcon];
+type Tab = [href: string, label: "home" | "explore" | "bookings" | "promo" | "signIn" | "spaces" | "checkin" | "finance" | "dashboard" | "users" | "tickets", Icon: LucideIcon];
 
-const GUEST: Tab[] = [["/", "home", House], ["/explore", "explore", Search], ["/help", "help", LifeBuoy], ["/auth", "signIn", LogIn]];
+const GUEST: Tab[] = [["/", "home", House], ["/explore", "explore", Search], ["/promo", "promo", TicketPercent], ["/auth", "signIn", LogIn]];
 const TABS: Record<TabArea, Tab[]> = {
-  site: [["/", "home", House], ["/explore", "explore", Search], ["/my-bookings", "bookings", CalendarCheck], ["/my-balance", "balance", Wallet], ["/profile", "account", CircleUserRound]],
+  site: [["/", "home", House], ["/explore", "explore", Search], ["/promo", "promo", TicketPercent], ["/my-bookings", "bookings", CalendarCheck]],
   owner: [["/owner/dashboard", "dashboard", ChartColumn], ["/owner/spaces", "spaces", Building2], ["/owner/checkin", "checkin", QrCode], ["/owner/finance", "finance", ReceiptText]],
   admin: [["/admin", "dashboard", LayoutGrid], ["/admin/users", "users", Users], ["/admin/spaces", "spaces", Building2], ["/admin/tickets", "tickets", Ticket]],
 };

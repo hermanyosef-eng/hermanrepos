@@ -12,7 +12,7 @@ import { availability, customer, inLocale, price, render, REGIONS, space, stubAp
 
 const voucher: Voucher = {
   id: "v1", code: "HEMAT20", name: "Promo akhir tahun", discount_percent: 20, max_discount_amount: 50000, min_transaction: 100000, currency: "IDR",
-  usage_limit: 10, used_count: 3, space_id: null, starts_at: null, ends_at: null, is_active: true, activations: 2, activated: false,
+  usage_limit: 10, used_count: 3, space_id: null, starts_at: null, ends_at: null, is_active: true, activations: 2, activated: false, is_public: false, description: "", terms: "", image_url: "", windows: [], min_hours: 0, room_ids: [],
 };
 type Handler = (init?: RequestInit) => unknown;
 
@@ -96,7 +96,10 @@ describe("owner", () => {
   test("membuat voucher sendiri dengan catatan pendapatan, dan mengaktifkan voucher platform", async () => {
     const saved = vi.fn();
     const platform = { ...voucher, id: "p1", code: "PLATFORM10" };
+    // Jawaban berurutan: kode buatan sistem, lalu kode yang diketik ternyata sudah ada.
+    const codes = [{ code: "K7MN2PQR", available: true }, { code: "HEMAT20", available: false }];
     const mock = serve({
+      "GET /owner/vouchers/code": () => codes.shift(),
       "GET /provider/spaces": () => [space, { ...space, id: "s2", title: "Harbour", currency: "AUD" }],
       "GET /owner/vouchers/platform": () => [platform],
       "GET /owner/vouchers": () => [voucher],
@@ -108,16 +111,27 @@ describe("owner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Buat voucher" }));
     const form = screen.getByRole("dialog");
     expect(form).toHaveTextContent("pendapatanmu dipotong dulu");
-    fireEvent.change(within(form).getByLabelText(/^Kode/), { target: { value: "SYD5" } });
+    const codeInput = within(form).getByLabelText(/^Kode/);
+    fireEvent.click(within(form).getByRole("button", { name: "Buat kode otomatis" }));
+    await waitFor(() => expect(codeInput).toHaveValue("K7MN2PQR"));
+    expect(within(form).getByText("Kode ini bisa dipakai.")).toBeInTheDocument();
+    fireEvent.change(codeInput, { target: { value: "hemat20" } });
+    fireEvent.blur(codeInput);
+    expect(await within(form).findByText(/Kode ini sudah dipakai/)).toBeInTheDocument();
+    fireEvent.change(codeInput, { target: { value: "SYD5" } });
     fireEvent.change(within(form).getByLabelText(/^Nama/), { target: { value: "Sydney" } });
     fireEvent.change(within(form).getByLabelText("Diskon (%)"), { target: { value: "12.5" } });
     fireEvent.change(within(form).getByLabelText("Berlaku di"), { target: { value: "s2" } });
     expect(within(form).getByLabelText("Mata uang")).toBeDisabled();
     expect(within(form).getByLabelText("Mata uang")).toHaveValue("AUD");
+    fireEvent.click(within(form).getByRole("button", { name: "Tambah hari dan jam" }));
+    fireEvent.change(within(form).getByLabelText("Hari"), { target: { value: "3" } });
+    fireEvent.change(within(form).getByLabelText("Sampai jam"), { target: { value: "13:00" } });
+    fireEvent.change(within(form).getByLabelText(/^Minimal jam per booking/), { target: { value: "2" } });
     fireEvent.click(within(form).getByRole("button", { name: "Simpan" }));
     await waitFor(() => expect(saved).toHaveBeenCalled());
     expect(saved.mock.calls[0][0]).toEqual({ code: "SYD5", name: "Sydney", discount_percent: 12.5, max_discount_amount: null, min_transaction: 0, usage_limit: null,
-      currency: "AUD", space_id: "s2", starts_at: null, ends_at: null, is_active: true });
+      currency: "AUD", space_id: "s2", starts_at: null, ends_at: null, is_active: true, is_public: false, description: "", terms: "", image_url: "", windows: [{ days: [3], from: "09:00", to: "13:00" }], min_hours: 2, room_ids: [] });
 
     const use = screen.getByRole("switch", { name: "Pakai PLATFORM10 di space saya" });
     expect(use).toHaveAttribute("aria-checked", "false");

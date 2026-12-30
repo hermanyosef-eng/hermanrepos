@@ -7,6 +7,7 @@ import { useErrorText } from "@/lib/errorText";
 import { useFormat } from "@/lib/format";
 import type { Currency } from "@/lib/money";
 import type { useBooking } from "@/lib/useBooking";
+import { SavedVouchers } from "./SavedVouchers";
 
 /** Rincian harga dan kode voucher. Muncul setelah jam dipilih, karena harganya baru bisa dihitung saat itu. */
 export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof useBooking>; currency: Currency }) {
@@ -49,6 +50,8 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
           </button>
         </p>
       ) : (
+        <div className="grid gap-4">
+        <SavedVouchers spaceId={booking.spaceId} onPick={applyVoucher} />
         <form onSubmit={submit} className="grid gap-1.5">
           <label htmlFor="voucher" className="field-label">
             {t("voucher")}
@@ -76,6 +79,7 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
             </p>
           )}
         </form>
+        </div>
       )}
       {!!price.methods?.length && (
         <fieldset className="grid gap-2">

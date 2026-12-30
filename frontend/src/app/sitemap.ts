@@ -7,7 +7,7 @@ import { getPosts } from "@/lib/wordpress";
 
 export const dynamic = "force-dynamic";
 
-const STATIC = ["/", "/explore", "/blog", "/careers", "/info/faqs", ...SITE_PAGES.map((slug) => `/info/${slug}`)];
+const STATIC = ["/", "/explore", "/promo", "/blog", "/careers", "/info/faqs", ...SITE_PAGES.map((slug) => `/info/${slug}`)];
 /** Batas halaman per daftar, supaya satu permintaan sitemap tidak membebani backend. */
 const MAX_PAGES = 100;
 

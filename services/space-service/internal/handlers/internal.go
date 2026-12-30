@@ -58,3 +58,16 @@ func (h *Handler) addView(c *gin.Context) {
 	err := h.repo.AddView(c, c.Param("slug"), middleware.UserID(c), hex.EncodeToString(m.Sum(nil)))
 	reply(c, http.StatusOK, "OK", nil, err)
 }
+
+// promoSpaces dipakai halaman Promo di booking-service: space yang tayang milik ?owner_ids=a,b.
+func (h *Handler) promoSpaces(c *gin.Context) {
+	ids := strings.Split(c.Query("owner_ids"), ",")
+	for _, id := range ids {
+		if !models.IsUUID(id) {
+			response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "owner_ids harus UUID")
+			return
+		}
+	}
+	list, err := h.repo.PromoSpaces(c, ids)
+	reply(c, http.StatusOK, "OK", list, err)
+}

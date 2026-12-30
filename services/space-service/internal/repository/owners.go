@@ -60,3 +60,20 @@ func (r *Repo) summaries(ctx context.Context, tail string, arg any) ([]models.Sp
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.SpaceSummary])
 }
+
+// PromoSpaces: hanya space yang sedang bisa dibooking, beserta foto pertamanya.
+func (r *Repo) PromoSpaces(ctx context.Context, ownerIDs []string) ([]models.PromoSpace, error) {
+	rows, err := r.pool.Query(ctx, `SELECT s.id::text, s.provider_id::text, s.title, s.slug, s.location_city,
+		COALESCE((SELECT m.url FROM space_media m WHERE m.space_id = s.id AND m.media_type = 'IMAGE' ORDER BY m.sort_order LIMIT 1), ''),
+		s.country, s.price_per_hour,
+		COALESCE((SELECT json_agg(json_build_object('id', r.id, 'name', r.name) ORDER BY r.created_at) FROM rooms r WHERE r.space_id = s.id AND r.is_active), '[]')
+		FROM spaces s WHERE s.provider_id = ANY($1::uuid[]) AND `+available+` ORDER BY s.title LIMIT 500`, ownerIDs)
+	if err != nil {
+		return nil, err
+	}
+	list, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.PromoSpace])
+	for i := range list { // Kolomnya berisi negara; mata uang mengikuti negaranya.
+		list[i].Currency = models.Currency(list[i].Currency)
+	}
+	return list, err
+}
