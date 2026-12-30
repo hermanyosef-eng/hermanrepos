@@ -7,7 +7,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 )
 
-// Yang diizinkan hanya yang bisa dibuat editor artikel. Daftar yang sama ada di clean() di frontend/src/lib/wordpress.ts.
+// Yang diizinkan hanya yang bisa dibuat editor artikel. Daftar yang sama ada di clean() di frontend/src/lib/content.ts.
 var (
 	articlePolicy = newArticlePolicy()
 	textPolicy    = bluemonday.StrictPolicy()

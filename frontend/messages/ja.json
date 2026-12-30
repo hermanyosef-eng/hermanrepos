@@ -864,8 +864,6 @@
     "savedDraft": "下書きを保存しました。",
     "savedPublished": "記事を公開しました。",
     "deleted": "記事を削除しました。",
-    "notSynced": "WordPressに接続できず、更新されていません。後でもう一度保存してください。",
-    "notDeleted": "WordPress上のコピーは削除されていません。wp-adminから削除してください。",
     "slug": "スラッグ",
     "slugHint": "半角の小文字、数字、ハイフン",
     "cover": "カバー画像のURL",

@@ -2,7 +2,7 @@ import { SafeHtml } from "./SafeHtml";
 
 interface Props {
   title: string;
-  /** HTML yang sudah aman: dirender backend dari Markdown, atau disanitasi di lib/wordpress. */
+  /** HTML yang sudah aman: dirender backend dari Markdown, atau disanitasi di lib/content. */
   html: string;
   lang?: string;
   /** Preview memakai h2 karena halaman admin sudah punya h1. */

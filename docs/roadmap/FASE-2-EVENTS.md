@@ -1,13 +1,17 @@
 # Fase 2: Event (`/events`) dan Contact Us lewat WordPress
 
-**Status: selesai** (31 Des 2026).
+**Status: selesai** (31 Des 2026), memakai **Payload CMS**, bukan WordPress.
 
-**Perubahan saat dikerjakan** (menggantikan bagian di bawah kalau bertentangan):
-- **Contact Us, About Us, Privacy, dan FAQ memakai CMS bawaan** (`/admin/pages`), bukan WordPress. Contact Us ada di `/info/contact`.
-- **Blog juga memakai WordPress:** `/blog` menampilkan tulisan wp-admin bersama artikel `/admin/blog`.
-- Satu saklar: `CMS_PROVIDER=wordpress` dan `COMPOSE_PROFILES=wordpress`. Tanpa itu `/events` memberi tahu bahwa event belum tersedia.
-- WordPress dibuat hemat memori (sekitar 200 MB berdua dengan MariaDB). Susunan microservice tidak diubah: memecahnya justru menambah memori.
-- Contoh event diisi kalau `WORDPRESS_SEED_EVENTS=true`.
+## Yang berjalan sekarang
+Menggantikan rancangan WordPress di bawah, yang disimpan sebagai catatan.
+- Service `cms/` (Payload, database `cms_db`), admin di `http://localhost:8086/admin`. Dinyalakan dengan `CMS_PROVIDER=payload` dan `COMPOSE_PROFILES=payload`.
+- Kolom event: judul, nama space, kota, deskripsi, foto utama, foto tambahan, video YouTube, ringkasan, jadwal mulai dan selesai (dengan zona waktu), alamat atau ruangan, slug space, link pendaftaran, sematkan. Artikel blog punya judul, kategori, nama space, kota, deskripsi, foto, video YouTube, dan ringkasan.
+- Contact Us, About Us, Privacy, dan FAQ diedit di `/admin/pages`.
+- Website hanya membaca `GET /api/public/events` dan `/api/public/posts` (hanya yang sudah terbit). REST bawaan Payload butuh login.
+- Memori: sekitar 100 MB, sebelumnya sekitar 200 MB dengan WordPress dan MariaDB.
+- Contoh data dengan `PAYLOAD_SEED=true`. Perubahan skema lewat `npx payload migrate:create` di `cms/`.
+
+---
 
 **Tujuan:** direktori acara publik yang ringan. Event ditulis admin di WordPress; tidak ada tabel atau CMS event baru di service Go.
 

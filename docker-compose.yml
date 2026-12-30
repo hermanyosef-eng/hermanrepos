@@ -224,10 +224,6 @@ services:
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
       GEOIP_DB_PATH: ${GEOIP_DB_PATH:-}
       DEV_DEFAULT_COUNTRY: ${DEV_DEFAULT_COUNTRY:-}
-      # Hanya untuk CMS_PROVIDER=wordpress.
-      WORDPRESS_API_URL: ${WORDPRESS_INTERNAL_API_URL:-}
-      WORDPRESS_APP_USER: ${WORDPRESS_APP_USER:-}
-      WORDPRESS_APP_PASSWORD: ${WORDPRESS_APP_PASSWORD:-}
     volumes:
       - logs:/data/logs
       - uploads:/data/uploads
@@ -306,69 +302,29 @@ services:
       <<: *healthcheck
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8004/health"]
 
-  # WordPress hanya jalan dengan COMPOSE_PROFILES=wordpress, untuk CMS_PROVIDER=wordpress.
-  wordpress-db:
-    profiles: [wordpress]
-    image: mariadb:11
+  # CMS Payload hanya jalan dengan COMPOSE_PROFILES=payload, untuk CMS_PROVIDER=payload.
+  cms:
+    profiles: [payload]
+    build: ./cms
     restart: unless-stopped
-    # Hemat memori: isinya hanya artikel dan event.
-    command: ["--innodb-buffer-pool-size=32M", "--performance-schema=OFF", "--max-connections=30"]
     environment:
-      MARIADB_DATABASE: ${WORDPRESS_DB_NAME:-}
-      MARIADB_USER: ${WORDPRESS_DB_USER:-}
-      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-}
-      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cms_db
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:-}
+      PAYLOAD_PUBLIC_URL: ${NEXT_PUBLIC_PAYLOAD_URL:-http://localhost:8086}
+      PAYLOAD_MEDIA_DIR: /data/media
+      PAYLOAD_ADMIN_EMAIL: ${PAYLOAD_ADMIN_EMAIL:-}
+      PAYLOAD_ADMIN_PASSWORD: ${PAYLOAD_ADMIN_PASSWORD:-}
+      PAYLOAD_SEED: ${PAYLOAD_SEED:-false}
+      NODE_OPTIONS: --max-old-space-size=384
     volumes:
-      - wpdb:/var/lib/mysql
-    healthcheck:
-      <<: *healthcheck
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-    networks: [lockin]
-
-  wordpress:
-    profiles: [wordpress]
-    image: wordpress:latest
-    restart: unless-stopped
-    environment: &wordpress-env
-      WORDPRESS_DB_HOST: wordpress-db
-      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-}
-      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:-}
-      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-}
-      # "local" mengizinkan Application Password lewat http. Di production pakai https dan isi "production".
-      WP_ENVIRONMENT_TYPE: ${WP_ENVIRONMENT_TYPE:-local}
-    volumes:
-      - wpdata:/var/www/html
-      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
-      - ./wordpress/mpm_prefork.conf:/etc/apache2/mods-available/mpm_prefork.conf:ro
+      - cmsmedia:/data/media
     ports:
-      - "127.0.0.1:8085:80"
+      - "127.0.0.1:8086:8086"
     depends_on:
-      wordpress-db: { condition: service_healthy }
+      postgres: { condition: service_healthy }
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/wp-includes/images/blank.gif"]
-    networks: [lockin]
-
-  # Sekali jalan: memasang WordPress dan mengaktifkan REST API, lalu keluar.
-  wordpress-init:
-    profiles: [wordpress]
-    image: wordpress:cli
-    user: "33:33" # www-data di image wordpress; image cli memakai uid lain
-    environment:
-      <<: *wordpress-env
-      WORDPRESS_ADMIN_USER: ${WORDPRESS_ADMIN_USER:-}
-      WORDPRESS_ADMIN_PASSWORD: ${WORDPRESS_ADMIN_PASSWORD:-}
-      WORDPRESS_ADMIN_EMAIL: ${WORDPRESS_ADMIN_EMAIL:-}
-      WORDPRESS_SEED_EVENTS: ${WORDPRESS_SEED_EVENTS:-false}
-      NEXT_PUBLIC_WORDPRESS_API_URL: ${NEXT_PUBLIC_WORDPRESS_API_URL:-}
-    volumes:
-      - wpdata:/var/www/html
-      - ./wordpress/init.sh:/init.sh:ro
-      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
-      - ./wordpress/seed-events.php:/seed-events.php:ro
-    command: ["sh", "/init.sh"]
-    depends_on:
-      wordpress: { condition: service_healthy }
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8086/api/health"]
     networks: [lockin]
 
   api-gateway:
@@ -415,7 +371,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
         NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
-        NEXT_PUBLIC_WORDPRESS_API_URL: ${NEXT_PUBLIC_WORDPRESS_API_URL:-}
+        NEXT_PUBLIC_PAYLOAD_URL: ${NEXT_PUBLIC_PAYLOAD_URL:-}
         NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY:-}
     restart: unless-stopped
     environment:
@@ -426,7 +382,7 @@ services:
       TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
       # Halaman private memeriksa sesi langsung ke sini sebelum dirender.
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
-      WORDPRESS_INTERNAL_API_URL: ${WORDPRESS_INTERNAL_API_URL:-}
+      PAYLOAD_INTERNAL_URL: ${PAYLOAD_INTERNAL_URL:-http://cms:8086}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:3000:3000"
@@ -441,8 +397,7 @@ volumes:
   pgdata:
   rabbitmqdata:
   redisdata:
-  wpdb:
-  wpdata:
+  cmsmedia:
   uploads:
   kyc:
   # Dipasang di semua service: masing-masing menulis <service>.log, dan auth-service membacanya untuk /admin/logs.

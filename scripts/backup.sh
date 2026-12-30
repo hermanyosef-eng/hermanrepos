@@ -1,5 +1,5 @@
 #!/bin/sh
-# Backup ketiga database. Tanpa argumen: berulang tiap BACKUP_INTERVAL_HOURS. "once": sekali saja.
+# Backup semua database (cms_db hanya kalau Payload pernah dipakai). Tanpa argumen: berulang tiap BACKUP_INTERVAL_HOURS. "once": sekali saja.
 # Dijalankan container db-backup; butuh PGHOST, PGUSER, dan PGPASSWORD.
 set -u
 dir=${BACKUP_DIR:-/backups}
@@ -9,7 +9,9 @@ hours=${BACKUP_INTERVAL_HOURS:-24}
 backup() {
 	stamp=$(date -u +%Y%m%d-%H%M%S)
 	failed=0
-	for db in auth_db space_db booking_db; do
+	dbs="auth_db space_db booking_db"
+	[ "$(psql -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'cms_db'")" = 1 ] && dbs="$dbs cms_db"
+	for db in $dbs; do
 		# Ditulis ke .part dulu, supaya dump yang terputus tidak pernah terlihat seperti backup yang utuh.
 		if pg_dump -Fc -d "$db" -f "$dir/$db-$stamp.dump.part"; then
 			mv "$dir/$db-$stamp.dump.part" "$dir/$db-$stamp.dump"

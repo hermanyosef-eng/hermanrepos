@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PostMeta } from "@/components/PostMeta";
 import { SafeHtml } from "@/components/SafeHtml";
-import { getPostBySlug } from "@/lib/wordpress";
+import { Showcase } from "@/components/Showcase";
+import { getPostBySlug } from "@/lib/content";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -26,10 +27,16 @@ export default async function PostPage({ params }: Props) {
       </Link>
       <PostMeta post={post} />
       <h1 className="mt-3 wrap-anywhere">{post.title}</h1>
+      {(post.details?.space_name || post.details?.city) && <p className="mt-2 font-semibold">{[post.details.space_name, post.details.city].filter(Boolean).join(", ")}</p>}
       {post.image && <img src={post.image.url} alt={post.image.alt} className="mt-6 aspect-video w-full rounded-[24px] object-cover" />}
       <div className="glass-panel mt-6 p-6 sm:p-8">
         <SafeHtml html={post.html} />
       </div>
+      {post.details && (
+        <div className="mt-6 grid gap-4">
+          <Showcase title={post.title} video={post.details.youtube} photos={post.details.photos} />
+        </div>
+      )}
     </article>
   );
 }

@@ -934,8 +934,6 @@
     "savedDraft": "Draf disimpan.",
     "savedPublished": "Artikel diterbitkan.",
     "deleted": "Artikel dihapus.",
-    "notSynced": "WordPress belum diperbarui karena tidak bisa dihubungi. Simpan ulang nanti untuk mencoba lagi.",
-    "notDeleted": "Salinannya di WordPress belum terhapus, hapus manual lewat wp-admin.",
     "slug": "Slug",
     "slugHint": "Huruf kecil, angka, dan tanda hubung",
     "cover": "URL gambar sampul",

@@ -103,16 +103,12 @@ func run() error {
 		return err
 	}
 	uploads := services.NewUploads(media, cfg.PublicAPIURL)
-	cms := services.NewCMSProvider(cfg.CMSProvider, cfg.WordPressURL, cfg.WordPressUser, cfg.WordPressAppPassword)
-	if cfg.CMSProvider == "wordpress" && !cms.Enabled() {
-		slog.Warn("WORDPRESS_APP_USER atau WORDPRESS_APP_PASSWORD kosong: artikel dari /admin/blog tidak disalin ke WordPress")
-	}
 	owners := services.NewOwners(cfg.AuthServiceURL, internal)
 	handlers.Routes(r, repo, uploads, owners, cfg.JWTSecret)
 	handlers.CatalogRoutes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal), owners)
 	handlers.CategoryRoutes(r, repo, cfg.JWTSecret)
 	handlers.SpaceRoutes(r, repo, owners, cfg.JWTSecret)
-	handlers.BlogRoutes(r, services.NewBlog(repo, cms), cfg.JWTSecret)
+	handlers.BlogRoutes(r, services.NewBlog(repo), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)
 	handlers.BannerRoutes(r, repo, uploads, cfg.JWTSecret)
 	handlers.FAQRoutes(r, repo, uploads, cfg.JWTSecret)

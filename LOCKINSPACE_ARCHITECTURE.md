@@ -133,7 +133,7 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 | **`booking-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8003` | Logika ketersediaan slot jam, *locking* jadwal agar tidak *double-booking*, kalkulasi harga berdasarkan durasi jam yang dipilih customer, dan status pesanan. |
 | **`payment-mock-service`** | Golang + HTML/Tailwind (Standalone) | `:8004` | **Simulasi Website Pembayaran Pihak Ke-3 (Dummy Gateway)**. Menyediakan UI halaman bayar eksternal (simulasi QRIS / Virtual Account / E-Wallet) dan mengirim **Webhook callback** ke `booking-service` saat user klik "Bayar Sekarang". |
 | **`frontend`** | Next.js (App Router) + Tailwind CSS | `:3000` | Aplikasi web utama (Landing Metro UI, Explore, Space Detail, Auth, Dashboard Provider, Admin Portal). |
-| **`wordpress`** | WordPress + MariaDB 11 | `:8085` | Salinan blog opsional; website hanya membaca `blog_posts`. Dipasang otomatis oleh `wordpress-init`. |
+| **`cms`** | Payload CMS (Next.js), database `cms_db` | `:8086` | Blog dan event, opsional (`CMS_PROVIDER=payload`). Website hanya membaca `/api/public/*`; admin pertama dari env. |
 | **`rabbitmq`** | RabbitMQ 3 + Management UI | `:5672`, `:15672` | Message broker antar service. |
 
 **Event RabbitMQ** (exchange topic `lockinspace.events`, helper di `internal/events/rabbitmq.go`):
@@ -440,7 +440,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `space_media` (`id`, `space_id`, `media_type` [`VIDEO`, `IMAGE`], `url`, `sort_order`) — *Validated at service layer: $\ge 1$ VIDEO, $\ge 5$ IMAGE.*
   * `landing_tiles` (`id`, `space_id`, `title_override`, `col_span`, `row_span`, `order_index`, `is_visible`) — *Diatur Admin.*
   * `space_views` (`id`, `space_id`, `viewer_id` [NULL jika belum login], `ip_hash`, `viewed_at`)
-  * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `wp_post_id`, `published_at`, `created_at`, `updated_at`). *Sumber utama artikel; WordPress hanya menerima salinan jika `CMS_PROVIDER=wordpress` dan `WORDPRESS_APP_*` diisi.*
+  * `blog_posts` (`id`, `title`, `slug`, `category` [`help`, `faq`, `privacy`, `pemberitahuan`, `artikel`], `content`, `content_format` [`HTML`; `MARKDOWN` hanya artikel lama], `cover_url`, `status` [`DRAFT`, `PUBLISHED`], `author_id`, `published_at`, `created_at`, `updated_at`). *Artikel dari /admin/blog; `CMS_PROVIDER=payload` menambahkan artikel dari service `cms`.*
   * `home_banners` (`id`, `title`, `category` [`seasonal`, `promo`, `announcement`, `other`], `image_url`, `image_width`, `image_height`, `link_url` [NULL berarti tidak bisa diklik], `open_in_new_tab`, `display_order`, `is_active`, `starts_at`, `ends_at`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diatur Admin.*
   * `career_jobs` (`id`, `title`, `department`, `location`, `employment_type` [`FULL_TIME`, `PART_TIME`, `CONTRACT`, `INTERNSHIP`], `description`, `requirements` [satu poin per baris], `apply_url` [`https://`, `http://`, `mailto:`], `expires_at` [NULL berarti tanpa batas], `is_active`, `created_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Teks biasa; tag HTML dibuang saat disimpan.*
   * `faq_items` (`id`, `locale`, `category` [`Booking`, `Payment`, `Cancellation & Refund`, `Space Owner`, `Account & KYC`, `General`], `question`, `answer` [Markdown], `image_url`, `display_order`, `is_active`, `updated_by` [ID user di `auth_db`], `created_at`, `updated_at`) — *Diisi sekali dari baris `faqs` di `site_pages` saat tabelnya dibuat.*
@@ -508,7 +508,7 @@ Aturan per negara ada di `internal/config/region.go`, sama persis di `auth-servi
 | `PaymentProvider` (rekening bank) | `PAYMENT_PROVIDER` | Sama | `auth-service/internal/services/bank_providers.go` |
 | `OTPProvider` | `OTP_PROVIDER` | `mock`, `whatsapp`, `twilio` | `auth-service/internal/services/otp_providers.go` |
 | `storage.Provider` | `STORAGE_PROVIDER` | `local`, `s3`, `minio`, `gcs` | `internal/storage` di `auth-service` dan `space-service` |
-| `CMSProvider` | `CMS_PROVIDER` | `local`, `wordpress` | `space-service/internal/services/wordpress.go` |
+| Konten blog dan event | `CMS_PROVIDER` | `local`, `payload` | `frontend/src/lib/content.ts`, `cms/` |
 
 * Service berhenti saat start kalau kunci penyedia yang dipilih kosong atau masih contoh (`your_...`).
 * `midtrans` dan `xendit` hanya diterima kalau semua negara yang dilayani memakai rupiah.
@@ -516,7 +516,7 @@ Aturan per negara ada di `internal/config/region.go`, sama persis di `auth-servi
 * **Refund** semua penyedia masuk ke `customer_balance`. Pembayaran yang datang setelah slotnya dilepas juga masuk ke sana.
 * **Rekening:** hanya Midtrans (Iris) yang mengambil nama pemilik dari bank. Dengan `xendit` dan `stripe`, rekening tersimpan dengan `is_verified = false`.
 * **Dokumen KYC** memakai bucket sendiri (`S3_KYC_BUCKET`) dan tetap hanya dibuka lewat endpoint yang memeriksa pemilik.
-* Container WordPress hanya jalan dengan `COMPOSE_PROFILES=wordpress`.
+* Service `cms` hanya jalan dengan `COMPOSE_PROFILES=payload`.
 
 ## Testing
 * `make test-unit` (atau `npm run test:unit`): unit test kelima service Go dan frontend (Vitest), tanpa Docker.

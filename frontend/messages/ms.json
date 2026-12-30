@@ -934,8 +934,6 @@
     "savedDraft": "Draf disimpan.",
     "savedPublished": "Artikel diterbitkan.",
     "deleted": "Artikel dipadam.",
-    "notSynced": "WordPress tidak dapat dihubungi, jadi ia belum dikemas kini. Simpan semula nanti untuk mencuba lagi.",
-    "notDeleted": "Salinan di WordPress belum dibuang. Padamkannya dalam wp-admin.",
     "slug": "Slug",
     "slugHint": "Huruf kecil, nombor dan tanda sempang",
     "cover": "URL imej muka depan",

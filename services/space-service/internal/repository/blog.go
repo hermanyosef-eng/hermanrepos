@@ -8,7 +8,7 @@ import (
 	"lockinspace/space-service/internal/models"
 )
 
-const postColumns = `id::text, title, slug, category, content, cover_url, status, author_id::text, wp_post_id,
+const postColumns = `id::text, title, slug, category, content, cover_url, status, author_id::text,
 	published_at, created_at, updated_at, content_format`
 
 func (r *Repo) posts(ctx context.Context, sql string, args ...any) ([]models.BlogPost, error) {
@@ -63,9 +63,6 @@ func (r *Repo) UpdatePost(ctx context.Context, id string, in models.BlogInput) (
 		WHERE id = $1 RETURNING `+postColumns, id, in.Title, in.Slug, in.Category, in.Content, in.CoverURL, in.Status)
 }
 
-func (r *Repo) SetWordPressID(ctx context.Context, id string, wpID int64) error {
-	return r.exec(ctx, `UPDATE blog_posts SET wp_post_id = $2 WHERE id = $1`, id, wpID)
-}
 
 func (r *Repo) DeletePost(ctx context.Context, id string) (models.BlogPost, error) {
 	return r.post(ctx, `DELETE FROM blog_posts WHERE id = $1 RETURNING `+postColumns, id)

@@ -16,7 +16,7 @@ func load(t *testing.T, extra map[string]string) (Config, error) {
 		"APP_ENV": "development", "PORT": "1", "DATABASE_URL": "postgres://u@db/x", "JWT_SECRET": strings.Repeat("k", 40),
 		"BOOKING_SERVICE_URL": "http://b", "AUTH_SERVICE_URL": "http://a", "PUBLIC_API_URL": "http://api", "PUBLIC_APP_URL": "http://app", "UPLOAD_DIR": "/data",
 		"APP_COUNTRY": "", "APP_CURRENCY": "", "APP_PHONE_PREFIX": "", "APP_DEFAULT_LOCALE": "", "APP_TIMEZONE": "", "APP_DEPLOYMENT_MODE": "",
-		"STORAGE_PROVIDER": "", "CMS_PROVIDER": "", "TRUST_PROXY_HEADERS": "true", "GEOIP_DB_PATH": "", "DEV_DEFAULT_COUNTRY": "",
+		"STORAGE_PROVIDER": "", "TRUST_PROXY_HEADERS": "true", "GEOIP_DB_PATH": "", "DEV_DEFAULT_COUNTRY": "",
 	}
 	for k, v := range extra {
 		env[k] = v
@@ -41,10 +41,7 @@ func TestGeoIPMengikutiModeDeployment(t *testing.T) {
 func TestPenyediaTidakDikenalDitolak(t *testing.T) {
 	c, err := load(t, nil)
 	require.NoError(t, err)
-	assert.Equal(t, "local", c.CMSProvider)
 	assert.Equal(t, "local", c.Media.Kind)
-	_, err = load(t, map[string]string{"CMS_PROVIDER": "drupal"})
-	assert.ErrorContains(t, err, "CMS_PROVIDER")
 	_, err = load(t, map[string]string{"STORAGE_PROVIDER": "s3"})
 	assert.ErrorContains(t, err, "S3_")
 }

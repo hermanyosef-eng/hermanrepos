@@ -34,7 +34,7 @@ Agar navigasi tetap bersih dan nyaman di layar mobile (`390px` / Bottom Tab Bar)
 
 ## 3. Fase 2 — Komunitas & Event (`/events`) + Contact Us via WordPress
 
-> **Selesai** (31 Des 2026). Berbeda dari rencana di bawah: Contact Us, About Us, Privacy, dan FAQ diedit di `/admin/pages` (CMS bawaan); WordPress dipakai untuk Event dan Blog. Rincian: [`roadmap/FASE-2-EVENTS.md`](roadmap/FASE-2-EVENTS.md).
+> **Selesai** (31 Des 2026). Berbeda dari rencana di bawah: Contact Us, About Us, Privacy, dan FAQ diedit di `/admin/pages` (CMS bawaan); **Payload** (`cms/`) menggantikan WordPress untuk Event dan Blog. Rincian: [`roadmap/FASE-2-EVENTS.md`](roadmap/FASE-2-EVENTS.md).
 
 **Tujuan:** Membuat direktori acara publik yang **ringan dan sederhana** dengan memanfaatkan **WordPress yang sudah ada** (tanpa perlu membuat tabel/CMS event baru di microservice Go).
 

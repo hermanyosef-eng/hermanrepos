@@ -3,7 +3,6 @@ package services
 import (
 	"bytes"
 	"context"
-	"log/slog"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
@@ -24,16 +23,14 @@ type BlogStore interface {
 	CreatePost(ctx context.Context, authorID string, in models.BlogInput) (models.BlogPost, error)
 	UpdatePost(ctx context.Context, id string, in models.BlogInput) (models.BlogPost, error)
 	DeletePost(ctx context.Context, id string) (models.BlogPost, error)
-	SetWordPressID(ctx context.Context, id string, wpID int64) error
 }
 
-// Blog menyimpan artikel di PostgreSQL lalu menyalinnya ke CMSProvider.
+// Blog menyimpan artikel /admin/blog di PostgreSQL.
 type Blog struct {
 	store BlogStore
-	cms   CMSProvider
 }
 
-func NewBlog(store BlogStore, cms CMSProvider) *Blog { return &Blog{store, cms} }
+func NewBlog(store BlogStore) *Blog { return &Blog{store} }
 
 // Pengaturan bawaan goldmark membuang HTML mentah dan link javascript:, jadi hasilnya aman ditampilkan.
 // Judul halaman sudah memakai h1, jadi "# Judul" di dalam isi diturunkan menjadi h2.
@@ -120,51 +117,15 @@ func (b *Blog) Get(ctx context.Context, id string) (models.BlogPost, error) {
 	return p, err
 }
 
-// Create dan Update tetap berhasil walau WordPress mati; synced false berarti salinannya belum diperbarui.
-func (b *Blog) Create(ctx context.Context, authorID string, in models.BlogInput) (p models.BlogPost, synced bool, err error) {
-	if p, err = b.store.CreatePost(ctx, authorID, in); err != nil {
-		return p, false, err
-	}
-	p, synced = b.sync(ctx, p)
-	return p, synced, nil
+func (b *Blog) Create(ctx context.Context, authorID string, in models.BlogInput) (models.BlogPost, error) {
+	return b.store.CreatePost(ctx, authorID, in)
 }
 
-func (b *Blog) Update(ctx context.Context, id string, in models.BlogInput) (p models.BlogPost, synced bool, err error) {
-	if p, err = b.store.UpdatePost(ctx, id, in); err != nil {
-		return p, false, err
-	}
-	p, synced = b.sync(ctx, p)
-	return p, synced, nil
+func (b *Blog) Update(ctx context.Context, id string, in models.BlogInput) (models.BlogPost, error) {
+	return b.store.UpdatePost(ctx, id, in)
 }
 
-func (b *Blog) sync(ctx context.Context, p models.BlogPost) (models.BlogPost, bool) {
-	if !b.cms.Enabled() {
-		return p, true
-	}
-	html, err := postHTML(p)
-	if err != nil {
-		slog.Error("artikel gagal dirender", "post_id", p.ID, "err", err)
-		return p, false
-	}
-	id, err := b.cms.Save(ctx, p, html)
-	if err == nil && (p.WPPostID == nil || *p.WPPostID != id) {
-		p.WPPostID = &id
-		err = b.store.SetWordPressID(ctx, p.ID, id)
-	}
-	if err != nil {
-		slog.Error("artikel belum tersinkron ke WordPress", "post_id", p.ID, "err", err)
-	}
-	return p, err == nil
-}
-
-func (b *Blog) Delete(ctx context.Context, id string) (synced bool, err error) {
-	p, err := b.store.DeletePost(ctx, id)
-	if err != nil || !b.cms.Enabled() || p.WPPostID == nil {
-		return true, err
-	}
-	if err := b.cms.Delete(ctx, *p.WPPostID); err != nil {
-		slog.Error("artikel belum terhapus di WordPress", "wp_post_id", *p.WPPostID, "err", err)
-		return false, nil
-	}
-	return true, nil
+func (b *Blog) Delete(ctx context.Context, id string) error {
+	_, err := b.store.DeletePost(ctx, id)
+	return err
 }

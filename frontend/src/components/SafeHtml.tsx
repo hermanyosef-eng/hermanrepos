@@ -24,7 +24,7 @@ export const sanitize = (html: string) =>
 
 /**
  * Satu-satunya tempat yang memakai dangerouslySetInnerHTML (dijaga tests/security.test.tsx). Isinya sudah dibersihkan backend
- * atau lib/wordpress; DOMPurify adalah lapisan kedua, tepat sebelum HTML masuk ke halaman.
+ * atau lib/content; DOMPurify adalah lapisan kedua, tepat sebelum HTML masuk ke halaman.
  */
 export function SafeHtml({ html }: { html: string }) {
   return <div dir="auto" className="rich-text" dangerouslySetInnerHTML={{ __html: sanitize(html) }} />;

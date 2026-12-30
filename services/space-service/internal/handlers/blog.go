@@ -64,15 +64,13 @@ func (h *blogHandler) one(c *gin.Context) {
 	reply(c, http.StatusOK, "OK", p, err)
 }
 
-const notSynced = " WordPress belum diperbarui karena tidak bisa dihubungi. Simpan ulang nanti untuk mencoba lagi."
-
 func (h *blogHandler) create(c *gin.Context) {
 	var in models.BlogInput
 	if !bind(c, &in) || invalid(c, in.Validate()) {
 		return
 	}
-	p, synced, err := h.blog.Create(c, middleware.UserID(c), in)
-	replySaved(c, http.StatusCreated, p, synced, err)
+	p, err := h.blog.Create(c, middleware.UserID(c), in)
+	replySaved(c, http.StatusCreated, p, err)
 }
 
 func (h *blogHandler) update(c *gin.Context) {
@@ -80,11 +78,11 @@ func (h *blogHandler) update(c *gin.Context) {
 	if !bind(c, &in) || invalid(c, in.Validate()) {
 		return
 	}
-	p, synced, err := h.blog.Update(c, c.Param("id"), in)
-	replySaved(c, http.StatusOK, p, synced, err)
+	p, err := h.blog.Update(c, c.Param("id"), in)
+	replySaved(c, http.StatusOK, p, err)
 }
 
-func replySaved(c *gin.Context, status int, p models.BlogPost, synced bool, err error) {
+func replySaved(c *gin.Context, status int, p models.BlogPost, err error) {
 	if errors.Is(err, repository.ErrDuplicate) {
 		response.Fail(c, http.StatusConflict, "SLUG_TAKEN", "Slug ini sudah dipakai artikel lain")
 		return
@@ -93,20 +91,13 @@ func replySaved(c *gin.Context, status int, p models.BlogPost, synced bool, err 
 	if p.Status == models.PostPublished {
 		msg = "Artikel diterbitkan."
 	}
-	if !synced {
-		msg += notSynced
-	}
 	// Pesannya ikut di data karena client frontend hanya meneruskan data.
-	reply(c, status, msg, gin.H{"post": p, "notice": msg, "synced": synced}, err)
+	reply(c, status, msg, gin.H{"post": p, "notice": msg}, err)
 }
 
 func (h *blogHandler) delete(c *gin.Context) {
-	synced, err := h.blog.Delete(c, c.Param("id"))
-	msg := "Artikel dihapus."
-	if !synced {
-		msg += " Salinannya di WordPress belum terhapus, hapus manual lewat wp-admin."
-	}
-	reply(c, http.StatusOK, msg, gin.H{"notice": msg, "synced": synced}, err)
+	const msg = "Artikel dihapus."
+	reply(c, http.StatusOK, msg, gin.H{"notice": msg}, h.blog.Delete(c, c.Param("id")))
 }
 
 // preview merender isi dengan cara yang sama seperti halaman publik: Markdown untuk halaman situs, HTML untuk artikel.
