@@ -2,7 +2,7 @@
 
 import { Bell } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePath } from "@/lib/usePath";
 import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, setSession, toApiError } from "@/lib/api";
@@ -25,7 +25,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const pathname = usePathname();
+  const pathname = usePath();
   useDismiss(open, root, trigger, () => setOpen(false));
 
   const load = useCallback(async () => {

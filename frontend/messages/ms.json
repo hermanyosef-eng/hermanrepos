@@ -2230,5 +2230,27 @@
     "add": "Sekat",
     "empty": "Belum ada masa disekat.",
     "remove": "Nyahsekat"
+  },
+  "pwa": {
+    "tabs": "Navigasi bawah",
+    "home": "Utama",
+    "explore": "Teroka",
+    "bookings": "Tempahan",
+    "balance": "Baki",
+    "account": "Akaun",
+    "help": "Bantuan",
+    "signIn": "Log masuk",
+    "spaces": "Ruang",
+    "checkin": "Daftar masuk",
+    "finance": "Kewangan",
+    "dashboard": "Ringkasan",
+    "users": "Pengguna",
+    "tickets": "Tiket",
+    "menu": "Menu",
+    "install": "Pasang Aplikasi",
+    "dismiss": "Tutup ajakan pasang",
+    "offlineTitle": "Anda di luar talian",
+    "offlineBody": "Semak sambungan internet anda, kemudian cuba lagi. Data tempahan dan baki tidak disimpan pada peranti ini.",
+    "retry": "Cuba lagi"
   }
 }

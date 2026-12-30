@@ -2075,5 +2075,27 @@
     "add": "屏蔽",
     "empty": "还没有屏蔽的时段。",
     "remove": "解除屏蔽"
+  },
+  "pwa": {
+    "tabs": "底部导航",
+    "home": "首页",
+    "explore": "探索",
+    "bookings": "预订",
+    "balance": "余额",
+    "account": "账户",
+    "help": "帮助",
+    "signIn": "登录",
+    "spaces": "空间",
+    "checkin": "签到",
+    "finance": "财务",
+    "dashboard": "总览",
+    "users": "用户",
+    "tickets": "工单",
+    "menu": "菜单",
+    "install": "安装应用",
+    "dismiss": "关闭安装提示",
+    "offlineTitle": "你目前处于离线状态",
+    "offlineBody": "请检查网络后重试。预订和余额数据不会保存在本设备上，需要联网查看。",
+    "retry": "重试"
   }
 }

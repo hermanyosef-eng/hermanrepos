@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePath } from "@/lib/usePath";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
@@ -23,7 +24,7 @@ export function OwnerDashboard() {
   const t = useTranslations("owner");
   const session = useSession();
   const allowed = canOwnSpaces(session?.user);
-  const tab = ownerNavId(usePathname(), useSearchParams());
+  const tab = ownerNavId(usePath(), useSearchParams());
   const { setWaiting } = useOwner();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<ApiError | null>(null);

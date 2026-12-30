@@ -2230,5 +2230,27 @@
     "add": "Block",
     "empty": "No blocked times yet.",
     "remove": "Unblock"
+  },
+  "pwa": {
+    "tabs": "Bottom navigation",
+    "home": "Home",
+    "explore": "Explore",
+    "bookings": "Bookings",
+    "balance": "Balance",
+    "account": "Account",
+    "help": "Help",
+    "signIn": "Sign in",
+    "spaces": "Spaces",
+    "checkin": "Check-in",
+    "finance": "Finance",
+    "dashboard": "Overview",
+    "users": "Users",
+    "tickets": "Tickets",
+    "menu": "Menu",
+    "install": "Install app",
+    "dismiss": "Dismiss install prompt",
+    "offlineTitle": "You're offline",
+    "offlineBody": "Check your connection and try again. Booking and balance data are not stored on this device, so you need to be online.",
+    "retry": "Try again"
   }
 }

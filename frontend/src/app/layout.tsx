@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
@@ -6,6 +6,8 @@ import { Alexandria, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { ActiveLanguageProvider } from "@/components/ActiveLanguage";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { MobileRoute } from "@/components/MobileRoute";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { PinDialog } from "@/components/PinDialog";
 import { SingleDevice } from "@/components/SingleDevice";
 import { Providers } from "@/components/Providers";
@@ -21,8 +23,24 @@ const arabic = Alexandria({ subsets: ["arabic"], variable: "--font-arabic", prel
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
-  return { title: { default: t("home"), template: "%s | LockinSpace" }, description: t("homeDescription") };
+  return {
+    title: { default: t("home"), template: "%s | LockinSpace" },
+    description: t("homeDescription"),
+    applicationName: "LockinSpace",
+    appleWebApp: { capable: true, title: "LockinSpace", statusBarStyle: "default" },
+  };
 }
+
+// viewportFit cover: halaman mengisi layar berponi, lalu jaraknya diatur dengan env(safe-area-inset-*). Zoom tidak dikunci.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F6F6F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090B" },
+  ],
+};
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
@@ -39,6 +57,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <CookieConsentBanner />
             <SingleDevice />
             <PinDialog />
+            <MobileRoute />
+            <ServiceWorker />
           </Providers>
         </NextIntlClientProvider>
       </body>

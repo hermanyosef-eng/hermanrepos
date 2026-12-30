@@ -259,3 +259,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **[GEO-01] Malaysia, Singapura, Bahasa Melayu, dan 繁體中文**
   - **Selesai jika:** MY (MYR, MyKad) dan SG (SGD, NRIC/FIN) bisa dipakai bertransaksi, dan website tampil penuh dalam Bahasa Melayu serta Traditional Chinese.
   - **Perlu dicek sebelum go-live:** tarif pajak (SST 8%, GST 9%), biaya admin, batas saldo e-money per negara, tier komisi, dan terjemahan oleh penutur asli. PDF struk untuk dua bahasa baru masih Inggris.
+- [x] **[PWA-01] Website Bisa Dipasang sebagai Aplikasi (PWA) dengan Navigasi Ponsel**
+  - **Selesai jika:** ada manifest, ikon, service worker yang tidak menyimpan data akun, halaman `/offline`, tab bar ponsel, dan alamat khusus ponsel `/m/...`.
+  - **Dikerjakan:** service worker hanya menyimpan aset statis publik dan `/offline`; semua halaman dan API selalu dari jaringan. Ponsel dialihkan ke `/m/...` (halaman yang sama, navigasi berbeda); tablet, desktop, dan bot tetap di alamat web.
+  - **Perlu dicek sebelum go-live:** pasang di iPhone dan Android sungguhan lewat HTTPS (di luar `localhost`, service worker tidak jalan tanpa HTTPS).

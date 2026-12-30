@@ -133,7 +133,8 @@ test.each(["customer", "spaceowner"] as const)("ikon Pesan untuk %s menampilkan 
 
 test("ikon Pesan tidak tampil untuk tamu", async () => {
   render(app(null));
-  expect(await screen.findByRole("link", { name: "Masuk" })).toBeInTheDocument();
+  // Dua tautan Masuk: navbar web dan tab bar ponsel; CSS menampilkan salah satunya.
+  expect(await screen.findAllByRole("link", { name: "Masuk" })).toHaveLength(2);
   expect(screen.queryByRole("link", { name: /^Pesan/ })).not.toBeInTheDocument();
 });
 

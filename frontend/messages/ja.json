@@ -2075,5 +2075,27 @@
     "add": "ブロック",
     "empty": "ブロックした時間はありません。",
     "remove": "解除"
+  },
+  "pwa": {
+    "tabs": "下部ナビゲーション",
+    "home": "ホーム",
+    "explore": "探す",
+    "bookings": "予約",
+    "balance": "残高",
+    "account": "アカウント",
+    "help": "ヘルプ",
+    "signIn": "ログイン",
+    "spaces": "スペース",
+    "checkin": "チェックイン",
+    "finance": "収支",
+    "dashboard": "概要",
+    "users": "ユーザー",
+    "tickets": "チケット",
+    "menu": "メニュー",
+    "install": "アプリをインストール",
+    "dismiss": "インストール案内を閉じる",
+    "offlineTitle": "オフラインです",
+    "offlineBody": "接続を確認してもう一度お試しください。予約と残高のデータはこの端末に保存されないため、接続が必要です。",
+    "retry": "再試行"
   }
 }

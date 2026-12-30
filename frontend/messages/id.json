@@ -2230,5 +2230,27 @@
     "add": "Blokir",
     "empty": "Belum ada jadwal yang diblokir.",
     "remove": "Buka lagi"
+  },
+  "pwa": {
+    "tabs": "Navigasi bawah",
+    "home": "Beranda",
+    "explore": "Jelajah",
+    "bookings": "Booking",
+    "balance": "Saldo",
+    "account": "Akun",
+    "help": "Bantuan",
+    "signIn": "Masuk",
+    "spaces": "Space",
+    "checkin": "Check-in",
+    "finance": "Keuangan",
+    "dashboard": "Ringkasan",
+    "users": "Pengguna",
+    "tickets": "Tiket",
+    "menu": "Menu",
+    "install": "Pasang Aplikasi",
+    "dismiss": "Tutup ajakan pasang",
+    "offlineTitle": "Kamu sedang offline",
+    "offlineBody": "Cek koneksi internetmu, lalu coba lagi. Data booking dan saldo tidak disimpan di perangkat, jadi perlu koneksi.",
+    "retry": "Coba lagi"
   }
 }

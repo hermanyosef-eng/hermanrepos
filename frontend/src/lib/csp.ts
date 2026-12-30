@@ -21,7 +21,8 @@ export function contentSecurityPolicy(nonce: string, dev = false): string {
     "img-src": ["data:", ...media],
     "media-src": media,
     "connect-src": ["'self'", api, "https://nominatim.openstreetmap.org", ...googleApis, dev ? "ws:" : ""],
-    ...(google && { "worker-src": ["'self'", "blob:"] }),
+    // Tanpa ini service worker ditolak, karena 'strict-dynamic' di script-src mengabaikan 'self'.
+    "worker-src": ["'self'", google ? "blob:" : ""],
     "frame-src": ["https://www.google.com", "https://maps.google.com", "https://www.youtube.com", "https://www.youtube-nocookie.com", "https://player.vimeo.com"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

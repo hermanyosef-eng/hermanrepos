@@ -9,7 +9,7 @@ export default function SiteNotFound() {
     <>
       <CheckSession />
       <div className="glass-panel mx-auto mt-6 grid max-w-xl justify-items-center gap-3 px-6 py-14 text-center sm:px-12">
-        <p className="text-8xl font-semibold tracking-[-0.04em] text-brand tabular-nums sm:text-9xl" aria-hidden>
+        <p className="text-7xl font-semibold tracking-[-0.04em] text-brand tabular-nums sm:text-9xl" aria-hidden>
           404
         </p>
         <h1>{t("title")}</h1>

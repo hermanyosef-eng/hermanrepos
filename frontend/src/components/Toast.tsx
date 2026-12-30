@@ -20,7 +20,7 @@ export function Toast({ message, onClose }: { message: string | null; onClose: (
   }, [message]);
   return (
     // Wadahnya selalu ada supaya pembaca layar mengumumkan isinya saat muncul.
-    <div role="status" className="pointer-events-none fixed inset-x-3 bottom-6 z-50 flex justify-center">
+    <div role="status" className="pointer-events-none fixed inset-x-3 bottom-[calc(1.5rem+var(--tabbar,0px)+env(safe-area-inset-bottom))] z-50 flex justify-center">
       {message && (
         <div className="glass-panel pointer-events-auto flex max-w-lg items-center gap-3 rounded-[24px] bg-white/90 py-2 ps-5 pe-2 font-semibold transition-all duration-300 starting:translate-y-3 starting:opacity-0 dark:bg-zinc-900/90">
           <CircleCheck className="size-5 shrink-0 text-emerald-700 dark:text-emerald-300" strokeWidth={1.75} aria-hidden />

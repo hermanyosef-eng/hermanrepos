@@ -2075,5 +2075,27 @@
     "add": "Bloquer",
     "empty": "Aucun créneau bloqué.",
     "remove": "Débloquer"
+  },
+  "pwa": {
+    "tabs": "Navigation du bas",
+    "home": "Accueil",
+    "explore": "Explorer",
+    "bookings": "Réservations",
+    "balance": "Solde",
+    "account": "Compte",
+    "help": "Aide",
+    "signIn": "Connexion",
+    "spaces": "Espaces",
+    "checkin": "Arrivée",
+    "finance": "Finances",
+    "dashboard": "Aperçu",
+    "users": "Utilisateurs",
+    "tickets": "Tickets",
+    "menu": "Menu",
+    "install": "Installer l’application",
+    "dismiss": "Fermer l’invitation",
+    "offlineTitle": "Vous êtes hors ligne",
+    "offlineBody": "Vérifiez votre connexion et réessayez. Les réservations et le solde ne sont pas enregistrés sur cet appareil.",
+    "retry": "Réessayer"
   }
 }

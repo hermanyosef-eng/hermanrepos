@@ -329,3 +329,36 @@
     object-fit: contain;
   }
 }
+
+/* Ponsel: ruang untuk tab bar dan tepi layar berponi, supaya tombol paling bawah tidak tertutup. */
+@media (max-width: 767px) {
+  body:has(.tabbar) {
+    --tabbar: 4.5rem;
+    padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + 0.5rem);
+  }
+  /* Label 11px terlalu kecil dibaca di ponsel. */
+  .field,
+  .field-label {
+    font-size: 0.75rem;
+  }
+}
+
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+/* Layar sentuh: hilangkan jeda ketuk dua kali, dan teks masukan minimal 16px supaya iOS tidak memperbesar halaman sendiri. */
+@media (pointer: coarse) {
+  a,
+  button,
+  label,
+  select,
+  summary {
+    touch-action: manipulation;
+  }
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+}

@@ -22,7 +22,7 @@ export function CookieConsentBanner() {
   return (
     <section
       aria-label={t("title")}
-      className="glass-panel fixed inset-x-3 bottom-3 z-50 mx-auto grid max-w-3xl gap-4 bg-white/85 p-5 transition-all duration-300 sm:bottom-6 sm:flex sm:items-center sm:gap-6 sm:p-6 dark:bg-zinc-900/85 starting:translate-y-3 starting:opacity-0"
+      className="glass-panel fixed inset-x-3 bottom-[calc(0.75rem+var(--tabbar,0px)+env(safe-area-inset-bottom))] z-50 mx-auto grid max-w-3xl gap-4 bg-white/85 p-5 transition-all duration-300 sm:bottom-6 sm:flex sm:items-center sm:gap-6 sm:p-6 dark:bg-zinc-900/85 starting:translate-y-3 starting:opacity-0"
     >
       <p className="min-w-0 flex-1 text-sm">
         {t("text")}{" "}
