@@ -63,7 +63,7 @@ describe("negara yang belum dilayani", () => {
   test("Explore menjelaskan alasannya dan tidak mencari", () => {
     const request = stubApi({});
     render(<ExploreClient region={US} categories={[]} cities={[]} initial={EMPTY_FILTERS} />);
-    expect(screen.getByRole("status")).toHaveTextContent("LockinSpace belum tersedia di Amerika Serikat. Saat ini ruang bisa dipesan dari Indonesia, Australia, dan Jepang.");
+    expect(screen.getByRole("status")).toHaveTextContent("LockinSpace belum tersedia di Amerika Serikat. Saat ini ruang bisa dipesan dari Indonesia, Australia, Jepang, Malaysia, dan Singapura.");
     expect(screen.queryByRole("search")).not.toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
   });

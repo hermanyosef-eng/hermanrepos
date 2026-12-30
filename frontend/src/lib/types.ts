@@ -638,7 +638,7 @@ export interface Profile extends UserView {
   registered_country: Country | null;
 }
 
-export type DocumentType = "KTP" | "PASSPORT" | "DRIVER_LICENSE" | "PHOTO_ID" | "MY_NUMBER" | "RESIDENCE_CARD";
+export type DocumentType = "KTP" | "PASSPORT" | "DRIVER_LICENSE" | "PHOTO_ID" | "MY_NUMBER" | "RESIDENCE_CARD" | "MYKAD" | "NRIC";
 
 export interface Kyc {
   id: string;

@@ -668,7 +668,19 @@
     },
     "chooseState": "州を選択",
     "poBox": "私書箱（任意）",
-    "postalHint": "数字で入力（例：{example}）"
+    "postalHint": "数字で入力（例：{example}）",
+    "addressMY": {
+      "region": "州",
+      "city": "市",
+      "street": "番地・通り",
+      "postal": "郵便番号"
+    },
+    "addressSG": {
+      "region": "地域",
+      "city": "エリア",
+      "street": "番地・通り",
+      "postal": "郵便番号"
+    }
   },
   "roles": {
     "customer": "利用者",
@@ -1191,7 +1203,9 @@
     "careerDescription": "仕事内容は10,000文字以内で入力してください",
     "careerRequirements": "応募条件を10,000文字以内で入力してください",
     "careerLink": "応募リンクは https:// か http:// で始まるURL、またはメールアドレスにしてください",
-    "contactText": "タイトル、説明、ホスト名に電話番号、メールアドレス、チャットのリンクは入れられません。連絡先欄に入力してください"
+    "contactText": "タイトル、説明、ホスト名に電話番号、メールアドレス、チャットのリンクは入れられません。連絡先欄に入力してください",
+    "mykadNumber": "MyKad番号は12桁の数字です",
+    "nricNumber": "NRICまたはFINは9文字の英数字です"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1223,7 +1237,9 @@
       "DRIVER_LICENSE": "運転免許証",
       "PHOTO_ID": "写真付き身分証",
       "MY_NUMBER": "マイナンバーカード",
-      "RESIDENCE_CARD": "在留カード"
+      "RESIDENCE_CARD": "在留カード",
+      "MYKAD": "MyKad",
+      "NRIC": "NRIC / FIN"
     },
     "documentLong": {
       "ID_KTP": "KTP（16桁のNIK）",
@@ -1249,8 +1265,25 @@
     "privacy": "これらの写真を見られるのは、あなたと審査担当の管理者だけです。",
     "legalName": "書類に記載の氏名",
     "address": "書類に記載の住所",
-    "ocr": {"busy": "KTPを読み取っています…", "filled": "KTPから自動入力しました。送信前にご確認ください。", "unread": "KTPを読み取れませんでした。ご自身で入力してください。"},
-    "ktp": {"birth_place": "出生地", "birth_date": "生年月日", "gender": "性別", "rt_rw": "RT/RW", "village": "村（Kel/Desa）", "district": "郡（Kecamatan）", "city": "市・県", "province": "州", "marital_status": "婚姻状況", "occupation": "職業", "male": "男性", "female": "女性"},
+    "ocr": {
+      "busy": "KTPを読み取っています…",
+      "filled": "KTPから自動入力しました。送信前にご確認ください。",
+      "unread": "KTPを読み取れませんでした。ご自身で入力してください。"
+    },
+    "ktp": {
+      "birth_place": "出生地",
+      "birth_date": "生年月日",
+      "gender": "性別",
+      "rt_rw": "RT/RW",
+      "village": "村（Kel/Desa）",
+      "district": "郡（Kecamatan）",
+      "city": "市・県",
+      "province": "州",
+      "marital_status": "婚姻状況",
+      "occupation": "職業",
+      "male": "男性",
+      "female": "女性"
+    },
     "submitKyc": "審査に送る",
     "statusPENDING": "審査中",
     "statusVERIFIED": "確認済み",
@@ -1267,7 +1300,9 @@
     "accountHintAU": "BSBと口座番号を続けて{min}〜{max}桁",
     "accountHintJP": "支店番号3桁と口座番号7桁",
     "unlink": "{account}の登録を解除",
-    "activated": "スペースオーナーの準備ができました。"
+    "activated": "スペースオーナーの準備ができました。",
+    "accountHintMY": "口座番号（{min}〜{max}桁）",
+    "accountHintSG": "口座番号（{min}〜{max}桁）"
   },
   "kyc": {
     "filter": "ステータスで絞り込む",
@@ -1452,7 +1487,9 @@
     "tax-IDR": "付加価値税（PPN {rate}）",
     "tax-AUD": "税（GST {rate}）",
     "tax-JPY": "消費税（{rate}）",
-    "total": "お支払い合計"
+    "total": "お支払い合計",
+    "tax-MYR": "SST（{rate}）",
+    "tax-SGD": "GST（{rate}）"
   },
   "vouchers": {
     "loading": "クーポンを読み込み中…",

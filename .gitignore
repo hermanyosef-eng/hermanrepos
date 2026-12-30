@@ -4,6 +4,8 @@
 !.env.example.id
 !.env.example.au
 !.env.example.jp
+!.env.example.my
+!.env.example.sg
 node_modules/
 .next/
 out/

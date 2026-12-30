@@ -668,7 +668,19 @@
     },
     "chooseState": "Bundesstaat wählen",
     "poBox": "Postfach (optional)",
-    "postalHint": "Nur Ziffern, zum Beispiel {example}"
+    "postalHint": "Nur Ziffern, zum Beispiel {example}",
+    "addressMY": {
+      "region": "Bundesstaat",
+      "city": "Stadt",
+      "street": "Straße und Hausnummer",
+      "postal": "Postleitzahl"
+    },
+    "addressSG": {
+      "region": "Region",
+      "city": "Gebiet",
+      "street": "Straße und Hausnummer",
+      "postal": "Postleitzahl"
+    }
   },
   "roles": {
     "customer": "Kunde",
@@ -1191,7 +1203,9 @@
     "careerDescription": "Die Stellenbeschreibung darf höchstens 10.000 Zeichen lang sein",
     "careerRequirements": "Gib die Anforderungen an, höchstens 10.000 Zeichen",
     "careerLink": "Der Bewerbungslink muss mit https:// oder http:// beginnen oder eine E-Mail-Adresse sein",
-    "contactText": "Titel, Beschreibung und Anbietername dürfen keine Telefonnummern, E-Mails oder Chat-Links enthalten. Nutze dafür das Kontaktfeld"
+    "contactText": "Titel, Beschreibung und Anbietername dürfen keine Telefonnummern, E-Mails oder Chat-Links enthalten. Nutze dafür das Kontaktfeld",
+    "mykadNumber": "Die MyKad-Nummer muss 12 Ziffern haben",
+    "nricNumber": "NRIC oder FIN muss 9 Buchstaben oder Ziffern haben"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1223,7 +1237,9 @@
       "DRIVER_LICENSE": "Führerschein",
       "PHOTO_ID": "Photo-ID-Karte",
       "MY_NUMBER": "My-Number-Karte",
-      "RESIDENCE_CARD": "Aufenthaltskarte"
+      "RESIDENCE_CARD": "Aufenthaltskarte",
+      "MYKAD": "MyKad",
+      "NRIC": "NRIC / FIN"
     },
     "documentLong": {
       "ID_KTP": "KTP (16-stellige NIK)",
@@ -1249,8 +1265,25 @@
     "privacy": "Nur du und der prüfende Admin können diese Fotos öffnen.",
     "legalName": "Name laut Dokument",
     "address": "Adresse laut Dokument",
-    "ocr": {"busy": "KTP wird gelesen…", "filled": "Aus deinem KTP ausgefüllt. Bitte vor dem Senden prüfen.", "unread": "Der KTP konnte nicht gelesen werden. Bitte selbst ausfüllen."},
-    "ktp": {"birth_place": "Geburtsort", "birth_date": "Geburtsdatum", "gender": "Geschlecht", "rt_rw": "RT/RW", "village": "Dorf (Kel/Desa)", "district": "Bezirk (Kecamatan)", "city": "Stadt/Regierungsbezirk", "province": "Provinz", "marital_status": "Familienstand", "occupation": "Beruf", "male": "Männlich", "female": "Weiblich"},
+    "ocr": {
+      "busy": "KTP wird gelesen…",
+      "filled": "Aus deinem KTP ausgefüllt. Bitte vor dem Senden prüfen.",
+      "unread": "Der KTP konnte nicht gelesen werden. Bitte selbst ausfüllen."
+    },
+    "ktp": {
+      "birth_place": "Geburtsort",
+      "birth_date": "Geburtsdatum",
+      "gender": "Geschlecht",
+      "rt_rw": "RT/RW",
+      "village": "Dorf (Kel/Desa)",
+      "district": "Bezirk (Kecamatan)",
+      "city": "Stadt/Regierungsbezirk",
+      "province": "Provinz",
+      "marital_status": "Familienstand",
+      "occupation": "Beruf",
+      "male": "Männlich",
+      "female": "Weiblich"
+    },
     "submitKyc": "Zur Prüfung senden",
     "statusPENDING": "Wird geprüft",
     "statusVERIFIED": "Bestätigt",
@@ -1267,7 +1300,9 @@
     "accountHintAU": "BSB und Kontonummer zusammen, {min} bis {max} Ziffern",
     "accountHintJP": "3-stellige Filialnummer und 7-stellige Kontonummer",
     "unlink": "{account} trennen",
-    "activated": "Dein Space-Owner-Konto ist bereit."
+    "activated": "Dein Space-Owner-Konto ist bereit.",
+    "accountHintMY": "Kontonummer, {min} bis {max} Ziffern",
+    "accountHintSG": "Kontonummer, {min} bis {max} Ziffern"
   },
   "kyc": {
     "filter": "Nach Status filtern",
@@ -1452,7 +1487,9 @@
     "tax-IDR": "Mehrwertsteuer (PPN {rate})",
     "tax-AUD": "Steuer (GST {rate})",
     "tax-JPY": "Verbrauchssteuer ({rate})",
-    "total": "Gesamtbetrag"
+    "total": "Gesamtbetrag",
+    "tax-MYR": "SST ({rate})",
+    "tax-SGD": "GST ({rate})"
   },
   "vouchers": {
     "loading": "Gutscheine werden geladen…",

@@ -67,7 +67,7 @@ func (w *Wallet) Summary(ctx context.Context, userID string) (s Summary, err err
 		return s, err
 	}
 	s.TopupEnabled = w.gateway.URL != ""
-	for _, c := range []string{"IDR", "AUD", "JPY"} {
+	for _, c := range []string{"IDR", "AUD", "JPY", "MYR", "SGD"} {
 		r, _ := models.RulesFor(c, s.Verified)
 		s.Rules = append(s.Rules, r)
 	}

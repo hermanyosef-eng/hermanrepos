@@ -97,8 +97,8 @@ describe("satu sumber: GET /categories", () => {
   });
 });
 
-test("Lainnya diterjemahkan di tujuh bahasa; nama yang diubah admin tampil apa adanya", () => {
-  expect(new Set(LOCALES.map((l) => MESSAGES[l.code].categories.other)).size).toBe(7);
+test("Lainnya diterjemahkan di semua bahasa; nama yang diubah admin tampil apa adanya", () => {
+  expect(new Set(LOCALES.map((l) => MESSAGES[l.code].categories.other)).size).toBe(8); // Kedua tulisan Mandarin sama-sama 其他.
   for (const { code } of LOCALES) {
     const renamed = category("k4", "podcast", "Ruang Siniar");
     const { unmount } = renderPlain(inLocale(code, <CategoryPills categories={[OTHER, renamed, category("k5", "constructor", "Tukang")]} value="" onChange={() => {}} />));

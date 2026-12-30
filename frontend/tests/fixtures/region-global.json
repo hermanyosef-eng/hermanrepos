@@ -304,6 +304,209 @@
       },
       "customer_admin_fee": 200,
       "tax_rate": 0.1
+    },
+    {
+      "code": "MY",
+      "currency": "MYR",
+      "phone": {
+        "prefix": "+60",
+        "min_digits": 9,
+        "max_digits": 10,
+        "example": "012 345 6789"
+      },
+      "address": {
+        "fields": [
+          {
+            "name": "province_state",
+            "required": true,
+            "max_length": 120,
+            "options": [
+              {
+                "value": "Johor",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Kedah",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Kelantan",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Melaka",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Negeri Sembilan",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Pahang",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Pulau Pinang",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Perak",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Perlis",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Selangor",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Terengganu",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Sabah",
+                "timezone": "Asia/Kuching"
+              },
+              {
+                "value": "Sarawak",
+                "timezone": "Asia/Kuching"
+              },
+              {
+                "value": "Kuala Lumpur",
+                "timezone": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Labuan",
+                "timezone": "Asia/Kuching"
+              },
+              {
+                "value": "Putrajaya",
+                "timezone": "Asia/Kuala_Lumpur"
+              }
+            ]
+          },
+          {
+            "name": "regency_district",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "address",
+            "required": true,
+            "max_length": 500
+          },
+          {
+            "name": "postal_code",
+            "required": true,
+            "max_length": 12,
+            "pattern": "\\d{5}",
+            "example": "50450"
+          },
+          {
+            "name": "po_box",
+            "required": false,
+            "max_length": 64
+          }
+        ]
+      },
+      "kyc_documents": [
+        {
+          "type": "MYKAD",
+          "min": 12,
+          "max": 12,
+          "digits": true,
+          "example": "900101145678"
+        },
+        {
+          "type": "PASSPORT",
+          "min": 6,
+          "max": 9,
+          "digits": false,
+          "example": "A1234567"
+        }
+      ],
+      "timezones": [
+        {
+          "value": "Asia/Kuala_Lumpur",
+          "label": "MYT"
+        },
+        {
+          "value": "Asia/Kuching",
+          "label": "Kuching"
+        }
+      ],
+      "bank_account": {
+        "min_digits": 8,
+        "max_digits": 16
+      },
+      "customer_admin_fee": 2,
+      "tax_rate": 0.08
+    },
+    {
+      "code": "SG",
+      "currency": "SGD",
+      "phone": {
+        "prefix": "+65",
+        "min_digits": 8,
+        "max_digits": 8,
+        "example": "8123 4567"
+      },
+      "address": {
+        "fields": [
+          {
+            "name": "regency_district",
+            "required": true,
+            "max_length": 120
+          },
+          {
+            "name": "address",
+            "required": true,
+            "max_length": 500
+          },
+          {
+            "name": "postal_code",
+            "required": true,
+            "max_length": 12,
+            "pattern": "\\d{6}",
+            "example": "168732"
+          },
+          {
+            "name": "po_box",
+            "required": false,
+            "max_length": 64
+          }
+        ]
+      },
+      "kyc_documents": [
+        {
+          "type": "NRIC",
+          "min": 9,
+          "max": 9,
+          "digits": false,
+          "example": "S1234567D"
+        },
+        {
+          "type": "PASSPORT",
+          "min": 6,
+          "max": 9,
+          "digits": false,
+          "example": "A1234567"
+        }
+      ],
+      "timezones": [
+        {
+          "value": "Asia/Singapore",
+          "label": "SGT"
+        }
+      ],
+      "bank_account": {
+        "min_digits": 7,
+        "max_digits": 16
+      },
+      "customer_admin_fee": 2,
+      "tax_rate": 0.09
     }
   ]
 }

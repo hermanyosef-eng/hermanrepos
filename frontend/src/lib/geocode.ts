@@ -37,10 +37,12 @@ export const CENTER: Record<Country, Point> = {
   ID: { lat: -6.2088, lng: 106.8456 },
   AU: { lat: -33.8688, lng: 151.2093 },
   JP: { lat: 35.6812, lng: 139.7671 },
+  MY: { lat: 3.139, lng: 101.6869 },
+  SG: { lat: 1.2903, lng: 103.8519 },
 };
 
 /** Alamat disimpan dalam bahasa negaranya, apa pun bahasa tampilan owner. */
-export const ADDRESS_LANGUAGE: Record<Country, string> = { ID: "id", AU: "en", JP: "ja" };
+export const ADDRESS_LANGUAGE: Record<Country, string> = { ID: "id", AU: "en", JP: "ja", MY: "ms", SG: "en" };
 
 /** Enam desimal kira-kira 10 cm. */
 export const roundPoint = ({ lat, lng }: Point): Point => ({ lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) });
@@ -49,6 +51,9 @@ export const locationOf = (point: Point) => ({ latitude: point.lat, longitude: p
 
 /** Nama resminya berbeda di tiap sumber; di formulir selalu ditulis pendek. */
 const provinceName = (name: string) => (/ibu\s?kota jakarta|^jakarta$/i.test(name) ? "DKI Jakarta" : name);
+/** Nama negara bagian Malaysia disamakan dengan pilihan di formulir. */
+const malaysianState = (name: string) =>
+  name.replace(/^(federal territory of|wilayah persekutuan)\s+/i, "").replace(/^penang$/i, "Pulau Pinang").replace(/^malacca$/i, "Melaka");
 const join = (separator: string, ...parts: (string | undefined)[]) => parts.filter(Boolean).join(separator);
 
 // ---------- OpenStreetMap (Nominatim) ----------
@@ -114,7 +119,7 @@ export function parseNominatim(place: NominatimPlace): Found {
         : {
             address: join(" ", a.house_number, a.road),
             // Pilihan state di formulir memakai singkatan, misalnya NSW.
-            province_state: a["ISO3166-2-lvl4"]?.split("-")[1] ?? "",
+            province_state: country === "MY" ? malaysianState(a.state ?? "") : (a["ISO3166-2-lvl4"]?.split("-")[1] ?? ""),
             regency_district: a.suburb ?? a.town ?? a.village ?? a.city ?? "",
             subdistrict: "",
             postal_code: a.postcode ?? "",
@@ -202,7 +207,7 @@ export function parseGoogle(components: GoogleComponent[]): Omit<Found, "point">
     address: {
       ...base,
       address: join(" ", join("/", long("subpremise"), long("street_number")), long("route")),
-      province_state: find("administrative_area_level_1")?.short ?? "",
+      province_state: country === "MY" ? malaysianState(long("administrative_area_level_1")) : (find("administrative_area_level_1")?.short ?? ""),
       regency_district: long("locality", "sublocality"),
     },
   };

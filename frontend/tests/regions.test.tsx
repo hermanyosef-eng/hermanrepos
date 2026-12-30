@@ -17,7 +17,8 @@ test.each([
   ["ID", ["id", "en"]],
   ["JP", ["ja", "en"]],
   ["AU", ["en", "zh-CN", "zh-TW"]],
-  ["SG", ["en", "id", "zh-CN", "zh-TW"]],
+  ["SG", ["en", "ms", "zh-CN", "zh-TW", "id"]],
+  ["MY", ["ms", "en", "zh-CN", "zh-TW"]],
 ])("getAvailableLocales(%s)", (region, locales) => {
   expect(getAvailableLocales(region)).toEqual(locales);
 });

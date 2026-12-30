@@ -19,7 +19,7 @@ const (
 )
 
 // Stripe menghitung dalam satuan terkecil. Yen tidak punya sen; rupiah dan dolar dikali 100.
-var stripeUnit = map[string]int64{"IDR": 100, "AUD": 100, "JPY": 1}
+var stripeUnit = map[string]int64{"IDR": 100, "AUD": 100, "JPY": 1, "MYR": 100, "SGD": 100}
 
 // stripe memakai Checkout Session: https://docs.stripe.com/api/checkout/sessions/create
 type stripe struct {

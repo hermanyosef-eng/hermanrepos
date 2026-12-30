@@ -30,7 +30,7 @@ type CurrencyBalance struct {
 }
 
 // Symbols adalah penulisan mata uang yang didukung.
-var Symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥"}
+var Symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥", "MYR": "RM", "SGD": "S$"}
 
 // RefundInput dikirim booking-service setelah pembatalan disetujui. Description berisi nama space.
 type RefundInput struct {

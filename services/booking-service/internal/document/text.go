@@ -47,7 +47,7 @@ func (w words) digits(n int64) string {
 	return s
 }
 
-var symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥"}
+var symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥", "MYR": "RM", "SGD": "S$"}
 
 func (w words) money(n int64, currency string) string { return symbols[currency] + w.digits(n) }
 
@@ -64,8 +64,10 @@ func (w words) taxName(currency string) string {
 	switch currency {
 	case "IDR":
 		return "PPN"
-	case "AUD":
+	case "AUD", "SGD":
 		return "GST"
+	case "MYR":
+		return "SST"
 	}
 	return w.t("consumptionTax")
 }

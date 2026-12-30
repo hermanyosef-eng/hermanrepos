@@ -712,7 +712,19 @@
     },
     "chooseState": "Pilih state",
     "poBox": "PO Box (opsional)",
-    "postalHint": "Angka saja, misalnya {example}"
+    "postalHint": "Angka saja, misalnya {example}",
+    "addressMY": {
+      "region": "Negeri",
+      "city": "Kota",
+      "street": "Alamat jalan",
+      "postal": "Kode pos"
+    },
+    "addressSG": {
+      "region": "Wilayah",
+      "city": "Kawasan",
+      "street": "Alamat jalan",
+      "postal": "Kode pos"
+    }
   },
   "roles": {
     "customer": "Customer",
@@ -1275,7 +1287,9 @@
     "careerLink": "Link lamar harus diawali https:// atau http://, atau berupa alamat email",
     "contactText": "Judul, deskripsi, dan nama host tidak boleh berisi nomor telepon, email, atau link chat. Isi nomornya di kolom kontak",
     "staffPin": "PIN harus 6 digit angka",
-    "staffPinWeak": "PIN ini mudah ditebak. Jangan pakai angka yang sama semua atau berurutan"
+    "staffPinWeak": "PIN ini mudah ditebak. Jangan pakai angka yang sama semua atau berurutan",
+    "mykadNumber": "Nomor MyKad harus 12 digit angka",
+    "nricNumber": "Nomor NRIC atau FIN harus 9 huruf atau angka"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1307,7 +1321,9 @@
       "DRIVER_LICENSE": "SIM",
       "PHOTO_ID": "Kartu Photo ID",
       "MY_NUMBER": "My Number Card",
-      "RESIDENCE_CARD": "Kartu Residen"
+      "RESIDENCE_CARD": "Kartu Residen",
+      "MYKAD": "MyKad",
+      "NRIC": "NRIC / FIN"
     },
     "documentLong": {
       "ID_KTP": "KTP (NIK 16 digit)",
@@ -1333,8 +1349,25 @@
     "privacy": "Foto ini hanya bisa dibuka kamu dan admin yang memeriksa.",
     "legalName": "Nama sesuai dokumen",
     "address": "Alamat sesuai dokumen",
-    "ocr": {"busy": "Membaca KTP…", "filled": "Terisi otomatis dari KTP. Periksa lagi sebelum dikirim.", "unread": "KTP tidak terbaca. Isi datanya sendiri."},
-    "ktp": {"birth_place": "Tempat lahir", "birth_date": "Tanggal lahir", "gender": "Jenis kelamin", "rt_rw": "RT/RW", "village": "Kelurahan/Desa", "district": "Kecamatan", "city": "Kota/Kabupaten", "province": "Provinsi", "marital_status": "Status perkawinan", "occupation": "Pekerjaan", "male": "Laki-laki", "female": "Perempuan"},
+    "ocr": {
+      "busy": "Membaca KTP…",
+      "filled": "Terisi otomatis dari KTP. Periksa lagi sebelum dikirim.",
+      "unread": "KTP tidak terbaca. Isi datanya sendiri."
+    },
+    "ktp": {
+      "birth_place": "Tempat lahir",
+      "birth_date": "Tanggal lahir",
+      "gender": "Jenis kelamin",
+      "rt_rw": "RT/RW",
+      "village": "Kelurahan/Desa",
+      "district": "Kecamatan",
+      "city": "Kota/Kabupaten",
+      "province": "Provinsi",
+      "marital_status": "Status perkawinan",
+      "occupation": "Pekerjaan",
+      "male": "Laki-laki",
+      "female": "Perempuan"
+    },
     "submitKyc": "Kirim untuk diperiksa",
     "statusPENDING": "Sedang diperiksa",
     "statusVERIFIED": "Terverifikasi",
@@ -1355,7 +1388,9 @@
     "unlinkConfirm": "Putuskan rekening",
     "unlinkNote": "Payout baru tidak bisa dikirim ke sini lagi. Kamu bisa menghubungkannya lagi nanti.",
     "unlinkLast": "Ini satu-satunya rekeningmu. Saldo tidak bisa ditarik sampai kamu menghubungkan rekening lagi.",
-    "activated": "Akun space owner kamu siap."
+    "activated": "Akun space owner kamu siap.",
+    "accountHintMY": "Nomor rekening {min} sampai {max} digit",
+    "accountHintSG": "Nomor rekening {min} sampai {max} digit"
   },
   "kyc": {
     "filter": "Filter status",
@@ -1540,7 +1575,9 @@
     "tax-IDR": "Pajak (PPN {rate})",
     "tax-AUD": "Pajak (GST {rate})",
     "tax-JPY": "Pajak konsumsi ({rate})",
-    "total": "Total bayar"
+    "total": "Total bayar",
+    "tax-MYR": "Pajak (SST {rate})",
+    "tax-SGD": "Pajak (GST {rate})"
   },
   "vouchers": {
     "loading": "Memuat voucher…",

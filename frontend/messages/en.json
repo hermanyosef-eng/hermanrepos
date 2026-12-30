@@ -712,7 +712,19 @@
     },
     "chooseState": "Choose a state",
     "poBox": "PO Box (optional)",
-    "postalHint": "Digits only, for example {example}"
+    "postalHint": "Digits only, for example {example}",
+    "addressMY": {
+      "region": "State",
+      "city": "City",
+      "street": "Street address",
+      "postal": "Postcode"
+    },
+    "addressSG": {
+      "region": "Region",
+      "city": "Area",
+      "street": "Street address",
+      "postal": "Postal code"
+    }
   },
   "roles": {
     "customer": "Customer",
@@ -1275,7 +1287,9 @@
     "careerLink": "The application link must start with https:// or http://, or be an email address",
     "contactText": "The title, description and host name can’t contain phone numbers, emails or chat links. Use the contact field instead",
     "staffPin": "The PIN must be 6 digits",
-    "staffPinWeak": "This PIN is easy to guess. Don’t use all the same digit or a sequence"
+    "staffPinWeak": "This PIN is easy to guess. Don’t use all the same digit or a sequence",
+    "mykadNumber": "MyKad number must be 12 digits",
+    "nricNumber": "NRIC or FIN must be 9 letters or digits"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1307,7 +1321,9 @@
       "DRIVER_LICENSE": "Driver’s License",
       "PHOTO_ID": "Photo ID Card",
       "MY_NUMBER": "My Number Card",
-      "RESIDENCE_CARD": "Residence Card"
+      "RESIDENCE_CARD": "Residence Card",
+      "MYKAD": "MyKad",
+      "NRIC": "NRIC / FIN"
     },
     "documentLong": {
       "ID_KTP": "KTP (16-digit NIK)",
@@ -1333,8 +1349,25 @@
     "privacy": "Only you and the admin who checks your identity can open these photos.",
     "legalName": "Name as on the document",
     "address": "Address as on the document",
-    "ocr": {"busy": "Reading your KTP…", "filled": "Filled in from your KTP. Check it before sending.", "unread": "We couldn't read the KTP. Please fill in the details yourself."},
-    "ktp": {"birth_place": "Place of birth", "birth_date": "Date of birth", "gender": "Gender", "rt_rw": "RT/RW", "village": "Village (Kel/Desa)", "district": "District (Kecamatan)", "city": "City/Regency", "province": "Province", "marital_status": "Marital status", "occupation": "Occupation", "male": "Male", "female": "Female"},
+    "ocr": {
+      "busy": "Reading your KTP…",
+      "filled": "Filled in from your KTP. Check it before sending.",
+      "unread": "We couldn't read the KTP. Please fill in the details yourself."
+    },
+    "ktp": {
+      "birth_place": "Place of birth",
+      "birth_date": "Date of birth",
+      "gender": "Gender",
+      "rt_rw": "RT/RW",
+      "village": "Village (Kel/Desa)",
+      "district": "District (Kecamatan)",
+      "city": "City/Regency",
+      "province": "Province",
+      "marital_status": "Marital status",
+      "occupation": "Occupation",
+      "male": "Male",
+      "female": "Female"
+    },
     "submitKyc": "Send for review",
     "statusPENDING": "Being reviewed",
     "statusVERIFIED": "Verified",
@@ -1355,7 +1388,9 @@
     "unlinkConfirm": "Disconnect",
     "unlinkNote": "New payouts can no longer be sent here. You can connect it again later.",
     "unlinkLast": "This is your only account. You can't withdraw your balance until you connect another one.",
-    "activated": "Your space owner account is ready."
+    "activated": "Your space owner account is ready.",
+    "accountHintMY": "Account number, {min} to {max} digits",
+    "accountHintSG": "Account number, {min} to {max} digits"
   },
   "kyc": {
     "filter": "Filter by status",
@@ -1540,7 +1575,9 @@
     "tax-IDR": "VAT (PPN {rate})",
     "tax-AUD": "GST ({rate})",
     "tax-JPY": "Consumption tax ({rate})",
-    "total": "Total to pay"
+    "total": "Total to pay",
+    "tax-MYR": "SST ({rate})",
+    "tax-SGD": "GST ({rate})"
   },
   "vouchers": {
     "loading": "Loading vouchers…",
