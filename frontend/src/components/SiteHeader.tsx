@@ -33,6 +33,9 @@ export function SiteHeader() {
           <Compass className="size-6 sm:hidden" strokeWidth={1.5} aria-hidden />
           <span className="max-sm:hidden">{t("meta.explore")}</span>
         </Link>
+        <Link href="/events" className={`hidden md:inline-flex ${link}`}>
+          {t("meta.events")}
+        </Link>
         <Link href="/promo" className={`hidden md:inline-flex ${link}`}>
           {t("meta.promo")}
         </Link>

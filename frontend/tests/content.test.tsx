@@ -68,20 +68,19 @@ function stubContent(local: unknown[], wp: unknown[]) {
 
 const blog = async (page?: string) => render(await BlogPage({ searchParams: Promise.resolve({ page }) }));
 
-test("/blog hanya menampilkan artikel dari database, tanpa artikel WordPress", async () => {
-  stubContent(
-    [{ title: "Lokal", slug: "lokal", category: "pemberitahuan", html: "<p>Isi</p>", cover_url: "", published_at: "2026-12-02T00:00:00Z" }],
-    [wpPost("asli-wp", "2026-12-03T00:00:00", "<p>WP</p>")],
-  );
+const lokal = { title: "Lokal", slug: "lokal", category: "pemberitahuan", html: "<p>Isi</p>", cover_url: "", published_at: "2026-12-02T00:00:00Z" };
+
+test("/blog menggabungkan artikel database dan wp-admin, tanpa salinan artikel database", async () => {
+  stubContent([lokal], [wpPost("asli-wp", "2026-12-03T00:00:00", "<p>WP</p>"), wpPost("salinan", "2026-12-04T00:00:00", "<!-- lockinspace:1 -->\n<p>Isi</p>")]);
   const { posts, totalPages } = await getPosts();
-  expect(posts.map((p) => [p.slug, p.category])).toEqual([["lokal", "Pemberitahuan"]]);
+  expect(posts.map((p) => p.slug)).toEqual(["asli-wp", "lokal"]);
   expect(totalPages).toBe(1);
   await blog("9");
   expect(screen.getByRole("link", { name: "Lihat yang terbaru" })).toHaveAttribute("href", "/blog");
 });
 
-test("/blog kosong saat blog_posts kosong, tanpa artikel contoh", async () => {
-  stubContent([], [wpPost("asli-wp", "2026-12-03T00:00:00", "<p>WP</p>")]);
+test("/blog kosong saat database dan WordPress kosong, tanpa artikel contoh", async () => {
+  stubContent([], []);
   expect(await getPosts()).toEqual({ posts: [], totalPages: 0 });
   await blog();
   expect(screen.getByRole("heading", { name: "Belum ada artikel" })).toBeInTheDocument();

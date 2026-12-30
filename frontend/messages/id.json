@@ -84,7 +84,8 @@
     "selfCheckin": "Check-in",
     "staffCheckin": "Portal Staf",
     "history": "Riwayat",
-    "promo": "Promo"
+    "promo": "Promo",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -155,7 +156,8 @@
     "help": "Help",
     "faqs": "FAQs",
     "career": "Career",
-    "privacy": "Privacy & Legal"
+    "privacy": "Privacy & Legal",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "Notifikasi",
@@ -2296,7 +2298,8 @@
     "offlineTitle": "Kamu sedang offline",
     "offlineBody": "Cek koneksi internetmu, lalu coba lagi. Data booking dan saldo tidak disimpan di perangkat, jadi perlu koneksi.",
     "retry": "Coba lagi",
-    "promo": "Promo"
+    "promo": "Promo",
+    "event": "Event"
   },
   "promo": {
     "title": "Promo & diskon",
@@ -2330,5 +2333,19 @@
     "all": "Semua promo",
     "requirements": "Syarat pemakaian",
     "onePerBooking": "Satu voucher per booking"
+  },
+  "events": {
+    "title": "Event & komunitas",
+    "intro": "Acara publik di space partner. Yang disematkan tampil paling atas, lalu yang tanggalnya paling dekat.",
+    "date": "Tanggal",
+    "show": "Tampilkan",
+    "allDates": "Semua tanggal",
+    "none": "Belum ada event.",
+    "noneOnDate": "Tidak ada event pada tanggal ini.",
+    "unavailable": "Event belum bisa dimuat. Coba lagi sebentar.",
+    "pinned": "Disematkan",
+    "all": "Semua event",
+    "viewSpace": "Lihat space",
+    "register": "Daftar atau beli tiket"
   }
 }

@@ -251,6 +251,10 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **[OPS-04] Health Check `/health` & Alerting Log Error**
   - **Selesai jika:** keempat service memiliki endpoint `/health` dan ada alert otomatis (Discord/Telegram webhook) saat log `ERROR` muncul berulang di `logs/*.log`.
 
+## Roadmap Fase 2
+- [x] **EVENT-01** `/events` dari WordPress (sematan, pagination 12, event lewat disembunyikan, filter tanggal), Contact Us di CMS bawaan, dan blog ikut menampilkan tulisan WordPress. Rincian: `docs/roadmap/FASE-2-EVENTS.md`.
+  - Production: WordPress perlu database, backup, dan pembaruan keamanan sendiri.
+
 ## P3 — Rendah (Software Factory / Claude Code)
 - [x] **[DEV-01] E2E Smoke Test Otomatis (Playwright)**
   - **Selesai jika:** ada 1 alur kritis otomatis (*Login → Explore → Book → Resume Payment → Check-in QR*) yang bisa dijalankan di CI (`OPS-01`).

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { apiPage } from "@/lib/api";
+import { getEvents } from "@/lib/events";
 import { SITE_PAGES } from "@/lib/infoPages";
 import { siteUrl } from "@/lib/siteUrl";
 import type { Space } from "@/lib/types";
@@ -7,7 +8,7 @@ import { getPosts } from "@/lib/wordpress";
 
 export const dynamic = "force-dynamic";
 
-const STATIC = ["/", "/explore", "/promo", "/blog", "/careers", "/info/faqs", ...SITE_PAGES.map((slug) => `/info/${slug}`)];
+const STATIC = ["/", "/explore", "/events", "/promo", "/blog", "/careers", "/info/faqs", ...SITE_PAGES.map((slug) => `/info/${slug}`)];
 /** Batas halaman per daftar, supaya satu permintaan sitemap tidak membebani backend. */
 const MAX_PAGES = 100;
 
@@ -47,12 +48,17 @@ async function dynamicPaths(entry: { until: number }): Promise<string[]> {
       const { posts: list, totalPages } = await getPosts(page);
       return { paths: list.map((p) => `/blog/${p.slug}`), pages: totalPages };
     }),
+    // WordPress yang tidak aktif atau mati berarti tanpa event, bukan sitemap yang gagal.
+    every(async (page) => {
+      const list = await getEvents({ page, perPage: 100 });
+      return { paths: (list?.events ?? []).map((e) => `/events/${e.slug}`), pages: list?.total_pages ?? 0 };
+    }),
   ]);
   entry.until = Date.now() + (lists.every((l) => l.complete) ? FRESH_MS : RETRY_MS);
   return lists.flatMap((l) => l.paths);
 }
 
-/** Space yang tayang di negara bawaan server, artikel blog, dan halaman publik. */
+/** Space yang tayang di negara bawaan server, artikel blog, event, dan halaman publik. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!cached || cached.until < Date.now()) {
     const entry = { paths: Promise.resolve<string[]>([]), until: Infinity }; // Permintaan yang bersamaan menunggu pemuatan yang sama.

@@ -19,4 +19,8 @@ fi
 if [ -z "$(wp option get permalink_structure)" ]; then
   wp rewrite structure '/%postname%/'
 fi
+# Contoh event dan halaman Contact Us, hanya untuk development.
+if [ "${WORDPRESS_SEED_EVENTS:-}" = "true" ]; then
+  wp eval-file /seed-events.php
+fi
 echo "WordPress siap"

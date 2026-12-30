@@ -1,7 +1,7 @@
 -- Halaman /info yang diedit di /admin/pages. updated_by adalah ID user di auth_db; NULL berarti masih isi bawaan.
 CREATE TABLE IF NOT EXISTS site_pages (
     id         uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
-    slug       varchar(64)  NOT NULL CHECK (slug IN ('faqs', 'about-us', 'privacy')),
+    slug       varchar(64)  NOT NULL CHECK (slug IN ('faqs', 'about-us', 'privacy', 'contact')),
     locale     varchar(8)   NOT NULL DEFAULT 'id',
     title      varchar(200) NOT NULL,
     content    text         NOT NULL, -- Markdown
@@ -28,7 +28,7 @@ UPDATE site_pages f SET
 FROM site_pages h WHERE f.slug = 'faqs' AND h.slug = 'help' AND h.locale = f.locale;
 DELETE FROM site_pages WHERE slug = 'help';
 ALTER TABLE site_pages DROP CONSTRAINT IF EXISTS site_pages_slug_check;
-ALTER TABLE site_pages ADD CONSTRAINT site_pages_slug_check CHECK (slug IN ('faqs', 'about-us', 'privacy'));
+ALTER TABLE site_pages ADD CONSTRAINT site_pages_slug_check CHECK (slug IN ('faqs', 'about-us', 'privacy', 'contact'));
 
 -- Isi bawaan. Halaman yang sudah ada, termasuk yang sudah diedit admin, tidak pernah ditimpa.
 INSERT INTO site_pages (slug, locale, title, content) VALUES
@@ -445,4 +445,18 @@ Anmeldung, Sprache und heller oder dunkler Modus werden in deinem Browser gespei
 ## البيانات في متصفحك
 
 تُحفظ جلسة الدخول واللغة والوضع الفاتح أو الداكن في متصفحك. تُحذف الجلسة عند تسجيل الخروج.')
+ON CONFLICT (slug, locale) DO NOTHING;
+
+-- Contact Us. Bahasa lain memakai isi Inggris sampai admin menulisnya di /admin/pages.
+INSERT INTO site_pages (slug, locale, title, content) VALUES
+('contact', 'en', 'Contact Us', 'Questions about a booking or your account? Send them through the [Help Center](/help).
+
+## Listing a public event
+
+Space owners can have a public event shown on the [Events](/events) page. Send us the date, time, location, details and poster through the Help Center.'),
+('contact', 'id', 'Contact Us', 'Ada pertanyaan soal booking atau akun? Kirim lewat [Pusat Bantuan](/help).
+
+## Memasang acara publik
+
+Space owner bisa menampilkan acara publiknya di halaman [Event](/events). Kirim tanggal, jam, lokasi, detail, dan posternya lewat Pusat Bantuan.')
 ON CONFLICT (slug, locale) DO NOTHING;

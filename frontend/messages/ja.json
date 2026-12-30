@@ -80,7 +80,8 @@
     "adminLogs": "システムログ",
     "adminMetrics": "システムメトリクス",
     "history": "履歴",
-    "promo": "Promos"
+    "promo": "Promos",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -149,7 +150,8 @@
     "help": "ヘルプ",
     "faqs": "よくある質問",
     "career": "採用情報",
-    "privacy": "プライバシーと法的事項"
+    "privacy": "プライバシーと法的事項",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "通知",
@@ -2141,7 +2143,8 @@
     "offlineTitle": "オフラインです",
     "offlineBody": "接続を確認してもう一度お試しください。予約と残高のデータはこの端末に保存されないため、接続が必要です。",
     "retry": "再試行",
-    "promo": "Promos"
+    "promo": "Promos",
+    "event": "Event"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2175,5 +2178,19 @@
     "all": "All promos",
     "requirements": "Requirements",
     "onePerBooking": "One voucher per booking"
+  },
+  "events": {
+    "title": "Events & community",
+    "intro": "Public events at partner spaces. Pinned events come first, then the soonest.",
+    "date": "Date",
+    "show": "Show",
+    "allDates": "All dates",
+    "none": "No events yet.",
+    "noneOnDate": "No events on this date.",
+    "unavailable": "Events cannot be loaded right now. Please try again shortly.",
+    "pinned": "Pinned",
+    "all": "All events",
+    "viewSpace": "View space",
+    "register": "Register or get tickets"
   }
 }

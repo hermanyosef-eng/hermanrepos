@@ -311,6 +311,8 @@ services:
     profiles: [wordpress]
     image: mariadb:11
     restart: unless-stopped
+    # Hemat memori: isinya hanya artikel dan event.
+    command: ["--innodb-buffer-pool-size=32M", "--performance-schema=OFF", "--max-connections=30"]
     environment:
       MARIADB_DATABASE: ${WORDPRESS_DB_NAME:-}
       MARIADB_USER: ${WORDPRESS_DB_USER:-}
@@ -336,6 +338,8 @@ services:
       WP_ENVIRONMENT_TYPE: ${WP_ENVIRONMENT_TYPE:-local}
     volumes:
       - wpdata:/var/www/html
+      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./wordpress/mpm_prefork.conf:/etc/apache2/mods-available/mpm_prefork.conf:ro
     ports:
       - "127.0.0.1:8085:80"
     depends_on:
@@ -355,10 +359,13 @@ services:
       WORDPRESS_ADMIN_USER: ${WORDPRESS_ADMIN_USER:-}
       WORDPRESS_ADMIN_PASSWORD: ${WORDPRESS_ADMIN_PASSWORD:-}
       WORDPRESS_ADMIN_EMAIL: ${WORDPRESS_ADMIN_EMAIL:-}
+      WORDPRESS_SEED_EVENTS: ${WORDPRESS_SEED_EVENTS:-false}
       NEXT_PUBLIC_WORDPRESS_API_URL: ${NEXT_PUBLIC_WORDPRESS_API_URL:-}
     volumes:
       - wpdata:/var/www/html
       - ./wordpress/init.sh:/init.sh:ro
+      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./wordpress/seed-events.php:/seed-events.php:ro
     command: ["sh", "/init.sh"]
     depends_on:
       wordpress: { condition: service_healthy }

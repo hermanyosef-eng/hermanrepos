@@ -80,7 +80,8 @@
     "adminLogs": "系統日誌",
     "adminMetrics": "系統指標",
     "history": "記錄",
-    "promo": "Promos"
+    "promo": "Promos",
+    "events": "Event"
   },
   "common": {
     "hours": "{count, plural, other {# 小時}}",
@@ -149,7 +150,8 @@
     "help": "幫助",
     "faqs": "常見問題",
     "career": "招聘",
-    "privacy": "隱私與法律"
+    "privacy": "隱私與法律",
+    "contact": "Contact Us"
   },
   "notifications": {
     "title": "通知",
@@ -2141,7 +2143,8 @@
     "offlineTitle": "你目前離線",
     "offlineBody": "請檢查網路後再試一次。預訂與餘額資料不會儲存在本裝置，需要連線查看。",
     "retry": "再試一次",
-    "promo": "Promos"
+    "promo": "Promos",
+    "event": "Event"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2175,5 +2178,19 @@
     "all": "All promos",
     "requirements": "Requirements",
     "onePerBooking": "One voucher per booking"
+  },
+  "events": {
+    "title": "Events & community",
+    "intro": "Public events at partner spaces. Pinned events come first, then the soonest.",
+    "date": "Date",
+    "show": "Show",
+    "allDates": "All dates",
+    "none": "No events yet.",
+    "noneOnDate": "No events on this date.",
+    "unavailable": "Events cannot be loaded right now. Please try again shortly.",
+    "pinned": "Pinned",
+    "all": "All events",
+    "viewSpace": "View space",
+    "register": "Register or get tickets"
   }
 }
