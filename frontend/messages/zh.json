@@ -1032,7 +1032,8 @@
     "PIN_NOT_SET": "请先创建交易 PIN",
     "PIN_WRONG": "PIN 错误",
     "PIN_LOCKED": "错误次数过多，已锁定 15 分钟",
-    "PIN_WEAK": "PIN 太容易被猜到，请避免连续或重复数字。"
+    "PIN_WEAK": "PIN 太容易被猜到，请避免连续或重复数字。",
+    "BLACKOUT_BOOKED": "该时段已有预订，请选择其他时间。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1973,5 +1974,16 @@
     "previous": "上一页",
     "next": "下一页",
     "of": "第 {page} / {pages} 页"
+  },
+  "blackouts": {
+    "title": "已屏蔽时段",
+    "note": "因维护或线下出租关闭房间。时间以 {zone} 为准。不能覆盖已有预订。",
+    "room": "房间",
+    "from": "开始",
+    "to": "结束",
+    "reason": "备注（选填）",
+    "add": "屏蔽",
+    "empty": "还没有屏蔽的时段。",
+    "remove": "解除屏蔽"
   }
 }

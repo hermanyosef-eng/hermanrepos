@@ -13,6 +13,10 @@ type Store interface {
 	Quote(ctx context.Context, in models.PriceInput) (models.Price, error)
 	ExpiredWithVoucher(ctx context.Context) ([]string, error)
 	ByID(ctx context.Context, id string) (models.Booking, error)
+	AddBlackout(ctx context.Context, b models.Blackout) (models.Blackout, error)
+	Blackouts(ctx context.Context, spaceID string) ([]models.Blackout, error)
+	Blackout(ctx context.Context, id string) (models.Blackout, error)
+	DeleteBlackout(ctx context.Context, id string) error
 	ClaimReminders(ctx context.Context, now time.Time, warn time.Duration) ([]models.Reminder, error)
 	PayoutsBetween(ctx context.Context, from, to time.Time) ([]models.Payout, error)
 	Archive(ctx context.Context, before time.Time) (int64, error)

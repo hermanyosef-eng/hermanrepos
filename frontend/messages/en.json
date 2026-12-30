@@ -1114,7 +1114,8 @@
     "PIN_NOT_SET": "Create a transaction PIN first",
     "PIN_WRONG": "Wrong PIN",
     "PIN_LOCKED": "Too many wrong PINs. Locked for 15 minutes.",
-    "PIN_WEAK": "That PIN is too easy to guess. Avoid sequences and repeats."
+    "PIN_WEAK": "That PIN is too easy to guess. Avoid sequences and repeats.",
+    "BLACKOUT_BOOKED": "There is already a booking in that range. Pick another time."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -2128,5 +2129,16 @@
     "previous": "Previous",
     "next": "Next",
     "of": "Page {page} of {pages}"
+  },
+  "blackouts": {
+    "title": "Blocked times",
+    "note": "Close a room for maintenance or offline rentals. Times are in {zone}. Existing bookings cannot be overwritten.",
+    "room": "Room",
+    "from": "From",
+    "to": "To",
+    "reason": "Note (optional)",
+    "add": "Block",
+    "empty": "No blocked times yet.",
+    "remove": "Unblock"
   }
 }

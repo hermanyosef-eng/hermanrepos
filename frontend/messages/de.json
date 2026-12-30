@@ -1032,7 +1032,8 @@
     "PIN_NOT_SET": "Erstelle zuerst eine Transaktions-PIN",
     "PIN_WRONG": "Falsche PIN",
     "PIN_LOCKED": "Zu viele falsche PINs. 15 Minuten gesperrt.",
-    "PIN_WEAK": "Diese PIN ist zu leicht zu erraten. Vermeide Folgen und Wiederholungen."
+    "PIN_WEAK": "Diese PIN ist zu leicht zu erraten. Vermeide Folgen und Wiederholungen.",
+    "BLACKOUT_BOOKED": "In diesem Zeitraum gibt es bereits eine Buchung. Wähle eine andere Zeit."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1973,5 +1974,16 @@
     "previous": "Zurück",
     "next": "Weiter",
     "of": "Seite {page} von {pages}"
+  },
+  "blackouts": {
+    "title": "Gesperrte Zeiten",
+    "note": "Sperre einen Raum für Wartung oder Vermietung außerhalb der App. Zeiten gelten in {zone}. Bestehende Buchungen können nicht überschrieben werden.",
+    "room": "Raum",
+    "from": "Von",
+    "to": "Bis",
+    "reason": "Notiz (optional)",
+    "add": "Sperren",
+    "empty": "Noch keine gesperrten Zeiten.",
+    "remove": "Freigeben"
   }
 }

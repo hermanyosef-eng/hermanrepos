@@ -1032,7 +1032,8 @@
     "PIN_NOT_SET": "Crée d’abord un code PIN",
     "PIN_WRONG": "Code PIN incorrect",
     "PIN_LOCKED": "Trop d’erreurs. Bloqué pendant 15 minutes.",
-    "PIN_WEAK": "Ce code est trop facile à deviner. Évite les suites et répétitions."
+    "PIN_WEAK": "Ce code est trop facile à deviner. Évite les suites et répétitions.",
+    "BLACKOUT_BOOKED": "Une réservation existe déjà sur cette période. Choisissez un autre horaire."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1973,5 +1974,16 @@
     "previous": "Précédent",
     "next": "Suivant",
     "of": "Page {page} sur {pages}"
+  },
+  "blackouts": {
+    "title": "Créneaux bloqués",
+    "note": "Fermez une salle pour maintenance ou location hors application. Heures en {zone}. Les réservations existantes ne peuvent pas être écrasées.",
+    "room": "Salle",
+    "from": "Début",
+    "to": "Fin",
+    "reason": "Note (facultative)",
+    "add": "Bloquer",
+    "empty": "Aucun créneau bloqué.",
+    "remove": "Débloquer"
   }
 }

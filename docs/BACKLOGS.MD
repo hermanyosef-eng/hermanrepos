@@ -206,11 +206,11 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Selesai jika:** pengingat otomatis H-1 dan 1 jam sebelum jadwal, serta peringatan 5 menit sebelum batas waktu bayar 15 menit habis terkirim ke customer.
 - [x] **[IMP-02] Transparansi Reschedule Mandiri**
   - **Selesai jika:** sisa kuota `reschedule_count` dan tanggal `original_start_at` tampil jelas di kartu booking customer (`/my-bookings`).
-- [ ] **[IMP-03] Kalender Ketersediaan Real-time**
+- [x] **[IMP-03] Kalender Ketersediaan Real-time**
   - **Selesai jika:** halaman detail space menampilkan grid/kalender visual slot jam yang sudah terisi sehingga customer tidak perlu *trial-and-error*.
 
 ## P2 — Sedang (Operasional Owner & Admin)
-- [ ] **[IMP-04] Kalender Blokir Manual (*Blackout Dates*)**
+- [x] **[IMP-04] Kalender Blokir Manual (*Blackout Dates*)**
   - **Selesai jika:** owner bisa memblokir tanggal/jam tertentu secara manual (perawatan studio / sewa offline) tanpa memengaruhi booking yang sudah terkonfirmasi.
 - [x] **[IMP-05] Export Laporan Keuangan (CSV/PDF)**
   - **Selesai jika:** owner dan admin bisa mengunduh laporan bulanan di `/owner/finance` dan `/admin/payouts`.
