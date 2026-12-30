@@ -624,3 +624,70 @@ INSERT INTO banks (code, name, country) VALUES
     ('SG_CIMB', 'CIMB Singapore', 'SG'), ('SG_CITI', 'Citibank Singapore', 'SG'), ('SG_DBS', 'DBS / POSB', 'SG'), ('SG_HSBC', 'HSBC Singapore', 'SG'),
     ('SG_MAYBANK', 'Maybank Singapore', 'SG'), ('SG_OCBC', 'OCBC Bank', 'SG'), ('SG_SC', 'Standard Chartered Singapore', 'SG'), ('SG_UOB', 'UOB', 'SG')
 ON CONFLICT (code) DO NOTHING;
+
+-- Jasa & Talent: profil, portofolio, paket harga tetap, dan permintaan job. Tanpa pembayaran di platform.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_talent boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS talent_profiles (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id          uuid         NOT NULL UNIQUE REFERENCES users (id),
+    slug             text         NOT NULL UNIQUE,
+    name             varchar(80)  NOT NULL,
+    headline         varchar(120) NOT NULL DEFAULT '',
+    bio              text         NOT NULL DEFAULT '',
+    photo_url        text         NOT NULL DEFAULT '',
+    categories       text[]       NOT NULL DEFAULT '{}',
+    cities           text[]       NOT NULL DEFAULT '{}',
+    availability     text         NOT NULL DEFAULT 'AVAILABLE' CHECK (availability IN ('AVAILABLE', 'FULL')),
+    status           text         NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'PENDING', 'PUBLISHED', 'REJECTED', 'HIDDEN')),
+    rejection_reason text         NOT NULL DEFAULT '',
+    created_at       timestamptz  NOT NULL DEFAULT now(),
+    updated_at       timestamptz  NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS talent_portfolio (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id uuid         NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    media_url  text         NOT NULL,
+    media_type text         NOT NULL CHECK (media_type IN ('IMAGE', 'LINK')),
+    caption    varchar(120) NOT NULL DEFAULT '',
+    created_at timestamptz  NOT NULL DEFAULT now()
+);
+-- Paket yang dihapus hanya dinonaktifkan, karena job lama masih merujuknya.
+CREATE TABLE IF NOT EXISTS talent_packages (
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id     uuid        NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    title          varchar(80) NOT NULL,
+    description    text        NOT NULL DEFAULT '',
+    price          bigint      NOT NULL CHECK (price > 0),
+    currency       char(3)     NOT NULL,
+    duration_hours int         NOT NULL CHECK (duration_hours BETWEEN 1 AND 72),
+    is_active      boolean     NOT NULL DEFAULT true,
+    created_at     timestamptz NOT NULL DEFAULT now()
+);
+-- title, price, currency, dan durasi disalin dari paket saat diajukan.
+CREATE TABLE IF NOT EXISTS talent_jobs (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id       uuid         NOT NULL REFERENCES talent_profiles (id),
+    package_id       uuid         NOT NULL REFERENCES talent_packages (id),
+    customer_id      uuid         NOT NULL REFERENCES users (id),
+    title            varchar(80)  NOT NULL,
+    price            bigint       NOT NULL,
+    currency         char(3)      NOT NULL,
+    duration_hours   int          NOT NULL,
+    job_date         date         NOT NULL,
+    location         varchar(200) NOT NULL DEFAULT '',
+    note             text         NOT NULL DEFAULT '',
+    status           text         NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED', 'CONFIRMED', 'COMPLETED', 'REJECTED', 'CANCELLED')),
+    rejection_reason text         NOT NULL DEFAULT '',
+    created_at       timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS talent_jobs_customer_idx ON talent_jobs (customer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS talent_jobs_profile_idx ON talent_jobs (profile_id, created_at DESC);
+-- Satu permintaan terbuka per paket dan tanggal, supaya tombol yang ditekan dua kali tidak membuat dua job.
+CREATE UNIQUE INDEX IF NOT EXISTS talent_jobs_open_key ON talent_jobs (package_id, customer_id, job_date) WHERE status IN ('REQUESTED', 'CONFIRMED');
+
+-- Chat talent memakai tabel chat yang sama: tanpa space, owner_id adalah akun talent.
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'space' CHECK (kind IN ('space', 'talent'));
+ALTER TABLE conversations ALTER COLUMN space_id DROP NOT NULL;
+ALTER TABLE conversations DROP CONSTRAINT IF EXISTS conversations_space_check;
+ALTER TABLE conversations ADD CONSTRAINT conversations_space_check CHECK ((kind = 'space') = (space_id IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS conversations_talent_key ON conversations (customer_id, owner_id) WHERE kind = 'talent';

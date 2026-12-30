@@ -33,6 +33,12 @@ func (r *Users) DeleteAccount(ctx context.Context, id, hash string, sync func() 
 			`DELETE FROM kyc_verifications WHERE user_id = $1`,
 			`DELETE FROM otp_verifications WHERE user_id = $1`,
 			`DELETE FROM notifications WHERE user_id = $1`,
+			// Profil talent turun dan dikosongkan; job yang masih berjalan dibatalkan, riwayatnya tetap ada.
+			`UPDATE talent_jobs SET status = 'CANCELLED' WHERE status IN ('REQUESTED', 'CONFIRMED')
+			   AND (customer_id = $1 OR profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1))`,
+			`DELETE FROM talent_portfolio WHERE profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1)`,
+			`UPDATE talent_packages SET is_active = false WHERE profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1)`,
+			`UPDATE talent_profiles SET status = 'HIDDEN', name = 'Akun dihapus', headline = '', bio = '', photo_url = '', cities = '{}' WHERE user_id = $1`,
 		} {
 			if _, err := tx.Exec(ctx, sql, id); err != nil {
 				return err

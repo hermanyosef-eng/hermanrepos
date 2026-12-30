@@ -68,10 +68,10 @@ func (r *Inbox) one(ctx context.Context, sql string, args ...any) error {
 	return err
 }
 
-const conversationColumns = `c.id::text, c.space_id::text, c.space_title, c.space_slug, c.customer_id::text, c.owner_id::text, c.host_display_name`
+const conversationColumns = `c.id::text, c.kind, COALESCE(c.space_id::text, ''), c.space_title, c.space_slug, c.customer_id::text, c.owner_id::text, c.host_display_name`
 
 func scanConversation(row pgx.Row) (c models.Conversation, err error) {
-	err = row.Scan(&c.ID, &c.SpaceID, &c.SpaceTitle, &c.SpaceSlug, &c.CustomerID, &c.OwnerID, &c.HostDisplayName)
+	err = row.Scan(&c.ID, &c.Kind, &c.SpaceID, &c.SpaceTitle, &c.SpaceSlug, &c.CustomerID, &c.OwnerID, &c.HostDisplayName)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
 	}
@@ -91,6 +91,15 @@ func (r *Inbox) Conversation(ctx context.Context, id string) (models.Conversatio
 	return scanConversation(r.pool.QueryRow(ctx, `SELECT `+conversationColumns+` FROM conversations c WHERE c.id = $1`, id))
 }
 
+// OpenTalentConversation: satu percakapan per customer dan talent. Judul dan slug-nya mengikuti profil.
+func (r *Inbox) OpenTalentConversation(ctx context.Context, c models.Conversation) (models.Conversation, error) {
+	return scanConversation(r.pool.QueryRow(ctx, `
+		INSERT INTO conversations AS c (kind, space_title, space_slug, customer_id, owner_id, host_display_name) VALUES ('talent', $1, $2, $3, $4, $5)
+		ON CONFLICT (customer_id, owner_id) WHERE kind = 'talent' DO UPDATE SET space_title = EXCLUDED.space_title, space_slug = EXCLUDED.space_slug,
+		  host_display_name = EXCLUDED.host_display_name
+		RETURNING `+conversationColumns, c.SpaceTitle, c.SpaceSlug, c.CustomerID, c.OwnerID, c.HostDisplayName))
+}
+
 // Conversations: thread yang belum ada pesannya hanya terlihat oleh customer yang membukanya.
 func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.ConversationView, error) {
 	rows, err := r.pool.Query(ctx, `
@@ -107,7 +116,7 @@ func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.Conv
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (v models.ConversationView, err error) {
 		var other models.User
-		err = row.Scan(&v.ID, &v.SpaceID, &v.SpaceTitle, &v.SpaceSlug, &v.CustomerID, &v.OwnerID, &v.HostDisplayName,
+		err = row.Scan(&v.ID, &v.Kind, &v.SpaceID, &v.SpaceTitle, &v.SpaceSlug, &v.CustomerID, &v.OwnerID, &v.HostDisplayName,
 			&other.FullName, &other.Role, &other.DisplayName, &other.OwnerDisplayName, &other.AvatarURL,
 			&v.OtherActive, &v.LastMessage, &v.LastMessageAt, &v.UnreadCount)
 		v.OtherAvatarURL = other.PublicAvatar()

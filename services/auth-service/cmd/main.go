@@ -109,6 +109,9 @@ func run() error {
 	r := gin.New()
 	r.Use(middleware.Route, middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
 	dev := cfg.Env == "development"
+	talents := repository.NewTalent(pool)
+	inbox.UseTalentGate(talents)
+
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
 	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev, AutoVerify: kycAutoVerify(dev),
 		OCR: services.NewOCRProvider(os.Getenv("KYC_OCR_PROVIDER"), os.Getenv("KYC_OCR_URL"), os.Getenv("KYC_OCR_API_KEY"))},
@@ -123,6 +126,7 @@ func run() error {
 	handlers.HistoryActors(r, pool, middleware.Member(cfg.JWTSecret, auth.AdminGate))
 	handlers.ConfigRoutes(r, cfg.Region, otp.PhoneChannel())
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
+	handlers.TalentRoutes(r, services.NewTalent(talents, users, repository.NewInbox(pool), media, cfg.PublicAPIURL, cfg.Region), cfg.JWTSecret, auth.AdminGate)
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)
