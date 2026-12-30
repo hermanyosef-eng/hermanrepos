@@ -217,7 +217,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Dikerjakan:** CSV/PDF di `/owner/finance` (sudah ada), ditambah CSV payout bulanan di `/admin/payouts`.
 
 ## P2 — Sedang (Performa, SEO & Arsitektur)
-- [ ] **[PERF-01] Caching Katalog `/explore`**
+- [x] **[PERF-01] Caching Katalog `/explore`**
   - **Selesai jika:** kategori, banner, dan daftar halaman pertama `/explore` ter-cache (via Redis dari `OPS-02`) dengan invalidasi saat ada perubahan data.
 - [x] **[SEO-02] Optimasi Gambar & Dynamic Metadata SEO**
   - **Selesai jika:** foto space menggunakan format ringan (WebP / Next `<Image>`) dan setiap halaman detail space memiliki dynamic `og:image`, judul, dan deskripsi untuk preview share link.

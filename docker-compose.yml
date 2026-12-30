@@ -200,6 +200,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_DIR: /data/logs
       DATABASE_URL: ${SPACE_DB_URL}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       JWT_SECRET: ${JWT_SECRET}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
@@ -223,6 +224,7 @@ services:
     ports:
       - "127.0.0.1:8002:8002"
     depends_on:
+      redis: { condition: service_healthy }
       postgres: { condition: service_healthy }
       auth-service: { condition: service_healthy } # pemilik space demo
     healthcheck:
