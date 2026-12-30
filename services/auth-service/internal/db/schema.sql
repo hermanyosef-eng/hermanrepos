@@ -591,3 +591,36 @@ CREATE TABLE IF NOT EXISTS withdrawals (
 CREATE INDEX IF NOT EXISTS withdrawals_status_idx ON withdrawals (status, created_at);
 CREATE OR REPLACE TRIGGER withdrawals_history AFTER INSERT OR UPDATE OR DELETE ON withdrawals
     FOR EACH ROW EXECUTE FUNCTION record_change('user_id', 'currency,amount,status,bank_name,account_number,note', '');
+
+-- Malaysia dan Singapura: perlebar daftar di CHECK yang sudah ada. Aman diulang.
+DO $$
+DECLARE
+    c record;
+    def text;
+BEGIN
+    FOR c IN SELECT conrelid::regclass AS tbl, conname, pg_get_constraintdef(oid) AS def FROM pg_constraint
+             WHERE contype = 'c' AND connamespace = current_schema()::regnamespace LOOP
+        def := c.def;
+        IF def LIKE '%''JPY''%' AND def NOT LIKE '%''SGD''%' THEN
+            def := regexp_replace(def, ', ''JPY''::(text|character varying)', ', ''JPY''::\1, ''MYR''::\1, ''SGD''::\1');
+        END IF;
+        IF def LIKE '%''JP''%' AND def NOT LIKE '%''SG''%' THEN
+            def := regexp_replace(def, ', ''JP''::(text|character varying)', ', ''JP''::\1, ''MY''::\1, ''SG''::\1');
+        END IF;
+        IF def LIKE '%''RESIDENCE_CARD''%' AND def NOT LIKE '%''MYKAD''%' THEN
+            def := regexp_replace(def, ', ''RESIDENCE_CARD''::(text|character varying)', ', ''RESIDENCE_CARD''::\1, ''MYKAD''::\1, ''NRIC''::\1');
+        END IF;
+        IF def <> c.def THEN
+            EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I, ADD CONSTRAINT %I %s', c.tbl, c.conname, c.conname, def);
+        END IF;
+    END LOOP;
+END $$;
+
+INSERT INTO banks (code, name, country) VALUES
+    ('MY_AFFIN', 'Affin Bank', 'MY'), ('MY_ALLIANCE', 'Alliance Bank', 'MY'), ('MY_AMBANK', 'AmBank', 'MY'),
+    ('MY_BANKISLAM', 'Bank Islam', 'MY'), ('MY_BANKRAKYAT', 'Bank Rakyat', 'MY'), ('MY_BSN', 'Bank Simpanan Nasional', 'MY'),
+    ('MY_CIMB', 'CIMB Bank', 'MY'), ('MY_HLB', 'Hong Leong Bank', 'MY'), ('MY_HSBC', 'HSBC Malaysia', 'MY'), ('MY_MAYBANK', 'Maybank', 'MY'),
+    ('MY_PUBLIC', 'Public Bank', 'MY'), ('MY_RHB', 'RHB Bank', 'MY'), ('MY_UOB', 'UOB Malaysia', 'MY'),
+    ('SG_CIMB', 'CIMB Singapore', 'SG'), ('SG_CITI', 'Citibank Singapore', 'SG'), ('SG_DBS', 'DBS / POSB', 'SG'), ('SG_HSBC', 'HSBC Singapore', 'SG'),
+    ('SG_MAYBANK', 'Maybank Singapore', 'SG'), ('SG_OCBC', 'OCBC Bank', 'SG'), ('SG_SC', 'Standard Chartered Singapore', 'SG'), ('SG_UOB', 'UOB', 'SG')
+ON CONFLICT (code) DO NOTHING;

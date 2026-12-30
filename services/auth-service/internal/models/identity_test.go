@@ -67,8 +67,8 @@ func TestNomorDokumenPerNegara(t *testing.T) {
 		{"AU", DocKTP, "3201010101900001", mismatch},
 		{"JP", DocPhotoID, "12345678", mismatch},
 		{"ID", "", "3201010101900001", mismatch},
-		{"", DocKTP, "3201010101900001", "Negara dokumen harus ID, AU, JP"},
-		{"US", DocPassport, "A1234567", "Negara dokumen harus ID, AU, JP"},
+		{"", DocKTP, "3201010101900001", "Negara dokumen harus ID, AU, JP, MY, SG"},
+		{"US", DocPassport, "A1234567", "Negara dokumen harus ID, AU, JP, MY, SG"},
 	} {
 		assert.Equal(t, tc.want, checkIDNumber(tc.country, tc.doc, tc.number), "%s %s %q", tc.country, tc.doc, tc.number)
 	}

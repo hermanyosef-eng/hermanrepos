@@ -256,3 +256,6 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Selesai jika:** ada 1 alur kritis otomatis (*Login → Explore → Book → Resume Payment → Check-in QR*) yang bisa dijalankan di CI (`OPS-01`).
 - [x] **[DEV-02] Git Worktree / Branch Otomatis di `/ship-backlog`**
   - **Selesai jika:** command `/ship-backlog` otomatis membuat branch baru sebelum menulis kode sehingga branch `main` selalu bersih.
+- [x] **[GEO-01] Malaysia, Singapura, Bahasa Melayu, dan 繁體中文**
+  - **Selesai jika:** MY (MYR, MyKad) dan SG (SGD, NRIC/FIN) bisa dipakai bertransaksi, dan website tampil penuh dalam Bahasa Melayu serta Traditional Chinese.
+  - **Perlu dicek sebelum go-live:** tarif pajak (SST 8%, GST 9%), biaya admin, batas saldo e-money per negara, tier komisi, dan terjemahan oleh penutur asli. PDF struk untuk dua bahasa baru masih Inggris.

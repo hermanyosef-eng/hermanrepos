@@ -205,7 +205,7 @@ describe("wizard space owner", () => {
     const options = () => within(doc).getAllByRole("option").map((o) => o.textContent);
     const number = () => step().querySelector<HTMLInputElement>('input[name="id_number"]')!;
     const files = () => [...step().querySelectorAll<HTMLInputElement>('input[type="file"]')];
-    expect(within(country).getAllByRole("option").map((o) => o.getAttribute("value"))).toEqual(["ID", "AU", "JP"]);
+    expect(within(country).getAllByRole("option").map((o) => o.getAttribute("value"))).toEqual(["ID", "AU", "JP", "MY", "SG"]);
     expect(options()).toEqual(["KTP (NIK 16 digit)", "Paspor"]);
     expect(screen.getByLabelText(/^Foto KTP/)).toBeInTheDocument();
     expect(number().pattern).toBe("[0-9]{16}");

@@ -13,6 +13,8 @@ import fr from "../messages/fr.json";
 import id from "../messages/id.json";
 import ja from "../messages/ja.json";
 import zh from "../messages/zh.json";
+import ms from "../messages/ms.json";
+import zhTW from "../messages/zh-TW.json";
 import regionAU from "./fixtures/region-AU.json";
 import regionGlobal from "./fixtures/region-global.json";
 import regionJP from "./fixtures/region-JP.json";
@@ -25,6 +27,8 @@ export const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
 export const MESSAGES: Record<AppLocale, typeof en> = {
   en,
   id,
+  ms: withEnglish(en, ms),
+  "zh-TW": withEnglish(en, zhTW),
   ja: withEnglish(en, ja),
   zh: withEnglish(en, zh),
   fr: withEnglish(en, fr),

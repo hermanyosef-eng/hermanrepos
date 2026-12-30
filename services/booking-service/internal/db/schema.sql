@@ -171,7 +171,7 @@ CREATE TABLE IF NOT EXISTS invoice_counters (
 );
 CREATE OR REPLACE FUNCTION next_invoice_number(currency text, paid_local timestamp) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE
-    p text := 'INV-' || CASE currency WHEN 'AUD' THEN 'AU' WHEN 'JPY' THEN 'JP' ELSE 'ID' END || '-' || to_char(paid_local, 'YYYYMM') || '-';
+    p text := 'INV-' || CASE currency WHEN 'AUD' THEN 'AU' WHEN 'JPY' THEN 'JP' WHEN 'MYR' THEN 'MY' WHEN 'SGD' THEN 'SG' ELSE 'ID' END || '-' || to_char(paid_local, 'YYYYMM') || '-';
     n int;
 BEGIN
     INSERT INTO invoice_counters AS c (prefix, last_number) VALUES (p, 1)
@@ -381,3 +381,34 @@ ALTER TABLE bookings ADD COLUMN IF NOT EXISTS card_fee_amount bigint NOT NULL DE
 
 -- Diisi setelah auth-service memastikan tidak ada saldo yang tertahan untuk booking saldo yang batal.
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS balance_voided_at timestamptz;
+
+-- Malaysia dan Singapura: perlebar daftar di CHECK yang sudah ada. Aman diulang.
+DO $$
+DECLARE
+    c record;
+    def text;
+BEGIN
+    FOR c IN SELECT conrelid::regclass AS tbl, conname, pg_get_constraintdef(oid) AS def FROM pg_constraint
+             WHERE contype = 'c' AND connamespace = current_schema()::regnamespace LOOP
+        def := c.def;
+        IF def LIKE '%''JPY''%' AND def NOT LIKE '%''SGD''%' THEN
+            def := regexp_replace(def, ', ''JPY''::(text|character varying)', ', ''JPY''::\1, ''MYR''::\1, ''SGD''::\1');
+        END IF;
+        IF def LIKE '%''JP''%' AND def NOT LIKE '%''SG''%' THEN
+            def := regexp_replace(def, ', ''JP''::(text|character varying)', ', ''JP''::\1, ''MY''::\1, ''SG''::\1');
+        END IF;
+        IF def LIKE '%''RESIDENCE_CARD''%' AND def NOT LIKE '%''MYKAD''%' THEN
+            def := regexp_replace(def, ', ''RESIDENCE_CARD''::(text|character varying)', ', ''RESIDENCE_CARD''::\1, ''MYKAD''::\1, ''NRIC''::\1');
+        END IF;
+        IF def <> c.def THEN
+            EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I, ADD CONSTRAINT %I %s', c.tbl, c.conname, c.conname, def);
+        END IF;
+    END LOOP;
+END $$;
+
+INSERT INTO commission_tiers (currency, min_monthly_revenue, max_monthly_revenue, commission_rate)
+SELECT v.* FROM (VALUES
+    ('MYR', 0::bigint, 3000::bigint, 25.00), ('MYR', 3000, 15000, 20.00), ('MYR', 15000, 30000, 15.00), ('MYR', 30000, NULL, 10.00),
+    ('SGD', 0, 1000, 25.00), ('SGD', 1000, 5000, 20.00), ('SGD', 5000, 10000, 15.00), ('SGD', 10000, NULL, 10.00)
+) AS v (currency, min_monthly_revenue, max_monthly_revenue, commission_rate)
+WHERE NOT EXISTS (SELECT 1 FROM commission_tiers t WHERE t.currency = v.currency);

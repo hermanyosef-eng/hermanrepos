@@ -401,3 +401,43 @@ CREATE OR REPLACE TRIGGER space_moderations_history AFTER INSERT OR UPDATE OR DE
 CREATE OR REPLACE TRIGGER space_reviews_history AFTER INSERT OR UPDATE OR DELETE ON space_reviews
     FOR EACH ROW EXECUTE FUNCTION record_change('user_id,space_id',
     'rating,comment,owner_reply', '');
+
+-- Malaysia dan Singapura: perlebar daftar di CHECK yang sudah ada. Aman diulang.
+DO $$
+DECLARE
+    c record;
+    def text;
+BEGIN
+    FOR c IN SELECT conrelid::regclass AS tbl, conname, pg_get_constraintdef(oid) AS def FROM pg_constraint
+             WHERE contype = 'c' AND connamespace = current_schema()::regnamespace LOOP
+        def := c.def;
+        IF def LIKE '%''JPY''%' AND def NOT LIKE '%''SGD''%' THEN
+            def := regexp_replace(def, ', ''JPY''::(text|character varying)', ', ''JPY''::\1, ''MYR''::\1, ''SGD''::\1');
+        END IF;
+        IF def LIKE '%''JP''%' AND def NOT LIKE '%''SG''%' THEN
+            def := regexp_replace(def, ', ''JP''::(text|character varying)', ', ''JP''::\1, ''MY''::\1, ''SG''::\1');
+        END IF;
+        IF def LIKE '%''RESIDENCE_CARD''%' AND def NOT LIKE '%''MYKAD''%' THEN
+            def := regexp_replace(def, ', ''RESIDENCE_CARD''::(text|character varying)', ', ''RESIDENCE_CARD''::\1, ''MYKAD''::\1, ''NRIC''::\1');
+        END IF;
+        IF def <> c.def THEN
+            EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I, ADD CONSTRAINT %I %s', c.tbl, c.conname, c.conname, def);
+        END IF;
+    END LOOP;
+END $$;
+
+-- Zona waktu Malaysia dan Singapura.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'spaces'::regclass AND conname = 'spaces_timezone_country_check'
+               AND pg_get_constraintdef(oid) NOT LIKE '%Asia/Singapore%') THEN
+        ALTER TABLE spaces DROP CONSTRAINT spaces_timezone_country_check;
+        ALTER TABLE spaces ADD CONSTRAINT spaces_timezone_country_check CHECK (
+            (country = 'ID' AND timezone IN ('Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura')) OR
+            (country = 'AU' AND timezone IN ('Australia/Sydney', 'Australia/Melbourne', 'Australia/Brisbane', 'Australia/Adelaide',
+                                             'Australia/Darwin', 'Australia/Perth', 'Australia/Hobart')) OR
+            (country = 'JP' AND timezone = 'Asia/Tokyo') OR
+            (country = 'MY' AND timezone IN ('Asia/Kuala_Lumpur', 'Asia/Kuching')) OR
+            (country = 'SG' AND timezone = 'Asia/Singapore'));
+    END IF;
+END $$;

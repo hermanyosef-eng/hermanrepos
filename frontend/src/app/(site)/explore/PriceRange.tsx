@@ -11,6 +11,8 @@ const SCALE: Record<Currency, { max: number; step: number }> = {
   IDR: { max: 2_000_000, step: 25_000 },
   AUD: { max: 500, step: 5 },
   JPY: { max: 50_000, step: 500 },
+  MYR: { max: 1_000, step: 10 },
+  SGD: { max: 500, step: 5 },
 };
 
 /** Harga terendah dan tertinggi lewat angka atau slider. Keduanya menulis ke filter yang sama; nol berarti tidak disaring. */

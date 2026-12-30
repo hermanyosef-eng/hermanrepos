@@ -668,7 +668,19 @@
     },
     "chooseState": "选择州",
     "poBox": "邮政信箱（选填）",
-    "postalHint": "仅限数字，例如 {example}"
+    "postalHint": "仅限数字，例如 {example}",
+    "addressMY": {
+      "region": "州属",
+      "city": "城市",
+      "street": "街道地址",
+      "postal": "邮政编码"
+    },
+    "addressSG": {
+      "region": "区域",
+      "city": "地区",
+      "street": "街道地址",
+      "postal": "邮政编码"
+    }
   },
   "roles": {
     "customer": "租客",
@@ -1191,7 +1203,9 @@
     "careerDescription": "职位描述最多 10,000 个字符",
     "careerRequirements": "请填写任职要求，最多 10,000 个字符",
     "careerLink": "申请链接须以 https:// 或 http:// 开头，或填写邮箱地址",
-    "contactText": "标题、描述和场地主名称不能包含电话号码、邮箱或聊天链接。请填写在联系方式栏"
+    "contactText": "标题、描述和场地主名称不能包含电话号码、邮箱或聊天链接。请填写在联系方式栏",
+    "mykadNumber": "MyKad 号码须为 12 位数字",
+    "nricNumber": "NRIC 或 FIN 须为 9 位字母或数字"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1223,7 +1237,9 @@
       "DRIVER_LICENSE": "驾驶证",
       "PHOTO_ID": "带照片身份证",
       "MY_NUMBER": "My Number 卡",
-      "RESIDENCE_CARD": "在留卡"
+      "RESIDENCE_CARD": "在留卡",
+      "MYKAD": "MyKad",
+      "NRIC": "NRIC / FIN"
     },
     "documentLong": {
       "ID_KTP": "KTP（16 位 NIK）",
@@ -1249,8 +1265,25 @@
     "privacy": "只有你和负责审核的管理员可以查看这些照片。",
     "legalName": "证件上的姓名",
     "address": "证件上的地址",
-    "ocr": {"busy": "正在读取 KTP…", "filled": "已根据 KTP 自动填写，提交前请核对。", "unread": "无法读取 KTP，请手动填写。"},
-    "ktp": {"birth_place": "出生地", "birth_date": "出生日期", "gender": "性别", "rt_rw": "RT/RW", "village": "村（Kel/Desa）", "district": "区（Kecamatan）", "city": "市/县", "province": "省", "marital_status": "婚姻状况", "occupation": "职业", "male": "男", "female": "女"},
+    "ocr": {
+      "busy": "正在读取 KTP…",
+      "filled": "已根据 KTP 自动填写，提交前请核对。",
+      "unread": "无法读取 KTP，请手动填写。"
+    },
+    "ktp": {
+      "birth_place": "出生地",
+      "birth_date": "出生日期",
+      "gender": "性别",
+      "rt_rw": "RT/RW",
+      "village": "村（Kel/Desa）",
+      "district": "区（Kecamatan）",
+      "city": "市/县",
+      "province": "省",
+      "marital_status": "婚姻状况",
+      "occupation": "职业",
+      "male": "男",
+      "female": "女"
+    },
     "submitKyc": "提交审核",
     "statusPENDING": "审核中",
     "statusVERIFIED": "已验证",
@@ -1267,7 +1300,9 @@
     "accountHintAU": "BSB 与账号连写，共 {min} 至 {max} 位",
     "accountHintJP": "3 位支行号加 7 位账号",
     "unlink": "解绑 {account}",
-    "activated": "你的场地主账号已就绪。"
+    "activated": "你的场地主账号已就绪。",
+    "accountHintMY": "账号 {min} 至 {max} 位",
+    "accountHintSG": "账号 {min} 至 {max} 位"
   },
   "kyc": {
     "filter": "按状态筛选",
@@ -1452,7 +1487,9 @@
     "tax-IDR": "增值税（PPN {rate}）",
     "tax-AUD": "商品及服务税（GST {rate}）",
     "tax-JPY": "消费税（{rate}）",
-    "total": "应付总额"
+    "total": "应付总额",
+    "tax-MYR": "销售与服务税（SST {rate}）",
+    "tax-SGD": "商品及服务税（GST {rate}）"
   },
   "vouchers": {
     "loading": "正在加载优惠券…",

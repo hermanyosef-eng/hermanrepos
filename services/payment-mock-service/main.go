@@ -77,7 +77,7 @@ func (c Charge) QRDots() (dots []Dot) {
 	return dots
 }
 
-var symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥"}
+var symbols = map[string]string{"IDR": "Rp", "AUD": "A$", "JPY": "¥", "MYR": "RM", "SGD": "S$"}
 
 func (c Charge) AmountText() string {
 	s := strconv.FormatInt(c.Amount, 10)

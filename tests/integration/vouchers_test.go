@@ -236,7 +236,7 @@ func TestKuotaVoucherTidakTerlampaui(t *testing.T) {
 func TestKomisiTurunSaatPendapatanNaik(t *testing.T) {
 	admin, owner, customer := superadmin(t), register(t, "PROVIDER"), register(t, "RENTER")
 	before := get[[]map[string]any](t, "/admin/commission-tiers", admin.Token)
-	require.Len(t, before, 12, "mode global: empat tier untuk tiap mata uang")
+	require.Len(t, before, 20, "mode global: empat tier untuk tiap mata uang")
 	s := newSpace(t, owner, 0, map[string]any{"price_per_hour": 10_000_000})
 	for i, want := range []float64{25, 20, 15, 10} {
 		// Pendapatan berjalan: 0, 10 juta, 50 juta, 110 juta.
@@ -253,6 +253,6 @@ func TestKomisiTurunSaatPendapatanNaik(t *testing.T) {
 
 	tiers := map[string]any{"currency": "JPY", "tiers": []map[string]any{{"min_monthly_revenue": 0, "commission_rate": 22.5}, {"min_monthly_revenue": 1000, "commission_rate": 10}}}
 	saved := decode[[]map[string]any](t, call(t, 200, http.MethodPut, "/admin/commission-tiers", admin.Token, tiers))
-	assert.Len(t, saved, 10)
+	assert.Len(t, saved, 18)
 	call(t, 404, http.MethodPut, "/admin/commission-tiers", owner.Token, tiers)
 }

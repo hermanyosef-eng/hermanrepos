@@ -155,6 +155,32 @@ var Countries = []Country{
 		Timezones:   []Timezone{{"Asia/Tokyo", "JST"}},
 		BankAccount: BankAccount{10, 10}, // kode cabang 3 digit lalu nomor rekening 7 digit
 	},
+	{
+		Code: "MY", Currency: "MYR", Locale: "ms",
+		CustomerAdminFee: 2, TaxRate: 0.08, // Service Tax (SST)
+		Phone: Phone{"+60", 9, 10, "012 345 6789"},
+		Address: Address{PostalDigits: 5, Fields: []AddressField{
+			{Name: "province_state", Required: true, MaxLen: 120, Options: []AddressOption{
+				{"Johor", "Asia/Kuala_Lumpur"}, {"Kedah", "Asia/Kuala_Lumpur"}, {"Kelantan", "Asia/Kuala_Lumpur"}, {"Melaka", "Asia/Kuala_Lumpur"},
+				{"Negeri Sembilan", "Asia/Kuala_Lumpur"}, {"Pahang", "Asia/Kuala_Lumpur"}, {"Pulau Pinang", "Asia/Kuala_Lumpur"}, {"Perak", "Asia/Kuala_Lumpur"},
+				{"Perlis", "Asia/Kuala_Lumpur"}, {"Selangor", "Asia/Kuala_Lumpur"}, {"Terengganu", "Asia/Kuala_Lumpur"}, {"Sabah", "Asia/Kuching"},
+				{"Sarawak", "Asia/Kuching"}, {"Kuala Lumpur", "Asia/Kuala_Lumpur"}, {"Labuan", "Asia/Kuching"}, {"Putrajaya", "Asia/Kuala_Lumpur"},
+			}},
+			text("regency_district", 120), text("address", 500), postal(`\d{5}`, "50450"), poBox,
+		}},
+		Documents:   []Document{{"MYKAD", 12, 12, true, "900101145678", "Nomor MyKad harus 12 digit angka"}, passport},
+		Timezones:   []Timezone{{"Asia/Kuala_Lumpur", "MYT"}, {"Asia/Kuching", "Kuching"}},
+		BankAccount: BankAccount{8, 16},
+	},
+	{
+		Code: "SG", Currency: "SGD", Locale: "en",
+		CustomerAdminFee: 2, TaxRate: 0.09, // GST
+		Phone:       Phone{"+65", 8, 8, "8123 4567"},
+		Address:     Address{PostalDigits: 6, Fields: []AddressField{text("regency_district", 120), text("address", 500), postal(`\d{6}`, "168732"), poBox}},
+		Documents:   []Document{{"NRIC", 9, 9, false, "S1234567D", "Nomor NRIC atau FIN harus 9 huruf atau angka"}, passport},
+		Timezones:   []Timezone{{"Asia/Singapore", "SGT"}},
+		BankAccount: BankAccount{7, 16},
+	},
 }
 
 // shipped adalah nilai bawaan Countries sebelum ditimpa env.
@@ -181,7 +207,7 @@ func loadFees() error {
 }
 
 // locales sama dengan LOCALES di frontend/src/i18n/config.ts.
-var locales = []string{"id", "en", "ja", "zh", "fr", "de", "ar"}
+var locales = []string{"id", "en", "ms", "ja", "zh", "zh-TW", "fr", "de", "ar"}
 
 // CountryByCode mencari di semua negara yang dikenal, termasuk yang tidak dilayani deployment ini.
 func CountryByCode(code string) (Country, bool) {
@@ -208,7 +234,7 @@ func LoadRegion() (Region, error) {
 	code := strings.ToUpper(env("APP_COUNTRY", "ID"))
 	c, ok := CountryByCode(code)
 	if !ok {
-		return Region{}, fmt.Errorf("APP_COUNTRY %q belum didukung; pilih ID, AU, atau JP", code)
+		return Region{}, fmt.Errorf("APP_COUNTRY %q belum didukung; pilih ID, AU, JP, MY, atau SG", code)
 	}
 	r := Region{Country: code, Currency: strings.ToUpper(env("APP_CURRENCY", c.Currency)), PhonePrefix: env("APP_PHONE_PREFIX", c.Phone.Prefix),
 		DefaultLocale: env("APP_DEFAULT_LOCALE", c.Locale), Mode: env("APP_DEPLOYMENT_MODE", ModeRegional),

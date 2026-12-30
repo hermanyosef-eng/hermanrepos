@@ -668,7 +668,19 @@
     },
     "chooseState": "Choisis un État",
     "poBox": "Boîte postale (facultatif)",
-    "postalHint": "Chiffres uniquement, par exemple {example}"
+    "postalHint": "Chiffres uniquement, par exemple {example}",
+    "addressMY": {
+      "region": "État",
+      "city": "Ville",
+      "street": "Adresse",
+      "postal": "Code postal"
+    },
+    "addressSG": {
+      "region": "Région",
+      "city": "Quartier",
+      "street": "Adresse",
+      "postal": "Code postal"
+    }
   },
   "roles": {
     "customer": "Client",
@@ -1191,7 +1203,9 @@
     "careerDescription": "La description ne peut pas dépasser 10 000 caractères",
     "careerRequirements": "Indique le profil recherché, en 10 000 caractères maximum",
     "careerLink": "Le lien de candidature doit commencer par https:// ou http://, ou être une adresse e-mail",
-    "contactText": "Le titre, la description et le nom de l’hôte ne peuvent pas contenir de téléphone, d’e-mail ou de lien de chat. Utilise le champ de contact"
+    "contactText": "Le titre, la description et le nom de l’hôte ne peuvent pas contenir de téléphone, d’e-mail ou de lien de chat. Utilise le champ de contact",
+    "mykadNumber": "Le numéro MyKad doit comporter 12 chiffres",
+    "nricNumber": "Le NRIC ou FIN doit comporter 9 lettres ou chiffres"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1223,7 +1237,9 @@
       "DRIVER_LICENSE": "Permis de conduire",
       "PHOTO_ID": "Carte Photo ID",
       "MY_NUMBER": "Carte My Number",
-      "RESIDENCE_CARD": "Carte de résident"
+      "RESIDENCE_CARD": "Carte de résident",
+      "MYKAD": "MyKad",
+      "NRIC": "NRIC / FIN"
     },
     "documentLong": {
       "ID_KTP": "KTP (NIK à 16 chiffres)",
@@ -1249,8 +1265,25 @@
     "privacy": "Seuls toi et l’admin qui vérifie ton identité pouvez ouvrir ces photos.",
     "legalName": "Nom tel qu'il figure sur le document",
     "address": "Adresse telle qu'elle figure sur le document",
-    "ocr": {"busy": "Lecture du KTP…", "filled": "Rempli à partir de votre KTP. Vérifiez avant d'envoyer.", "unread": "Impossible de lire le KTP. Saisissez les informations vous-même."},
-    "ktp": {"birth_place": "Lieu de naissance", "birth_date": "Date de naissance", "gender": "Sexe", "rt_rw": "RT/RW", "village": "Village (Kel/Desa)", "district": "District (Kecamatan)", "city": "Ville/Régence", "province": "Province", "marital_status": "Situation matrimoniale", "occupation": "Profession", "male": "Homme", "female": "Femme"},
+    "ocr": {
+      "busy": "Lecture du KTP…",
+      "filled": "Rempli à partir de votre KTP. Vérifiez avant d'envoyer.",
+      "unread": "Impossible de lire le KTP. Saisissez les informations vous-même."
+    },
+    "ktp": {
+      "birth_place": "Lieu de naissance",
+      "birth_date": "Date de naissance",
+      "gender": "Sexe",
+      "rt_rw": "RT/RW",
+      "village": "Village (Kel/Desa)",
+      "district": "District (Kecamatan)",
+      "city": "Ville/Régence",
+      "province": "Province",
+      "marital_status": "Situation matrimoniale",
+      "occupation": "Profession",
+      "male": "Homme",
+      "female": "Femme"
+    },
     "submitKyc": "Envoyer pour vérification",
     "statusPENDING": "En cours de vérification",
     "statusVERIFIED": "Vérifiée",
@@ -1267,7 +1300,9 @@
     "accountHintAU": "BSB et numéro de compte réunis, {min} à {max} chiffres",
     "accountHintJP": "Code d’agence à 3 chiffres et numéro de compte à 7 chiffres",
     "unlink": "Dissocier {account}",
-    "activated": "Ton compte propriétaire est prêt."
+    "activated": "Ton compte propriétaire est prêt.",
+    "accountHintMY": "Numéro de compte, {min} à {max} chiffres",
+    "accountHintSG": "Numéro de compte, {min} à {max} chiffres"
   },
   "kyc": {
     "filter": "Filtrer par statut",
@@ -1452,7 +1487,9 @@
     "tax-IDR": "TVA (PPN {rate})",
     "tax-AUD": "Taxe (GST {rate})",
     "tax-JPY": "Taxe à la consommation ({rate})",
-    "total": "Total à payer"
+    "total": "Total à payer",
+    "tax-MYR": "SST ({rate})",
+    "tax-SGD": "GST ({rate})"
   },
   "vouchers": {
     "loading": "Chargement des bons…",

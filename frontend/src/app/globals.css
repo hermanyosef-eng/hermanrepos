@@ -73,6 +73,11 @@
   html:lang(zh) body {
     font-family: var(--font-jakarta), "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
   }
+
+  /* Traditional Chinese memakai bentuk huruf sendiri; aturan ini harus sesudah :lang(zh). */
+  html:lang(zh-TW) body {
+    font-family: var(--font-jakarta), "PingFang TC", "Microsoft JhengHei UI", "Noto Sans TC", sans-serif;
+  }
   html:lang(ar) body {
     font-family: var(--font-arabic), sans-serif;
   }

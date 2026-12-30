@@ -96,6 +96,8 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   birthDate: "Tanggal lahir tidak valid",
   gender: "Jenis kelamin tidak valid",
   ktpDetail: "Isian data KTP maksimal 100 karakter",
+  mykadNumber: "Nomor MyKad harus 12 digit angka",
+  nricNumber: "Nomor NRIC atau FIN harus 9 huruf atau angka",
   documentCountry: "Negara dokumen harus {a}",
   documentType: "Jenis dokumen ini tidak diterima untuk negara yang dipilih",
   passportNumber: "Nomor paspor harus 6 sampai 9 huruf atau angka",

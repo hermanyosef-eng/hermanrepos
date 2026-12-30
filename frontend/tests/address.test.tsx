@@ -31,7 +31,7 @@ const zones = () => within(screen.getByLabelText("Zona waktu")).getAllByRole("op
 
 test("negara terkunci ke negara akun dan field alamatnya mengikuti: ID, AU, lalu JP", async () => {
   let view = await open("ID");
-  expect(within(screen.getByLabelText("Negara")).getAllByRole("option").map((o) => o.textContent)).toEqual(["Indonesia", "Australia", "Jepang"]);
+  expect(within(screen.getByLabelText("Negara")).getAllByRole("option").map((o) => o.textContent)).toEqual(["Indonesia", "Australia", "Jepang", "Malaysia", "Singapura"]);
   expect(labels()).toEqual(["Provinsi", "Kabupaten / Kota", "Kecamatan", "Alamat lengkap", "Kode pos", "PO Box (opsional)", "No. Telepon Lokasi (opsional)"]);
   expect(screen.getByLabelText("Kecamatan")).toBeRequired();
   expect(screen.getByLabelText("PO Box (opsional)")).not.toBeRequired();

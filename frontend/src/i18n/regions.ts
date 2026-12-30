@@ -7,9 +7,10 @@ import type { AppLocale } from "./config";
 export const REGION_LANGUAGES = {
   id: { label: "ID", name: "Bahasa Indonesia", texts: "id" },
   en: { label: "EN", name: "English", texts: "en" },
+  ms: { label: "MS", name: "Bahasa Melayu", texts: "ms" },
   ja: { label: "JA", name: "日本語", texts: "ja" },
   "zh-CN": { label: "简", name: "简体中文", texts: "zh" },
-  "zh-TW": { label: "繁", name: "繁體中文", texts: "en" },
+  "zh-TW": { label: "繁", name: "繁體中文", texts: "zh-TW" },
 } as const satisfies Record<string, { label: string; name: string; texts: AppLocale }>;
 
 export type RegionLocale = keyof typeof REGION_LANGUAGES;
@@ -19,7 +20,8 @@ export const REGION_LOCALES = {
   ID: { locales: ["id", "en"], default: "id" },
   JP: { locales: ["ja", "en"], default: "ja" },
   AU: { locales: ["en", "zh-CN", "zh-TW"], default: "en" },
-  SG: { locales: ["en", "id", "zh-CN", "zh-TW"], default: "en" },
+  SG: { locales: ["en", "ms", "zh-CN", "zh-TW", "id"], default: "en" },
+  MY: { locales: ["ms", "en", "zh-CN", "zh-TW"], default: "ms" },
 } as const satisfies Record<string, { locales: readonly RegionLocale[]; default: RegionLocale }>;
 
 export type LanguageRegion = keyof typeof REGION_LOCALES;

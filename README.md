@@ -45,7 +45,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 Yang dibutuhkan: Docker dengan Compose. Go dan Node.js hanya perlu untuk menjalankan test.
 
 ```bash
-cp .env.example.id .env      # atau .env.example.au, .env.example.jp
+cp .env.example.id .env      # atau .env.example.au, .env.example.jp, .env.example.my, .env.example.sg
 docker compose up -d --build --wait
 ```
 

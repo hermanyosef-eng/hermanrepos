@@ -46,7 +46,7 @@ func (h *Handler) requestPayout(c *gin.Context) {
 		response.Fail(c, http.StatusBadRequest, "PAYOUT_AMOUNT", "Nominal penarikan harus lebih dari 0")
 		return
 	}
-	if in.Currency != "" && !slices.Contains([]string{"IDR", "AUD", "JPY"}, in.Currency) {
+	if in.Currency != "" && !slices.Contains([]string{"IDR", "AUD", "JPY", "MYR", "SGD"}, in.Currency) {
 		badJSON(c)
 		return
 	}

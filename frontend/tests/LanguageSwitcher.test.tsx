@@ -26,7 +26,7 @@ test.each([
   ["ID", "id", "ID", ["Bahasa Indonesia", "English"]],
   ["JP", "ja", "JA", ["日本語", "English"]],
   ["AU", "zh-TW", "繁", ["English", "简体中文", "繁體中文"]],
-  ["SG", "en", "EN", ["English", "Bahasa Indonesia", "简体中文", "繁體中文"]],
+  ["SG", "en", "EN", ["English", "Bahasa Melayu", "简体中文", "繁體中文", "Bahasa Indonesia"]],
 ] as const)("di %s menu hanya berisi bahasa negara itu", (region, locale, label, names) => {
   show(region, locale);
   const trigger = screen.getByRole("button", { name: `Language, ${REGION_LANGUAGES[locale].name}` });

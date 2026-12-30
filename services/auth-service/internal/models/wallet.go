@@ -3,7 +3,7 @@ package models
 import "time"
 
 // WalletRules adalah batas uang elektronik per mata uang, dalam satuan utuh. Batas saldo mengikuti ketentuan e-money Bank Indonesia
-// (Rp2 juta tanpa identitas, Rp20 juta terverifikasi); AUD dan JPY disetarakan. Perlu dicek legal sebelum dipakai sungguhan.
+// (Rp2 juta tanpa identitas, Rp20 juta terverifikasi); mata uang lain disetarakan. Perlu dicek legal sebelum dipakai sungguhan.
 type WalletRules struct {
 	Currency        string `json:"currency"`
 	MinTopup        int64  `json:"min_topup"`
@@ -18,6 +18,8 @@ var walletRules = map[string]WalletRules{
 	"IDR": {Currency: "IDR", MinTopup: 10_000, MinWithdrawal: 50_000, LimitUnverified: 2_000_000, LimitVerified: 20_000_000},
 	"AUD": {Currency: "AUD", MinTopup: 1, MinWithdrawal: 10, LimitUnverified: 200, LimitVerified: 2_000},
 	"JPY": {Currency: "JPY", MinTopup: 100, MinWithdrawal: 1_000, LimitUnverified: 20_000, LimitVerified: 200_000},
+	"MYR": {Currency: "MYR", MinTopup: 5, MinWithdrawal: 20, LimitUnverified: 500, LimitVerified: 5_000},
+	"SGD": {Currency: "SGD", MinTopup: 1, MinWithdrawal: 10, LimitUnverified: 200, LimitVerified: 2_000},
 }
 
 func RulesFor(currency string, verified bool) (WalletRules, bool) {

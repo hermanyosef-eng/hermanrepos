@@ -81,7 +81,7 @@ func TestBiayaAdminDanPajakPerNegara(t *testing.T) {
 func TestNegaraYangDilayani(t *testing.T) {
 	regional, global := Region{Country: "AU", Mode: ModeRegional}, Region{Country: "AU", Mode: ModeGlobal}
 	assert.Equal(t, "AU", regional.EnabledCodes())
-	assert.Equal(t, "AU, ID, JP", global.EnabledCodes(), "negaranya sendiri di urutan pertama")
+	assert.Equal(t, "AU, ID, JP, MY, SG", global.EnabledCodes(), "negaranya sendiri di urutan pertama")
 	assert.False(t, regional.Allows("ID"))
 	assert.True(t, global.Allows("ID"))
 	assert.False(t, global.Allows("US"))
