@@ -110,7 +110,8 @@ func run() error {
 	r.Use(middleware.Route, middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
 	dev := cfg.Env == "development"
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
-	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev, AutoVerify: kycAutoVerify(dev)},
+	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev, AutoVerify: kycAutoVerify(dev),
+		OCR: services.NewOCRProvider(os.Getenv("KYC_OCR_PROVIDER"), os.Getenv("KYC_OCR_URL"), os.Getenv("KYC_OCR_API_KEY"))},
 		users, bus, otp, services.NewPaymentProvider(cfg.Payment))
 	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode,
 		"pembayaran", cfg.Payment.Provider, "otp", cfg.OTP.Provider, "storage", cfg.Media.Kind)

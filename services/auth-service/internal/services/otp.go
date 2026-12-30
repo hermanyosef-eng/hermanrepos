@@ -72,6 +72,7 @@ type IdentityConfig struct {
 	Dev    bool
 	// AutoVerify meloloskan pengajuan KYC begitu dikirim, tanpa diperiksa admin.
 	AutoVerify bool
+	OCR        OCRProvider // nil: formulir diisi sendiri
 }
 
 // Identity mengurus verifikasi email dan WhatsApp, KYC, dan rekening bank.
@@ -81,10 +82,11 @@ type Identity struct {
 	bus      Publisher
 	otp      OTPProvider
 	payments PaymentProvider
+	ocrUses  *throttle // bacaan OCR per user
 }
 
 func NewIdentity(cfg IdentityConfig, store IdentityStore, bus Publisher, otp OTPProvider, payments PaymentProvider) *Identity {
-	return &Identity{cfg, store, bus, otp, payments}
+	return &Identity{cfg, store, bus, otp, payments, newThrottle(ocrPerHour, time.Hour)}
 }
 
 // OTPSent memberi tahu client kapan kode habis dan kapan boleh meminta lagi.

@@ -118,7 +118,7 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 		}
 	}
 	k := models.KYC{UserID: userID, Country: in.Country, DocumentType: in.DocumentType, IDNumber: in.IDNumber,
-		IDDocumentURL: KYCFilePath + in.IDDocument, SelfieWithIDURL: KYCFilePath + in.SelfieWithID}
+		FullName: in.FullName, Address: in.Address, Details: in.Details, IDDocumentURL: KYCFilePath + in.IDDocument, SelfieWithIDURL: KYCFilePath + in.SelfieWithID}
 	for _, name := range in.Photo360 {
 		k.Photo360URL = append(k.Photo360URL, KYCFilePath+name)
 	}

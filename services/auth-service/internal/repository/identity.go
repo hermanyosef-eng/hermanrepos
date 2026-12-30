@@ -137,13 +137,13 @@ func (r *Users) ConfirmOTP(ctx context.Context, o models.OTP) (u models.User, er
 
 const kycColumns = `k.id::text, k.user_id::text, k.country, k.document_type, k.id_number, k.id_document_url,
 	k.selfie_with_id_url, k.photo_360_url, k.status,
-	k.rejection_reason, k.reviewed_by::text, k.submitted_at, k.reviewed_at`
+	k.rejection_reason, k.reviewed_by::text, k.submitted_at, k.reviewed_at, k.full_name, k.address, k.details`
 
 func scanKYC(row pgx.Row, extra ...any) (k models.KYC, err error) {
 	var angles string
 	dest := []any{&k.ID, &k.UserID, &k.Country, &k.DocumentType, &k.IDNumber, &k.IDDocumentURL,
 		&k.SelfieWithIDURL, &angles, &k.Status,
-		&k.RejectionReason, &k.ReviewedBy, &k.SubmittedAt, &k.ReviewedAt}
+		&k.RejectionReason, &k.ReviewedBy, &k.SubmittedAt, &k.ReviewedAt, &k.FullName, &k.Address, &k.Details}
 	if err := row.Scan(append(dest, extra...)...); err != nil {
 		return k, notFound(err)
 	}
@@ -160,8 +160,9 @@ func (r *Users) CreateKYC(ctx context.Context, k models.KYC, phone string, phone
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		// Dicek ulang di sini karena negara akun bisa diganti dari perangkat lain sejak service membacanya.
 		tag, err := tx.Exec(ctx,
-			`UPDATE users SET registered_country = $2, phone = $3::text, phone_verified_at = CASE WHEN $4 THEN phone_verified_at END
-			 WHERE id = $1 AND COALESCE(registered_country, $2) = $2`, k.UserID, k.Country, phone, phoneUnchanged)
+			`UPDATE users SET registered_country = $2, phone = $3::text, phone_verified_at = CASE WHEN $4 THEN phone_verified_at END,
+			        full_name = COALESCE(NULLIF($5, ''), full_name)
+			 WHERE id = $1 AND COALESCE(registered_country, $2) = $2`, k.UserID, k.Country, phone, phoneUnchanged, k.FullName)
 		if err != nil {
 			return err
 		}
@@ -169,9 +170,9 @@ func (r *Users) CreateKYC(ctx context.Context, k models.KYC, phone string, phone
 			return ErrCountryChanged
 		}
 		saved, err = scanKYC(tx.QueryRow(ctx,
-			`INSERT INTO kyc_verifications AS k (user_id, country, document_type, id_number, id_document_url, selfie_with_id_url, photo_360_url)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING `+kycColumns,
-			k.UserID, k.Country, k.DocumentType, k.IDNumber, k.IDDocumentURL, k.SelfieWithIDURL, string(angles)))
+			`INSERT INTO kyc_verifications AS k (user_id, country, document_type, id_number, id_document_url, selfie_with_id_url, photo_360_url, full_name, address, details)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING `+kycColumns,
+			k.UserID, k.Country, k.DocumentType, k.IDNumber, k.IDDocumentURL, k.SelfieWithIDURL, string(angles), k.FullName, k.Address, k.Details))
 		return err
 	})
 	if isUnique(err) {

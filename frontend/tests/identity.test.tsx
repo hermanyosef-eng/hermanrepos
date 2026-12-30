@@ -25,7 +25,7 @@ const profile: Profile = {
 };
 const kyc: Kyc = {
   id: "k1", country: "ID", document_type: "KTP", id_number: "••••••••••••0001", id_document_url: "/kyc/files/ktp.jpg", selfie_with_id_url: "/kyc/files/selfie.jpg",
-  photo_360_url: ["/kyc/files/d.jpg", "/kyc/files/l.jpg", "/kyc/files/r.jpg"], status: "PENDING", rejection_reason: null, submitted_at: "2026-01-02T00:00:00Z",
+  photo_360_url: ["/kyc/files/d.jpg", "/kyc/files/l.jpg", "/kyc/files/r.jpg"], full_name: "", address: "", details: {}, status: "PENDING", rejection_reason: null, submitted_at: "2026-01-02T00:00:00Z",
 };
 const account: BankAccount = { id: "b1", bank_name: "Bank Central Asia (BCA)", account_number: "••••••7890", account_holder_name: "RAKA", is_verified: true, is_primary: true };
 const incomplete: Session = { ...customer, user: { ...customer.user, profile_completed: false } };
@@ -193,7 +193,7 @@ describe("wizard space owner", () => {
     await waitFor(() => expect(submit).toBeEnabled());
     fireEvent.click(submit);
     expect(await screen.findByText("Sedang diperiksa")).toBeInTheDocument();
-    expect(bodyOf(mock, "/kyc/submit")).toEqual({ country: "ID", document_type: "KTP", id_number: "3273010101010001", id_document: "u1_0.jpg", selfie_with_id: "u1_1.jpg", photo_360: ["u1_2.jpg", "u1_3.jpg", "u1_4.jpg"] });
+    expect(bodyOf(mock, "/kyc/submit")).toEqual({ country: "ID", document_type: "KTP", id_number: "3273010101010001", full_name: "Raka", id_document: "u1_0.jpg", selfie_with_id: "u1_1.jpg", photo_360: ["u1_2.jpg", "u1_3.jpg", "u1_4.jpg"] });
     expect(within(step()).getByRole("heading")).toHaveTextContent("Hubungkan rekening bank");
   });
 

@@ -17,7 +17,8 @@
     },
     {
       "username": "customer1", "email": "customer1@lockinspace.test", "role": "customer", "full_name": "Andi Wijaya",
-      "display_name": "Andi W.", "phone": "+6281398765401"
+      "display_name": "Andi W.", "phone": "+6281398765401",
+      "id_number": "0000000000000003", "bank_code": "BCA", "account_number": "0000000003"
     },
     {
       "username": "customer2", "email": "customer2@lockinspace.test", "role": "customer", "full_name": "Sinta Maharani",

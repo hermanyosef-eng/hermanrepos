@@ -10,7 +10,7 @@ import { PANE_ITEM, SplitPane } from "@/components/SplitPane";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { KYC_BADGE } from "@/lib/status";
-import type { KycReview, KycStatus } from "@/lib/types";
+import type { KtpDetails, KycReview, KycStatus } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { useAdminToast } from "../AdminShell";
@@ -158,6 +158,17 @@ function Detail({ k, onDecide }: { k: KycReview; onDecide: (body: { status: KycS
           {k.id_number}
         </bdi>
       </p>
+      {/* Isian pengirim, untuk dicocokkan dengan foto dokumennya. */}
+      <dl className="grid gap-3 sm:grid-cols-2">
+        {Object.entries({ legalName: k.full_name, address: k.address, ...k.details })
+          .filter(([, value]) => value)
+          .map(([key, value]) => (
+            <div key={key}>
+              <dt className="field-label">{key === "legalName" || key === "address" ? labels(key) : labels(`ktp.${key as keyof KtpDetails}`)}</dt>
+              <dd dir="auto">{key === "gender" ? labels(value === "M" ? "ktp.male" : "ktp.female") : value}</dd>
+            </div>
+          ))}
+      </dl>
       <div className="grid gap-4 sm:grid-cols-2">
         <KycPhoto path={k.id_document_url} label={labels("photoOf", { document })} />
         <KycPhoto path={k.selfie_with_id_url} label={labels("selfieWith", { document })} />
