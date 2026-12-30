@@ -222,7 +222,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **[SEO-02] Optimasi Gambar & Dynamic Metadata SEO**
   - **Selesai jika:** foto space menggunakan format ringan (WebP / Next `<Image>`) dan setiap halaman detail space memiliki dynamic `og:image`, judul, dan deskripsi untuk preview share link.
   - **Dikerjakan:** `og:image`, judul, deskripsi per space; foto space baru diubah ke WebP (maks. 2048 px) di browser sebelum diunggah. Foto yang sudah ada tidak dikonversi.
-- [ ] **[OPS-04] Health Check `/health` & Alerting Log Error**
+- [x] **[OPS-04] Health Check `/health` & Alerting Log Error**
   - **Selesai jika:** keempat service memiliki endpoint `/health` dan ada alert otomatis (Discord/Telegram webhook) saat log `ERROR` muncul berulang di `logs/*.log`.
 
 ## P3 — Rendah (Software Factory / Claude Code)
