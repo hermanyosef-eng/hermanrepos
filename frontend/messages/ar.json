@@ -145,7 +145,10 @@
     "kycVerified": "تم التحقق من هويتك",
     "kycVerifiedOwner": "يمكنك الآن استلام مدفوعاتك.",
     "kycVerifiedAdmin": "لم تتغير صلاحياتك كمشرف.",
-    "kycRejected": "رُفض طلب التحقق من هويتك"
+    "kycRejected": "رُفض طلب التحقق من هويتك",
+    "reminderDay": "حجزك غدًا",
+    "reminderHour": "يبدأ حجزك خلال ساعة",
+    "reminderPayment": "أكمل الدفع"
   },
   "categories": {
     "label": "الفئات",

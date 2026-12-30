@@ -106,7 +106,7 @@ func (s *Inbox) publish(eventType string, data any) {
 
 // InboxEvents adalah event yang menghasilkan notifikasi di aplikasi.
 var InboxEvents = []string{events.BookingCreated, events.CancellationRequiresAdmin, events.MessageReceived, events.TicketCreated, events.TicketReplied, events.RefundCredited,
-	events.KYCSubmitted, events.KYCReviewed, events.SpaceTakenDown}
+	events.KYCSubmitted, events.KYCReviewed, events.SpaceTakenDown, events.BookingReminder}
 
 func conversationLink(id string) string { return "/messages?c=" + id }
 func ticketLink(id string) string       { return "/help/tickets?t=" + id }
@@ -194,6 +194,20 @@ func (s *Inbox) notificationsFor(ctx context.Context, e events.Event) ([]models.
 		}
 		return []models.Notification{{UserID: r.UserID, Title: "Refund masuk ke saldo",
 			Body: money(r.Amount, r.Currency) + " dari " + r.SpaceTitle, LinkURL: "/my-balance"}}, nil
+
+	case events.BookingReminder:
+		var r events.Reminder
+		if err := json.Unmarshal(e.Data, &r); err != nil {
+			return nil, err
+		}
+		zone, err := time.LoadLocation(r.Timezone)
+		if err != nil {
+			zone = time.UTC
+		}
+		titles := map[string]string{"day": "Jadwalmu besok", "hour": "Jadwalmu mulai dalam 1 jam", "payment": "Selesaikan pembayaranmu"}
+		// Isinya bebas bahasa, supaya frontend cukup menerjemahkan judulnya.
+		return []models.Notification{{UserID: r.UserID, Title: titles[r.Kind],
+			Body: r.SpaceTitle + " · " + r.StartTime.In(zone).Format("02-01-2006 15:04"), LinkURL: "/my-bookings"}}, nil
 
 	case events.SpaceTakenDown:
 		var d events.Takedown

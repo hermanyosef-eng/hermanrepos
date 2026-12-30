@@ -202,7 +202,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 # Backlog Improvement Tambahan (Customer, Owner, Performa & DevOps)
 
 ## P1 — Tinggi (Customer & Booking)
-- [ ] **[IMP-01] Notifikasi Proaktif (Pengingat Jadwal & Batas Bayar)**
+- [x] **[IMP-01] Notifikasi Proaktif (Pengingat Jadwal & Batas Bayar)**
   - **Selesai jika:** pengingat otomatis H-1 dan 1 jam sebelum jadwal, serta peringatan 5 menit sebelum batas waktu bayar 15 menit habis terkirim ke customer.
 - [x] **[IMP-02] Transparansi Reschedule Mandiri**
   - **Selesai jika:** sisa kuota `reschedule_count` dan tanggal `original_start_at` tampil jelas di kartu booking customer (`/my-bookings`).

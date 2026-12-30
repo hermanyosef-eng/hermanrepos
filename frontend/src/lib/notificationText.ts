@@ -28,6 +28,10 @@ export function useNotificationText() {
         if (!refund || !currency) return n;
         return { title: t("refundCredited"), body: t("refundCreditedBody", { amount: f.money(Number(refund[2].replaceAll(".", "")), currency), space: refund[3] }) };
       }
+      case "booking.reminder": {
+        const key = n.title === "Jadwalmu besok" ? "reminderDay" : n.title === "Selesaikan pembayaranmu" ? "reminderPayment" : "reminderHour";
+        return { title: t(key), body: n.body };
+      }
       case "space.taken_down":
         return { title: t("takenDown", { space: n.title.replace(/ diturunkan admin$/, "") }), body: n.body };
       case "message.received":

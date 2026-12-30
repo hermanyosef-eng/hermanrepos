@@ -145,7 +145,10 @@
     "kycVerified": "Ton identité est vérifiée",
     "kycVerifiedOwner": "Tu peux maintenant recevoir tes versements.",
     "kycVerifiedAdmin": "Ton accès admin ne change pas.",
-    "kycRejected": "Ta vérification d’identité a été refusée"
+    "kycRejected": "Ta vérification d’identité a été refusée",
+    "reminderDay": "Votre réservation est demain",
+    "reminderHour": "Votre réservation commence dans 1 heure",
+    "reminderPayment": "Finalisez votre paiement"
   },
   "categories": {
     "label": "Catégories",

@@ -145,7 +145,10 @@
     "kycVerified": "你的身份已通过验证",
     "kycVerifiedOwner": "你现在可以接收付款。",
     "kycVerifiedAdmin": "你的管理员权限不变。",
-    "kycRejected": "身份审核未通过"
+    "kycRejected": "身份审核未通过",
+    "reminderDay": "您的预订就在明天",
+    "reminderHour": "您的预订将在 1 小时后开始",
+    "reminderPayment": "请完成付款"
   },
   "categories": {
     "label": "类别",

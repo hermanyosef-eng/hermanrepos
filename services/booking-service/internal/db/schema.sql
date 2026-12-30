@@ -352,3 +352,12 @@ CREATE OR REPLACE TRIGGER payout_requests_history AFTER INSERT OR UPDATE OR DELE
 -- bulanan tetap menghitungnya, dan admin membacanya lewat GET /admin/archive.
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 ALTER TABLE payout_requests ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+
+-- Pengingat yang sudah dikirim. start_time ikut jadi kunci, jadi jadwal yang dipindah diingatkan lagi.
+CREATE TABLE IF NOT EXISTS booking_reminders (
+    booking_id uuid        NOT NULL REFERENCES bookings (id) ON DELETE CASCADE,
+    kind       text        NOT NULL CHECK (kind IN ('day', 'hour', 'payment')),
+    start_time timestamptz NOT NULL,
+    sent_at    timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (booking_id, kind, start_time)
+);
