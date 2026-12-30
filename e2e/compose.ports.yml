@@ -1,0 +1,6 @@
+# Untuk menjalankan smoke test di komputer yang port bawaannya sudah dipakai proyek lain. Lihat e2e/README.md.
+services:
+  postgres: { ports: !override ["127.0.0.1:55433:5432"] }
+  rabbitmq: { ports: !override [] }
+  mailhog: { ports: !override ["127.0.0.1:18025:8025"] }
+  frontend: { ports: !override ["127.0.0.1:3300:3000"] }

@@ -61,6 +61,28 @@ jobs:
       - run: cp .env.example .env
       - run: make test-integration
 
+  # Smoke test lewat browser di stack Docker sungguhan.
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      DEVICE_OTP: "false"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+        working-directory: e2e
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-trace
+          path: e2e/test-results
+
   # Update image dasar hanya teruji kalau image-nya benar-benar dibangun.
   images:
     runs-on: ubuntu-latest
@@ -72,7 +94,7 @@ jobs:
   # Hanya patch dan minor, dan hanya setelah semua pemeriksaan di atas hijau. Major ditinjau manual.
   automerge:
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
-    needs: [go, frontend, integration, images]
+    needs: [go, frontend, integration, images, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: write
