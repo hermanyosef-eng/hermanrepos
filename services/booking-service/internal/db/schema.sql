@@ -378,3 +378,6 @@ CREATE INDEX IF NOT EXISTS room_blackouts_room_idx ON room_blackouts (room_id, e
 -- Metode yang dipilih customer. Kosong berarti dipilih di halaman payment gateway (tanpa biaya kartu).
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_method  text   NOT NULL DEFAULT '' CHECK (payment_method IN ('', 'qris', 'va', 'card', 'balance'));
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS card_fee_amount bigint NOT NULL DEFAULT 0 CHECK (card_fee_amount >= 0);
+
+-- Diisi setelah auth-service memastikan tidak ada saldo yang tertahan untuk booking saldo yang batal.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS balance_voided_at timestamptz;

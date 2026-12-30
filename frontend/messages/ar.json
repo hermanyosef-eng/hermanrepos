@@ -1,4 +1,31 @@
 {
+  "wallet": {
+    "topupTitle": "شحن الرصيد",
+    "topupNote": "ادفع عبر حساب افتراضي. الحد الأقصى للرصيد {max}.",
+    "amount": "المبلغ",
+    "minimum": "الحد الأدنى {amount}.",
+    "topup": "شحن",
+    "withdrawTitle": "السحب إلى البنك",
+    "needKyc": "تحقق من هويتك أولاً لسحب الرصيد.",
+    "verifyNow": "تحقق الآن",
+    "fee": "رسوم إدارية {amount}.",
+    "noFee": "بدون رسوم.",
+    "withdraw": "طلب السحب",
+    "requested": "تم طلب السحب. سيقوم المسؤول بالتحويل.",
+    "statusPENDING": "قيد الانتظار",
+    "statusPROCESSING": "قيد المعالجة",
+    "statusPAID": "تم التحويل",
+    "statusREJECTED": "مرفوض",
+    "loading": "جارٍ التحميل...",
+    "queueEmpty": "لا توجد طلبات سحب.",
+    "note": "ملاحظة (مطلوبة عند الرفض)",
+    "doPROCESSING": "معالجة",
+    "doPAID": "تأشير كمحوّل",
+    "doREJECTED": "رفض",
+    "tabs": "نوع الصرف",
+    "tab-owner": "أصحاب المساحات",
+    "tab-customer": "العملاء"
+  },
   "meta": {
     "ownerSpaceRooms": "الغرف",
     "home": "LockinSpace: احجز الاستوديوهات والمساحات الإبداعية بالساعة",
@@ -514,6 +541,7 @@
     "failedFiles": "{count, plural, one {فشل رفع ملف واحد} two {فشل رفع ملفين} few {فشل رفع # ملفات} many {فشل رفع # ملفًا} other {فشل رفع # ملف}}. أعد المحاولة أو احذفها."
   },
   "balance": {
+    "typeWITHDRAWAL_RETURN": "إرجاع السحب",
     "title": "رصيدي",
     "signIn": "سجّل الدخول لعرض رصيدك",
     "loading": "جارٍ تحميل الرصيد…",
@@ -905,6 +933,15 @@
     "faqs": "الأسئلة الشائعة والمساعدة"
   },
   "errors": {
+    "BALANCE_INSUFFICIENT": "الرصيد غير كافٍ.",
+    "BALANCE_VOIDED": "تم إلغاء الدفع من الرصيد.",
+    "BALANCE_LIMIT": "يتجاوز حد الرصيد. التحقق من الهوية يرفعه.",
+    "WITHDRAWAL_CLOSED": "تمت معالجة هذا السحب بالفعل.",
+    "WITHDRAWAL_KYC": "تحقق من هويتك قبل السحب.",
+    "WITHDRAWAL_BANK": "أضف حساباً بنكياً أولاً.",
+    "WITHDRAWAL_CURRENCY": "لا يمكن لهذا الحساب استقبال هذه العملة.",
+    "AMOUNT_TOO_SMALL": "المبلغ أقل من الحد الأدنى.",
+    "TOPUP_UNAVAILABLE": "شحن الرصيد غير متاح بعد.",
     "ROOM_NOT_FOUND": "هذه الغرفة لم تعد متاحة. اختر غرفة أخرى.",
     "ROOM_REQUIRED": "اختر غرفة أولًا",
     "LAST_ROOM": "يجب أن تحتوي المساحة على غرفة نشطة واحدة على الأقل",
@@ -1389,6 +1426,7 @@
     "deleteNote": "لا يمكن استعادة «{title}». لإخفائه مؤقتًا، أوقف تفعيله فقط."
   },
   "price": {
+    "method-balance": "الرصيد",
     "method": "طريقة الدفع",
     "method-qris": "QRIS",
     "method-va": "حساب افتراضي",
@@ -1896,6 +1934,7 @@
     "entity": {
       "users": "الحساب",
       "kyc_verifications": "التحقق من الهوية",
+      "withdrawals": "عمليات السحب",
       "user_bank_accounts": "الحساب المصرفي",
       "bookings": "الحجز",
       "booking_cancellations": "الإلغاء",

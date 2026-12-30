@@ -257,7 +257,30 @@ export interface Price {
   methods?: PaymentMethod[];
 }
 
-export type PaymentMethod = "qris" | "va" | "card";
+export type PaymentMethod = "qris" | "va" | "card" | "balance";
+
+export type WithdrawalStatus = "PENDING" | "PROCESSING" | "PAID" | "REJECTED";
+
+export interface Withdrawal {
+  id: string;
+  user_name: string;
+  currency: Currency;
+  amount: number;
+  fee: number;
+  bank_name: string;
+  account_number: string;
+  account_holder_name: string;
+  status: WithdrawalStatus;
+  note: string;
+  created_at: string;
+}
+
+export interface Wallet {
+  rules: { currency: Currency; min_topup: number; min_withdrawal: number; withdrawal_fee: number; max_balance: number }[];
+  verified: boolean;
+  topup_enabled: boolean;
+  withdrawals: Withdrawal[];
+}
 
 export interface Voucher {
   id: string;
@@ -582,7 +605,7 @@ export interface UserView {
 
 export interface BalanceTransaction {
   id: string;
-  type: "REFUND_CREDIT" | "BOOKING_DEBIT" | "TOPUP" | "WITHDRAWAL";
+  type: "REFUND_CREDIT" | "BOOKING_DEBIT" | "TOPUP" | "WITHDRAWAL" | "WITHDRAWAL_RETURN";
   /** Selalu positif; arahnya ditentukan type. */
   amount: number;
   currency: Currency;

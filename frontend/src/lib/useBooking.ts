@@ -5,13 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, toApiError, type ApiError } from "./api";
 import { dateIn, hoursOn } from "./hours";
+import { newKey } from "./newKey";
 import type { PaymentMethod, Price, Room, SlotOption, Space } from "./types";
 import { useSession } from "./useSession";
 
 const MAX_DURATION = 72; // Sama dengan MaxDurationHours di booking-service.
 
-/** Kunci satu permintaan booking. crypto.randomUUID tidak dipakai karena hanya ada di halaman https. */
-const newKey = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
 
 const isVoucherError = (err: ApiError) => err.code.startsWith("VOUCHER_");
 

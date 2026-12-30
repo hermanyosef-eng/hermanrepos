@@ -3,6 +3,7 @@
 package main
 
 import (
+	"strings"
 	"fmt"
 	"time"
 	"context"
@@ -124,5 +125,16 @@ func run() error {
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)
+	handlers.WalletRoutes(r, services.NewWallet(users, walletGateway(cfg.PublicAppURL)), auth, cfg.JWTSecret, auth.AdminGate)
 	return serve(ctx, cfg.Port, r)
+}
+
+// walletGateway: deposit hanya lewat pembayaran simulasi; dengan gateway sungguhan dimatikan sampai disambungkan.
+func walletGateway(appURL string) services.Gateway {
+	g := services.Gateway{URL: strings.TrimRight(os.Getenv("PAYMENT_GATEWAY_URL"), "/"), PublicURL: strings.TrimRight(os.Getenv("PUBLIC_PAYMENT_URL"), "/"),
+		Secret: os.Getenv("PAYMENT_WEBHOOK_SECRET"), AppURL: appURL}
+	if p := os.Getenv("PAYMENT_PROVIDER"); p != "" && p != "dummy" || g.PublicURL == "" || g.Secret == "" {
+		g.URL = ""
+	}
+	return g
 }

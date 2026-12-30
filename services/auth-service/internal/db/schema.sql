@@ -540,3 +540,49 @@ CREATE OR REPLACE TRIGGER kyc_verifications_history AFTER INSERT OR UPDATE OR DE
 CREATE OR REPLACE TRIGGER user_bank_accounts_history AFTER INSERT OR UPDATE OR DELETE ON user_bank_accounts
     FOR EACH ROW EXECUTE FUNCTION record_change('user_id',
     'bank_code,account_number,account_holder_name,is_primary,is_verified', '');
+
+-- Dompet (PAY-02, PAY-04). Semua perubahan saldo tercatat di balance_transactions.
+ALTER TABLE balance_transactions DROP CONSTRAINT IF EXISTS balance_transactions_type_check;
+ALTER TABLE balance_transactions ADD CONSTRAINT balance_transactions_type_check
+    CHECK (type IN ('REFUND_CREDIT', 'BOOKING_DEBIT', 'TOPUP', 'WITHDRAWAL', 'WITHDRAWAL_RETURN'));
+-- Satu booking hanya bisa dibayar sekali dari saldo.
+CREATE UNIQUE INDEX IF NOT EXISTS balance_transactions_one_debit ON balance_transactions (booking_id) WHERE type = 'BOOKING_DEBIT';
+-- Booking yang pembayaran saldonya sudah dibatalkan: pemotongan yang terlambat datang ditolak.
+CREATE TABLE IF NOT EXISTS balance_voids (
+    booking_id uuid        PRIMARY KEY,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS balance_topups (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     uuid        NOT NULL REFERENCES users (id),
+    currency    text        NOT NULL CHECK (currency IN ('IDR', 'AUD', 'JPY')),
+    amount      bigint      NOT NULL CHECK (amount > 0),
+    status      text        NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PAID', 'FAILED')),
+    payment_ref text,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    paid_at     timestamptz
+);
+CREATE INDEX IF NOT EXISTS balance_topups_user_idx ON balance_topups (user_id, created_at DESC);
+
+-- Rekeningnya disalin, supaya pengajuan tetap utuh walau rekeningnya dihapus sesudahnya.
+CREATE TABLE IF NOT EXISTS withdrawals (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         uuid        NOT NULL REFERENCES users (id),
+    currency        text        NOT NULL CHECK (currency IN ('IDR', 'AUD', 'JPY')),
+    amount          bigint      NOT NULL CHECK (amount > 0),
+    fee             bigint      NOT NULL DEFAULT 0 CHECK (fee >= 0),
+    bank_name       text        NOT NULL,
+    account_number  text        NOT NULL,
+    account_holder  text        NOT NULL,
+    status          text        NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PROCESSING', 'PAID', 'REJECTED')),
+    note            text        NOT NULL DEFAULT '',
+    idempotency_key text        NOT NULL,
+    decided_by      uuid REFERENCES users (id),
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    decided_at      timestamptz,
+    UNIQUE (user_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS withdrawals_status_idx ON withdrawals (status, created_at);
+CREATE OR REPLACE TRIGGER withdrawals_history AFTER INSERT OR UPDATE OR DELETE ON withdrawals
+    FOR EACH ROW EXECUTE FUNCTION record_change('user_id', 'currency,amount,status,bank_name,account_number,note', '');

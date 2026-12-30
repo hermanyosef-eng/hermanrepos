@@ -463,3 +463,6 @@ func TestSignature(t *testing.T) {
 	assert.False(t, payment.VerifySignature("kunci", []byte(`{"status":"FAILED"}`), payment.Sign("kunci", body)))
 	assert.False(t, payment.VerifySignature("kunci", body, ""))
 }
+
+func (m *storeMock) VoidedCandidates(context.Context) ([]string, error) { return nil, nil }
+func (m *storeMock) MarkBalanceVoided(context.Context, string) error    { return nil }

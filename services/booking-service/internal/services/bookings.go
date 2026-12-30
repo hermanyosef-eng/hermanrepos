@@ -43,11 +43,12 @@ type Bookings struct {
 	cfg  config.Config
 	repo Store
 	bus  Publisher
-	pay  payment.PaymentProvider
+	pay     payment.PaymentProvider
+	balance payment.Balance
 }
 
 func NewBookings(cfg config.Config, repo Store, bus Publisher, pay payment.PaymentProvider) *Bookings {
-	return &Bookings{cfg, repo, bus, pay}
+	return &Bookings{cfg, repo, bus, pay, payment.NewBalance(cfg)}
 }
 
 // publish berjalan di belakang: RabbitMQ yang mati tidak boleh menggagalkan booking yang sudah tersimpan.
@@ -166,6 +167,9 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 	if err != nil {
 		return Created{}, err
 	}
+	if v.price.Method == models.MethodBalance {
+		return s.payWithBalance(ctx, b, space.OwnerID)
+	}
 	charge, err := s.pay.CreateCharge(ctx, payment.Charge{
 		BookingID: b.ID, Description: fmt.Sprintf("%s, %d jam", b.SpaceTitle, b.DurationHours), Amount: b.TotalPrice, Currency: b.Currency,
 		ReturnURL: s.cfg.PublicAppURL + "/my-bookings", ExpiresIn: s.cfg.HoldDuration, Method: v.price.Method,
@@ -198,6 +202,10 @@ func (s *Bookings) repeated(ctx context.Context, b models.Booking, roomID string
 		return Created{}, ErrKeyReused
 	}
 	until := s.payableUntil(b, time.Now())
+	// Booking saldo langsung lunas, jadi permintaan yang dikirim ulang dijawab dengan hasil yang sama.
+	if until == nil && b.PaymentMethod == models.MethodBalance && b.Status == models.StatusConfirmed {
+		until = &b.CreatedAt
+	}
 	if until == nil {
 		return Created{}, ErrPaymentClosed
 	}
@@ -452,7 +460,7 @@ func (s *Bookings) methods() []string {
 	if s.pay.ChargesMoney() {
 		return []string{}
 	}
-	return []string{models.MethodQRIS, models.MethodVA, models.MethodCard}
+	return []string{models.MethodQRIS, models.MethodVA, models.MethodCard, models.MethodBalance}
 }
 
 func (s *Bookings) method(chosen string) (string, error) {
@@ -464,4 +472,48 @@ func (s *Bookings) method(chosen string) (string, error) {
 		return "", RuleError{"Metode pembayaran tidak tersedia"}
 	}
 	return chosen, nil
+}
+
+// payWithBalance memotong saldo lalu langsung mengonfirmasi. Kalau salah satu langkahnya gagal, slotnya dilepas dan saldo yang
+// sempat terpotong dikembalikan oleh ReverseBalances, termasuk kalau service mati di tengah jalan.
+func (s *Bookings) payWithBalance(ctx context.Context, b models.Booking, ownerID string) (Created, error) {
+	ref, url := "BAL-"+b.ID, s.cfg.PublicAppURL+"/my-bookings"
+	err := s.repo.SetPayment(ctx, b.ID, ref, url)
+	if err == nil {
+		err = s.balance.Debit(ctx, b.RenterID, b.ID, b.Currency, b.SpaceTitle, b.TotalPrice)
+	}
+	if err == nil {
+		err = s.ApplyPayment(ctx, payment.Event{PaymentRef: ref, BookingID: b.ID, Amount: b.TotalPrice, Currency: b.Currency, Status: payment.Paid})
+	}
+	if err != nil {
+		ctx = context.WithoutCancel(ctx)
+		if cErr := s.repo.Cancel(ctx, b.ID); cErr != nil {
+			slog.Error("gagal melepas slot", "booking_id", b.ID, "err", cErr)
+		}
+		s.ReverseBalances(ctx)
+		return Created{}, err
+	}
+	b.PaymentRefID, b.Status = &ref, models.StatusConfirmed
+	s.publish(events.BookingCreated, struct {
+		models.Booking
+		OwnerID string `json:"owner_id"`
+	}{b, ownerID})
+	return Created{b, url, b.CreatedAt.Add(s.cfg.HoldDuration)}, nil
+}
+
+// ReverseBalances memastikan booking saldo yang batal tidak menahan uang customer. Yang gagal dicoba lagi pada putaran berikutnya.
+func (s *Bookings) ReverseBalances(ctx context.Context) {
+	ids, err := s.repo.VoidedCandidates(ctx)
+	if err != nil {
+		slog.Error("gagal mencari pembayaran saldo yang batal", "err", err)
+		return
+	}
+	for _, id := range ids {
+		if err = s.balance.Reverse(ctx, id); err == nil {
+			err = s.repo.MarkBalanceVoided(ctx, id)
+		}
+		if err != nil {
+			slog.Error("saldo booking yang batal belum dipastikan", "booking_id", id, "err", err)
+		}
+	}
 }

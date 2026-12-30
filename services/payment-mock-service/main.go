@@ -43,6 +43,7 @@ type Charge struct {
 	ReturnURL   string `json:"return_url"`
 	Status      string `json:"status"` // PENDING, PAID, FAILED
 	Method      string `json:"method"` // qris, va, card, atau kosong: dipilih di halaman checkout
+	Kind        string `json:"kind"`   // "topup": hasilnya dikirim ke auth-service, bukan booking-service
 }
 
 // MethodName untuk ditampilkan.
@@ -92,6 +93,7 @@ type server struct {
 	refunds    map[string]int64 // booking_id -> nominal yang dikembalikan ke kartu
 	secret     []byte
 	bookingURL string
+	authURL    string // deposit saldo dikabarkan ke auth-service
 	tmpl       *template.Template
 	client     *http.Client
 }
@@ -114,6 +116,7 @@ func main() {
 		refunds:    map[string]int64{},
 		secret:     []byte(mustEnv("PAYMENT_WEBHOOK_SECRET")),
 		bookingURL: strings.TrimRight(mustEnv("BOOKING_SERVICE_URL"), "/"),
+		authURL:    strings.TrimRight(os.Getenv("AUTH_SERVICE_URL"), "/"),
 		tmpl:       template.Must(template.ParseFS(templateFS, "templates/checkout.html")),
 		client:     &http.Client{Timeout: 10 * time.Second},
 	}
@@ -255,7 +258,11 @@ func (s *server) sendWebhook(ctx context.Context, c Charge, status string) error
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.bookingURL+"/internal/webhooks/payment", bytes.NewReader(body))
+	target := s.bookingURL + "/internal/webhooks/payment"
+	if c.Kind == "topup" {
+		target = s.authURL + "/internal/webhooks/topup"
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
@@ -267,7 +274,7 @@ func (s *server) sendWebhook(ctx context.Context, c Charge, status string) error
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("booking-service membalas %s", res.Status)
+		return fmt.Errorf("penerima webhook membalas %s", res.Status)
 	}
 	return nil
 }

@@ -1,4 +1,31 @@
 {
+  "wallet": {
+    "topupTitle": "残高をチャージ",
+    "topupNote": "バーチャルアカウントで支払います。残高の上限は{max}です。",
+    "amount": "金額",
+    "minimum": "最低{amount}。",
+    "topup": "チャージする",
+    "withdrawTitle": "銀行口座へ出金",
+    "needKyc": "出金するには本人確認が必要です。",
+    "verifyNow": "本人確認する",
+    "fee": "手数料{amount}。",
+    "noFee": "手数料はかかりません。",
+    "withdraw": "出金を申請",
+    "requested": "出金を申請しました。管理者が送金します。",
+    "statusPENDING": "受付中",
+    "statusPROCESSING": "処理中",
+    "statusPAID": "送金済み",
+    "statusREJECTED": "却下",
+    "loading": "読み込み中...",
+    "queueEmpty": "出金申請はまだありません。",
+    "note": "メモ（却下する場合は必須）",
+    "doPROCESSING": "処理する",
+    "doPAID": "送金済みにする",
+    "doREJECTED": "却下する",
+    "tabs": "出金の種類",
+    "tab-owner": "スペースオーナー",
+    "tab-customer": "利用者"
+  },
   "meta": {
     "ownerSpaceRooms": "ルーム管理",
     "home": "LockinSpace：スタジオやクリエイティブスペースを時間単位で予約",
@@ -514,6 +541,7 @@
     "failedFiles": "{count, plural, other {#件}}のファイルをアップロードできませんでした。再試行するか削除してください。"
   },
   "balance": {
+    "typeWITHDRAWAL_RETURN": "出金の返金",
     "title": "残高",
     "signIn": "ログインして残高を見る",
     "loading": "残高を読み込み中…",
@@ -905,6 +933,15 @@
     "faqs": "よくある質問とヘルプ"
   },
   "errors": {
+    "BALANCE_INSUFFICIENT": "残高が不足しています。",
+    "BALANCE_VOIDED": "この残高払いは取り消されました。",
+    "BALANCE_LIMIT": "残高の上限を超えます。本人確認で上限が上がります。",
+    "WITHDRAWAL_CLOSED": "この出金はすでに処理済みです。",
+    "WITHDRAWAL_KYC": "出金の前に本人確認をしてください。",
+    "WITHDRAWAL_BANK": "先に銀行口座を追加してください。",
+    "WITHDRAWAL_CURRENCY": "この口座はその通貨を受け取れません。",
+    "AMOUNT_TOO_SMALL": "最低金額を下回っています。",
+    "TOPUP_UNAVAILABLE": "チャージはまだ利用できません。",
     "ROOM_NOT_FOUND": "このルームは利用できなくなりました。別のルームを選んでください。",
     "ROOM_REQUIRED": "先にルームを選んでください",
     "LAST_ROOM": "スペースには有効なルームが1つ以上必要です",
@@ -1389,6 +1426,7 @@
     "deleteNote": "「{title}」は元に戻せません。一時的に隠すだけなら、オフにしてください。"
   },
   "price": {
+    "method-balance": "残高",
     "method": "お支払い方法",
     "method-qris": "QRIS",
     "method-va": "バーチャルアカウント",
@@ -1896,6 +1934,7 @@
     "entity": {
       "users": "アカウント",
       "kyc_verifications": "本人確認",
+      "withdrawals": "出金",
       "user_bank_accounts": "銀行口座",
       "bookings": "予約",
       "booking_cancellations": "キャンセル",

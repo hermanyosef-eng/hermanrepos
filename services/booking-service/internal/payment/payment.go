@@ -157,3 +157,51 @@ func checkout(ref, address string, err error) (Checkout, error) {
 	}
 	return Checkout{ref, address}, nil
 }
+
+// ErrInsufficient: saldo customer tidak cukup untuk booking ini.
+var ErrInsufficient = errors.New("saldo tidak cukup")
+
+// Balance memotong dan mengembalikan saldo customer di auth-service.
+type Balance struct{ authURL, secret string }
+
+func NewBalance(cfg config.Config) Balance { return Balance{cfg.AuthServiceURL, cfg.JWTSecret} }
+
+// Debit aman diulang untuk booking yang sama.
+func (b Balance) Debit(ctx context.Context, userID, bookingID, currency, description string, amount int64) error {
+	return b.post(ctx, "/internal/debits", map[string]any{"user_id": userID, "booking_id": bookingID, "amount": amount, "currency": currency, "description": description})
+}
+
+// Reverse mengembalikan saldo yang sempat terpotong, dan menolak pemotongan yang datang belakangan.
+func (b Balance) Reverse(ctx context.Context, bookingID string) error {
+	return b.post(ctx, "/internal/debits/reverse", map[string]any{"booking_id": bookingID})
+}
+
+func (b Balance) post(ctx context.Context, path string, in any) error {
+	body, err := json.Marshal(in)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, b.authURL+path, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(InternalSignatureHeader, Sign(b.secret, body))
+	res, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode == http.StatusOK {
+		return nil
+	}
+	var out struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if json.NewDecoder(res.Body).Decode(&out) == nil && out.Error.Code == "BALANCE_INSUFFICIENT" {
+		return ErrInsufficient
+	}
+	return fmt.Errorf("auth-service membalas %s", res.Status)
+}

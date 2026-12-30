@@ -133,6 +133,10 @@ func (h *Handler) calculate(c *gin.Context) {
 }
 
 func failBooking(c *gin.Context, err error) {
+	if errors.Is(err, payment.ErrInsufficient) {
+		response.Fail(c, http.StatusConflict, "BALANCE_INSUFFICIENT", "Saldo tidak cukup. Isi saldo dulu atau pilih cara bayar lain.")
+		return
+	}
 	var rule services.RuleError
 	switch {
 	case errors.As(err, &rule):

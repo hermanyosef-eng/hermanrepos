@@ -88,6 +88,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 	defer tick.Stop()
 	for {
 		s.CreditPendingRefunds(ctx)
+		s.ReverseBalances(ctx)
 		s.releaseVouchers(ctx)
 		s.completeFinished(ctx)
 		s.fillOwners(ctx)

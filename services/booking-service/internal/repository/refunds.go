@@ -25,3 +25,19 @@ func (r *Bookings) MarkRefundCredited(ctx context.Context, cancellationID string
 		WHERE id = $1 AND status = 'APPROVED' AND refund_credited_at IS NULL`, cancellationID)
 	return tag.RowsAffected() == 1, err
 }
+
+// VoidedCandidates adalah booking saldo yang batal tanpa pernah lunas, yang saldonya belum dipastikan.
+func (r *Bookings) VoidedCandidates(ctx context.Context) ([]string, error) {
+	rows, err := r.pool.Query(ctx, `SELECT id::text FROM bookings
+		WHERE payment_method = 'balance' AND status = 'CANCELLED' AND paid_at IS NULL AND balance_voided_at IS NULL
+		ORDER BY created_at LIMIT 100`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
+func (r *Bookings) MarkBalanceVoided(ctx context.Context, id string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE bookings SET balance_voided_at = now() WHERE id = $1`, id)
+	return err
+}
