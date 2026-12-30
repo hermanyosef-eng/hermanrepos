@@ -152,7 +152,10 @@
     "kycVerified": "Identitasmu terverifikasi",
     "kycVerifiedOwner": "Payout sekarang bisa diterima.",
     "kycVerifiedAdmin": "Akses admin kamu tidak berubah.",
-    "kycRejected": "Verifikasi identitas ditolak"
+    "kycRejected": "Verifikasi identitas ditolak",
+    "reminderDay": "Jadwalmu besok",
+    "reminderHour": "Jadwalmu mulai dalam 1 jam",
+    "reminderPayment": "Selesaikan pembayaranmu"
   },
   "categories": {
     "label": "Kategori",

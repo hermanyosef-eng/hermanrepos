@@ -152,7 +152,10 @@
     "kycVerified": "Your identity is verified",
     "kycVerifiedOwner": "You can now receive payouts.",
     "kycVerifiedAdmin": "Your admin access stays the same.",
-    "kycRejected": "Your identity check was declined"
+    "kycRejected": "Your identity check was declined",
+    "reminderDay": "Your booking is tomorrow",
+    "reminderHour": "Your booking starts in 1 hour",
+    "reminderPayment": "Complete your payment"
   },
   "categories": {
     "label": "Categories",

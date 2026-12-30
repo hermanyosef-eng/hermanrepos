@@ -35,6 +35,8 @@ const (
 	// Pengajuan verifikasi identitas masuk, dan keputusannya.
 	KYCSubmitted = "kyc.submitted"
 	KYCReviewed  = "kyc.reviewed"
+	// Jadwal sudah dekat atau batas bayar hampir habis.
+	BookingReminder = "booking.reminder"
 	// Admin menurunkan space.
 	SpaceTakenDown = "space.taken_down"
 )
@@ -63,6 +65,15 @@ type Booking struct {
 	SpaceTitle string `json:"space_title"`
 	RenterID   string `json:"renter_id"`
 	OwnerID    string `json:"owner_id"`
+}
+
+// Reminder adalah bagian isi event booking.reminder yang dipakai consumer.
+type Reminder struct {
+	Kind       string    `json:"kind"` // day, hour, atau payment
+	UserID     string    `json:"user_id"`
+	SpaceTitle string    `json:"space_title"`
+	StartTime  time.Time `json:"start_time"`
+	Timezone   string    `json:"timezone"`
 }
 
 // Message adalah isi event message.received.

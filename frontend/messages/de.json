@@ -145,7 +145,10 @@
     "kycVerified": "Deine Identität ist bestätigt",
     "kycVerifiedOwner": "Du kannst jetzt Auszahlungen erhalten.",
     "kycVerifiedAdmin": "Dein Admin-Zugang bleibt unverändert.",
-    "kycRejected": "Deine Identitätsprüfung wurde abgelehnt"
+    "kycRejected": "Deine Identitätsprüfung wurde abgelehnt",
+    "reminderDay": "Deine Buchung ist morgen",
+    "reminderHour": "Deine Buchung beginnt in 1 Stunde",
+    "reminderPayment": "Schließe deine Zahlung ab"
   },
   "categories": {
     "label": "Kategorien",

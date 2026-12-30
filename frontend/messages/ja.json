@@ -145,7 +145,10 @@
     "kycVerified": "本人確認が完了しました",
     "kycVerifiedOwner": "売上を受け取れるようになりました。",
     "kycVerifiedAdmin": "管理者権限に変更はありません。",
-    "kycRejected": "本人確認が承認されませんでした"
+    "kycRejected": "本人確認が承認されませんでした",
+    "reminderDay": "ご予約は明日です",
+    "reminderHour": "ご予約は1時間後に始まります",
+    "reminderPayment": "お支払いを完了してください"
   },
   "categories": {
     "label": "カテゴリ",

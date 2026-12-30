@@ -35,6 +35,8 @@ const (
 	// Pengajuan verifikasi identitas masuk, dan keputusannya.
 	KYCSubmitted = "kyc.submitted"
 	KYCReviewed  = "kyc.reviewed"
+	// Jadwal sudah dekat atau batas bayar hampir habis.
+	BookingReminder = "booking.reminder"
 	// Admin menurunkan space.
 	SpaceTakenDown = "space.taken_down"
 )
