@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { SafeHtml } from "@/components/SafeHtml";
+import { Showcase } from "@/components/Showcase";
 import { eventWhen, getEvent } from "@/lib/events";
 
 interface Props {
@@ -44,10 +45,13 @@ export default async function EventPage({ params }: Props) {
               <CalendarDays className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} aria-hidden />
               {eventWhen(event, locale)}
             </p>
-            {event.venue && (
+            {(event.space_name || event.city || event.venue) && (
               <p className="flex items-start gap-2">
                 <MapPin className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} aria-hidden />
-                {event.venue}
+                <span>
+                  <span className="block font-semibold">{[event.space_name, event.city].filter(Boolean).join(", ")}</span>
+                  {event.venue}
+                </span>
               </p>
             )}
             <div className="flex flex-wrap gap-2">
@@ -63,6 +67,7 @@ export default async function EventPage({ params }: Props) {
               )}
             </div>
             <SafeHtml html={event.html} />
+            <Showcase title={event.title} video={event.youtube} photos={event.photos} />
           </div>
         </article>
       )}

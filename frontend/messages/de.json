@@ -864,8 +864,6 @@
     "savedDraft": "Entwurf gespeichert.",
     "savedPublished": "Artikel veröffentlicht.",
     "deleted": "Artikel gelöscht.",
-    "notSynced": "WordPress war nicht erreichbar und wurde nicht aktualisiert. Speichere später noch einmal.",
-    "notDeleted": "Die Kopie in WordPress wurde nicht gelöscht. Entferne sie in wp-admin.",
     "slug": "Slug",
     "slugHint": "Kleinbuchstaben, Ziffern und Bindestriche",
     "cover": "URL des Titelbilds",

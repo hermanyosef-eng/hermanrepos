@@ -37,7 +37,7 @@ Platform booking ruang kreatif dan event per jam: studio musik, studio foto, rua
 | Frontend | Next.js (App Router), TypeScript, Tailwind CSS, next-intl |
 | Backend | Go, lima service terpisah |
 | Data dan event | PostgreSQL 16, RabbitMQ |
-| Konten | PostgreSQL, dengan salinan ke WordPress (opsional) |
+| Konten | PostgreSQL; Payload CMS untuk blog dan event (opsional) |
 | Lokal | Docker Compose, Mailhog |
 
 ## Menjalankan
@@ -81,7 +81,7 @@ Data simulasi ada di `docs/seed/simulation.json`: lima akun beserta password-nya
 | http://localhost:8000 | API gateway, semua endpoint di `/api/v1` |
 | http://localhost:8001 sampai 8004 | auth, space, booking, payment mock |
 | http://localhost:8025 | Mailhog, email yang dikirim saat development |
-| http://localhost:8085 | WordPress, hanya dengan `COMPOSE_PROFILES=wordpress` |
+| http://localhost:8086/admin | Payload (blog dan event), hanya dengan `COMPOSE_PROFILES=payload` |
 | http://localhost:15672 | RabbitMQ Management |
 
 Setiap service punya `GET /health`.
@@ -117,7 +117,7 @@ frontend/            website Next.js dan terjemahan di messages/
 database/migrations/ migrasi SQL berurutan
 tests/integration/   integration test lintas service
 docs/                DESIGN.md dan seed data
-wordpress/           skrip instalasi WordPress
+cms/                 Payload CMS untuk blog dan event
 ```
 
 Dokumentasi lanjutan: [arsitektur](LOCKINSPACE_ARCHITECTURE.md) dan [panduan desain](docs/DESIGN.md).

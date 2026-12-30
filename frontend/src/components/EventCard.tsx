@@ -22,10 +22,10 @@ export function EventCard({ event, locale, pinnedLabel }: { event: LockinEvent; 
         )}
         <h2 className="line-clamp-2 text-lg wrap-anywhere">{event.title}</h2>
         <span className="text-sm font-semibold">{eventWhen(event, locale)}</span>
-        {event.venue && (
+        {(event.space_name || event.city || event.venue) && (
           <span className="flex items-start gap-1 text-sm text-zinc-600 dark:text-zinc-300">
             <MapPin className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} aria-hidden />
-            <span className="line-clamp-2">{event.venue}</span>
+            <span className="line-clamp-2">{[event.space_name, event.city].filter(Boolean).join(", ") || event.venue}</span>
           </span>
         )}
       </span>

@@ -1,8 +1,8 @@
 import { useTimeZone } from "next-intl";
 import { useFormat } from "@/lib/format";
-import type { WpPost } from "@/lib/wordpress";
+import type { Post } from "@/lib/content";
 
-export function PostMeta({ post }: { post: WpPost }) {
+export function PostMeta({ post }: { post: Post }) {
   const f = useFormat();
   return (
     <p className="flex flex-wrap items-center gap-3 text-sm">

@@ -3,7 +3,6 @@ package config
 
 import (
 	"cmp"
-	"fmt"
 	"os"
 	"strings"
 
@@ -22,10 +21,7 @@ type Config struct {
 	Media                        storage.Options
 	Production                   bool
 	Geo                          geoip.Options
-	CMSProvider                  string // local atau wordpress
 	RedisURL                     string // kosong: katalog publik tidak di-cache
-	// Hanya untuk CMS_PROVIDER=wordpress. Kalau ketiganya diisi, artikel blog disalin ke WordPress.
-	WordPressURL, WordPressUser, WordPressAppPassword string
 }
 
 func Load() (Config, error) {
@@ -42,9 +38,6 @@ func Load() (Config, error) {
 		Production: env == "production",
 		Geo: geoip.Options{TrustHeaders: os.Getenv("TRUST_PROXY_HEADERS") == "true", DBPath: os.Getenv("GEOIP_DB_PATH"),
 			DevCountry: os.Getenv("DEV_DEFAULT_COUNTRY")},
-		CMSProvider:   cmp.Or(os.Getenv("CMS_PROVIDER"), "local"),
-		WordPressURL:  strings.TrimRight(os.Getenv("WORDPRESS_API_URL"), "/"),
-		WordPressUser: os.Getenv("WORDPRESS_APP_USER"), WordPressAppPassword: os.Getenv("WORDPRESS_APP_PASSWORD"),
 	}
 	if err := l.err(); err != nil {
 		return c, err
@@ -59,9 +52,6 @@ func Load() (Config, error) {
 	c.Geo.DevCountry = cmp.Or(c.Geo.DevCountry, c.Region.Country)
 	if c.Media, err = storage.FromEnv("UPLOAD_DIR", "S3_BUCKET"); err != nil {
 		return c, err
-	}
-	if c.CMSProvider != "local" && c.CMSProvider != "wordpress" {
-		return c, fmt.Errorf("CMS_PROVIDER harus local atau wordpress")
 	}
 	return c, checkSecrets(env, c.DatabaseURL, map[string]string{"JWT_SECRET": c.JWTSecret})
 }

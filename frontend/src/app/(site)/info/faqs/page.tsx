@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { getFaqs } from "@/lib/wordpress";
+import { getFaqs } from "@/lib/content";
 import { FaqBrowser } from "./FaqBrowser";
 
 export async function generateMetadata(): Promise<Metadata> {

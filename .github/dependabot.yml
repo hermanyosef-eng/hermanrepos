@@ -8,13 +8,13 @@ updates:
       go-minor: { patterns: ["*"], update-types: [minor, patch] }
       go-major: { patterns: ["*"], update-types: [major] }
   - package-ecosystem: npm
-    directories: ["/frontend", "/e2e"]
+    directories: ["/frontend", "/e2e", "/cms"]
     schedule: { interval: weekly }
     groups:
       npm-minor: { patterns: ["*"], update-types: [minor, patch] }
       npm-major: { patterns: ["*"], update-types: [major] }
   - package-ecosystem: docker
-    directories: ["/services/*", "/frontend"]
+    directories: ["/services/*", "/frontend", "/cms"]
     schedule: { interval: weekly }
     groups:
       docker-minor: { patterns: ["*"], update-types: [minor, patch] }

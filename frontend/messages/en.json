@@ -934,8 +934,6 @@
     "savedDraft": "Draft saved.",
     "savedPublished": "Article published.",
     "deleted": "Article deleted.",
-    "notSynced": "WordPress couldn’t be reached, so it hasn’t been updated. Save again later to retry.",
-    "notDeleted": "The copy in WordPress wasn’t removed. Delete it in wp-admin.",
     "slug": "Slug",
     "slugHint": "Lowercase letters, numbers and hyphens",
     "cover": "Cover image URL",

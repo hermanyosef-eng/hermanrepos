@@ -864,8 +864,6 @@
     "savedDraft": "草稿已保存。",
     "savedPublished": "文章已发布。",
     "deleted": "文章已删除。",
-    "notSynced": "无法连接 WordPress，尚未更新。请稍后重新保存。",
-    "notDeleted": "WordPress 上的副本尚未删除，请在 wp-admin 中手动删除。",
     "slug": "网址别名",
     "slugHint": "小写字母、数字和连字符",
     "cover": "封面图片网址",

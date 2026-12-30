@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InfoArticle } from "@/components/InfoArticle";
 import { PrivacyRights } from "@/components/PrivacyRights";
-import { getPageBySlug } from "@/lib/wordpress";
+import { getPageBySlug } from "@/lib/content";
 
 interface Props {
   params: Promise<{ slug: string }>;

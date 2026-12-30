@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PostMeta } from "@/components/PostMeta";
-import { getPosts } from "@/lib/wordpress";
+import { getPosts } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");

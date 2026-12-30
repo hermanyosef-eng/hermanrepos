@@ -4,7 +4,7 @@ import { getEvents } from "@/lib/events";
 import { SITE_PAGES } from "@/lib/infoPages";
 import { siteUrl } from "@/lib/siteUrl";
 import type { Space } from "@/lib/types";
-import { getPosts } from "@/lib/wordpress";
+import { getPosts } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,7 @@ async function dynamicPaths(entry: { until: number }): Promise<string[]> {
       const { posts: list, totalPages } = await getPosts(page);
       return { paths: list.map((p) => `/blog/${p.slug}`), pages: totalPages };
     }),
-    // WordPress yang tidak aktif atau mati berarti tanpa event, bukan sitemap yang gagal.
+    // Service cms yang tidak aktif atau mati berarti tanpa event, bukan sitemap yang gagal.
     every(async (page) => {
       const list = await getEvents({ page, perPage: 100 });
       return { paths: (list?.events ?? []).map((e) => `/events/${e.slug}`), pages: list?.total_pages ?? 0 };

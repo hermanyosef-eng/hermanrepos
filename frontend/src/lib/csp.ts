@@ -6,13 +6,13 @@ const origin = (url: string | undefined) => (url && URL.canParse(url) ? new URL(
  */
 export function contentSecurityPolicy(nonce: string, dev = false): string {
   const api = origin(process.env.NEXT_PUBLIC_API_URL);
-  const wordpress = origin(process.env.NEXT_PUBLIC_WORDPRESS_API_URL);
+  const payload = origin(process.env.NEXT_PUBLIC_PAYLOAD_URL);
   const https = origin(process.env.NEXT_PUBLIC_APP_URL).startsWith("https:");
   // Foto space dan sampul artikel boleh dari alamat mana pun yang diisi pemiliknya, jadi yang dibatasi hanya skemanya.
   // Peta di formulir space: OpenStreetMap selalu diizinkan karena dipakai juga saat key Google ditolak.
   const google = !!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const googleApis = google ? ["https://*.googleapis.com", "https://*.google.com", "https://*.gstatic.com", "data:", "blob:"] : [];
-  const media = ["'self'", "blob:", "https:", https ? "" : "http:", api, wordpress];
+  const media = ["'self'", "blob:", "https:", https ? "" : "http:", api, payload];
   const rules: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", dev ? "'unsafe-eval'" : ""],

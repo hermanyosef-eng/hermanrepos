@@ -147,8 +147,8 @@ function DeleteModal({ post, onClose, onDone }: { post: BlogPostSummary; onClose
           className="btn-danger"
           onClick={() =>
             void run(async () => {
-              const { synced } = await api<{ synced: boolean }>(`/admin/blog/posts/${post.id}`, { method: "DELETE" });
-              return synced ? t("deleted") : `${t("deleted")} ${t("notDeleted")}`;
+              await api(`/admin/blog/posts/${post.id}`, { method: "DELETE" });
+              return t("deleted");
             })
           }
         >

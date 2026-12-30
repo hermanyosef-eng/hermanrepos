@@ -1,11 +1,10 @@
 import { zoneLabel } from "./hours";
-import { baseURL as wpURL, cleanHtml } from "./wordpress";
+import { cleanHtml, payloadURL as baseURL, type Details } from "./content";
 
-// Khusus server. Event hanya ditulis di WordPress (wordpress/mu-plugins/lockin-events.php). Tanpa
-// CMS_PROVIDER=wordpress, halamannya memberi tahu bahwa event belum tersedia.
-const baseURL = wpURL?.replace(/\/wp\/v2\/?$/, "/lockin/v1");
+// Khusus server. Event hanya ditulis di admin Payload (cms/). Tanpa CMS_PROVIDER=payload, halamannya
+// memberi tahu bahwa event belum tersedia.
 
-export interface LockinEvent {
+export interface LockinEvent extends Details {
   slug: string;
   title: string;
   excerpt: string;
@@ -26,33 +25,33 @@ export interface EventList {
   total_pages: number;
 }
 
-async function wp<T>(path: string): Promise<T | "missing" | null> {
+async function cms<T>(path: string): Promise<T | "missing" | null> {
   if (!baseURL) return null;
   try {
     const res = await fetch(`${baseURL}${path}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
     if (res.status === 404) return "missing";
     return res.ok ? ((await res.json()) as T) : null;
   } catch (err) {
-    console.warn("WordPress tidak bisa dihubungi:", err instanceof Error ? err.message : err);
+    console.warn("Payload tidak bisa dihubungi:", err instanceof Error ? err.message : err);
     return null;
   }
 }
 
 const clean = (e: LockinEvent): LockinEvent => ({ ...e, html: cleanHtml(e.html) });
 
-/** null berarti WordPress tidak bisa dibaca, berbeda dari daftar yang memang kosong. */
+/** null berarti Payload tidak bisa dibaca, berbeda dari daftar yang memang kosong. */
 export async function getEvents({ page = 1, date = "", perPage }: { page?: number; date?: string; perPage?: number } = {}): Promise<EventList | null> {
   const query = new URLSearchParams({ page: String(page) });
   if (date) query.set("date", date);
   if (perPage) query.set("per_page", String(perPage));
-  const list = await wp<EventList>(`/events?${query}`);
-  // 404 di daftar berarti pluginnya tidak terpasang.
+  const list = await cms<EventList>(`/events?${query}`);
+  // 404 di daftar berarti alamatnya bukan service cms.
   return list && list !== "missing" ? { ...list, events: list.events.map(clean) } : null;
 }
 
-/** undefined berarti tidak ada atau sudah lewat; null berarti WordPress tidak bisa dibaca. */
+/** undefined berarti tidak ada atau sudah lewat; null berarti Payload tidak bisa dibaca. */
 export async function getEvent(slug: string): Promise<LockinEvent | undefined | null> {
-  const event = await wp<LockinEvent>(`/events/${encodeURIComponent(slug)}`);
+  const event = await cms<LockinEvent>(`/events/${encodeURIComponent(slug)}`);
   if (event === "missing") return undefined;
   return event && clean(event);
 }

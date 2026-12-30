@@ -87,9 +87,9 @@ function PostForm({ post }: { post: BlogPost | null }) {
     e.preventDefault();
     void run(async () => {
       const body = { title, slug, category, content, cover_url: cover, status };
-      const { synced } = await api<{ synced: boolean }>(post ? `/admin/blog/posts/${post.id}` : "/admin/blog/posts", { method: post ? "PUT" : "POST", body });
+      await api(post ? `/admin/blog/posts/${post.id}` : "/admin/blog/posts", { method: post ? "PUT" : "POST", body });
       const saved = t(status === "PUBLISHED" ? "savedPublished" : "savedDraft");
-      return synced ? saved : `${saved} ${t("notSynced")}`;
+      return saved;
     });
   }
 

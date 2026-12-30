@@ -864,8 +864,6 @@
     "savedDraft": "Brouillon enregistré.",
     "savedPublished": "Article publié.",
     "deleted": "Article supprimé.",
-    "notSynced": "WordPress est injoignable et n’a pas été mis à jour. Enregistre à nouveau plus tard.",
-    "notDeleted": "La copie dans WordPress n’a pas été supprimée. Efface-la dans wp-admin.",
     "slug": "Slug",
     "slugHint": "Minuscules, chiffres et tirets",
     "cover": "URL de l’image de couverture",

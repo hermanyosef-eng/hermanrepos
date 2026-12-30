@@ -1,0 +1,30 @@
+{
+  "name": "lockinspace-cms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 8086",
+    "build": "next build",
+    "start": "next start -p 8086",
+    "typecheck": "tsc --noEmit",
+    "payload": "payload",
+    "test": "node --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/richtext-lexical": "3.97.0",
+    "graphql": "^16.8.1",
+    "next": "^16.5.3",
+    "payload": "3.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

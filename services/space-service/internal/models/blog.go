@@ -16,7 +16,7 @@ const (
 	FormatHTML     = "HTML"
 )
 
-// BlogCategories memetakan slug kategori ke nama tampilannya. Slug yang sama dipakai di WordPress.
+// BlogCategories memetakan slug kategori ke nama tampilannya.
 // help, faq, dan privacy tampil di /info; pemberitahuan dan artikel tampil di /blog.
 var BlogCategories = map[string]string{
 	"help": "Help", "faq": "FAQ", "privacy": "Privacy", "pemberitahuan": "Pemberitahuan", "artikel": "Artikel",
@@ -31,7 +31,6 @@ type BlogPost struct {
 	CoverURL    string     `json:"cover_url"`
 	Status      string     `json:"status"`
 	AuthorID    string     `json:"author_id"`
-	WPPostID    *int64     `json:"wp_post_id"`
 	PublishedAt *time.Time `json:"published_at"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`

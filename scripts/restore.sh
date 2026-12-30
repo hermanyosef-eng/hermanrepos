@@ -3,8 +3,8 @@
 #   docker compose exec db-backup sh /scripts/restore.sh auth_db auth_db-YYYYMMDD-HHMMSS.dump
 set -eu
 case "${1:-}" in
-auth_db | space_db | booking_db) ;;
-*) echo "pemakaian: restore.sh auth_db|space_db|booking_db nama-file.dump" >&2 && exit 2 ;;
+auth_db | space_db | booking_db | cms_db) ;;
+*) echo "pemakaian: restore.sh auth_db|space_db|booking_db|cms_db nama-file.dump" >&2 && exit 2 ;;
 esac
 file="${BACKUP_DIR:-/backups}/$(basename "${2:?nama file backup belum diisi}")"
 [ -f "$file" ] || { echo "file tidak ditemukan: $file" >&2 && exit 2; }

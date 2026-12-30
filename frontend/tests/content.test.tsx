@@ -4,13 +4,13 @@ import { LocationCard } from "@/components/LocationCard";
 import { postHref, slugify } from "@/lib/blog";
 import { embedUrl, mapsLink, parseMapsUrl, parsePair } from "@/lib/maps";
 import BlogPage from "@/app/(site)/blog/page";
-import { getFaqs, getPageBySlug, getPostBySlug, getPosts } from "@/lib/wordpress";
+import { getFaqs, getPageBySlug, getPostBySlug, getPosts } from "@/lib/content";
 import { render, space } from "./helpers";
 
-// lib/wordpress membaca alamatnya saat dimuat, jadi harus diisi sebelum import.
+// lib/content membaca alamatnya saat dimuat, jadi harus diisi sebelum import.
 vi.hoisted(() => {
-  process.env.CMS_PROVIDER = "wordpress";
-  process.env.WORDPRESS_INTERNAL_API_URL = "http://wp.test/wp-json/wp/v2";
+  process.env.CMS_PROVIDER = "payload";
+  process.env.PAYLOAD_INTERNAL_URL = "http://cms.test";
 });
 
 test("koordinat dibaca dari teks dan tautan Google Maps", () => {
@@ -50,18 +50,18 @@ test("slug dan alamat artikel", () => {
   expect(postHref("help", "akun")).toBe("/info/faqs");
 });
 
-const wpPost = (slug: string, date: string, rendered: string) => ({ slug, date_gmt: date, date, title: { rendered: slug }, excerpt: { rendered: "" }, content: { rendered } });
+const cmsPost = (slug: string, date: string) => ({ slug, title: slug, excerpt: "", html: "<p>CMS</p>", date, category: "artikel", image: "", space_name: "Dago", city: "Bandung", photos: [], youtube: "" });
 
 const sitePage = { slug: "privacy", locale: "en", title: "Privacy", content: "", html: "<p>Isi dari database</p><img src=x onerror=alert(1)>", updated_at: "2026-12-01T00:00:00Z" };
 
-/** Menjawab request ke API lokal dan WordPress sekaligus. */
-function stubContent(local: unknown[], wp: unknown[]) {
+/** Menjawab request ke API lokal dan service cms sekaligus. */
+function stubContent(local: unknown[], cms: unknown[]) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string) =>
       input.includes("/api/v1/")
         ? Response.json({ success: true, message: "OK", data: input.includes("/pages/") ? sitePage : local, error: null })
-        : Response.json(input.includes("/posts") ? wp : []),
+        : Response.json({ posts: cms }),
     ),
   );
 }
@@ -70,16 +70,17 @@ const blog = async (page?: string) => render(await BlogPage({ searchParams: Prom
 
 const lokal = { title: "Lokal", slug: "lokal", category: "pemberitahuan", html: "<p>Isi</p>", cover_url: "", published_at: "2026-12-02T00:00:00Z" };
 
-test("/blog menggabungkan artikel database dan wp-admin, tanpa salinan artikel database", async () => {
-  stubContent([lokal], [wpPost("asli-wp", "2026-12-03T00:00:00", "<p>WP</p>"), wpPost("salinan", "2026-12-04T00:00:00", "<!-- lockinspace:1 -->\n<p>Isi</p>")]);
+test("/blog menggabungkan artikel database dan admin Payload, terbaru dulu", async () => {
+  stubContent([lokal], [cmsPost("dari-cms", "2026-12-03T00:00:00.000Z")]);
   const { posts, totalPages } = await getPosts();
-  expect(posts.map((p) => p.slug)).toEqual(["asli-wp", "lokal"]);
+  expect(posts.map((p) => [p.slug, p.category])).toEqual([["dari-cms", "Artikel"], ["lokal", "Pemberitahuan"]]);
+  expect(posts[0].details).toMatchObject({ space_name: "Dago", city: "Bandung" });
   expect(totalPages).toBe(1);
   await blog("9");
   expect(screen.getByRole("link", { name: "Lihat yang terbaru" })).toHaveAttribute("href", "/blog");
 });
 
-test("/blog kosong saat database dan WordPress kosong, tanpa artikel contoh", async () => {
+test("/blog kosong saat database dan Payload kosong, tanpa artikel contoh", async () => {
   stubContent([], []);
   expect(await getPosts()).toEqual({ posts: [], totalPages: 0 });
   await blog();

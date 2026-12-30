@@ -5,7 +5,7 @@ import { PagesAdmin } from "@/app/admin/pages/PagesAdmin";
 import { setSession } from "@/lib/api";
 import type { FaqEntry } from "@/lib/faqs";
 import type { AdminFaq } from "@/lib/types";
-import { getFaqs } from "@/lib/wordpress";
+import { getFaqs } from "@/lib/content";
 import { customer, render, stubXHR } from "./helpers";
 
 const IMAGE = "http://api.test/media/panduan.png";
