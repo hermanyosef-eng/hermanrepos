@@ -1594,7 +1594,9 @@
     "submit": "Pindahkan jadwal",
     "done": "Booking {space} dipindah ke {time}.",
     "once": "Booking hanya bisa dipindah satu kali. Kalau nanti dibatalkan, dendanya dihitung dari jadwal lama atau baru, mana yang lebih awal.",
-    "used": "Booking ini sudah pernah di-reschedule satu kali."
+    "used": "Booking ini sudah pernah di-reschedule satu kali.",
+    "quota": "Sisa reschedule: {left}",
+    "original": "Jadwal awal: {time}"
   },
   "policy": {
     "title": "Kebijakan Reschedule & Pembatalan",
@@ -1669,7 +1671,9 @@
     "savedPROCESSING": "Payout {name} sedang diproses.",
     "savedPAID": "Payout {amount} untuk {name} ditandai sudah dibayar.",
     "savedREJECTED": "Payout ditolak. {amount} kembali ke saldo {name}.",
-    "own": "Ini penarikanmu sendiri, jadi harus diputuskan admin lain."
+    "own": "Ini penarikanmu sendiri, jadi harus diputuskan admin lain.",
+    "exportMonth": "Bulan laporan",
+    "exportCsv": "Unduh CSV"
   },
   "analytics": {
     "loading": "Memuat analitik…",

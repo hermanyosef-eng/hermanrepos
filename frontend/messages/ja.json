@@ -1505,7 +1505,9 @@
     "submit": "この日程に変更",
     "done": "{space}の予約を{time}に変更しました。",
     "once": "変更は1回のみです。後でキャンセルした場合、キャンセル料は変更前と変更後の早いほうの日程で計算されます。",
-    "used": "この予約はすでに1回変更されています。"
+    "used": "この予約はすでに1回変更されています。",
+    "quota": "日程変更の残り回数: {left}",
+    "original": "当初の日時: {time}"
   },
   "policy": {
     "title": "日程変更・キャンセルポリシー",
@@ -1579,7 +1581,9 @@
     "confirmREJECTED": "{amount}は{name}の残高に戻ります。このステータスは変更できません。",
     "savedPROCESSING": "{name}の出金を処理中にしました。",
     "savedPAID": "{name}への{amount}を振込済みにしました。",
-    "savedREJECTED": "出金を却下しました。{amount}を{name}の残高に戻しました。"
+    "savedREJECTED": "出金を却下しました。{amount}を{name}の残高に戻しました。",
+    "exportMonth": "対象月",
+    "exportCsv": "CSVをダウンロード"
   },
   "analytics": {
     "loading": "分析を読み込み中…",

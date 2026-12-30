@@ -20,11 +20,13 @@ interface Options<T> {
   check?: (file: File) => ApiError | null;
   /** Seperti check, tapi perlu membaca isi filenya dulu. */
   inspect?: (file: File) => Promise<ApiError | null>;
+  /** Mengubah file tepat sebelum dikirim, misalnya mengecilkan foto. */
+  prepare?: (file: File) => Promise<File>;
   onDone?: (result: T) => void;
 }
 
 /** Antrean upload: file langsung dikirim begitu dipilih, satu per satu. */
-export function useUploads<T>(path: string, { check, inspect, onDone }: Options<T> = {}) {
+export function useUploads<T>(path: string, { check, inspect, prepare, onDone }: Options<T> = {}) {
   const [items, setItems] = useState<UploadItem<T>[]>([]);
   const jobs = useRef(new Map<number, AbortController>());
   const queue = useRef(Promise.resolve());
@@ -50,10 +52,12 @@ export function useUploads<T>(path: string, { check, inspect, onDone }: Options<
         if (job.signal.aborted) return;
         if (rejected) throw rejected;
         patch(id, { status: "uploading" });
+        const sent = prepare ? await prepare(file) : file;
         const result = await upload<T>(path, {
-          file,
+          file: sent,
           signal: job.signal,
-          onProgress: (loaded) => patch(id, { loaded, status: loaded >= file.size ? "processing" : "uploading" }),
+          // Progress ditampilkan terhadap ukuran file yang dipilih user.
+          onProgress: (loaded) => patch(id, { loaded: Math.round((loaded / sent.size) * file.size), status: loaded >= sent.size ? "processing" : "uploading" }),
         });
         patch(id, { status: "done", loaded: file.size, result });
         latest.current?.(result);

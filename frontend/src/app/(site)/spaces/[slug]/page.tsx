@@ -11,6 +11,7 @@ import { useFormat } from "@/lib/format";
 import { getSpace } from "@/lib/getSpace";
 import type { Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
+import { siteUrl } from "@/lib/siteUrl";
 import { BookingPicker, BookingUnavailable } from "./BookingPicker";
 import { SpaceGallery } from "./SpaceGallery";
 import { SpaceReviews } from "./SpaceReviews";
@@ -22,7 +23,16 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const space = await getSpace((await params).slug);
-  return { title: space.title, description: space.description };
+  const description = space.description.length > 200 ? `${space.description.slice(0, 197)}…` : space.description;
+  const photo = space.media.find((m) => m.media_type === "IMAGE");
+  // Alamat penuh, karena dibaca aplikasi chat dan media sosial, bukan oleh browser di situs ini.
+  const images = photo ? [siteUrl(photo.url)] : undefined;
+  return {
+    title: space.title,
+    description,
+    openGraph: { type: "website", title: space.title, description, url: siteUrl(`/spaces/${space.slug}`), images },
+    twitter: { card: images ? "summary_large_image" : "summary", title: space.title, description, images },
+  };
 }
 
 export default async function SpacePage({ params }: Props) {

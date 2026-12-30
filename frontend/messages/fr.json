@@ -1505,7 +1505,9 @@
     "submit": "Déplacer la réservation",
     "done": "{space} est reportée : {time}.",
     "once": "Une réservation ne peut être déplacée qu’une fois. En cas d’annulation, la pénalité est calculée sur la date la plus proche, l’ancienne ou la nouvelle.",
-    "used": "Cette réservation a déjà été déplacée une fois."
+    "used": "Cette réservation a déjà été déplacée une fois.",
+    "quota": "Reports restants : {left}",
+    "original": "Horaire initial : {time}"
   },
   "policy": {
     "title": "Report et annulation",
@@ -1579,7 +1581,9 @@
     "confirmREJECTED": "{amount} reviennent au solde de {name}. Ce statut est définitif.",
     "savedPROCESSING": "Versement de {name} en cours.",
     "savedPAID": "{amount} pour {name} marqués comme versés.",
-    "savedREJECTED": "Versement refusé. {amount} sont revenus au solde de {name}."
+    "savedREJECTED": "Versement refusé. {amount} sont revenus au solde de {name}.",
+    "exportMonth": "Mois du rapport",
+    "exportCsv": "Télécharger le CSV"
   },
   "analytics": {
     "loading": "Chargement des statistiques…",

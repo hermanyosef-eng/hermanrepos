@@ -1505,7 +1505,9 @@
     "submit": "确认改期",
     "done": "{space}已改到{time}。",
     "once": "预订只能改期一次。如果之后取消，违约金按新旧日期中较早的一个计算。",
-    "used": "此预订已改期一次。"
+    "used": "此预订已改期一次。",
+    "quota": "剩余改期次数：{left}",
+    "original": "原定时间：{time}"
   },
   "policy": {
     "title": "改期与取消政策",
@@ -1579,7 +1581,9 @@
     "confirmREJECTED": "{amount} 将退回 {name} 的余额。此状态不可更改。",
     "savedPROCESSING": "{name} 的提现正在处理。",
     "savedPAID": "已将 {name} 的 {amount} 标记为已付款。",
-    "savedREJECTED": "已拒绝提现，{amount} 已退回 {name} 的余额。"
+    "savedREJECTED": "已拒绝提现，{amount} 已退回 {name} 的余额。",
+    "exportMonth": "报表月份",
+    "exportCsv": "下载 CSV"
   },
   "analytics": {
     "loading": "正在加载数据…",

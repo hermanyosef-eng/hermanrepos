@@ -1505,7 +1505,9 @@
     "submit": "Buchung verschieben",
     "done": "{space} verschoben auf {time}.",
     "once": "Eine Buchung lässt sich nur einmal verschieben. Bei einer späteren Stornierung zählt für die Gebühr der frühere der beiden Termine.",
-    "used": "Diese Buchung wurde schon einmal verschoben."
+    "used": "Diese Buchung wurde schon einmal verschoben.",
+    "quota": "Verbleibende Umbuchungen: {left}",
+    "original": "Ursprünglicher Termin: {time}"
   },
   "policy": {
     "title": "Verschieben & Stornieren",
@@ -1579,7 +1581,9 @@
     "confirmREJECTED": "{amount} gehen zurück auf das Guthaben von {name}. Dieser Status ist endgültig.",
     "savedPROCESSING": "Auszahlung für {name} wird bearbeitet.",
     "savedPAID": "{amount} für {name} als ausgezahlt markiert.",
-    "savedREJECTED": "Auszahlung abgelehnt. {amount} sind zurück im Guthaben von {name}."
+    "savedREJECTED": "Auszahlung abgelehnt. {amount} sind zurück im Guthaben von {name}.",
+    "exportMonth": "Berichtsmonat",
+    "exportCsv": "CSV laden"
   },
   "analytics": {
     "loading": "Analysen werden geladen…",

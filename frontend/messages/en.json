@@ -1594,7 +1594,9 @@
     "submit": "Move booking",
     "done": "{space} moved to {time}.",
     "once": "You can move a booking only once. If you cancel later, the penalty is based on the old or new date, whichever is earlier.",
-    "used": "This booking has already been rescheduled once."
+    "used": "This booking has already been rescheduled once.",
+    "quota": "Reschedules left: {left}",
+    "original": "Original time: {time}"
   },
   "policy": {
     "title": "Reschedule & cancellation policy",
@@ -1669,7 +1671,9 @@
     "savedPROCESSING": "Payout for {name} is being processed.",
     "savedPAID": "{amount} for {name} marked as paid.",
     "savedREJECTED": "Payout rejected. {amount} is back in the balance of {name}.",
-    "own": "This is your own payout, so another admin has to decide it."
+    "own": "This is your own payout, so another admin has to decide it.",
+    "exportMonth": "Report month",
+    "exportCsv": "Download CSV"
   },
   "analytics": {
     "loading": "Loading analytics…",

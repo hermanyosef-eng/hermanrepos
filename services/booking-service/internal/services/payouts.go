@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"time"
 
 	"lockinspace/booking-service/internal/models"
 )
@@ -74,6 +75,20 @@ func (s *Bookings) AdminPayouts(ctx context.Context, status string) ([]models.Pa
 	if err != nil {
 		return nil, err
 	}
+	s.nameOwners(ctx, list)
+	return list, nil
+}
+
+// PayoutsBetween untuk unduhan bulanan admin.
+func (s *Bookings) PayoutsBetween(ctx context.Context, from, to time.Time) ([]models.Payout, error) {
+	list, err := s.repo.PayoutsBetween(ctx, from, to)
+	if err == nil {
+		s.nameOwners(ctx, list)
+	}
+	return list, err
+}
+
+func (s *Bookings) nameOwners(ctx context.Context, list []models.Payout) {
 	ids := make([]string, len(list))
 	for i, p := range list {
 		ids[i] = p.OwnerID
@@ -85,7 +100,6 @@ func (s *Bookings) AdminPayouts(ctx context.Context, status string) ([]models.Pa
 	for i := range list {
 		list[i].OwnerName = users[list[i].OwnerID].Name
 	}
-	return list, nil
 }
 
 func (s *Bookings) DecidePayout(ctx context.Context, id, adminID string, d models.PayoutDecision) (models.Payout, error) {

@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Media, Space } from "@/lib/types";
 import { checkMedia } from "@/lib/upload";
 import { useSubmit } from "@/lib/useSubmit";
+import { toWebp } from "@/lib/toWebp";
 import { useUploads } from "@/lib/useUploads";
 import { FormError } from "./FormError";
 import { MediaPicker } from "./MediaPicker";
@@ -18,7 +19,7 @@ export function useSpaceMedia(kept: Media[] = []) {
   const t = useTranslations("spaces");
   const upload = useTranslations("upload");
   const video = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "video") });
-  const photos = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "image") });
+  const photos = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "image"), prepare: toWebp });
   const all = [...kept, ...video.results, ...photos.results];
   const media = [...all.filter((m) => m.media_type === "VIDEO"), ...all.filter((m) => m.media_type === "IMAGE")];
 

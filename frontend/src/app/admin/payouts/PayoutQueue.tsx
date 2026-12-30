@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api } from "@/lib/api";
+import { download } from "@/lib/download";
 import { useFormat } from "@/lib/format";
 import { PAYOUT_REQUEST_BADGE } from "@/lib/status";
 import type { Payout, PayoutStatus } from "@/lib/types";
@@ -47,6 +48,7 @@ export function PayoutQueue() {
           );
         })}
       </div>
+      <ExportMonth />
       <FormError error={error} />
       {!list && !error && <p role="status">{t("loading")}</p>}
       {shown?.length === 0 && <p className="glass-panel p-6">{t(filter === "PENDING" ? "queueEmpty" : "filterEmpty")}</p>}
@@ -171,5 +173,30 @@ function DecisionModal({ payout: p, to, onClose, onDone, onStale }: { payout: Pa
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** Unduhan CSV semua payout yang diajukan dalam satu bulan, untuk pembukuan. */
+function ExportMonth() {
+  const t = useTranslations("payouts");
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const file = useSubmit(() => undefined);
+  const save = () =>
+    void file.run(async () => {
+      const [year, m] = month.split("-");
+      await download(`/admin/payouts/export?year=${year}&month=${Number(m)}`, `lockinspace-payouts-${month}.csv`);
+      return "";
+    });
+  return (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="field">
+        {t("exportMonth")}
+        <input type="month" value={month} min="2020-01" onChange={(e) => setMonth(e.target.value)} className="glass-input" />
+      </label>
+      <button type="button" className="btn-quiet min-h-11" disabled={!month || file.busy} onClick={save}>
+        {t("exportCsv")}
+      </button>
+      <FormError error={file.error} />
+    </div>
   );
 }

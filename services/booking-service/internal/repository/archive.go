@@ -48,3 +48,12 @@ func (r *Bookings) ArchivedPayouts(ctx context.Context) ([]models.Payout, error)
 	}
 	return pgx.CollectRows(rows, payout)
 }
+
+// PayoutsBetween mengembalikan semua payout yang diajukan dalam rentang [from, to), aktif maupun arsip.
+func (r *Bookings) PayoutsBetween(ctx context.Context, from, to time.Time) ([]models.Payout, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+payoutColumns+` FROM payout_requests WHERE created_at >= $1 AND created_at < $2 ORDER BY created_at, id`, from, to)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, payout)
+}
