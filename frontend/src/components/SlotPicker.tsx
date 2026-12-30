@@ -24,6 +24,8 @@ interface Props {
   columns?: string;
 }
 
+const REFRESH_MS = 30_000;
+
 /** Pilihan jam mulai dari backend. Slot yang tidak tersedia tampil tapi tidak bisa dipilih. */
 export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, refreshKey = 0, exceptBooking, columns = "grid-cols-4 sm:grid-cols-6 lg:grid-cols-4" }: Props) {
   const t = useTranslations();
@@ -31,18 +33,38 @@ export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, r
   const [data, setData] = useState<Availability | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
+  const path = date ? `/spaces/${spaceId}/availability?room_id=${roomId}&date=${date}&duration=${duration}${exceptBooking ? `&except_booking=${exceptBooking}` : ""}` : "";
+
   useEffect(() => {
-    if (!date) return;
+    if (!path) return;
     const ctrl = new AbortController();
     setData(null);
     setError(null);
-    api<Availability>(`/spaces/${spaceId}/availability?room_id=${roomId}&date=${date}&duration=${duration}${exceptBooking ? `&except_booking=${exceptBooking}` : ""}`, { signal: ctrl.signal })
-      .then(setData)
-      .catch((err: unknown) => {
-        if (!ctrl.signal.aborted) setError(toApiError(err));
-      });
-    return () => ctrl.abort();
-  }, [spaceId, roomId, date, duration, refreshKey, exceptBooking]);
+    const load = (first: boolean) =>
+      api<Availability>(path, { signal: ctrl.signal })
+        .then(setData)
+        .catch((err: unknown) => {
+          // Pembaruan di belakang yang gagal tidak menghapus jam yang sudah tampil.
+          if (first && !ctrl.signal.aborted) setError(toApiError(err));
+        });
+    void load(true);
+    // Jam yang diambil orang lain ikut tercoret selama halamannya dibuka.
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load(false);
+    };
+    const timer = setInterval(refresh, REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      ctrl.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [path, refreshKey]);
+
+  // Pilihan yang keburu terisi dilepas.
+  useEffect(() => {
+    if (value && data?.slots.some((s) => s.start_time === value.start_time && !s.available)) onChange(null);
+  }, [data, value, onChange]);
 
   if (error) return <FormError error={error} />;
   if (!data) {

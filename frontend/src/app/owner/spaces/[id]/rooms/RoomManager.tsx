@@ -16,6 +16,7 @@ import { useCategoryName } from "@/lib/useCategoryName";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { useOwner } from "../../../OwnerShell";
+import { Blackouts } from "./Blackouts";
 import { CalendarSync } from "./CalendarSync";
 
 interface Data {
@@ -78,6 +79,7 @@ export function RoomManager({ id }: { id: string }) {
               <RoomCard key={r.id} room={r} space={space} onEdit={() => setEditing(r)} onSaved={saved} />
             ))}
           </ul>
+          <Blackouts space={space} rooms={data.rooms.filter((r) => r.is_active)} />
           {editing && categories && (
             <Modal title={editing === "new" ? t("rooms.add") : t("common.editItem", { name: editing.name })} onClose={() => setEditing(null)}>
               <RoomForm room={editing === "new" ? undefined : editing} space={space} categories={categories} onSaved={saved} />

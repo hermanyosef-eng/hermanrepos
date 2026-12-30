@@ -1114,7 +1114,8 @@
     "PIN_NOT_SET": "Buat PIN transaksi dulu",
     "PIN_WRONG": "PIN salah",
     "PIN_LOCKED": "PIN terkunci 15 menit karena terlalu banyak salah",
-    "PIN_WEAK": "PIN terlalu mudah ditebak. Hindari angka berurutan atau berulang."
+    "PIN_WEAK": "PIN terlalu mudah ditebak. Hindari angka berurutan atau berulang.",
+    "BLACKOUT_BOOKED": "Sudah ada booking di rentang itu. Pilih waktu lain."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -2128,5 +2129,16 @@
     "previous": "Sebelumnya",
     "next": "Berikutnya",
     "of": "Halaman {page} dari {pages}"
+  },
+  "blackouts": {
+    "title": "Blokir jadwal",
+    "note": "Tutup room untuk perawatan atau sewa di luar aplikasi. Waktunya mengikuti zona {zone}. Booking yang sudah ada tidak bisa ditimpa.",
+    "room": "Room",
+    "from": "Mulai",
+    "to": "Selesai",
+    "reason": "Catatan (opsional)",
+    "add": "Blokir",
+    "empty": "Belum ada jadwal yang diblokir.",
+    "remove": "Buka lagi"
   }
 }

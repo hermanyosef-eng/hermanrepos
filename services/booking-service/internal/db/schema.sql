@@ -361,3 +361,16 @@ CREATE TABLE IF NOT EXISTS booking_reminders (
     sent_at    timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (booking_id, kind, start_time)
 );
+
+-- Jadwal yang ditutup owner (perawatan, sewa di luar aplikasi). Diperlakukan seperti slot terisi.
+CREATE TABLE IF NOT EXISTS room_blackouts (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    space_id   uuid        NOT NULL,
+    room_id    uuid        NOT NULL,
+    start_time timestamptz NOT NULL,
+    end_time   timestamptz NOT NULL,
+    reason     text        NOT NULL DEFAULT '',
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CHECK (end_time > start_time)
+);
+CREATE INDEX IF NOT EXISTS room_blackouts_room_idx ON room_blackouts (room_id, end_time);

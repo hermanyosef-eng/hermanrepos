@@ -78,6 +78,9 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.Price
 		if err := r.clearSlot(ctx, tx, b, in.VoucherCode, buffer); err != nil {
 			return err
 		}
+		if err := checkBlackout(ctx, tx, b, buffer); err != nil {
+			return err
+		}
 		p, err := price(ctx, tx, in)
 		if err != nil {
 			return err
@@ -188,6 +191,9 @@ func (r *Bookings) Reschedule(ctx context.Context, b models.Booking, start, end 
 		next := b
 		next.StartTime, next.EndTime = start, end
 		if err := r.clearSlot(ctx, tx, next, "", buffer); err != nil {
+			return err
+		}
+		if err := checkBlackout(ctx, tx, next, buffer); err != nil {
 			return err
 		}
 		out, err = scan(tx.QueryRow(ctx,
@@ -311,7 +317,10 @@ func (r *Bookings) Busy(ctx context.Context, roomIDs []string, from, to time.Tim
 	rows, err := r.pool.Query(ctx,
 		`SELECT `+roomID+`::text, start_time, end_time FROM bookings
 		 WHERE `+roomID+` = ANY($1::uuid[]) AND tstzrange(start_time, end_time, '[)') && tstzrange($2, $3, '[)')
-		   AND (`+isActive+` OR (status = 'PENDING_PAYMENT' AND created_at >= $4)) AND id::text <> lower($5)`,
+		   AND (`+isActive+` OR (status = 'PENDING_PAYMENT' AND created_at >= $4)) AND id::text <> lower($5)
+		 UNION ALL
+		 SELECT room_id::text, start_time, end_time FROM room_blackouts
+		 WHERE room_id = ANY($1::uuid[]) AND tstzrange(start_time, end_time, '[)') && tstzrange($2, $3, '[)')`,
 		roomIDs, from, to, time.Now().Add(-r.hold), except)
 	if err != nil {
 		return nil, err
