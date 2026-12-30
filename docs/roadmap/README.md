@@ -2,11 +2,11 @@
 
 Rincian dari [`../ROADMAP.md`](../ROADMAP.md). Satu fase dikerjakan sampai selesai, dicoba, baru fase berikutnya dimulai.
 
-| Fase | Dokumen | Isi | Bergantung pada |
+| Fase | Dokumen | Isi | Status |
 | :-- | :-- | :-- | :-- |
-| 1 | [FASE-1-PROMO.md](FASE-1-PROMO.md) | `/promo` dari voucher yang sudah ada | tidak ada |
-| 2 | [FASE-2-EVENTS.md](FASE-2-EVENTS.md) | `/events`, kalender event publik | navigasi dari Fase 1 |
-| 3 | [FASE-3-TALENT.md](FASE-3-TALENT.md) | `/talent` dan dashboard talent | navigasi dari Fase 1 |
+| 1 | [FASE-1-PROMO.md](FASE-1-PROMO.md) | `/promo` dari voucher yang sudah ada | selesai |
+| 2 | [FASE-2-EVENTS.md](FASE-2-EVENTS.md) | `/events` dari WordPress dan Contact Us | belum |
+| 3 | [FASE-3-TALENT.md](FASE-3-TALENT.md) | `/talent`, paket harga tetap, job request | belum |
 
 **Status prasyarat:** task P0 dan P1 di `BACKLOGS.MD` sudah selesai. Yang belum hanya `PAY-05` (gateway asli), yang memang menunggu go-live dan tidak menghalangi ketiga fase.
 
@@ -30,10 +30,13 @@ Sekarang isinya `Beranda · Jelajah · Booking · Saldo · Akun`. Roadmap memint
 | Tamu | Beranda · Jelajah · Event · Promo · Masuk |
 | Sudah masuk | Beranda · Jelajah · Event · Promo · Booking |
 
-Akun dan Saldo tetap bisa dibuka dari menu profil di atas. Bantuan untuk tamu tetap ada di footer. Selama Fase 2 belum jadi, tab Event tidak ditampilkan.
+Sejak Fase 1, `Promo` sudah ada dan `Saldo`/`Akun` pindah ke menu profil. Akun dan Saldo tetap bisa dibuka dari menu profil di atas. Bantuan untuk tamu tetap ada di footer. Selama Fase 2 belum jadi, tab Event tidak ditampilkan.
 
 ### K3. Kontak di luar platform
-Chat dan deskripsi space sekarang menolak nomor telepon, email, dan link chat supaya transaksi tidak pindah ke luar LockinSpace. Aturan ini menyangkut link tiket event (Fase 2) dan profil talent (Fase 3). Keputusannya ada di masing-masing dokumen.
+Chat dan deskripsi space menolak nomor telepon, email, dan link chat supaya transaksi tidak pindah ke luar LockinSpace. Dua pengecualian yang disengaja: link luar di event yang ditulis admin (Fase 2), dan kontak talent yang dibuka setelah job dikonfirmasi karena pembayarannya memang di luar platform (Fase 3).
+
+### K4. Formulir panjang
+Di desktop formulir selebar layar dalam beberapa kolom tanpa scroll; di ponsel satu kolom yang digulir. Pola ini sudah dipakai formulir voucher.
 
 ## Berlaku di setiap fase
 - UI mengikuti `docs/DESIGN.md`.
