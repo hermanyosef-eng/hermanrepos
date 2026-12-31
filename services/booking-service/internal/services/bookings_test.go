@@ -468,3 +468,5 @@ func (m *storeMock) VoidedCandidates(context.Context) ([]string, error) { return
 func (m *storeMock) MarkBalanceVoided(context.Context, string) error    { return nil }
 
 func (s *storeMock) AccessNotes(context.Context, []string) (map[string]string, error) { return nil, nil }
+
+func (s *storeMock) Billings(context.Context, []string) (map[string]models.Billing, error) { return nil, nil }

@@ -34,6 +34,9 @@ func (a *Auth) HandleEvent(ctx context.Context, e events.Event) error {
 	if u.IsDeleted() {
 		return nil
 	}
+	if f := n.Attachment; f != nil {
+		return a.mail.SendAttachment(u.Email, u.FullName, n.Subject, n.Body, f.Name, f.Data)
+	}
 	return a.mail.SendNotification(u.Email, u.FullName, n.Subject, n.Body)
 }
 

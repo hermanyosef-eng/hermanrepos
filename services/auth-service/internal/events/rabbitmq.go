@@ -49,6 +49,13 @@ type Notification struct {
 	Name    string `json:"name,omitempty"`
 	Subject string `json:"subject"`
 	Body    string `json:"body"`
+	Attachment *Attachment `json:"attachment,omitempty"`
+}
+
+// Attachment adalah satu berkas lampiran email.
+type Attachment struct {
+	Name string `json:"name"`
+	Data []byte `json:"data"`
 }
 
 // Cancellation adalah isi event cancellation.requires_admin.

@@ -306,7 +306,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Selesai jika:**
     - Saat slot waktu penuh, customer bisa menekan *"Masuk Waitlist"* untuk tanggal/jam tersebut.
     - Jika ada booking lain yang `CANCELLED` atau di-reschedule, sistem otomatis mengirim notifikasi ke antrean waitlist teratas.
-- [ ] **[UPS-04] Digital Invoice & Kwitansi Otomatis (B2B Ready)**
+- [x] **[UPS-04] Digital Invoice & Kwitansi Otomatis (B2B Ready)**
   - **Role:** Customer, Space Owner, Admin | **Area:** `/my-bookings`, `/owner/finance`, `booking-service`
   - **Selesai jika:**
     - Setiap booking berstatus `PAID` otomatis menghasilkan *invoice* digital (PDF) lengkap dengan detail perusahaan/NPWP (opsional), rincian pajak/biaya, dan nomor transaksi resmi untuk kebutuhan *reimburse*.

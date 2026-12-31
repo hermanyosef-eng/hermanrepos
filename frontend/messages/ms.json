@@ -1363,7 +1363,11 @@
     "roomStatusNote": "Sebab maks. 300 aksara, tanpa maklumat hubungan",
     "roomStatusDate": "Format tarikh tidak sah",
     "roomStatusRange": "Tarikh tamat sebelum tarikh mula",
-    "accessNoteLong": "Nota akses maks. 500 aksara"
+    "accessNoteLong": "Nota akses maks. 500 aksara",
+    "billingName": "Nama syarikat diperlukan",
+    "billingLength": "Nama atau alamat terlalu panjang",
+    "billingTaxId": "No. cukai tidak sah",
+    "billingClosed": "Tempoh 7 hari sudah tamat"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2607,5 +2611,14 @@
     "default": "Terpakai untuk semua tempahan bilik ini.",
     "save": "Simpan",
     "saved": "Nota akses disimpan"
+  },
+  "billing": {
+    "open": "Butiran syarikat",
+    "hint": "Pilihan, untuk tuntutan. Resit terkini dihantar ke e-mel. Bukan invois cukai rasmi.",
+    "name": "Nama syarikat",
+    "taxId": "No. cukai",
+    "address": "Alamat syarikat",
+    "save": "Simpan",
+    "saved": "Butiran syarikat disimpan"
   }
 }

@@ -15,6 +15,7 @@ import { download } from "@/lib/download";
 import { useFormat } from "@/lib/format";
 import { BOOKING_BADGE } from "@/lib/status";
 import { canComplain } from "@/lib/complaints";
+import { BillingModal } from "./BillingModal";
 import type { MyBooking } from "@/lib/types";
 import { clock, useCountdown } from "@/lib/useCountdown";
 import { useDismiss } from "@/lib/useDismiss";
@@ -35,6 +36,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   const f = useFormat();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const [billing, setBilling] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useDismiss(open, menu, trigger, () => setOpen(false));
@@ -199,6 +201,11 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
                   </button>
                 </>
               )}
+              {b.can_bill && (
+                <button type="button" className={quiet} onClick={() => setBilling(true)}>
+                  {t("billing.open")}
+                </button>
+              )}
               {b.invoice_number && (
                 <button
                   type="button"
@@ -234,6 +241,16 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
         </p>
       )}
       <FormError error={file.error} />
+      {billing && (
+        <BillingModal
+          booking={b}
+          onClose={() => setBilling(false)}
+          onDone={(message) => {
+            setBilling(false);
+            onDone(message);
+          }}
+        />
+      )}
     </li>
   );
 }

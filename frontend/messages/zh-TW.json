@@ -1279,7 +1279,11 @@
     "roomStatusNote": "原因最多 300 字，不含聯絡方式",
     "roomStatusDate": "日期格式無效",
     "roomStatusRange": "結束日期早於開始日期",
-    "accessNoteLong": "門禁說明最多 500 字"
+    "accessNoteLong": "門禁說明最多 500 字",
+    "billingName": "請填寫公司名稱",
+    "billingLength": "名稱或地址過長",
+    "billingTaxId": "統一編號無效",
+    "billingClosed": "已超過 7 天填寫期限"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2452,5 +2456,14 @@
     "default": "適用於此房間的所有預訂。",
     "save": "儲存",
     "saved": "門禁說明已儲存"
+  },
+  "billing": {
+    "open": "公司資料",
+    "hint": "選填，用於報銷。更新後的收據會寄到信箱。不是正式稅務發票。",
+    "name": "公司名稱",
+    "taxId": "統一編號",
+    "address": "公司地址",
+    "save": "儲存",
+    "saved": "公司資料已儲存"
   }
 }

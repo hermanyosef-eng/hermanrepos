@@ -85,3 +85,24 @@ func TestCatatanAkses(t *testing.T) {
 	id = unpaid.Booking.ID
 	assert.Empty(t, note())
 }
+
+func TestDataPerusahaan(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	id := confirmedBooking(t, customer, s, 14, 16)
+	body := map[string]string{"company_name": "PT Contoh", "tax_id": "01.234.567.8-901.000", "address": "Jl. Contoh 1"}
+	call(t, http.StatusOK, http.MethodPut, "/bookings/"+id+"/billing", customer.Token, body)
+	got := decode[struct {
+		Billing struct {
+			Name string `json:"company_name"`
+		} `json:"billing"`
+		CanBill bool `json:"can_bill"`
+	}](t, call(t, http.StatusOK, http.MethodGet, "/bookings/"+id, customer.Token, nil))
+	assert.Equal(t, "PT Contoh", got.Billing.Name)
+	assert.True(t, got.CanBill)
+	call(t, http.StatusNotFound, http.MethodPut, "/bookings/"+id+"/billing", register(t, "RENTER").Token, body)
+	call(t, http.StatusUnprocessableEntity, http.MethodPut, "/bookings/"+id+"/billing", customer.Token, map[string]string{"tax_id": "123456789"})
+
+	unpaid := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 10, 12)))
+	call(t, http.StatusUnprocessableEntity, http.MethodPut, "/bookings/"+unpaid.Booking.ID+"/billing", customer.Token, body)
+}

@@ -60,5 +60,6 @@ type Mailer interface {
 	SendVerification(to, name, link string) error
 	SendInvitation(to, inviter, link string) error
 	SendNotification(to, name, subject, body string) error
+	SendAttachment(to, name, subject, body, filename string, data []byte) error
 	SendText(to, subject, body string) error
 }

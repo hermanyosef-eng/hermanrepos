@@ -272,12 +272,8 @@ func (s *Bookings) ApplyPayment(ctx context.Context, e payment.Event) error {
 	// changed false berarti webhook yang sama datang lagi; event-nya sudah pernah dikirim.
 	if changed && status == models.StatusConfirmed {
 		s.publish(events.PaymentSucceeded, b)
-		s.publish(events.NotificationSend, events.Notification{
-			UserID:  b.RenterID,
-			Subject: "Booking kamu sudah dikonfirmasi",
-			Body: fmt.Sprintf("Pembayaran untuk %s (%d jam) sudah kami terima dan jadwalmu sudah dikunci.\n\nLihat detailnya di %s/my-bookings",
-				b.SpaceTitle, b.DurationHours, s.cfg.PublicAppURL),
-		})
+		go s.sendReceipt(b, "Booking kamu sudah dikonfirmasi",
+			fmt.Sprintf("Pembayaran untuk %s (%d jam) sudah kami terima dan jadwalmu sudah dikunci. Kwitansinya terlampir.", b.SpaceTitle, b.DurationHours))
 	}
 	return nil
 }
@@ -339,11 +335,15 @@ func (s *Bookings) mine(ctx context.Context, renterID string, list []models.Book
 	}
 	contacts := s.hostContacts(ctx, list, info)
 	notes := s.accessNotes(ctx, list)
+	billings, err := s.repo.Billings(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
 	now := time.Now()
 	out := make([]models.MyBooking, len(list))
 	for i, b := range list {
 		sp := info[b.SpaceID]
-		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceServing: sp.IsServing, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID], AccessNote: notes[b.ID]}
+		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceServing: sp.IsServing, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID], AccessNote: notes[b.ID], Billing: billings[b.ID], CanBill: b.CanBill(now)}
 		out[i].CanReview = b.Status == models.StatusCompleted && reviewed != nil && !reviewed[b.ID]
 		s.addActions(&out[i], now)
 		out[i].PayableUntil = s.payableUntil(b, now)

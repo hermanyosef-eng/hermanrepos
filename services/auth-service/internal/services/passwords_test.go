@@ -209,3 +209,7 @@ func TestBrowserBaruMemintaKode(t *testing.T) {
 	u.PasswordChangedAt = &changed
 	assert.False(t, a.knownDevice(u, device), "ganti password membuat browser dikenali ulang")
 }
+
+func (m *mailMock) SendAttachment(to, name, subject, body, filename string, data []byte) error {
+	return m.Called(to, name, subject, filename).Error(0)
+}

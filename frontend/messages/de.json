@@ -1279,7 +1279,11 @@
     "roomStatusNote": "Grund max. 300 Zeichen, ohne Kontakte",
     "roomStatusDate": "Ungültiges Datumsformat",
     "roomStatusRange": "Enddatum liegt vor dem Start",
-    "accessNoteLong": "Zugangshinweis max. 500 Zeichen"
+    "accessNoteLong": "Zugangshinweis max. 500 Zeichen",
+    "billingName": "Firmenname erforderlich",
+    "billingLength": "Name oder Adresse zu lang",
+    "billingTaxId": "Ungültige Steuernummer",
+    "billingClosed": "Die 7-Tage-Frist ist vorbei"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2452,5 +2456,14 @@
     "default": "Gilt für alle Buchungen dieses Raums.",
     "save": "Speichern",
     "saved": "Zugangshinweis gespeichert"
+  },
+  "billing": {
+    "open": "Firmendaten",
+    "hint": "Optional, zur Erstattung. Der neue Beleg kommt per E-Mail. Keine offizielle Steuerrechnung.",
+    "name": "Firmenname",
+    "taxId": "Steuernummer",
+    "address": "Firmenanschrift",
+    "save": "Speichern",
+    "saved": "Firmendaten gespeichert"
   }
 }
