@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"lockinspace/booking-service/internal/calendar"
 	"lockinspace/booking-service/internal/models"
 )
 
@@ -143,6 +144,11 @@ type Store interface {
 	LeaveWaitlist(ctx context.Context, userID, id string) error
 	PruneWaitlist(ctx context.Context) error
 	OfferWaitlist(ctx context.Context, id string) (bool, error)
+	SaveCalendar(ctx context.Context, c models.RoomCalendar) error
+	DeleteCalendar(ctx context.Context, roomID string) error
+	Calendars(ctx context.Context, spaceID string) ([]models.RoomCalendar, error)
+	StaleCalendars(ctx context.Context) ([]models.RoomCalendar, error)
+	ReplaceImported(ctx context.Context, c models.RoomCalendar, busy []calendar.Busy, failed bool) error
 }
 
 // Publisher mengirim event ke service lain. Implementasinya events.Client.

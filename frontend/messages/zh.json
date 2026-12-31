@@ -1313,7 +1313,9 @@
     "waitlistFree": "该时段仍空闲，请直接预订",
     "waitlistInvalid": "候补时段无效",
     "waitlistLimit": "最多候补 10 个时段",
-    "waitlistOwn": "该时段你已预订"
+    "waitlistOwn": "该时段你已预订",
+    "calendarUrl": "日历地址无效",
+    "calendarFetch": "无法获取日历或不是 iCal 文件"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2686,5 +2688,15 @@
     "offered": "已空出，请尽快预订",
     "book": "立即预订",
     "leave": "退出候补"
+  },
+  "calendarImport": {
+    "title": "导入日历",
+    "note": "粘贴 iCal 地址（Google 日历：设置 → iCal 格式的私密地址）。忙碌时段会关闭可订时段，每 30 分钟更新。已有预订不受影响。",
+    "room": "房间",
+    "url": "iCal 地址",
+    "save": "连接",
+    "remove": "断开",
+    "synced": "上次更新 {time}",
+    "failed": "更新失败，仍沿用旧时段，请检查地址。"
   }
 }

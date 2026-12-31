@@ -1313,7 +1313,9 @@
     "waitlistFree": "該時段仍空著，請直接預訂",
     "waitlistInvalid": "候補時段無效",
     "waitlistLimit": "最多候補 10 個時段",
-    "waitlistOwn": "該時段你已預訂"
+    "waitlistOwn": "該時段你已預訂",
+    "calendarUrl": "行事曆網址無效",
+    "calendarFetch": "無法取得行事曆或不是 iCal 檔案"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2686,5 +2688,15 @@
     "offered": "已空出，請盡快預訂",
     "book": "立即預訂",
     "leave": "退出候補"
+  },
+  "calendarImport": {
+    "title": "匯入行事曆",
+    "note": "貼上 iCal 網址（Google 日曆：設定 → iCal 格式的私人網址）。忙碌時段會關閉可訂時段，每 30 分鐘更新。既有預訂不受影響。",
+    "room": "房間",
+    "url": "iCal 網址",
+    "save": "連接",
+    "remove": "中斷連結",
+    "synced": "上次更新 {time}",
+    "failed": "更新失敗，仍沿用舊時段，請檢查網址。"
   }
 }

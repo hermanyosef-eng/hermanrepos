@@ -1313,7 +1313,9 @@
     "waitlistFree": "Ce créneau est libre, réservez directement",
     "waitlistInvalid": "Horaire de liste d’attente non valide",
     "waitlistLimit": "10 inscriptions au maximum",
-    "waitlistOwn": "Vous avez déjà réservé ce créneau"
+    "waitlistOwn": "Vous avez déjà réservé ce créneau",
+    "calendarUrl": "Adresse d’agenda non valide",
+    "calendarFetch": "Agenda inaccessible ou pas au format iCal"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2686,5 +2688,15 @@
     "offered": "Libre, réservez vite",
     "book": "Réserver",
     "leave": "Quitter"
+  },
+  "calendarImport": {
+    "title": "Importer un agenda",
+    "note": "Collez une adresse iCal (Google Agenda : Paramètres → Adresse secrète au format iCal). Les plages occupées ferment les créneaux, mises à jour toutes les 30 minutes. Les réservations existantes restent.",
+    "room": "Salle",
+    "url": "Adresse iCal",
+    "save": "Connecter",
+    "remove": "Déconnecter",
+    "synced": "Dernière mise à jour {time}",
+    "failed": "Échec de mise à jour. Les anciennes plages restent ; vérifiez l’adresse."
   }
 }

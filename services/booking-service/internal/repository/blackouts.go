@@ -10,10 +10,10 @@ import (
 	"lockinspace/booking-service/internal/models"
 )
 
-const blackoutColumns = `id, space_id, room_id, start_time, end_time, reason`
+const blackoutColumns = `id, space_id, room_id, start_time, end_time, reason, source`
 
 func blackout(row pgx.CollectableRow) (b models.Blackout, err error) {
-	err = row.Scan(&b.ID, &b.SpaceID, &b.RoomID, &b.StartTime, &b.EndTime, &b.Reason)
+	err = row.Scan(&b.ID, &b.SpaceID, &b.RoomID, &b.StartTime, &b.EndTime, &b.Reason, &b.Source)
 	return b, err
 }
 

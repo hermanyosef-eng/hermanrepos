@@ -1313,7 +1313,9 @@
     "waitlistFree": "Diese Zeit ist noch frei, direkt buchen",
     "waitlistInvalid": "Ungültige Wartelisten-Zeit",
     "waitlistLimit": "Höchstens 10 Wartelisten-Einträge",
-    "waitlistOwn": "Diese Zeit hast du bereits gebucht"
+    "waitlistOwn": "Diese Zeit hast du bereits gebucht",
+    "calendarUrl": "Ungültige Kalenderadresse",
+    "calendarFetch": "Kalender nicht abrufbar oder keine iCal-Datei"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2686,5 +2688,15 @@
     "offered": "Jetzt frei, schnell buchen",
     "book": "Jetzt buchen",
     "leave": "Entfernen"
+  },
+  "calendarImport": {
+    "title": "Kalender importieren",
+    "note": "iCal-Adresse einfügen (Google Kalender: Einstellungen → Privatadresse im iCal-Format). Belegte Zeiten sperren Slots, Aktualisierung alle 30 Minuten. Bestehende Buchungen bleiben.",
+    "room": "Raum",
+    "url": "iCal-Adresse",
+    "save": "Verbinden",
+    "remove": "Trennen",
+    "synced": "Zuletzt aktualisiert {time}",
+    "failed": "Aktualisierung fehlgeschlagen. Alte Zeiten gelten weiter; Adresse prüfen."
   }
 }

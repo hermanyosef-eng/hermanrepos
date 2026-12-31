@@ -1397,7 +1397,9 @@
     "waitlistFree": "Jam ini masih kosong, langsung booking saja",
     "waitlistInvalid": "Jadwal antrean tidak valid",
     "waitlistLimit": "Antrean jadwal paling banyak 10",
-    "waitlistOwn": "Jam ini sudah kamu booking"
+    "waitlistOwn": "Jam ini sudah kamu booking",
+    "calendarUrl": "Alamat kalender tidak valid",
+    "calendarFetch": "Kalender tidak bisa diambil atau bukan file iCal"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2841,5 +2843,15 @@
     "offered": "Sudah kosong, segera pesan",
     "book": "Pesan sekarang",
     "leave": "Keluar antrean"
+  },
+  "calendarImport": {
+    "title": "Impor kalender",
+    "note": "Tempel alamat iCal (di Google Calendar: Setelan → Alamat rahasia dalam format iCal). Jadwal sibuk menutup slot dan diperbarui tiap 30 menit. Booking yang sudah ada tidak berubah.",
+    "room": "Ruangan",
+    "url": "Alamat iCal",
+    "save": "Sambungkan",
+    "remove": "Lepas",
+    "synced": "Terakhir diperbarui {time}",
+    "failed": "Gagal diperbarui. Jadwal lama masih dipakai; periksa alamatnya."
   }
 }

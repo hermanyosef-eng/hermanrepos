@@ -102,6 +102,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 		s.archiveOld(ctx)
 		s.sendReminders(ctx)
 		s.offerWaitlist(ctx)
+		s.syncCalendars(ctx)
 		select {
 		case <-ctx.Done():
 			return

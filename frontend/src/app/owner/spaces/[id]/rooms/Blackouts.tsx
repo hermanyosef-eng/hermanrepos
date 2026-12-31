@@ -15,6 +15,7 @@ interface Blackout {
   start_time: string;
   end_time: string;
   reason: string;
+  source?: string;
 }
 
 /** Menutup jadwal room untuk perawatan atau sewa di luar aplikasi. */
@@ -88,9 +89,11 @@ export function Blackouts({ space, rooms }: { space: Space; rooms: Room[] }) {
               {f.localTime(b.start_time, space.timezone)} – {f.localTime(b.end_time, space.timezone)}
               {b.reason && <bdi className="block text-sm text-zinc-500 dark:text-zinc-400">{b.reason}</bdi>}
             </span>
-            <button type="button" className="btn-quiet min-h-11" disabled={action.busy} onClick={() => remove(b.id)}>
-              {t("remove")}
-            </button>
+            {!b.source && (
+              <button type="button" className="btn-quiet min-h-11" disabled={action.busy} onClick={() => remove(b.id)}>
+                {t("remove")}
+              </button>
+            )}
           </li>
         ))}
       </ul>
