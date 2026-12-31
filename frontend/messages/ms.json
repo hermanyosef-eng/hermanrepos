@@ -1217,7 +1217,8 @@
     "ADDON_UNAVAILABLE": "Tambahan ini tidak tersedia di ruang ini.",
     "ADDON_STOCK": "Stok tidak cukup untuk masa ini.",
     "ADDON_LIMIT": "Sudah 100 item. Ubah yang sedia ada.",
-    "ORDER_CLOSED": "Pesanan ini tidak boleh diubah lagi."
+    "ORDER_CLOSED": "Pesanan ini tidak boleh diubah lagi.",
+    "PACKAGE_HOURS": "Jam pakej tidak cukup atau pakej tidak sah untuk masa ini"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1385,7 +1386,10 @@
     "orderClosed": "Pesanan perlukan tempahan berbayar dan ditutup 30 minit sebelum sesi tamat",
     "chargeMethod": "Tempahan kad hanya boleh ditambah dengan kad, dan sebaliknya",
     "addonQuantity": "Kuantiti barang tidak sah",
-    "priceRules": "Peraturan harga tidak sah"
+    "priceRules": "Peraturan harga tidak sah",
+    "packageInvalid": "Pakej jam tidak sah",
+    "packageCombine": "Jam pakej tidak digabung dengan baucar atau item tambahan",
+    "extendHours": "Bilangan jam tambahan tidak sah"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -1679,7 +1683,8 @@
     "noSaved": "You have no saved voucher for this space.",
     "seePromos": "See promos",
     "lastMinute": "Diskaun saat akhir",
-    "lastMinuteNote": "Diskaun saat akhir digunakan dan tidak digabung dengan baucar."
+    "lastMinuteNote": "Diskaun saat akhir digunakan dan tidak digabung dengan baucar.",
+    "method-package": "Jam pakej"
   },
   "vouchers": {
     "loading": "Memuatkan baucar…",
@@ -2731,7 +2736,8 @@
     "rejectTitle": "Tolak pesanan?",
     "rejectBody": "{items} akan dibatalkan dan {amount} dipulangkan kepada pelanggan.",
     "keep": "Kembali",
-    "paid": "Pesanan tambahan dibayar"
+    "paid": "Pesanan tambahan dibayar",
+    "extraHours": "Tambah jam"
   },
   "pricing": {
     "open": "Harga dinamik",
@@ -2761,5 +2767,41 @@
     "extra": "Caj tambahan",
     "space": "Lihat halaman space",
     "extraNote": "Yang sudah dibayar telah termasuk dalam jumlah."
+  },
+  "packages": {
+    "title": "Pakej jam",
+    "use": "Guna {name}",
+    "left": "Baki {count} jam, sah hingga {date}",
+    "offer": "{hours} jam, {price}, sah {days} hari",
+    "limited": "Hanya {from}.00 hingga {to}.00 pada hari tertentu",
+    "buy": "Beli",
+    "buyItem": "Beli {name}",
+    "noRefund": "Bayaran tidak dipulangkan. Jam yang tidak digunakan sehingga tamat tempoh akan luput.",
+    "signIn": "Log masuk untuk membeli",
+    "total": "Jumlah {amount} (termasuk cukai {tax} dan yuran {fee})",
+    "pay": "Bayar pakej",
+    "mine": "Pakej jam saya",
+    "status-PENDING": "Belum dibayar",
+    "status-ACTIVE": "Aktif",
+    "status-CLOSED": "Tamat tempoh",
+    "status-CANCELLED": "Dibatalkan",
+    "status-REFUNDED": "Dipulangkan",
+    "refunded": "{amount} dipulangkan ke baki",
+    "continue": "Teruskan bayaran",
+    "name": "Nama pakej",
+    "hours": "Jam",
+    "price": "Harga",
+    "validDays": "Sah (hari)",
+    "days": "Hari boleh digunakan",
+    "from": "Mula",
+    "to": "Hingga",
+    "ownerNote": "Anda dibayar bagi setiap sesi selesai. Jam yang luput dibayar, ditolak komisen, apabila pakej tamat.",
+    "create": "Cipta pakej",
+    "stop": "Hentikan jualan",
+    "resume": "Jual semula",
+    "extend": "Tambah jam",
+    "extendHint": "Jam tambahan bersambung dari {time}, jika slot masih kosong.",
+    "extendSubmit": "Tambah & bayar",
+    "extended": "Jam tempahan telah ditambah"
   }
 }

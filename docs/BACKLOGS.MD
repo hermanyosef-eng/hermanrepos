@@ -293,7 +293,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Hanya satu potongan per booking: voucher dan last-minute tidak ditumpuk, dipakai yang lebih besar.
     - Reschedule ke jadwal lebih mahal wajib membayar selisih; ke yang lebih murah, selisih tidak dikembalikan.
     - Harga di halaman detail dan checkout selalu sama dengan validasi backend.
-- [ ] **[UPS-02] Paket Membership / Credit Pack**
+- [x] **[UPS-02] Paket Membership / Credit Pack**
   - **Role:** Customer, Space Owner, Admin | **Area:** `/my-balance`, `/owner/spaces`, `booking-service`, `payment-mock-service`
   - **Selesai jika:**
     - Customer bisa membeli paket jam; jam terpotong atomik saat checkout, dan masa berlakunya terlihat.

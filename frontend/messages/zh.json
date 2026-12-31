@@ -1135,7 +1135,8 @@
     "ADDON_UNAVAILABLE": "该场地不提供此附加项目。",
     "ADDON_STOCK": "该时段库存不足。",
     "ADDON_LIMIT": "目录已满 100 项，请修改现有项目。",
-    "ORDER_CLOSED": "该订单无法再更改。"
+    "ORDER_CLOSED": "该订单无法再更改。",
+    "PACKAGE_HOURS": "套餐时数不足，或该套餐不适用于此时段"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1301,7 +1302,10 @@
     "orderClosed": "仅限已付款订单，场次结束前 30 分钟截止",
     "chargeMethod": "刷卡订单只能用卡追加，反之亦然",
     "addonQuantity": "物品数量无效",
-    "priceRules": "价格规则无效"
+    "priceRules": "价格规则无效",
+    "packageInvalid": "时数套餐无效",
+    "packageCombine": "套餐时数不能与优惠券或附加项同时使用",
+    "extendHours": "加时小时数无效"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1591,7 +1595,8 @@
     "noSaved": "You have no saved voucher for this space.",
     "seePromos": "See promos",
     "lastMinute": "临期折扣",
-    "lastMinuteNote": "正在使用临期折扣，不与优惠券叠加。"
+    "lastMinuteNote": "正在使用临期折扣，不与优惠券叠加。",
+    "method-package": "套餐时数"
   },
   "vouchers": {
     "loading": "正在加载优惠券…",
@@ -2576,7 +2581,8 @@
     "rejectTitle": "拒绝订单？",
     "rejectBody": "将取消 {items} 并向客户退还 {amount}。",
     "keep": "返回",
-    "paid": "加点订单已支付"
+    "paid": "加点订单已支付",
+    "extraHours": "加时"
   },
   "pricing": {
     "open": "动态价格",
@@ -2606,5 +2612,41 @@
     "extra": "追加费用",
     "space": "查看空间页面",
     "extraNote": "已支付的部分已计入总额。"
+  },
+  "packages": {
+    "title": "时数套餐",
+    "use": "使用 {name}",
+    "left": "剩余 {count} 小时，有效期至 {date}",
+    "offer": "{hours} 小时，{price}，有效 {days} 天",
+    "limited": "仅限指定日期 {from}:00 至 {to}:00",
+    "buy": "购买",
+    "buyItem": "购买 {name}",
+    "noRefund": "款项不予退还。到期未使用的时数将作废。",
+    "signIn": "登录后购买",
+    "total": "合计 {amount}（含税 {tax} 和费用 {fee}）",
+    "pay": "支付套餐",
+    "mine": "我的时数套餐",
+    "status-PENDING": "未付款",
+    "status-ACTIVE": "有效",
+    "status-CLOSED": "已过期",
+    "status-CANCELLED": "已取消",
+    "status-REFUNDED": "已退款",
+    "refunded": "{amount} 已退回余额",
+    "continue": "继续支付",
+    "name": "套餐名称",
+    "hours": "小时数",
+    "price": "价格",
+    "validDays": "有效天数",
+    "days": "可使用日期",
+    "from": "开始",
+    "to": "结束",
+    "ownerNote": "按每个完成的场次结算；作废时数在套餐到期时扣除佣金后结算。",
+    "create": "创建套餐",
+    "stop": "停止销售",
+    "resume": "恢复销售",
+    "extend": "加时",
+    "extendHint": "加时从 {time} 起，前提是时段仍空闲。",
+    "extendSubmit": "加时并支付",
+    "extended": "已为预订加时"
   }
 }

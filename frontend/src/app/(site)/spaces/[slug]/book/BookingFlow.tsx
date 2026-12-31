@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { AddonMenu } from "@/components/AddonMenu";
+import { PackageBox } from "@/components/PackageBox";
 import { PolicyNote } from "@/components/PolicyNote";
 import { PriceSummary } from "@/components/PriceSummary";
 import { RoomSelector } from "@/components/RoomSelector";
@@ -36,6 +37,7 @@ export function BookingFlow({ space }: { space: Space }) {
           refreshKey={booking.refreshKey}
           columns="grid-cols-4 sm:grid-cols-6"
         />
+        <PackageBox spaceId={booking.spaceId} roomId={booking.room.id} hours={booking.hours} selected={booking.packageId} onSelect={booking.pickPackage} />
         <AddonMenu booking={booking} />
         <PriceSummary booking={booking} currency={space.currency} />
         <PolicyNote policy={space} />

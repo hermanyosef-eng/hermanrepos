@@ -998,7 +998,7 @@ export interface AddonLine {
 export interface Charge {
   id: string;
   booking_id: string;
-  kind: "ADDON" | "RESCHEDULE";
+  kind: "ADDON" | "RESCHEDULE" | "EXTEND";
   lines: AddonLine[];
   addon_amount: number;
   rent_amount: number;
@@ -1018,4 +1018,41 @@ export interface OwnerOrder extends Charge {
   end_time: string;
   timezone: string;
   invoice_number: string;
+}
+
+export interface HourPackage {
+  id: string;
+  space_id: string;
+  room_id: string;
+  space_title: string;
+  name: string;
+  hours: number;
+  price: number;
+  currency: Currency;
+  valid_days: number;
+  /** 0 = Minggu. */
+  days: number[];
+  from_hour: number;
+  to_hour: number;
+  is_active: boolean;
+}
+
+export interface Purchase {
+  id: string;
+  space_id: string;
+  room_id: string;
+  space_title: string;
+  name: string;
+  hours_total: number;
+  hours_used: number;
+  total: number;
+  admin_fee_amount: number;
+  tax_amount: number;
+  card_fee_amount: number;
+  currency: Currency;
+  valid_days: number;
+  status: "PENDING" | "ACTIVE" | "CLOSED" | "CANCELLED" | "REFUNDED";
+  payment_url?: string;
+  expires_at: string | null;
+  refund_amount: number;
 }

@@ -1217,7 +1217,8 @@
     "ADDON_UNAVAILABLE": "This add-on is not available in this space.",
     "ADDON_STOCK": "Not enough stock for this time.",
     "ADDON_LIMIT": "You have 100 items. Edit an existing one.",
-    "ORDER_CLOSED": "This order can no longer be changed."
+    "ORDER_CLOSED": "This order can no longer be changed.",
+    "PACKAGE_HOURS": "Not enough package hours, or the package does not cover this time"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1385,7 +1386,10 @@
     "orderClosed": "Orders need a paid booking and close 30 minutes before the session ends",
     "chargeMethod": "Card bookings can only be topped up by card, and others without card",
     "addonQuantity": "Invalid item quantity",
-    "priceRules": "Invalid price rules"
+    "priceRules": "Invalid price rules",
+    "packageInvalid": "Invalid hour package",
+    "packageCombine": "Package hours cannot be combined with vouchers or extras",
+    "extendHours": "Invalid number of extra hours"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1679,7 +1683,8 @@
     "noSaved": "You have no saved voucher for this space.",
     "seePromos": "See promos",
     "lastMinute": "Last-minute discount",
-    "lastMinuteNote": "The last-minute discount applies and is not combined with vouchers."
+    "lastMinuteNote": "The last-minute discount applies and is not combined with vouchers.",
+    "method-package": "Package hours"
   },
   "vouchers": {
     "loading": "Loading vouchers…",
@@ -2731,7 +2736,8 @@
     "rejectTitle": "Reject order?",
     "rejectBody": "{items} will be cancelled and {amount} returned to the customer.",
     "keep": "Back",
-    "paid": "Extra order paid"
+    "paid": "Extra order paid",
+    "extraHours": "Extra hours"
   },
   "pricing": {
     "open": "Dynamic pricing",
@@ -2761,5 +2767,41 @@
     "extra": "Additional charges",
     "space": "View space page",
     "extraNote": "Paid ones are already included in the total."
+  },
+  "packages": {
+    "title": "Hour packages",
+    "use": "Use {name}",
+    "left": "{count} hours left, valid until {date}",
+    "offer": "{hours} hours, {price}, valid {days} days",
+    "limited": "Only {from}:00 to {to}:00 on selected days",
+    "buy": "Buy",
+    "buyItem": "Buy {name}",
+    "noRefund": "Payments are not refunded. Hours left unused when the package expires are forfeited.",
+    "signIn": "Sign in to buy",
+    "total": "Total {amount} (incl. tax {tax} and fees {fee})",
+    "pay": "Pay for package",
+    "mine": "My hour packages",
+    "status-PENDING": "Not paid yet",
+    "status-ACTIVE": "Active",
+    "status-CLOSED": "Expired",
+    "status-CANCELLED": "Cancelled",
+    "status-REFUNDED": "Refunded",
+    "refunded": "{amount} returned to balance",
+    "continue": "Continue payment",
+    "name": "Package name",
+    "hours": "Hours",
+    "price": "Price",
+    "validDays": "Valid (days)",
+    "days": "Days it can be used",
+    "from": "From",
+    "to": "To",
+    "ownerNote": "You are paid per completed session. Forfeited hours are paid out, less commission, when the package expires.",
+    "create": "Create package",
+    "stop": "Stop selling",
+    "resume": "Sell again",
+    "extend": "Add hours",
+    "extendHint": "Extra hours continue from {time}, if the slot is still free.",
+    "extendSubmit": "Add and pay",
+    "extended": "Hours added to your booking"
   }
 }

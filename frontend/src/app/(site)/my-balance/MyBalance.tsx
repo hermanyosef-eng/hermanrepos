@@ -10,6 +10,7 @@ import { useRegionConfig } from "@/components/RegionConfig";
 import { useFormat } from "@/lib/format";
 import type { Balance, BalanceTransaction } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
+import { Packages } from "./Packages";
 import { WalletPanel } from "./WalletPanel";
 
 export function MyBalance() {
@@ -58,6 +59,7 @@ export function MyBalance() {
             <p className="text-pretty text-zinc-600 dark:text-zinc-300">{t("note")}</p>
           </section>
           {session.user.role === "customer" && <WalletPanel onChanged={load} />}
+          {session.user.role === "customer" && <Packages />}
           <section className="glass-panel p-6 sm:p-8" aria-labelledby="mutasi">
             <h2 id="mutasi" className="mb-2">
               {t("history")}

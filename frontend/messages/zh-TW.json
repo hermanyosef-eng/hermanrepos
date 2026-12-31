@@ -1135,7 +1135,8 @@
     "ADDON_UNAVAILABLE": "該場地不提供此附加項目。",
     "ADDON_STOCK": "該時段庫存不足。",
     "ADDON_LIMIT": "目錄已滿 100 項，請修改現有項目。",
-    "ORDER_CLOSED": "該訂單無法再更改。"
+    "ORDER_CLOSED": "該訂單無法再更改。",
+    "PACKAGE_HOURS": "套餐時數不足，或此套餐不適用於這個時段"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1301,7 +1302,10 @@
     "orderClosed": "僅限已付款訂單，場次結束前 30 分鐘截止",
     "chargeMethod": "刷卡訂單只能用卡追加，反之亦然",
     "addonQuantity": "物品數量無效",
-    "priceRules": "價格規則無效"
+    "priceRules": "價格規則無效",
+    "packageInvalid": "時數套餐無效",
+    "packageCombine": "套餐時數不能與優惠券或附加項目同時使用",
+    "extendHours": "加時小時數無效"
   },
   "onboarding": {
     "phone": "手機號",
@@ -1591,7 +1595,8 @@
     "noSaved": "You have no saved voucher for this space.",
     "seePromos": "See promos",
     "lastMinute": "臨期折扣",
-    "lastMinuteNote": "正在使用臨期折扣，不與優惠券疊加。"
+    "lastMinuteNote": "正在使用臨期折扣，不與優惠券疊加。",
+    "method-package": "套餐時數"
   },
   "vouchers": {
     "loading": "正在載入優惠券…",
@@ -2576,7 +2581,8 @@
     "rejectTitle": "拒絕訂單？",
     "rejectBody": "將取消 {items} 並向客戶退還 {amount}。",
     "keep": "返回",
-    "paid": "加點訂單已付款"
+    "paid": "加點訂單已付款",
+    "extraHours": "加時"
   },
   "pricing": {
     "open": "動態價格",
@@ -2606,5 +2612,41 @@
     "extra": "追加費用",
     "space": "查看空間頁面",
     "extraNote": "已付款的部分已計入總額。"
+  },
+  "packages": {
+    "title": "時數套餐",
+    "use": "使用 {name}",
+    "left": "剩餘 {count} 小時，有效期至 {date}",
+    "offer": "{hours} 小時，{price}，有效 {days} 天",
+    "limited": "僅限指定日期 {from}:00 至 {to}:00",
+    "buy": "購買",
+    "buyItem": "購買 {name}",
+    "noRefund": "款項不予退還。到期未使用的時數將作廢。",
+    "signIn": "登入後購買",
+    "total": "合計 {amount}（含稅 {tax} 與費用 {fee}）",
+    "pay": "支付套餐",
+    "mine": "我的時數套餐",
+    "status-PENDING": "未付款",
+    "status-ACTIVE": "有效",
+    "status-CLOSED": "已過期",
+    "status-CANCELLED": "已取消",
+    "status-REFUNDED": "已退款",
+    "refunded": "{amount} 已退回餘額",
+    "continue": "繼續付款",
+    "name": "套餐名稱",
+    "hours": "時數",
+    "price": "價格",
+    "validDays": "有效天數",
+    "days": "可使用日期",
+    "from": "開始",
+    "to": "結束",
+    "ownerNote": "按每個完成的場次結算；作廢時數在套餐到期時扣除佣金後結算。",
+    "create": "建立套餐",
+    "stop": "停止販售",
+    "resume": "恢復販售",
+    "extend": "加時",
+    "extendHint": "加時從 {time} 起，前提是時段仍空著。",
+    "extendSubmit": "加時並付款",
+    "extended": "已為預訂加時"
   }
 }
