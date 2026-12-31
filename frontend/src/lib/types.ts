@@ -460,6 +460,13 @@ export interface Settlement {
 }
 
 export interface MyBooking extends Booking, BookingPolicy {
+  /** Rincian harga yang tersimpan di booking, termasuk tagihan susulan yang sudah lunas. */
+  subtotal_amount?: number;
+  discount_amount?: number;
+  voucher_code?: string | null;
+  tax_rate?: number;
+  tax_amount?: number;
+  created_at?: string;
   /** Kode pintu dan petunjuk masuk; kosong kalau tidak ada atau belum boleh dilihat. */
   access_note?: string;
   addons?: AddonLine[];
@@ -984,6 +991,7 @@ export interface AddonLine {
   name: string;
   quantity: number;
   amount: number;
+  unit_price?: number;
 }
 
 /** Tagihan tambahan sesudah booking lunas. */

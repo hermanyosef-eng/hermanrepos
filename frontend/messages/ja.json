@@ -2592,5 +2592,19 @@
     "lastMinuteHint": "翌日の利用が対象です。クーポンとは併用できず、大きい方が適用されます。",
     "save": "料金を保存",
     "saved": "{name}の料金を保存しました"
+  },
+  "detail": {
+    "start": "開始",
+    "end": "終了",
+    "duration": "利用時間",
+    "booked": "予約日時",
+    "invoice": "請求書番号",
+    "each": "単価 {price}",
+    "voucher": "クーポン {code}",
+    "penalty": "キャンセル料",
+    "refund": "返金額",
+    "extra": "追加の支払い",
+    "space": "スペースのページを見る",
+    "extraNote": "支払い済みの分は合計に含まれています。"
   }
 }

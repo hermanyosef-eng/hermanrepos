@@ -2747,5 +2747,19 @@
     "lastMinuteHint": "Untuk sesi besok. Tidak digabung dengan voucher; yang lebih besar yang dipakai.",
     "save": "Simpan harga",
     "saved": "Harga {name} disimpan"
+  },
+  "detail": {
+    "start": "Mulai",
+    "end": "Selesai",
+    "duration": "Durasi",
+    "booked": "Dibooking pada",
+    "invoice": "Nomor invoice",
+    "each": "{price} per item",
+    "voucher": "Voucher {code}",
+    "penalty": "Denda pembatalan",
+    "refund": "Dikembalikan",
+    "extra": "Tagihan susulan",
+    "space": "Lihat halaman space",
+    "extraNote": "Yang sudah dibayar sudah termasuk di total."
   }
 }

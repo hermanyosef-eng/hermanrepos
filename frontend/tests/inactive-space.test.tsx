@@ -37,7 +37,7 @@ test("Booking saya: Booking lagi disabled hanya untuk space yang nonaktif", asyn
   render(<MyBookingsPage />);
 
   expect(await screen.findByRole("button", { name: LABEL })).toBeDisabled();
-  expect(screen.getByRole("link", { name: "Ruang Gema" })).toHaveAttribute("href", "/spaces/ruang-gema");
+  expect(screen.getByRole("button", { name: "Ruang Gema" })).toBeInTheDocument(); // Judulnya membuka detail booking.
   expect(screen.queryByRole("link", { name: "Booking lagi Ruang Gema" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Booking lagi Meja Panjang" })).toBeInTheDocument();
 });

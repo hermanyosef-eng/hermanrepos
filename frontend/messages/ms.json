@@ -2747,5 +2747,19 @@
     "lastMinuteHint": "Untuk sesi esok. Tidak digabung dengan baucar; yang lebih besar digunakan.",
     "save": "Simpan harga",
     "saved": "Harga {name} disimpan"
+  },
+  "detail": {
+    "start": "Mula",
+    "end": "Tamat",
+    "duration": "Tempoh",
+    "booked": "Ditempah pada",
+    "invoice": "Nombor invois",
+    "each": "{price} seunit",
+    "voucher": "Baucar {code}",
+    "penalty": "Denda pembatalan",
+    "refund": "Dipulangkan",
+    "extra": "Caj tambahan",
+    "space": "Lihat halaman space",
+    "extraNote": "Yang sudah dibayar telah termasuk dalam jumlah."
   }
 }

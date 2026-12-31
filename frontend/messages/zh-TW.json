@@ -2592,5 +2592,19 @@
     "lastMinuteHint": "適用於明天的場次。不與優惠券疊加，取較大者。",
     "save": "儲存價格",
     "saved": "{name} 的價格已儲存"
+  },
+  "detail": {
+    "start": "開始",
+    "end": "結束",
+    "duration": "時長",
+    "booked": "預訂時間",
+    "invoice": "發票號碼",
+    "each": "單價 {price}",
+    "voucher": "優惠券 {code}",
+    "penalty": "取消罰款",
+    "refund": "已退款",
+    "extra": "追加費用",
+    "space": "查看空間頁面",
+    "extraNote": "已付款的部分已計入總額。"
   }
 }

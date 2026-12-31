@@ -2747,5 +2747,19 @@
     "lastMinuteHint": "For sessions tomorrow. Not combined with vouchers; the larger one applies.",
     "save": "Save pricing",
     "saved": "Pricing for {name} saved"
+  },
+  "detail": {
+    "start": "Start",
+    "end": "End",
+    "duration": "Duration",
+    "booked": "Booked on",
+    "invoice": "Invoice number",
+    "each": "{price} each",
+    "voucher": "Voucher {code}",
+    "penalty": "Cancellation penalty",
+    "refund": "Refunded",
+    "extra": "Additional charges",
+    "space": "View space page",
+    "extraNote": "Paid ones are already included in the total."
   }
 }

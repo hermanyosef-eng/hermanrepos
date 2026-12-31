@@ -16,6 +16,7 @@ import { useFormat } from "@/lib/format";
 import { BOOKING_BADGE } from "@/lib/status";
 import { canComplain } from "@/lib/complaints";
 import { BillingModal } from "./BillingModal";
+import { DetailModal } from "./DetailModal";
 import { SplitBillModal } from "./SplitBillModal";
 import { OrderModal } from "./OrderModal";
 import type { MyBooking } from "@/lib/types";
@@ -41,6 +42,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   const [billing, setBilling] = useState(false);
   const [splitting, setSplitting] = useState(false);
   const [ordering, setOrdering] = useState(false);
+  const [detail, setDetail] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useDismiss(open, menu, trigger, () => setOpen(false));
@@ -80,18 +82,14 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   );
 
   return (
-    <li id={`booking-${b.id}`} className={`glass-panel relative ${open ? "z-20" : ""} grid scroll-mt-28 gap-4 p-5 transition-all duration-300 has-[h2_a:hover]:bg-white/85 dark:has-[h2_a:hover]:bg-zinc-900/75`}>
+    <li id={`booking-${b.id}`} className={`glass-panel relative ${open ? "z-20" : ""} grid scroll-mt-28 gap-4 p-5 transition-all duration-300 has-[h2_button:hover]:bg-white/85 dark:has-[h2_button:hover]:bg-zinc-900/75`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2>
-            {b.space_slug ? (
-              // Area klik link diperluas ke seluruh kartu; tombol di bawah berada di atasnya.
-              <Link href={`/spaces/${b.space_slug}`} className="after:absolute after:inset-0 after:rounded-[28px]">
-                {b.space_title}
-              </Link>
-            ) : (
-              b.space_title
-            )}
+            {/* Area klik tombol diperluas ke seluruh kartu; tombol lain berada di atasnya. */}
+            <button type="button" className="text-start after:absolute after:inset-0 after:rounded-[28px]" onClick={() => setDetail(true)}>
+              {b.space_title}
+            </button>
           </h2>
           <p className="text-zinc-500 dark:text-zinc-400"><bdi>{f.localTime(b.start_time, b.timezone)}</bdi>, {t("common.hours", { count: b.duration_hours })}</p>
           <p className="font-semibold">{f.money(b.total_price, b.currency)}</p>
@@ -260,6 +258,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
         </p>
       )}
       <FormError error={file.error} />
+      {detail && <DetailModal booking={b} onClose={() => setDetail(false)} />}
       {ordering && <OrderModal booking={b} onClose={() => setOrdering(false)} onPaid={() => onDone(t("orders.paid"))} />}
       {splitting && <SplitBillModal booking={b} onClose={() => setSplitting(false)} />}
       {billing && (
