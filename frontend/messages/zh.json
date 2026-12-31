@@ -1278,7 +1278,8 @@
     "roomStatusUnknown": "未知的房间状态",
     "roomStatusNote": "原因最多 300 字，不含联系方式",
     "roomStatusDate": "日期格式无效",
-    "roomStatusRange": "结束日期早于开始日期"
+    "roomStatusRange": "结束日期早于开始日期",
+    "accessNoteLong": "门禁说明最多 500 字"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2444,5 +2445,12 @@
     "saved": "已保存 {name} 的状态",
     "affected": "此期间有 {count} 个已付款预订。请联系租客或在预订页取消。",
     "done": "知道了"
+  },
+  "access": {
+    "title": "门禁说明",
+    "hint": "门锁密码或进入方式，仅已付款租客可见。",
+    "default": "适用于此房间的所有预订。",
+    "save": "保存",
+    "saved": "门禁说明已保存"
   }
 }

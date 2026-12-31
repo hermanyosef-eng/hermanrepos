@@ -1278,7 +1278,8 @@
     "roomStatusUnknown": "不明な部屋の状況です",
     "roomStatusNote": "理由は300文字以内、連絡先は不可",
     "roomStatusDate": "日付の形式が正しくありません",
-    "roomStatusRange": "終了日が開始日より前です"
+    "roomStatusRange": "終了日が開始日より前です",
+    "accessNoteLong": "入室案内は500文字以内です"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2444,5 +2445,12 @@
     "saved": "{name}の状況を保存しました",
     "affected": "この期間に支払済みの予約が{count}件あります。利用者に連絡するか予約タブでキャンセルしてください。",
     "done": "了解"
+  },
+  "access": {
+    "title": "入室案内",
+    "hint": "ドアの暗証番号や入室方法。支払済みの利用者のみ表示されます。",
+    "default": "この部屋のすべての予約に適用されます。",
+    "save": "保存",
+    "saved": "入室案内を保存しました"
   }
 }

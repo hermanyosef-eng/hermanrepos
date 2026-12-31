@@ -49,6 +49,10 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 			field(p.margin, p.t("hostEmail"), c.Email, 2*half)
 		}
 	}
+	if r.AccessNote != "" {
+		y += 16
+		field(p.margin, p.t("accessNote"), strings.Join(strings.Fields(r.AccessNote), " "), 2*half)
+	}
 	y += 18
 
 	row := style{10.5, false, ink}

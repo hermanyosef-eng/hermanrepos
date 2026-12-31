@@ -60,3 +60,28 @@ func TestStatusRuangan(t *testing.T) {
 	call(t, http.StatusOK, http.MethodPatch, "/rooms/"+s.ID, owner.Token, map[string]any{"status": "AVAILABLE"})
 	confirmedBooking(t, customer, s, 10, 12)
 }
+
+func TestCatatanAkses(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	id := confirmedBooking(t, customer, s, 14, 16)
+	note := func() string {
+		return decode[struct {
+			Note string `json:"access_note"`
+		}](t, call(t, http.StatusOK, http.MethodGet, "/bookings/"+id, customer.Token, nil)).Note
+	}
+	call(t, http.StatusOK, http.MethodPut, "/owner/access-notes", owner.Token, map[string]string{"space_id": s.ID, "room_id": s.ID, "note": "Kode pintu 1234"})
+	assert.Equal(t, "Kode pintu 1234", note())
+	call(t, http.StatusOK, http.MethodPut, "/owner/bookings/"+id+"/access-note", owner.Token, map[string]string{"note": "Kode pintu 9999"})
+	assert.Equal(t, "Kode pintu 9999", note(), "catatan per booking menang")
+
+	other := register(t, "PROVIDER")
+	call(t, http.StatusNotFound, http.MethodPut, "/owner/bookings/"+id+"/access-note", other.Token, map[string]string{"note": "x"})
+	call(t, http.StatusNotFound, http.MethodGet, "/owner/bookings/"+id+"/access-note", other.Token, nil)
+	call(t, http.StatusNotFound, http.MethodGet, "/owner/access-notes?space_id="+s.ID, other.Token, nil)
+
+	// Belum dibayar: tidak terlihat.
+	unpaid := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 10, 12)))
+	id = unpaid.Booking.ID
+	assert.Empty(t, note())
+}

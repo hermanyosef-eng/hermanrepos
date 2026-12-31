@@ -19,6 +19,8 @@ type MyBooking struct {
 	PayableUntil *time.Time `json:"payable_until"`
 	// HostContact null kalau kontaknya belum boleh dilihat atau tidak diisi.
 	HostContact *HostContact `json:"host_contact"`
+	// AccessNote (kode pintu dan petunjuk masuk) hanya terisi selama booking lunas dan masih berjalan.
+	AccessNote string `json:"access_note"`
 }
 
 // HostContact adalah kontak resmi brand. Phone adalah nomor lokasi space, atau nomor brand kalau lokasinya tidak punya.

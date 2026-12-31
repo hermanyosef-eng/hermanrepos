@@ -1278,7 +1278,8 @@
     "roomStatusUnknown": "État de salle inconnu",
     "roomStatusNote": "Motif : 300 caractères max, sans contact",
     "roomStatusDate": "Format de date invalide",
-    "roomStatusRange": "La fin précède le début"
+    "roomStatusRange": "La fin précède le début",
+    "accessNoteLong": "Note d’accès : 500 caractères max"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2444,5 +2445,12 @@
     "saved": "État de {name} enregistré",
     "affected": "{count} réservations payées sur cette période. Contacte les locataires ou annule dans l’onglet réservations.",
     "done": "Compris"
+  },
+  "access": {
+    "title": "Note d’accès",
+    "hint": "Code de porte ou consignes. Visible seulement par les locataires ayant payé.",
+    "default": "S’applique à toutes les réservations de la salle.",
+    "save": "Enregistrer",
+    "saved": "Note d’accès enregistrée"
   }
 }

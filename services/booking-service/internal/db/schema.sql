@@ -453,3 +453,13 @@ CREATE TABLE IF NOT EXISTS booking_complaints (
     created_at         timestamptz NOT NULL DEFAULT now(),
     updated_at         timestamptz NOT NULL DEFAULT now()
 );
+
+-- Catatan akses (kode pintu, petunjuk masuk) yang ditulis owner: bawaan per ruangan, bisa diganti per booking.
+-- Hanya dikirim ke penyewa yang bookingnya lunas dan masih berjalan.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS access_note text NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS room_access_notes (
+    room_id    uuid          PRIMARY KEY,
+    space_id   uuid          NOT NULL,
+    note       varchar(500)  NOT NULL,
+    updated_at timestamptz   NOT NULL DEFAULT now()
+);

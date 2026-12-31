@@ -15,6 +15,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   roomStatusNote: "Catatan status maksimal 300 karakter, tanpa nomor atau alamat kontak",
   roomStatusDate: "Tanggal status harus berformat YYYY-MM-DD",
   roomStatusRange: "Tanggal selesai tidak boleh sebelum tanggal mulai",
+  accessNoteLong: "Catatan akses maksimal 500 karakter",
   voucherDays: "Hari berlaku tidak dikenal",
   voucherHours: "Jam berlaku harus diisi dari dan sampai, dengan jam selesai setelah jam mulai",
   voucherWindows: "Jadwal voucher maksimal 14 baris",

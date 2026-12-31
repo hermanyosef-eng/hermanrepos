@@ -1362,7 +1362,8 @@
     "roomStatusUnknown": "Unknown room status",
     "roomStatusNote": "Reason max. 300 characters, no contacts",
     "roomStatusDate": "Invalid date format",
-    "roomStatusRange": "End date is before start date"
+    "roomStatusRange": "End date is before start date",
+    "accessNoteLong": "Access note max. 500 characters"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2599,5 +2600,12 @@
     "saved": "{name} status saved",
     "affected": "{count} paid bookings fall in this period. Contact the renters or cancel from the bookings tab.",
     "done": "Got it"
+  },
+  "access": {
+    "title": "Access note",
+    "hint": "Door code or entry directions. Only paid renters can see it.",
+    "default": "Applies to every booking of this room.",
+    "save": "Save",
+    "saved": "Access note saved"
   }
 }

@@ -1362,7 +1362,8 @@
     "roomStatusUnknown": "Status ruangan tidak dikenal",
     "roomStatusNote": "Alasan maks. 300 karakter, tanpa kontak",
     "roomStatusDate": "Format tanggal tidak valid",
-    "roomStatusRange": "Tanggal selesai sebelum tanggal mulai"
+    "roomStatusRange": "Tanggal selesai sebelum tanggal mulai",
+    "accessNoteLong": "Catatan akses maks. 500 karakter"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2599,5 +2600,12 @@
     "saved": "Status {name} disimpan",
     "affected": "{count} booking sudah dibayar di periode ini. Hubungi penyewanya atau batalkan dari tab booking.",
     "done": "Mengerti"
+  },
+  "access": {
+    "title": "Catatan akses",
+    "hint": "Kode pintu atau petunjuk masuk. Hanya terlihat oleh penyewa yang sudah membayar.",
+    "default": "Berlaku untuk semua booking ruangan ini.",
+    "save": "Simpan",
+    "saved": "Catatan akses disimpan"
   }
 }

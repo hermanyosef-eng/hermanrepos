@@ -36,6 +36,9 @@ func (s *Bookings) Receipt(ctx context.Context, actor Actor, bookingID string) (
 			slog.Warn("data space tidak bisa dimuat", "err", err)
 		}
 		r.HostContact = s.hostContacts(ctx, []models.Booking{b}, spaces)[b.ID]
+		if b.RenterID == actor.ID {
+			r.AccessNote = s.accessNotes(ctx, []models.Booking{b})[b.ID]
+		}
 	}
 	return r, nil
 }
