@@ -201,7 +201,10 @@
     "talentReviewed": "You have a new review",
     "certificateApproved": "Certification approved",
     "certificateRejected": "Certification rejected",
-    "talentWaiting": "A talent is waiting for approval"
+    "talentWaiting": "A talent is waiting for approval",
+    "reviewHiddenNotice": "An admin hid your review",
+    "badgeEnding": "Your Verified badge is ending soon",
+    "badgeEnded": "Your Verified badge has ended"
   },
   "categories": {
     "label": "Kategori",
@@ -574,7 +577,10 @@
     "history": "Tiket anda",
     "guest": "Tetamu",
     "registered": "Berdaftar",
-    "guestReplyNote": "Balasan anda dihantar ke e-mel tetamu."
+    "guestReplyNote": "Balasan anda dihantar ke e-mel tetamu.",
+    "talentTitle": "Perkhidmatan & bakat",
+    "talentNote": "Untuk masalah kerja, lencana atau ulasan, pilih kategori Perkhidmatan & bakat pada tiket anda.",
+    "category-talent": "Perkhidmatan & bakat"
   },
   "upload": {
     "waiting": "Menunggu",
@@ -1604,7 +1610,8 @@
     "imageHint": "JPG, PNG atau WebP, sehingga 10 MB",
     "removeImage": "Buang gambar",
     "deleteTitle": "Padam soalan ini?",
-    "deleteNote": "“{title}” tidak boleh dipulihkan. Untuk menyembunyikannya buat sementara, nyahaktifkannya sahaja."
+    "deleteNote": "“{title}” tidak boleh dipulihkan. Untuk menyembunyikannya buat sementara, nyahaktifkannya sahaja.",
+    "category-talent": "Perkhidmatan & bakat"
   },
   "price": {
     "method-balance": "Baki",
@@ -2509,6 +2516,9 @@
     "certificate-PENDING": "Waiting for review",
     "certificate-APPROVED": "Approved",
     "certificate-REJECTED": "Rejected",
-    "approve": "Approve"
+    "approve": "Approve",
+    "moderateReviews": "Customer reviews",
+    "reviewHidden": "Hidden",
+    "showReview": "Show again"
   }
 }

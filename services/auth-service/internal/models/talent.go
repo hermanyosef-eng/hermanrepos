@@ -83,6 +83,7 @@ type Certificate struct {
 	Issuer          string `json:"issuer"`
 	Status          string `json:"status"`
 	RejectionReason string `json:"rejection_reason,omitempty"`
+	HasFile         bool   `json:"has_file"`
 }
 
 type CertificateInput struct{ Title, Issuer string }
@@ -323,3 +324,23 @@ var TalentFees = []TalentFee{
 
 // RenewWindow: verified bisa diperpanjang mulai sekian lama sebelum habis.
 const RenewWindow = 30 * 24 * time.Hour
+
+// ReviewRow adalah satu ulasan di halaman moderasi admin. ID-nya adalah ID job yang diulas.
+type ReviewRow struct {
+	ID           string    `json:"id"`
+	TalentName   string    `json:"talent_name"`
+	TalentSlug   string    `json:"talent_slug"`
+	Customer     string    `json:"customer"`
+	Rating       int       `json:"rating"`
+	Comment      string    `json:"comment"`
+	Hidden       bool      `json:"hidden"`
+	HiddenReason string    `json:"hidden_reason"`
+	UpdatedAt    time.Time `json:"updated_at"`
+}
+
+// Reminder adalah badge verified yang perlu diingatkan. Stage: 1 tinggal 30 hari, 2 tinggal 7 hari, 3 sudah habis.
+type Reminder struct {
+	UserID string
+	Until  time.Time
+	Stage  int
+}

@@ -157,6 +157,21 @@ func TestAlurTalentDariDaftarSampaiJob(t *testing.T) {
 	assert.True(t, rated.Top)
 	require.Len(t, rated.Reviews, 1)
 
+	// Ulasan yang disembunyikan admin hilang dari profil dan poinnya.
+	moderate := "/admin/talents/reviews/" + later.ID + "/status"
+	call(t, http.StatusForbidden, http.MethodPatch, moderate, customer.Token, map[string]string{"status": "HIDDEN", "reason": "x"})
+	call(t, http.StatusUnprocessableEntity, http.MethodPatch, moderate, admin.Token, map[string]string{"status": "HIDDEN"})
+	call(t, http.StatusOK, http.MethodPatch, moderate, admin.Token, map[string]string{"status": "HIDDEN", "reason": "Tidak pantas"})
+	type points struct {
+		Points  int64 `json:"points"`
+		Reviews []any `json:"reviews"`
+	}
+	hidden := get[points](t, "/talents/"+mine.Slug, "")
+	assert.Zero(t, hidden.Points)
+	assert.Empty(t, hidden.Reviews)
+	call(t, http.StatusOK, http.MethodPatch, moderate, admin.Token, map[string]string{"status": "VISIBLE"})
+	assert.EqualValues(t, 10, get[points](t, "/talents/"+mine.Slug, "").Points)
+
 	// Certified hanya setelah admin menyetujui, dan file sertifikatnya privat.
 	var certificateBody bytes.Buffer
 	form := multipart.NewWriter(&certificateBody)

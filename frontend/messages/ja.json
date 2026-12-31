@@ -194,7 +194,10 @@
     "talentReviewed": "You have a new review",
     "certificateApproved": "Certification approved",
     "certificateRejected": "Certification rejected",
-    "talentWaiting": "A talent is waiting for approval"
+    "talentWaiting": "A talent is waiting for approval",
+    "reviewHiddenNotice": "An admin hid your review",
+    "badgeEnding": "Your Verified badge is ending soon",
+    "badgeEnded": "Your Verified badge has ended"
   },
   "categories": {
     "label": "カテゴリ",
@@ -545,7 +548,10 @@
     "history": "これまでの問い合わせ",
     "guest": "ゲスト",
     "registered": "登録済み",
-    "guestReplyNote": "返信はゲストのメールアドレスに送られます。"
+    "guestReplyNote": "返信はゲストのメールアドレスに送られます。",
+    "talentTitle": "サービスとタレント",
+    "talentNote": "依頼、バッジ、レビューのご相談は、チケットのカテゴリで「サービスとタレント」を選んでください。",
+    "category-talent": "サービス・タレント"
   },
   "upload": {
     "waiting": "待機中",
@@ -1516,7 +1522,8 @@
     "imageHint": "JPG、PNG、WebP、最大10 MB",
     "removeImage": "画像を削除",
     "deleteTitle": "この質問を削除しますか？",
-    "deleteNote": "「{title}」は元に戻せません。一時的に隠すだけなら、オフにしてください。"
+    "deleteNote": "「{title}」は元に戻せません。一時的に隠すだけなら、オフにしてください。",
+    "category-talent": "サービス・タレント"
   },
   "price": {
     "method-balance": "残高",
@@ -2354,6 +2361,9 @@
     "certificate-PENDING": "Waiting for review",
     "certificate-APPROVED": "Approved",
     "certificate-REJECTED": "Rejected",
-    "approve": "Approve"
+    "approve": "Approve",
+    "moderateReviews": "Customer reviews",
+    "reviewHidden": "Hidden",
+    "showReview": "Show again"
   }
 }

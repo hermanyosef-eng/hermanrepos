@@ -18,7 +18,10 @@ const TALENT = {
   "Sertifikasi disetujui": "certificateApproved",
   "Sertifikasi ditolak": "certificateRejected",
   "Talent menunggu persetujuan": "talentWaiting",
-} as Record<string, "talentPublished" | "talentRejected" | "talentHidden" | "talentRequest" | "talentAccepted" | "talentDeclined" | "talentCompleted" | "talentCancelled" | "talentReviewed" | "certificateApproved" | "certificateRejected" | "talentWaiting" | undefined>;
+  "Ulasanmu disembunyikan admin": "reviewHiddenNotice",
+  "Badge verified akan habis": "badgeEnding",
+  "Badge verified sudah habis": "badgeEnded",
+} as Record<string, "talentPublished" | "talentRejected" | "talentHidden" | "talentRequest" | "talentAccepted" | "talentDeclined" | "talentCompleted" | "talentCancelled" | "talentReviewed" | "certificateApproved" | "certificateRejected" | "talentWaiting" | "reviewHiddenNotice" | "badgeEnding" | "badgeEnded" | undefined>;
 
 type Notification = NotificationList["notifications"][number];
 

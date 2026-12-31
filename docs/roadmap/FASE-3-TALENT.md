@@ -8,7 +8,10 @@
 - **Top Talent**: poin dari ulasan (★5 +10, ★4 +5, ★2 -5, ★1 -10), satu ulasan per customer. 20% talent tayang dengan poin tertinggi, poin di atas 0.
 - **Certified Talent**: talent mengirim foto sertifikat, admin menyetujui. File hanya bisa dibuka pemilik dan admin.
 - Data contoh muncul kalau `SEED_DEMO_DATA=true` (bukan production).
-- Belum ada: pengingat badge Verified yang akan habis, moderasi ulasan oleh admin, dan paragraf talent di Privacy.
+- Admin bisa menyembunyikan ulasan (dengan alasan) dan menampilkannya lagi di `/admin/talents`.
+- Pengingat badge Verified lewat notifikasi dan email: 30 hari, 7 hari, dan saat habis (diperiksa tiap jam).
+- Privacy, FAQ (kategori Talent), dan Pusat Bantuan (kategori tiket Jasa & talent) sudah memuat talent.
+- Data contoh: 5 talent (termasuk akun `CUSTOMER_USERNAME`) dengan paket, portofolio, dan ulasan.
 
 ---
 
