@@ -136,7 +136,7 @@ func TestAlurTalentDariDaftarSampaiJob(t *testing.T) {
 	stars := func(n int) map[string]any { return map[string]any{"rating": n, "comment": "Hasilnya rapi"} }
 	call(t, http.StatusConflict, http.MethodPost, review1, customer.Token, stars(5))
 	later := decode[talentJob](t, call(t, http.StatusCreated, http.MethodPost, path, customer.Token,
-		map[string]any{"package_id": mine.Packages[1].ID, "job_date": time.Now().Format(time.DateOnly)}))
+		map[string]any{"package_id": mine.Packages[1].ID, "job_date": at(0).AddDate(0, 0, -2).Format(time.DateOnly)}))
 	call(t, http.StatusOK, http.MethodPatch, "/talent/me/jobs/"+later.ID+"/status", talent.Token, map[string]string{"status": "CONFIRMED"})
 	call(t, http.StatusOK, http.MethodPatch, "/talent/me/jobs/"+later.ID+"/status", talent.Token, map[string]string{"status": "COMPLETED"})
 	review2 := "/jobs/" + later.ID + "/review"
