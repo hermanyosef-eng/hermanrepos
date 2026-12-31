@@ -1309,7 +1309,11 @@
     "packageInvalid": "时数套餐无效",
     "packageCombine": "套餐时数不能与优惠券或附加项同时使用",
     "extendHours": "加时小时数无效",
-    "taxRemittance": "缴款资料无效"
+    "taxRemittance": "缴款资料无效",
+    "waitlistFree": "该时段仍空闲，请直接预订",
+    "waitlistInvalid": "候补时段无效",
+    "waitlistLimit": "最多候补 10 个时段",
+    "waitlistOwn": "该时段你已预订"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2671,5 +2675,16 @@
     "remittedOn": "税期 {period} · 缴于 {date}",
     "void": "作废",
     "empty": "尚未收取税款。"
+  },
+  "waitlist": {
+    "hint": "想要的时段已满？加入候补，空出时通知你。",
+    "time": "候补开始时间",
+    "join": "加入候补",
+    "joined": "已加入候补，可在“我的预订”查看。",
+    "mine": "候补名单",
+    "waiting": "等待空位",
+    "offered": "已空出，请尽快预订",
+    "book": "立即预订",
+    "leave": "退出候补"
   }
 }

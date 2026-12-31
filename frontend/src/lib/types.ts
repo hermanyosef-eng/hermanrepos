@@ -1069,3 +1069,15 @@ export interface TaxLedger {
   periods: (TaxTotals & { period: string })[];
   remittances: { id: string; currency: Currency; period: string; amount: number; paid_on: string; reference: string }[];
 }
+
+export interface Waiting {
+  id: string;
+  space_id: string;
+  room_id: string;
+  title: string;
+  slug: string;
+  timezone: string;
+  start_time: string;
+  hours: number;
+  offered_at: string | null;
+}

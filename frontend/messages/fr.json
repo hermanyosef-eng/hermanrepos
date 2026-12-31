@@ -1309,7 +1309,11 @@
     "packageInvalid": "Forfait d’heures non valide",
     "packageCombine": "Les heures de forfait ne se cumulent pas avec un bon ou des extras",
     "extendHours": "Nombre d’heures supplémentaires non valide",
-    "taxRemittance": "Données de reversement non valides"
+    "taxRemittance": "Données de reversement non valides",
+    "waitlistFree": "Ce créneau est libre, réservez directement",
+    "waitlistInvalid": "Horaire de liste d’attente non valide",
+    "waitlistLimit": "10 inscriptions au maximum",
+    "waitlistOwn": "Vous avez déjà réservé ce créneau"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2671,5 +2675,16 @@
     "remittedOn": "Période {period} · réglé le {date}",
     "void": "Annuler",
     "empty": "Aucune taxe perçue pour l’instant."
+  },
+  "waitlist": {
+    "hint": "Créneau pris ? Inscrivez-vous, nous vous prévenons s’il se libère.",
+    "time": "Heure de début souhaitée",
+    "join": "Liste d’attente",
+    "joined": "Vous êtes inscrit. Voir Mes réservations.",
+    "mine": "Liste d’attente",
+    "waiting": "En attente",
+    "offered": "Libre, réservez vite",
+    "book": "Réserver",
+    "leave": "Quitter"
   }
 }

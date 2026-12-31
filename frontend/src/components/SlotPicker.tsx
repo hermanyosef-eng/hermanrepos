@@ -7,6 +7,7 @@ import { useFormat } from "@/lib/format";
 import { isAllDay, zoneLabel } from "@/lib/hours";
 import type { Availability, SlotOption } from "@/lib/types";
 import { FormError } from "./FormError";
+import { WaitlistJoin } from "./WaitlistJoin";
 
 interface Props {
   spaceId: string;
@@ -117,6 +118,9 @@ export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, r
           );
         })}
       </div>
+      {!exceptBooking && (
+        <WaitlistJoin spaceId={spaceId} roomId={roomId} hours={duration} timezone={data.timezone} taken={data.slots.filter((s) => !s.available && (s.reason === "BOOKED" || s.reason === "UNAVAILABLE"))} />
+      )}
       {noneLeft && (
         <p role="status" className="mt-3">
           {t("booking.noneLeft", { count: duration })}

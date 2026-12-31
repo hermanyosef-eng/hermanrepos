@@ -101,6 +101,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 		s.fillOwners(ctx)
 		s.archiveOld(ctx)
 		s.sendReminders(ctx)
+		s.offerWaitlist(ctx)
 		select {
 		case <-ctx.Done():
 			return

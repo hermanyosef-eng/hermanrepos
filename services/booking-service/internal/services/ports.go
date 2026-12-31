@@ -138,6 +138,11 @@ type Store interface {
 	Remittances(ctx context.Context) ([]models.Remittance, error)
 	AddRemittance(ctx context.Context, m models.Remittance, adminID, zone string) error
 	VoidRemittance(ctx context.Context, id string) error
+	JoinWaitlist(ctx context.Context, w models.Waitlist) error
+	Waitlist(ctx context.Context, userID string) ([]models.Waitlist, error)
+	LeaveWaitlist(ctx context.Context, userID, id string) error
+	PruneWaitlist(ctx context.Context) error
+	OfferWaitlist(ctx context.Context, id string) (bool, error)
 }
 
 // Publisher mengirim event ke service lain. Implementasinya events.Client.

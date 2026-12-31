@@ -1393,7 +1393,11 @@
     "packageInvalid": "Pakej jam tidak sah",
     "packageCombine": "Jam pakej tidak digabung dengan baucar atau item tambahan",
     "extendHours": "Bilangan jam tambahan tidak sah",
-    "taxRemittance": "Butiran setoran cukai tidak sah"
+    "taxRemittance": "Butiran setoran cukai tidak sah",
+    "waitlistFree": "Masa ini masih kosong, terus tempah",
+    "waitlistInvalid": "Masa senarai tunggu tidak sah",
+    "waitlistLimit": "Paling banyak 10 senarai tunggu",
+    "waitlistOwn": "Anda sudah menempah masa ini"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2826,5 +2830,16 @@
     "remittedOn": "Tempoh {period} · disetor {date}",
     "void": "Batalkan",
     "empty": "Belum ada cukai dikutip."
+  },
+  "waitlist": {
+    "hint": "Masa yang anda mahu sudah penuh? Beratur, kami maklumkan jika kosong.",
+    "time": "Masa mula ditunggu",
+    "join": "Masuk senarai tunggu",
+    "joined": "Anda dalam senarai tunggu. Lihat Tempahan saya.",
+    "mine": "Senarai tunggu",
+    "waiting": "Menunggu kekosongan",
+    "offered": "Sudah kosong, tempah segera",
+    "book": "Tempah sekarang",
+    "leave": "Keluar"
   }
 }
