@@ -155,6 +155,27 @@ func TestLogin(t *testing.T) {
 	})
 }
 
+func TestSesiCustomerTidakBisaDiperpanjang(t *testing.T) {
+	a, _, _ := newAuth(t, config.Config{}) // AccessTTL 1 jam, RefreshTTL 24 jam
+	u := user("u1", models.RoleCustomer, true)
+	s, err := a.tokens(u, "", time.Now().Add(-59*time.Minute), false)
+	require.NoError(t, err)
+	assert.LessOrEqual(t, s.ExpiresIn, 60, "tinggal sisa sejak login")
+	cl, err := a.parse(s.RefreshToken, typeRefresh)
+	require.NoError(t, err)
+	assert.WithinDuration(t, time.Now().Add(time.Minute), cl.ExpiresAt.Time, 5*time.Second)
+	_, err = a.tokens(u, "", time.Now().Add(-2*time.Hour), false)
+	assert.ErrorIs(t, err, ErrInvalidToken)
+
+	a.cfg.RememberTTL = 30 * 24 * time.Hour
+	s, err = a.session(WithRemember(t.Context(), true), u)
+	require.NoError(t, err)
+	assert.InDelta(t, (30 * 24 * time.Hour).Seconds(), s.ExpiresIn, 5, "Ingat saya")
+	admin, err := a.tokens(user("a1", models.RoleSuperadmin, true), "sid", time.Now(), true)
+	require.NoError(t, err)
+	assert.Equal(t, 3600, admin.ExpiresIn, "admin tidak punya Ingat saya")
+}
+
 func TestCheckAccess(t *testing.T) {
 	a, store, _ := newAuth(t, config.Config{})
 	s, err := a.session(t.Context(), user("u1", models.RoleCustomer, true))

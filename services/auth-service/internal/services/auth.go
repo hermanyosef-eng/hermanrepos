@@ -45,6 +45,10 @@ type Claims struct {
 	Challenge string `json:"challenge,omitempty"`
 	// ID sesi, hanya untuk admin. Harus sama dengan active_session di database.
 	SessionID string `json:"sid,omitempty"`
+	// Waktu login (detik Unix). Diteruskan saat refresh, supaya sesi customer dan spaceowner tidak bisa diperpanjang terus.
+	AuthTime int64 `json:"auth_time,omitempty"`
+	// "Ingat saya" dicentang saat login.
+	Remember bool `json:"remember,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -190,7 +194,11 @@ func (a *Auth) Refresh(ctx context.Context, token string) (Session, error) {
 	if issuedBeforePasswordChange(cl, u) {
 		return Session{}, ErrInvalidToken
 	}
-	return a.tokens(u, cl.SessionID) // sesi yang sama diteruskan, bukan login baru
+	login := cl.AuthTime
+	if login == 0 && cl.IssuedAt != nil { // token dari sebelum auth_time ada
+		login = cl.IssuedAt.Unix()
+	}
+	return a.tokens(u, cl.SessionID, time.Unix(login, 0), cl.Remember) // sesi yang sama diteruskan, bukan login baru
 }
 
 func issuedBeforePasswordChange(cl Claims, u models.User) bool {
@@ -258,25 +266,60 @@ func (a *Auth) session(ctx context.Context, u models.User) (Session, error) {
 			return Session{}, err
 		}
 	}
-	return a.tokens(u, sid)
+	remember, _ := ctx.Value(rememberKey{}).(bool)
+	return a.tokens(u, sid, time.Now(), remember)
 }
 
-func (a *Auth) tokens(u models.User, sid string) (Session, error) {
-	access, err := a.sign(u, typeAccess, a.cfg.AccessTTL, sid)
+type rememberKey struct{}
+
+// WithRemember menandai login dengan "Ingat saya". Tidak berpengaruh pada admin.
+func WithRemember(ctx context.Context, remember bool) context.Context {
+	return context.WithValue(ctx, rememberKey{}, remember)
+}
+
+// tokens: customer dan spaceowner harus login lagi JWT_EXPIRES_IN (24 jam) setelah login, atau SESSION_REMEMBER_TTL
+// (30 hari) dengan "Ingat saya", termasuk lewat refresh token.
+func (a *Auth) tokens(u models.User, sid string, login time.Time, remember bool) (Session, error) {
+	accessTTL, refreshTTL := a.cfg.AccessTTL, a.cfg.RefreshTTL
+	remember = remember && !models.IsAdmin(u.Role) && a.cfg.RememberTTL > 0
+	if maxAge := a.cfg.AccessTTL; !models.IsAdmin(u.Role) && maxAge > 0 {
+		if remember {
+			maxAge = a.cfg.RememberTTL
+		}
+		left := time.Until(login.Add(maxAge))
+		if left <= 0 {
+			return Session{}, ErrInvalidToken
+		}
+		// Browser hanya memegang access token (di cookie), jadi "Ingat saya" memperpanjang token itu.
+		if remember {
+			accessTTL, refreshTTL = left, left
+		} else {
+			accessTTL, refreshTTL = min(accessTTL, left), min(refreshTTL, left)
+		}
+	}
+	access, err := a.signSession(u, typeAccess, accessTTL, sid, remember, login)
 	if err != nil {
 		return Session{}, err
 	}
-	refresh, err := a.sign(u, typeRefresh, a.cfg.RefreshTTL, sid)
-	return Session{AccessToken: access, RefreshToken: refresh, ExpiresIn: int(a.cfg.AccessTTL.Seconds()), User: u}, err
+	refresh, err := a.signSession(u, typeRefresh, refreshTTL, sid, remember, login)
+	return Session{AccessToken: access, RefreshToken: refresh, ExpiresIn: int(accessTTL.Seconds()), User: u}, err
 }
 
 func (a *Auth) sign(u models.User, typ string, ttl time.Duration, sid string) (string, error) {
+	return a.signSession(u, typ, ttl, sid, false, time.Time{})
+}
+
+func (a *Auth) signSession(u models.User, typ string, ttl time.Duration, sid string, remember bool, login time.Time) (string, error) {
 	now := time.Now()
 	email := ""
 	if typ == typeVerify {
 		email = u.Email
 	}
-	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Email: email, SessionID: sid,
+	var authTime int64
+	if !login.IsZero() {
+		authTime = login.Unix()
+	}
+	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{AuthTime: authTime, Remember: remember, Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Email: email, SessionID: sid,
 		RegisteredClaims: jwt.RegisteredClaims{
 			// ID membuat dua token yang terbit di detik yang sama tetap berbeda, jadi mencabut satu tidak mencabut yang lain.
 			ID: rand.Text(), Subject: u.ID, IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),

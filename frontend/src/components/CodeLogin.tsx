@@ -6,9 +6,18 @@ import { api, toApiError, type ApiError } from "@/lib/api";
 import type { Session } from "@/lib/types";
 import { ChannelField, CodeField, type Challenge } from "./CodeFields";
 import { FormError } from "./FormError";
+import { RememberMe } from "./RememberMe";
 
 /** Masuk dengan kode sekali pakai. Tanpa challenge, user memintanya dulu; dengan challenge (browser baru) langsung mengisi kode. */
-export function CodeLogin({ initial, onSession, onBack }: { initial?: Challenge; onSession: (s: Session) => void; onBack: () => void }) {
+interface Props {
+  initial?: Challenge;
+  remember: boolean;
+  onRemember: (remember: boolean) => void;
+  onSession: (s: Session) => void;
+  onBack: () => void;
+}
+
+export function CodeLogin({ initial, remember, onRemember, onSession, onBack }: Props) {
   const t = useTranslations();
   const [challenge, setChallenge] = useState(initial);
   const [error, setError] = useState<ApiError | null>(null);
@@ -20,7 +29,7 @@ export function CodeLogin({ initial, onSession, onBack }: { initial?: Challenge;
     setBusy(true);
     setError(null);
     try {
-      if (challenge) onSession(await api<Session>("/auth/code/verify", { method: "POST", body: { challenge_id: challenge.challenge_id, code: form.code } }));
+      if (challenge) onSession(await api<Session>("/auth/code/verify", { method: "POST", body: { challenge_id: challenge.challenge_id, code: form.code, remember } }));
       else setChallenge(await api<Challenge>("/auth/code/request", { method: "POST", body: { ...form, purpose: "login" } }));
     } catch (err) {
       setError(toApiError(err));
@@ -46,6 +55,7 @@ export function CodeLogin({ initial, onSession, onBack }: { initial?: Challenge;
           <ChannelField />
         </>
       )}
+      {challenge && <RememberMe checked={remember} onChange={onRemember} />}
       <button className="btn" disabled={busy}>
         {t(challenge ? "code.verify" : "code.send")}
       </button>

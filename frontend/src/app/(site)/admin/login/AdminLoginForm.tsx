@@ -45,7 +45,7 @@ export function AdminLoginForm() {
     <form onSubmit={submit} className="glass-panel mx-auto mt-6 grid max-w-md gap-4 p-5 sm:p-8">
       <h1>{t("admin.login")}</h1>
       {ended && (
-        <p role="alert" className="badge-danger">
+        <p role="alert" className="rounded-2xl bg-danger/10 p-4 font-semibold text-rose-800 dark:bg-danger-soft/15 dark:text-rose-200">
           {t(ended === "SESSION_IDLE" ? "errors.SESSION_IDLE" : "errors.SESSION_REPLACED")}
         </p>
       )}

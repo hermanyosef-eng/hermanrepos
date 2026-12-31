@@ -123,7 +123,8 @@
     "category": "Kategori",
     "title": "Judul",
     "close": "Tutup",
-    "whatsapp": "Nomor WhatsApp"
+    "whatsapp": "Nomor WhatsApp",
+    "rememberMe": "Ingat saya"
   },
   "nav": {
     "home": "LockinSpace, ke halaman utama",
@@ -1088,7 +1089,7 @@
     "NOT_FOUND": "Data tidak ditemukan",
     "OWN_ACCOUNT": "Kamu tidak bisa menonaktifkan atau mengganti role akunmu sendiri",
     "ACCOUNT_LOCKED": "Akun dikunci 15 menit karena terlalu banyak password salah.",
-    "SESSION_REPLACED": "Akunmu baru saja login di perangkat lain, jadi sesi ini diakhiri. Kalau bukan kamu, login lagi lalu ganti password.",
+    "SESSION_REPLACED": "Akunmu login di perangkat lain. Bukan kamu? Login lalu ganti password.",
     "SUPERADMIN_PROTECTED": "Akun superadmin tidak bisa dinonaktifkan atau diganti rolenya.",
     "OWN_SPACE": "Ini space milikmu sendiri",
     "RATE_LIMITED": "Terlalu banyak request, tunggu sekitar satu menit",
@@ -1183,7 +1184,7 @@
     "TOO_MANY_UNPAID": "Masih ada 3 booking yang belum kamu bayar. Bayar dulu di Booking saya, atau tunggu sampai batas waktunya lewat.",
     "BOOKING_IN_PROGRESS": "Booking ini masih diproses. Coba lagi sebentar lagi.",
     "IDEMPOTENCY_CONFLICT": "Permintaan ini sudah dipakai untuk booking lain. Muat ulang halaman, lalu coba lagi.",
-    "SESSION_IDLE": "Sesi diakhiri karena 15 menit tidak ada aktivitas. Silakan masuk lagi.",
+    "SESSION_IDLE": "Sesi berakhir setelah 15 menit tanpa aktivitas.",
     "PIN_REQUIRED": "Masukkan PIN transaksi untuk melanjutkan",
     "PIN_NOT_SET": "Buat PIN transaksi dulu",
     "PIN_WRONG": "PIN salah",
@@ -1207,7 +1208,8 @@
     "VERIFIED_ACTIVE": "Badge masih berlaku. Perpanjangan dibuka 30 hari sebelum habis.",
     "INSUFFICIENT_BALANCE": "Saldo tidak cukup. Isi saldo dulu.",
     "COMPLAINT_CLOSED": "Langkah ini sudah tidak bisa dilakukan. Muat ulang halaman.",
-    "COMPLAINT_EXISTS": "Booking ini sudah pernah dikomplain"
+    "COMPLAINT_EXISTS": "Booking ini sudah pernah dikomplain",
+    "SESSION_EXPIRED": "Sesi berakhir. Silakan masuk lagi."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",

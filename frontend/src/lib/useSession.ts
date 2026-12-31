@@ -8,11 +8,19 @@ import type { Session } from "./types";
 export function useSession(): Session | null | undefined {
   const [session, set] = useState<Session | null>();
   useEffect(() => {
-    const read = () => set(getSession());
+    let timer: ReturnType<typeof setTimeout>;
+    const read = () => {
+      const session = getSession();
+      set(session);
+      clearTimeout(timer);
+      // Halaman yang dibiarkan terbuka ikut logout tepat saat sesinya habis.
+      if (session?.expires_at) timer = setTimeout(read, Math.min(session.expires_at - Date.now() + 1000, 2 ** 31 - 1));
+    };
     read();
     window.addEventListener("lockinspace:session", read);
     window.addEventListener("storage", read);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener("lockinspace:session", read);
       window.removeEventListener("storage", read);
     };

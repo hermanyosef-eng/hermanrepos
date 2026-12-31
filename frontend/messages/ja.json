@@ -119,7 +119,8 @@
     "category": "カテゴリ",
     "title": "タイトル",
     "close": "閉じる",
-    "whatsapp": "WhatsApp番号"
+    "whatsapp": "WhatsApp番号",
+    "rememberMe": "ログイン状態を保持"
   },
   "nav": {
     "home": "LockinSpace、トップページへ",
@@ -1018,7 +1019,7 @@
     "NOT_FOUND": "見つかりませんでした",
     "OWN_ACCOUNT": "自分のアカウントの停止や権限の変更はできません",
     "ACCOUNT_LOCKED": "パスワードの誤りが続いたため、このアカウントは15分間ロックされます。",
-    "SESSION_REPLACED": "別の端末でアカウントにログインがあったため、このセッションは終了しました。心当たりがない場合は、もう一度ログインしてパスワードを変更してください。",
+    "SESSION_REPLACED": "別の端末でログインがありました。心当たりがなければパスワードを変更してください。",
     "SUPERADMIN_PROTECTED": "スーパー管理者のアカウントは停止も権限の変更もできません。",
     "OWN_SPACE": "これはあなたのスペースです",
     "RATE_LIMITED": "リクエストが多すぎます。1分ほどお待ちください。",
@@ -1101,7 +1102,7 @@
     "NAME_LOCKED": "本人確認が済んでいるため、本名は変更できません。変更するには管理者に連絡してください。",
     "RESCHEDULE_LIMIT": "予約の変更は1回までです。",
     "CONTACT_BLOCKED": "電話番号、メールアドレス、チャットのリンクは、予約の支払い後に送信できます。",
-    "SESSION_IDLE": "15分間操作がなかったためセッションを終了しました。もう一度ログインしてください。",
+    "SESSION_IDLE": "15分間操作がなかったため終了しました。",
     "PIN_REQUIRED": "続行するにはPINを入力してください",
     "PIN_NOT_SET": "先にPINを作成してください",
     "PIN_WRONG": "PINが違います",
@@ -1125,7 +1126,8 @@
     "VERIFIED_ACTIVE": "Your badge is still active. Renewal opens 30 days before it ends.",
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
-    "COMPLAINT_EXISTS": "This booking already has a complaint"
+    "COMPLAINT_EXISTS": "This booking already has a complaint",
+    "SESSION_EXPIRED": "ログアウトしました。"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",

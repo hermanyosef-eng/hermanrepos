@@ -131,6 +131,7 @@ func (h *Handler) login(admin bool) gin.HandlerFunc {
 			Identifier string `json:"identifier" binding:"max=254"` // username atau email
 			Email      string `json:"email" binding:"max=254"`      // nama lama, masih diterima
 			Password   string `json:"password" binding:"max=1024"`
+			Remember   bool   `json:"remember"`
 		}
 		err := c.ShouldBindJSON(&in)
 		login := cmp.Or(in.Identifier, in.Email)
@@ -138,7 +139,7 @@ func (h *Handler) login(admin bool) gin.HandlerFunc {
 			response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Username atau email dan password wajib diisi")
 			return
 		}
-		s, err := h.auth.Login(c, login, in.Password, admin, c.GetHeader(deviceHeader))
+		s, err := h.auth.Login(services.WithRemember(c, in.Remember), login, in.Password, admin, c.GetHeader(deviceHeader))
 		if errors.Is(err, services.ErrInvalidCredentials) {
 			response.Fail(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Username/email atau password salah")
 			return
