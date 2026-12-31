@@ -43,6 +43,8 @@ type Price struct {
 	TaxAmount       int64   `json:"tax_amount"`
 	TotalPaidAmount int64   `json:"total_paid_amount"`
 	CardFeeAmount   int64   `json:"card_fee_amount"` // hanya untuk kartu kredit
+	AddonAmount     int64   `json:"addon_amount"`    // item tambahan; tidak dipotong voucher
+	Addons          []AddonLine `json:"addons,omitempty"`
 	VoucherCode     *string `json:"voucher_code"`
 
 	VoucherID        *string `json:"-"`
@@ -62,6 +64,8 @@ type Fees struct {
 type PriceInput struct {
 	OwnerID, SpaceID, Currency string
 	Subtotal                   int64
+	Addons                     []AddonLine
+	Offered                    []SpaceAddon // daftar item space, untuk item hadiah voucher
 	Fees                       Fees
 	VoucherCode                string // kosong berarti tanpa voucher
 	Method                     string // Method*; kosong berarti dipilih di halaman payment gateway
@@ -69,10 +73,10 @@ type PriceInput struct {
 }
 
 // Calculate menghitung semua angka dari subtotal. v nil berarti tanpa voucher; voucher-nya sudah lolos Voucher.Check.
-// Pajak dihitung dari harga sewa setelah diskon, di luar biaya admin.
-func Calculate(subtotal int64, fees Fees, commission Rate, v *Voucher) Price {
-	p := Price{SubtotalAmount: subtotal, AdminFeeAmount: fees.Admin, TaxRate: fees.Tax, CommissionRate: commission}
-	ownerGross := subtotal
+// Voucher hanya memotong sewa. Pajak dan komisi dihitung dari sewa setelah diskon ditambah item tambahan, di luar biaya admin.
+func Calculate(subtotal, addons int64, fees Fees, commission Rate, v *Voucher) Price {
+	p := Price{SubtotalAmount: subtotal, AddonAmount: addons, AdminFeeAmount: fees.Admin, TaxRate: fees.Tax, CommissionRate: commission}
+	ownerGross := subtotal + addons
 	if v != nil {
 		p.DiscountAmount = v.Discount(subtotal)
 		p.VoucherID, p.VoucherCode, p.VoucherFundedBy = &v.ID, &v.Code, &v.CreatedByRole
@@ -80,8 +84,8 @@ func Calculate(subtotal int64, fees Fees, commission Rate, v *Voucher) Price {
 			ownerGross -= p.DiscountAmount
 		}
 	}
-	p.TaxAmount = fees.Tax.Of(subtotal - p.DiscountAmount)
-	p.TotalPaidAmount = subtotal - p.DiscountAmount + p.AdminFeeAmount + p.TaxAmount
+	p.TaxAmount = fees.Tax.Of(subtotal - p.DiscountAmount + addons)
+	p.TotalPaidAmount = subtotal - p.DiscountAmount + addons + p.AdminFeeAmount + p.TaxAmount
 	p.CommissionAmount = commission.Of(ownerGross)
 	p.OwnerNetAmount = ownerGross - p.CommissionAmount
 	return p

@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -27,13 +28,13 @@ const voucherColumns = `v.id::text, v.code, v.name, (v.discount_percent * 100)::
 	v.usage_limit, v.space_id::text, v.starts_at, v.ends_at, v.is_active, v.created_by_role, v.created_by_user_id::text, v.used_count, v.created_at,
 	(SELECT count(*) FROM voucher_activations a WHERE a.voucher_id = v.id),
 	EXISTS (SELECT 1 FROM voucher_activations a WHERE a.voucher_id = v.id AND a.owner_id = NULLIF($1::text, '')::uuid),
-	v.is_public, v.description, v.terms, v.image_url, v.windows, v.min_hours, v.room_ids::text[]`
+	v.is_public, v.description, v.terms, v.image_url, v.windows, v.min_hours, v.room_ids::text[], v.free_addon_id::text, v.free_addon_name`
 
 func scanVoucher(row pgx.CollectableRow) (v models.Voucher, err error) {
 	err = row.Scan(&v.ID, &v.Code, &v.Name, &v.Percent, &v.MaxDiscount, &v.MinSpend, &v.Currency,
 		&v.UsageLimit, &v.SpaceID, &v.StartsAt, &v.EndsAt, &v.IsActive, &v.CreatedByRole, &v.CreatedBy, &v.UsedCount, &v.CreatedAt,
 		&v.Activations, &v.Activated, &v.IsPublic, &v.Description, &v.Terms, &v.ImageURL,
-		&v.Windows, &v.MinHours, &v.RoomIDs)
+		&v.Windows, &v.MinHours, &v.RoomIDs, &v.FreeAddonID, &v.FreeAddonName)
 	return v, err
 }
 
@@ -79,7 +80,14 @@ func price(ctx context.Context, q querier, in models.PriceInput) (models.Price, 
 	if err != nil {
 		return models.Price{}, err
 	}
-	p := models.Calculate(in.Subtotal, in.Fees, models.RateFor(tiers, revenue), voucher)
+	lines := slices.Clone(in.Addons)
+	if voucher != nil && voucher.FreeAddonID != nil {
+		if lines, err = models.FreeLine(lines, in.Offered, *voucher.FreeAddonID, in.Currency); err != nil {
+			return models.Price{}, err
+		}
+	}
+	p := models.Calculate(in.Subtotal, models.AddonTotal(lines), in.Fees, models.RateFor(tiers, revenue), voucher)
+	p.Addons = lines
 	if in.Method == models.MethodCard {
 		p.CardFeeAmount = models.CardFee.Of(p.TotalPaidAmount)
 		p.TotalPaidAmount += p.CardFeeAmount
@@ -95,7 +103,7 @@ func (r *Bookings) Quote(ctx context.Context, in models.PriceInput) (models.Pric
 
 // revenue30 adalah pendapatan owner 30 hari terakhir sebelum komisi, setelah diskon yang ditanggungnya sendiri.
 func revenue30(ctx context.Context, q querier, ownerID, currency string) (n int64, err error) {
-	err = q.QueryRow(ctx, `SELECT COALESCE(sum(subtotal_amount - CASE WHEN voucher_funded_by = 'spaceowner' THEN discount_amount ELSE 0 END), 0)::bigint
+	err = q.QueryRow(ctx, `SELECT COALESCE(sum(subtotal_amount + addon_amount - CASE WHEN voucher_funded_by = 'spaceowner' THEN discount_amount ELSE 0 END), 0)::bigint
 		FROM bookings WHERE owner_id = $1 AND currency = $2 AND `+isSold+` AND paid_at > now() - interval '30 days'`,
 		ownerID, currency).Scan(&n)
 	return n, err
@@ -156,17 +164,17 @@ func (r *Bookings) Voucher(ctx context.Context, role, userID, id string) (models
 // SaveVoucher membuat voucher baru kalau id kosong. used_count tidak pernah diubah dari sini.
 func (r *Bookings) SaveVoucher(ctx context.Context, role, userID, id string, in models.VoucherInput) (models.Voucher, error) {
 	args := []any{in.Code, in.Name, int64(in.Percent), in.MaxDiscount, in.MinSpend, in.Currency, in.UsageLimit, in.SpaceID, in.StartsAt, in.EndsAt, in.IsActive, role, userID,
-		in.IsPublic, in.Description, in.Terms, in.ImageURL, in.Windows, in.MinHours, in.RoomIDs}
+		in.IsPublic, in.Description, in.Terms, in.ImageURL, in.Windows, in.MinHours, in.RoomIDs, in.FreeAddonID, in.FreeAddonName}
 	query := `INSERT INTO vouchers (code, name, discount_percent, max_discount_amount, min_transaction, currency, usage_limit, space_id,
 			starts_at, ends_at, is_active, created_by_role, created_by_user_id, is_public, description, terms, image_url,
-			windows, min_hours, room_ids)
-		VALUES ($1, $2, $3::bigint / 100.0, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::uuid[]) RETURNING id::text`
+			windows, min_hours, room_ids, free_addon_id, free_addon_name)
+		VALUES ($1, $2, $3::bigint / 100.0, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20::uuid[], $21, $22) RETURNING id::text`
 	if id != "" {
 		query = `UPDATE vouchers SET code = $1, name = $2, discount_percent = $3::bigint / 100.0, max_discount_amount = $4, min_transaction = $5,
 				currency = $6, usage_limit = $7, space_id = $8, starts_at = $9, ends_at = $10, is_active = $11,
 				is_public = $14, description = $15, terms = $16, image_url = $17,
-				windows = $18, min_hours = $19, room_ids = $20::uuid[]
-			WHERE id = $21 AND created_by_role = $12::varchar AND ($12::varchar = 'admin' OR created_by_user_id = $13::uuid) RETURNING id::text`
+				windows = $18, min_hours = $19, room_ids = $20::uuid[], free_addon_id = $21, free_addon_name = $22
+			WHERE id = $23 AND created_by_role = $12::varchar AND ($12::varchar = 'admin' OR created_by_user_id = $13::uuid) RETURNING id::text`
 		args = append(args, id)
 	}
 	err := r.pool.QueryRow(ctx, query, args...).Scan(&id)

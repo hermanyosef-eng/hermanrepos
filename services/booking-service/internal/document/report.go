@@ -25,6 +25,7 @@ var (
 	colInvoice = column{key: "invoice", width: 2.6, text: func(r models.ReportRow) string { return r.InvoiceNumber }}
 	colSpace   = column{key: "space", width: 2.6, text: func(r models.ReportRow) string { return r.SpaceTitle }}
 	colGross   = column{key: "gross", width: 2.1, amount: func(r models.ReportRow) int64 { return r.Subtotal }, total: func(t models.ReportTotals) int64 { return t.Subtotal }}
+	colAddons  = column{key: "addons", width: 1.9, amount: func(r models.ReportRow) int64 { return r.Addons }, total: func(t models.ReportTotals) int64 { return t.Addons }}
 	colOwner   = column{key: "ownerDiscount", width: 1.7, amount: func(r models.ReportRow) int64 { return r.OwnerDiscount }, total: func(t models.ReportTotals) int64 { return t.OwnerDiscount }}
 	colSubsidy = column{key: "subsidy", width: 1.7, amount: func(r models.ReportRow) int64 { return r.PlatformDiscount }, total: func(t models.ReportTotals) int64 { return t.PlatformDiscount }}
 	colRate    = column{key: "rate", width: 1.1, text: func(r models.ReportRow) string { return r.CommissionRate.String() + "%" }}
@@ -39,9 +40,9 @@ var (
 // columnsFor: owner tidak melihat biaya admin dan subsidi, karena keduanya bukan uangnya.
 func columnsFor(admin bool) []column {
 	if admin {
-		return []column{colDate, colInvoice, colSpace, colGross, colSubsidy, colOwner, colFee, colPenalty, colAdmin, colTax, colPaid}
+		return []column{colDate, colInvoice, colSpace, colGross, colAddons, colSubsidy, colOwner, colFee, colPenalty, colAdmin, colTax, colPaid}
 	}
-	return []column{colDate, colInvoice, colSpace, colGross, colOwner, colRate, colFee, colPenalty, colNet, colTax}
+	return []column{colDate, colInvoice, colSpace, colGross, colAddons, colOwner, colRate, colFee, colPenalty, colNet, colTax}
 }
 
 // safeCell mencegah nama space seperti "=HYPERLINK(...)" dijalankan sebagai rumus saat CSV dibuka di spreadsheet.
@@ -118,9 +119,9 @@ func PDF(r models.Report, admin bool, lang string, now time.Time) ([]byte, error
 	y := 44.0
 	cols, table := columnsFor(admin), p.width-2*p.margin
 	for _, t := range r.Totals {
-		cards := []column{colGross, colOwner, colFee, colNet, colTax}
+		cards := []column{colGross, colAddons, colOwner, colFee, colNet, colTax}
 		if admin {
-			cards = []column{colGross, colSubsidy, colFee, colAdmin, colTax}
+			cards = []column{colGross, colAddons, colSubsidy, colFee, colAdmin, colTax}
 		}
 		w := table / float64(len(cards))
 		for i, c := range cards {

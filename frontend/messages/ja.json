@@ -86,7 +86,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "苦情"
+    "complaints": "苦情",
+    "ownerAddons": "追加アイテム一覧",
+    "ownerSpaceAddons": "スペースの追加アイテム"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -774,7 +776,8 @@
     "cancelledByCustomer": "お客様がキャンセルしました",
     "tab-analytics": "分析",
     "tab-checkin": "チェックイン受付",
-    "tab-reviews": "レビュー"
+    "tab-reviews": "レビュー",
+    "tab-addons": "追加アイテム"
   },
   "admin": {
     "login": "管理者ログイン",
@@ -1128,7 +1131,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "ログアウトしました。"
+    "SESSION_EXPIRED": "ログアウトしました。",
+    "ADDON_UNAVAILABLE": "このアイテムはこのスペースでは利用できません。",
+    "ADDON_STOCK": "この時間帯の在庫が足りません。",
+    "ADDON_LIMIT": "アイテムは100件までです。既存のものを編集してください。"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1283,7 +1289,14 @@
     "billingName": "会社名は必須です",
     "billingLength": "会社名または住所が長すぎます",
     "billingTaxId": "登録番号が正しくありません",
-    "billingClosed": "入力期限（7日）を過ぎました"
+    "billingClosed": "入力期限（7日）を過ぎました",
+    "addonName": "アイテム名は2〜120文字です",
+    "addonDescription": "説明は500文字までです",
+    "addonChoice": "不明な選択肢です",
+    "addonPrice": "価格が正しくありません",
+    "addonLinks": "アイテム一覧が正しくありません",
+    "addonFreeSpace": "無料アイテムは1スペース用のクーポンのみです",
+    "addonFreeMissing": "無料アイテムはこのスペースにありません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1697,7 +1710,8 @@
     "penalty": "キャンセル料",
     "penaltyIncluded": "キャンセル料{amount}を含む",
     "cancelled": "キャンセル済み",
-    "refundNote": "キャンセル{count}件、返金額{amount}。上の集計には返金しなかった金額だけが含まれます。"
+    "refundNote": "キャンセル{count}件、返金額{amount}。上の集計には返金しなかった金額だけが含まれます。",
+    "addons": "追加アイテム"
   },
   "reschedule": {
     "open": "日程を変更",
@@ -2482,5 +2496,51 @@
     "share": "共有",
     "copied": "コピーしました",
     "even": "均等にする"
+  },
+  "addons": {
+    "title": "追加アイテム",
+    "menuTitle": "追加アイテム",
+    "menuHint": "必要に応じて追加できます。予約と一緒に支払います。",
+    "venue": "現地で注文・支払い",
+    "unit-per_item": "／個",
+    "unit-per_hour": "／時間",
+    "unit-per_booking": "／予約",
+    "less": "{name}を減らす",
+    "more": "{name}を増やす",
+    "freeItem": "{name}無料",
+    "freeLabel": "無料アイテム",
+    "noFree": "なし",
+    "category-music_gear": "音楽機材",
+    "category-food_beverage": "飲食",
+    "category-games_equipment": "ゲーム・備品",
+    "category-other": "その他",
+    "catalogHint": "利用者向けの機材・飲食・サービスです。スペースに紐づけると表示されます。",
+    "empty": "まだアイテムがありません。",
+    "add": "アイテムを追加",
+    "edit": "アイテムを編集",
+    "name": "アイテム名",
+    "description": "説明",
+    "category": "カテゴリー",
+    "type": "種類",
+    "type-rent": "レンタル",
+    "type-buy": "販売",
+    "unit": "料金の単位",
+    "price": "価格",
+    "currency": "通貨",
+    "image": "写真",
+    "payAtVenue": "現地払い：メニュー表示のみで、ここでは注文できません",
+    "active": "有効",
+    "inactive": "無効",
+    "save": "保存",
+    "saved": "保存しました",
+    "loading": "読み込み中…",
+    "spaceHint": "このスペースで提供するものを選びます。在庫が空欄なら無制限です。",
+    "spacePrice": "このスペースの価格",
+    "samePrice": "一覧の価格",
+    "stock": "在庫",
+    "unlimited": "無制限",
+    "noCatalog": "このスペースの通貨のアイテムがまだありません。",
+    "openCatalog": "一覧を開く",
+    "manageOf": "{title}の追加アイテム"
   }
 }

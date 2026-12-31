@@ -113,6 +113,7 @@ interface CardProps {
 
 export function VoucherCard({ voucher: v, scope, space, action, children }: CardProps) {
   const t = useTranslations("vouchers");
+  const freeItem = useTranslations("addons");
   const f = useFormat();
   const requirements = useVoucherRequirements();
   const status = voucherStatus(v, Date.now());
@@ -141,7 +142,7 @@ export function VoucherCard({ voucher: v, scope, space, action, children }: Card
         {action}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <p className="text-3xl font-semibold tabular-nums">{t("off", { percent: f.percent(v.discount_percent) })}</p>
+        <p className="text-3xl font-semibold tabular-nums">{[v.discount_percent > 0 && t("off", { percent: f.percent(v.discount_percent) }), v.free_addon_name && freeItem("freeItem", { name: v.free_addon_name })].filter(Boolean).join(" + ")}</p>
         <span className={VOUCHER_BADGE[status]}>{t(`status-${status}`)}</span>
       </div>
       <ul className="text-sm text-zinc-600 dark:text-zinc-300">{facts.map((x) => x && <li key={x}>{x}</li>)}</ul>

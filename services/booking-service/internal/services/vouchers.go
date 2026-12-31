@@ -44,6 +44,20 @@ func (s *Bookings) SaveVoucher(ctx context.Context, role, userID, id string, in 
 			errs = append(errs, "Space ini tidak ada di akunmu")
 		}
 	}
+	// Item gratis harus ditawarkan space voucher ini dan bisa dipesan lewat sistem.
+	in.FreeAddonName = ""
+	if len(errs) == 0 && in.FreeAddonID != nil {
+		space, err := s.fetchSpaceFor(ctx, *in.SpaceID, true)
+		if err != nil {
+			return models.Voucher{}, err
+		}
+		i := slices.IndexFunc(space.Addons, func(a models.SpaceAddon) bool { return a.ID == *in.FreeAddonID && !a.PayAtVenue })
+		if i < 0 {
+			errs = append(errs, "Item gratis tidak ditawarkan di space ini")
+		} else {
+			in.FreeAddonName = space.Addons[i].Name
+		}
+	}
 	// Room yang dipilih harus milik space voucher ini.
 	if len(errs) == 0 && len(in.RoomIDs) > 0 {
 		space, err := s.fetchSpaceFor(ctx, *in.SpaceID, true)
@@ -88,6 +102,7 @@ type VoucherPreview struct {
 	Code           string `json:"code"`
 	DiscountAmount int64  `json:"discount_amount"`
 	Currency       string `json:"currency"`
+	FreeItem       string `json:"free_item,omitempty"`
 }
 
 // ValidateVoucher memeriksa kode untuk satu space. subtotal dari client hanya dipakai untuk pratinjau diskon.
@@ -96,13 +111,17 @@ func (s *Bookings) ValidateVoucher(ctx context.Context, code, spaceID string, su
 	if err != nil {
 		return VoucherPreview{}, err
 	}
-	in := models.PriceInput{OwnerID: space.OwnerID, SpaceID: space.ID, Currency: space.Currency, Subtotal: subtotal, VoucherCode: models.CleanCode(code)}
+	in := models.PriceInput{OwnerID: space.OwnerID, SpaceID: space.ID, Currency: space.Currency, Subtotal: subtotal, VoucherCode: models.CleanCode(code), Offered: space.Addons}
 	if in.VoucherCode == "" {
 		return VoucherPreview{}, models.ErrVoucherUnknown
 	}
 	in.Fees.Admin = 1 // Hanya diskonnya yang dipakai; total nol diperiksa saat menghitung harga sebenarnya.
 	p, err := s.repo.Quote(ctx, in)
-	return VoucherPreview{in.VoucherCode, p.DiscountAmount, space.Currency}, err
+	out := VoucherPreview{Code: in.VoucherCode, DiscountAmount: p.DiscountAmount, Currency: space.Currency}
+	for _, l := range p.Addons { // Tanpa pesanan item, yang ada hanya hadiah voucher.
+		out.FreeItem = l.Name
+	}
+	return out, err
 }
 
 // Tiers mengelompokkan tier per mata uang yang dilayani.

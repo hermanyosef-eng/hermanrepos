@@ -10,6 +10,13 @@ type ErrorKey = keyof typeof en.errors;
  * tests/i18n.test.tsx mencocokkannya dengan teks di services/, jadi kalimat yang berubah di Go ketahuan di sana.
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
+  addonName: "Nama item harus 2 sampai 120 karakter",
+  addonDescription: "Deskripsi item maksimal 500 karakter",
+  addonChoice: "Pilihan item tidak dikenal",
+  addonPrice: "Harga item tidak valid",
+  addonLinks: "Daftar item space tidak valid",
+  addonFreeSpace: "Item gratis hanya untuk voucher satu space",
+  addonFreeMissing: "Item gratis tidak ditawarkan di space ini",
   roomClosed: "Ruangan tidak menerima booking pada tanggal itu",
   roomStatusUnknown: "Status ruangan tidak dikenal",
   roomStatusNote: "Catatan status maksimal 300 karakter, tanpa nomor atau alamat kontak",

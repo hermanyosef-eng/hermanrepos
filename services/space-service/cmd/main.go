@@ -108,6 +108,7 @@ func run() error {
 	handlers.CatalogRoutes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal), owners)
 	handlers.CategoryRoutes(r, repo, cfg.JWTSecret)
 	handlers.SpaceRoutes(r, repo, owners, cfg.JWTSecret)
+	handlers.AddonRoutes(r, repo, cfg.JWTSecret)
 	handlers.BlogRoutes(r, services.NewBlog(repo), cfg.JWTSecret)
 	handlers.PageRoutes(r, services.NewPages(repo, owners), cfg.JWTSecret)
 	handlers.BannerRoutes(r, repo, uploads, cfg.JWTSecret)

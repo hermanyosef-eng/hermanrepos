@@ -86,7 +86,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "الشكاوى"
+    "complaints": "الشكاوى",
+    "ownerAddons": "قائمة الإضافات",
+    "ownerSpaceAddons": "إضافات المساحة"
   },
   "common": {
     "hours": "{count, plural, one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
@@ -774,7 +776,8 @@
     "cancelledByCustomer": "ألغاه العميل",
     "tab-analytics": "التحليلات",
     "tab-checkin": "مسح تسجيل الوصول",
-    "tab-reviews": "التقييمات"
+    "tab-reviews": "التقييمات",
+    "tab-addons": "الإضافات"
   },
   "admin": {
     "login": "دخول المشرفين",
@@ -1128,7 +1131,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "انتهت الجلسة. سجّل الدخول مجددًا."
+    "SESSION_EXPIRED": "انتهت الجلسة. سجّل الدخول مجددًا.",
+    "ADDON_UNAVAILABLE": "هذه الإضافة غير متاحة هنا.",
+    "ADDON_STOCK": "المخزون غير كافٍ لهذا الموعد.",
+    "ADDON_LIMIT": "لديك 100 عنصر. عدّل عنصرًا موجودًا."
   },
   "rules": {
     "phoneCountry": "يجب أن يبدأ رقم الهاتف بـ +{a} ليطابق بلد الحساب",
@@ -1283,7 +1289,14 @@
     "billingName": "اسم الشركة مطلوب",
     "billingLength": "الاسم أو العنوان طويل جدًا",
     "billingTaxId": "الرقم الضريبي غير صالح",
-    "billingClosed": "انتهت مهلة 7 أيام"
+    "billingClosed": "انتهت مهلة 7 أيام",
+    "addonName": "يجب أن يكون الاسم من 2 إلى 120 حرفًا",
+    "addonDescription": "الوصف بحد أقصى 500 حرف",
+    "addonChoice": "خيار غير معروف",
+    "addonPrice": "السعر غير صالح",
+    "addonLinks": "قائمة العناصر غير صالحة",
+    "addonFreeSpace": "العنصر المجاني يتطلب قسيمة لمساحة واحدة",
+    "addonFreeMissing": "العنصر المجاني غير متاح هنا"
   },
   "onboarding": {
     "phone": "رقم الهاتف",
@@ -1697,7 +1710,8 @@
     "penalty": "غرامة الإلغاء",
     "penaltyIncluded": "تشمل غرامات بقيمة {amount}",
     "cancelled": "ملغى",
-    "refundNote": "الحجوزات الملغاة: {count}، وأُعيد {amount}. لا يُحسب أعلاه إلا المبلغ الذي لم يُعَد."
+    "refundNote": "الحجوزات الملغاة: {count}، وأُعيد {amount}. لا يُحسب أعلاه إلا المبلغ الذي لم يُعَد.",
+    "addons": "الإضافات"
   },
   "reschedule": {
     "open": "إعادة الجدولة",
@@ -2482,5 +2496,51 @@
     "share": "مشاركة",
     "copied": "تم النسخ",
     "even": "تقسيم بالتساوي"
+  },
+  "addons": {
+    "title": "الإضافات",
+    "menuTitle": "الإضافات",
+    "menuHint": "أضف ما تحتاجه. يُدفع مع الحجز.",
+    "venue": "يُطلب ويُدفع في المكان",
+    "unit-per_item": "للقطعة",
+    "unit-per_hour": "للساعة",
+    "unit-per_booking": "للحجز",
+    "less": "إنقاص {name}",
+    "more": "زيادة {name}",
+    "freeItem": "{name} مجانًا",
+    "freeLabel": "عنصر مجاني",
+    "noFree": "لا شيء",
+    "category-music_gear": "معدات موسيقية",
+    "category-food_beverage": "طعام وشراب",
+    "category-games_equipment": "ألعاب ومعدات",
+    "category-other": "أخرى",
+    "catalogHint": "معدات أو طعام أو خدمات للمستأجرين. اربطها بمساحة لتظهر.",
+    "empty": "لا عناصر بعد.",
+    "add": "إضافة عنصر",
+    "edit": "تعديل العنصر",
+    "name": "اسم العنصر",
+    "description": "الوصف",
+    "category": "الفئة",
+    "type": "النوع",
+    "type-rent": "للإيجار",
+    "type-buy": "للبيع",
+    "unit": "وحدة السعر",
+    "price": "السعر",
+    "currency": "العملة",
+    "image": "صورة",
+    "payAtVenue": "الدفع في المكان: يظهر كقائمة فقط ولا يُطلب هنا",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "save": "حفظ",
+    "saved": "تم الحفظ",
+    "loading": "جارٍ التحميل…",
+    "spaceHint": "حدّد العناصر المتاحة هنا. المخزون الفارغ يعني بلا حد.",
+    "spacePrice": "السعر هنا",
+    "samePrice": "سعر القائمة",
+    "stock": "المخزون",
+    "unlimited": "بلا حد",
+    "noCatalog": "لا عناصر بعملة هذه المساحة بعد.",
+    "openCatalog": "فتح القائمة",
+    "manageOf": "إدارة إضافات {title}"
   }
 }

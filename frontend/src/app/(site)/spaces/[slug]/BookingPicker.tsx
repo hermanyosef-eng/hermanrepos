@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { InactiveButton } from "@/components/InactiveButton";
 import { PolicyNote } from "@/components/PolicyNote";
+import { AddonMenu } from "@/components/AddonMenu";
 import { PriceSummary } from "@/components/PriceSummary";
 import { RoomSelector } from "@/components/RoomSelector";
 import { SlotPicker } from "@/components/SlotPicker";
@@ -77,6 +78,7 @@ export function BookingPicker({ space }: { space: Space }) {
           {f.clockIn(space.timezone, slot.start_time)} – {f.clockIn(space.timezone, slot.end_time)} {zoneLabel(space.timezone)}
         </p>
       )}
+      <AddonMenu booking={booking} />
       <PriceSummary booking={booking} currency={space.currency} />
       <PolicyNote policy={space} />
       {blocked && <p>{blocked}</p>}

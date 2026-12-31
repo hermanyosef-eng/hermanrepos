@@ -12,6 +12,7 @@ import { useSession } from "@/lib/useSession";
 /** Voucher simpanan yang bisa dipakai di space ini; satu ketukan memasangnya. */
 export function SavedVouchers({ spaceId, onPick }: { spaceId: string; onPick: (code: string) => void }) {
   const t = useTranslations("price");
+  const freeItem = useTranslations("addons");
   const f = useFormat();
   const customer = useSession()?.user.role === "customer";
   const [list, setList] = useState<Promo[] | null>(null);
@@ -39,7 +40,7 @@ export function SavedVouchers({ spaceId, onPick }: { spaceId: string; onPick: (c
               <button type="button" className="btn-quiet min-h-11 gap-2 px-4" onClick={() => onPick(p.code)}>
                 <TicketPercent className="size-5" strokeWidth={1.5} aria-hidden />
                 <bdi>{p.code}</bdi>
-                <span className="text-sm">{f.percent(p.discount_percent)}</span>
+                <span className="text-sm">{p.discount_percent > 0 ? f.percent(p.discount_percent) : freeItem("freeItem", { name: p.free_addon_name ?? "" })}</span>
               </button>
             </li>
           ))}

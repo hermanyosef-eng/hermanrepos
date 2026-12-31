@@ -90,7 +90,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "Complaints"
+    "complaints": "Complaints",
+    "ownerAddons": "Add-on catalogue",
+    "ownerSpaceAddons": "Space add-ons"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -819,7 +821,8 @@
     "cancelledByCustomer": "Cancelled by the customer",
     "tab-analytics": "Analytics",
     "tab-checkin": "Scan check-in",
-    "tab-reviews": "Reviews"
+    "tab-reviews": "Reviews",
+    "tab-addons": "Add-ons"
   },
   "admin": {
     "login": "Admin sign-in",
@@ -1210,7 +1213,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "Your session ended. Please sign in again."
+    "SESSION_EXPIRED": "Your session ended. Please sign in again.",
+    "ADDON_UNAVAILABLE": "This add-on is not available in this space.",
+    "ADDON_STOCK": "Not enough stock for this time.",
+    "ADDON_LIMIT": "You have 100 items. Edit an existing one."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1367,7 +1373,14 @@
     "billingName": "Company name is required",
     "billingLength": "Name or address is too long",
     "billingTaxId": "Invalid tax ID",
-    "billingClosed": "The 7-day window has closed"
+    "billingClosed": "The 7-day window has closed",
+    "addonName": "Item name must be 2 to 120 characters",
+    "addonDescription": "Item description can be up to 500 characters",
+    "addonChoice": "Unknown item option",
+    "addonPrice": "Invalid item price",
+    "addonLinks": "Invalid item list for this space",
+    "addonFreeSpace": "A free item needs a voucher for one space",
+    "addonFreeMissing": "The free item is not offered in this space"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1786,7 +1799,8 @@
     "penalty": "Cancellation penalty",
     "penaltyIncluded": "Includes {amount} in penalties",
     "cancelled": "Cancelled",
-    "refundNote": "{count, plural, one {# cancelled booking} other {# cancelled bookings}}, {amount} refunded. Only the money kept is counted above."
+    "refundNote": "{count, plural, one {# cancelled booking} other {# cancelled bookings}}, {amount} refunded. Only the money kept is counted above.",
+    "addons": "Add-ons"
   },
   "reschedule": {
     "open": "Reschedule",
@@ -2637,5 +2651,51 @@
     "share": "Share",
     "copied": "Copied",
     "even": "Split evenly"
+  },
+  "addons": {
+    "title": "Add-ons",
+    "menuTitle": "Extras",
+    "menuHint": "Add what you need. Paid with your booking.",
+    "venue": "Order and pay at the venue",
+    "unit-per_item": "per item",
+    "unit-per_hour": "per hour",
+    "unit-per_booking": "per booking",
+    "less": "Remove one {name}",
+    "more": "Add one {name}",
+    "freeItem": "Free {name}",
+    "freeLabel": "Free item",
+    "noFree": "None",
+    "category-music_gear": "Music gear",
+    "category-food_beverage": "Food & drinks",
+    "category-games_equipment": "Games & equipment",
+    "category-other": "Other",
+    "catalogHint": "Gear, food or services you offer renters. Link items to a space to show them.",
+    "empty": "No items yet.",
+    "add": "Add item",
+    "edit": "Edit item",
+    "name": "Item name",
+    "description": "Description",
+    "category": "Category",
+    "type": "Type",
+    "type-rent": "For rent",
+    "type-buy": "For sale",
+    "unit": "Price unit",
+    "price": "Price",
+    "currency": "Currency",
+    "image": "Photo",
+    "payAtVenue": "Pay at venue: shown as a menu only, cannot be ordered here",
+    "active": "Active",
+    "inactive": "Inactive",
+    "save": "Save",
+    "saved": "Saved",
+    "loading": "Loading…",
+    "spaceHint": "Tick the items available in this space. Empty stock means unlimited.",
+    "spacePrice": "Price here",
+    "samePrice": "Catalogue price",
+    "stock": "Stock",
+    "unlimited": "Unlimited",
+    "noCatalog": "No items in this space’s currency yet.",
+    "openCatalog": "Open catalogue",
+    "manageOf": "Manage add-ons of {title}"
   }
 }

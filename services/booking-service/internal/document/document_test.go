@@ -25,7 +25,7 @@ func receipt(title string) models.Receipt {
 	return models.Receipt{CustomerName: "Sari Wijaya", Booking: models.Booking{
 		SpaceTitle: title, StartTime: paidAt.Add(48 * time.Hour), EndTime: paidAt.Add(51 * time.Hour), DurationHours: 3, Currency: "IDR", Timezone: "Asia/Jakarta",
 		Status: models.StatusConfirmed, PaymentRefID: ptr("PAY-1"), InvoiceNumber: ptr("INV-ID-202612-0001"), PaidAt: &paidAt,
-		Price: models.Calculate(450_000, models.Fees{Admin: 5000, Tax: 1100}, 2500, &v),
+		Price: models.Calculate(450_000, 0, models.Fees{Admin: 5000, Tax: 1100}, 2500, &v),
 	}}
 }
 
@@ -106,10 +106,10 @@ func TestCSV(t *testing.T) {
 		return rows
 	}
 	rows := read(false)
-	assert.Equal(t, []string{"Tanggal bayar", "Nomor invoice", "Space", "Pendapatan kotor", "Diskon owner", "Tarif komisi", "Komisi platform", "Denda batal", "Pendapatan bersih", "Pajak", "Mata uang", "Tarif pajak", "Status"}, rows[0])
-	assert.Equal(t, []string{"2026-12-01", "INV-ID-202612-0001", `'=HYPERLINK("x")`, "450000", "90000", "25%", "90000", "0", "270000", "39600", "IDR", "11%", "Lunas"}, rows[1])
-	assert.Equal(t, []string{"0", "0", "25%", "0", "180000", "180000", "39600", "IDR", "11%", "Dibatalkan dengan denda"}, rows[2][3:])
-	assert.Equal(t, []string{"TOTAL", "", "", "450000", "90000", "", "90000", "180000", "450000", "39600", "IDR", "", ""}, rows[3])
+	assert.Equal(t, []string{"Tanggal bayar", "Nomor invoice", "Space", "Pendapatan kotor", "Add-on", "Diskon owner", "Tarif komisi", "Komisi platform", "Denda batal", "Pendapatan bersih", "Pajak", "Mata uang", "Tarif pajak", "Status"}, rows[0])
+	assert.Equal(t, []string{"2026-12-01", "INV-ID-202612-0001", `'=HYPERLINK("x")`, "450000", "0", "90000", "25%", "90000", "0", "270000", "39600", "IDR", "11%", "Lunas"}, rows[1])
+	assert.Equal(t, []string{"0", "0", "0", "25%", "0", "180000", "180000", "39600", "IDR", "11%", "Dibatalkan dengan denda"}, rows[2][3:])
+	assert.Equal(t, []string{"TOTAL", "", "", "450000", "0", "90000", "", "90000", "180000", "450000", "39600", "IDR", "", ""}, rows[3])
 	assert.Contains(t, read(true)[0], "Subsidi platform")
 }
 

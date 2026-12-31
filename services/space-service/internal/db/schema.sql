@@ -449,3 +449,33 @@ BEGIN
             (country = 'SG' AND timezone = 'Asia/Singapore'));
     END IF;
 END $$;
+
+-- Katalog add-on milik owner (alat, makanan, dan lainnya) dan tautannya ke space. Harga dalam mata uang item.
+CREATE TABLE IF NOT EXISTS addons (
+    id           uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id     uuid         NOT NULL,
+    name         varchar(120) NOT NULL,
+    description  varchar(500) NOT NULL DEFAULT '',
+    category     varchar(32)  NOT NULL CHECK (category IN ('music_gear', 'food_beverage', 'games_equipment', 'other')),
+    addon_type   varchar(8)   NOT NULL CHECK (addon_type IN ('rent', 'buy')),
+    pricing_unit varchar(16)  NOT NULL CHECK (pricing_unit IN ('per_item', 'per_hour', 'per_booking')),
+    currency     varchar(3)   NOT NULL,
+    base_price   bigint       NOT NULL CHECK (base_price >= 0),
+    image_url    varchar(500) NOT NULL DEFAULT '',
+    pay_at_venue boolean      NOT NULL DEFAULT false, -- hanya daftar menu; dipesan dan dibayar di lokasi
+    is_active    boolean      NOT NULL DEFAULT true,
+    created_at   timestamptz  NOT NULL DEFAULT now(),
+    updated_at   timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS addons_owner_idx ON addons (owner_id, created_at);
+-- Stok dihitung per space. stock_set_at: penjualan barang habis pakai dihitung sejak stok terakhir diisi.
+CREATE TABLE IF NOT EXISTS space_addons (
+    space_id       uuid        NOT NULL REFERENCES spaces (id) ON DELETE CASCADE,
+    addon_id       uuid        NOT NULL REFERENCES addons (id) ON DELETE CASCADE,
+    override_price bigint      CHECK (override_price >= 0),
+    stock_qty      int         CHECK (stock_qty >= 0),
+    stock_set_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (space_id, addon_id)
+);
+CREATE OR REPLACE TRIGGER addons_history AFTER INSERT OR UPDATE OR DELETE ON addons
+    FOR EACH ROW EXECUTE FUNCTION record_change('owner_id', 'name,base_price,pay_at_venue,is_active', '');

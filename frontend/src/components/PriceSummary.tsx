@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errorText";
 import { useFormat } from "@/lib/format";
@@ -95,6 +95,9 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
       )}
       <dl aria-live="polite" aria-busy={pricing} className={`grid gap-2 transition-opacity duration-300 ${pricing ? "opacity-50" : ""}`}>
         {row(t("subtotal"), price.subtotal_amount)}
+        {price.addons?.map((a) => (
+          <Fragment key={a.addon_id}>{row(`${a.name} × ${a.quantity}`, a.amount)}</Fragment>
+        ))}
         {price.discount_amount > 0 && row(t("discount"), price.discount_amount, true)}
         {row(t("adminFee"), price.admin_fee_amount)}
         {!!price.card_fee_amount && row(t("cardFee"), price.card_fee_amount)}

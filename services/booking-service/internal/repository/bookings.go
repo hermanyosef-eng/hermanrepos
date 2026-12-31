@@ -54,7 +54,9 @@ const columns = `b.id::text, b.space_id::text, COALESCE(b.room_id, b.space_id)::
 	(b.commission_rate * 100)::bigint, b.commission_amount, b.owner_net_amount,
 	b.reschedule_deadline_days, b.cancel_free_days_before, (b.late_cancel_penalty_percent * 100)::bigint,
 	COALESCE(b.original_start_at, b.start_time), b.reschedule_count, b.reschedule_requested_start, b.reschedule_requested_end, b.cancel_penalty_amount, b.refund_amount, b.checked_in_at,
-	b.payment_method, b.card_fee_amount`
+	b.payment_method, b.card_fee_amount, b.addon_amount,
+	(SELECT json_agg(json_build_object('addon_id', a.addon_id, 'name', a.name, 'addon_type', a.addon_type, 'pricing_unit', a.pricing_unit,
+		'unit_price', a.unit_price, 'quantity', a.quantity, 'amount', a.amount) ORDER BY a.name) FROM booking_addons a WHERE a.booking_id = b.id)`
 
 func bookingDest(b *models.Booking) []any {
 	return []any{&b.ID, &b.SpaceID, &b.RoomID, &b.SpaceTitle, &b.RenterID, &b.StartTime, &b.EndTime,
@@ -64,7 +66,7 @@ func bookingDest(b *models.Booking) []any {
 		&b.CommissionRate, &b.CommissionAmount, &b.OwnerNetAmount,
 		&b.RescheduleDeadlineDays, &b.CancelFreeDaysBefore, &b.LateCancelPenaltyPercent,
 		&b.OriginalStartAt, &b.RescheduleCount, &b.RescheduleRequestedStart, &b.RescheduleRequestedEnd, &b.CancelPenaltyAmount, &b.RefundAmount, &b.CheckedInAt,
-		&b.PaymentMethod, &b.CardFeeAmount}
+		&b.PaymentMethod, &b.CardFeeAmount, &b.AddonAmount, &b.Addons}
 }
 
 func scan(row pgx.Row) (models.Booking, error) {
@@ -102,16 +104,23 @@ func (r *Bookings) Create(ctx context.Context, b models.Booking, in models.Price
 			   owner_id, voucher_id, voucher_code, voucher_funded_by, subtotal_amount, discount_amount, admin_fee_amount, tax_rate, tax_amount,
 			   total_price, total_paid_amount, commission_rate, commission_amount, owner_net_amount,
 			   reschedule_deadline_days, cancel_free_days_before, late_cancel_penalty_percent, original_start_at, idempotency_key,
-			   payment_method, card_fee_amount)
+			   payment_method, card_fee_amount, addon_amount)
 			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::bigint / 100.0, $18, $19, $19, $20::bigint / 100.0, $21, $22,
-			   $23, $24, $25::bigint / 100.0, $5, NULLIF($26, ''), $27, $28)
+			   $23, $24, $25::bigint / 100.0, $5, NULLIF($26, ''), $27, $28, $29)
 			 RETURNING `+columns,
 			b.SpaceID, b.RoomID, b.SpaceTitle, b.RenterID, b.StartTime, b.EndTime, b.DurationHours, b.Currency, b.Timezone,
 			in.OwnerID, p.VoucherID, p.VoucherCode, p.VoucherFundedBy, p.SubtotalAmount, p.DiscountAmount, p.AdminFeeAmount, int64(p.TaxRate), p.TaxAmount,
 			p.TotalPaidAmount, int64(p.CommissionRate), p.CommissionAmount, p.OwnerNetAmount,
 			b.RescheduleDeadlineDays, b.CancelFreeDaysBefore, int64(b.LateCancelPenaltyPercent), b.IdempotencyKey,
-			in.Method, p.CardFeeAmount))
-		if err != nil || p.VoucherID == nil {
+			in.Method, p.CardFeeAmount, p.AddonAmount))
+		if err != nil {
+			return err
+		}
+		if err = r.addAddons(ctx, tx, out, p.Addons); err != nil {
+			return err
+		}
+		out.Addons = p.Addons
+		if p.VoucherID == nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `UPDATE vouchers SET used_count = used_count + 1 WHERE id = $1`, *p.VoucherID)
@@ -208,6 +217,9 @@ func (r *Bookings) Reschedule(ctx context.Context, b models.Booking, start, end 
 			return err
 		}
 		if err := checkBlackout(ctx, tx, next, buffer); err != nil {
+			return err
+		}
+		if err := r.checkRentals(ctx, tx, b.ID, start, end); err != nil {
 			return err
 		}
 		out, err = scan(tx.QueryRow(ctx,

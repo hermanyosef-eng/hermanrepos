@@ -139,6 +139,9 @@ function SpaceCard({ space: s, onEdit, onChanged }: { space: Space; onEdit: (par
           <Link href={`/owner/spaces/${s.id}/rooms`} className="btn-quiet" aria-label={t("rooms.manageOf", { title: s.title })}>
             {t("rooms.manage")}
           </Link>
+          <Link href={`/owner/spaces/${s.id}/addons`} className="btn-quiet" aria-label={t("addons.manageOf", { title: s.title })}>
+            {t("addons.title")}
+          </Link>
           <Link href={`/owner/spaces/${s.id}/checkin`} className="btn-quiet" aria-label={t("webCheckin.manageOf", { title: s.title })}>
             {t("webCheckin.manage")}
           </Link>

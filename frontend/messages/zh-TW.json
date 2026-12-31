@@ -86,7 +86,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "投訴"
+    "complaints": "投訴",
+    "ownerAddons": "附加項目目錄",
+    "ownerSpaceAddons": "場地附加項目"
   },
   "common": {
     "hours": "{count, plural, other {# 小時}}",
@@ -774,7 +776,8 @@
     "cancelledByCustomer": "客戶已取消",
     "tab-analytics": "資料分析",
     "tab-checkin": "掃碼簽到",
-    "tab-reviews": "評價"
+    "tab-reviews": "評價",
+    "tab-addons": "附加項目"
   },
   "admin": {
     "login": "管理員登入",
@@ -1128,7 +1131,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "登入已過期，請重新登入。"
+    "SESSION_EXPIRED": "登入已過期，請重新登入。",
+    "ADDON_UNAVAILABLE": "該場地不提供此附加項目。",
+    "ADDON_STOCK": "該時段庫存不足。",
+    "ADDON_LIMIT": "目錄已滿 100 項，請修改現有項目。"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1283,7 +1289,14 @@
     "billingName": "請填寫公司名稱",
     "billingLength": "名稱或地址過長",
     "billingTaxId": "統一編號無效",
-    "billingClosed": "已超過 7 天填寫期限"
+    "billingClosed": "已超過 7 天填寫期限",
+    "addonName": "名稱須為 2 至 120 個字元",
+    "addonDescription": "說明最多 500 個字元",
+    "addonChoice": "未知的選項",
+    "addonPrice": "價格無效",
+    "addonLinks": "場地項目清單無效",
+    "addonFreeSpace": "贈品僅限單一場地的優惠券",
+    "addonFreeMissing": "該場地未提供此贈品"
   },
   "onboarding": {
     "phone": "手機號",
@@ -1697,7 +1710,8 @@
     "penalty": "取消違約金",
     "penaltyIncluded": "含違約金 {amount}",
     "cancelled": "已取消",
-    "refundNote": "{count} 筆已取消，退款 {amount}。上方僅計入未退還的金額。"
+    "refundNote": "{count} 筆已取消，退款 {amount}。上方僅計入未退還的金額。",
+    "addons": "附加項目"
   },
   "reschedule": {
     "open": "改期",
@@ -2482,5 +2496,51 @@
     "share": "分享",
     "copied": "已複製",
     "even": "平均分攤"
+  },
+  "addons": {
+    "title": "附加項目",
+    "menuTitle": "附加項目",
+    "menuHint": "按需添加，隨訂單一起付款。",
+    "venue": "到場點單付款",
+    "unit-per_item": "每件",
+    "unit-per_hour": "每小時",
+    "unit-per_booking": "每單",
+    "less": "減少{name}",
+    "more": "增加{name}",
+    "freeItem": "贈送{name}",
+    "freeLabel": "贈品",
+    "noFree": "無",
+    "category-music_gear": "音樂器材",
+    "category-food_beverage": "餐飲",
+    "category-games_equipment": "遊戲與設備",
+    "category-other": "其他",
+    "catalogHint": "向租客提供的器材、餐飲或服務。關聯場地後才會顯示。",
+    "empty": "還沒有項目。",
+    "add": "新增項目",
+    "edit": "編輯項目",
+    "name": "項目名稱",
+    "description": "說明",
+    "category": "類別",
+    "type": "類型",
+    "type-rent": "出租",
+    "type-buy": "出售",
+    "unit": "計價單位",
+    "price": "價格",
+    "currency": "貨幣",
+    "image": "照片",
+    "payAtVenue": "到場付款：僅作菜單展示，不能在此下單",
+    "active": "啟用",
+    "inactive": "已停用",
+    "save": "儲存",
+    "saved": "已儲存",
+    "loading": "載入中…",
+    "spaceHint": "勾選本場地提供的項目，庫存留空表示不限。",
+    "spacePrice": "本場地價格",
+    "samePrice": "目錄價",
+    "stock": "庫存",
+    "unlimited": "不限",
+    "noCatalog": "還沒有本場地貨幣的項目。",
+    "openCatalog": "開啟目錄",
+    "manageOf": "管理{title}的附加項目"
   }
 }

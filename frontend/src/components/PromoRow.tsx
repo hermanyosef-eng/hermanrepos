@@ -10,6 +10,7 @@ import { PromoPeriod } from "./PromoPeriod";
 /** Kartu mendatar: gambar di sisi awal, isi di sampingnya. */
 function PromoCard({ promo }: { promo: Promo }) {
   const t = useTranslations("promo");
+  const freeItem = useTranslations("addons");
   const f = useFormat();
   const image = promo.image_url || promo.spaces[0]?.image_url;
   return (
@@ -19,7 +20,7 @@ function PromoCard({ promo }: { promo: Promo }) {
           <TicketPercent className="size-10" strokeWidth={1.5} aria-hidden />
           {/* URL media berasal dari provider (domain bebas), jadi tidak lewat optimizer next/image. */}
           {image && <img src={image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
-          <span className="absolute start-2 top-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink shadow-sm">{t("off", { percent: f.percent(promo.discount_percent) })}</span>
+          <span className="absolute start-2 top-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink shadow-sm">{[promo.discount_percent > 0 && t("off", { percent: f.percent(promo.discount_percent) }), promo.free_addon_name && freeItem("freeItem", { name: promo.free_addon_name })].filter(Boolean).join(" + ")}</span>
         </span>
         <span className="grid min-w-0 flex-1 content-between gap-2 p-4">
           <span className="grid gap-1">

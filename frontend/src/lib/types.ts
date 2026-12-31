@@ -260,6 +260,8 @@ export interface Price {
   voucher_code: string | null;
   /** Hanya terisi kalau membayar dengan kartu kredit. */
   card_fee_amount?: number;
+  addon_amount?: number;
+  addons?: AddonLine[];
   /** Pilihan metode bayar. Kosong berarti dipilih di halaman payment gateway. */
   methods?: PaymentMethod[];
 }
@@ -295,6 +297,8 @@ export interface Voucher extends VoucherRules {
   code: string;
   name: string;
   discount_percent: number;
+  free_addon_id?: string | null;
+  free_addon_name?: string;
   max_discount_amount: number | null;
   min_transaction: number;
   currency: Currency;
@@ -347,6 +351,8 @@ export interface Promo extends VoucherRules {
   code: string;
   name: string;
   discount_percent: number;
+  free_addon_id?: string | null;
+  free_addon_name?: string;
   max_discount_amount: number | null;
   min_transaction: number;
   currency: Currency;
@@ -377,6 +383,7 @@ export interface FinanceReport {
     currency: Currency;
     transactions: number;
     subtotal_amount: number;
+    addon_amount: number;
     platform_discount: number;
     owner_discount: number;
     admin_fee_amount: number;
@@ -397,6 +404,7 @@ export interface FinanceReport {
     currency: Currency;
     timezone: string;
     subtotal_amount: number;
+    addon_amount: number;
     platform_discount: number;
     owner_discount: number;
     admin_fee_amount: number;
@@ -435,6 +443,7 @@ export interface Settlement {
 export interface MyBooking extends Booking, BookingPolicy {
   /** Kode pintu dan petunjuk masuk; kosong kalau tidak ada atau belum boleh dilihat. */
   access_note?: string;
+  addons?: AddonLine[];
   billing?: { company_name: string; tax_id: string; address: string };
   /** Sudah lunas dan masih dalam 7 hari setelah sesi. */
   can_bill?: boolean;
@@ -915,3 +924,41 @@ export interface KtpData {
 export type KtpDetails = Partial<
   Record<"birth_place" | "birth_date" | "gender" | "rt_rw" | "village" | "district" | "city" | "province" | "marital_status" | "occupation", string>
 >;
+
+export type AddonCategory = "music_gear" | "food_beverage" | "games_equipment" | "other";
+export type AddonType = "rent" | "buy";
+export type AddonUnit = "per_item" | "per_hour" | "per_booking";
+
+/** Item katalog milik owner. */
+export interface Addon {
+  id: string;
+  name: string;
+  description: string;
+  category: AddonCategory;
+  addon_type: AddonType;
+  pricing_unit: AddonUnit;
+  currency: Currency;
+  base_price: number;
+  image_url: string;
+  /** Hanya daftar menu: tidak bisa dipesan lewat sistem. */
+  pay_at_venue: boolean;
+  is_active: boolean;
+}
+
+/** Item yang tersedia di satu space, dengan harga yang berlaku di sana. */
+export interface SpaceAddon extends Omit<Addon, "base_price" | "is_active"> {
+  price: number;
+}
+
+export interface AddonLink {
+  addon_id: string;
+  override_price: number | null;
+  stock_qty: number | null;
+}
+
+export interface AddonLine {
+  addon_id: string;
+  name: string;
+  quantity: number;
+  amount: number;
+}

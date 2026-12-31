@@ -86,7 +86,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "Beschwerden"
+    "complaints": "Beschwerden",
+    "ownerAddons": "Extras-Katalog",
+    "ownerSpaceAddons": "Extras im Space"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -774,7 +776,8 @@
     "cancelledByCustomer": "Vom Kunden storniert",
     "tab-analytics": "Analysen",
     "tab-checkin": "Check-in scannen",
-    "tab-reviews": "Bewertungen"
+    "tab-reviews": "Bewertungen",
+    "tab-addons": "Extras"
   },
   "admin": {
     "login": "Admin-Anmeldung",
@@ -1128,7 +1131,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "Sitzung beendet. Bitte neu anmelden."
+    "SESSION_EXPIRED": "Sitzung beendet. Bitte neu anmelden.",
+    "ADDON_UNAVAILABLE": "Dieses Extra gibt es hier nicht.",
+    "ADDON_STOCK": "Nicht genug Bestand für diese Zeit.",
+    "ADDON_LIMIT": "Schon 100 Einträge. Ändere einen vorhandenen."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1283,7 +1289,14 @@
     "billingName": "Firmenname erforderlich",
     "billingLength": "Name oder Adresse zu lang",
     "billingTaxId": "Ungültige Steuernummer",
-    "billingClosed": "Die 7-Tage-Frist ist vorbei"
+    "billingClosed": "Die 7-Tage-Frist ist vorbei",
+    "addonName": "Der Name muss 2 bis 120 Zeichen haben",
+    "addonDescription": "Die Beschreibung darf höchstens 500 Zeichen haben",
+    "addonChoice": "Unbekannte Auswahl",
+    "addonPrice": "Ungültiger Preis",
+    "addonLinks": "Ungültige Extras-Liste",
+    "addonFreeSpace": "Ein Gratisartikel braucht einen Gutschein für einen Space",
+    "addonFreeMissing": "Der Gratisartikel wird hier nicht angeboten"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1697,7 +1710,8 @@
     "penalty": "Stornogebühr",
     "penaltyIncluded": "Inklusive {amount} Stornogebühren",
     "cancelled": "Storniert",
-    "refundNote": "{count, plural, one {# stornierte Buchung} other {# stornierte Buchungen}}, {amount} erstattet. Oben zählt nur der einbehaltene Betrag."
+    "refundNote": "{count, plural, one {# stornierte Buchung} other {# stornierte Buchungen}}, {amount} erstattet. Oben zählt nur der einbehaltene Betrag.",
+    "addons": "Extras"
   },
   "reschedule": {
     "open": "Verschieben",
@@ -2482,5 +2496,51 @@
     "share": "Teilen",
     "copied": "Kopiert",
     "even": "Gleich teilen"
+  },
+  "addons": {
+    "title": "Extras",
+    "menuTitle": "Extras",
+    "menuHint": "Bei Bedarf wählen. Wird mit der Buchung bezahlt.",
+    "venue": "Vor Ort bestellen und bezahlen",
+    "unit-per_item": "pro Stück",
+    "unit-per_hour": "pro Stunde",
+    "unit-per_booking": "pro Buchung",
+    "less": "{name} verringern",
+    "more": "{name} hinzufügen",
+    "freeItem": "Gratis: {name}",
+    "freeLabel": "Gratisartikel",
+    "noFree": "Keiner",
+    "category-music_gear": "Musikequipment",
+    "category-food_beverage": "Essen & Getränke",
+    "category-games_equipment": "Spiele & Ausstattung",
+    "category-other": "Sonstiges",
+    "catalogHint": "Geräte, Essen oder Services für Mieter. Mit einem Space verknüpfen, damit sie erscheinen.",
+    "empty": "Noch keine Einträge.",
+    "add": "Eintrag hinzufügen",
+    "edit": "Eintrag bearbeiten",
+    "name": "Name",
+    "description": "Beschreibung",
+    "category": "Kategorie",
+    "type": "Art",
+    "type-rent": "Zur Miete",
+    "type-buy": "Zum Kauf",
+    "unit": "Preiseinheit",
+    "price": "Preis",
+    "currency": "Währung",
+    "image": "Foto",
+    "payAtVenue": "Zahlung vor Ort: nur als Karte, nicht hier bestellbar",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "loading": "Wird geladen…",
+    "spaceHint": "Wähle die hier verfügbaren Extras. Leerer Bestand heißt unbegrenzt.",
+    "spacePrice": "Preis hier",
+    "samePrice": "Katalogpreis",
+    "stock": "Bestand",
+    "unlimited": "Unbegrenzt",
+    "noCatalog": "Noch keine Einträge in dieser Währung.",
+    "openCatalog": "Katalog öffnen",
+    "manageOf": "Extras von {title} verwalten"
   }
 }

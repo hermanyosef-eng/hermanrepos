@@ -88,7 +88,7 @@ func confirmed(id string, start time.Time) models.Booking {
 	b := models.Booking{ID: id, SpaceID: spaceID, RoomID: spaceID, SpaceTitle: "Ruang", RenterID: "customer", OwnerID: "owner", StartTime: start, EndTime: start.Add(2 * time.Hour),
 		DurationHours: 2, Currency: "IDR", Timezone: "Asia/Jakarta", Status: models.StatusConfirmed, InvoiceNumber: &invoice,
 		Policy: models.Policy{RescheduleDeadlineDays: 1, CancelFreeDaysBefore: 3, LateCancelPenaltyPercent: 5000},
-		Price:  models.Calculate(200_000, models.Fees{Admin: 5000, Tax: 1100}, 2500, nil)}
+		Price:  models.Calculate(200_000, 0, models.Fees{Admin: 5000, Tax: 1100}, 2500, nil)}
 	b.TotalPrice = b.TotalPaidAmount
 	return b
 }
