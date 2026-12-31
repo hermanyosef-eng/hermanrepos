@@ -10,6 +10,8 @@ type ErrorKey = keyof typeof en.errors;
  * tests/i18n.test.tsx mencocokkannya dengan teks di services/, jadi kalimat yang berubah di Go ketahuan di sana.
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
+  orderClosed: "Pesanan hanya bisa dibuat untuk booking lunas, paling lambat 30 menit sebelum sesi berakhir",
+  chargeMethod: "Booking yang dibayar dengan kartu hanya bisa ditambah dengan kartu, dan sebaliknya",
   addonName: "Nama item harus 2 sampai 120 karakter",
   addonDescription: "Deskripsi item maksimal 500 karakter",
   addonChoice: "Pilihan item tidak dikenal",

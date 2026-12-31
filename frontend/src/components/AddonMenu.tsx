@@ -6,7 +6,7 @@ import { useFormat } from "@/lib/format";
 import type { useBooking } from "@/lib/useBooking";
 
 /** Daftar item space. Yang dibayar lewat sistem bisa dipilih jumlahnya; yang bayar di lokasi hanya ditampilkan. */
-export function AddonMenu({ booking }: { booking: ReturnType<typeof useBooking> }) {
+export function AddonMenu({ booking, hint }: { booking: Pick<ReturnType<typeof useBooking>, "menu" | "quantities" | "setQuantity">; hint?: string }) {
   const t = useTranslations("addons");
   const f = useFormat();
   const { menu, quantities, setQuantity } = booking;
@@ -15,7 +15,7 @@ export function AddonMenu({ booking }: { booking: ReturnType<typeof useBooking> 
   return (
     <section aria-label={t("menuTitle")} className="grid gap-3 border-t border-zinc-900/10 pt-5 dark:border-white/10">
       <h2 className="text-lg font-semibold">{t("menuTitle")}</h2>
-      <p className="text-sm text-zinc-600 dark:text-zinc-300">{t("menuHint")}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-300">{hint ?? t("menuHint")}</p>
       <ul className="grid gap-3">
         {menu.map((a) => {
           const count = quantities[a.id] ?? 0;

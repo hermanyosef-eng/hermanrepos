@@ -493,3 +493,34 @@ ALTER TABLE vouchers DROP CONSTRAINT IF EXISTS vouchers_discount_percent_check;
 ALTER TABLE vouchers DROP CONSTRAINT IF EXISTS vouchers_benefit_check;
 ALTER TABLE vouchers ADD CONSTRAINT vouchers_benefit_check
     CHECK (discount_percent >= 0 AND discount_percent <= 100 AND (discount_percent > 0 OR free_addon_id IS NOT NULL));
+
+-- Tagihan tambahan sesudah booking lunas. Begitu dibayar, nilainya dilebur ke baris booking, jadi pencairan, komisi, denda,
+-- komplain, dan laporan ikut tanpa hitungan terpisah. REFUNDED: uang diterima lalu dikembalikan (ditolak owner atau terlambat).
+CREATE TABLE IF NOT EXISTS booking_charges (
+    id              uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id      uuid         NOT NULL REFERENCES bookings (id) ON DELETE CASCADE,
+    kind            varchar(16)  NOT NULL CHECK (kind IN ('ADDON', 'RESCHEDULE')),
+    lines           jsonb        NOT NULL DEFAULT '[]',
+    rent_amount     bigint       NOT NULL DEFAULT 0 CHECK (rent_amount >= 0),
+    addon_amount    bigint       NOT NULL DEFAULT 0 CHECK (addon_amount >= 0),
+    tax_amount      bigint       NOT NULL DEFAULT 0,
+    card_fee_amount bigint       NOT NULL DEFAULT 0,
+    total           bigint       NOT NULL CHECK (total > 0),
+    commission      bigint       NOT NULL DEFAULT 0,
+    owner_net       bigint       NOT NULL DEFAULT 0,
+    currency        text         NOT NULL,
+    payment_method  varchar(16)  NOT NULL DEFAULT '',
+    payment_ref_id  varchar(128),
+    payment_url     text,
+    status          varchar(16)  NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PAID', 'CANCELLED', 'REFUNDED')),
+    new_start       timestamptz,
+    new_end         timestamptz,
+    idempotency_key varchar(64),
+    served_at       timestamptz,
+    paid_at         timestamptz,
+    credited_at     timestamptz, -- refund sudah dikembalikan
+    voided_at       timestamptz, -- saldo yang batal sudah dipastikan
+    created_at      timestamptz  NOT NULL DEFAULT now(),
+    UNIQUE (booking_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS booking_charges_booking_idx ON booking_charges (booking_id, created_at);

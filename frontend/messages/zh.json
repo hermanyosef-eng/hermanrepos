@@ -1134,7 +1134,8 @@
     "SESSION_EXPIRED": "登录已过期，请重新登录。",
     "ADDON_UNAVAILABLE": "该场地不提供此附加项目。",
     "ADDON_STOCK": "该时段库存不足。",
-    "ADDON_LIMIT": "目录已满 100 项，请修改现有项目。"
+    "ADDON_LIMIT": "目录已满 100 项，请修改现有项目。",
+    "ORDER_CLOSED": "该订单无法再更改。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1296,7 +1297,9 @@
     "addonPrice": "价格无效",
     "addonLinks": "场地项目列表无效",
     "addonFreeSpace": "赠品仅限单一场地的优惠券",
-    "addonFreeMissing": "该场地未提供此赠品"
+    "addonFreeMissing": "该场地未提供此赠品",
+    "orderClosed": "仅限已付款订单，场次结束前 30 分钟截止",
+    "chargeMethod": "刷卡订单只能用卡追加，反之亦然"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2542,5 +2545,29 @@
     "noCatalog": "还没有本场地货币的项目。",
     "openCatalog": "打开目录",
     "manageOf": "管理{title}的附加项目"
+  },
+  "orders": {
+    "title": "加点项目",
+    "hint": "立即付款，场次结束前 30 分钟截止下单。",
+    "loading": "加载中…",
+    "nothing": "该场地暂无可点项目。",
+    "total": "合计 {amount}（含税 {tax}）",
+    "pay": "下单并付款",
+    "history": "历史订单",
+    "difference": "改期差价",
+    "continue": "继续付款",
+    "status-PENDING": "待付款",
+    "status-PAID": "已付款",
+    "status-CANCELLED": "已取消",
+    "status-REFUNDED": "已退款",
+    "served": "已提供",
+    "queue": "收到的订单",
+    "queueEmpty": "暂无加点订单。",
+    "serve": "标记已提供",
+    "reject": "拒绝并退款",
+    "rejectTitle": "拒绝订单？",
+    "rejectBody": "将取消 {items} 并向客户退还 {amount}。",
+    "keep": "返回",
+    "paid": "加点订单已支付"
   }
 }

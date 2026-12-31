@@ -208,26 +208,34 @@ func (r *Bookings) Reschedule(ctx context.Context, b models.Booking, start, end 
 		if err := lockRoom(ctx, tx, b.RoomID); err != nil {
 			return err
 		}
-		if err := lockActive(ctx, tx, b); err != nil {
+		if err := r.move(ctx, tx, b, start, end, buffer); err != nil {
 			return err
 		}
-		next := b
-		next.StartTime, next.EndTime = start, end
-		if err := r.clearSlot(ctx, tx, next, "", buffer); err != nil {
-			return err
-		}
-		if err := checkBlackout(ctx, tx, next, buffer); err != nil {
-			return err
-		}
-		if err := r.checkRentals(ctx, tx, b.ID, start, end); err != nil {
-			return err
-		}
-		out, err = scan(tx.QueryRow(ctx,
-			`UPDATE bookings b SET start_time = $2, end_time = $3, reschedule_requested_start = $2, reschedule_requested_end = $3,
-			   reschedule_count = reschedule_count + 1 WHERE id = $1 RETURNING `+columns, b.ID, start, end))
+		out, err = scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM bookings b WHERE id = $1`, b.ID))
 		return err
 	})
 	return out, overlap(err)
+}
+
+// move memindahkan jadwal di dalam transaksi yang sudah memegang antrean room.
+func (r *Bookings) move(ctx context.Context, tx pgx.Tx, b models.Booking, start, end time.Time, buffer time.Duration) error {
+	if err := lockActive(ctx, tx, b); err != nil {
+		return err
+	}
+	next := b
+	next.StartTime, next.EndTime = start, end
+	if err := r.clearSlot(ctx, tx, next, "", buffer); err != nil {
+		return err
+	}
+	if err := checkBlackout(ctx, tx, next, buffer); err != nil {
+		return err
+	}
+	if err := r.checkRentals(ctx, tx, b.ID, start, end); err != nil {
+		return err
+	}
+	_, err := tx.Exec(ctx, `UPDATE bookings SET start_time = $2, end_time = $3, reschedule_requested_start = $2, reschedule_requested_end = $3,
+		reschedule_count = reschedule_count + 1 WHERE id = $1`, b.ID, start, end)
+	return err
 }
 
 // lockActive mengunci booking dan memastikan ia masih lunas, belum mulai, jadwalnya sama dengan yang dibaca pemanggil, dan tidak sedang
@@ -326,7 +334,8 @@ func (r *Bookings) ApplyPayment(ctx context.Context, id, ref string, amount int6
 		return b, err == nil, err
 	}
 	b, err = scan(r.pool.QueryRow(ctx,
-		`SELECT `+columns+` FROM bookings b WHERE id = $1 AND payment_ref_id = $2 AND total_price = $3 AND currency = $4`, id, ref, amount, currency))
+		`SELECT `+columns+` FROM bookings b WHERE id = $1 AND payment_ref_id = $2 AND currency = $4
+		   AND total_price - COALESCE((SELECT sum(total) FROM booking_charges c WHERE c.booking_id = b.id AND c.status = 'PAID'), 0) = $3`, id, ref, amount, currency))
 	// Booking yang pernah lunas bisa sudah check-in, selesai, atau dibatalkan. Webhook lunas yang datang lagi bukan pembayaran baru.
 	if err == nil && b.Status != status && !(status == models.StatusConfirmed && b.PaidAt != nil) {
 		err = ErrState

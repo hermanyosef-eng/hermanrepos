@@ -343,6 +343,6 @@ Rincian dan aturan: [ROADMAP_ADDONS.md](ROADMAP_ADDONS.md). Rencana kerja: [road
   - **Selesai jika:** owner membuat item sekali lalu menautkannya ke beberapa space, dengan harga dan stok per space.
 - [x] **[ADD-02] Add-on saat checkout**
   - **Selesai jika:** dibayar sekaligus dengan booking, kena komisi dan dihitung ke pendapatan bulanan owner, tidak terpotong voucher, ikut kena denda saat batal terlambat, cair ke owner bersamaan dengan uang booking, dan owner bisa membuat voucher berhadiah item gratis.
-- [ ] **[ADD-03] Pesan add-on dari booking, termasuk saat check-in**
+- [x] **[ADD-03] Pesan add-on dari booking, termasuk saat check-in**
   - **Selesai jika:** customer bisa memesan dan membayar sampai 30 menit sebelum sesi berakhir, dan owner melihat antrean pesanan serta bisa menolaknya dengan refund.
 

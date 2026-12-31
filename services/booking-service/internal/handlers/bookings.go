@@ -51,6 +51,9 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g.GET("/:id/payment", customer, validID, middleware.PIN(cfg.JWTSecret), h.resumePayment)
 	g.GET("/:id/receipt", member, validID, h.receipt)
 	g.PUT("/:id/billing", customer, validID, h.setBilling)
+	g.GET("/:id/orders", customer, validID, h.charges)
+	g.POST("/:id/orders/calculate", customer, validID, h.quoteOrder)
+	g.POST("/:id/orders", customer, validID, middleware.PIN(cfg.JWTSecret), h.createOrder)
 	g.GET("/:id/calendar.ics", member, validID, h.calendar)
 	g.GET("/:id/checkin-qr", customer, validID, h.checkinQR)
 	g.POST("/:id/reschedule", customer, validID, h.reschedule)
@@ -63,6 +66,9 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner := r.Group("/api/v1/owner", middleware.Owner(cfg.JWTSecret))
 	owner.GET("/analytics", h.ownerAnalytics)
 	owner.GET("/blackouts", h.listBlackouts)
+	owner.GET("/orders", h.ownerOrders)
+	owner.POST("/orders/:id/serve", validID, h.serveOrder)
+	owner.POST("/orders/:id/reject", validID, h.rejectOrder)
 	owner.GET("/closure-bookings", h.closureBookings)
 	owner.GET("/access-notes", h.roomAccessNotes)
 	owner.PUT("/access-notes", h.setRoomAccessNote)
@@ -147,7 +153,10 @@ func failBooking(c *gin.Context, err error) {
 		return
 	}
 	var rule services.RuleError
+	var item models.VoucherError // juga stok dan ketersediaan item tambahan
 	switch {
+	case errors.As(err, &item):
+		response.Fail(c, http.StatusUnprocessableEntity, item.Code, item.Msg)
 	case errors.As(err, &rule):
 		response.Fail(c, http.StatusUnprocessableEntity, "BOOKING_RULE", rule.Msg)
 	case errors.Is(err, models.ErrTooSoon):

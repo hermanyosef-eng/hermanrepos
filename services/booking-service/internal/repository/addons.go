@@ -18,12 +18,20 @@ func lockAddons(ctx context.Context, tx pgx.Tx, spaceID string) error {
 
 // addonUsed: barang sewaan dihitung dari jadwal yang bertabrakan; barang habis pakai sejak stok terakhir diisi.
 // Booking batal dan tagihan yang sudah hangus tidak dihitung.
-func (r *Bookings) addonUsed(ctx context.Context, tx pgx.Tx, b models.Booking, l models.AddonLine, since time.Time) (n int, err error) {
-	err = tx.QueryRow(ctx, `SELECT COALESCE(sum(a.quantity), 0)::int FROM booking_addons a JOIN bookings o ON o.id = a.booking_id
-		WHERE o.space_id = $1 AND a.addon_id = $2 AND o.id::text <> $3
+//
+// except adalah booking yang tidak dihitung, karena barisnya sendiri sedang dipindah atau dibuat. Tagihan tambahan yang
+// belum dibayar tetapi belum hangus ikut menahan stok.
+func (r *Bookings) addonUsed(ctx context.Context, tx pgx.Tx, b models.Booking, l models.AddonLine, since time.Time, except string) (n int, err error) {
+	err = tx.QueryRow(ctx, `WITH taken AS (
+		SELECT a.booking_id, a.quantity FROM booking_addons a WHERE a.addon_id = $2
+		UNION ALL
+		SELECT c.booking_id, (x->>'quantity')::int FROM booking_charges c, jsonb_array_elements(c.lines) x
+		WHERE c.status = 'PENDING' AND c.created_at >= $4 AND x->>'addon_id' = $2::text)
+		SELECT COALESCE(sum(t.quantity), 0)::int FROM taken t JOIN bookings o ON o.id = t.booking_id
+		WHERE o.space_id = $1 AND o.id::text <> $3
 		  AND o.status <> 'CANCELLED' AND NOT (o.status = 'PENDING_PAYMENT' AND o.created_at < $4)
 		  AND CASE WHEN $5 = 'rent' THEN o.start_time < $7 AND o.end_time > $6 ELSE o.created_at >= $8 END`,
-		b.SpaceID, l.AddonID, b.ID, time.Now().Add(-r.hold), l.Type, b.StartTime, b.EndTime, since).Scan(&n)
+		b.SpaceID, l.AddonID, except, time.Now().Add(-r.hold), l.Type, b.StartTime, b.EndTime, since).Scan(&n)
 	return n, err
 }
 
@@ -37,7 +45,7 @@ func (r *Bookings) addAddons(ctx context.Context, tx pgx.Tx, b models.Booking, l
 	}
 	for _, l := range lines {
 		if l.StockQty != nil {
-			used, err := r.addonUsed(ctx, tx, b, l, l.StockSetAt)
+			used, err := r.addonUsed(ctx, tx, b, l, l.StockSetAt, b.ID)
 			if err != nil {
 				return err
 			}
@@ -73,7 +81,7 @@ func (r *Bookings) checkRentals(ctx context.Context, tx pgx.Tx, id string, start
 		return err
 	}
 	for _, l := range lines {
-		used, err := r.addonUsed(ctx, tx, b, l, time.Time{})
+		used, err := r.addonUsed(ctx, tx, b, l, time.Time{}, b.ID)
 		if err != nil {
 			return err
 		}

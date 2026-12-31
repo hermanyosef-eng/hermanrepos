@@ -1134,7 +1134,8 @@
     "SESSION_EXPIRED": "ログアウトしました。",
     "ADDON_UNAVAILABLE": "このアイテムはこのスペースでは利用できません。",
     "ADDON_STOCK": "この時間帯の在庫が足りません。",
-    "ADDON_LIMIT": "アイテムは100件までです。既存のものを編集してください。"
+    "ADDON_LIMIT": "アイテムは100件までです。既存のものを編集してください。",
+    "ORDER_CLOSED": "この注文は変更できません。"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1296,7 +1297,9 @@
     "addonPrice": "価格が正しくありません",
     "addonLinks": "アイテム一覧が正しくありません",
     "addonFreeSpace": "無料アイテムは1スペース用のクーポンのみです",
-    "addonFreeMissing": "無料アイテムはこのスペースにありません"
+    "addonFreeMissing": "無料アイテムはこのスペースにありません",
+    "orderClosed": "支払済みの予約のみ、終了30分前まで注文できます",
+    "chargeMethod": "カード払いの予約はカードで、それ以外はカード以外で追加します"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2542,5 +2545,29 @@
     "noCatalog": "このスペースの通貨のアイテムがまだありません。",
     "openCatalog": "一覧を開く",
     "manageOf": "{title}の追加アイテム"
+  },
+  "orders": {
+    "title": "追加注文",
+    "hint": "今すぐ支払います。終了30分前まで注文できます。",
+    "loading": "読み込み中…",
+    "nothing": "このスペースには注文できるアイテムがありません。",
+    "total": "合計 {amount}（税 {tax} 込み）",
+    "pay": "注文して支払う",
+    "history": "これまでの注文",
+    "difference": "日程変更の差額",
+    "continue": "支払いを続ける",
+    "status-PENDING": "未払い",
+    "status-PAID": "支払済み",
+    "status-CANCELLED": "キャンセル",
+    "status-REFUNDED": "返金済み",
+    "served": "提供済み",
+    "queue": "受けた注文",
+    "queueEmpty": "追加注文はまだありません。",
+    "serve": "提供済みにする",
+    "reject": "断って返金",
+    "rejectTitle": "注文を断りますか？",
+    "rejectBody": "{items}を取り消し、{amount}を返金します。",
+    "keep": "戻る",
+    "paid": "追加注文を支払いました"
   }
 }

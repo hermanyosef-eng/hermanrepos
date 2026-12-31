@@ -24,3 +24,17 @@ FROM mark, (VALUES
         ('zh-TW', 1, '可以另外點餐或租器材嗎？', '場地有提供就可以。預訂時在**附加項目**中選擇，隨訂單一起付款。優惠券只折抵場地費。臨期取消的違約金同樣適用於附加項目。標示**到場付款**的項目僅為菜單，請直接向場地點單付款。'),
         ('zh-TW', 2, '場地主如何販售附加項目？', '在後台開啟**附加項目**，建立項目後設定價格和庫存並關聯到場地。款項隨訂單款一起撥付，並計入佣金級距。到場付款的項目不經 LockinSpace 處理。')
 ) AS v (locale, n, question, answer);
+
+-- Pesan menyusul ditambahkan ke jawaban yang belum diubah admin.
+UPDATE faq_items f SET answer = f.answer || E'\n\n' || v.extra, updated_at = now() FROM (VALUES
+    ('id', 'Bisakah saya memesan makanan atau alat tambahan?', 'Sesudah membayar, kamu masih bisa memesan lewat **Booking saya** sampai 30 menit sebelum sesi berakhir. Pesanan yang tidak bisa dipenuhi dikembalikan penuh.'),
+    ('en', 'Can I order food or extra gear?', 'After paying you can still order from **My bookings** until 30 minutes before your session ends. Orders the host cannot fulfil are refunded in full.'),
+    ('ms', 'Bolehkah saya memesan makanan atau peralatan tambahan?', 'Selepas membayar, anda masih boleh memesan melalui tempahan anda hingga 30 minit sebelum sesi tamat. Pesanan yang tidak dapat dipenuhi dipulangkan penuh.'),
+    ('de', 'Kann ich Essen oder zusätzliches Equipment bestellen?', 'Auch nach dem Bezahlen kannst du unter deinen Buchungen bis 30 Minuten vor Ende bestellen. Nicht erfüllbare Bestellungen werden voll erstattet.'),
+    ('fr', 'Puis-je commander à manger ou du matériel en plus ?', 'Après paiement, vous pouvez encore commander depuis vos réservations jusqu’à 30 minutes avant la fin. Une commande impossible est remboursée intégralement.'),
+    ('ja', '食べ物や追加の機材は注文できますか？', '支払い後も、予約一覧から終了30分前まで注文できます。提供できない注文は全額返金されます。'),
+    ('ar', 'هل يمكنني طلب طعام أو معدات إضافية؟', 'بعد الدفع يمكنك الطلب من حجوزاتك حتى 30 دقيقة قبل نهاية الجلسة. الطلبات التي يتعذر تنفيذها تُرد كاملة.'),
+    ('zh', '可以另外点餐或租器材吗？', '付款后仍可在“我的预订”中加点，场次结束前 30 分钟截止。无法提供的订单全额退款。'),
+    ('zh-TW', '可以另外點餐或租器材嗎？', '付款後仍可在「我的預訂」中加點，場次結束前 30 分鐘截止。無法提供的訂單全額退款。')
+) AS v (locale, question, extra)
+WHERE f.locale = v.locale AND f.question = v.question AND f.updated_by IS NULL AND strpos(f.answer, v.extra) = 0;

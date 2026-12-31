@@ -17,6 +17,7 @@ import { BOOKING_BADGE } from "@/lib/status";
 import { canComplain } from "@/lib/complaints";
 import { BillingModal } from "./BillingModal";
 import { SplitBillModal } from "./SplitBillModal";
+import { OrderModal } from "./OrderModal";
 import type { MyBooking } from "@/lib/types";
 import { clock, useCountdown } from "@/lib/useCountdown";
 import { useDismiss } from "@/lib/useDismiss";
@@ -39,6 +40,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   const [open, setOpen] = useState(false);
   const [billing, setBilling] = useState(false);
   const [splitting, setSplitting] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useDismiss(open, menu, trigger, () => setOpen(false));
@@ -208,6 +210,11 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
                   </button>
                 </>
               )}
+              {b.can_order && (
+                <button type="button" className={quiet} onClick={() => setOrdering(true)}>
+                  {t("orders.title")}
+                </button>
+              )}
               {b.invoice_number && b.status !== "CANCELLED" && (
                 <button type="button" className={quiet} onClick={() => setSplitting(true)}>
                   {t("split.title")}
@@ -253,6 +260,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
         </p>
       )}
       <FormError error={file.error} />
+      {ordering && <OrderModal booking={b} onClose={() => setOrdering(false)} onPaid={() => onDone(t("orders.paid"))} />}
       {splitting && <SplitBillModal booking={b} onClose={() => setSplitting(false)} />}
       {billing && (
         <BillingModal

@@ -7,6 +7,7 @@ import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
+import { OrderQueue } from "./OrderQueue";
 import { toWebp } from "@/lib/toWebp";
 import type { Addon, Media, Space } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
@@ -31,6 +32,7 @@ export function Catalog() {
 
   return (
     <div className="grid grid-cols-1 gap-5">
+      <OrderQueue />
       <p className="max-w-prose text-zinc-600 dark:text-zinc-300">{t("catalogHint")}</p>
       <FormError error={error} />
       {!data && !error && <p role="status">{t("loading")}</p>}

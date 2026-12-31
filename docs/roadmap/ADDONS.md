@@ -1,6 +1,6 @@
 # Rencana kerja: Add-ons (ADD-01 sampai ADD-03)
 
-Aturan produk ada di [ROADMAP_ADDONS.md](../ROADMAP_ADDONS.md). Dokumen ini berisi langkah pengerjaannya di kode. **Status: ADD-01 dan ADD-02 selesai; ADD-03 belum.** Endpoint owner memakai awalan `/api/v1/provider/`, dan item pesanan disimpan di `booking_addons`. Item bayar di lokasi hanya daftar menu: tidak bisa dipesan dan tidak dicatat di booking.
+Aturan produk ada di [ROADMAP_ADDONS.md](../ROADMAP_ADDONS.md). Dokumen ini berisi langkah pengerjaannya di kode. **Status: ADD-01 sampai ADD-03 selesai.** Tagihan susulan ada di `booking_charges` dan dilebur ke booking saat lunas; dipakai juga untuk selisih harga (UPS-01). Endpoint owner memakai awalan `/api/v1/provider/`, dan item pesanan disimpan di `booking_addons`. Item bayar di lokasi hanya daftar menu: tidak bisa dipesan dan tidak dicatat di booking.
 
 ## ADD-01 Katalog owner
 Semua di `space-service`.

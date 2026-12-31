@@ -106,3 +106,34 @@ func TestAddon(t *testing.T) {
 	require.Len(t, free.Booking.Addons, 1)
 	assert.Zero(t, free.Booking.Addons[0].Amount)
 }
+
+// Pesanan susulan dibayar terpisah, dilebur ke booking, dan bisa ditolak owner dengan refund penuh.
+func TestPesananSusulan(t *testing.T) {
+	owner, customer, other := register(t, "PROVIDER"), register(t, "RENTER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	coffee := newAddon(t, owner, "Teh", "buy", "per_item", 10_000, false)
+	call(t, http.StatusOK, http.MethodPut, "/provider/spaces/"+s.ID+"/addons", owner.Token, map[string]any{"items": []map[string]any{{"addon_id": coffee, "stock_qty": 5}}})
+	id := confirmedBooking(t, customer, s, 9, 11)
+	order := map[string]any{"addons": []map[string]any{{"addon_id": coffee, "quantity": 3}}, "payment_method": "qris"}
+
+	call(t, http.StatusNotFound, http.MethodPost, "/bookings/"+id+"/orders", other.Token, order)
+	type charge struct {
+		ID, Status string
+		Total      int64
+		PaymentURL string `json:"payment_url"`
+	}
+	c := decode[charge](t, call(t, http.StatusCreated, http.MethodPost, "/bookings/"+id+"/orders", customer.Token, order))
+	assert.Equal(t, int64(33_300), c.Total) // 30.000 + PPN 11%, tanpa biaya admin kedua
+	// Stok yang sedang ditagih sudah tertahan.
+	assert.Equal(t, "ADDON_STOCK", call(t, 422, http.MethodPost, "/bookings/"+id+"/orders", customer.Token,
+		map[string]any{"addons": []map[string]any{{"addon_id": coffee, "quantity": 3}}}).code())
+	pay(t, c.PaymentURL, "success")
+	assert.Equal(t, paid(2)+33_300, mine(t, customer, id).Total)
+
+	queue := get[[]charge](t, "/owner/orders", owner.Token)
+	require.Len(t, queue, 1)
+	call(t, http.StatusOK, http.MethodPost, "/owner/orders/"+c.ID+"/reject", owner.Token, nil)
+	call(t, http.StatusConflict, http.MethodPost, "/owner/orders/"+c.ID+"/reject", owner.Token, nil)
+	assert.Equal(t, paid(2), mine(t, customer, id).Total)
+	assert.Equal(t, []money{{"IDR", 33_300}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
+}

@@ -444,6 +444,8 @@ export interface MyBooking extends Booking, BookingPolicy {
   /** Kode pintu dan petunjuk masuk; kosong kalau tidak ada atau belum boleh dilihat. */
   access_note?: string;
   addons?: AddonLine[];
+  payment_method?: string;
+  can_order?: boolean;
   billing?: { company_name: string; tax_id: string; address: string };
   /** Sudah lunas dan masih dalam 7 hari setelah sesi. */
   can_bill?: boolean;
@@ -961,4 +963,30 @@ export interface AddonLine {
   name: string;
   quantity: number;
   amount: number;
+}
+
+/** Tagihan tambahan sesudah booking lunas. */
+export interface Charge {
+  id: string;
+  booking_id: string;
+  kind: "ADDON" | "RESCHEDULE";
+  lines: AddonLine[];
+  addon_amount: number;
+  rent_amount: number;
+  tax_amount: number;
+  card_fee_amount: number;
+  total: number;
+  currency: Currency;
+  status: "PENDING" | "PAID" | "CANCELLED" | "REFUNDED";
+  payment_url?: string;
+  served_at: string | null;
+  created_at: string;
+}
+
+export interface OwnerOrder extends Charge {
+  space_title: string;
+  start_time: string;
+  end_time: string;
+  timezone: string;
+  invoice_number: string;
 }
