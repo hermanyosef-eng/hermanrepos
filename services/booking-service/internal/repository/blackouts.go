@@ -85,3 +85,16 @@ func (r *Bookings) DeleteBlackout(ctx context.Context, id string) error {
 	_, err := r.pool.Exec(ctx, `DELETE FROM room_blackouts WHERE id = $1`, id)
 	return err
 }
+
+// ClosureBookings: booking terbayar yang belum selesai dan memakai ruangan itu pada rentang tanggal setempat.
+func (r *Bookings) ClosureBookings(ctx context.Context, spaceID, room, from, until string) ([]models.BookedTime, error) {
+	rows, err := r.pool.Query(ctx, `SELECT id::text, start_time, end_time FROM bookings
+		WHERE space_id = $1 AND `+roomID+` = $2 AND status = 'CONFIRMED' AND end_time > now()
+		AND ($3 = '' OR ((end_time - interval '1 microsecond') AT TIME ZONE timezone)::date >= NULLIF($3, '')::date)
+		AND ($4 = '' OR (start_time AT TIME ZONE timezone)::date <= NULLIF($4, '')::date)
+		ORDER BY start_time LIMIT 200`, spaceID, room, from, until)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.BookedTime])
+}

@@ -11,7 +11,7 @@ Item ada di [BACKLOGS.MD](../BACKLOGS.MD). **Status: rencana, belum ada yang dik
 | 3 | UPS-01 Harga dinamis | Satu harga per jam per ruangan | Aturan harga, harga per slot, **bayar selisih** | Besar |
 | 4 | UPS-03 Waitlist | Notifikasi, email, pekerja berkala | Antrean dan pemicu | Sedang |
 | 5 | UPS-02 Paket jam dan tambah jam | Saldo dengan PIN, pencairan ke owner | Produk paket, saldo jam, perpanjang booking | Besar |
-| 6 | UPS-05 Patungan | Saldo, simulasi QRIS/VA/kartu | Tagihan ke teman, masuk ke saldo pemesan | Sedang |
+| 6 | UPS-05 Patungan | Total booking | Kalkulator split bill dan tombol bagikan | Kecil |
 | 7 | UPS-07 Kalender | Ekspor `.ics` per ruangan | Impor iCal, siap untuk sync Google | Sedang |
 | 8 | UPS-08 Kode pintu | Check-in QR dan PIN staf | Catatan akses dari owner di bukti booking | Kecil |
 
@@ -55,12 +55,12 @@ Berlaku untuk semua item: 9 bahasa, light dan dark, sesuai `docs/DESIGN.md`, uni
 - Bagian owner cair per sesi yang selesai (aturan 3 hari); sisa paket yang hangus cair saat kedaluwarsa, dipotong komisi.
 - **Tambah jam:** booking bisa diperpanjang kalau slot sesudahnya kosong, dibayar dengan jam paket atau harga normal. Di luar itu customer boleh berunding langsung dengan spaceowner, tanpa dicatat sistem.
 
-## UPS-05 Patungan (disederhanakan)
-- Pemesan **membayar penuh dulu**, jadi slot tidak perlu dikunci dan booking tidak bergantung pada teman.
-- Sesudah lunas, pemesan membagi tagihan dan membagikan link per orang.
-- Teman membayar lewat QRIS/VA/kartu (masuk ke saldo pemesan), atau transfer langsung di luar aplikasi lalu pemesan menandainya lunas.
-- Total tagihan tidak boleh melebihi nilai booking, supaya tidak jadi jalan menguangkan kartu kredit. Link memakai token acak.
-- Tidak ada batas waktu dan tidak ada refund otomatis; booking yang batal menutup link yang belum dibayar.
+## UPS-05 Patungan: kalkulator split bill
+Seperti fitur split bill di GoPay/ShopeePay.
+- Pemesan **membayar penuh dulu**; status booking tidak bergantung pada patungan.
+- Kalkulator: total booking dibagi rata ke jumlah orang, atau nominal per orang diubah sendiri, dengan sisa yang belum terbagi terlihat.
+- Hasilnya bisa disalin atau dibagikan sebagai teks. Pembayaran antar teman lewat transfer atau e-wallet masing-masing, di luar aplikasi.
+- Tidak ada link pembayaran, saldo, atau refund baru.
 
 ## UPS-07 Kalender
 - **Tahap ini, impor:** owner menempel alamat iCal rahasia kalendernya. Sistem menariknya tiap 15 menit dan menjadikannya blokir jadwal. Booking kita sudah bisa dilanggan lewat `.ics`.

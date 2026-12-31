@@ -10,6 +10,11 @@ type ErrorKey = keyof typeof en.errors;
  * tests/i18n.test.tsx mencocokkannya dengan teks di services/, jadi kalimat yang berubah di Go ketahuan di sana.
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
+  roomClosed: "Ruangan tidak menerima booking pada tanggal itu",
+  roomStatusUnknown: "Status ruangan tidak dikenal",
+  roomStatusNote: "Catatan status maksimal 300 karakter, tanpa nomor atau alamat kontak",
+  roomStatusDate: "Tanggal status harus berformat YYYY-MM-DD",
+  roomStatusRange: "Tanggal selesai tidak boleh sebelum tanggal mulai",
   voucherDays: "Hari berlaku tidak dikenal",
   voucherHours: "Jam berlaku harus diisi dari dan sampai, dengan jam selesai setelah jam mulai",
   voucherWindows: "Jadwal voucher maksimal 14 baris",

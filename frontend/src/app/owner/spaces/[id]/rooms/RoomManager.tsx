@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type ComponentProps, type FormEvent }
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
+import { RoomStatusNotice } from "@/components/RoomStatusNotice";
 import { draftOf, emptyRoom, roomBody, RoomFields } from "@/components/RoomFields";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
 import { categoryStyle } from "@/lib/categories";
@@ -18,6 +19,7 @@ import { useSubmit } from "@/lib/useSubmit";
 import { useOwner } from "../../../OwnerShell";
 import { Blackouts } from "./Blackouts";
 import { CalendarSync } from "./CalendarSync";
+import { RoomStatusForm } from "./RoomStatusForm";
 
 interface Data {
   space?: Space;
@@ -32,6 +34,7 @@ export function RoomManager({ id }: { id: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [editing, setEditing] = useState<Room | "new" | null>(null);
+  const [closing, setClosing] = useState<Room | null>(null);
   const { categories, error: categoriesError } = useCategories();
 
   const load = useCallback(async () => {
@@ -53,6 +56,7 @@ export function RoomManager({ id }: { id: string }) {
   const saved = (message: string) => {
     toast(message);
     setEditing(null);
+    setClosing(null);
     void load();
   };
   const space = data?.space;
@@ -76,9 +80,14 @@ export function RoomManager({ id }: { id: string }) {
           </div>
           <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
             {data.rooms.map((r) => (
-              <RoomCard key={r.id} room={r} space={space} onEdit={() => setEditing(r)} onSaved={saved} />
+              <RoomCard key={r.id} room={r} space={space} onEdit={() => setEditing(r)} onStatus={() => setClosing(r)} onSaved={saved} />
             ))}
           </ul>
+          {closing && (
+            <Modal title={`${t("roomStatus.status")}: ${closing.name}`} onClose={() => saved(t("roomStatus.saved", { name: closing.name }))}>
+              <RoomStatusForm room={closing} space={space} onSaved={saved} />
+            </Modal>
+          )}
           <Blackouts space={space} rooms={data.rooms.filter((r) => r.is_active)} />
           {editing && categories && (
             <Modal title={editing === "new" ? t("rooms.add") : t("common.editItem", { name: editing.name })} onClose={() => setEditing(null)}>
@@ -95,10 +104,11 @@ interface CardProps {
   room: Room;
   space: Space;
   onEdit: () => void;
+  onStatus: () => void;
   onSaved: (message: string) => void;
 }
 
-function RoomCard({ room: r, space, onEdit, onSaved }: CardProps) {
+function RoomCard({ room: r, space, onEdit, onStatus, onSaved }: CardProps) {
   const t = useTranslations();
   const f = useFormat();
   const categoryName = useCategoryName();
@@ -127,6 +137,7 @@ function RoomCard({ room: r, space, onEdit, onSaved }: CardProps) {
           {r.area_sqm !== null && <bdi className="whitespace-nowrap">{f.number(r.area_sqm)} m²</bdi>}
         </p>
       </div>
+      <RoomStatusNotice room={r} timeZone={space.timezone} />
       <FormError error={error} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-quiet" aria-label={t("common.editItem", { name: r.name })} onClick={onEdit}>
@@ -134,6 +145,9 @@ function RoomCard({ room: r, space, onEdit, onSaved }: CardProps) {
         </button>
         <button type="button" className="btn-quiet" disabled={busy} aria-label={t(r.is_active ? "rooms.deactivateItem" : "rooms.activateItem", { name: r.name })} onClick={toggle}>
           {t(r.is_active ? "rooms.deactivate" : "rooms.activate")}
+        </button>
+        <button type="button" className="btn-quiet" onClick={onStatus}>
+          {t("roomStatus.status")}
         </button>
         <CalendarSync room={r} />
       </div>

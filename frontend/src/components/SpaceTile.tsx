@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { categoryStyle } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
+import { closureOf } from "@/lib/closure";
 import type { Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
 import { Rating } from "./Rating";
@@ -25,6 +26,9 @@ export function SpaceTile({ space, title, small = false, className = "" }: Props
   const style = categoryStyle(space.category_slug);
   const price = t("common.perHour", { price: f.money(space.price_per_hour, space.currency) });
   const video = useRef<HTMLVideoElement>(null);
+  // Label hanya kalau semua ruangannya sedang ditutup.
+  const closures = (space.rooms ?? []).map((r) => closureOf(r, space.timezone));
+  const closed = closures.length > 0 && closures.every((c) => c?.now) ? closures[0] : undefined;
   const image = space.media.find((m) => m.media_type === "IMAGE");
   const tour = space.media.find((m) => m.media_type === "VIDEO");
 
@@ -63,6 +67,7 @@ export function SpaceTile({ space, title, small = false, className = "" }: Props
           className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:hidden"
         />
       )}
+      {closed && <span className="badge-shape absolute start-3 top-3 max-w-[60%] bg-amber-200 text-amber-950">{t(`roomStatus.${closed.status}`)}</span>}
       {/* Lebih pekat dari glass-pill biasa, supaya terbaca di atas foto terang maupun gelap. */}
       <span className="glass-pill absolute end-3 top-3 inline-flex bg-white/85 px-3 py-1 text-sm font-semibold backdrop-blur-md dark:bg-black/60">
         {space.review_count > 0 ? (

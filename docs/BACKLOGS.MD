@@ -289,13 +289,16 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [ ] **[UPS-01] Dynamic Pricing (Peak, Off-Peak & Last-Minute)**
   - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/spaces/[slug]`, `space-service`, `booking-service`
   - **Selesai jika:**
-    - Owner bisa mengatur harga berbeda berdasarkan hari (weekday/weekend) dan jam sibuk (*peak*) vs. jam sepi (*off-peak*), serta diskon otomatis *last-minute* (H-0/H-1).
-    - Kalkulasi harga di halaman detail space dan checkout selalu konsisten dengan validasi backend.
+    - Owner bisa mengatur harga per hari (weekday/weekend) dan jam (peak/off-peak), serta diskon last-minute (H-0/H-1).
+    - Hanya satu potongan per booking: voucher dan last-minute tidak ditumpuk, dipakai yang lebih besar.
+    - Reschedule ke jadwal lebih mahal wajib membayar selisih; ke yang lebih murah, selisih tidak dikembalikan.
+    - Harga di halaman detail dan checkout selalu sama dengan validasi backend.
 - [ ] **[UPS-02] Paket Membership / Credit Pack**
   - **Role:** Customer, Space Owner, Admin | **Area:** `/my-balance`, `/owner/spaces`, `booking-service`, `payment-mock-service`
   - **Selesai jika:**
-    - Customer bisa membeli paket bundel jam (mis. 10 jam/bulan dengan harga lebih hemat) untuk pemakaian rutin.
-    - Saldo kredit jam/sesi otomatis terpotong secara atomik saat checkout dan menampilkan masa berlaku paket di profil customer.
+    - Customer bisa membeli paket jam; jam terpotong atomik saat checkout, dan masa berlakunya terlihat.
+    - Yang sudah dibayar tidak dikembalikan: sisa jam hangus, ditulis jelas sebelum membeli.
+    - Booking bisa ditambah jam kalau slot sesudahnya kosong; di luar itu berunding langsung dengan spaceowner.
 
 ## P2 — Sedang (Loyalitas, B2B & Operasional Owner)
 - [ ] **[UPS-03] Waitlist & Notifikasi Slot Kosong (Wishlist Jadwal)**
@@ -310,10 +313,10 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [ ] **[UPS-05] Smart Split-Payment (Patungan Grup / EO)**
   - **Role:** Customer | **Area:** `/bookings/[id]/payment`, `booking-service`, `payment-mock-service`
   - **Selesai jika:**
-    - Pemesan membayar penuh, lalu bisa membagi tagihan lewat link ke teman.
-    - Teman membayar ke saldo pemesan, atau transfer di luar aplikasi lalu ditandai lunas. Status booking tidak bergantung pada patungan.
+    - Pemesan membayar penuh, lalu memakai kalkulator split bill (rata atau nominal per orang) seperti GoPay/ShopeePay.
+    - Rinciannya bisa disalin atau dibagikan; pembayaran antar teman terjadi di luar aplikasi.
 
-- [ ] **[UPS-06] Status Operasional Studio (Maintenance / Perbaikan)**
+- [x] **[UPS-06] Status Operasional Studio (Maintenance / Perbaikan)**
   - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/explore`, `/spaces/[slug]`, `space-service`
   - **Selesai jika:**
     - Owner bisa mengubah status studio/ruangan (mis. *Tersedia*, *Sedang Diperbaiki / Maintenance*, *Tutup Sementara*) beserta catatan alasan dan estimasi waktu selesai.

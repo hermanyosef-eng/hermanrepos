@@ -341,7 +341,8 @@
     "ownSpace": "Das ist dein eigener Raum, deshalb kannst du ihn nicht buchen.",
     "totalFor": "gesamt für {count, plural, one {# Stunde} other {# Stunden}}",
     "reasonPAST": "erst ab morgen buchbar",
-    "dateEarly": "{date}, erst ab morgen buchbar"
+    "dateEarly": "{date}, erst ab morgen buchbar",
+    "reasonUNAVAILABLE": "Raum gesperrt"
   },
   "bookings": {
     "title": "Meine Buchungen",
@@ -1272,7 +1273,12 @@
     "complaintAmount": "The amount must be above 0 and no more than the rent",
     "complaintFiles": "Photos must be JPG, PNG or WebP up to 5 MB; video MP4 or WebM up to 50 MB",
     "complaintNote": "Notes can be up to 1000 characters",
-    "complaintNoteRequired": "Write the reason for the decision in the note"
+    "complaintNoteRequired": "Write the reason for the decision in the note",
+    "roomClosed": "Der Raum ist an dem Tag gesperrt",
+    "roomStatusUnknown": "Unbekannter Raumstatus",
+    "roomStatusNote": "Grund max. 300 Zeichen, ohne Kontakte",
+    "roomStatusDate": "Ungültiges Datumsformat",
+    "roomStatusRange": "Enddatum liegt vor dem Start"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2422,5 +2428,21 @@
     "action-RESOLVED": "decided",
     "action-REJECTED": "rejected",
     "todo": "Complaints awaiting a decision"
+  },
+  "roomStatus": {
+    "AVAILABLE": "Verfügbar",
+    "MAINTENANCE": "In Wartung",
+    "CLOSED": "Vorübergehend zu",
+    "status": "Betriebsstatus",
+    "from": "ab {date}",
+    "until": "bis {date}",
+    "fromLabel": "Ab (leer = jetzt)",
+    "untilLabel": "Voraussichtliches Ende",
+    "note": "Grund",
+    "hint": "Bezahlte Buchungen werden nicht automatisch storniert.",
+    "save": "Status speichern",
+    "saved": "Status von {name} gespeichert",
+    "affected": "{count} bezahlte Buchungen in diesem Zeitraum. Kontaktiere die Mieter oder storniere im Buchungs-Tab.",
+    "done": "Verstanden"
   }
 }
