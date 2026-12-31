@@ -11,7 +11,7 @@ import (
 
 var ErrAddonLimit = errors.New("item katalog sudah terlalu banyak")
 
-const addonColumns = `id::text, name, description, category, addon_type, pricing_unit, currency, base_price, image_url, pay_at_venue, is_active`
+const addonColumns = `id::text, name, description, category, addon_type, pricing_unit, currency, base_price, image_url, pay_at_venue, is_active, stock_qty`
 
 func (r *Repo) addons(ctx context.Context, sql string, args ...any) ([]models.Addon, error) {
 	rows, err := r.pool.Query(ctx, sql, args...)
@@ -19,7 +19,7 @@ func (r *Repo) addons(ctx context.Context, sql string, args ...any) ([]models.Ad
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (a models.Addon, err error) {
-		err = row.Scan(&a.ID, &a.Name, &a.Description, &a.Category, &a.Type, &a.Unit, &a.Currency, &a.BasePrice, &a.ImageURL, &a.PayAtVenue, &a.IsActive)
+		err = row.Scan(&a.ID, &a.Name, &a.Description, &a.Category, &a.Type, &a.Unit, &a.Currency, &a.BasePrice, &a.ImageURL, &a.PayAtVenue, &a.IsActive, &a.StockQty)
 		return a, err
 	})
 }
@@ -30,12 +30,13 @@ func (r *Repo) Addons(ctx context.Context, ownerID string) ([]models.Addon, erro
 
 // SaveAddon membuat item baru kalau id kosong. Item tidak pernah dihapus, hanya dinonaktifkan.
 func (r *Repo) SaveAddon(ctx context.Context, ownerID, id string, in models.AddonInput) (models.Addon, error) {
-	args := []any{ownerID, in.Name, in.Description, in.Category, in.Type, in.Unit, in.Currency, in.BasePrice, in.ImageURL, in.PayAtVenue, in.IsActive}
-	sql := `INSERT INTO addons (owner_id, name, description, category, addon_type, pricing_unit, currency, base_price, image_url, pay_at_venue, is_active)
-		SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11 WHERE (SELECT count(*) FROM addons WHERE owner_id = $1) < 100 RETURNING ` + addonColumns
+	args := []any{ownerID, in.Name, in.Description, in.Category, in.Type, in.Unit, in.Currency, in.BasePrice, in.ImageURL, in.PayAtVenue, in.IsActive, in.StockQty}
+	sql := `INSERT INTO addons (owner_id, name, description, category, addon_type, pricing_unit, currency, base_price, image_url, pay_at_venue, is_active, stock_qty)
+		SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12 WHERE (SELECT count(*) FROM addons WHERE owner_id = $1) < 100 RETURNING ` + addonColumns
 	if id != "" {
 		sql = `UPDATE addons SET name = $2, description = $3, category = $4, addon_type = $5, pricing_unit = $6, currency = $7, base_price = $8,
-			image_url = $9, pay_at_venue = $10, is_active = $11, updated_at = now() WHERE owner_id = $1 AND id = $12 RETURNING ` + addonColumns
+			image_url = $9, pay_at_venue = $10, is_active = $11, stock_qty = $12, updated_at = now(),
+			stock_set_at = CASE WHEN stock_qty IS DISTINCT FROM $12 THEN now() ELSE stock_set_at END WHERE owner_id = $1 AND id = $13 RETURNING ` + addonColumns
 		args = append(args, id)
 	}
 	list, err := r.addons(ctx, sql, args...)
@@ -89,7 +90,8 @@ func (r *Repo) SetAddonLinks(ctx context.Context, ownerID, spaceID, currency str
 // SpaceAddons: item aktif yang tertaut ke space.
 func (r *Repo) SpaceAddons(ctx context.Context, spaceID string) ([]models.SpaceAddon, error) {
 	rows, err := r.pool.Query(ctx, `SELECT a.id::text, a.name, a.description, a.category, a.addon_type, a.pricing_unit, a.currency,
-		COALESCE(s.override_price, a.base_price), a.image_url, a.pay_at_venue, s.stock_qty, s.stock_set_at
+		COALESCE(s.override_price, a.base_price), a.image_url, a.pay_at_venue, COALESCE(s.stock_qty, a.stock_qty),
+		CASE WHEN s.stock_qty IS NULL THEN a.stock_set_at ELSE s.stock_set_at END
 		FROM space_addons s JOIN addons a ON a.id = s.addon_id WHERE s.space_id = $1 AND a.is_active ORDER BY a.category, a.name, a.id`, spaceID)
 	if err != nil {
 		return nil, err

@@ -63,7 +63,7 @@ func AddonLines(offered []SpaceAddon, choices []AddonChoice, currency string, ho
 	seen := map[string]bool{}
 	for _, c := range choices {
 		a, ok := orderable(offered, c.ID, currency)
-		if !ok || seen[c.ID] || c.Quantity < 1 || c.Quantity > maxAddonQty || a.Unit == "per_booking" && c.Quantity != 1 {
+		if !ok || seen[c.ID] || c.Quantity < 1 || c.Quantity > maxAddonQty {
 			return nil, ErrAddonUnavailable
 		}
 		seen[c.ID] = true

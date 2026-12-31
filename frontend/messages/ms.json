@@ -1383,7 +1383,8 @@
     "addonFreeSpace": "Item percuma hanya untuk baucar satu ruang",
     "addonFreeMissing": "Item percuma tidak ditawarkan di ruang ini",
     "orderClosed": "Pesanan perlukan tempahan berbayar dan ditutup 30 minit sebelum sesi tamat",
-    "chargeMethod": "Tempahan kad hanya boleh ditambah dengan kad, dan sebaliknya"
+    "chargeMethod": "Tempahan kad hanya boleh ditambah dengan kad, dan sebaliknya",
+    "addonQuantity": "Kuantiti barang tidak sah"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2699,7 +2700,10 @@
     "unlimited": "Tanpa had",
     "noCatalog": "Belum ada item dalam mata wang ruang ini.",
     "openCatalog": "Buka katalog",
-    "manageOf": "Urus tambahan {title}"
+    "manageOf": "Urus tambahan {title}",
+    "quantity": "Kuantiti tersedia",
+    "quantityHint": "Terpakai bagi setiap space. Kosongkan jika tiada had.",
+    "available": "Tersedia: {count}"
   },
   "orders": {
     "title": "Pesan tambahan",

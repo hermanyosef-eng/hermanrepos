@@ -941,6 +941,8 @@ export interface Addon {
   pricing_unit: AddonUnit;
   currency: Currency;
   base_price: number;
+  /** Jumlah barang; null berarti tanpa batas. Di daftar space, stok yang berlaku di sana. */
+  stock_qty?: number | null;
   image_url: string;
   /** Hanya daftar menu: tidak bisa dipesan lewat sistem. */
   pay_at_venue: boolean;

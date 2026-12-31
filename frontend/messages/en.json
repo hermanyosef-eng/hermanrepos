@@ -1383,7 +1383,8 @@
     "addonFreeSpace": "A free item needs a voucher for one space",
     "addonFreeMissing": "The free item is not offered in this space",
     "orderClosed": "Orders need a paid booking and close 30 minutes before the session ends",
-    "chargeMethod": "Card bookings can only be topped up by card, and others without card"
+    "chargeMethod": "Card bookings can only be topped up by card, and others without card",
+    "addonQuantity": "Invalid item quantity"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2699,7 +2700,10 @@
     "unlimited": "Unlimited",
     "noCatalog": "No items in this space’s currency yet.",
     "openCatalog": "Open catalogue",
-    "manageOf": "Manage add-ons of {title}"
+    "manageOf": "Manage add-ons of {title}",
+    "quantity": "Quantity available",
+    "quantityHint": "Applies to each space. Leave empty for no limit.",
+    "available": "Available: {count}"
   },
   "orders": {
     "title": "Order extras",

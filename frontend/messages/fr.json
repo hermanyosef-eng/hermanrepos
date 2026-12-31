@@ -1299,7 +1299,8 @@
     "addonFreeSpace": "Un article offert exige un bon pour un seul espace",
     "addonFreeMissing": "L’article offert n’est pas proposé ici",
     "orderClosed": "Réservation payée requise, jusqu’à 30 minutes avant la fin",
-    "chargeMethod": "Une réservation par carte se complète par carte, et inversement"
+    "chargeMethod": "Une réservation par carte se complète par carte, et inversement",
+    "addonQuantity": "Quantité d’article non valide"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2544,7 +2545,10 @@
     "unlimited": "Illimité",
     "noCatalog": "Aucun article dans cette devise.",
     "openCatalog": "Ouvrir le catalogue",
-    "manageOf": "Gérer les suppléments de {title}"
+    "manageOf": "Gérer les suppléments de {title}",
+    "quantity": "Quantité disponible",
+    "quantityHint": "S’applique à chaque espace. Laissez vide si illimité.",
+    "available": "Disponible : {count}"
   },
   "orders": {
     "title": "Commander des suppléments",

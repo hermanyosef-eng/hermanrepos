@@ -94,12 +94,10 @@ export function SpaceAddons({ id }: { id: string }) {
                         {t("spacePrice")}
                         <input type="number" min={0} className="glass-input min-w-0" placeholder={t("samePrice")} value={link.override_price ?? ""} onChange={(e) => change({ ...link, override_price: number(e.target.value) })} />
                       </label>
-                      {!a.pay_at_venue && (
-                        <label className="field">
-                          {t("stock")}
-                          <input type="number" min={0} className="glass-input min-w-0" placeholder={t("unlimited")} value={link.stock_qty ?? ""} onChange={(e) => change({ ...link, stock_qty: number(e.target.value) })} />
-                        </label>
-                      )}
+                      <label className="field">
+                        {t("stock")}
+                        <input type="number" min={0} className="glass-input min-w-0" placeholder={a.stock_qty == null ? t("unlimited") : String(a.stock_qty)} value={link.stock_qty ?? ""} onChange={(e) => change({ ...link, stock_qty: number(e.target.value) })} />
+                      </label>
                     </>
                   )}
                 </li>

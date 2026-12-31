@@ -479,3 +479,8 @@ CREATE TABLE IF NOT EXISTS space_addons (
 );
 CREATE OR REPLACE TRIGGER addons_history AFTER INSERT OR UPDATE OR DELETE ON addons
     FOR EACH ROW EXECUTE FUNCTION record_change('owner_id', 'name,base_price,pay_at_venue,is_active', '');
+
+-- Jumlah barang di katalog; dipakai di space yang tidak mengisi stok sendiri. NULL berarti tanpa batas.
+ALTER TABLE addons
+    ADD COLUMN IF NOT EXISTS stock_qty    int         CHECK (stock_qty >= 0),
+    ADD COLUMN IF NOT EXISTS stock_set_at timestamptz NOT NULL DEFAULT now();

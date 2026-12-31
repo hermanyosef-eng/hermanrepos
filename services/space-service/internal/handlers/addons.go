@@ -118,7 +118,9 @@ func (h *addonHandler) public(c *gin.Context) {
 	}
 	list, err := h.store.SpaceAddons(c, c.Param("id"))
 	for i := range list {
-		list[i].StockQty = nil
+		if !list[i].PayAtVenue { // jumlah hanya tampil di daftar menu bayar di lokasi
+			list[i].StockQty = nil
+		}
 	}
 	reply(c, http.StatusOK, "OK", list, err)
 }
