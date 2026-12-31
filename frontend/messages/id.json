@@ -1383,7 +1383,8 @@
     "addonFreeSpace": "Item gratis hanya untuk voucher satu space",
     "addonFreeMissing": "Item gratis tidak ditawarkan di space ini",
     "orderClosed": "Pesanan hanya bisa dibuat untuk booking lunas, paling lambat 30 menit sebelum sesi berakhir",
-    "chargeMethod": "Booking yang dibayar dengan kartu hanya bisa ditambah dengan kartu, dan sebaliknya"
+    "chargeMethod": "Booking yang dibayar dengan kartu hanya bisa ditambah dengan kartu, dan sebaliknya",
+    "addonQuantity": "Jumlah barang tidak valid"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2699,7 +2700,10 @@
     "unlimited": "Tanpa batas",
     "noCatalog": "Belum ada item dengan mata uang space ini.",
     "openCatalog": "Buka katalog",
-    "manageOf": "Kelola add-on {title}"
+    "manageOf": "Kelola add-on {title}",
+    "quantity": "Jumlah tersedia",
+    "quantityHint": "Berlaku per space. Kosongkan kalau tidak dibatasi.",
+    "available": "Tersedia: {count}"
   },
   "orders": {
     "title": "Pesan tambahan",

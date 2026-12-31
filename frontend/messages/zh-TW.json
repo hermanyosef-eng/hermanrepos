@@ -1299,7 +1299,8 @@
     "addonFreeSpace": "贈品僅限單一場地的優惠券",
     "addonFreeMissing": "該場地未提供此贈品",
     "orderClosed": "僅限已付款訂單，場次結束前 30 分鐘截止",
-    "chargeMethod": "刷卡訂單只能用卡追加，反之亦然"
+    "chargeMethod": "刷卡訂單只能用卡追加，反之亦然",
+    "addonQuantity": "物品數量無效"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2544,7 +2545,10 @@
     "unlimited": "不限",
     "noCatalog": "還沒有本場地貨幣的項目。",
     "openCatalog": "開啟目錄",
-    "manageOf": "管理{title}的附加項目"
+    "manageOf": "管理{title}的附加項目",
+    "quantity": "可用數量",
+    "quantityHint": "按每個空間計算，不限量請留空。",
+    "available": "可用：{count}"
   },
   "orders": {
     "title": "加點項目",

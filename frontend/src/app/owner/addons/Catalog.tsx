@@ -54,6 +54,7 @@ export function Catalog() {
                   <bdi className="font-semibold">{f.money(a.base_price, a.currency)}</bdi> {t(`unit-${a.pricing_unit}`)}
                 </p>
                 {a.pay_at_venue && <p className="text-sm font-semibold">{t("venue")}</p>}
+                {a.stock_qty != null && <p className="text-sm">{t("available", { count: a.stock_qty })}</p>}
                 {!a.is_active && <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">{t("inactive")}</p>}
                 <button type="button" className="btn-quiet w-fit" onClick={() => setEditing(a)} aria-label={`${t("edit")}: ${a.name}`}>
                   {t("edit")}
@@ -99,6 +100,7 @@ function AddonForm({ addon, currencies, onClose, onSaved }: { addon?: Addon; cur
       currency: form.get("currency"),
       base_price: Number(form.get("base_price")),
       image_url: image,
+      stock_qty: form.get("stock_qty") ? Number(form.get("stock_qty")) : null,
       pay_at_venue: form.get("pay_at_venue") === "on",
       is_active: form.get("is_active") === "on",
     });
@@ -137,6 +139,11 @@ function AddonForm({ addon, currencies, onClose, onSaved }: { addon?: Addon; cur
         <label className="field">
           {t("price")}
           <input name="base_price" type="number" defaultValue={addon?.base_price} required min={0} max={1_000_000_000} className="glass-input" />
+        </label>
+        <label className="field">
+          {t("quantity")}
+          <input name="stock_qty" type="number" defaultValue={addon?.stock_qty ?? ""} min={0} max={100_000} placeholder={t("unlimited")} className="glass-input" />
+          <span className="text-sm font-normal normal-case text-zinc-600 dark:text-zinc-300">{t("quantityHint")}</span>
         </label>
         <label className="field">
           {t("image")}

@@ -1299,7 +1299,8 @@
     "addonFreeSpace": "無料アイテムは1スペース用のクーポンのみです",
     "addonFreeMissing": "無料アイテムはこのスペースにありません",
     "orderClosed": "支払済みの予約のみ、終了30分前まで注文できます",
-    "chargeMethod": "カード払いの予約はカードで、それ以外はカード以外で追加します"
+    "chargeMethod": "カード払いの予約はカードで、それ以外はカード以外で追加します",
+    "addonQuantity": "在庫数が正しくありません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2544,7 +2545,10 @@
     "unlimited": "無制限",
     "noCatalog": "このスペースの通貨のアイテムがまだありません。",
     "openCatalog": "一覧を開く",
-    "manageOf": "{title}の追加アイテム"
+    "manageOf": "{title}の追加アイテム",
+    "quantity": "在庫数",
+    "quantityHint": "スペースごとに適用されます。無制限なら空欄にします。",
+    "available": "在庫：{count}"
   },
   "orders": {
     "title": "追加注文",

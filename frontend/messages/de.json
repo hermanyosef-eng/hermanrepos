@@ -1299,7 +1299,8 @@
     "addonFreeSpace": "Ein Gratisartikel braucht einen Gutschein für einen Space",
     "addonFreeMissing": "Der Gratisartikel wird hier nicht angeboten",
     "orderClosed": "Nur für bezahlte Buchungen, bis 30 Minuten vor Sitzungsende",
-    "chargeMethod": "Kartenbuchungen nur per Karte ergänzen, andere ohne Karte"
+    "chargeMethod": "Kartenbuchungen nur per Karte ergänzen, andere ohne Karte",
+    "addonQuantity": "Ungültige Menge"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2544,7 +2545,10 @@
     "unlimited": "Unbegrenzt",
     "noCatalog": "Noch keine Einträge in dieser Währung.",
     "openCatalog": "Katalog öffnen",
-    "manageOf": "Extras von {title} verwalten"
+    "manageOf": "Extras von {title} verwalten",
+    "quantity": "Verfügbare Menge",
+    "quantityHint": "Gilt je Space. Leer lassen, wenn unbegrenzt.",
+    "available": "Verfügbar: {count}"
   },
   "orders": {
     "title": "Extras bestellen",

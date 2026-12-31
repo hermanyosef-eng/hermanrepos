@@ -29,6 +29,7 @@ type AddonInput struct {
 	Currency    string `json:"currency"`
 	BasePrice   int64  `json:"base_price"`
 	ImageURL    string `json:"image_url"`
+	StockQty    *int   `json:"stock_qty"` // jumlah barang; nil berarti tanpa batas
 	// PayAtVenue: hanya ditampilkan seperti daftar menu. Tidak bisa dipesan lewat sistem dan tidak dicatat di booking.
 	PayAtVenue bool  `json:"pay_at_venue"`
 	IsActive   *bool `json:"is_active"`
@@ -59,6 +60,7 @@ func (in *AddonInput) Validate() []string {
 		slices.Contains(addonCurrencies, in.Currency), "Pilihan item tidak dikenal")
 	check(in.BasePrice >= 0 && in.BasePrice <= maxAddonPrice, "Harga item tidak valid")
 	check(in.ImageURL == "" || len(in.ImageURL) <= 500 && (strings.HasPrefix(in.ImageURL, "https://") || strings.HasPrefix(in.ImageURL, "http://")), "Alamat gambar tidak valid")
+	check(in.StockQty == nil || *in.StockQty >= 0 && *in.StockQty <= 100_000, "Jumlah barang tidak valid")
 	return errs
 }
 

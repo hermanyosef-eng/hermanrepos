@@ -137,3 +137,27 @@ func TestPesananSusulan(t *testing.T) {
 	assert.Equal(t, paid(2), mine(t, customer, id).Total)
 	assert.Equal(t, []money{{"IDR", 33_300}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
 }
+
+func TestJumlahItemKatalog(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0, map[string]any{})
+	snack := decode[struct{ ID string }](t, call(t, http.StatusCreated, http.MethodPost, "/provider/addons", owner.Token, map[string]any{
+		"name": "Snack box", "category": "food_beverage", "addon_type": "buy", "pricing_unit": "per_booking", "currency": "IDR", "base_price": 20_000, "stock_qty": 3,
+	})).ID
+	canteen := decode[struct{ ID string }](t, call(t, http.StatusCreated, http.MethodPost, "/provider/addons", owner.Token, map[string]any{
+		"name": "Es teh kantin", "category": "food_beverage", "addon_type": "buy", "pricing_unit": "per_item", "currency": "IDR", "base_price": 5_000, "stock_qty": 12, "pay_at_venue": true,
+	})).ID
+	call(t, http.StatusOK, http.MethodPut, "/provider/spaces/"+s.ID+"/addons", owner.Token, map[string]any{"items": []map[string]any{{"addon_id": snack}, {"addon_id": canteen}}})
+
+	menu := get[[]struct {
+		Stock *int `json:"stock_qty"`
+	}](t, "/spaces/"+s.ID+"/addons", "")
+	require.Len(t, menu, 2) // urut nama: Es teh kantin, Snack box
+	require.NotNil(t, menu[0].Stock, "jumlah item bayar di lokasi tampil, diambil dari katalog")
+	assert.Equal(t, 12, *menu[0].Stock)
+	assert.Nil(t, menu[1].Stock, "stok item yang dibayar lewat sistem tidak dibuka ke publik")
+
+	assert.Equal(t, "ADDON_STOCK", call(t, 422, http.MethodPost, "/bookings", customer.Token, withAddons(s, 9, 10, map[string]int{snack: 4})).code())
+	b := decode[addonBooking](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, withAddons(s, 9, 10, map[string]int{snack: 2})))
+	assert.Equal(t, int64(40_000), b.Booking.AddonAmount, "item per booking bisa lebih dari satu")
+}

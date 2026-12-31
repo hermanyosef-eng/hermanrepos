@@ -19,7 +19,7 @@ export function AddonMenu({ booking, hint }: { booking: Pick<ReturnType<typeof u
       <ul className="grid gap-3">
         {menu.map((a) => {
           const count = quantities[a.id] ?? 0;
-          const max = a.pricing_unit === "per_booking" ? 1 : 99;
+          const max = 99;
           return (
             <li key={a.id} className="flex flex-wrap items-center gap-3">
               <AddonImage url={a.image_url} category={a.category} className="size-14" />
@@ -30,6 +30,7 @@ export function AddonMenu({ booking, hint }: { booking: Pick<ReturnType<typeof u
                   <bdi>{f.money(a.price, a.currency)}</bdi> {t(`unit-${a.pricing_unit}`)}
                 </p>
                 {a.pay_at_venue && <p className="text-sm font-semibold">{t("venue")}</p>}
+                {a.stock_qty != null && <p className="text-sm text-zinc-600 dark:text-zinc-300">{t("available", { count: a.stock_qty })}</p>}
               </div>
               {!a.pay_at_venue && (
                 <div className="flex items-center gap-2">
