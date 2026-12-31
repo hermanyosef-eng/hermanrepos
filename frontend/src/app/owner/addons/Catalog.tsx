@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { AddonImage } from "@/components/AddonImage";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api } from "@/lib/api";
@@ -42,10 +43,7 @@ export function Catalog() {
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {data.items.map((a) => (
               <li key={a.id} className="glass-panel grid content-start gap-2 p-5">
-                {a.image_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.image_url} alt="" className="h-32 w-full rounded-2xl object-cover" />
-                )}
+                <AddonImage url={a.image_url} category={a.category} className="h-32 w-full" />
                 <p dir="auto" className="wrap-anywhere text-lg font-semibold">{a.name}</p>
                 <p className="text-sm text-zinc-600 dark:text-zinc-300">
                   {t(`category-${a.category}`)} · {t(`type-${a.addon_type}`)}
