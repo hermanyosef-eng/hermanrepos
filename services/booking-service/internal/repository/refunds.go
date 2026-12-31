@@ -37,10 +37,16 @@ func (r *Bookings) VoidedCandidates(ctx context.Context) ([]string, error) {
 		WHERE payment_method = 'balance' AND status = 'PENDING' AND created_at < now() - interval '2 minutes'`); err != nil {
 		return nil, err
 	}
+	if _, err := r.pool.Exec(ctx, `UPDATE package_purchases SET status = 'CANCELLED', idempotency_key = NULL
+		WHERE payment_method = 'balance' AND status = 'PENDING' AND created_at < now() - interval '2 minutes'`); err != nil {
+		return nil, err
+	}
 	rows, err := r.pool.Query(ctx, `(SELECT id::text FROM bookings
 		WHERE payment_method = 'balance' AND status = 'CANCELLED' AND paid_at IS NULL AND balance_voided_at IS NULL
 		ORDER BY created_at LIMIT 100)
 		UNION ALL (SELECT id::text FROM booking_charges
+		WHERE payment_method = 'balance' AND status = 'CANCELLED' AND paid_at IS NULL AND voided_at IS NULL ORDER BY created_at LIMIT 100)
+		UNION ALL (SELECT id::text FROM package_purchases
 		WHERE payment_method = 'balance' AND status = 'CANCELLED' AND paid_at IS NULL AND voided_at IS NULL ORDER BY created_at LIMIT 100)`)
 	if err != nil {
 		return nil, err
@@ -52,6 +58,9 @@ func (r *Bookings) MarkBalanceVoided(ctx context.Context, id string) error {
 	if _, err := r.pool.Exec(ctx, `UPDATE bookings SET balance_voided_at = now() WHERE id = $1`, id); err != nil {
 		return err
 	}
-	_, err := r.pool.Exec(ctx, `UPDATE booking_charges SET voided_at = now() WHERE id = $1`, id)
+	if _, err := r.pool.Exec(ctx, `UPDATE booking_charges SET voided_at = now() WHERE id = $1`, id); err != nil {
+		return err
+	}
+	_, err := r.pool.Exec(ctx, `UPDATE package_purchases SET voided_at = now() WHERE id = $1`, id)
 	return err
 }

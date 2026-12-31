@@ -47,10 +47,12 @@ const paidBookings = `WITH paid AS (` + paidRows + `AND b.owner_id = $1) `
 // saat booking dibuat, sama seperti analitik, laporan, dan saldo payout. Daftar transaksinya 200 yang terbaru, atau satu halaman.
 func (r *Bookings) Finance(ctx context.Context, ownerID string) (f models.Finance, err error) {
 	totals, err := r.pool.Query(ctx, paidBookings+`
-		SELECT currency, COALESCE(sum(owner_net_amount), 0)::bigint,
-		       COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'HELD'), 0)::bigint,
-		       COALESCE(sum(refund_amount), 0)::bigint
-		FROM paid GROUP BY currency ORDER BY currency <> 'IDR', currency`, ownerID)
+		SELECT currency, sum(net)::bigint, sum(held)::bigint, sum(refunded)::bigint FROM (
+			SELECT currency, COALESCE(sum(owner_net_amount), 0) AS net, COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'HELD'), 0) AS held,
+			       COALESCE(sum(refund_amount), 0) AS refunded FROM paid GROUP BY currency
+			UNION ALL
+			SELECT currency, sum(owner_net_forfeit), 0, 0 FROM package_purchases WHERE owner_id = $1::uuid AND status = 'CLOSED' GROUP BY currency
+		) x GROUP BY currency ORDER BY currency <> 'IDR', currency`, ownerID)
 	if err != nil {
 		return f, err
 	}

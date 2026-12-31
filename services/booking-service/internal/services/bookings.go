@@ -79,6 +79,7 @@ type Order struct {
 	Key             string // Idempotency-Key, boleh kosong
 	Method          string // metode bayar; kosong memakai pilihan bawaan
 	Addons          []models.AddonChoice
+	PackageID       string // ID pembelian paket; booking-nya dibayar dengan jam paket
 }
 
 // checked adalah Order yang sudah lolos aturan space, dan siap dihitung harganya.
@@ -144,6 +145,10 @@ func (s *Bookings) Calculate(ctx context.Context, o Order) (Quote, error) {
 	if err != nil {
 		return Quote{}, err
 	}
+	if o.PackageID != "" {
+		p, err := s.packagePrice(ctx, o, v)
+		return Quote{v.space.Currency, v.hours, p, []string{}}, err
+	}
 	p, err := s.repo.Quote(ctx, v.price)
 	return Quote{v.space.Currency, v.hours, p, s.methods()}, err
 }
@@ -165,6 +170,9 @@ func (s *Bookings) Create(ctx context.Context, renterID string, o Order) (Create
 	}
 	if !renter[renterID].IsActive {
 		return Created{}, ErrRenterInactive
+	}
+	if o.PackageID != "" {
+		return s.createFromPackage(ctx, renterID, o, v)
 	}
 	b, err := s.repo.Create(ctx, models.Booking{
 		SpaceID: space.ID, RoomID: room.ID, SpaceTitle: room.Title, RenterID: renterID, StartTime: o.Start, EndTime: o.End,

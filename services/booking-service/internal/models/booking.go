@@ -45,6 +45,9 @@ type Booking struct {
 	Price
 	Policy
 	PaymentMethod string `json:"payment_method"`
+	// PackageRent dan PackageTax adalah bagian yang dibayar dengan jam paket.
+	PackageRent int64 `json:"package_rent_amount"`
+	PackageTax  int64 `json:"package_tax_amount"`
 
 	IdempotencyKey string `json:"-"` // hanya diisi saat membuat booking
 	// Charge terisi di jawaban reschedule yang harus membayar selisih dulu; jadwalnya belum pindah.

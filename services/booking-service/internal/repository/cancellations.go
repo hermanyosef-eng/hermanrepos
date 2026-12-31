@@ -148,6 +148,12 @@ func closeBooking(ctx context.Context, tx pgx.Tx, cancellationID string, b model
 	if tag.RowsAffected() == 0 {
 		return ErrState
 	}
+	// Jam paket kembali. Kalau yang membatalkan bukan customer, jamnya ditandai supaya di-refund bila tidak sempat terpakai.
+	if _, err := tx.Exec(ctx, `UPDATE package_purchases p SET hours_used = p.hours_used - b.package_hours,
+		blocked_hours = p.blocked_hours + CASE WHEN c.requester_role = 'customer' THEN 0 ELSE b.package_hours END
+		FROM bookings b, booking_cancellations c WHERE b.id = $1 AND c.id = $2 AND p.id = b.package_id`, b.ID, cancellationID); err != nil {
+		return err
+	}
 	if s.RefundAmount == 0 {
 		_, err = tx.Exec(ctx, `UPDATE booking_cancellations SET refund_credited_at = now() WHERE id = $1`, cancellationID)
 	}

@@ -206,6 +206,11 @@ func (r *Bookings) ApplyCharge(ctx context.Context, id, ref string, amount int64
 						return err
 					}
 				}
+				if c.Kind == models.ChargeExtend {
+					if err := r.extend(ctx, sp, b, *c.NewEnd, buffer(b)); err != nil {
+						return err
+					}
+				}
 				return fold(ctx, sp, c, 1)
 			})
 			switch err = overlap(err); {

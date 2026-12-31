@@ -524,3 +524,91 @@ CREATE TABLE IF NOT EXISTS booking_charges (
     UNIQUE (booking_id, idempotency_key)
 );
 CREATE INDEX IF NOT EXISTS booking_charges_booking_idx ON booking_charges (booking_id, created_at);
+
+-- Paket jam per ruangan. Yang sudah dibeli menyimpan salinan syaratnya, jadi mengubah paket tidak mengubah pembelian lama.
+CREATE TABLE IF NOT EXISTS hour_packages (
+    id          uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id    uuid         NOT NULL,
+    space_id    uuid         NOT NULL,
+    room_id     uuid         NOT NULL,
+    title       text         NOT NULL,
+    name        varchar(120) NOT NULL,
+    hours       int          NOT NULL CHECK (hours BETWEEN 2 AND 500),
+    price       bigint       NOT NULL CHECK (price >= hours),
+    currency    text         NOT NULL,
+    valid_days  int          NOT NULL CHECK (valid_days BETWEEN 1 AND 730),
+    days        jsonb        NOT NULL DEFAULT '[0,1,2,3,4,5,6]',
+    from_hour   int          NOT NULL DEFAULT 0,
+    to_hour     int          NOT NULL DEFAULT 24,
+    is_active   boolean      NOT NULL DEFAULT true,
+    created_at  timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS hour_packages_space_idx ON hour_packages (space_id);
+
+-- Pembelian paket. blocked_hours: jam yang kembali karena booking dibatalkan owner atau admin; kalau tidak terpakai, di-refund.
+CREATE TABLE IF NOT EXISTS package_purchases (
+    id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    package_id      uuid        NOT NULL REFERENCES hour_packages (id),
+    renter_id       uuid        NOT NULL,
+    owner_id        uuid        NOT NULL,
+    space_id        uuid        NOT NULL,
+    room_id         uuid        NOT NULL,
+    title           text        NOT NULL,
+    name            text        NOT NULL,
+    hours_total     int         NOT NULL,
+    hours_used      int         NOT NULL DEFAULT 0 CHECK (hours_used BETWEEN 0 AND hours_total),
+    blocked_hours   int         NOT NULL DEFAULT 0,
+    price           bigint      NOT NULL,
+    admin_fee       bigint      NOT NULL,
+    tax_rate        numeric     NOT NULL,
+    tax_amount      bigint      NOT NULL,
+    card_fee        bigint      NOT NULL DEFAULT 0,
+    total           bigint      NOT NULL CHECK (total > 0),
+    commission_rate numeric     NOT NULL,
+    currency        text        NOT NULL,
+    valid_days      int         NOT NULL,
+    days            jsonb       NOT NULL,
+    from_hour       int         NOT NULL,
+    to_hour         int         NOT NULL,
+    payment_method  text        NOT NULL DEFAULT '',
+    payment_ref_id  text,
+    payment_url     text        NOT NULL DEFAULT '',
+    status          text        NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'ACTIVE', 'CLOSED', 'CANCELLED', 'REFUNDED')),
+    expires_at      timestamptz,
+    paid_at         timestamptz,
+    closed_at       timestamptz,
+    owner_net_forfeit  bigint   NOT NULL DEFAULT 0, -- bagian owner dari sisa jam yang hangus
+    refund_amount      bigint   NOT NULL DEFAULT 0,
+    refund_credited_at timestamptz,
+    voided_at          timestamptz,
+    idempotency_key text,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (renter_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS package_purchases_renter_idx ON package_purchases (renter_id, created_at DESC);
+
+-- package_rent dan package_tax: bagian booking yang dibayar dengan jam paket; tidak pernah dikembalikan sebagai uang.
+ALTER TABLE bookings
+    ADD COLUMN IF NOT EXISTS package_id   uuid REFERENCES package_purchases (id),
+    ADD COLUMN IF NOT EXISTS package_rent bigint NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS package_tax  bigint NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS package_hours int   NOT NULL DEFAULT 0;
+
+-- Tagihan susulan juga dipakai untuk tambah jam.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'booking_charges'::regclass AND conname = 'booking_charges_kind_check'
+                   AND pg_get_constraintdef(oid) LIKE '%EXTEND%') THEN
+        ALTER TABLE booking_charges DROP CONSTRAINT IF EXISTS booking_charges_kind_check;
+        ALTER TABLE booking_charges ADD CONSTRAINT booking_charges_kind_check CHECK (kind IN ('ADDON', 'RESCHEDULE', 'EXTEND'));
+    END IF;
+END $$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'bookings'::regclass AND conname = 'bookings_payment_method_check'
+                   AND pg_get_constraintdef(oid) LIKE '%package%') THEN
+        ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_payment_method_check;
+        ALTER TABLE bookings ADD CONSTRAINT bookings_payment_method_check CHECK (payment_method IN ('', 'qris', 'va', 'card', 'balance', 'package'));
+    END IF;
+END $$;

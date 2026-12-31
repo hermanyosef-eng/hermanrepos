@@ -72,6 +72,16 @@ func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start ti
 	if err := room.CheckOpen(start, end); err != nil {
 		return b, RuleError{err.Error()}
 	}
+	// Booking yang memakai jam paket hanya boleh pindah ke jadwal yang diizinkan paketnya, sebelum paketnya habis.
+	if b.PaymentMethod == models.MethodPackage {
+		p, err := s.repo.BookingPurchase(ctx, b.ID)
+		if err != nil {
+			return b, err
+		}
+		if !p.ExpiresAt.After(start) || !p.Allows(start, end, loc) {
+			return b, models.ErrPackageHours
+		}
+	}
 	// Syarat voucher tetap berlaku di jadwal baru, supaya diskon hari kerja tidak bisa dipindah ke akhir pekan.
 	if b.VoucherCode != nil {
 		v, err := s.repo.VoucherByCode(ctx, *b.VoucherCode)
@@ -86,7 +96,7 @@ func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start ti
 	}
 	// Jadwal yang lebih mahal membayar selisihnya dulu; yang lebih murah tidak mendapat pengembalian.
 	newRent := room.Rent(start, end, loc)
-	if diff := min(newRent-room.Rent(b.StartTime, b.EndTime, loc), newRent-b.SubtotalAmount); diff > 0 {
+	if diff := min(newRent-room.Rent(b.StartTime, b.EndTime, loc), newRent-b.SubtotalAmount); diff > 0 && b.PaymentMethod != models.MethodPackage {
 		return s.chargeReschedule(ctx, b, room, start, end, diff)
 	}
 	open, _, err := s.pendingReschedule(ctx, b.ID)

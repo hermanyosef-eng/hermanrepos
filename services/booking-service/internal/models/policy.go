@@ -87,6 +87,8 @@ func (b Booking) Settle(now time.Time) (Settlement, error) {
 	if err != nil {
 		return Settlement{}, err
 	}
+	// Sewa yang dibayar dengan jam paket kembali sebagai jam, bukan uang, dan tidak didenda.
+	b.SubtotalAmount, b.TaxAmount = b.SubtotalAmount-b.PackageRent, b.TaxAmount-b.PackageTax
 	s := Settlement{DaysBefore: days, IsLate: days < b.CancelFreeDaysBefore, AdminFeeAmount: b.AdminFeeAmount + b.CardFeeAmount, TaxAmount: b.TaxAmount}
 	rent := b.SubtotalAmount - b.DiscountAmount + b.AddonAmount
 	if s.IsLate {
@@ -98,4 +100,4 @@ func (b Booking) Settle(now time.Time) (Settlement, error) {
 
 // AgreedRefund adalah refund untuk pembatalan yang disetujui kedua pihak atau diputuskan admin: tanpa denda, dan hanya
 // biaya admin yang tidak kembali.
-func (b Booking) AgreedRefund() int64 { return b.TotalPrice - b.AdminFeeAmount - b.CardFeeAmount }
+func (b Booking) AgreedRefund() int64 { return b.TotalPrice - b.AdminFeeAmount - b.CardFeeAmount - b.PackageRent - b.PackageTax }

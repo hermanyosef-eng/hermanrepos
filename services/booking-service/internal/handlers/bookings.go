@@ -54,6 +54,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g.GET("/:id/orders", customer, validID, h.charges)
 	g.POST("/:id/orders/calculate", customer, validID, h.quoteOrder)
 	g.POST("/:id/orders", customer, validID, middleware.PIN(cfg.JWTSecret), h.createOrder)
+	g.POST("/:id/extend", customer, validID, middleware.PIN(cfg.JWTSecret), h.extend)
 	g.GET("/:id/calendar.ics", member, validID, h.calendar)
 	g.GET("/:id/checkin-qr", customer, validID, h.checkinQR)
 	g.POST("/:id/reschedule", customer, validID, h.reschedule)
@@ -63,10 +64,18 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	r.GET("/api/v1/rooms/:id/calendar.ics", validID, h.roomFeed)
 	r.POST("/api/v1/cancellations/:id/respond", member, validID, h.respondCancel)
 
+	packages := r.Group("/api/v1/packages")
+	packages.GET("/space/:id", validID, h.spacePackages)
+	packages.GET("/mine", customer, h.purchases)
+	packages.GET("/:id/quote", customer, validID, h.quotePackage)
+	packages.POST("/:id/buy", customer, validID, middleware.PIN(cfg.JWTSecret), h.buyPackage)
 	owner := r.Group("/api/v1/owner", middleware.Owner(cfg.JWTSecret))
 	owner.GET("/analytics", h.ownerAnalytics)
 	owner.GET("/blackouts", h.listBlackouts)
 	owner.GET("/orders", h.ownerOrders)
+	owner.GET("/packages", h.ownerPackages)
+	owner.POST("/packages", h.createPackage)
+	owner.PATCH("/packages/:id", validID, h.setPackage)
 	owner.POST("/orders/:id/serve", validID, h.serveOrder)
 	owner.POST("/orders/:id/reject", validID, h.rejectOrder)
 	owner.GET("/closure-bookings", h.closureBookings)
@@ -106,6 +115,7 @@ func order(c *gin.Context) (services.Order, bool) {
 		EndTime     time.Time `json:"end_time"`
 		VoucherCode string    `json:"voucher_code" binding:"max=64"`
 		Method      string    `json:"payment_method" binding:"max=16"`
+		PackageID   string    `json:"package_id" binding:"max=36"` // pembelian paket jam
 
 		Addons []models.AddonChoice `json:"addons" binding:"max=50,dive"`
 	}
@@ -113,7 +123,7 @@ func order(c *gin.Context) (services.Order, bool) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "space_id, start_time, dan end_time (RFC 3339) wajib diisi")
 		return services.Order{}, false
 	}
-	return services.Order{SpaceID: in.SpaceID, RoomID: in.RoomID, Start: in.StartTime, End: in.EndTime, VoucherCode: in.VoucherCode, Method: in.Method, Addons: in.Addons}, true
+	return services.Order{SpaceID: in.SpaceID, RoomID: in.RoomID, Start: in.StartTime, End: in.EndTime, VoucherCode: in.VoucherCode, Method: in.Method, Addons: in.Addons, PackageID: in.PackageID}, true
 }
 
 func (h *Handler) create(c *gin.Context) {
