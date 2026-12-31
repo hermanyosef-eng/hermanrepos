@@ -2620,5 +2620,22 @@
     "address": "Alamat syarikat",
     "save": "Simpan",
     "saved": "Butiran syarikat disimpan"
+  },
+  "split": {
+    "title": "Kongsi bil",
+    "hint": "Kira bahagian setiap orang dan kongsi. Bayar melalui pindahan atau e-dompet.",
+    "total": "Jumlah",
+    "people": "{count} orang",
+    "fewer": "Kurangkan orang",
+    "more": "Tambah orang",
+    "person": "Orang {number}",
+    "nameOf": "Nama orang {number}",
+    "amountOf": "Bahagian {name}",
+    "balanced": "Sudah cukup",
+    "left": "Belum dibahagi {amount}",
+    "over": "Lebih {amount}",
+    "share": "Kongsi",
+    "copied": "Disalin",
+    "even": "Bahagi sama"
   }
 }
