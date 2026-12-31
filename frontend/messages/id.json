@@ -92,7 +92,8 @@
     "adminTalents": "Talent",
     "complaints": "Komplain",
     "ownerAddons": "Katalog add-on",
-    "ownerSpaceAddons": "Add-on space"
+    "ownerSpaceAddons": "Add-on space",
+    "adminTax": "Saldo pajak"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -1218,7 +1219,9 @@
     "ADDON_STOCK": "Stok item tidak cukup untuk jadwal ini.",
     "ADDON_LIMIT": "Item katalog sudah 100. Ubah yang sudah ada.",
     "ORDER_CLOSED": "Pesanan ini tidak bisa diubah lagi.",
-    "PACKAGE_HOURS": "Jam paket tidak cukup atau paketnya tidak berlaku untuk jadwal ini"
+    "PACKAGE_HOURS": "Jam paket tidak cukup atau paketnya tidak berlaku untuk jadwal ini",
+    "TAX_AMOUNT": "Jumlah setoran melebihi pajak yang belum disetor",
+    "TAX_REFERENCE": "Nomor bukti ini sudah dicatat"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1389,7 +1392,8 @@
     "priceRules": "Aturan harga tidak valid",
     "packageInvalid": "Paket jam tidak valid",
     "packageCombine": "Jam paket tidak digabung dengan voucher atau item tambahan",
-    "extendHours": "Jumlah jam tambahan tidak valid"
+    "extendHours": "Jumlah jam tambahan tidak valid",
+    "taxRemittance": "Data setoran pajak tidak valid"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2803,5 +2807,24 @@
     "extendHint": "Jam tambahan menyambung dari {time}, kalau slotnya masih kosong.",
     "extendSubmit": "Tambah & bayar",
     "extended": "Jam booking sudah ditambah"
+  },
+  "tax": {
+    "intro": "Pajak yang dipungut adalah titipan untuk disetor ke pemerintah, terpisah dari komisi dan bagian owner.",
+    "outstanding": "Belum disetor",
+    "collected": "Terkumpul",
+    "returned": "Dikembalikan",
+    "remitted": "Disetor",
+    "periods": "Per masa pajak",
+    "downloadPeriod": "Unduh CSV {period}",
+    "record": "Catat setoran",
+    "currency": "Mata uang",
+    "period": "Masa pajak",
+    "amount": "Jumlah",
+    "paidOn": "Tanggal setor",
+    "reference": "Nomor bukti",
+    "save": "Simpan setoran",
+    "remittedOn": "Masa {period} · disetor {date}",
+    "void": "Batalkan",
+    "empty": "Belum ada pajak yang terkumpul."
   }
 }

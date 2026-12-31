@@ -92,7 +92,8 @@
     "adminTalents": "Talent",
     "complaints": "Complaints",
     "ownerAddons": "Add-on catalogue",
-    "ownerSpaceAddons": "Space add-ons"
+    "ownerSpaceAddons": "Space add-ons",
+    "adminTax": "Tax balance"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -1218,7 +1219,9 @@
     "ADDON_STOCK": "Not enough stock for this time.",
     "ADDON_LIMIT": "You have 100 items. Edit an existing one.",
     "ORDER_CLOSED": "This order can no longer be changed.",
-    "PACKAGE_HOURS": "Not enough package hours, or the package does not cover this time"
+    "PACKAGE_HOURS": "Not enough package hours, or the package does not cover this time",
+    "TAX_AMOUNT": "The amount is more than the tax still to be remitted",
+    "TAX_REFERENCE": "This receipt number is already recorded"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1389,7 +1392,8 @@
     "priceRules": "Invalid price rules",
     "packageInvalid": "Invalid hour package",
     "packageCombine": "Package hours cannot be combined with vouchers or extras",
-    "extendHours": "Invalid number of extra hours"
+    "extendHours": "Invalid number of extra hours",
+    "taxRemittance": "Invalid remittance details"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2803,5 +2807,24 @@
     "extendHint": "Extra hours continue from {time}, if the slot is still free.",
     "extendSubmit": "Add and pay",
     "extended": "Hours added to your booking"
+  },
+  "tax": {
+    "intro": "Collected tax is held for the government, separate from commission and owner earnings.",
+    "outstanding": "Not yet remitted",
+    "collected": "Collected",
+    "returned": "Returned",
+    "remitted": "Remitted",
+    "periods": "By tax period",
+    "downloadPeriod": "Download CSV {period}",
+    "record": "Record a remittance",
+    "currency": "Currency",
+    "period": "Tax period",
+    "amount": "Amount",
+    "paidOn": "Date paid",
+    "reference": "Receipt number",
+    "save": "Save remittance",
+    "remittedOn": "Period {period} · paid {date}",
+    "void": "Void",
+    "empty": "No tax collected yet."
   }
 }

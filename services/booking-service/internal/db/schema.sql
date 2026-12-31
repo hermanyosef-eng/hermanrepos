@@ -612,3 +612,22 @@ BEGIN
         ALTER TABLE bookings ADD CONSTRAINT bookings_payment_method_check CHECK (payment_method IN ('', 'qris', 'va', 'card', 'balance', 'package'));
     END IF;
 END $$;
+
+-- Kapan booking lunas dibatalkan; pajaknya keluar dari saldo pajak pada masa ini.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancelled_at timestamptz;
+UPDATE bookings b SET cancelled_at = c.updated_at FROM booking_cancellations c
+WHERE c.booking_id = b.id AND c.status = 'APPROVED' AND b.status = 'CANCELLED' AND b.cancelled_at IS NULL;
+
+-- Setoran pajak LockinSpace ke pemerintah. Catatan yang salah tidak dihapus, hanya dibatalkan.
+CREATE TABLE IF NOT EXISTS tax_remittances (
+    id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    currency   text        NOT NULL,
+    period     char(7)     NOT NULL,
+    amount     bigint      NOT NULL CHECK (amount > 0),
+    paid_on    date        NOT NULL,
+    reference  varchar(80) NOT NULL,
+    created_by uuid        NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    voided_at  timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS tax_remittances_reference_idx ON tax_remittances (currency, reference) WHERE voided_at IS NULL;

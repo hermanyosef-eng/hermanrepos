@@ -88,7 +88,8 @@
     "adminTalents": "Talent",
     "complaints": "苦情",
     "ownerAddons": "追加アイテム一覧",
-    "ownerSpaceAddons": "スペースの追加アイテム"
+    "ownerSpaceAddons": "スペースの追加アイテム",
+    "adminTax": "税金残高"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -1136,7 +1137,9 @@
     "ADDON_STOCK": "この時間帯の在庫が足りません。",
     "ADDON_LIMIT": "アイテムは100件までです。既存のものを編集してください。",
     "ORDER_CLOSED": "この注文は変更できません。",
-    "PACKAGE_HOURS": "パックの時間が足りないか、この日時には使えません"
+    "PACKAGE_HOURS": "パックの時間が足りないか、この日時には使えません",
+    "TAX_AMOUNT": "金額が未納付の税額を超えています",
+    "TAX_REFERENCE": "この証明番号は記録済みです"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1305,7 +1308,8 @@
     "priceRules": "料金ルールが正しくありません",
     "packageInvalid": "時間パックが正しくありません",
     "packageCombine": "パック時間はクーポンや追加アイテムと併用できません",
-    "extendHours": "延長時間が正しくありません"
+    "extendHours": "延長時間が正しくありません",
+    "taxRemittance": "納付データが正しくありません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2648,5 +2652,24 @@
     "extendHint": "延長は{time}から続きます（空いている場合）。",
     "extendSubmit": "延長して支払う",
     "extended": "予約時間を延長しました"
+  },
+  "tax": {
+    "intro": "預かった税金は政府へ納付するもので、手数料やオーナーの収益とは別管理です。",
+    "outstanding": "未納付",
+    "collected": "徴収",
+    "returned": "返金",
+    "remitted": "納付済み",
+    "periods": "課税期間別",
+    "downloadPeriod": "CSV {period}をダウンロード",
+    "record": "納付を記録",
+    "currency": "通貨",
+    "period": "課税期間",
+    "amount": "金額",
+    "paidOn": "納付日",
+    "reference": "証明番号",
+    "save": "納付を保存",
+    "remittedOn": "期間 {period} · 納付日 {date}",
+    "void": "取り消す",
+    "empty": "まだ税金はありません。"
   }
 }

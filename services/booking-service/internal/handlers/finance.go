@@ -29,6 +29,7 @@ func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	admin.GET("/commission-tiers", h.tiers)
 	admin.PUT("/commission-tiers", superadminOnly, h.saveTiers)
 	admin.GET("/reports/finance", h.report(true))
+	h.taxRoutes(admin)
 
 	owner := r.Group("/api/v1/owner", middleware.Owner(secret))
 	owner.GET("/vouchers/platform", h.platformVouchers)

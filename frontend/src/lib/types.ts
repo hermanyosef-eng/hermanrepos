@@ -1056,3 +1056,16 @@ export interface Purchase {
   expires_at: string | null;
   refund_amount: number;
 }
+
+export interface TaxTotals {
+  currency: Currency;
+  collected: number;
+  returned: number;
+  remitted: number;
+}
+
+export interface TaxLedger {
+  balances: (TaxTotals & { outstanding: number })[];
+  periods: (TaxTotals & { period: string })[];
+  remittances: { id: string; currency: Currency; period: string; amount: number; paid_on: string; reference: string }[];
+}

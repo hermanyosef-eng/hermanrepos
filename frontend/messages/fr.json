@@ -88,7 +88,8 @@
     "adminTalents": "Talent",
     "complaints": "Réclamations",
     "ownerAddons": "Catalogue des suppléments",
-    "ownerSpaceAddons": "Suppléments de l’espace"
+    "ownerSpaceAddons": "Suppléments de l’espace",
+    "adminTax": "Solde de taxes"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -1136,7 +1137,9 @@
     "ADDON_STOCK": "Stock insuffisant pour ce créneau.",
     "ADDON_LIMIT": "Déjà 100 articles. Modifiez-en un.",
     "ORDER_CLOSED": "Cette commande ne peut plus être modifiée.",
-    "PACKAGE_HOURS": "Heures insuffisantes ou forfait non valable à cet horaire"
+    "PACKAGE_HOURS": "Heures insuffisantes ou forfait non valable à cet horaire",
+    "TAX_AMOUNT": "Le montant dépasse la taxe restant à reverser",
+    "TAX_REFERENCE": "Ce numéro de reçu est déjà enregistré"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1305,7 +1308,8 @@
     "priceRules": "Règles de prix non valides",
     "packageInvalid": "Forfait d’heures non valide",
     "packageCombine": "Les heures de forfait ne se cumulent pas avec un bon ou des extras",
-    "extendHours": "Nombre d’heures supplémentaires non valide"
+    "extendHours": "Nombre d’heures supplémentaires non valide",
+    "taxRemittance": "Données de reversement non valides"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2648,5 +2652,24 @@
     "extendHint": "Les heures supplémentaires suivent {time}, si le créneau est libre.",
     "extendSubmit": "Ajouter et payer",
     "extended": "Heures ajoutées à la réservation"
+  },
+  "tax": {
+    "intro": "Les taxes perçues sont conservées pour l’État, à part des commissions et revenus des hôtes.",
+    "outstanding": "Reste à reverser",
+    "collected": "Perçu",
+    "returned": "Remboursé",
+    "remitted": "Reversé",
+    "periods": "Par période fiscale",
+    "downloadPeriod": "Télécharger le CSV {period}",
+    "record": "Enregistrer un reversement",
+    "currency": "Devise",
+    "period": "Période fiscale",
+    "amount": "Montant",
+    "paidOn": "Date du reversement",
+    "reference": "Numéro de reçu",
+    "save": "Enregistrer",
+    "remittedOn": "Période {period} · réglé le {date}",
+    "void": "Annuler",
+    "empty": "Aucune taxe perçue pour l’instant."
   }
 }

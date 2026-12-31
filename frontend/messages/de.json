@@ -88,7 +88,8 @@
     "adminTalents": "Talent",
     "complaints": "Beschwerden",
     "ownerAddons": "Extras-Katalog",
-    "ownerSpaceAddons": "Extras im Space"
+    "ownerSpaceAddons": "Extras im Space",
+    "adminTax": "Steuersaldo"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -1136,7 +1137,9 @@
     "ADDON_STOCK": "Nicht genug Bestand für diese Zeit.",
     "ADDON_LIMIT": "Schon 100 Einträge. Ändere einen vorhandenen.",
     "ORDER_CLOSED": "Diese Bestellung kann nicht mehr geändert werden.",
-    "PACKAGE_HOURS": "Nicht genug Paketstunden oder das Paket gilt nicht für diese Zeit"
+    "PACKAGE_HOURS": "Nicht genug Paketstunden oder das Paket gilt nicht für diese Zeit",
+    "TAX_AMOUNT": "Der Betrag übersteigt die noch abzuführende Steuer",
+    "TAX_REFERENCE": "Diese Belegnummer ist bereits erfasst"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1305,7 +1308,8 @@
     "priceRules": "Ungültige Preisregeln",
     "packageInvalid": "Ungültiges Stundenpaket",
     "packageCombine": "Paketstunden sind nicht mit Gutscheinen oder Extras kombinierbar",
-    "extendHours": "Ungültige Anzahl Zusatzstunden"
+    "extendHours": "Ungültige Anzahl Zusatzstunden",
+    "taxRemittance": "Ungültige Angaben zur Abführung"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2648,5 +2652,24 @@
     "extendHint": "Zusatzstunden schließen an {time} an, falls frei.",
     "extendSubmit": "Verlängern und bezahlen",
     "extended": "Buchung verlängert"
+  },
+  "tax": {
+    "intro": "Eingezogene Steuern werden treuhänderisch für den Staat gehalten, getrennt von Provision und Anbietererlös.",
+    "outstanding": "Noch abzuführen",
+    "collected": "Eingezogen",
+    "returned": "Erstattet",
+    "remitted": "Abgeführt",
+    "periods": "Nach Steuerzeitraum",
+    "downloadPeriod": "CSV {period} herunterladen",
+    "record": "Abführung erfassen",
+    "currency": "Währung",
+    "period": "Steuerzeitraum",
+    "amount": "Betrag",
+    "paidOn": "Zahlungsdatum",
+    "reference": "Belegnummer",
+    "save": "Abführung speichern",
+    "remittedOn": "Zeitraum {period} · bezahlt {date}",
+    "void": "Stornieren",
+    "empty": "Noch keine Steuern eingezogen."
   }
 }

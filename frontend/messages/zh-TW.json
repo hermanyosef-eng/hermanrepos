@@ -88,7 +88,8 @@
     "adminTalents": "Talent",
     "complaints": "投訴",
     "ownerAddons": "附加項目目錄",
-    "ownerSpaceAddons": "場地附加項目"
+    "ownerSpaceAddons": "場地附加項目",
+    "adminTax": "稅款餘額"
   },
   "common": {
     "hours": "{count, plural, other {# 小時}}",
@@ -1136,7 +1137,9 @@
     "ADDON_STOCK": "該時段庫存不足。",
     "ADDON_LIMIT": "目錄已滿 100 項，請修改現有項目。",
     "ORDER_CLOSED": "該訂單無法再更改。",
-    "PACKAGE_HOURS": "套餐時數不足，或此套餐不適用於這個時段"
+    "PACKAGE_HOURS": "套餐時數不足，或此套餐不適用於這個時段",
+    "TAX_AMOUNT": "金額超過待繳稅款",
+    "TAX_REFERENCE": "此憑證號碼已記錄"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1305,7 +1308,8 @@
     "priceRules": "價格規則無效",
     "packageInvalid": "時數套餐無效",
     "packageCombine": "套餐時數不能與優惠券或附加項目同時使用",
-    "extendHours": "加時小時數無效"
+    "extendHours": "加時小時數無效",
+    "taxRemittance": "繳款資料無效"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2648,5 +2652,24 @@
     "extendHint": "加時從 {time} 起，前提是時段仍空著。",
     "extendSubmit": "加時並付款",
     "extended": "已為預訂加時"
+  },
+  "tax": {
+    "intro": "代收稅款需上繳政府，與佣金和場地方收入分開。",
+    "outstanding": "待繳",
+    "collected": "已收",
+    "returned": "已退",
+    "remitted": "已繳",
+    "periods": "按稅期",
+    "downloadPeriod": "下載 CSV {period}",
+    "record": "記錄繳款",
+    "currency": "幣別",
+    "period": "稅期",
+    "amount": "金額",
+    "paidOn": "繳款日期",
+    "reference": "憑證號碼",
+    "save": "儲存繳款",
+    "remittedOn": "稅期 {period} · 繳於 {date}",
+    "void": "作廢",
+    "empty": "尚未收取稅款。"
   }
 }
