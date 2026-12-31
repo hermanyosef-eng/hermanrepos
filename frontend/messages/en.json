@@ -123,7 +123,8 @@
     "category": "Category",
     "title": "Title",
     "close": "Close",
-    "whatsapp": "WhatsApp number"
+    "whatsapp": "WhatsApp number",
+    "rememberMe": "Remember me"
   },
   "nav": {
     "home": "LockinSpace, go to the homepage",
@@ -1088,7 +1089,7 @@
     "NOT_FOUND": "That couldn’t be found",
     "OWN_ACCOUNT": "You can’t deactivate your own account or change its role",
     "ACCOUNT_LOCKED": "This account is locked for 15 minutes after too many wrong passwords.",
-    "SESSION_REPLACED": "Your account just signed in on another device, so this session was ended. If that wasn’t you, sign in again and change your password.",
+    "SESSION_REPLACED": "Signed in on another device. Not you? Sign in and change your password.",
     "SUPERADMIN_PROTECTED": "A superadmin account can’t be deactivated or have its role changed.",
     "OWN_SPACE": "This is your own space",
     "RATE_LIMITED": "Too many requests. Wait about a minute.",
@@ -1183,7 +1184,7 @@
     "TOO_MANY_UNPAID": "You already have 3 unpaid bookings. Pay for one in My bookings, or wait until its payment window closes.",
     "BOOKING_IN_PROGRESS": "This booking is still being processed. Try again in a moment.",
     "IDEMPOTENCY_CONFLICT": "This request was already used for another booking. Reload the page and try again.",
-    "SESSION_IDLE": "Your session ended after 15 minutes without activity. Please sign in again.",
+    "SESSION_IDLE": "Session ended after 15 minutes of inactivity.",
     "PIN_REQUIRED": "Enter your transaction PIN to continue",
     "PIN_NOT_SET": "Create a transaction PIN first",
     "PIN_WRONG": "Wrong PIN",
@@ -1207,7 +1208,8 @@
     "VERIFIED_ACTIVE": "Your badge is still active. Renewal opens 30 days before it ends.",
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
-    "COMPLAINT_EXISTS": "This booking already has a complaint"
+    "COMPLAINT_EXISTS": "This booking already has a complaint",
+    "SESSION_EXPIRED": "Your session ended. Please sign in again."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",

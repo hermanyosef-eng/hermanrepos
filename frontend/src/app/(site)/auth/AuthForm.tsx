@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { Challenge } from "@/components/CodeFields";
 import { CodeLogin } from "@/components/CodeLogin";
 import { CountrySelect } from "@/components/CountrySelect";
 import { FormError } from "@/components/FormError";
+import { RememberMe } from "@/components/RememberMe";
 import { OAuthButtons } from "@/components/OAuthButtons";
 import { useRegionConfig } from "@/components/RegionConfig";
-import { api, setSession, toApiError, type ApiError } from "@/lib/api";
+import { api, EXPIRED_KEY, getSession, setSession, toApiError, type ApiError } from "@/lib/api";
 import type { Country } from "@/lib/address";
 import type { Session } from "@/lib/types";
 
@@ -34,6 +35,13 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
   // undefined: form password; {}: masuk dengan kode; berisi challenge: browser baru menunggu kodenya.
   const [code, setCode] = useState<{ challenge?: Challenge }>();
 
+  const [expired, setExpired] = useState(false);
+  const [remember, setRemember] = useState(false);
+  useEffect(() => {
+    getSession(); // membuang sesi yang sudah habis dan menandainya
+    setExpired(localStorage.getItem(EXPIRED_KEY) === "1");
+  }, []);
+
   function signedIn(session: Session) {
     setSession(session);
     router.push(next ?? (session.user.is_spaceowner ? (register ? "/owner/onboarding" : "/owner/dashboard") : "/explore"));
@@ -44,6 +52,7 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
     const body = {
       ...Object.fromEntries(new FormData(e.currentTarget)),
       ...(register && role === "PROVIDER" ? { registered_country: country } : {}),
+      ...(register ? {} : { remember }),
     };
     setBusy(true);
     setError(null);
@@ -59,10 +68,15 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
     }
   }
 
-  if (code) return <CodeLogin initial={code.challenge} onSession={signedIn} onBack={() => setCode(undefined)} />;
+  if (code) return <CodeLogin initial={code.challenge} remember={remember} onRemember={setRemember} onSession={signedIn} onBack={() => setCode(undefined)} />;
   return (
     <form onSubmit={submit} className="glass-panel grid gap-4 p-5 sm:p-8">
       <h1>{register ? t("auth.signUp") : t("auth.signIn")}</h1>
+      {expired && !register && (
+        <p role="alert" className="rounded-2xl bg-danger/10 p-4 font-semibold text-rose-800 dark:bg-danger-soft/15 dark:text-rose-200">
+          {t("errors.SESSION_EXPIRED")}
+        </p>
+      )}
       <FormError error={error} />
       {register && (
         <>
@@ -135,6 +149,7 @@ export function AuthForm({ initialMode, initialRole, next }: { initialMode: Mode
           className="glass-input"
         />
       </label>
+      {!register && <RememberMe checked={remember} onChange={setRemember} />}
       {!register && (
         <Link href="/forgot-password" className="justify-self-start underline underline-offset-4">
           {t("reset.forgot")}

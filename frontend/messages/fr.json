@@ -119,7 +119,8 @@
     "category": "Catégorie",
     "title": "Titre",
     "close": "Fermer",
-    "whatsapp": "Numéro WhatsApp"
+    "whatsapp": "Numéro WhatsApp",
+    "rememberMe": "Se souvenir de moi"
   },
   "nav": {
     "home": "LockinSpace, aller à l’accueil",
@@ -1018,7 +1019,7 @@
     "NOT_FOUND": "Introuvable",
     "OWN_ACCOUNT": "Tu ne peux ni désactiver ton compte ni changer ton rôle",
     "ACCOUNT_LOCKED": "Ce compte est bloqué pendant 15 minutes après trop de mots de passe erronés.",
-    "SESSION_REPLACED": "Ton compte vient de se connecter sur un autre appareil, cette session a donc été fermée. Si ce n’était pas toi, reconnecte-toi et change ton mot de passe.",
+    "SESSION_REPLACED": "Connexion sur un autre appareil. Pas toi ? Change ton mot de passe.",
     "SUPERADMIN_PROTECTED": "Un compte superadmin ne peut ni être désactivé ni changer de rôle.",
     "OWN_SPACE": "C’est ton propre espace",
     "RATE_LIMITED": "Trop de requêtes. Attends environ une minute.",
@@ -1101,7 +1102,7 @@
     "NAME_LOCKED": "Ton nom légal est verrouillé car ton identité est vérifiée. Contacte un admin pour le modifier.",
     "RESCHEDULE_LIMIT": "Une réservation ne peut être déplacée qu’une seule fois.",
     "CONTACT_BLOCKED": "Les numéros de téléphone, e-mails et liens de chat peuvent être envoyés une fois la réservation payée.",
-    "SESSION_IDLE": "Session fermée après 15 minutes d’inactivité. Reconnecte-toi.",
+    "SESSION_IDLE": "Session fermée après 15 min d’inactivité.",
     "PIN_REQUIRED": "Saisis ton code PIN pour continuer",
     "PIN_NOT_SET": "Crée d’abord un code PIN",
     "PIN_WRONG": "Code PIN incorrect",
@@ -1125,7 +1126,8 @@
     "VERIFIED_ACTIVE": "Your badge is still active. Renewal opens 30 days before it ends.",
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
-    "COMPLAINT_EXISTS": "This booking already has a complaint"
+    "COMPLAINT_EXISTS": "This booking already has a complaint",
+    "SESSION_EXPIRED": "Session terminée. Reconnecte-toi."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",

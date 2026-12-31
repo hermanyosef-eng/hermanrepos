@@ -69,12 +69,15 @@ func failCode(c *gin.Context, err error) {
 }
 
 func (h *Handler) verifyCode(c *gin.Context) {
-	var in codeInput
+	var in struct {
+		codeInput
+		Remember bool `json:"remember"`
+	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.Fail(c, http.StatusUnprocessableEntity, "OTP_INVALID", "Kode harus 6 digit")
 		return
 	}
-	s, err := h.auth.VerifyCode(c, in.ChallengeID, in.Code)
+	s, err := h.auth.VerifyCode(services.WithRemember(c, in.Remember), in.ChallengeID, in.Code)
 	if err != nil {
 		failCode(c, err)
 		return

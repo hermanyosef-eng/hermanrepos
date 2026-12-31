@@ -200,7 +200,7 @@
 
 /* Badge status. Pilihan warna per status ada di lib/status.ts; satu kartu cukup satu badge. */
 @utility badge-shape {
-  @apply inline-block rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap;
+  @apply inline-block max-w-full rounded-2xl px-3 py-1 text-sm font-semibold break-words;
 }
 @utility badge {
   @apply badge-shape bg-zinc-900/[0.06] dark:bg-white/10;

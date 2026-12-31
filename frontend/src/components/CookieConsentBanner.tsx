@@ -31,10 +31,10 @@ export function CookieConsentBanner() {
         </Link>
       </p>
       <div className="flex shrink-0 flex-wrap gap-2">
-        <button type="button" className="btn-quiet min-h-11 flex-1 whitespace-nowrap" onClick={() => saveConsent("essential")}>
+        <button type="button" className="btn-quiet min-h-11 flex-1 text-center" onClick={() => saveConsent("essential")}>
           {t("essential")}
         </button>
-        <button type="button" className="btn min-h-11 flex-1 px-4 py-2 whitespace-nowrap" onClick={() => saveConsent("all")}>
+        <button type="button" className="btn min-h-11 flex-1 px-4 py-2 text-center" onClick={() => saveConsent("all")}>
           {t("all")}
         </button>
       </div>

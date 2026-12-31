@@ -119,7 +119,8 @@
     "category": "الفئة",
     "title": "العنوان",
     "close": "إغلاق",
-    "whatsapp": "رقم واتساب"
+    "whatsapp": "رقم واتساب",
+    "rememberMe": "تذكرني"
   },
   "nav": {
     "home": "LockinSpace، إلى الصفحة الرئيسية",
@@ -1018,7 +1019,7 @@
     "NOT_FOUND": "غير موجود",
     "OWN_ACCOUNT": "لا يمكنك تعطيل حسابك أو تغيير دوره",
     "ACCOUNT_LOCKED": "تم قفل هذا الحساب لمدة 15 دقيقة بسبب تكرار إدخال كلمة مرور خاطئة.",
-    "SESSION_REPLACED": "تم تسجيل الدخول إلى حسابك للتو على جهاز آخر، لذا انتهت هذه الجلسة. إن لم تكن أنت، فسجّل الدخول مجددًا وغيّر كلمة المرور.",
+    "SESSION_REPLACED": "تم تسجيل الدخول من جهاز آخر. لست أنت؟ غيّر كلمة المرور.",
     "SUPERADMIN_PROTECTED": "لا يمكن تعطيل حساب المشرف العام أو تغيير دوره.",
     "OWN_SPACE": "هذه مساحتك أنت",
     "RATE_LIMITED": "طلبات كثيرة جدًا. انتظر دقيقة تقريبًا.",
@@ -1101,7 +1102,7 @@
     "NAME_LOCKED": "اسمك القانوني مقفل لأن هويتك موثّقة. تواصل مع المسؤول لتغييره.",
     "RESCHEDULE_LIMIT": "لا يمكن تغيير موعد الحجز إلا مرة واحدة.",
     "CONTACT_BLOCKED": "يمكن إرسال أرقام الهواتف والبريد وروابط الدردشة بعد دفع الحجز.",
-    "SESSION_IDLE": "انتهت الجلسة بعد 15 دقيقة دون نشاط. يُرجى تسجيل الدخول من جديد.",
+    "SESSION_IDLE": "انتهت الجلسة بعد 15 دقيقة دون نشاط.",
     "PIN_REQUIRED": "أدخل الرمز السري للمتابعة",
     "PIN_NOT_SET": "أنشئ رمزًا سريًا أولًا",
     "PIN_WRONG": "الرمز السري خاطئ",
@@ -1125,7 +1126,8 @@
     "VERIFIED_ACTIVE": "Your badge is still active. Renewal opens 30 days before it ends.",
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
-    "COMPLAINT_EXISTS": "This booking already has a complaint"
+    "COMPLAINT_EXISTS": "This booking already has a complaint",
+    "SESSION_EXPIRED": "انتهت الجلسة. سجّل الدخول مجددًا."
   },
   "rules": {
     "phoneCountry": "يجب أن يبدأ رقم الهاتف بـ +{a} ليطابق بلد الحساب",

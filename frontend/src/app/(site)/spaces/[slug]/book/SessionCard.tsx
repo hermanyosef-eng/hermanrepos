@@ -91,7 +91,7 @@ export function SessionCard({ space, booking }: { space: Space; booking: ReturnT
           type="button"
           disabled={!canBook}
           onClick={book}
-          className="btn flex-1 px-4 whitespace-nowrap disabled:bg-white/10 disabled:text-white/75 disabled:opacity-100 dark:disabled:bg-white/10 dark:disabled:text-white/75 dark:disabled:opacity-100"
+          className="btn flex-1 px-4 text-center disabled:bg-white/10 disabled:text-white/75 disabled:opacity-100 dark:disabled:bg-white/10 dark:disabled:text-white/75 dark:disabled:opacity-100"
         >
           {action}
         </button>

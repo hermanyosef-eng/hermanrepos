@@ -119,7 +119,8 @@
     "category": "類別",
     "title": "標題",
     "close": "關閉",
-    "whatsapp": "WhatsApp 號碼"
+    "whatsapp": "WhatsApp 號碼",
+    "rememberMe": "記住我"
   },
   "nav": {
     "home": "LockinSpace，前往首頁",
@@ -1018,7 +1019,7 @@
     "NOT_FOUND": "未找到相關資料",
     "OWN_ACCOUNT": "不能停用自己的賬號或更改自己的角色",
     "ACCOUNT_LOCKED": "密碼錯誤次數過多，賬號已鎖定 15 分鐘。",
-    "SESSION_REPLACED": "你的賬號剛剛在另一臺裝置登入，因此本次會話已結束。如果不是你本人，請重新登入並修改密碼。",
+    "SESSION_REPLACED": "帳號已在其他裝置登入。如非本人，請變更密碼。",
     "SUPERADMIN_PROTECTED": "超級管理員賬號無法停用或更改角色。",
     "OWN_SPACE": "這是你自己的空間",
     "RATE_LIMITED": "請求過於頻繁，請等待約一分鐘。",
@@ -1101,7 +1102,7 @@
     "NAME_LOCKED": "你的身份已驗證，真實姓名已鎖定。如需修改，請聯絡管理員。",
     "RESCHEDULE_LIMIT": "預訂最多隻能改期 1 次。",
     "CONTACT_BLOCKED": "電話號碼、郵箱和聊天連結需在預訂付款後才能傳送。",
-    "SESSION_IDLE": "由於 15 分鐘無操作，會話已結束。請重新登入。",
+    "SESSION_IDLE": "15 分鐘未操作，工作階段已結束。",
     "PIN_REQUIRED": "請輸入交易 PIN 以繼續",
     "PIN_NOT_SET": "請先建立交易 PIN",
     "PIN_WRONG": "PIN 錯誤",
@@ -1125,7 +1126,8 @@
     "VERIFIED_ACTIVE": "Your badge is still active. Renewal opens 30 days before it ends.",
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
-    "COMPLAINT_EXISTS": "This booking already has a complaint"
+    "COMPLAINT_EXISTS": "This booking already has a complaint",
+    "SESSION_EXPIRED": "登入已過期，請重新登入。"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",

@@ -260,6 +260,8 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **TALENT-12** Data talent di Privacy, FAQ, dan Pusat Bantuan.
 - [x] **PAY-06** Dana sewa otomatis cair 3 hari setelah check-in; penarikan ke bank langsung terkirim (simulasi, `PAYOUT_AUTO_TRANSFER`).
 - [x] **PAY-07** Komplain setelah check-in dengan foto dan video, tawar-menawar nominal, persetujuan admin.
+- [x] **SEC-09** Customer/spaceowner logout 1 hari setelah login; "Ingat saya" 30 hari (`SESSION_REMEMBER_TTL`).
+- [x] **UI-01** Teks panjang tidak keluar kotak (badge, cookie banner, menu bawah); pesan sesi dipendekkan.
 - [x] **EVENT-02** WordPress diganti Payload (`cms/`) untuk blog dan event, dengan nama space, kota, foto, dan video YouTube. Production: `cms_db` ikut backup; volume `cmsmedia` (gambar) perlu dibackup terpisah.
 - [x] **EVENT-01** `/events` dari WordPress (sematan, pagination 12, event lewat disembunyikan, filter tanggal), Contact Us di CMS bawaan, dan blog ikut menampilkan tulisan WordPress. Rincian: `docs/roadmap/FASE-2-EVENTS.md`.
   - Production: WordPress perlu database, backup, dan pembaruan keamanan sendiri.
@@ -279,3 +281,51 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **[PROMO-01] Halaman Promo, Voucher Tersimpan, dan Syarat Voucher** (Fase 1 roadmap)
   - **Selesai jika:** voucher publik tampil di `/promo` dengan halaman detail, bisa disimpan dan dipakai saat booking, punya syarat hari/jam/room/durasi, dan kodenya bisa dibuat otomatis.
   - **Belum:** paket bundling; cache Redis untuk daftar promo; voucher tidak bisa dipasang ke tagihan yang sudah dibuat.
+
+
+# Backlog Upscale & Skala Bisnis (Revenue, B2B & Otomasi)
+
+## P1 — Tinggi (Mesin Revenue Utama)
+- [ ] **[UPS-01] Dynamic Pricing (Peak, Off-Peak & Last-Minute)**
+  - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/spaces/[slug]`, `space-service`, `booking-service`
+  - **Selesai jika:**
+    - Owner bisa mengatur harga berbeda berdasarkan hari (weekday/weekend) dan jam sibuk (*peak*) vs. jam sepi (*off-peak*), serta diskon otomatis *last-minute* (H-0/H-1).
+    - Kalkulasi harga di halaman detail space dan checkout selalu konsisten dengan validasi backend.
+- [ ] **[UPS-02] Paket Membership / Credit Pack**
+  - **Role:** Customer, Space Owner, Admin | **Area:** `/my-balance`, `/owner/spaces`, `booking-service`, `payment-mock-service`
+  - **Selesai jika:**
+    - Customer bisa membeli paket bundel jam (mis. 10 jam/bulan dengan harga lebih hemat) untuk pemakaian rutin.
+    - Saldo kredit jam/sesi otomatis terpotong secara atomik saat checkout dan menampilkan masa berlaku paket di profil customer.
+
+## P2 — Sedang (Loyalitas, B2B & Operasional Owner)
+- [ ] **[UPS-03] Waitlist & Notifikasi Slot Kosong (Wishlist Jadwal)**
+  - **Role:** Customer | **Area:** `/spaces/[slug]`, `/my-bookings`, `booking-service`
+  - **Selesai jika:**
+    - Saat slot waktu penuh, customer bisa menekan *"Masuk Waitlist"* untuk tanggal/jam tersebut.
+    - Jika ada booking lain yang `CANCELLED` atau di-reschedule, sistem otomatis mengirim notifikasi ke antrean waitlist teratas.
+- [ ] **[UPS-04] Digital Invoice & Kwitansi Otomatis (B2B Ready)**
+  - **Role:** Customer, Space Owner, Admin | **Area:** `/my-bookings`, `/owner/finance`, `booking-service`
+  - **Selesai jika:**
+    - Setiap booking berstatus `PAID` otomatis menghasilkan *invoice* digital (PDF) lengkap dengan detail perusahaan/NPWP (opsional), rincian pajak/biaya, dan nomor transaksi resmi untuk kebutuhan *reimburse*.
+- [ ] **[UPS-05] Smart Split-Payment (Patungan Grup / EO)**
+  - **Role:** Customer | **Area:** `/bookings/[id]/payment`, `booking-service`, `payment-mock-service`
+  - **Selesai jika:**
+    - Pemesan bisa membuat link *split-bill* yang bisa dibagikan ke anggota tim/komunitas untuk patungan bayar.
+    - Booking berubah menjadi `PAID` hanya setelah seluruh porsi patungan lunas (dengan pengingat & batas waktu otomatis agar slot tidak terkunci selamanya).
+- [ ] **[UPS-06] Status Operasional Studio (Maintenance / Perbaikan)**
+  - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/explore`, `/spaces/[slug]`, `space-service`
+  - **Selesai jika:**
+    - Owner bisa mengubah status studio/ruangan (mis. *Tersedia*, *Sedang Diperbaiki / Maintenance*, *Tutup Sementara*) beserta catatan alasan dan estimasi waktu selesai.
+    - Ruangan berstatus *Maintenance* otomatis tidak bisa di-booking baru selama periode tersebut dan menampilkan label status yang jelas di katalog.
+
+## P3 — Rendah (Integrasi Lanjutan & Smart Automation)
+- [ ] **[UPS-07] Sinkronisasi 2 Arah Google Calendar**
+  - **Role:** Space Owner | **Area:** `/owner/settings`, `/owner/spaces`, `space-service`, `booking-service`
+  - **Selesai jika:**
+    - Owner bisa menghubungkan akun Google Calendar ke masing-masing ruangan.
+    - Booking baru dari LockinSpace otomatis masuk ke Google Calendar, dan jadwal sibuk dari Google Calendar otomatis memblokir slot di LockinSpace (*anti double-booking* dengan pesanan offline).
+- [ ] **[UPS-08] Integrasi Smart Lock / Kode PIN TTLock Otomatis**
+  - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/my-bookings`, `space-service`, `booking-service`
+  - **Selesai jika:**
+    - Owner dapat mengaktifkan opsi integrasi TTLock per ruangan (opsional, hanya untuk studio yang mendukung).
+    - Begitu booking berstatus `PAID`, kode PIN sementara (*time-bound passcode*) otomatis dibuat dan hanya tampil di halaman Check-in customer selama rentang waktu sewa.

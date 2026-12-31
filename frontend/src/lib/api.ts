@@ -109,6 +109,9 @@ export function toApiError(err: unknown): ApiError {
   return err instanceof ApiError ? err : new ApiError("Terjadi kesalahan.", 0, [], "UNKNOWN");
 }
 
+/** Terisi kalau sesi berakhir karena sudah sehari; dihapus saat login lagi. */
+export const EXPIRED_KEY = "lockinspace.expired";
+
 /** Diisi alasan sesi admin diakhiri server, dibaca halaman login untuk menjelaskannya. */
 export const REPLACED_KEY = "lockinspace.replaced";
 
@@ -128,7 +131,13 @@ export function getSession(): Session | null {
     if (!session) return null;
     if ("access_token" in session) return dropLegacySession();
     // Sesi dari versi lama memakai nama role yang sudah tidak berlaku di backend.
-    return ROLES.includes(session.user.role) && (session.expires_at ?? 0) > Date.now() ? session : null;
+    if ((session.expires_at ?? 0) <= Date.now()) {
+      // Sehari sejak login: dibuang, dan halaman login menjelaskan sebabnya.
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.setItem(EXPIRED_KEY, "1");
+      return null;
+    }
+    return ROLES.includes(session.user.role) ? session : null;
   } catch {
     return null;
   }
@@ -151,6 +160,7 @@ export function setSession(session: Session | null) {
   if (session) {
     const { user, expires_in, expires_at = Date.now() + expires_in * 1000 } = session;
     localStorage.setItem(SESSION_KEY, JSON.stringify({ user, expires_in, expires_at }));
+    localStorage.removeItem(EXPIRED_KEY);
   } else localStorage.removeItem(SESSION_KEY);
   window.dispatchEvent(new Event("lockinspace:session"));
 }

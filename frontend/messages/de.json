@@ -119,7 +119,8 @@
     "category": "Kategorie",
     "title": "Titel",
     "close": "Schließen",
-    "whatsapp": "WhatsApp-Nummer"
+    "whatsapp": "WhatsApp-Nummer",
+    "rememberMe": "Angemeldet bleiben"
   },
   "nav": {
     "home": "LockinSpace, zur Startseite",
@@ -1018,7 +1019,7 @@
     "NOT_FOUND": "Nicht gefunden",
     "OWN_ACCOUNT": "Du kannst dein eigenes Konto weder deaktivieren noch seine Rolle ändern",
     "ACCOUNT_LOCKED": "Nach zu vielen falschen Passwörtern ist dieses Konto 15 Minuten gesperrt.",
-    "SESSION_REPLACED": "Dein Konto wurde gerade auf einem anderen Gerät angemeldet, deshalb wurde diese Sitzung beendet. Warst du das nicht, melde dich erneut an und ändere dein Passwort.",
+    "SESSION_REPLACED": "Anmeldung auf anderem Gerät. Nicht du? Ändere dein Passwort.",
     "SUPERADMIN_PROTECTED": "Ein Superadmin-Konto kann weder deaktiviert noch in seiner Rolle geändert werden.",
     "OWN_SPACE": "Das ist dein eigener Raum",
     "RATE_LIMITED": "Zu viele Anfragen. Warte etwa eine Minute.",
@@ -1101,7 +1102,7 @@
     "NAME_LOCKED": "Dein rechtlicher Name ist gesperrt, weil deine Identität bestätigt ist. Wende dich für Änderungen an einen Admin.",
     "RESCHEDULE_LIMIT": "Eine Buchung kann nur einmal verschoben werden.",
     "CONTACT_BLOCKED": "Telefonnummern, E-Mails und Chat-Links können erst nach Bezahlung einer Buchung gesendet werden.",
-    "SESSION_IDLE": "Die Sitzung wurde nach 15 Minuten ohne Aktivität beendet. Bitte melde dich erneut an.",
+    "SESSION_IDLE": "Sitzung nach 15 Minuten Inaktivität beendet.",
     "PIN_REQUIRED": "Gib zum Fortfahren deine Transaktions-PIN ein",
     "PIN_NOT_SET": "Erstelle zuerst eine Transaktions-PIN",
     "PIN_WRONG": "Falsche PIN",
@@ -1125,7 +1126,8 @@
     "VERIFIED_ACTIVE": "Your badge is still active. Renewal opens 30 days before it ends.",
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
-    "COMPLAINT_EXISTS": "This booking already has a complaint"
+    "COMPLAINT_EXISTS": "This booking already has a complaint",
+    "SESSION_EXPIRED": "Sitzung beendet. Bitte neu anmelden."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",

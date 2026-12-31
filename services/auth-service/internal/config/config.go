@@ -32,6 +32,7 @@ type Config struct {
 	JWTSecret                  string
 	CookieDomain               string // kosong berarti cookie hanya untuk host API
 	AccessTTL, RefreshTTL      time.Duration
+	RememberTTL                time.Duration // lama sesi customer/spaceowner dengan "Ingat saya"
 	AdminEmail, AdminPassword  string
 	SeedDemo                   bool
 	SeedFile                   string
@@ -87,6 +88,12 @@ func Load() (Config, error) {
 		return c, err
 	}
 	var err error
+	c.RememberTTL = 30 * 24 * time.Hour
+	if raw := os.Getenv("SESSION_REMEMBER_TTL"); raw != "" {
+		if c.RememberTTL, err = time.ParseDuration(raw); err != nil {
+			return c, fmt.Errorf("SESSION_REMEMBER_TTL: %w", err)
+		}
+	}
 	if raw := os.Getenv("ADMIN_IDLE_TIMEOUT"); raw != "" {
 		if c.AdminIdle, err = time.ParseDuration(raw); err != nil {
 			return c, fmt.Errorf("ADMIN_IDLE_TIMEOUT: %w", err)
