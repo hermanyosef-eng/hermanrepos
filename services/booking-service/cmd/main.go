@@ -22,6 +22,7 @@ import (
 	"lockinspace/booking-service/internal/payment"
 	"lockinspace/booking-service/internal/repository"
 	"lockinspace/booking-service/internal/services"
+	"lockinspace/booking-service/internal/storage"
 )
 
 func main() {
@@ -68,11 +69,17 @@ func run() error {
 	repo.SetPayWindow(payment.Window(cfg.Payment.Provider, cfg.HoldDuration))
 	bookings := services.NewBookings(cfg, repo, bus, payment.New(cfg))
 	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode, "pembayaran", cfg.Payment.Provider)
+	evidence, err := storage.New(ctx, cfg.Evidence)
+	if err != nil {
+		slog.Error("penyimpanan bukti komplain tidak bisa dibuka", "err", err)
+		os.Exit(1)
+	}
+	bookings.UseEvidence(evidence)
 	go bookings.Maintain(ctx)
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(middleware.Route, middleware.LimitBody())
+	r.Use(middleware.Route, middleware.LimitBody(handlers.ComplaintUpload))
 	handlers.Routes(r, bookings, cfg)
 	handlers.History(r, pool, middleware.Auth(cfg.JWTSecret))
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)

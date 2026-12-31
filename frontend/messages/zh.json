@@ -85,7 +85,8 @@
     "talent": "Talent",
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
-    "adminTalents": "Talent"
+    "adminTalents": "Talent",
+    "complaints": "投诉"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -736,7 +737,7 @@
     "bookings": "预订",
     "active": "进行中",
     "pendingPayout": "待结算",
-    "pendingPayoutNote": "使用结束后结算",
+    "pendingPayoutNote": "签到后 3 天内或投诉处理期间暂不结算",
     "refunds": "退款",
     "noTransactions": "还没有交易。已付款的预订会显示在这里。",
     "transactions": "交易列表",
@@ -1122,7 +1123,9 @@
     "IMAGE_TOO_LARGE": "The photo can be at most 5 MB.",
     "FEE_CHANGED": "The price has just changed. Reload the page.",
     "VERIFIED_ACTIVE": "Your badge is still active. Renewal opens 30 days before it ends.",
-    "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first."
+    "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
+    "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
+    "COMPLAINT_EXISTS": "This booking already has a complaint"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1261,7 +1264,13 @@
     "talentDuration": "Duration must be 1 to 72 hours",
     "talentLink": "The portfolio link must be an https Instagram or YouTube address",
     "talentDate": "The job date cannot be in the past",
-    "talentRating": "The rating must be 1 to 5"
+    "talentRating": "The rating must be 1 to 5",
+    "complaintReason": "Describe the problem in 10 to 1000 characters",
+    "complaintEvidence": "Attach 1 to 5 photos and 1 video as evidence",
+    "complaintAmount": "The amount must be above 0 and no more than the rent",
+    "complaintFiles": "Photos must be JPG, PNG or WebP up to 5 MB; video MP4 or WebM up to 50 MB",
+    "complaintNote": "Notes can be up to 1000 characters",
+    "complaintNoteRequired": "Write the reason for the decision in the note"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2365,5 +2374,51 @@
     "moderateReviews": "Customer reviews",
     "reviewHidden": "Hidden",
     "showReview": "Show again"
+  },
+  "complaints": {
+    "title": "Complaints",
+    "intro": "Booking funds stay on hold until the complaint is settled. Without an agreement within 3 days, an admin decides.",
+    "signIn": "Sign in to see your complaints",
+    "empty": "No complaints",
+    "file": "File a complaint",
+    "openAria": "File a complaint for {space}",
+    "fileIntro": "Possible from check-in until 3 days after it. Attach 1–5 photos (up to 5 MB each) and 1 video (MP4 or WebM, up to 50 MB) as evidence.",
+    "reason": "What went wrong?",
+    "amount": "Amount requested back",
+    "photos": "Evidence photos",
+    "video": "Evidence video",
+    "send": "Send complaint",
+    "sending": "Uploading evidence…",
+    "sent": "Complaint sent",
+    "note": "Note",
+    "counter": "Counter offer",
+    "accept": "Accept",
+    "escalate": "Ask admin to decide",
+    "withdraw": "Withdraw complaint",
+    "approve": "Approve",
+    "decide": "Decide",
+    "refundAmount": "Refund to customer",
+    "proposed": "{amount} proposed by {by}",
+    "decided": "Refunded to customer: {amount}",
+    "evidenceNumber": "View evidence {number}",
+    "evidenceFailed": "Could not load, try again",
+    "status-OPEN": "Negotiating",
+    "status-AGREED": "Agreed, waiting for admin",
+    "status-ESCALATED": "With admin",
+    "status-RESOLVED": "Resolved",
+    "status-REJECTED": "Rejected",
+    "status-WITHDRAWN": "Withdrawn",
+    "by-customer": "customer",
+    "by-owner": "space owner",
+    "by-admin": "admin",
+    "by-system": "system",
+    "action-FILE": "filed the complaint",
+    "action-COUNTER": "made an offer",
+    "action-ACCEPT": "agreed",
+    "action-ESCALATE": "sent it to admin",
+    "action-WITHDRAW": "withdrew",
+    "action-RESOLVED": "decided",
+    "action-REJECTED": "rejected",
+    "todo": "Complaints awaiting a decision"
   }
 }

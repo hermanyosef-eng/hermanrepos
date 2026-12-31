@@ -1,5 +1,5 @@
 // Package storage menyimpan file upload di disk atau object storage, dipilih lewat STORAGE_PROVIDER.
-// Foldernya sama persis di auth-service dan space-service (dijaga TestStorageSamaDiSemuaService).
+// Foldernya sama persis di auth-service, space-service, dan booking-service (dijaga TestStorageSamaDiSemuaService).
 package storage
 
 import (

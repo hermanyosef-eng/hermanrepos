@@ -3,6 +3,7 @@ package services
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -16,6 +17,7 @@ import (
 	"lockinspace/booking-service/internal/models"
 	"lockinspace/booking-service/internal/payment"
 	"lockinspace/booking-service/internal/repository"
+	"lockinspace/booking-service/internal/storage"
 )
 
 // RuleError adalah pelanggaran aturan booking yang aman ditampilkan ke user.
@@ -45,10 +47,11 @@ type Bookings struct {
 	bus  Publisher
 	pay     payment.PaymentProvider
 	balance payment.Balance
+	evidence storage.Provider
 }
 
 func NewBookings(cfg config.Config, repo Store, bus Publisher, pay payment.PaymentProvider) *Bookings {
-	return &Bookings{cfg, repo, bus, pay, payment.NewBalance(cfg)}
+	return &Bookings{cfg: cfg, repo: repo, bus: bus, pay: pay, balance: payment.NewBalance(cfg)}
 }
 
 // publish berjalan di belakang: RabbitMQ yang mati tidak boleh menggagalkan booking yang sudah tersimpan.
@@ -518,3 +521,6 @@ func (s *Bookings) ReverseBalances(ctx context.Context) {
 		}
 	}
 }
+
+// randomName membuat nama file yang tidak bisa ditebak.
+func randomName() string { return strings.ToLower(rand.Text()) }

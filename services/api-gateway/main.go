@@ -35,6 +35,7 @@ const (
 	maxUploadBytes = 101 << 20 // Video 100 MB ditambah pembungkus multipart; batas pasti ada di space-service.
 	maxAvatarBytes = 6 << 20   // Foto profil 5 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
 	uploadPath     = "/api/v1/provider/media"
+	maxEvidence    = 80 << 20 // bukti komplain: 5 foto dan 1 video
 	avatarPath     = "/api/v1/users/me/avatar"
 	maxKYCBytes    = 11 << 20  // Foto KYC 10 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
 	kycPath        = "/api/v1/kyc/files"
@@ -130,7 +131,7 @@ func main() {
 		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /owner/*, begitu juga kode dan PIN check-in. Upload fotonya dipasang di limited.
 		mount(r, space, "/owner/reviews", "/owner/spaces")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
-		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/owner", "/vouchers", "/promos", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics", "/admin/archive", "/history/booking")
+		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/complaints", "/admin/complaints", "/owner", "/vouchers", "/promos", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics", "/admin/archive", "/history/booking")
 		mount(r, space, "/history/space")
 		r.Handle("/admin/metrics", metricsHandler(monitor, secret))
 		r.Handle("/admin/metrics/prometheus", metricsHandler(monitor, secret))
@@ -188,6 +189,7 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	r.With(limiter(pinsPerMinute)).Post("/staff/checkin/{code}/verify", booking.ServeHTTP)
 	r.With(limiter(pricesPerMinute)).Post("/bookings/calculate", booking.ServeHTTP)
 	r.With(limiter(photosPerMinute)).Post("/bookings/{id}/review/photos", space.ServeHTTP)
+	r.With(limiter(photosPerMinute)).Post("/bookings/{id}/complaint", booking.ServeHTTP)
 	images := r.With(limiter(imagesPerMinute))
 	images.Post("/admin/banners/image", space.ServeHTTP)
 	images.Post("/admin/faqs/image", space.ServeHTTP)
@@ -262,6 +264,9 @@ func limitBody(next http.Handler) http.Handler {
 		case bannersPath + "/image", faqsPath + "/image":
 			limit = maxAdminImage
 		default:
+			if strings.HasPrefix(r.URL.Path, "/api/v1/bookings/") && strings.HasSuffix(r.URL.Path, "/complaint") {
+				limit = maxEvidence
+			}
 			if strings.HasPrefix(r.URL.Path, "/api/v1/bookings/") && strings.HasSuffix(r.URL.Path, reviewPhotos) {
 				limit = maxAdminImage
 			}
@@ -392,7 +397,7 @@ func isPrivate(r *http.Request) bool {
 	if r.Method == http.MethodGet && calendarFeed.MatchString(p) { // Dibuka aplikasi kalender; booking-service memeriksa token di URL.
 		return false
 	}
-	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
+	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/complaints", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
 		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet", "/talent/", "/talent-certificates/", "/jobs"} {
 		if strings.HasPrefix(p, prefix) {
 			return true

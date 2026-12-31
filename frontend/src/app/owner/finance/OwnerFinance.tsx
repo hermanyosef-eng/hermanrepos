@@ -17,6 +17,7 @@ const NOTHING = { total_revenue: 0, pending_payout: 0, total_refunded: 0 };
 
 export function OwnerFinance() {
   const t = useTranslations("owner");
+  const complaints = useTranslations("complaints");
   const reports = useTranslations("reports");
   const f = useFormat();
   const { currency: home } = useRegionConfig();
@@ -50,6 +51,9 @@ export function OwnerFinance() {
           ))}
       </section>
       <PayoutCard />
+      <Link href="/complaints" className="btn-quiet min-h-11 justify-self-start">
+        {complaints("title")}
+      </Link>
       <section className="grid grid-cols-1 gap-5">
         <h2>{reports("title")}</h2>
         <FinanceReport role="owner" />

@@ -310,7 +310,7 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 				"MAIL_FROM_ADDRESS": "no-reply@test.local", "MAIL_FROM_NAME": "LockinSpace Test", "UPLOAD_DIR": dir, "KYC_DIR": filepath.Join(dir, "kyc"),
 			},
 			"space-service":   {"DATABASE_URL": dbURL("space"), "UPLOAD_DIR": dir},
-			"booking-service": {"DATABASE_URL": dbURL("booking"), "BOOKING_HOLD_MINUTES": "15"},
+			"booking-service": {"DATABASE_URL": dbURL("booking"), "BOOKING_HOLD_MINUTES": "15", "EVIDENCE_DIR": filepath.Join(dir, "evidence"), "PAYOUT_AUTO_TRANSFER": "false"},
 			"api-gateway":     {"ALLOWED_ORIGINS": "http://app.test", "RATE_LIMIT_PER_MINUTE": "100000"},
 		}
 		environ := func(n string) []string {

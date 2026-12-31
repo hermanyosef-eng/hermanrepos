@@ -1,5 +1,6 @@
 "use client";
 
+import type { Complaint } from "@/lib/complaints";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
@@ -19,6 +20,7 @@ interface Numbers {
   tickets: number;
   kyc: number;
   payouts: number;
+  complaints: number;
   users: number;
   liveSpaces: number;
   posts: number;
@@ -90,10 +92,11 @@ function Links({ title, items }: { title: string; items: { href: string; label: 
 
 function Content() {
   const t = useTranslations("admin");
+  const complaintText = useTranslations("complaints");
   const f = useFormat();
   const [n, setN] = useState<Numbers | null>(null);
   const load = useCallback(async () => {
-    const [refunds, pending, live, tickets, kyc, payouts, users, posts] = await Promise.all([
+    const [refunds, pending, live, tickets, kyc, payouts, users, posts, complaints] = await Promise.all([
       api<AdminNotifications>("/admin/notifications"),
       apiPage<Space>("/admin/spaces?status=pending"),
       apiPage<Space>("/admin/spaces?status=live"),
@@ -102,6 +105,7 @@ function Content() {
       api<Payout[]>("/admin/payouts?status=PENDING"),
       api<UserView[]>("/admin/users"),
       api<BlogPost[]>("/admin/blog/posts"),
+      api<Complaint[]>("/admin/complaints"),
     ]);
     setN({
       refunds: refunds.count,
@@ -109,6 +113,7 @@ function Content() {
       tickets: tickets.length,
       kyc: kyc.length,
       payouts: payouts.length,
+      complaints: complaints.filter((c) => c.status === "AGREED" || c.status === "ESCALATED").length,
       users: users.length,
       liveSpaces: live.total,
       posts: posts.filter((p) => p.status === "PUBLISHED").length,
@@ -120,6 +125,7 @@ function Content() {
   const todo = [
     { href: "/admin/cancellations", label: t("refunds"), count: n.refunds },
     { href: "/admin/payouts", label: t("todoPayouts"), count: n.payouts },
+    { href: "/admin/payouts", label: complaintText("todo"), count: n.complaints },
     { href: "/admin/spaces", label: t("todoSpaces"), count: n.pendingSpaces },
     { href: "/admin/kyc", label: t("todoKyc"), count: n.kyc },
     { href: "/admin/tickets", label: t("todoTickets"), count: n.tickets },

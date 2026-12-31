@@ -175,7 +175,7 @@ func TestStorageSamaDiSemuaService(t *testing.T) {
 	for _, file := range []string{"storage.go", "s3.go", "storage_test.go"} {
 		mine, err := os.ReadFile(file)
 		require.NoError(t, err)
-		for _, service := range []string{"auth-service", "space-service"} {
+		for _, service := range []string{"auth-service", "space-service", "booking-service"} {
 			other, err := os.ReadFile(filepath.Join("..", "..", "..", service, "internal", "storage", file))
 			require.NoError(t, err)
 			assert.Equal(t, string(mine), string(other), "%s di %s berbeda", file, service)

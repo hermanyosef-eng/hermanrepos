@@ -10,7 +10,7 @@ import (
 
 func TestPenyediaPembayaran(t *testing.T) {
 	base := map[string]string{
-		"APP_ENV": "development", "PORT": "1", "DATABASE_URL": "postgres://u:cukup-panjang-sekali@db/x", "JWT_SECRET": strings.Repeat("k", 40),
+		"APP_ENV": "development", "EVIDENCE_DIR": "evidence", "PORT": "1", "DATABASE_URL": "postgres://u:cukup-panjang-sekali@db/x", "JWT_SECRET": strings.Repeat("k", 40),
 		"SPACE_SERVICE_URL": "http://s", "AUTH_SERVICE_URL": "http://a", "PUBLIC_APP_URL": "http://app", "RABBITMQ_URL": "amqp://r", "BOOKING_HOLD_MINUTES": "15",
 		"PAYMENT_GATEWAY_URL": "", "PUBLIC_PAYMENT_URL": "", "PAYMENT_WEBHOOK_SECRET": "", "PAYMENT_PROVIDER": "", "MIDTRANS_PRODUCTION": "",
 		"MIDTRANS_SERVER_KEY": "", "XENDIT_SECRET_KEY": "", "XENDIT_CALLBACK_TOKEN": "", "STRIPE_SECRET_KEY": "", "STRIPE_WEBHOOK_SECRET": "",

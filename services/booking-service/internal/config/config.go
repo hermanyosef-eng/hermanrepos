@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"lockinspace/booking-service/internal/storage"
 )
 
 type Config struct {
@@ -20,6 +22,9 @@ type Config struct {
 	Payment                      Payment
 	HoldDuration                 time.Duration
 	Production                   bool
+	// PayoutAutoTransfer menganggap penarikan ke bank langsung terkirim. Hanya simulasi: bawaannya mati di production.
+	PayoutAutoTransfer bool
+	Evidence           storage.Options // bukti komplain, privat
 	SeedFile                     string // hanya dibaca "server seed"
 }
 
@@ -44,6 +49,15 @@ func Load() (Config, error) {
 	}
 	c.Production, c.SeedFile = env == "production", getenv("SEED_FILE")
 	c.HoldDuration = time.Duration(minutes) * time.Minute
+	c.PayoutAutoTransfer = !c.Production
+	if raw := getenv("PAYOUT_AUTO_TRANSFER"); raw != "" {
+		if c.PayoutAutoTransfer, err = strconv.ParseBool(raw); err != nil {
+			return c, fmt.Errorf("PAYOUT_AUTO_TRANSFER harus true atau false")
+		}
+	}
+	if c.Evidence, err = storage.FromEnv("EVIDENCE_DIR", "S3_EVIDENCE_BUCKET"); err != nil {
+		return c, err
+	}
 	if raw := getenv("ARCHIVE_AFTER_YEARS"); raw != "" {
 		if c.ArchiveAfterYears, err = strconv.Atoi(raw); err != nil || c.ArchiveAfterYears < 1 {
 			return c, fmt.Errorf("ARCHIVE_AFTER_YEARS harus bilangan bulat positif")

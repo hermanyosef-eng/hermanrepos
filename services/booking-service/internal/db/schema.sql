@@ -434,3 +434,22 @@ SELECT v.* FROM (VALUES
     ('SGD', 0, 1000, 25.00), ('SGD', 1000, 5000, 20.00), ('SGD', 5000, 10000, 15.00), ('SGD', 10000, NULL, 10.00)
 ) AS v (currency, min_monthly_revenue, max_monthly_revenue, commission_rate)
 WHERE NOT EXISTS (SELECT 1 FROM commission_tiers t WHERE t.currency = v.currency);
+
+-- Komplain setelah check-in: satu per booking, dengan bukti foto dan video di penyimpanan privat. Selama belum diputuskan,
+-- dana sewa booking itu ditahan. proposed_amount adalah tawaran terakhir; amount adalah keputusan admin.
+CREATE TABLE IF NOT EXISTS booking_complaints (
+    id                 uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id         uuid        NOT NULL UNIQUE REFERENCES bookings (id),
+    reason             text        NOT NULL,
+    evidence           text[]      NOT NULL,
+    status             text        NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'AGREED', 'ESCALATED', 'RESOLVED', 'REJECTED', 'WITHDRAWN')),
+    proposed_amount    bigint      NOT NULL CHECK (proposed_amount > 0),
+    proposed_by        text        NOT NULL CHECK (proposed_by IN ('customer', 'owner')),
+    history            jsonb       NOT NULL DEFAULT '[]',
+    amount             bigint      NOT NULL DEFAULT 0 CHECK (amount >= 0),
+    admin_note         text        NOT NULL DEFAULT '',
+    decided_by         uuid,
+    refund_credited_at timestamptz,
+    created_at         timestamptz NOT NULL DEFAULT now(),
+    updated_at         timestamptz NOT NULL DEFAULT now()
+);

@@ -14,6 +14,7 @@ import { googleCalendarUrl } from "@/lib/calendar";
 import { download } from "@/lib/download";
 import { useFormat } from "@/lib/format";
 import { BOOKING_BADGE } from "@/lib/status";
+import { canComplain } from "@/lib/complaints";
 import type { MyBooking } from "@/lib/types";
 import { clock, useCountdown } from "@/lib/useCountdown";
 import { useDismiss } from "@/lib/useDismiss";
@@ -25,10 +26,11 @@ interface Props {
   onCheckin: () => void;
   onReview: () => void;
   onCancel: () => void;
+  onComplain: () => void;
   onDone: (message: string) => void;
 }
 
-export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onCancel, onDone }: Props) {
+export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onCancel, onComplain, onDone }: Props) {
   const t = useTranslations();
   const f = useFormat();
   const locale = useLocale();
@@ -150,6 +152,11 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
           </button>
         )}
         {!hasPrimary && again}
+        {canComplain(b) && (
+          <button type="button" className={quiet} aria-label={t("complaints.openAria", label)} onClick={onComplain}>
+            {t("complaints.file")}
+          </button>
+        )}
         {b.space_available && <ContactOwnerButton spaceId={b.space_id} spaceTitle={b.space_title} returnTo="/my-bookings" className="relative z-10 min-h-11" />}
         {hasMore && (
           <div ref={menu} className="sm:contents">

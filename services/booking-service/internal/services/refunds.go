@@ -88,6 +88,10 @@ func (s *Bookings) Maintain(ctx context.Context) {
 	defer tick.Stop()
 	for {
 		s.CreditPendingRefunds(ctx)
+		if err := s.repo.EscalateStale(ctx); err != nil {
+			slog.Error("komplain lama belum diteruskan ke admin", "err", err)
+		}
+		s.creditComplaintRefunds(ctx)
 		s.ReverseBalances(ctx)
 		s.releaseVouchers(ctx)
 		s.completeFinished(ctx)
