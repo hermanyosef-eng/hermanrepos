@@ -1309,7 +1309,11 @@
     "packageInvalid": "時間パックが正しくありません",
     "packageCombine": "パック時間はクーポンや追加アイテムと併用できません",
     "extendHours": "延長時間が正しくありません",
-    "taxRemittance": "納付データが正しくありません"
+    "taxRemittance": "納付データが正しくありません",
+    "waitlistFree": "この時間はまだ空いています。そのまま予約してください",
+    "waitlistInvalid": "順番待ちの日時が正しくありません",
+    "waitlistLimit": "順番待ちは最大10件です",
+    "waitlistOwn": "この時間はすでに予約済みです"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2671,5 +2675,16 @@
     "remittedOn": "期間 {period} · 納付日 {date}",
     "void": "取り消す",
     "empty": "まだ税金はありません。"
+  },
+  "waitlist": {
+    "hint": "希望の時間が埋まっていますか？空いたらお知らせします。",
+    "time": "希望開始時刻",
+    "join": "順番待ちに登録",
+    "joined": "登録しました。「予約」で確認できます。",
+    "mine": "順番待ち",
+    "waiting": "空き待ち",
+    "offered": "空きました。お早めに予約を",
+    "book": "今すぐ予約",
+    "leave": "登録解除"
   }
 }

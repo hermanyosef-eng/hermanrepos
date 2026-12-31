@@ -631,3 +631,20 @@ CREATE TABLE IF NOT EXISTS tax_remittances (
     voided_at  timestamptz
 );
 CREATE UNIQUE INDEX IF NOT EXISTS tax_remittances_reference_idx ON tax_remittances (currency, reference) WHERE voided_at IS NULL;
+
+-- Antrean jam yang sudah penuh. offered_at: kapan giliran diberikan; lewat dari masa tawarnya, giliran pindah.
+CREATE TABLE IF NOT EXISTS waitlist (
+    id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id    uuid        NOT NULL,
+    space_id   uuid        NOT NULL,
+    room_id    uuid        NOT NULL,
+    title      text        NOT NULL,
+    slug       text        NOT NULL,
+    timezone   text        NOT NULL,
+    start_time timestamptz NOT NULL,
+    hours      int         NOT NULL CHECK (hours > 0),
+    offered_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (user_id, room_id, start_time, hours)
+);
+CREATE INDEX IF NOT EXISTS waitlist_start_idx ON waitlist (start_time, created_at);

@@ -310,7 +310,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Admin mencatat setoran ke pemerintah (tanggal, masa pajak, jumlah, nomor bukti), dan sisa yang belum disetor terlihat.
     - Bisa diunduh per masa pajak.
 
-- [ ] **[UPS-03] Waitlist & Notifikasi Slot Kosong (Wishlist Jadwal)**
+- [x] **[UPS-03] Waitlist & Notifikasi Slot Kosong (Wishlist Jadwal)**
   - **Role:** Customer | **Area:** `/spaces/[slug]`, `/my-bookings`, `booking-service`
   - **Selesai jika:**
     - Saat slot waktu penuh, customer bisa menekan *"Masuk Waitlist"* untuk tanggal/jam tersebut.

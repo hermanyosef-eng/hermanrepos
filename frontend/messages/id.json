@@ -1393,7 +1393,11 @@
     "packageInvalid": "Paket jam tidak valid",
     "packageCombine": "Jam paket tidak digabung dengan voucher atau item tambahan",
     "extendHours": "Jumlah jam tambahan tidak valid",
-    "taxRemittance": "Data setoran pajak tidak valid"
+    "taxRemittance": "Data setoran pajak tidak valid",
+    "waitlistFree": "Jam ini masih kosong, langsung booking saja",
+    "waitlistInvalid": "Jadwal antrean tidak valid",
+    "waitlistLimit": "Antrean jadwal paling banyak 10",
+    "waitlistOwn": "Jam ini sudah kamu booking"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2826,5 +2830,16 @@
     "remittedOn": "Masa {period} · disetor {date}",
     "void": "Batalkan",
     "empty": "Belum ada pajak yang terkumpul."
+  },
+  "waitlist": {
+    "hint": "Jam yang kamu mau sudah terisi? Antre, nanti kami kabari kalau kosong.",
+    "time": "Jam mulai yang ditunggu",
+    "join": "Masuk antrean",
+    "joined": "Kamu masuk antrean. Lihat di Booking saya.",
+    "mine": "Antrean jadwal",
+    "waiting": "Menunggu kosong",
+    "offered": "Sudah kosong, segera pesan",
+    "book": "Pesan sekarang",
+    "leave": "Keluar antrean"
   }
 }

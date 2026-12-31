@@ -75,6 +75,7 @@ type SpaceRules struct {
 	ID                string `json:"id"`
 	OwnerID           string `json:"provider_id"`
 	Title             string `json:"title"`
+	Slug              string `json:"slug"`
 	PricePerHour      int64  `json:"price_per_hour"`
 	Currency          string `json:"currency"`
 	MinDurationHours  int    `json:"min_duration_hours"`

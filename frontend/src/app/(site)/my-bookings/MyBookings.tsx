@@ -10,6 +10,7 @@ import { api, apiPage, setSession, toApiError, type ApiError } from "@/lib/api";
 import type { MyBooking } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { BookingCard } from "./BookingCard";
+import { Waitlist } from "./Waitlist";
 import { CancelModal } from "./CancelModal";
 import { CheckinModal } from "./CheckinModal";
 import { ComplaintModal } from "./ComplaintModal";
@@ -88,6 +89,7 @@ export function MyBookings() {
           </Link>
         </>
       )}
+      {isCustomer && <Waitlist />}
       <ul className="grid gap-3">
         {isCustomer && bookings?.map((b) => (
           <BookingCard

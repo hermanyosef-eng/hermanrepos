@@ -1309,7 +1309,11 @@
     "packageInvalid": "Ungültiges Stundenpaket",
     "packageCombine": "Paketstunden sind nicht mit Gutscheinen oder Extras kombinierbar",
     "extendHours": "Ungültige Anzahl Zusatzstunden",
-    "taxRemittance": "Ungültige Angaben zur Abführung"
+    "taxRemittance": "Ungültige Angaben zur Abführung",
+    "waitlistFree": "Diese Zeit ist noch frei, direkt buchen",
+    "waitlistInvalid": "Ungültige Wartelisten-Zeit",
+    "waitlistLimit": "Höchstens 10 Wartelisten-Einträge",
+    "waitlistOwn": "Diese Zeit hast du bereits gebucht"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2671,5 +2675,16 @@
     "remittedOn": "Zeitraum {period} · bezahlt {date}",
     "void": "Stornieren",
     "empty": "Noch keine Steuern eingezogen."
+  },
+  "waitlist": {
+    "hint": "Wunschzeit belegt? Auf die Warteliste setzen, wir melden uns.",
+    "time": "Gewünschte Startzeit",
+    "join": "Auf die Warteliste",
+    "joined": "Du stehst auf der Warteliste. Siehe Meine Buchungen.",
+    "mine": "Warteliste",
+    "waiting": "Wartet",
+    "offered": "Jetzt frei, schnell buchen",
+    "book": "Jetzt buchen",
+    "leave": "Entfernen"
   }
 }

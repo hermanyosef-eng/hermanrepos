@@ -1393,7 +1393,11 @@
     "packageInvalid": "Invalid hour package",
     "packageCombine": "Package hours cannot be combined with vouchers or extras",
     "extendHours": "Invalid number of extra hours",
-    "taxRemittance": "Invalid remittance details"
+    "taxRemittance": "Invalid remittance details",
+    "waitlistFree": "This time is still free, just book it",
+    "waitlistInvalid": "Invalid waitlist time",
+    "waitlistLimit": "You can wait for at most 10 times",
+    "waitlistOwn": "You already booked this time"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2826,5 +2830,16 @@
     "remittedOn": "Period {period} · paid {date}",
     "void": "Void",
     "empty": "No tax collected yet."
+  },
+  "waitlist": {
+    "hint": "Want a time that is taken? Join the waitlist and we will tell you if it frees up.",
+    "time": "Start time to wait for",
+    "join": "Join waitlist",
+    "joined": "You are on the waitlist. See My bookings.",
+    "mine": "Waitlist",
+    "waiting": "Waiting",
+    "offered": "Free now, book quickly",
+    "book": "Book now",
+    "leave": "Leave"
   }
 }

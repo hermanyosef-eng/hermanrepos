@@ -1309,7 +1309,11 @@
     "packageInvalid": "時數套餐無效",
     "packageCombine": "套餐時數不能與優惠券或附加項目同時使用",
     "extendHours": "加時小時數無效",
-    "taxRemittance": "繳款資料無效"
+    "taxRemittance": "繳款資料無效",
+    "waitlistFree": "該時段仍空著，請直接預訂",
+    "waitlistInvalid": "候補時段無效",
+    "waitlistLimit": "最多候補 10 個時段",
+    "waitlistOwn": "該時段你已預訂"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2671,5 +2675,16 @@
     "remittedOn": "稅期 {period} · 繳於 {date}",
     "void": "作廢",
     "empty": "尚未收取稅款。"
+  },
+  "waitlist": {
+    "hint": "想要的時段已滿？加入候補，空出時通知你。",
+    "time": "候補開始時間",
+    "join": "加入候補",
+    "joined": "已加入候補，可在「我的預訂」查看。",
+    "mine": "候補名單",
+    "waiting": "等待空位",
+    "offered": "已空出，請盡快預訂",
+    "book": "立即預訂",
+    "leave": "退出候補"
   }
 }
