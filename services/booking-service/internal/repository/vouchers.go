@@ -81,6 +81,11 @@ func price(ctx context.Context, q querier, in models.PriceInput) (models.Price, 
 		return models.Price{}, err
 	}
 	lines := slices.Clone(in.Addons)
+	// Hanya satu potongan: last-minute dipakai kalau nilainya lebih besar daripada voucher (termasuk item gratisnya).
+	lastMinute := in.LastMinute.Of(in.Subtotal) > 0 && in.LastMinute.Of(in.Subtotal) > voucherValue(voucher, in)
+	if lastMinute {
+		voucher = &models.Voucher{VoucherInput: models.VoucherInput{Percent: in.LastMinute}, CreatedByRole: models.VoucherByOwner}
+	}
 	if voucher != nil && voucher.FreeAddonID != nil {
 		if lines, err = models.FreeLine(lines, in.Offered, *voucher.FreeAddonID, in.Currency); err != nil {
 			return models.Price{}, err
@@ -88,6 +93,9 @@ func price(ctx context.Context, q querier, in models.PriceInput) (models.Price, 
 	}
 	p := models.Calculate(in.Subtotal, models.AddonTotal(lines), in.Fees, models.RateFor(tiers, revenue), voucher)
 	p.Addons = lines
+	if lastMinute {
+		p.LastMinute, p.VoucherID, p.VoucherCode = true, nil, nil
+	}
 	if in.Method == models.MethodCard {
 		p.CardFeeAmount = models.CardFee.Of(p.TotalPaidAmount)
 		p.TotalPaidAmount += p.CardFeeAmount
@@ -269,4 +277,19 @@ func (r *Bookings) SaveForUser(ctx context.Context, userID, code string) error {
 func (r *Bookings) Unsave(ctx context.Context, userID, code string) error {
 	_, err := r.pool.Exec(ctx, `DELETE FROM saved_vouchers WHERE user_id = $1::uuid AND voucher_id IN (SELECT id FROM vouchers WHERE code = $2)`, userID, code)
 	return err
+}
+
+func voucherValue(v *models.Voucher, in models.PriceInput) int64 {
+	if v == nil {
+		return 0
+	}
+	n := v.Discount(in.Subtotal)
+	if v.FreeAddonID != nil {
+		for _, a := range in.Offered {
+			if a.ID == *v.FreeAddonID {
+				n += a.Price
+			}
+		}
+	}
+	return n
 }

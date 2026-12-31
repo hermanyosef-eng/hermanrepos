@@ -63,6 +63,8 @@ export interface SlotOption {
   end_time: string;
   available: boolean;
   reason?: "PAST" | "OUTSIDE_HOURS" | "BOOKED" | "UNAVAILABLE";
+  /** Harga sewa slot ini sepanjang durasi yang dipilih. */
+  price?: number;
 }
 
 export interface Availability {
@@ -142,7 +144,20 @@ export interface Space extends BookingPolicy {
 }
 
 /** Ruangan yang dibooking. Alamat, jam operasional, dan mata uangnya mengikuti space. */
-export interface Room {
+/** Persen naik (positif) atau turun pada hari (0 = Minggu) dan jam tertentu. */
+export interface PriceRule {
+  days: number[];
+  from: number;
+  to: number;
+  percent: number;
+}
+
+export interface Pricing {
+  price_rules: PriceRule[];
+  last_minute_percent: number;
+}
+
+export interface Room extends Partial<Pricing> {
   id: string;
   space_id: string;
   name: string;
@@ -221,6 +236,8 @@ export interface BannerList {
 }
 
 export interface Booking {
+  /** Jawaban reschedule ke jam yang lebih mahal: bayar dulu, jadwal belum pindah. */
+  charge?: Charge;
   start_time: string;
   end_time: string;
   id: string;
@@ -250,6 +267,8 @@ export interface Cancellation {
 
 /** Rincian harga satu booking dari backend. Semua angka dalam satuan utuh mata uang space. */
 export interface Price {
+  /** Potongannya dari diskon last-minute, bukan voucher. */
+  last_minute?: boolean;
   subtotal_amount: number;
   discount_amount: number;
   admin_fee_amount: number;

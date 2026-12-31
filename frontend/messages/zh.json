@@ -1300,7 +1300,8 @@
     "addonFreeMissing": "该场地未提供此赠品",
     "orderClosed": "仅限已付款订单，场次结束前 30 分钟截止",
     "chargeMethod": "刷卡订单只能用卡追加，反之亦然",
-    "addonQuantity": "物品数量无效"
+    "addonQuantity": "物品数量无效",
+    "priceRules": "价格规则无效"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1588,7 +1589,9 @@
     "tax-SGD": "商品及服务税（GST {rate}）",
     "savedVouchers": "Saved vouchers",
     "noSaved": "You have no saved voucher for this space.",
-    "seePromos": "See promos"
+    "seePromos": "See promos",
+    "lastMinute": "临期折扣",
+    "lastMinuteNote": "正在使用临期折扣，不与优惠券叠加。"
   },
   "vouchers": {
     "loading": "正在加载优惠券…",
@@ -1724,13 +1727,14 @@
     "inactive": "该空间已停用，无法改期。",
     "title": "更改{space}的时间",
     "current": "当前时间：{time}",
-    "note": "房间、价格和时长（{count} 小时）不变。",
+    "note": "房间和时长（{count} 小时）不变。改到更贵的时段需补差价，更便宜不退款。",
     "submit": "确认改期",
     "done": "{space}已改到{time}。",
     "once": "预订只能改期一次。如果之后取消，违约金按新旧日期中较早的一个计算。",
     "used": "此预订已改期一次。",
     "quota": "剩余改期次数：{left}",
-    "original": "原定时间：{time}"
+    "original": "原定时间：{time}",
+    "payFirst": "正在打开差价支付，付清后才改期。"
   },
   "policy": {
     "title": "改期与取消政策",
@@ -2573,5 +2577,20 @@
     "rejectBody": "将取消 {items} 并向客户退还 {amount}。",
     "keep": "返回",
     "paid": "加点订单已支付"
+  },
+  "pricing": {
+    "open": "动态价格",
+    "title": "动态价格：{name}",
+    "hint": "按每小时价格的百分比。负数表示折扣。两条规则同时符合时，以上面的为准。",
+    "rule": "规则 {number}",
+    "from": "开始",
+    "to": "结束",
+    "percent": "百分比",
+    "remove": "删除规则",
+    "add": "添加规则",
+    "lastMinute": "临期折扣（%）",
+    "lastMinuteHint": "适用于明天的场次。不与优惠券叠加，取较大者。",
+    "save": "保存价格",
+    "saved": "{name} 的价格已保存"
   }
 }

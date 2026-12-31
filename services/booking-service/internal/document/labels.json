@@ -17,6 +17,7 @@
   "subtotal": {"id": "Subtotal", "en": "Subtotal", "ja": "小計", "zh": "小计", "fr": "Sous-total", "de": "Zwischensumme", "ar": "المجموع الفرعي"},
   "discount": {"id": "Diskon voucher", "en": "Voucher discount", "ja": "クーポン割引", "zh": "优惠券折扣", "fr": "Remise du bon", "de": "Gutscheinrabatt", "ar": "خصم القسيمة"},
   "addons": {"id": "Add-on", "en": "Add-ons", "ja": "追加アイテム", "zh": "附加项目", "fr": "Suppléments", "de": "Extras", "ar": "الإضافات"},
+  "lastMinute": {"id": "Diskon last-minute", "en": "Last-minute discount", "ja": "直前割引", "zh": "临期折扣", "fr": "Remise de dernière minute", "de": "Last-Minute-Rabatt", "ar": "خصم اللحظة الأخيرة"},
   "cardFee": {"id": "Biaya kartu kredit", "en": "Credit card fee", "ja": "クレジットカード手数料", "zh": "信用卡手续费", "fr": "Frais de carte", "de": "Kartengebühr", "ar": "رسوم البطاقة"},
   "adminFee": {"id": "Biaya admin", "en": "Admin fee", "ja": "事務手数料", "zh": "管理费", "fr": "Frais de gestion", "de": "Servicegebühr", "ar": "رسوم إدارية"},
   "consumptionTax": {"id": "Consumption tax", "en": "Consumption tax", "ja": "消費税", "zh": "消费税", "fr": "Taxe à la consommation", "de": "Verbrauchssteuer", "ar": "ضريبة الاستهلاك"},

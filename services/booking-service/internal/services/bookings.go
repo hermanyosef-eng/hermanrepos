@@ -121,7 +121,7 @@ func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) 
 	out.price = models.PriceInput{
 		Addons: lines, Offered: out.space.Addons,
 		OwnerID: out.space.OwnerID, SpaceID: out.space.ID, Currency: out.space.Currency,
-		Subtotal: models.Subtotal(out.hours, out.room.PricePerHour), VoucherCode: models.CleanCode(o.VoucherCode),
+		Subtotal: out.room.Rent(o.Start, o.End, loc), LastMinute: out.room.LastMinute(o.Start, now, loc), VoucherCode: models.CleanCode(o.VoucherCode),
 		Fees: models.Fees{Admin: country.CustomerAdminFee, Tax: models.Fraction(country.TaxRate)},
 		Schedule: models.Schedule{RoomID: out.room.ID, Start: o.Start, End: o.End, Location: loc},
 	}

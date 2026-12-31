@@ -1384,7 +1384,8 @@
     "addonFreeMissing": "The free item is not offered in this space",
     "orderClosed": "Orders need a paid booking and close 30 minutes before the session ends",
     "chargeMethod": "Card bookings can only be topped up by card, and others without card",
-    "addonQuantity": "Invalid item quantity"
+    "addonQuantity": "Invalid item quantity",
+    "priceRules": "Invalid price rules"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1676,7 +1677,9 @@
     "tax-SGD": "GST ({rate})",
     "savedVouchers": "Saved vouchers",
     "noSaved": "You have no saved voucher for this space.",
-    "seePromos": "See promos"
+    "seePromos": "See promos",
+    "lastMinute": "Last-minute discount",
+    "lastMinuteNote": "The last-minute discount applies and is not combined with vouchers."
   },
   "vouchers": {
     "loading": "Loading vouchers…",
@@ -1813,13 +1816,14 @@
     "inactive": "This space is inactive, so it can’t be rescheduled.",
     "title": "Reschedule {space}",
     "current": "Current schedule: {time}",
-    "note": "The room, price and length ({count, plural, one {# hour} other {# hours}}) stay the same.",
+    "note": "The room and duration ({count} h) stay the same. A pricier time means paying the difference; a cheaper one is not refunded.",
     "submit": "Move booking",
     "done": "{space} moved to {time}.",
     "once": "You can move a booking only once. If you cancel later, the penalty is based on the old or new date, whichever is earlier.",
     "used": "This booking has already been rescheduled once.",
     "quota": "Reschedules left: {left}",
-    "original": "Original time: {time}"
+    "original": "Original time: {time}",
+    "payFirst": "Opening payment for the difference. The schedule moves once paid."
   },
   "policy": {
     "title": "Reschedule & cancellation policy",
@@ -2728,5 +2732,20 @@
     "rejectBody": "{items} will be cancelled and {amount} returned to the customer.",
     "keep": "Back",
     "paid": "Extra order paid"
+  },
+  "pricing": {
+    "open": "Dynamic pricing",
+    "title": "Dynamic pricing: {name}",
+    "hint": "Percentage of the hourly price. A negative number is a discount. If two rules match, the top one wins.",
+    "rule": "Rule {number}",
+    "from": "From",
+    "to": "To",
+    "percent": "Percent",
+    "remove": "Remove rule",
+    "add": "Add rule",
+    "lastMinute": "Last-minute discount (%)",
+    "lastMinuteHint": "For sessions tomorrow. Not combined with vouchers; the larger one applies.",
+    "save": "Save pricing",
+    "saved": "Pricing for {name} saved"
   }
 }

@@ -286,7 +286,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 # Backlog Upscale & Skala Bisnis (Revenue, B2B & Otomasi)
 
 ## P1 — Tinggi (Mesin Revenue Utama)
-- [ ] **[UPS-01] Dynamic Pricing (Peak, Off-Peak & Last-Minute)**
+- [x] **[UPS-01] Dynamic Pricing (Peak, Off-Peak & Last-Minute)**
   - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/spaces/[slug]`, `space-service`, `booking-service`
   - **Selesai jika:**
     - Owner bisa mengatur harga per hari (weekday/weekend) dan jam (peak/off-peak), serta diskon last-minute (H-0/H-1).

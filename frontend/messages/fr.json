@@ -1300,7 +1300,8 @@
     "addonFreeMissing": "L’article offert n’est pas proposé ici",
     "orderClosed": "Réservation payée requise, jusqu’à 30 minutes avant la fin",
     "chargeMethod": "Une réservation par carte se complète par carte, et inversement",
-    "addonQuantity": "Quantité d’article non valide"
+    "addonQuantity": "Quantité d’article non valide",
+    "priceRules": "Règles de prix non valides"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1588,7 +1589,9 @@
     "tax-SGD": "GST ({rate})",
     "savedVouchers": "Saved vouchers",
     "noSaved": "You have no saved voucher for this space.",
-    "seePromos": "See promos"
+    "seePromos": "See promos",
+    "lastMinute": "Remise de dernière minute",
+    "lastMinuteNote": "La remise de dernière minute s’applique et ne se cumule pas avec un bon."
   },
   "vouchers": {
     "loading": "Chargement des bons…",
@@ -1724,13 +1727,14 @@
     "inactive": "Cet espace est inactif, le report n’est pas possible.",
     "title": "Reporter {space}",
     "current": "Horaire actuel : {time}",
-    "note": "La salle, le prix et la durée ({count, plural, one {# heure} other {# heures}}) ne changent pas.",
+    "note": "La salle et la durée ({count} h) restent identiques. Un créneau plus cher se paie en plus ; un moins cher n’est pas remboursé.",
     "submit": "Déplacer la réservation",
     "done": "{space} est reportée : {time}.",
     "once": "Une réservation ne peut être déplacée qu’une fois. En cas d’annulation, la pénalité est calculée sur la date la plus proche, l’ancienne ou la nouvelle.",
     "used": "Cette réservation a déjà été déplacée une fois.",
     "quota": "Reports restants : {left}",
-    "original": "Horaire initial : {time}"
+    "original": "Horaire initial : {time}",
+    "payFirst": "Ouverture du paiement de la différence. L’horaire change après paiement."
   },
   "policy": {
     "title": "Report et annulation",
@@ -2573,5 +2577,20 @@
     "rejectBody": "{items} sera annulé et {amount} remboursé au client.",
     "keep": "Retour",
     "paid": "Commande supplémentaire payée"
+  },
+  "pricing": {
+    "open": "Tarifs dynamiques",
+    "title": "Tarifs dynamiques : {name}",
+    "hint": "Pourcentage du prix horaire. Un nombre négatif est une remise. Si deux règles correspondent, la première s’applique.",
+    "rule": "Règle {number}",
+    "from": "De",
+    "to": "À",
+    "percent": "Pourcentage",
+    "remove": "Supprimer la règle",
+    "add": "Ajouter une règle",
+    "lastMinute": "Remise de dernière minute (%)",
+    "lastMinuteHint": "Pour les séances de demain. Non cumulable avec un bon ; le plus élevé s’applique.",
+    "save": "Enregistrer les tarifs",
+    "saved": "Tarifs de {name} enregistrés"
   }
 }

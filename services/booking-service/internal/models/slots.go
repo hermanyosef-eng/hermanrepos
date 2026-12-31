@@ -26,6 +26,7 @@ type SlotOption struct {
 	EndTime   time.Time `json:"end_time"`
 	Available bool      `json:"available"`
 	Reason    string    `json:"reason,omitempty"`
+	Price     int64     `json:"price"` // harga sewa slot ini
 }
 
 func (rules SpaceRules) Location() (*time.Location, error) { return time.LoadLocation(rules.Timezone) }
@@ -89,6 +90,7 @@ func (rules SpaceRules) Slots(date time.Time, hours int, busy []Slot, now time.T
 		default:
 			s.Available = true
 		}
+		s.Price = rules.Rent(s.StartTime, s.EndTime, date.Location())
 		slots = append(slots, s)
 	}
 	return slots

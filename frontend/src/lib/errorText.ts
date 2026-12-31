@@ -16,6 +16,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   addonDescription: "Deskripsi item maksimal 500 karakter",
   addonChoice: "Pilihan item tidak dikenal",
   addonPrice: "Harga item tidak valid",
+  priceRules: "Aturan harga tidak valid",
   addonQuantity: "Jumlah barang tidak valid",
   addonLinks: "Daftar item space tidak valid",
   addonFreeSpace: "Item gratis hanya untuk voucher satu space",

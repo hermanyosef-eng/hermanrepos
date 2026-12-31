@@ -1300,7 +1300,8 @@
     "addonFreeMissing": "該場地未提供此贈品",
     "orderClosed": "僅限已付款訂單，場次結束前 30 分鐘截止",
     "chargeMethod": "刷卡訂單只能用卡追加，反之亦然",
-    "addonQuantity": "物品數量無效"
+    "addonQuantity": "物品數量無效",
+    "priceRules": "價格規則無效"
   },
   "onboarding": {
     "phone": "手機號",
@@ -1588,7 +1589,9 @@
     "tax-SGD": "商品及服務稅（GST {rate}）",
     "savedVouchers": "Saved vouchers",
     "noSaved": "You have no saved voucher for this space.",
-    "seePromos": "See promos"
+    "seePromos": "See promos",
+    "lastMinute": "臨期折扣",
+    "lastMinuteNote": "正在使用臨期折扣，不與優惠券疊加。"
   },
   "vouchers": {
     "loading": "正在載入優惠券…",
@@ -1724,13 +1727,14 @@
     "inactive": "該空間已停用，無法改期。",
     "title": "更改{space}的時間",
     "current": "當前時間：{time}",
-    "note": "房間、價格和時長（{count} 小時）不變。",
+    "note": "房間和時長（{count} 小時）不變。改到更貴的時段需補差額，較便宜不退款。",
     "submit": "確認改期",
     "done": "{space}已改到{time}。",
     "once": "預訂只能改期一次。如果之後取消，違約金按新舊日期中較早的一個計算。",
     "used": "此預訂已改期一次。",
     "quota": "剩餘改期次數：{left}",
-    "original": "原定時間：{time}"
+    "original": "原定時間：{time}",
+    "payFirst": "正在開啟差額付款，付清後才改期。"
   },
   "policy": {
     "title": "改期與取消政策",
@@ -2573,5 +2577,20 @@
     "rejectBody": "將取消 {items} 並向客戶退還 {amount}。",
     "keep": "返回",
     "paid": "加點訂單已付款"
+  },
+  "pricing": {
+    "open": "動態價格",
+    "title": "動態價格：{name}",
+    "hint": "按每小時價格的百分比。負數表示折扣。兩條規則同時符合時，以上面的為準。",
+    "rule": "規則 {number}",
+    "from": "開始",
+    "to": "結束",
+    "percent": "百分比",
+    "remove": "刪除規則",
+    "add": "新增規則",
+    "lastMinute": "臨期折扣（%）",
+    "lastMinuteHint": "適用於明天的場次。不與優惠券疊加，取較大者。",
+    "save": "儲存價格",
+    "saved": "{name} 的價格已儲存"
   }
 }

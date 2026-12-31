@@ -34,6 +34,7 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
   );
   return (
     <section aria-label={t("title")} className="grid gap-4 border-t border-zinc-900/10 pt-5 dark:border-white/10">
+      {price.last_minute && <p className="badge-success">{t("lastMinuteNote")}</p>}
       {price.voucher_code ? (
         <p className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-500/15 py-1 ps-4 pe-1 font-semibold text-emerald-800 dark:text-emerald-300">
           <span className="wrap-anywhere">{t("applied", { code: price.voucher_code })}</span>
@@ -98,7 +99,7 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
         {price.addons?.map((a) => (
           <Fragment key={a.addon_id}>{row(`${a.name} × ${a.quantity}`, a.amount)}</Fragment>
         ))}
-        {price.discount_amount > 0 && row(t("discount"), price.discount_amount, true)}
+        {price.discount_amount > 0 && row(t(price.last_minute ? "lastMinute" : "discount"), price.discount_amount, true)}
         {row(t("adminFee"), price.admin_fee_amount)}
         {!!price.card_fee_amount && row(t("cardFee"), price.card_fee_amount)}
         {row(t(`tax-${currency}`, { rate: f.percent(price.tax_rate) }), price.tax_amount)}

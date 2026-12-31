@@ -1300,7 +1300,8 @@
     "addonFreeMissing": "無料アイテムはこのスペースにありません",
     "orderClosed": "支払済みの予約のみ、終了30分前まで注文できます",
     "chargeMethod": "カード払いの予約はカードで、それ以外はカード以外で追加します",
-    "addonQuantity": "在庫数が正しくありません"
+    "addonQuantity": "在庫数が正しくありません",
+    "priceRules": "料金ルールが正しくありません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1588,7 +1589,9 @@
     "tax-SGD": "GST（{rate}）",
     "savedVouchers": "Saved vouchers",
     "noSaved": "You have no saved voucher for this space.",
-    "seePromos": "See promos"
+    "seePromos": "See promos",
+    "lastMinute": "直前割引",
+    "lastMinuteNote": "直前割引が適用されています。クーポンとは併用できません。"
   },
   "vouchers": {
     "loading": "クーポンを読み込み中…",
@@ -1724,13 +1727,14 @@
     "inactive": "このスペースは現在停止中のため、日程を変更できません。",
     "title": "{space}の日程を変更",
     "current": "現在の日程：{time}",
-    "note": "ルーム、料金、利用時間（{count}時間）は変わりません。",
+    "note": "部屋と利用時間（{count}時間）は変わりません。高い時間帯は差額を支払い、安い時間帯でも返金はありません。",
     "submit": "この日程に変更",
     "done": "{space}の予約を{time}に変更しました。",
     "once": "変更は1回のみです。後でキャンセルした場合、キャンセル料は変更前と変更後の早いほうの日程で計算されます。",
     "used": "この予約はすでに1回変更されています。",
     "quota": "日程変更の残り回数: {left}",
-    "original": "当初の日時: {time}"
+    "original": "当初の日時: {time}",
+    "payFirst": "差額の支払いを開きます。支払い後に日程が変わります。"
   },
   "policy": {
     "title": "日程変更・キャンセルポリシー",
@@ -2573,5 +2577,20 @@
     "rejectBody": "{items}を取り消し、{amount}を返金します。",
     "keep": "戻る",
     "paid": "追加注文を支払いました"
+  },
+  "pricing": {
+    "open": "変動料金",
+    "title": "変動料金：{name}",
+    "hint": "時間料金に対する割合です。マイナスは割引です。2つのルールが該当する場合は上が優先されます。",
+    "rule": "ルール{number}",
+    "from": "開始",
+    "to": "終了",
+    "percent": "割合（%）",
+    "remove": "ルールを削除",
+    "add": "ルールを追加",
+    "lastMinute": "直前割引（%）",
+    "lastMinuteHint": "翌日の利用が対象です。クーポンとは併用できず、大きい方が適用されます。",
+    "save": "料金を保存",
+    "saved": "{name}の料金を保存しました"
   }
 }

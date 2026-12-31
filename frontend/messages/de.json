@@ -1300,7 +1300,8 @@
     "addonFreeMissing": "Der Gratisartikel wird hier nicht angeboten",
     "orderClosed": "Nur für bezahlte Buchungen, bis 30 Minuten vor Sitzungsende",
     "chargeMethod": "Kartenbuchungen nur per Karte ergänzen, andere ohne Karte",
-    "addonQuantity": "Ungültige Menge"
+    "addonQuantity": "Ungültige Menge",
+    "priceRules": "Ungültige Preisregeln"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1588,7 +1589,9 @@
     "tax-SGD": "GST ({rate})",
     "savedVouchers": "Saved vouchers",
     "noSaved": "You have no saved voucher for this space.",
-    "seePromos": "See promos"
+    "seePromos": "See promos",
+    "lastMinute": "Last-Minute-Rabatt",
+    "lastMinuteNote": "Der Last-Minute-Rabatt gilt und wird nicht mit Gutscheinen kombiniert."
   },
   "vouchers": {
     "loading": "Gutscheine werden geladen…",
@@ -1724,13 +1727,14 @@
     "inactive": "Dieser Raum ist inaktiv und kann nicht verschoben werden.",
     "title": "{space} verschieben",
     "current": "Aktueller Termin: {time}",
-    "note": "Raum, Preis und Dauer ({count, plural, one {# Stunde} other {# Stunden}}) bleiben gleich.",
+    "note": "Raum und Dauer ({count} Std.) bleiben gleich. Teurere Zeiten kosten die Differenz; günstigere werden nicht erstattet.",
     "submit": "Buchung verschieben",
     "done": "{space} verschoben auf {time}.",
     "once": "Eine Buchung lässt sich nur einmal verschieben. Bei einer späteren Stornierung zählt für die Gebühr der frühere der beiden Termine.",
     "used": "Diese Buchung wurde schon einmal verschoben.",
     "quota": "Verbleibende Umbuchungen: {left}",
-    "original": "Ursprünglicher Termin: {time}"
+    "original": "Ursprünglicher Termin: {time}",
+    "payFirst": "Zahlung der Differenz wird geöffnet. Der Termin wechselt nach Zahlungseingang."
   },
   "policy": {
     "title": "Verschieben & Stornieren",
@@ -2573,5 +2577,20 @@
     "rejectBody": "{items} wird storniert und {amount} erstattet.",
     "keep": "Zurück",
     "paid": "Zusatzbestellung bezahlt"
+  },
+  "pricing": {
+    "open": "Dynamische Preise",
+    "title": "Dynamische Preise: {name}",
+    "hint": "Prozent vom Stundenpreis. Negative Zahlen sind Rabatte. Passen zwei Regeln, gilt die obere.",
+    "rule": "Regel {number}",
+    "from": "Von",
+    "to": "Bis",
+    "percent": "Prozent",
+    "remove": "Regel entfernen",
+    "add": "Regel hinzufügen",
+    "lastMinute": "Last-Minute-Rabatt (%)",
+    "lastMinuteHint": "Für Sessions morgen. Nicht mit Gutscheinen kombinierbar; der höhere gilt.",
+    "save": "Preise speichern",
+    "saved": "Preise für {name} gespeichert"
   }
 }

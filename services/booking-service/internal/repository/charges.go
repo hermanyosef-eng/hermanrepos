@@ -197,7 +197,8 @@ func (r *Bookings) ApplyCharge(ctx context.Context, id, ref string, amount int64
 			return nil
 		}
 		status := models.ChargeRefunded
-		if c.Status == models.ChargePending && time.Since(c.CreatedAt) <= r.payWindow && changeable(ctx, tx, b) == nil {
+		if c.Status == models.ChargePending && time.Since(c.CreatedAt) <= r.payWindow && changeable(ctx, tx, b) == nil &&
+			(c.Kind != models.ChargeReschedule || b.RescheduleCount < models.MaxReschedules) {
 			// Perubahannya di savepoint sendiri: jadwal yang bentrok tidak membatalkan pencatatan uangnya.
 			err := pgx.BeginFunc(ctx, tx, func(sp pgx.Tx) error {
 				if c.Kind == models.ChargeReschedule {

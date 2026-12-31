@@ -210,3 +210,63 @@ func (s *Bookings) RejectOrder(ctx context.Context, ownerID, id string) error {
 	}
 	return nil
 }
+
+// chargeReschedule menagih selisih harga. Jadwal lama tetap berlaku sampai lunas.
+func (s *Bookings) chargeReschedule(ctx context.Context, b models.Booking, room models.SpaceRules, start, end time.Time, diff int64) (models.Booking, error) {
+	busy, err := s.repo.Busy(ctx, []string{room.ID}, start.Add(-room.Buffer()), end.Add(room.Buffer()), b.ID)
+	if err != nil {
+		return b, err
+	}
+	if len(busy[room.ID]) > 0 {
+		return b, repository.ErrOverlap
+	}
+	method := models.MethodQRIS
+	if b.PaymentMethod == models.MethodCard {
+		method = models.MethodCard
+	}
+	if len(s.methods()) == 0 { // Gateway sungguhan memilih metode di halamannya.
+		method = ""
+	}
+	c := models.NewCharge(b, models.ChargeReschedule, diff, nil, method)
+	c.NewStart, c.NewEnd = &start, &end
+	// Satu tagihan pindah jadwal saja yang menunggu: jam yang sama dipakai lagi, selain itu yang lama dibatalkan.
+	open, total, err := s.pendingReschedule(ctx, b.ID)
+	if err != nil {
+		return b, err
+	}
+	if open != nil && open.NewStart.Equal(start) && open.PaymentURL != "" {
+		b.Charge = open
+		return b, nil
+	}
+	if err := s.dropReschedule(ctx, open); err != nil {
+		return b, err
+	}
+	c.Key = fmt.Sprintf("resched-%d-%d", start.Unix(), total)
+	saved, err := s.charge(ctx, b, c)
+	if err != nil {
+		return b, err
+	}
+	b.Charge = &saved
+	return b, nil
+}
+
+func (s *Bookings) pendingReschedule(ctx context.Context, bookingID string) (*models.Charge, int, error) {
+	list, err := s.repo.Charges(ctx, bookingID)
+	if err != nil {
+		return nil, 0, err
+	}
+	for _, c := range list {
+		if c.Kind == models.ChargeReschedule && c.Status == models.ChargePending && c.NewStart != nil {
+			return &c, len(list), nil
+		}
+	}
+	return nil, len(list), nil
+}
+
+// dropReschedule membatalkan tagihan yang menunggu. Kalau tetap dibayar, uangnya dikembalikan.
+func (s *Bookings) dropReschedule(ctx context.Context, c *models.Charge) error {
+	if c == nil {
+		return nil
+	}
+	return s.repo.CancelCharge(ctx, c.ID)
+}

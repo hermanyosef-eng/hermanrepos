@@ -84,6 +84,18 @@ func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start ti
 			}
 		}
 	}
+	// Jadwal yang lebih mahal membayar selisihnya dulu; yang lebih murah tidak mendapat pengembalian.
+	newRent := room.Rent(start, end, loc)
+	if diff := min(newRent-room.Rent(b.StartTime, b.EndTime, loc), newRent-b.SubtotalAmount); diff > 0 {
+		return s.chargeReschedule(ctx, b, room, start, end, diff)
+	}
+	open, _, err := s.pendingReschedule(ctx, b.ID)
+	if err != nil {
+		return b, err
+	}
+	if err := s.dropReschedule(ctx, open); err != nil {
+		return b, err
+	}
 	moved, err := s.repo.Reschedule(ctx, b, start, end, room.Buffer())
 	if err != nil {
 		return b, err

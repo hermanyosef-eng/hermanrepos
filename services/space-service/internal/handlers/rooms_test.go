@@ -267,3 +267,5 @@ func (m *memSpaces) CalendarToken(_ context.Context, id string, rotate bool) (st
 func (m *memSpaces) RoomCalendar(context.Context, string, string) (models.RoomCalendar, error) {
 	return models.RoomCalendar{}, repository.ErrNotFound
 }
+
+func (m *memSpaces) SetPricing(context.Context, string, models.Pricing) error { return nil }
