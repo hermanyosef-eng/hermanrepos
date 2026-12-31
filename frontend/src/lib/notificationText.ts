@@ -5,6 +5,21 @@ import type { NotificationList } from "./types";
 
 const CURRENCIES = Object.keys(SYMBOL) as Currency[];
 
+const TALENT = {
+  "Profil talent kamu tayang": "talentPublished",
+  "Profil talent ditolak": "talentRejected",
+  "Profil talent disembunyikan": "talentHidden",
+  "Ada permintaan job baru": "talentRequest",
+  "Job diterima talent": "talentAccepted",
+  "Job ditolak talent": "talentDeclined",
+  "Job ditandai selesai": "talentCompleted",
+  "Job dibatalkan": "talentCancelled",
+  "Ada ulasan baru": "talentReviewed",
+  "Sertifikasi disetujui": "certificateApproved",
+  "Sertifikasi ditolak": "certificateRejected",
+  "Talent menunggu persetujuan": "talentWaiting",
+} as Record<string, "talentPublished" | "talentRejected" | "talentHidden" | "talentRequest" | "talentAccepted" | "talentDeclined" | "talentCompleted" | "talentCancelled" | "talentReviewed" | "certificateApproved" | "certificateRejected" | "talentWaiting" | undefined>;
+
 type Notification = NotificationList["notifications"][number];
 
 /** Backend menyimpan notifikasi dalam bahasa Indonesia. Yang ditulis orang (isi pesan, alasan) tetap apa adanya. */
@@ -31,6 +46,10 @@ export function useNotificationText() {
       case "booking.reminder": {
         const key = n.title === "Jadwalmu besok" ? "reminderDay" : n.title === "Selesaikan pembayaranmu" ? "reminderPayment" : "reminderHour";
         return { title: t(key), body: n.body };
+      }
+      case "talent": {
+        const key = TALENT[n.title];
+        return key ? { title: t(key), body: n.body } : n;
       }
       case "space.taken_down":
         return { title: t("takenDown", { space: n.title.replace(/ diturunkan admin$/, "") }), body: n.body };

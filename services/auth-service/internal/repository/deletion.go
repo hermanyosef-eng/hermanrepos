@@ -36,6 +36,9 @@ func (r *Users) DeleteAccount(ctx context.Context, id, hash string, sync func() 
 			// Profil talent turun dan dikosongkan; job yang masih berjalan dibatalkan, riwayatnya tetap ada.
 			`UPDATE talent_jobs SET status = 'CANCELLED' WHERE status IN ('REQUESTED', 'CONFIRMED')
 			   AND (customer_id = $1 OR profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1))`,
+			// Bintangnya tetap dihitung, tulisannya dihapus.
+			`UPDATE talent_reviews SET comment = '' WHERE customer_id = $1`,
+			`DELETE FROM talent_certificates WHERE profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1)`,
 			`DELETE FROM talent_portfolio WHERE profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1)`,
 			`UPDATE talent_packages SET is_active = false WHERE profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1)`,
 			`UPDATE talent_profiles SET status = 'HIDDEN', name = 'Akun dihapus', headline = '', bio = '', photo_url = '', cities = '{}' WHERE user_id = $1`,

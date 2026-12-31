@@ -3,6 +3,8 @@
 package integration
 
 import (
+	"bytes"
+	"mime/multipart"
 	"net/http"
 	"testing"
 	"time"
@@ -16,6 +18,7 @@ type talentDetail struct {
 	Slug     string `json:"slug"`
 	Status   string `json:"status"`
 	PhotoURL string `json:"photo_url"`
+	Verified bool   `json:"verified"`
 	Packages []struct {
 		ID       string `json:"id"`
 		Price    int64  `json:"price"`
@@ -68,7 +71,28 @@ func TestAlurTalentDariDaftarSampaiJob(t *testing.T) {
 	call(t, http.StatusForbidden, http.MethodPatch, review, admin.Token, map[string]string{"status": "PUBLISHED"}) // KYC belum diputuskan
 	call(t, http.StatusOK, http.MethodPatch, "/admin/kyc/"+k.ID+"/review", admin.Token, map[string]string{"status": "VERIFIED"})
 	call(t, http.StatusOK, http.MethodPatch, review, admin.Token, map[string]string{"status": "PUBLISHED"})
+	// Tayang tanpa badge. Badge verified dibeli terpisah dari saldo.
+	assert.False(t, get[talentDetail](t, "/talents/"+mine.Slug, "").Verified)
+	fees := "/admin/talents/fees"
+	call(t, http.StatusForbidden, http.MethodPut, fees, talent.Token, map[string]any{"currency": "IDR", "amount": 75_000})
+	call(t, http.StatusUnprocessableEntity, http.MethodPut, fees, admin.Token, map[string]any{"currency": "IDR", "amount": 10_000})
+	call(t, http.StatusOK, http.MethodPut, fees, admin.Token, map[string]any{"currency": "IDR", "amount": 75_000})
+	assert.EqualValues(t, 75_000, get[struct {
+		Amount int64 `json:"amount"`
+	}](t, "/talent/fee", talent.Token).Amount)
+
+	pay := func(want int, amount int64) {
+		call(t, want, http.MethodPost, "/talent/verification", talent.Token, map[string]int64{"amount": amount})
+	}
+	pay(http.StatusConflict, 50_000) // tarif lama
+	pay(http.StatusConflict, 75_000) // saldo kosong
+	topup(t, talent, 100_000)
+	pay(http.StatusOK, 75_000)
+	pay(http.StatusConflict, 75_000) // masih berlaku
+	assert.Equal(t, []money{{"IDR", 25_000}}, get[balance](t, "/users/me/balance", talent.Token).Balances)
+
 	public := get[talentDetail](t, "/talents/"+mine.Slug, "")
+	assert.True(t, public.Verified)
 	assert.Contains(t, public.PhotoURL, "/media/talent-")
 	list := get[struct {
 		Talents []struct {
@@ -106,6 +130,87 @@ func TestAlurTalentDariDaftarSampaiJob(t *testing.T) {
 	assert.Equal(t, talent.User.Email, get[[]talentJob](t, "/jobs", customer.Token)[0].Other.Email)
 	assert.Equal(t, customer.User.Email, get[[]talentJob](t, "/talent/me/jobs", talent.Token)[0].Other.Email)
 	call(t, http.StatusCreated, http.MethodPost, messages, customer.Token, number)
+
+	// Ulasan hanya setelah job berlangsung, dari customer job itu, dan satu per customer.
+	review1 := "/jobs/" + job.ID + "/review"
+	stars := func(n int) map[string]any { return map[string]any{"rating": n, "comment": "Hasilnya rapi"} }
+	call(t, http.StatusConflict, http.MethodPost, review1, customer.Token, stars(5))
+	later := decode[talentJob](t, call(t, http.StatusCreated, http.MethodPost, path, customer.Token,
+		map[string]any{"package_id": mine.Packages[1].ID, "job_date": time.Now().Format(time.DateOnly)}))
+	call(t, http.StatusOK, http.MethodPatch, "/talent/me/jobs/"+later.ID+"/status", talent.Token, map[string]string{"status": "CONFIRMED"})
+	call(t, http.StatusOK, http.MethodPatch, "/talent/me/jobs/"+later.ID+"/status", talent.Token, map[string]string{"status": "COMPLETED"})
+	review2 := "/jobs/" + later.ID + "/review"
+	call(t, http.StatusNotFound, http.MethodPost, review2, other.Token, stars(5))
+	call(t, http.StatusUnprocessableEntity, http.MethodPost, review2, customer.Token, map[string]any{"rating": 5, "comment": "WA 0812 3456 7890"})
+	call(t, http.StatusOK, http.MethodPost, review2, customer.Token, stars(1))
+	call(t, http.StatusOK, http.MethodPost, review2, customer.Token, stars(5))
+	rated := get[struct {
+		Points  int64 `json:"points"`
+		Count   int64 `json:"review_count"`
+		Top     bool  `json:"is_top"`
+		Reviews []struct {
+			Comment string `json:"comment"`
+		} `json:"reviews"`
+	}](t, "/talents/"+mine.Slug, "")
+	assert.EqualValues(t, 10, rated.Points, "satu customer satu ulasan, yang terbaru")
+	assert.EqualValues(t, 1, rated.Count)
+	assert.True(t, rated.Top)
+	require.Len(t, rated.Reviews, 1)
+
+	// Certified hanya setelah admin menyetujui, dan file sertifikatnya privat.
+	var certificateBody bytes.Buffer
+	form := multipart.NewWriter(&certificateBody)
+	require.NoError(t, form.WriteField("title", "Sertifikasi Fotografer"))
+	require.NoError(t, form.WriteField("issuer", "Lembaga Uji"))
+	part, err := form.CreateFormFile("file", "sertifikat.png")
+	require.NoError(t, err)
+	_, err = part.Write(png)
+	require.NoError(t, err)
+	require.NoError(t, form.Close())
+	req, err := http.NewRequest(http.MethodPost, gatewayURL+"/api/v1/talent/certificates", &certificateBody)
+	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+talent.Token)
+	req.Header.Set("Content-Type", form.FormDataContentType())
+	res, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	res.Body.Close()
+	require.Equal(t, http.StatusOK, res.StatusCode)
+
+	type certified struct {
+		Certified    bool `json:"is_certified"`
+		Certificates []struct {
+			ID     string `json:"id"`
+			Status string `json:"status"`
+		} `json:"certificates"`
+	}
+	pending := get[certified](t, "/talent/me", talent.Token)
+	require.Len(t, pending.Certificates, 1)
+	assert.Empty(t, get[certified](t, "/talents/"+mine.Slug, "").Certificates, "yang belum disetujui tidak tampil publik")
+	certificate := pending.Certificates[0].ID
+	file := func(token string) int {
+		req, err := http.NewRequest(http.MethodGet, gatewayURL+"/api/v1/talent-certificates/"+certificate+"/file", nil)
+		require.NoError(t, err)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		res, err := http.DefaultClient.Do(req)
+		require.NoError(t, err)
+		res.Body.Close()
+		return res.StatusCode
+	}
+	assert.Equal(t, http.StatusUnauthorized, file(""))
+	assert.Equal(t, http.StatusNotFound, file(other.Token))
+	assert.Equal(t, http.StatusOK, file(talent.Token))
+	assert.Equal(t, http.StatusOK, file(admin.Token))
+
+	decide := "/admin/talents/certificates/" + certificate + "/status"
+	call(t, http.StatusForbidden, http.MethodPatch, decide, talent.Token, map[string]string{"status": "APPROVED"})
+	call(t, http.StatusOK, http.MethodPatch, decide, admin.Token, map[string]string{"status": "APPROVED"})
+	badge := get[certified](t, "/talents/"+mine.Slug, "")
+	assert.True(t, badge.Certified)
+	require.Len(t, badge.Certificates, 1)
+	call(t, http.StatusOK, http.MethodPatch, decide, admin.Token, map[string]string{"status": "REJECTED", "reason": "Sudah kedaluwarsa"})
+	assert.False(t, get[certified](t, "/talents/"+mine.Slug, "").Certified)
 
 	call(t, http.StatusNotFound, http.MethodPatch, "/jobs/"+job.ID+"/cancel", other.Token, nil)
 	call(t, http.StatusOK, http.MethodPatch, "/jobs/"+job.ID+"/cancel", customer.Token, nil)

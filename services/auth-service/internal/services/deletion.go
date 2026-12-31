@@ -120,6 +120,11 @@ func (a *Auth) deleteKYCFiles(ctx context.Context, userID string) {
 	if err != nil {
 		slog.Error("foto identitas akun yang dihapus tidak bisa dibaca", "user_id", userID, "err", err)
 	}
+	certificates, err := a.kycFiles.List(ctx, certificatePrefix(userID))
+	if err != nil {
+		slog.Error("file sertifikat akun yang dihapus tidak bisa dibaca", "user_id", userID, "err", err)
+	}
+	files = append(files, certificates...)
 	for _, f := range files {
 		if err := a.kycFiles.Delete(ctx, f.Name); err != nil && !errors.Is(err, storage.ErrNotFound) {
 			slog.Error("foto identitas akun yang dihapus belum terhapus", "file", f.Name, "err", err)

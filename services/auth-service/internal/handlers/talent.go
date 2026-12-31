@@ -30,14 +30,19 @@ func TalentRoutes(r *gin.Engine, talent *services.Talent, jwtSecret string, gate
 
 	v1.GET("/jobs", customer, h.myJobs)
 	v1.PATCH("/jobs/:id/cancel", customer, pathID, h.cancel)
+	v1.POST("/jobs/:id/review", customer, pathID, h.review)
 
 	me := v1.Group("/talent", customer)
 	me.GET("/me", h.mine)
 	me.PUT("/me", h.save)
 	me.POST("/me/submit", h.submit)
+	me.GET("/fee", h.fee)
+	me.POST("/verification", middleware.PIN(jwtSecret), h.buyVerified)
 	me.PATCH("/me/availability", h.availability)
 	me.POST("/photo", h.photo)
 	me.POST("/portfolio/photo", h.portfolioPhoto)
+	me.POST("/certificates", h.addCertificate)
+	me.DELETE("/certificates/:id", pathID, h.removeCertificate)
 	me.POST("/portfolio/link", h.portfolioLink)
 	me.DELETE("/portfolio/:id", pathID, h.removePortfolio)
 	me.POST("/packages", h.addPackage)
@@ -46,7 +51,11 @@ func TalentRoutes(r *gin.Engine, talent *services.Talent, jwtSecret string, gate
 	me.GET("/me/jobs", h.talentJobs)
 	me.PATCH("/me/jobs/:id/status", pathID, h.answer)
 
+	v1.GET("/talent-certificates/:id/file", middleware.Auth(jwtSecret), pathID, h.certificateFile)
+	v1.PATCH("/admin/talents/certificates/:certificate/status", admin, h.decideCertificate)
 	v1.GET("/admin/talents", admin, h.adminList)
+	v1.GET("/admin/talents/fees", admin, h.fees)
+	v1.PUT("/admin/talents/fees", admin, h.setFee)
 	v1.PATCH("/admin/talents/:id/status", admin, pathID, h.moderate)
 }
 
@@ -58,6 +67,9 @@ var talentErrors = []struct {
 }{
 	{repository.ErrNotFound, http.StatusNotFound, "NOT_FOUND", "Data tidak ditemukan"},
 	{repository.ErrQuota, http.StatusConflict, "TALENT_LIMIT", "Batasnya sudah penuh. Hapus salah satu dulu."},
+	{repository.ErrFeeChanged, http.StatusConflict, "FEE_CHANGED", "Tarifnya baru saja berubah. Muat ulang halaman."},
+	{repository.ErrNotDue, http.StatusConflict, "VERIFIED_ACTIVE", "Badge verified masih berlaku. Perpanjangan dibuka 30 hari sebelum habis."},
+	{repository.ErrInsufficient, http.StatusConflict, "INSUFFICIENT_BALANCE", "Saldo tidak cukup. Isi saldo dulu."},
 	{repository.ErrDuplicate, http.StatusConflict, "JOB_EXISTS", "Permintaan untuk paket dan tanggal ini sudah ada"},
 	{repository.ErrState, http.StatusConflict, "STATUS_CHANGED", "Statusnya sudah berubah. Muat ulang halaman."},
 	{services.ErrNotCustomer, http.StatusForbidden, "FORBIDDEN", "Akun admin tidak bisa menjadi talent"},
@@ -238,5 +250,78 @@ func (h *talentHandler) moderate(c *gin.Context) {
 	var in statusInput
 	if bindInbox(c, &in) {
 		replyTalent(c, http.StatusOK, "Status profil disimpan", nil, h.talent.Moderate(c, c.Param("id"), in.Status, in.Reason))
+	}
+}
+
+func (h *talentHandler) fee(c *gin.Context) {
+	out, err := h.talent.Fee(c, middleware.UserID(c))
+	replyTalent(c, http.StatusOK, "OK", out, err)
+}
+
+func (h *talentHandler) buyVerified(c *gin.Context) {
+	var in struct {
+		Amount int64 `json:"amount"`
+	}
+	if bindInbox(c, &in) {
+		h.done(c, "Badge verified aktif satu tahun", h.talent.BuyVerified(c, middleware.UserID(c), in.Amount))
+	}
+}
+
+func (h *talentHandler) fees(c *gin.Context) {
+	out, err := h.talent.Fees(c)
+	replyTalent(c, http.StatusOK, "OK", out, err)
+}
+
+func (h *talentHandler) setFee(c *gin.Context) {
+	var in models.TalentFee
+	if bindInbox(c, &in) {
+		replyTalent(c, http.StatusOK, "Tarif disimpan", nil, h.talent.SetFee(c, middleware.UserID(c), in.Currency, in.Amount))
+	}
+}
+
+func (h *talentHandler) review(c *gin.Context) {
+	var in models.ReviewInput
+	if bindInbox(c, &in) {
+		replyTalent(c, http.StatusOK, "Ulasan disimpan", nil, h.talent.Review(c, middleware.UserID(c), c.Param("id"), in))
+	}
+}
+
+// addCertificate menerima multipart: title, issuer, lalu file.
+func (h *talentHandler) addCertificate(c *gin.Context) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, services.MaxAvatarBytes+(1<<20))
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Field file wajib diisi")
+		return
+	}
+	defer file.Close()
+	in := models.CertificateInput{Title: c.Request.FormValue("title"), Issuer: c.Request.FormValue("issuer")}
+	h.done(c, "Sertifikasi dikirim ke admin", h.talent.AddCertificate(c, middleware.UserID(c), header.Filename, file, in))
+}
+
+func (h *talentHandler) removeCertificate(c *gin.Context) {
+	h.done(c, "Sertifikasi dihapus", h.talent.RemoveCertificate(c, middleware.UserID(c), c.Param("id")))
+}
+
+func (h *talentHandler) certificateFile(c *gin.Context) {
+	file, name, err := h.talent.CertificateFile(c, middleware.UserID(c), middleware.Role(c), c.Param("id"))
+	if err != nil {
+		replyTalent(c, 0, "", nil, err)
+		return
+	}
+	defer file.Close()
+	c.Header("Cache-Control", "private, no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
+	http.ServeContent(c.Writer, c.Request, name, file.Modified, file)
+}
+
+func (h *talentHandler) decideCertificate(c *gin.Context) {
+	if !uuidRe.MatchString(c.Param("certificate")) {
+		replyTalent(c, 0, "", nil, repository.ErrNotFound)
+		return
+	}
+	var in statusInput
+	if bindInbox(c, &in) {
+		replyTalent(c, http.StatusOK, "Keputusan disimpan", nil, h.talent.DecideCertificate(c, middleware.UserID(c), c.Param("certificate"), in.Status, in.Reason))
 	}
 }

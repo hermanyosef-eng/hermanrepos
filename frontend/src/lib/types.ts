@@ -656,7 +656,7 @@ export interface UserView {
 
 export interface BalanceTransaction {
   id: string;
-  type: "REFUND_CREDIT" | "BOOKING_DEBIT" | "TOPUP" | "WITHDRAWAL" | "WITHDRAWAL_RETURN";
+  type: "REFUND_CREDIT" | "BOOKING_DEBIT" | "TOPUP" | "WITHDRAWAL" | "WITHDRAWAL_RETURN" | "TALENT_VERIFICATION";
   /** Selalu positif; arahnya ditentukan type. */
   amount: number;
   currency: Currency;
@@ -747,6 +747,8 @@ export interface NotificationList {
 }
 
 export interface Conversation {
+  /** space_title dan space_slug milik talent kalau kind-nya talent. */
+  kind?: "space" | "talent";
   id: string;
   space_id: string;
   space_title: string;

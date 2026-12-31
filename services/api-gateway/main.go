@@ -123,7 +123,7 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/admin/logs", "/talents", "/talent", "/jobs", "/admin/talents", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
+			"/kyc", "/admin/kyc", "/admin/logs", "/talents", "/talent", "/talent-certificates", "/jobs", "/admin/talents", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
@@ -181,6 +181,7 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	photos.Post("/kyc/files", auth.ServeHTTP)
 	photos.Post("/talent/photo", auth.ServeHTTP)
 	photos.Post("/talent/portfolio/photo", auth.ServeHTTP)
+	photos.Post("/talent/certificates", auth.ServeHTTP)
 	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
 	// Keduanya menjawab apakah sebuah kode voucher berlaku, jadi dibatasi supaya kodenya tidak bisa ditebak satu per satu.
 	r.With(limiter(vouchersPerMinute)).Post("/vouchers/validate", booking.ServeHTTP)
@@ -254,7 +255,7 @@ func limitBody(next http.Handler) http.Handler {
 			limit = maxUploadBytes
 		case avatarPath:
 			limit = maxAvatarBytes
-		case "/api/v1/talent/photo", "/api/v1/talent/portfolio/photo":
+		case "/api/v1/talent/photo", "/api/v1/talent/portfolio/photo", "/api/v1/talent/certificates":
 			limit = maxAvatarBytes
 		case kycPath:
 			limit = maxKYCBytes
@@ -392,7 +393,7 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet", "/talent/", "/jobs"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet", "/talent/", "/talent-certificates/", "/jobs"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

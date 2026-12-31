@@ -6,7 +6,7 @@ Rincian dari [`../ROADMAP.md`](../ROADMAP.md). Satu fase dikerjakan sampai seles
 | :-- | :-- | :-- | :-- |
 | 1 | [FASE-1-PROMO.md](FASE-1-PROMO.md) | `/promo` dari voucher yang sudah ada | selesai |
 | 2 | [FASE-2-EVENTS.md](FASE-2-EVENTS.md) | `/events` dan blog dari Payload, Contact Us | selesai |
-| 3 | [FASE-3-TALENT.md](FASE-3-TALENT.md) | `/talent`, paket harga tetap, job request | belum |
+| 3 | [FASE-3-TALENT.md](FASE-3-TALENT.md) | `/talent`, paket harga tetap, job request, badge | selesai |
 
 **Status prasyarat:** task P0 dan P1 di `BACKLOGS.MD` sudah selesai. Yang belum hanya `PAY-05` (gateway asli), yang memang menunggu go-live dan tidak menghalangi ketiga fase.
 

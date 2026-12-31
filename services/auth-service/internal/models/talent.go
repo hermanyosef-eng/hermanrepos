@@ -54,6 +54,63 @@ type TalentProfile struct {
 	Availability    string   `json:"availability"`
 	Status          string   `json:"status"`
 	RejectionReason string   `json:"rejection_reason,omitempty"`
+	// Badge verified berlaku sampai waktu ini. Verified true selama belum lewat.
+	VerifiedUntil *time.Time `json:"verified_until"`
+	Verified      bool       `json:"verified"`
+	Score
+}
+
+// Score adalah nilai dari ulasan customer. Top berarti termasuk 20% poin tertinggi.
+type Score struct {
+	Points  int64   `json:"points"`
+	Reviews int64   `json:"review_count"`
+	Rating  float64 `json:"rating"`
+	Top     bool    `json:"is_top"`
+	// Certified: punya minimal satu sertifikasi yang disetujui admin.
+	Certified bool `json:"is_certified"`
+}
+
+const (
+	CertificatePending  = "PENDING"
+	CertificateApproved = "APPROVED"
+	CertificateRejected = "REJECTED"
+	MaxCertificates     = 5
+)
+
+type Certificate struct {
+	ID              string `json:"id"`
+	Title           string `json:"title"`
+	Issuer          string `json:"issuer"`
+	Status          string `json:"status"`
+	RejectionReason string `json:"rejection_reason,omitempty"`
+}
+
+type CertificateInput struct{ Title, Issuer string }
+
+func (in *CertificateInput) Normalize() (errs []string) {
+	in.Title, in.Issuer = CleanAlias(in.Title), CleanAlias(in.Issuer)
+	errs = checkText(errs, "Nama sertifikasi", in.Title, 2, 120)
+	return checkText(errs, "Penerbit", in.Issuer, 2, 120)
+}
+
+type TalentReview struct {
+	Name      string    `json:"name"`
+	Rating    int       `json:"rating"`
+	Comment   string    `json:"comment"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type ReviewInput struct {
+	Rating  int    `json:"rating"`
+	Comment string `json:"comment"`
+}
+
+func (in *ReviewInput) Normalize() (errs []string) {
+	in.Comment = strings.TrimSpace(in.Comment)
+	if in.Rating < 1 || in.Rating > 5 {
+		errs = append(errs, "Rating harus 1 sampai 5")
+	}
+	return checkText(errs, "Ulasan", in.Comment, 0, 1000)
 }
 
 type TalentPackage struct {
@@ -77,6 +134,8 @@ type TalentDetail struct {
 	TalentProfile
 	Packages  []TalentPackage `json:"packages"`
 	Portfolio []PortfolioItem `json:"portfolio"`
+	Comments     []TalentReview `json:"reviews"`
+	Certificates []Certificate  `json:"certificates"`
 }
 
 // TalentCard adalah satu kartu di direktori.
@@ -90,6 +149,8 @@ type TalentCard struct {
 	Availability string   `json:"availability"`
 	PriceFrom    int64    `json:"price_from"`
 	Currency     string   `json:"currency"`
+	Verified     bool     `json:"verified"`
+	Score
 }
 
 type TalentFilter struct {
@@ -134,6 +195,10 @@ type TalentJob struct {
 	Status          string    `json:"status"`
 	RejectionReason string    `json:"rejection_reason,omitempty"`
 	CreatedAt       time.Time `json:"created_at"`
+	// Ulasan customer untuk job ini; MyRating 0 kalau belum diulas.
+	MyRating  int    `json:"my_rating"`
+	MyComment string `json:"my_comment"`
+	CanReview bool   `json:"can_review"`
 	Other           Contact   `json:"other"`
 }
 
@@ -238,3 +303,23 @@ func (in *JobInput) Normalize(today string) (errs []string) {
 	errs = checkText(errs, "Lokasi", in.Location, 0, 200)
 	return checkText(errs, "Catatan", in.Note, 0, 1000)
 }
+
+// TalentFee adalah tarif badge verified setahun dalam satu mata uang, beserta batas yang boleh diatur admin.
+type TalentFee struct {
+	Currency string `json:"currency"`
+	Amount   int64  `json:"amount"`
+	Min      int64  `json:"min"`
+	Max      int64  `json:"max"`
+}
+
+// TalentFees: nilai bawaan sama dengan batas bawah. Rupiah Rp50.000 sampai Rp100.000; mata uang lain kurang lebih setara.
+var TalentFees = []TalentFee{
+	{"IDR", 50_000, 50_000, 100_000},
+	{"AUD", 5, 5, 10},
+	{"JPY", 500, 500, 1000},
+	{"MYR", 15, 15, 30},
+	{"SGD", 5, 5, 10},
+}
+
+// RenewWindow: verified bisa diperpanjang mulai sekian lama sebelum habis.
+const RenewWindow = 30 * 24 * time.Hour

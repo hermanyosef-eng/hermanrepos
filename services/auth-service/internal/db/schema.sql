@@ -549,7 +549,7 @@ CREATE OR REPLACE TRIGGER user_bank_accounts_history AFTER INSERT OR UPDATE OR D
 -- Dompet (PAY-02, PAY-04). Semua perubahan saldo tercatat di balance_transactions.
 ALTER TABLE balance_transactions DROP CONSTRAINT IF EXISTS balance_transactions_type_check;
 ALTER TABLE balance_transactions ADD CONSTRAINT balance_transactions_type_check
-    CHECK (type IN ('REFUND_CREDIT', 'BOOKING_DEBIT', 'TOPUP', 'WITHDRAWAL', 'WITHDRAWAL_RETURN'));
+    CHECK (type IN ('REFUND_CREDIT', 'BOOKING_DEBIT', 'TOPUP', 'WITHDRAWAL', 'WITHDRAWAL_RETURN', 'TALENT_VERIFICATION'));
 -- Satu booking hanya bisa dibayar sekali dari saldo.
 CREATE UNIQUE INDEX IF NOT EXISTS balance_transactions_one_debit ON balance_transactions (booking_id) WHERE type = 'BOOKING_DEBIT';
 -- Booking yang pembayaran saldonya sudah dibatalkan: pemotongan yang terlambat datang ditolak.
@@ -691,3 +691,54 @@ ALTER TABLE conversations ALTER COLUMN space_id DROP NOT NULL;
 ALTER TABLE conversations DROP CONSTRAINT IF EXISTS conversations_space_check;
 ALTER TABLE conversations ADD CONSTRAINT conversations_space_check CHECK ((kind = 'space') = (space_id IS NOT NULL));
 CREATE UNIQUE INDEX IF NOT EXISTS conversations_talent_key ON conversations (customer_id, owner_id) WHERE kind = 'talent';
+
+-- Badge verified talent: opsional, berbayar, berlaku satu tahun. Terpisah dari KYC, dan profil tetap tayang tanpanya.
+ALTER TABLE talent_profiles ADD COLUMN IF NOT EXISTS verified_until timestamptz;
+-- Tarif per mata uang yang diubah admin. Yang belum diubah memakai nilai bawaan di kode.
+CREATE TABLE IF NOT EXISTS talent_fees (
+    currency   text        PRIMARY KEY,
+    amount     bigint      NOT NULL CHECK (amount > 0),
+    updated_by uuid        NOT NULL REFERENCES users (id),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Ulasan talent: satu per customer per talent, jadi poin selalu datang dari customer yang berbeda.
+CREATE TABLE IF NOT EXISTS talent_reviews (
+    profile_id  uuid        NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    customer_id uuid        NOT NULL REFERENCES users (id),
+    job_id      uuid        NOT NULL REFERENCES talent_jobs (id),
+    rating      int         NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment     text        NOT NULL DEFAULT '',
+    updated_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (profile_id, customer_id)
+);
+-- Sertifikasi keahlian: dikirim talent, diputuskan admin. Satu saja yang disetujui memberi badge Certified.
+-- file_name ada di penyimpanan privat: hanya pemilik dan admin yang bisa membukanya.
+CREATE TABLE IF NOT EXISTS talent_certificates (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id       uuid         NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    title            varchar(120) NOT NULL,
+    issuer           varchar(120) NOT NULL,
+    file_name        text         NOT NULL,
+    status           text         NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    rejection_reason text         NOT NULL DEFAULT '',
+    reviewed_by      uuid REFERENCES users (id),
+    created_at       timestamptz  NOT NULL DEFAULT now()
+);
+-- Poin: bintang 5 = 10, 4 = 5, 3 = 0, 2 = -5, 1 = -10. Top talent adalah 20% talent tayang dengan poin tertinggi
+-- (yang seri di batas ikut), dan poinnya harus di atas nol.
+CREATE OR REPLACE VIEW talent_scores AS
+WITH score AS (
+    SELECT p.id AS profile_id,
+           COALESCE(sum(CASE r.rating WHEN 5 THEN 10 WHEN 4 THEN 5 WHEN 2 THEN -5 WHEN 1 THEN -10 ELSE 0 END), 0)::bigint AS points,
+           count(r.rating) AS reviews,
+           COALESCE(round(avg(r.rating), 1), 0)::float8 AS rating,
+           (p.status = 'PUBLISHED' AND u.is_active) AS listed,
+           EXISTS (SELECT 1 FROM talent_certificates c WHERE c.profile_id = p.id AND c.status = 'APPROVED') AS is_certified
+    FROM talent_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN talent_reviews r ON r.profile_id = p.id
+    GROUP BY p.id, u.is_active
+)
+SELECT profile_id, points, reviews, rating,
+       listed AND points > 0 AND rank() OVER (PARTITION BY listed ORDER BY points DESC) <= ceil(count(*) OVER (PARTITION BY listed) * 0.2) AS is_top,
+       is_certified
+FROM score;

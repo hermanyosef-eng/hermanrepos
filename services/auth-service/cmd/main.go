@@ -111,6 +111,12 @@ func run() error {
 	dev := cfg.Env == "development"
 	talents := repository.NewTalent(pool)
 	inbox.UseTalentGate(talents)
+	// Contoh talent untuk development, mengikuti SEED_DEMO_DATA.
+	if cfg.SeedDemo && cfg.Env != "production" {
+		if err := talents.SeedDemo(ctx); err != nil {
+			return err
+		}
+	}
 
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
 	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev, AutoVerify: kycAutoVerify(dev),
@@ -126,7 +132,9 @@ func run() error {
 	handlers.HistoryActors(r, pool, middleware.Member(cfg.JWTSecret, auth.AdminGate))
 	handlers.ConfigRoutes(r, cfg.Region, otp.PhoneChannel())
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
-	handlers.TalentRoutes(r, services.NewTalent(talents, users, repository.NewInbox(pool), media, cfg.PublicAPIURL, cfg.Region), cfg.JWTSecret, auth.AdminGate)
+	talentService := services.NewTalent(talents, users, repository.NewInbox(pool), media, cfg.PublicAPIURL, cfg.Region)
+	talentService.UseCertificateFiles(kycFiles)
+	handlers.TalentRoutes(r, talentService, cfg.JWTSecret, auth.AdminGate)
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)

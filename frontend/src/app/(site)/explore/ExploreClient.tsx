@@ -14,6 +14,7 @@ import { EMPTY_FILTERS, isFiltered, toQuery, type Filters } from "@/lib/exploreF
 import type { Category, City, Region, Space } from "@/lib/types";
 import { FilterPanel } from "./FilterPanel";
 import { SearchBar } from "./SearchBar";
+import { TalentTabs } from "@/components/TalentTabs";
 
 /** Jeda untuk ketikan dan slider, supaya tidak ada request di setiap huruf atau geseran. */
 const TYPING_DELAY = 300;
@@ -30,6 +31,9 @@ export function ExploreClient(props: Props) {
   const t = useTranslations("explore");
   return (
     <>
+      <div className="mt-4">
+        <TalentTabs current="spaces" />
+      </div>
       <div className="mt-4 mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1>{t("title")}</h1>
         <RegionBadge region={props.region} />

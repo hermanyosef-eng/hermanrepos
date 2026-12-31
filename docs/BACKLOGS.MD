@@ -252,6 +252,10 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Selesai jika:** keempat service memiliki endpoint `/health` dan ada alert otomatis (Discord/Telegram webhook) saat log `ERROR` muncul berulang di `logs/*.log`.
 
 ## Roadmap Fase 2
+- [x] **TALENT-01..07** Jasa & talent: profil, portofolio, paket, job, chat, moderasi (Fase 3).
+- [x] **TALENT-08** Badge Verified berbayar 1 tahun, tarif diatur admin.
+- [x] **TALENT-09** Ulasan customer, poin, dan badge Top Talent (20% tertinggi).
+- [x] **TALENT-10** Badge Certified Talent: sertifikat dikirim talent, disetujui admin.
 - [x] **EVENT-02** WordPress diganti Payload (`cms/`) untuk blog dan event, dengan nama space, kota, foto, dan video YouTube. Production: `cms_db` ikut backup; volume `cmsmedia` (gambar) perlu dibackup terpisah.
 - [x] **EVENT-01** `/events` dari WordPress (sematan, pagination 12, event lewat disembunyikan, filter tanggal), Contact Us di CMS bawaan, dan blog ikut menampilkan tulisan WordPress. Rincian: `docs/roadmap/FASE-2-EVENTS.md`.
   - Production: WordPress perlu database, backup, dan pembaruan keamanan sendiri.

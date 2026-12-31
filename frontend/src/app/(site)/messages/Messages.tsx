@@ -186,7 +186,7 @@ function Chat({ id, info, me, onChanged }: ChatProps) {
               <Avatar name={info.other_name} url={info.other_avatar_url} />
               <div className="min-w-0">
                 <h2 className="truncate">{info.other_name}</h2>
-                <Link href={`/spaces/${info.space_slug}`} className="block truncate text-sm text-zinc-500 underline-offset-4 hover:underline dark:text-zinc-400">
+                <Link href={`/${info.kind === "talent" ? "talent" : "spaces"}/${info.space_slug}`} className="block truncate text-sm text-zinc-500 underline-offset-4 hover:underline dark:text-zinc-400">
                   {info.space_title}
                 </Link>
               </div>

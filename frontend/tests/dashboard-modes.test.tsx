@@ -53,7 +53,7 @@ test.each([
   const menu = document.getElementById("menu-akun")!;
   expect(menu).toHaveTextContent("raka@test.local");
   expect(within(menu).getByText(badge, { selector: ".badge-brand" })).toBeInTheDocument();
-  expect(within(menu).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([...modes, "/my-bookings", "/my-balance", "/profile", "/history"]);
+  expect(within(menu).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([...modes, "/my-bookings", "/my-balance", ...((modes as readonly string[]).includes("/admin") ? [] : ["/talent/dashboard", "/talent/jobs"]), "/profile", "/history"]);
   expect(within(menu).getAllByRole("link", { current: true }).map((a) => a.getAttribute("href"))).toEqual([current]);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(document.getElementById("menu-akun")).toBeNull();

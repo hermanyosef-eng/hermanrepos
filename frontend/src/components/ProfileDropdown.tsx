@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CalendarDays, Check, Compass, LogOut, ShieldCheck, UserRound, Wallet, type LucideIcon, History } from "lucide-react";
+import { BriefcaseBusiness, UsersRound, Building2, CalendarDays, Check, Compass, LogOut, ShieldCheck, UserRound, Wallet, type LucideIcon, History } from "lucide-react";
 import Link from "next/link";
 import { usePath } from "@/lib/usePath";
 import { useRef, useState } from "react";
@@ -104,6 +104,8 @@ function Dropdown({ user }: { user: User }) {
           <div role="group" aria-label={t("nav.groupAccount")} className={DIVIDER}>
             {item("/my-bookings", CalendarDays, t("nav.myBookings"))}
             {item("/my-balance", Wallet, t("meta.myBalance"))}
+            {!admin && item("/talent/dashboard", UsersRound, t("meta.talentDashboard"))}
+            {!admin && item("/talent/jobs", BriefcaseBusiness, t("meta.talentJobs"))}
             {item("/profile", UserRound, t("meta.profile"))}
           {item("/history", History, t("meta.history"))}
           </div>

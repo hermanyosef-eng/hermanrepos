@@ -142,6 +142,13 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   staffPinWeak: "PIN ini mudah ditebak. Jangan pakai angka yang sama semua atau berurutan",
   sameSchedule: "Pilih jadwal yang berbeda dari jadwal sekarang",
   tierRate: "Komisi harus antara 10 dan 25 persen dan tidak boleh naik di tier berikutnya",
+  talentCategories: "Pilih 1 sampai 3 kategori",
+  talentCities: "Isi 1 sampai 5 kota jangkauan",
+  talentPrice: "Harga harus lebih dari 0",
+  talentDuration: "Durasi harus 1 sampai 72 jam",
+  talentLink: "Link portofolio harus alamat https Instagram atau YouTube",
+  talentDate: "Tanggal job tidak boleh sebelum hari ini",
+  talentRating: "Rating harus 1 sampai 5",
 };
 
 const PATTERNS = (Object.entries(BACKEND_RULES) as [RuleKey, string][]).map(([key, text]) => ({

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"path"
@@ -41,6 +42,14 @@ type TalentStore interface {
 	TalentJobs(ctx context.Context, userID string) ([]models.TalentJob, error)
 	Job(ctx context.Context, id string) (models.TalentJob, error)
 	SetJobStatus(ctx context.Context, id string, from []string, to, reason string) error
+	Fees(ctx context.Context) (map[string]int64, error)
+	SetFee(ctx context.Context, adminID, currency string, amount int64) error
+	BuyVerified(ctx context.Context, userID, currency string, amount int64) error
+	SaveReview(ctx context.Context, jobID string, in models.ReviewInput) error
+	AddCertificate(ctx context.Context, profileID, fileName string, in models.CertificateInput) error
+	RemoveCertificate(ctx context.Context, profileID, id string) (string, error)
+	CertificateFile(ctx context.Context, id string) (string, string, error)
+	DecideCertificate(ctx context.Context, id, adminID string, from []string, to, reason string) (string, string, error)
 }
 
 // TalentInbox adalah bagian chat dan notifikasi yang dipakai talent. Implementasinya repository.Inbox.
@@ -71,14 +80,18 @@ type Talent struct {
 	users    UserReader
 	inbox    TalentInbox
 	files    storage.Provider
+	private  storage.Provider // file sertifikat
 	mediaURL string
 	region   config.Region
 	now      func() time.Time
 }
 
 func NewTalent(store TalentStore, users UserReader, inbox TalentInbox, files storage.Provider, publicAPIURL string, region config.Region) *Talent {
-	return &Talent{store, users, inbox, files, strings.TrimRight(publicAPIURL, "/") + "/media/", region, time.Now}
+	return &Talent{store: store, users: users, inbox: inbox, files: files, mediaURL: strings.TrimRight(publicAPIURL, "/") + "/media/", region: region, now: time.Now}
 }
+
+// UseCertificateFiles memasang penyimpanan privat untuk file sertifikat.
+func (s *Talent) UseCertificateFiles(files storage.Provider) { s.private = files }
 
 // today adalah tanggal hari ini di zona waktu deployment.
 func (s *Talent) today() string {
@@ -108,7 +121,10 @@ func (s *Talent) Public(ctx context.Context, slug string) (models.TalentDetail, 
 	if err != nil {
 		return models.TalentDetail{}, err
 	}
-	return s.store.Detail(ctx, p)
+	d, err := s.store.Detail(ctx, p)
+	// Publik hanya melihat sertifikasi yang disetujui.
+	d.Certificates = slices.DeleteFunc(d.Certificates, func(c models.Certificate) bool { return c.Status != models.CertificateApproved })
+	return d, err
 }
 
 func (s *Talent) Mine(ctx context.Context, userID string) (models.TalentDetail, error) {
@@ -169,7 +185,11 @@ func (s *Talent) Submit(ctx context.Context, userID string) error {
 	case d.PhotoURL == "" || len(d.Packages) == 0:
 		return ErrTalentIncomplete
 	}
-	return s.store.SetStatus(ctx, d.ID, []string{models.TalentDraft, models.TalentRejected}, models.TalentPending, "")
+	if err := s.store.SetStatus(ctx, d.ID, []string{models.TalentDraft, models.TalentRejected}, models.TalentPending, ""); err != nil {
+		return err
+	}
+	s.notifyAdmins(ctx, d.Name)
+	return nil
 }
 
 func (s *Talent) SetAvailability(ctx context.Context, userID, value string) error {
@@ -331,6 +351,17 @@ func (s *Talent) notify(ctx context.Context, userID, title, body, link string) {
 	}
 }
 
+// notifyAdmins mengabari bahwa ada profil atau sertifikasi yang menunggu keputusan.
+func (s *Talent) notifyAdmins(ctx context.Context, name string) {
+	admins, err := s.users.ActiveAdmins(ctx)
+	if err != nil {
+		slog.Error("admin tidak bisa dikabari", "err", err)
+	}
+	for _, a := range admins {
+		s.notify(ctx, a.ID, "Talent menunggu persetujuan", name, "/admin/talents")
+	}
+}
+
 // RequestJob mengajukan job ke talent yang tayang. Harga dan durasi mengikuti paketnya.
 func (s *Talent) RequestJob(ctx context.Context, customerID, slug string, in models.JobInput) (models.TalentJob, error) {
 	if errs := in.Normalize(s.today()); len(errs) > 0 {
@@ -377,6 +408,7 @@ func (s *Talent) withContacts(ctx context.Context, jobs []models.TalentJob, forT
 			return nil, err
 		}
 		j.Other = models.Contact{Name: u.PublicName()}
+		j.CanReview = !forTalent && s.reviewable(*j)
 		if !forTalent {
 			p, err := s.store.ByID(ctx, j.ProfileID)
 			if err != nil {
@@ -480,4 +512,177 @@ func (s *Talent) Contact(ctx context.Context, userID, slug string) (models.Conve
 		return models.Conversation{}, ErrOwnTalent
 	}
 	return s.inbox.OpenTalentConversation(ctx, models.Conversation{SpaceTitle: p.Name, SpaceSlug: p.Slug, CustomerID: userID, OwnerID: p.UserID, HostDisplayName: p.Name})
+}
+
+// Fees mengembalikan tarif verified setahun untuk semua mata uang.
+func (s *Talent) Fees(ctx context.Context) ([]models.TalentFee, error) {
+	set, err := s.store.Fees(ctx)
+	if err != nil {
+		return nil, err
+	}
+	fees := slices.Clone(models.TalentFees)
+	for i := range fees {
+		if amount, ok := set[fees[i].Currency]; ok {
+			fees[i].Amount = amount
+		}
+	}
+	return fees, nil
+}
+
+func (s *Talent) SetFee(ctx context.Context, adminID, currency string, amount int64) error {
+	i := slices.IndexFunc(models.TalentFees, func(f models.TalentFee) bool { return f.Currency == currency })
+	if i < 0 {
+		return InvalidError{"Mata uang tidak dikenal"}
+	}
+	if f := models.TalentFees[i]; amount < f.Min || amount > f.Max {
+		return InvalidError{fmt.Sprintf("Tarif %s harus %d sampai %d", currency, f.Min, f.Max)}
+	}
+	return s.store.SetFee(ctx, adminID, currency, amount)
+}
+
+// Fee adalah tarif yang berlaku untuk akun ini.
+func (s *Talent) Fee(ctx context.Context, userID string) (models.TalentFee, error) {
+	u, err := s.users.ByID(ctx, userID)
+	if err != nil {
+		return models.TalentFee{}, err
+	}
+	fees, err := s.Fees(ctx)
+	if err != nil {
+		return models.TalentFee{}, err
+	}
+	currency := s.currency(u)
+	i := slices.IndexFunc(fees, func(f models.TalentFee) bool { return f.Currency == currency })
+	if i < 0 {
+		return models.TalentFee{}, repository.ErrNotFound
+	}
+	return fees[i], nil
+}
+
+// BuyVerified membayar verified setahun dari saldo. seen adalah tarif yang ditampilkan ke talent: kalau admin sudah
+// mengubahnya, saldo tidak dipotong.
+func (s *Talent) BuyVerified(ctx context.Context, userID string, seen int64) error {
+	fee, err := s.Fee(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if fee.Amount != seen {
+		return repository.ErrFeeChanged
+	}
+	return s.store.BuyVerified(ctx, userID, fee.Currency, fee.Amount)
+}
+
+// reviewable: job sudah selesai, atau sudah diterima dan tanggalnya lewat. Talent tidak bisa menghindari ulasan
+// hanya dengan tidak menandai selesai.
+func (s *Talent) reviewable(j models.TalentJob) bool {
+	return j.Status == models.JobCompleted || j.Status == models.JobConfirmed && j.Date < s.today()
+}
+
+// Review menyimpan ulasan customer yang sudah memakai jasa talent. Ulasan berikutnya mengganti yang lama.
+func (s *Talent) Review(ctx context.Context, customerID, jobID string, in models.ReviewInput) error {
+	if errs := in.Normalize(); len(errs) > 0 {
+		return InvalidError(errs)
+	}
+	j, err := s.store.Job(ctx, jobID)
+	if err != nil {
+		return err
+	}
+	if j.CustomerID != customerID {
+		return repository.ErrNotFound
+	}
+	if !s.reviewable(j) {
+		return ErrForbiddenStep
+	}
+	if err := s.store.SaveReview(ctx, jobID, in); err != nil {
+		return err
+	}
+	s.notify(ctx, j.TalentUserID, "Ada ulasan baru", j.Title, talentLink)
+	return nil
+}
+
+// Awalan "cert-" membedakannya dari foto KYC (diawali ID akun), yang dibersihkan kalau tidak dipakai pengajuan KYC.
+func certificatePrefix(userID string) string { return "cert-" + userID + "-" }
+
+// AddCertificate menyimpan file di penyimpanan privat dan menunggu keputusan admin.
+func (s *Talent) AddCertificate(ctx context.Context, userID, fileName string, r io.Reader, in models.CertificateInput) error {
+	if errs := in.Normalize(); len(errs) > 0 {
+		return InvalidError(errs)
+	}
+	p, err := s.store.ByUser(ctx, userID)
+	if err != nil {
+		return err
+	}
+	name, err := saveImage(ctx, s.private, certificatePrefix(userID), fileName, r, MaxAvatarBytes)
+	if err != nil {
+		return err
+	}
+	if err := s.store.AddCertificate(ctx, p.ID, name, in); err != nil {
+		s.deletePrivate(ctx, name)
+		return err
+	}
+	s.notifyAdmins(ctx, p.Name)
+	return nil
+}
+
+func (s *Talent) deletePrivate(ctx context.Context, name string) {
+	if name == "" {
+		return
+	}
+	if err := s.private.Delete(ctx, name); err != nil && !errors.Is(err, storage.ErrNotFound) {
+		slog.Warn("file sertifikat belum terhapus", "file", name, "err", err)
+	}
+}
+
+func (s *Talent) RemoveCertificate(ctx context.Context, userID, id string) error {
+	p, err := s.store.ByUser(ctx, userID)
+	if err != nil {
+		return err
+	}
+	name, err := s.store.RemoveCertificate(ctx, p.ID, id)
+	if err == nil {
+		s.deletePrivate(ctx, name)
+	}
+	return err
+}
+
+// CertificateFile hanya untuk pemiliknya dan admin. Orang lain mendapat "tidak ditemukan".
+func (s *Talent) CertificateFile(ctx context.Context, userID, role, id string) (storage.File, string, error) {
+	name, owner, err := s.store.CertificateFile(ctx, id)
+	if err != nil {
+		return storage.File{}, "", err
+	}
+	if owner != userID && !models.IsAdmin(role) || name == "" {
+		return storage.File{}, "", repository.ErrNotFound
+	}
+	file, err := s.private.Open(ctx, name)
+	if errors.Is(err, storage.ErrNotFound) {
+		err = repository.ErrNotFound
+	}
+	return file, name, err
+}
+
+// DecideCertificate: admin menyetujui atau menolak. Persetujuan bisa dicabut dengan menolaknya.
+func (s *Talent) DecideCertificate(ctx context.Context, adminID, id, status, reason string) error {
+	reason = strings.TrimSpace(reason)
+	from := map[string][]string{
+		models.CertificateApproved: {models.CertificatePending},
+		models.CertificateRejected: {models.CertificatePending, models.CertificateApproved},
+	}[status]
+	if from == nil {
+		return InvalidError{"Status harus APPROVED atau REJECTED"}
+	}
+	if status == models.CertificateApproved {
+		reason = ""
+	} else if reason == "" || len(reason) > 500 {
+		return InvalidError{"Alasan wajib diisi, maksimal 500 karakter"}
+	}
+	owner, title, err := s.store.DecideCertificate(ctx, id, adminID, from, status, reason)
+	if err != nil {
+		return err
+	}
+	message := "Sertifikasi disetujui"
+	if status == models.CertificateRejected {
+		message = "Sertifikasi ditolak"
+	}
+	s.notify(ctx, owner, message, title, talentLink)
+	return nil
 }

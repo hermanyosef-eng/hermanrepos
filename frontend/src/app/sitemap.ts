@@ -8,7 +8,7 @@ import { getPosts } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-const STATIC = ["/", "/explore", "/events", "/promo", "/blog", "/careers", "/info/faqs", ...SITE_PAGES.map((slug) => `/info/${slug}`)];
+const STATIC = ["/", "/explore", "/events", "/talent", "/promo", "/blog", "/careers", "/info/faqs", ...SITE_PAGES.map((slug) => `/info/${slug}`)];
 /** Batas halaman per daftar, supaya satu permintaan sitemap tidak membebani backend. */
 const MAX_PAGES = 100;
 

@@ -25,6 +25,9 @@ afterEach(() => vi.useRealTimers());
 /** Menunggu lebih lama dari jeda ketikan. */
 const settle = () => act(() => vi.advanceTimersByTimeAsync(400));
 
+/** Link kartu space saja, tanpa sub-tab Space dan Talent di atas halaman. */
+const spaceCards = () => screen.getAllByRole("link").filter((l) => l.getAttribute("href")?.startsWith("/spaces/"));
+
 describe("lokasi", () => {
   test("pilihannya dari API, dan memilih kota langsung memuat ulang", async () => {
     const request = show();
@@ -81,7 +84,7 @@ describe("urutan", () => {
       { ...space, id: "b", slug: "mahal", title: "Mahal", price_per_hour: 900000 },
     ]);
     await settle();
-    expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/spaces/murah", "/spaces/mahal"]);
+    expect(spaceCards().map((l) => l.getAttribute("href"))).toEqual(["/spaces/murah", "/spaces/mahal"]);
   });
 });
 
@@ -284,7 +287,7 @@ describe("rating", () => {
       { ...space, id: "c", slug: "c", avg_rating: 0, review_count: 0 },
     ]);
     await settle();
-    const [rated, perfect, fresh] = screen.getAllByRole("link");
+    const [rated, perfect, fresh] = spaceCards();
     expect(within(rated).getByText("4,8 (12)")).toBeInTheDocument();
     expect(rated.querySelector(".lucide-star")).toHaveClass("fill-amber-400");
     expect(rated).toHaveAccessibleName(/Rating 4,8 dari 5, 12 ulasan/);
