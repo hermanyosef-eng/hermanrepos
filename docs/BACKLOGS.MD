@@ -334,3 +334,15 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Selesai jika:**
     - Owner mengatur kunci pintunya sendiri (TTLock, Tuya, dll.) dan menulis kode/petunjuk sebagai catatan akses, tanpa integrasi API.
     - Catatan hanya tampil di bukti booking pemesan yang sudah lunas.
+
+# Add-ons & Marketplace
+
+Rincian dan aturan: [ROADMAP_ADDONS.md](ROADMAP_ADDONS.md).
+
+- [ ] **[ADD-01] Katalog add-on owner**
+  - **Selesai jika:** owner membuat item sekali lalu menautkannya ke beberapa space, dengan harga dan stok per space.
+- [ ] **[ADD-02] Add-on saat checkout**
+  - **Selesai jika:** dibayar sekaligus dengan booking, kena komisi dan dihitung ke pendapatan bulanan owner, tidak terpotong voucher, kembali seluruhnya saat booking batal, dan owner bisa membuat voucher berhadiah item gratis.
+- [ ] **[ADD-03] Pesan add-on dari booking, termasuk saat check-in**
+  - **Selesai jika:** customer bisa memesan dan membayar sampai 30 menit sebelum sesi berakhir, dan owner melihat antrean pesanan serta bisa menolaknya dengan refund.
+
