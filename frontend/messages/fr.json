@@ -1134,7 +1134,8 @@
     "SESSION_EXPIRED": "Session terminée. Reconnecte-toi.",
     "ADDON_UNAVAILABLE": "Ce supplément n’est pas proposé ici.",
     "ADDON_STOCK": "Stock insuffisant pour ce créneau.",
-    "ADDON_LIMIT": "Déjà 100 articles. Modifiez-en un."
+    "ADDON_LIMIT": "Déjà 100 articles. Modifiez-en un.",
+    "ORDER_CLOSED": "Cette commande ne peut plus être modifiée."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1296,7 +1297,9 @@
     "addonPrice": "Prix invalide",
     "addonLinks": "Liste d’articles invalide",
     "addonFreeSpace": "Un article offert exige un bon pour un seul espace",
-    "addonFreeMissing": "L’article offert n’est pas proposé ici"
+    "addonFreeMissing": "L’article offert n’est pas proposé ici",
+    "orderClosed": "Réservation payée requise, jusqu’à 30 minutes avant la fin",
+    "chargeMethod": "Une réservation par carte se complète par carte, et inversement"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2542,5 +2545,29 @@
     "noCatalog": "Aucun article dans cette devise.",
     "openCatalog": "Ouvrir le catalogue",
     "manageOf": "Gérer les suppléments de {title}"
+  },
+  "orders": {
+    "title": "Commander des suppléments",
+    "hint": "Payez maintenant. Commande possible jusqu’à 30 minutes avant la fin.",
+    "loading": "Chargement…",
+    "nothing": "Rien à commander pour cet espace.",
+    "total": "Total {amount} (dont taxe {tax})",
+    "pay": "Commander et payer",
+    "history": "Commandes précédentes",
+    "difference": "Différence de report",
+    "continue": "Poursuivre le paiement",
+    "status-PENDING": "Non payé",
+    "status-PAID": "Payé",
+    "status-CANCELLED": "Annulé",
+    "status-REFUNDED": "Remboursé",
+    "served": "Servi",
+    "queue": "Commandes reçues",
+    "queueEmpty": "Aucune commande pour le moment.",
+    "serve": "Marquer servi",
+    "reject": "Refuser et rembourser",
+    "rejectTitle": "Refuser la commande ?",
+    "rejectBody": "{items} sera annulé et {amount} remboursé au client.",
+    "keep": "Retour",
+    "paid": "Commande supplémentaire payée"
   }
 }

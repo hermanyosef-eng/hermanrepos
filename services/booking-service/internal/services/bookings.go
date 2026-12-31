@@ -269,6 +269,9 @@ func (s *Bookings) ApplyPayment(ctx context.Context, e payment.Event) error {
 	}
 	b, changed, err := s.repo.ApplyPayment(ctx, e.BookingID, e.PaymentRef, e.Amount, e.Currency, status)
 	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) { // Bukan booking: mungkin tagihan tambahan.
+			return s.applyCharge(ctx, e, status == models.StatusConfirmed)
+		}
 		if errors.Is(err, repository.ErrState) && status == models.StatusConfirmed && s.pay.ChargesMoney() {
 			return s.refundLate(ctx, b)
 		}
@@ -349,7 +352,7 @@ func (s *Bookings) mine(ctx context.Context, renterID string, list []models.Book
 	out := make([]models.MyBooking, len(list))
 	for i, b := range list {
 		sp := info[b.SpaceID]
-		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceServing: sp.IsServing, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID], AccessNote: notes[b.ID], Billing: billings[b.ID], CanBill: b.CanBill(now)}
+		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceServing: sp.IsServing, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID], AccessNote: notes[b.ID], Billing: billings[b.ID], CanBill: b.CanBill(now), CanOrder: b.CanOrder(now)}
 		out[i].CanReview = b.Status == models.StatusCompleted && reviewed != nil && !reviewed[b.ID]
 		s.addActions(&out[i], now)
 		out[i].PayableUntil = s.payableUntil(b, now)

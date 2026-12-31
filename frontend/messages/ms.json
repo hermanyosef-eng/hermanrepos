@@ -1216,7 +1216,8 @@
     "SESSION_EXPIRED": "Sesi tamat. Sila log masuk semula.",
     "ADDON_UNAVAILABLE": "Tambahan ini tidak tersedia di ruang ini.",
     "ADDON_STOCK": "Stok tidak cukup untuk masa ini.",
-    "ADDON_LIMIT": "Sudah 100 item. Ubah yang sedia ada."
+    "ADDON_LIMIT": "Sudah 100 item. Ubah yang sedia ada.",
+    "ORDER_CLOSED": "Pesanan ini tidak boleh diubah lagi."
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1380,7 +1381,9 @@
     "addonPrice": "Harga item tidak sah",
     "addonLinks": "Senarai item ruang tidak sah",
     "addonFreeSpace": "Item percuma hanya untuk baucar satu ruang",
-    "addonFreeMissing": "Item percuma tidak ditawarkan di ruang ini"
+    "addonFreeMissing": "Item percuma tidak ditawarkan di ruang ini",
+    "orderClosed": "Pesanan perlukan tempahan berbayar dan ditutup 30 minit sebelum sesi tamat",
+    "chargeMethod": "Tempahan kad hanya boleh ditambah dengan kad, dan sebaliknya"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2697,5 +2700,29 @@
     "noCatalog": "Belum ada item dalam mata wang ruang ini.",
     "openCatalog": "Buka katalog",
     "manageOf": "Urus tambahan {title}"
+  },
+  "orders": {
+    "title": "Pesan tambahan",
+    "hint": "Bayar sekarang. Boleh dipesan hingga 30 minit sebelum sesi tamat.",
+    "loading": "Memuatkan…",
+    "nothing": "Ruang ini belum ada item untuk dipesan.",
+    "total": "Jumlah {amount} (termasuk cukai {tax})",
+    "pay": "Pesan & bayar",
+    "history": "Pesanan terdahulu",
+    "difference": "Beza jadual baharu",
+    "continue": "Teruskan bayaran",
+    "status-PENDING": "Belum dibayar",
+    "status-PAID": "Dibayar",
+    "status-CANCELLED": "Dibatalkan",
+    "status-REFUNDED": "Dipulangkan",
+    "served": "Sudah dihidangkan",
+    "queue": "Pesanan masuk",
+    "queueEmpty": "Belum ada pesanan tambahan.",
+    "serve": "Tandakan selesai",
+    "reject": "Tolak & bayar balik",
+    "rejectTitle": "Tolak pesanan?",
+    "rejectBody": "{items} akan dibatalkan dan {amount} dipulangkan kepada pelanggan.",
+    "keep": "Kembali",
+    "paid": "Pesanan tambahan dibayar"
   }
 }

@@ -1216,7 +1216,8 @@
     "SESSION_EXPIRED": "Your session ended. Please sign in again.",
     "ADDON_UNAVAILABLE": "This add-on is not available in this space.",
     "ADDON_STOCK": "Not enough stock for this time.",
-    "ADDON_LIMIT": "You have 100 items. Edit an existing one."
+    "ADDON_LIMIT": "You have 100 items. Edit an existing one.",
+    "ORDER_CLOSED": "This order can no longer be changed."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1380,7 +1381,9 @@
     "addonPrice": "Invalid item price",
     "addonLinks": "Invalid item list for this space",
     "addonFreeSpace": "A free item needs a voucher for one space",
-    "addonFreeMissing": "The free item is not offered in this space"
+    "addonFreeMissing": "The free item is not offered in this space",
+    "orderClosed": "Orders need a paid booking and close 30 minutes before the session ends",
+    "chargeMethod": "Card bookings can only be topped up by card, and others without card"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2697,5 +2700,29 @@
     "noCatalog": "No items in this space’s currency yet.",
     "openCatalog": "Open catalogue",
     "manageOf": "Manage add-ons of {title}"
+  },
+  "orders": {
+    "title": "Order extras",
+    "hint": "Pay now. Orders close 30 minutes before your session ends.",
+    "loading": "Loading…",
+    "nothing": "This space has nothing to order here yet.",
+    "total": "Total {amount} (incl. tax {tax})",
+    "pay": "Order & pay",
+    "history": "Earlier orders",
+    "difference": "Reschedule difference",
+    "continue": "Continue payment",
+    "status-PENDING": "Unpaid",
+    "status-PAID": "Paid",
+    "status-CANCELLED": "Cancelled",
+    "status-REFUNDED": "Refunded",
+    "served": "Served",
+    "queue": "Incoming orders",
+    "queueEmpty": "No extra orders yet.",
+    "serve": "Mark served",
+    "reject": "Reject & refund",
+    "rejectTitle": "Reject order?",
+    "rejectBody": "{items} will be cancelled and {amount} returned to the customer.",
+    "keep": "Back",
+    "paid": "Extra order paid"
   }
 }

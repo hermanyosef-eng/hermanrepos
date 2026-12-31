@@ -9,6 +9,17 @@ import (
 
 // Store adalah penyimpanan booking. Implementasinya repository.Bookings; unit test memakai mock.
 type Store interface {
+	Charges(ctx context.Context, bookingID string) ([]models.Charge, error)
+	Charge(ctx context.Context, id string) (models.Charge, error)
+	AddCharge(ctx context.Context, c models.Charge) (models.Charge, error)
+	SetChargePayment(ctx context.Context, id, ref, url string) error
+	CancelCharge(ctx context.Context, id string) error
+	ApplyCharge(ctx context.Context, id, ref string, amount int64, currency string, paid bool, buffer func(models.Booking) time.Duration) (models.Charge, models.Booking, bool, error)
+	RejectCharge(ctx context.Context, ownerID, id string) (models.Charge, error)
+	ServeCharge(ctx context.Context, ownerID, id string) error
+	OwnerOrders(ctx context.Context, ownerID string) ([]models.OwnerOrder, error)
+	UncreditedCharges(ctx context.Context) ([]models.Refund, error)
+	MarkChargeCredited(ctx context.Context, id string) (bool, error)
 	Billings(ctx context.Context, bookingIDs []string) (map[string]models.Billing, error)
 	SetBilling(ctx context.Context, bookingID string, b models.Billing) (changed bool, err error)
 	AccessNotes(ctx context.Context, bookingIDs []string) (map[string]string, error)

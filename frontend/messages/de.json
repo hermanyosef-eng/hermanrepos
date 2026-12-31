@@ -1134,7 +1134,8 @@
     "SESSION_EXPIRED": "Sitzung beendet. Bitte neu anmelden.",
     "ADDON_UNAVAILABLE": "Dieses Extra gibt es hier nicht.",
     "ADDON_STOCK": "Nicht genug Bestand für diese Zeit.",
-    "ADDON_LIMIT": "Schon 100 Einträge. Ändere einen vorhandenen."
+    "ADDON_LIMIT": "Schon 100 Einträge. Ändere einen vorhandenen.",
+    "ORDER_CLOSED": "Diese Bestellung kann nicht mehr geändert werden."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1296,7 +1297,9 @@
     "addonPrice": "Ungültiger Preis",
     "addonLinks": "Ungültige Extras-Liste",
     "addonFreeSpace": "Ein Gratisartikel braucht einen Gutschein für einen Space",
-    "addonFreeMissing": "Der Gratisartikel wird hier nicht angeboten"
+    "addonFreeMissing": "Der Gratisartikel wird hier nicht angeboten",
+    "orderClosed": "Nur für bezahlte Buchungen, bis 30 Minuten vor Sitzungsende",
+    "chargeMethod": "Kartenbuchungen nur per Karte ergänzen, andere ohne Karte"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2542,5 +2545,29 @@
     "noCatalog": "Noch keine Einträge in dieser Währung.",
     "openCatalog": "Katalog öffnen",
     "manageOf": "Extras von {title} verwalten"
+  },
+  "orders": {
+    "title": "Extras bestellen",
+    "hint": "Sofort bezahlen. Bestellschluss 30 Minuten vor Sitzungsende.",
+    "loading": "Wird geladen…",
+    "nothing": "Hier gibt es noch nichts zu bestellen.",
+    "total": "Gesamt {amount} (inkl. Steuer {tax})",
+    "pay": "Bestellen & bezahlen",
+    "history": "Frühere Bestellungen",
+    "difference": "Aufpreis Umbuchung",
+    "continue": "Weiter bezahlen",
+    "status-PENDING": "Unbezahlt",
+    "status-PAID": "Bezahlt",
+    "status-CANCELLED": "Storniert",
+    "status-REFUNDED": "Erstattet",
+    "served": "Erledigt",
+    "queue": "Eingehende Bestellungen",
+    "queueEmpty": "Noch keine Zusatzbestellungen.",
+    "serve": "Als erledigt markieren",
+    "reject": "Ablehnen & erstatten",
+    "rejectTitle": "Bestellung ablehnen?",
+    "rejectBody": "{items} wird storniert und {amount} erstattet.",
+    "keep": "Zurück",
+    "paid": "Zusatzbestellung bezahlt"
   }
 }

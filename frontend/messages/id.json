@@ -1216,7 +1216,8 @@
     "SESSION_EXPIRED": "Sesi berakhir. Silakan masuk lagi.",
     "ADDON_UNAVAILABLE": "Item tambahan ini tidak tersedia di space ini.",
     "ADDON_STOCK": "Stok item tidak cukup untuk jadwal ini.",
-    "ADDON_LIMIT": "Item katalog sudah 100. Ubah yang sudah ada."
+    "ADDON_LIMIT": "Item katalog sudah 100. Ubah yang sudah ada.",
+    "ORDER_CLOSED": "Pesanan ini tidak bisa diubah lagi."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1380,7 +1381,9 @@
     "addonPrice": "Harga item tidak valid",
     "addonLinks": "Daftar item space tidak valid",
     "addonFreeSpace": "Item gratis hanya untuk voucher satu space",
-    "addonFreeMissing": "Item gratis tidak ditawarkan di space ini"
+    "addonFreeMissing": "Item gratis tidak ditawarkan di space ini",
+    "orderClosed": "Pesanan hanya bisa dibuat untuk booking lunas, paling lambat 30 menit sebelum sesi berakhir",
+    "chargeMethod": "Booking yang dibayar dengan kartu hanya bisa ditambah dengan kartu, dan sebaliknya"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2697,5 +2700,29 @@
     "noCatalog": "Belum ada item dengan mata uang space ini.",
     "openCatalog": "Buka katalog",
     "manageOf": "Kelola add-on {title}"
+  },
+  "orders": {
+    "title": "Pesan tambahan",
+    "hint": "Dibayar sekarang. Bisa dipesan sampai 30 menit sebelum sesi berakhir.",
+    "loading": "Memuat…",
+    "nothing": "Space ini belum punya item yang bisa dipesan.",
+    "total": "Total {amount} (termasuk pajak {tax})",
+    "pay": "Pesan & bayar",
+    "history": "Pesanan sebelumnya",
+    "difference": "Selisih pindah jadwal",
+    "continue": "Lanjut bayar",
+    "status-PENDING": "Belum dibayar",
+    "status-PAID": "Dibayar",
+    "status-CANCELLED": "Batal",
+    "status-REFUNDED": "Dikembalikan",
+    "served": "Sudah dilayani",
+    "queue": "Pesanan masuk",
+    "queueEmpty": "Belum ada pesanan tambahan.",
+    "serve": "Tandai selesai",
+    "reject": "Tolak & refund",
+    "rejectTitle": "Tolak pesanan?",
+    "rejectBody": "{items} akan dibatalkan dan {amount} dikembalikan ke customer.",
+    "keep": "Kembali",
+    "paid": "Pesanan tambahan dibayar"
   }
 }

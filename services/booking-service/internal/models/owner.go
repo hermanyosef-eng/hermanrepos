@@ -23,6 +23,8 @@ type MyBooking struct {
 	AccessNote string `json:"access_note"`
 	Billing    Billing `json:"billing"`
 	CanBill    bool    `json:"can_bill"`
+	// Masih boleh memesan tambahan: lunas dan lebih dari 30 menit sebelum selesai.
+	CanOrder   bool    `json:"can_order"`
 }
 
 // HostContact adalah kontak resmi brand. Phone adalah nomor lokasi space, atau nomor brand kalau lokasinya tidak punya.

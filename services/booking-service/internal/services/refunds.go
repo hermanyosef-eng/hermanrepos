@@ -92,6 +92,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 			slog.Error("komplain lama belum diteruskan ke admin", "err", err)
 		}
 		s.creditComplaintRefunds(ctx)
+		s.creditCharges(ctx)
 		s.ReverseBalances(ctx)
 		s.releaseVouchers(ctx)
 		s.completeFinished(ctx)
