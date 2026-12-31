@@ -16,8 +16,8 @@ Terutama `booking-service`.
 2. Harga (`models.Calculate`): voucher hanya memotong sewa; add-on ditambahkan sesudahnya, kena pajak dan komisi.
 3. Tier komisi (`revenue30`): nilai add-on ikut dihitung ke pendapatan 30 hari.
 4. Stok: dipesan dalam transaksi yang sama dengan booking; dilepas saat tagihan hangus atau batal. Barang sewaan dihitung dari jadwal yang bertabrakan.
-5. Pembatalan: add-on dikembalikan penuh, denda tetap hanya dari sewa (`Settle`).
-6. Pencairan, kwitansi, laporan owner dan admin menampilkan baris add-on.
+5. Pembatalan: denda dihitung dari sewa setelah diskon **ditambah nilai add-on** (`Settle`); pembatalan oleh owner atau admin tetap tanpa denda.
+6. Uang add-on cair bersamaan dengan uang booking (aturan `releaseAt` yang sama, ditahan kalau ada komplain). Pencairan, kwitansi, laporan owner dan admin menampilkan baris add-on.
 7. Voucher owner berhadiah item gratis: item masuk pesanan dengan harga 0, stok tetap berkurang.
 - Selesai jika: integration test membuktikan total, komisi, refund, dan stok benar, termasuk dua pemesan yang berebut stok terakhir.
 
@@ -25,7 +25,8 @@ Terutama `booking-service`.
 - Tagihan tambahan per pesanan. Simulasi pembayaran sekarang memakai `booking_id` sebagai kunci tagihan dan refund, jadi perlu kunci per tagihan. Ini dipakai juga oleh UPS-01 (bayar selisih) dan UPS-02 (tambah jam).
 - Batas pesan: 30 menit sebelum sesi berakhir, diperiksa server.
 - Antrean pesanan owner (`ORDERED`, `SERVED`, `REJECTED`); ditolak berarti refund otomatis dan stok kembali.
-- Komplain dan pencairan memperhitungkan pesanan susulan.
+- Pesanan susulan harus lunas dulu. Uangnya tidak cair sendiri: ikut jadwal pencairan booking-nya.
+- Komplain memperhitungkan pesanan susulan.
 
 ## Urutan pengerjaan
 UPS-05 → ADD-01 → ADD-02 → tagihan tambahan (UPS-01 bersama ADD-03) → UPS-02 → UPS-03 → UPS-07.
