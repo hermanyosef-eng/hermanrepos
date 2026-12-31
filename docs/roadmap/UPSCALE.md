@@ -8,12 +8,12 @@ Item ada di [BACKLOGS.MD](../BACKLOGS.MD). **Status: rencana, belum ada yang dik
 | :-- | :-- | :-- | :-- | :-- |
 | 1 | UPS-06 Status operasional | Jeda listing, blokir jadwal (`room_blackouts`) | Status per ruangan, alasan, estimasi selesai, label di katalog | Kecil |
 | 2 | UPS-04 Invoice B2B | Nomor invoice otomatis, kwitansi PDF dengan pajak | Data perusahaan/NPWP, kirim lewat email | Kecil |
-| 3 | UPS-01 Harga dinamis | Satu harga per jam per ruangan | Aturan harga, hitung per jam, tampilan harga per slot | Besar |
+| 3 | UPS-01 Harga dinamis | Satu harga per jam per ruangan | Aturan harga, harga per slot, **bayar selisih** | Besar |
 | 4 | UPS-03 Waitlist | Notifikasi, email, pekerja berkala | Antrean dan pemicu | Sedang |
-| 5 | UPS-02 Paket jam | Saldo dengan PIN, pencairan ke owner | Produk paket, saldo jam, kedaluwarsa | Besar |
-| 6 | UPS-05 Patungan | Simulasi QRIS/VA/kartu, refund | Pembayaran sebagian, batas waktu, refund per orang | Besar |
-| 7 | UPS-07 Google Calendar | Ekspor `.ics` per ruangan | Impor jadwal sibuk, atau OAuth 2 arah | Sedang–besar |
-| 8 | UPS-08 TTLock | Check-in QR dan PIN staf | Akun TTLock, pembuat kode sementara | Sedang |
+| 5 | UPS-02 Paket jam dan tambah jam | Saldo dengan PIN, pencairan ke owner | Produk paket, saldo jam, perpanjang booking | Besar |
+| 6 | UPS-05 Patungan | Saldo, simulasi QRIS/VA/kartu | Tagihan ke teman, masuk ke saldo pemesan | Sedang |
+| 7 | UPS-07 Kalender | Ekspor `.ics` per ruangan | Impor iCal, siap untuk sync Google | Sedang |
+| 8 | UPS-08 Kode pintu | Check-in QR dan PIN staf | Catatan akses dari owner di bukti booking | Kecil |
 
 UPS-06 dan UPS-04 didahulukan karena kecil dan fondasinya sudah ada. Kalau pendapatan lebih mendesak, mulai langsung dari UPS-01.
 
@@ -35,9 +35,11 @@ Berlaku untuk semua item: 9 bahasa, light dan dark, sesuai `docs/DESIGN.md`, uni
 ## UPS-01 Harga dinamis
 - Aturan per ruangan: hari, jam mulai–selesai, naik/turun persen. Ditambah diskon last-minute (H-0 atau H-1).
 - Harga dihitung per jam lalu dijumlahkan, menggantikan `models.Subtotal`. Rinciannya disimpan di booking.
-- Kalau dua aturan mengenai jam yang sama, yang paling atas menang. Last-minute dihitung sesudahnya.
+- Kalau dua aturan mengenai jam yang sama, yang paling atas menang.
+- **Hanya satu potongan:** voucher dan last-minute tidak ditumpuk; dipakai yang potongannya lebih besar.
 - Halaman detail menampilkan harga tiap slot; checkout memakai angka dari backend.
-- **Reschedule:** sekarang harga tidak dihitung ulang, sehingga booking jam sepi bisa dipindah ke jam sibuk. Harus ditutup bersamaan.
+- **Reschedule:** pindah ke jadwal yang lebih mahal wajib membayar selisihnya dulu; jadwal lama tetap berlaku sampai lunas. Pindah ke yang lebih murah boleh, selisihnya tidak dikembalikan.
+- Pembayaran selisih ini dipakai juga oleh "tambah jam" (UPS-02).
 
 ## UPS-03 Waitlist
 - Customer mendaftar untuk ruangan, tanggal, dan rentang jam.
@@ -45,37 +47,29 @@ Berlaku untuk semua item: 9 bahasa, light dan dark, sesuai `docs/DESIGN.md`, uni
 - Antrean pertama diberi tahu; kalau 30 menit tidak dibooking, lanjut ke berikutnya. Slot tidak dikunci.
 - Entri hangus otomatis setelah jadwalnya lewat.
 
-## UPS-02 Paket jam
+## UPS-02 Paket jam dan tambah jam
 - Owner membuat paket: ruangan, jumlah jam, harga, masa berlaku.
 - Customer membeli, lalu memakai jamnya saat checkout. Pemotongan jam dan pembuatan booking dalam satu transaksi.
-- Pembatalan mengembalikan jam, bukan uang.
-- Bagian owner cair per sesi yang selesai (mengikuti aturan 3 hari), bukan saat paket dibeli.
+- Yang sudah dibayar tidak dikembalikan: sisa jam yang tidak dipakai hangus, dan ini ditulis jelas sebelum membeli.
+- Pembatalan booking dari paket mengembalikan jam, bukan uang.
+- Bagian owner cair per sesi yang selesai (aturan 3 hari); sisa paket yang hangus cair saat kedaluwarsa, dipotong komisi.
+- **Tambah jam:** booking bisa diperpanjang kalau slot sesudahnya kosong, dibayar dengan jam paket atau harga normal. Di luar itu customer boleh berunding langsung dengan spaceowner, tanpa dicatat sistem.
 
-## UPS-05 Patungan
-- Pemesan membagi tagihan dan membagikan link. Anggota membayar tanpa harus punya akun.
-- Slot dikunci sampai batas waktu; hanya untuk booking yang jadwalnya masih jauh.
-- `CONFIRMED` hanya setelah lunas semua. Lewat batas: pemesan bisa melunasi sisanya, kalau tidak booking batal dan tiap orang direfund ke metode asalnya.
-- Link memakai token acak, dan jumlah yang dibayar dikunci di server.
+## UPS-05 Patungan (disederhanakan)
+- Pemesan **membayar penuh dulu**, jadi slot tidak perlu dikunci dan booking tidak bergantung pada teman.
+- Sesudah lunas, pemesan membagi tagihan dan membagikan link per orang.
+- Teman membayar lewat QRIS/VA/kartu (masuk ke saldo pemesan), atau transfer langsung di luar aplikasi lalu pemesan menandainya lunas.
+- Total tagihan tidak boleh melebihi nilai booking, supaya tidak jadi jalan menguangkan kartu kredit. Link memakai token acak.
+- Tidak ada batas waktu dan tidak ada refund otomatis; booking yang batal menutup link yang belum dibayar.
 
-## UPS-07 Google Calendar
-Dua pilihan:
-- **A. iCal dulu (disarankan):** owner menempel alamat iCal rahasia kalendernya. Sistem menariknya tiap 15 menit dan menjadikannya blokir jadwal. Booking kita sudah bisa dilanggan lewat `.ics`. Tidak perlu verifikasi Google, tetapi ada jeda.
-- **B. OAuth 2 arah:** hampir seketika, tetapi izin kalender perlu verifikasi aplikasi oleh Google sebelum dipakai publik, token harus disimpan terenkripsi, dan butuh domain publik.
+## UPS-07 Kalender
+- **Tahap ini, impor:** owner menempel alamat iCal rahasia kalendernya. Sistem menariknya tiap 15 menit dan menjadikannya blokir jadwal. Booking kita sudah bisa dilanggan lewat `.ics`.
+- Alamat yang ditarik server dibatasi ke host kalender yang dikenal (mencegah SSRF).
+- **Disiapkan untuk sync:** blokir jadwal diberi kolom sumber dan ID acara luar, dan koneksi kalender disimpan terpisah, supaya sync Google tinggal menambah satu sumber.
+- Login Google yang ada tidak otomatis memberi akses kalender. Sync nanti meminta izin tersendiri dari owner, perlu verifikasi aplikasi oleh Google, domain publik, dan token terenkripsi.
 
-Untuk A, alamat yang ditarik server wajib dibatasi ke host kalender yang dikenal (mencegah SSRF).
-
-## UPS-08 TTLock
-- Butuh akun developer TTLock dan kunci fisik untuk uji. Dikerjakan dulu dengan simulasi di balik satu antarmuka, seperti payment mock.
-- Kode dibuat setelah lunas, berlaku selama jam sewa, hanya tampil di halaman check-in pada rentang itu.
-- Reschedule dan pembatalan mencabut kode lama.
-- Kemampuan API (perlu gateway atau tidak) dicek ke dokumentasi TTLock sebelum dikerjakan.
-
-## Keputusan yang dibutuhkan
-| # | Pertanyaan | Usulan |
-| :-- | :-- | :-- |
-| K1 | Reschedule ke jam yang lebih mahal? | Ditolak; ke jam yang sama atau lebih murah boleh, tanpa pengembalian selisih |
-| K2 | Voucher boleh ditumpuk dengan last-minute? | Tidak; dipakai yang potongannya lebih besar |
-| K3 | Sisa jam paket yang kedaluwarsa? | Hangus, bagiannya cair ke owner dipotong komisi, dan ditulis jelas sebelum membeli |
-| K4 | Batas waktu patungan? | 24 jam, hanya untuk jadwal minimal 3 hari lagi |
-| K5 | Google Calendar: A atau B? | A |
-| K6 | TTLock: sudah punya kuncinya? | Kalau belum, simulasi dulu |
+## UPS-08 Kode pintu (TTLock, Tuya, atau lainnya)
+- Tanpa API. Owner mengatur kunci pintunya sendiri.
+- Owner menulis catatan akses (kode pintu, petunjuk masuk): bawaan per ruangan, bisa diganti per booking.
+- Hanya tampil bagi pemesan yang sudah lunas, di detail booking dan bukti booking; tidak pernah di halaman publik. Booking yang batal tidak menampilkannya lagi.
+- Pemesan diberi notifikasi kalau catatannya diisi atau diubah.

@@ -310,8 +310,9 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [ ] **[UPS-05] Smart Split-Payment (Patungan Grup / EO)**
   - **Role:** Customer | **Area:** `/bookings/[id]/payment`, `booking-service`, `payment-mock-service`
   - **Selesai jika:**
-    - Pemesan bisa membuat link *split-bill* yang bisa dibagikan ke anggota tim/komunitas untuk patungan bayar.
-    - Booking berubah menjadi `PAID` hanya setelah seluruh porsi patungan lunas (dengan pengingat & batas waktu otomatis agar slot tidak terkunci selamanya).
+    - Pemesan membayar penuh, lalu bisa membagi tagihan lewat link ke teman.
+    - Teman membayar ke saldo pemesan, atau transfer di luar aplikasi lalu ditandai lunas. Status booking tidak bergantung pada patungan.
+
 - [ ] **[UPS-06] Status Operasional Studio (Maintenance / Perbaikan)**
   - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/explore`, `/spaces/[slug]`, `space-service`
   - **Selesai jika:**
@@ -319,13 +320,14 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Ruangan berstatus *Maintenance* otomatis tidak bisa di-booking baru selama periode tersebut dan menampilkan label status yang jelas di katalog.
 
 ## P3 — Rendah (Integrasi Lanjutan & Smart Automation)
-- [ ] **[UPS-07] Sinkronisasi 2 Arah Google Calendar**
+- [ ] **[UPS-07] Impor Kalender (siap untuk sync Google)**
   - **Role:** Space Owner | **Area:** `/owner/settings`, `/owner/spaces`, `space-service`, `booking-service`
   - **Selesai jika:**
-    - Owner bisa menghubungkan akun Google Calendar ke masing-masing ruangan.
-    - Booking baru dari LockinSpace otomatis masuk ke Google Calendar, dan jadwal sibuk dari Google Calendar otomatis memblokir slot di LockinSpace (*anti double-booking* dengan pesanan offline).
-- [ ] **[UPS-08] Integrasi Smart Lock / Kode PIN TTLock Otomatis**
+    - Owner bisa menempel alamat iCal kalendernya per ruangan, dan jadwal sibuknya memblokir slot di LockinSpace.
+    - Struktur data siap untuk sync Google 2 arah di tahap berikutnya.
+
+- [ ] **[UPS-08] Kode Pintu di Bukti Booking**
   - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/my-bookings`, `space-service`, `booking-service`
   - **Selesai jika:**
-    - Owner dapat mengaktifkan opsi integrasi TTLock per ruangan (opsional, hanya untuk studio yang mendukung).
-    - Begitu booking berstatus `PAID`, kode PIN sementara (*time-bound passcode*) otomatis dibuat dan hanya tampil di halaman Check-in customer selama rentang waktu sewa.
+    - Owner mengatur kunci pintunya sendiri (TTLock, Tuya, dll.) dan menulis kode/petunjuk sebagai catatan akses, tanpa integrasi API.
+    - Catatan hanya tampil di bukti booking pemesan yang sudah lunas.
