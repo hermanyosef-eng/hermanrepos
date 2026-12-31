@@ -526,3 +526,8 @@ Aturan per negara ada di `internal/config/region.go`, sama persis di `auth-servi
 
 
 ```
+
+## Pencairan dan komplain
+
+Dana sewa masuk saldo pendapatan spaceowner 3 hari setelah check-in (atau setelah sesi selesai tanpa check-in), dan ditahan selama komplain terbuka. Komplain (`booking_complaints`) wajib menyertakan foto dan video, disimpan privat di `EVIDENCE_DIR` / `S3_EVIDENCE_BUCKET`. Nominal disepakati customer dan spaceowner lalu disetujui admin; tanpa sepakat 3 hari, admin memutuskan. Pengembaliannya dipotong dari bagian spaceowner. `PAYOUT_AUTO_TRANSFER` (bawaan aktif di luar production) menganggap penarikan ke bank langsung terkirim.
+

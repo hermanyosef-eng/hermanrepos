@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"time"
@@ -53,6 +54,7 @@ func saveWallet(ctx context.Context, tx pgx.Tx, ownerID, currency string, w mode
 }
 
 // CreatePayout mengurangi saldo dan mencatat pengajuannya dalam satu transaksi.
+// Status PAID berarti transfernya otomatis (simulasi), jadi tidak masuk antrean admin.
 func (r *Bookings) CreatePayout(ctx context.Context, p models.Payout) (out models.Payout, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		w, err := lockWallet(ctx, tx, p.OwnerID, p.Currency)
@@ -65,9 +67,9 @@ func (r *Bookings) CreatePayout(ctx context.Context, p models.Payout) (out model
 		if err := saveWallet(ctx, tx, p.OwnerID, p.Currency, w); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `INSERT INTO payout_requests (owner_id, bank_name, account_number, account_holder, currency, amount)
-			VALUES ($1, $2, $3, $4, $5, $6) RETURNING `+payoutColumns,
-			p.OwnerID, p.BankName, p.AccountNumber, p.AccountHolder, p.Currency, p.Amount)
+		rows, err := tx.Query(ctx, `INSERT INTO payout_requests (owner_id, bank_name, account_number, account_holder, currency, amount, status, admin_note, processed_at)
+			VALUES ($1, $2, $3, $4, $5, $6, $7::varchar, $8, CASE WHEN $7::varchar = 'PAID' THEN now() END) RETURNING `+payoutColumns,
+			p.OwnerID, p.BankName, p.AccountNumber, p.AccountHolder, p.Currency, p.Amount, cmp.Or(p.Status, models.PayoutPending), p.AdminNote)
 		if err != nil {
 			return err
 		}
@@ -135,7 +137,8 @@ func (r *Bookings) Payouts(ctx context.Context, ownerID, status string) ([]model
 func (r *Bookings) Obligations(ctx context.Context, userID string) (o models.Obligations, err error) {
 	err = r.pool.QueryRow(ctx, `
 		SELECT (SELECT count(*) FROM bookings WHERE (renter_id = $1 OR owner_id = $1)
-		          AND (`+isActive+` AND end_time > now() OR status = 'PENDING_PAYMENT' AND created_at > $2)),
+		          AND (`+isActive+` AND end_time > now() OR status = 'PENDING_PAYMENT' AND created_at > $2
+		               OR EXISTS (SELECT 1 FROM booking_complaints k WHERE k.booking_id = bookings.id AND k.status IN `+openComplaint+`))),
 		       (SELECT count(*) FROM payout_requests WHERE owner_id = $1 AND status IN ('PENDING', 'PROCESSING'))`,
 		userID, time.Now().Add(-r.hold)).Scan(&o.ActiveBookings, &o.OpenPayouts)
 	return o, err

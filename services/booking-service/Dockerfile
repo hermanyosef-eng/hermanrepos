@@ -8,7 +8,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd
 FROM alpine:3.25
 # font-droid-nonlatin: huruf Jepang dan Mandarin di E-Receipt dan laporan PDF.
 RUN apk add --no-cache ca-certificates tzdata font-droid-nonlatin && adduser -D -u 10001 app \
- && mkdir -p /data/logs && chown app /data/logs
+ && mkdir -p /data/logs /data/evidence && chown app /data/logs /data/evidence
 WORKDIR /app
 COPY --from=build /out/server /app/server
 USER app

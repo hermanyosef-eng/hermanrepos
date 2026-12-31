@@ -9,6 +9,15 @@ import (
 
 // Store adalah penyimpanan booking. Implementasinya repository.Bookings; unit test memakai mock.
 type Store interface {
+	Complainable(ctx context.Context, bookingID, renterID string) (int64, error)
+	CreateComplaint(ctx context.Context, c models.Complaint) (string, error)
+	Complaints(ctx context.Context, userID string) ([]models.Complaint, error)
+	Complaint(ctx context.Context, id string) (models.Complaint, error)
+	UpdateComplaint(ctx context.Context, before, after models.Complaint, entry models.ComplaintEntry) error
+	DecideComplaint(ctx context.Context, id, adminID, status string, amount int64, note string, entry models.ComplaintEntry) error
+	EscalateStale(ctx context.Context) error
+	UncreditedComplaints(ctx context.Context) ([]models.Refund, error)
+	MarkComplaintCredited(ctx context.Context, id string) (bool, error)
 	Create(ctx context.Context, b models.Booking, in models.PriceInput, buffer time.Duration) (models.Booking, error)
 	Quote(ctx context.Context, in models.PriceInput) (models.Price, error)
 	ExpiredWithVoucher(ctx context.Context) ([]string, error)

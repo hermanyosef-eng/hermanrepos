@@ -98,7 +98,7 @@ test("payout yang menunggu muncul di Perlu tindakan", async () => {
   setSession({ ...customer, user: { ...customer.user, role: "co_admin" } });
   const api = stubApi({
     "GET /admin/notifications": { count: 0, cancellations: [] }, "GET /admin/spaces": [], "GET /admin/tickets": [], "GET /admin/kyc": [],
-    "GET /admin/payouts": [{ id: "p1" }, { id: "p2" }], "GET /admin/users": [], "GET /admin/blog/posts": [],
+    "GET /admin/payouts": [{ id: "p1" }, { id: "p2" }], "GET /admin/complaints": [], "GET /admin/users": [], "GET /admin/blog/posts": [],
   });
   render(<Overview />);
   const row = await screen.findByRole("link", { name: /Payout menunggu diproses/ });

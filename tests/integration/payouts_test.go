@@ -44,7 +44,8 @@ func finish(t *testing.T, bookingID string) {
 	conn, err := pgx.Connect(t.Context(), bookingDSN)
 	require.NoError(t, err)
 	defer conn.Close(t.Context())
-	tag, err := conn.Exec(t.Context(), `UPDATE bookings SET start_time = start_time - interval '4 days', end_time = end_time - interval '4 days' WHERE id = $1`, bookingID)
+	tag, err := conn.Exec(t.Context(), `UPDATE bookings SET (start_time, end_time, checked_in_at) = (SELECT start_time - d, end_time - d, checked_in_at - d
+		FROM (SELECT make_interval(days => ceil(extract(epoch FROM end_time - now()) / 86400)::int + 4) AS d) x) WHERE id = $1`, bookingID)
 	require.NoError(t, err)
 	require.Equal(t, int64(1), tag.RowsAffected())
 }

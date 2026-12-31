@@ -89,7 +89,8 @@
     "talent": "Jasa / Talent",
     "talentDashboard": "Dashboard talent",
     "talentJobs": "Job saya",
-    "adminTalents": "Talent"
+    "adminTalents": "Talent",
+    "complaints": "Komplain"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -781,7 +782,7 @@
     "bookings": "Booking",
     "active": "Aktif",
     "pendingPayout": "Payout tertunda",
-    "pendingPayoutNote": "Ditahan sampai sesi selesai",
+    "pendingPayoutNote": "Ditahan sampai 3 hari setelah check-in, atau selama ada komplain",
     "refunds": "Refund",
     "noTransactions": "Belum ada transaksi. Booking yang sudah dibayar akan muncul di sini.",
     "transactions": "Daftar transaksi",
@@ -1204,7 +1205,9 @@
     "IMAGE_TOO_LARGE": "Ukuran foto maksimal 5 MB.",
     "FEE_CHANGED": "Tarifnya baru saja berubah. Muat ulang halaman.",
     "VERIFIED_ACTIVE": "Badge masih berlaku. Perpanjangan dibuka 30 hari sebelum habis.",
-    "INSUFFICIENT_BALANCE": "Saldo tidak cukup. Isi saldo dulu."
+    "INSUFFICIENT_BALANCE": "Saldo tidak cukup. Isi saldo dulu.",
+    "COMPLAINT_CLOSED": "Langkah ini sudah tidak bisa dilakukan. Muat ulang halaman.",
+    "COMPLAINT_EXISTS": "Booking ini sudah pernah dikomplain"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1345,7 +1348,13 @@
     "talentDuration": "Durasi harus 1 sampai 72 jam",
     "talentLink": "Link portofolio harus alamat https Instagram atau YouTube",
     "talentDate": "Tanggal job tidak boleh sebelum hari ini",
-    "talentRating": "Rating harus 1 sampai 5"
+    "talentRating": "Rating harus 1 sampai 5",
+    "complaintReason": "Jelaskan masalahnya dalam 10 sampai 1000 karakter",
+    "complaintEvidence": "Sertakan 1 sampai 5 foto dan 1 video sebagai bukti",
+    "complaintAmount": "Nominal harus lebih dari 0 dan tidak melebihi nilai sewa",
+    "complaintFiles": "Foto harus JPG, PNG, atau WebP maksimal 5 MB; video MP4 atau WebM maksimal 50 MB",
+    "complaintNote": "Catatan maksimal 1000 karakter",
+    "complaintNoteRequired": "Tulis alasan keputusan di catatan"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2520,5 +2529,51 @@
     "moderateReviews": "Ulasan customer",
     "reviewHidden": "Disembunyikan",
     "showReview": "Tampilkan lagi"
+  },
+  "complaints": {
+    "title": "Komplain",
+    "intro": "Dana booking ditahan sampai komplain selesai. Kalau 3 hari tidak sepakat, admin yang memutuskan.",
+    "signIn": "Masuk untuk melihat komplain kamu",
+    "empty": "Belum ada komplain",
+    "file": "Ajukan komplain",
+    "openAria": "Ajukan komplain untuk {space}",
+    "fileIntro": "Bisa diajukan sejak check-in sampai 3 hari sesudahnya. Sertakan 1–5 foto (maks. 5 MB per foto) dan 1 video (MP4 atau WebM, maks. 50 MB) sebagai bukti.",
+    "reason": "Apa masalahnya?",
+    "amount": "Nominal pengembalian",
+    "photos": "Foto bukti",
+    "video": "Video bukti",
+    "send": "Kirim komplain",
+    "sending": "Mengunggah bukti…",
+    "sent": "Komplain dikirim",
+    "note": "Catatan",
+    "counter": "Tawar",
+    "accept": "Setuju",
+    "escalate": "Teruskan ke admin",
+    "withdraw": "Batalkan komplain",
+    "approve": "Setujui",
+    "decide": "Putuskan",
+    "refundAmount": "Dikembalikan ke customer",
+    "proposed": "Diajukan {amount} oleh {by}",
+    "decided": "Dikembalikan ke customer: {amount}",
+    "evidenceNumber": "Lihat bukti {number}",
+    "evidenceFailed": "Gagal dimuat, coba lagi",
+    "status-OPEN": "Menunggu kesepakatan",
+    "status-AGREED": "Sepakat, menunggu admin",
+    "status-ESCALATED": "Ditangani admin",
+    "status-RESOLVED": "Selesai",
+    "status-REJECTED": "Ditolak",
+    "status-WITHDRAWN": "Dibatalkan",
+    "by-customer": "customer",
+    "by-owner": "spaceowner",
+    "by-admin": "admin",
+    "by-system": "sistem",
+    "action-FILE": "mengajukan komplain",
+    "action-COUNTER": "menawar",
+    "action-ACCEPT": "setuju",
+    "action-ESCALATE": "meneruskan ke admin",
+    "action-WITHDRAW": "membatalkan",
+    "action-RESOLVED": "memutuskan",
+    "action-REJECTED": "menolak",
+    "todo": "Komplain menunggu keputusan"
   }
 }

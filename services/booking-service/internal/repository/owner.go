@@ -34,7 +34,8 @@ func (r *Bookings) Stats(ctx context.Context, ownerID string) (map[string]models
 const paidRows = `
 		SELECT b.*, c.status AS cancel_status,
 		       CASE WHEN b.status = 'CANCELLED' AND b.cancel_penalty_amount = 0 THEN 'REFUNDED'
-		            WHEN b.` + isActive + ` AND (b.end_time > now() OR (c.status IS NOT NULL AND ` + isPending + `)) THEN 'HELD'
+		            WHEN EXISTS (SELECT 1 FROM booking_complaints k WHERE k.booking_id = b.id AND k.status IN ` + openComplaint + `) THEN 'HELD'
+		            WHEN b.status <> 'CANCELLED' AND (` + releaseAt + ` > now() OR (c.status IS NOT NULL AND ` + isPending + `)) THEN 'HELD'
 		            ELSE 'READY' END AS payout
 		FROM bookings b
 		LEFT JOIN LATERAL (SELECT status FROM booking_cancellations WHERE booking_id = b.id ORDER BY created_at DESC LIMIT 1) c ON true

@@ -65,8 +65,13 @@ func (s *Bookings) RequestPayout(ctx context.Context, ownerID string, in models.
 	case account == nil:
 		return models.Payout{}, ErrPayoutBank
 	}
-	p, err := s.repo.CreatePayout(ctx, models.Payout{OwnerID: ownerID, BankName: account.BankName, AccountNumber: account.AccountNumber,
-		AccountHolder: account.AccountHolder, Currency: cmp.Or(in.Currency, s.cfg.Region.Currency), Amount: in.Amount})
+	payout := models.Payout{OwnerID: ownerID, BankName: account.BankName, AccountNumber: account.AccountNumber,
+		AccountHolder: account.AccountHolder, Currency: cmp.Or(in.Currency, s.cfg.Region.Currency), Amount: in.Amount}
+	if s.cfg.PayoutAutoTransfer { // Belum ada gateway transfer: dianggap terkirim.
+		note := "Simulasi transfer otomatis"
+		payout.Status, payout.AdminNote = models.PayoutPaid, &note
+	}
+	p, err := s.repo.CreatePayout(ctx, payout)
 	return p.ForOwner(), err
 }
 

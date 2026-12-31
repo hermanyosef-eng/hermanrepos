@@ -12,6 +12,7 @@ import { useSession } from "@/lib/useSession";
 import { BookingCard } from "./BookingCard";
 import { CancelModal } from "./CancelModal";
 import { CheckinModal } from "./CheckinModal";
+import { ComplaintModal } from "./ComplaintModal";
 import { RescheduleModal } from "./RescheduleModal";
 import { ReviewModal } from "./ReviewModal";
 
@@ -23,7 +24,7 @@ export function MyBookings() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [done, setDone] = useState<string | null>(null);
-  const [open, setOpen] = useState<{ id: string; action: "cancel" | "reschedule" | "checkin" | "review" } | null>(null);
+  const [open, setOpen] = useState<{ id: string; action: "cancel" | "reschedule" | "checkin" | "review" | "complain" } | null>(null);
   const isCustomer = session?.user.role === "customer";
 
   const load = useCallback(async () => {
@@ -67,6 +68,11 @@ export function MyBookings() {
       <h1>{t("bookings.title")}</h1>
       <FormError error={error} />
       <Success>{done}</Success>
+      {isCustomer && (
+        <Link href="/complaints" className="btn-quiet min-h-11 justify-self-start">
+          {t("complaints.title")}
+        </Link>
+      )}
       {session === null && (
         <Link href="/auth?next=/my-bookings" className="btn justify-self-start">
           {t("bookings.signIn")}
@@ -91,6 +97,7 @@ export function MyBookings() {
             onCheckin={() => setOpen({ id: b.id, action: "checkin" })}
             onReview={() => setOpen({ id: b.id, action: "review" })}
             onCancel={() => setOpen({ id: b.id, action: "cancel" })}
+            onComplain={() => setOpen({ id: b.id, action: "complain" })}
             onDone={finished}
           />
         ))}
@@ -107,6 +114,7 @@ export function MyBookings() {
         />
       )}
       {isCustomer && active && open.action === "review" && <ReviewModal booking={active} onClose={close} onDone={finished} />}
+      {isCustomer && active && open.action === "complain" && <ComplaintModal booking={active} onClose={close} onDone={finished} />}
       {isCustomer && active?.cancel_quote && open?.action === "cancel" && (
         <CancelModal booking={active} quote={active.cancel_quote} onClose={close} onDone={finished} onStale={() => void load()} />
       )}

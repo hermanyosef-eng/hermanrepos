@@ -243,8 +243,11 @@ services:
     <<: *go-service
     build: ./services/booking-service
     environment:
-      <<: *region-env
+      <<: [*region-env, *storage-env]
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-dummy}
+      PAYOUT_AUTO_TRANSFER: ${PAYOUT_AUTO_TRANSFER:-}
+      EVIDENCE_DIR: /data/evidence
+      S3_EVIDENCE_BUCKET: ${S3_EVIDENCE_BUCKET:-}
       MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
       MIDTRANS_PRODUCTION: ${MIDTRANS_PRODUCTION:-false}
       XENDIT_SECRET_KEY: ${XENDIT_SECRET_KEY:-}
@@ -269,6 +272,7 @@ services:
       SEED_FILE: /seed/simulation.json
     volumes:
       - logs:/data/logs
+      - evidence:/data/evidence
       - ./docs/seed:/seed:ro
     ports:
       - "127.0.0.1:8003:8003"
@@ -400,6 +404,7 @@ volumes:
   cmsmedia:
   uploads:
   kyc:
+  evidence:
   # Dipasang di semua service: masing-masing menulis <service>.log, dan auth-service membacanya untuk /admin/logs.
   logs:
 

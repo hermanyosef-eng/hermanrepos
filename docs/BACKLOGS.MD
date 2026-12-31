@@ -258,6 +258,8 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 - [x] **TALENT-10** Badge Certified Talent: sertifikat dikirim talent, disetujui admin.
 - [x] **TALENT-11** Data contoh talent (termasuk akun customer), moderasi ulasan, pengingat badge Verified.
 - [x] **TALENT-12** Data talent di Privacy, FAQ, dan Pusat Bantuan.
+- [x] **PAY-06** Dana sewa otomatis cair 3 hari setelah check-in; penarikan ke bank langsung terkirim (simulasi, `PAYOUT_AUTO_TRANSFER`).
+- [x] **PAY-07** Komplain setelah check-in dengan foto dan video, tawar-menawar nominal, persetujuan admin.
 - [x] **EVENT-02** WordPress diganti Payload (`cms/`) untuk blog dan event, dengan nama space, kota, foto, dan video YouTube. Production: `cms_db` ikut backup; volume `cmsmedia` (gambar) perlu dibackup terpisah.
 - [x] **EVENT-01** `/events` dari WordPress (sematan, pagination 12, event lewat disembunyikan, filter tanggal), Contact Us di CMS bawaan, dan blog ikut menampilkan tulisan WordPress. Rincian: `docs/roadmap/FASE-2-EVENTS.md`.
   - Production: WordPress perlu database, backup, dan pembaruan keamanan sendiri.
