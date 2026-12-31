@@ -20,6 +20,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   packageInvalid: "Paket jam tidak valid",
   packageCombine: "Jam paket tidak digabung dengan voucher atau item tambahan",
   extendHours: "Jumlah jam tambahan tidak valid",
+  taxRemittance: "Data setoran pajak tidak valid",
   addonQuantity: "Jumlah barang tidak valid",
   addonLinks: "Daftar item space tidak valid",
   addonFreeSpace: "Item gratis hanya untuk voucher satu space",

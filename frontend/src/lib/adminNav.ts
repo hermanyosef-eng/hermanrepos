@@ -1,4 +1,4 @@
-import { Activity, Banknote, BriefcaseBusiness, CalendarX2, ChartColumn, FileText, FileWarning, History, House, IdCard, Images, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, Tags, TicketPercent, TrendingUp, UserPlus, Users, UsersRound } from "lucide-react";
+import { Activity, Banknote, BriefcaseBusiness, CalendarX2, ChartColumn, FileText, FileWarning, History, House, IdCard, Images, Landmark, LayoutDashboard, LifeBuoy, Newspaper, Sparkles, Tags, TicketPercent, TrendingUp, UserPlus, Users, UsersRound } from "lucide-react";
 import { isSuperadmin } from "./roles";
 import type { Role } from "./types";
 
@@ -18,6 +18,7 @@ export const ADMIN_NAV = [
   { href: "/admin/vouchers", label: "meta.adminVouchers", icon: TicketPercent, area: "operations" },
   { href: "/admin/payouts", label: "meta.adminPayouts", icon: Banknote, area: "operations" },
   { href: "/admin/reports", label: "meta.adminReports", icon: ChartColumn, area: "operations" },
+  { href: "/admin/tax", label: "meta.adminTax", icon: Landmark, area: "operations" },
   { href: "/admin/tickets", label: "meta.adminTickets", icon: LifeBuoy, area: "operations" },
   { href: "/admin/blog", label: "meta.blogEditor", icon: Newspaper, area: "operations" },
   { href: "/admin/careers", label: "meta.adminCareers", icon: BriefcaseBusiness, area: "operations" },

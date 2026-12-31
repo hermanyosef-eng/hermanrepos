@@ -88,7 +88,8 @@
     "adminTalents": "Talent",
     "complaints": "投诉",
     "ownerAddons": "附加项目目录",
-    "ownerSpaceAddons": "场地附加项目"
+    "ownerSpaceAddons": "场地附加项目",
+    "adminTax": "税款余额"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -1136,7 +1137,9 @@
     "ADDON_STOCK": "该时段库存不足。",
     "ADDON_LIMIT": "目录已满 100 项，请修改现有项目。",
     "ORDER_CLOSED": "该订单无法再更改。",
-    "PACKAGE_HOURS": "套餐时数不足，或该套餐不适用于此时段"
+    "PACKAGE_HOURS": "套餐时数不足，或该套餐不适用于此时段",
+    "TAX_AMOUNT": "金额超过待缴税款",
+    "TAX_REFERENCE": "该凭证号已记录"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1305,7 +1308,8 @@
     "priceRules": "价格规则无效",
     "packageInvalid": "时数套餐无效",
     "packageCombine": "套餐时数不能与优惠券或附加项同时使用",
-    "extendHours": "加时小时数无效"
+    "extendHours": "加时小时数无效",
+    "taxRemittance": "缴款资料无效"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2648,5 +2652,24 @@
     "extendHint": "加时从 {time} 起，前提是时段仍空闲。",
     "extendSubmit": "加时并支付",
     "extended": "已为预订加时"
+  },
+  "tax": {
+    "intro": "代收税款需上缴政府，与佣金和场地方收入分开。",
+    "outstanding": "待缴",
+    "collected": "已收",
+    "returned": "已退",
+    "remitted": "已缴",
+    "periods": "按税期",
+    "downloadPeriod": "下载 CSV {period}",
+    "record": "记录缴款",
+    "currency": "币种",
+    "period": "税期",
+    "amount": "金额",
+    "paidOn": "缴款日期",
+    "reference": "凭证号",
+    "save": "保存缴款",
+    "remittedOn": "税期 {period} · 缴于 {date}",
+    "void": "作废",
+    "empty": "尚未收取税款。"
   }
 }

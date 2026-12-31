@@ -134,6 +134,10 @@ type Store interface {
 	OwnerTiers(ctx context.Context, ownerID, fallback string) ([]models.TierStatus, error)
 	ReportTotals(ctx context.Context, ownerID string, month time.Time) ([]models.ReportTotals, error)
 	ReportRows(ctx context.Context, ownerID string, month time.Time, limit int) ([]models.ReportRow, error)
+	TaxEntries(ctx context.Context, zone string) ([]models.TaxEntry, error)
+	Remittances(ctx context.Context) ([]models.Remittance, error)
+	AddRemittance(ctx context.Context, m models.Remittance, adminID, zone string) error
+	VoidRemittance(ctx context.Context, id string) error
 }
 
 // Publisher mengirim event ke service lain. Implementasinya events.Client.

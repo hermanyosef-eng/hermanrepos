@@ -301,7 +301,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Booking bisa ditambah jam kalau slot sesudahnya kosong; di luar itu berunding langsung dengan spaceowner.
 
 ## P2 — Sedang (Loyalitas, B2B & Operasional Owner)
-- [ ] **[FIN-TAX] Saldo Pajak Khusus**
+- [x] **[FIN-TAX] Saldo Pajak Khusus**
   - **Role:** Admin | **Area:** `/admin`, `booking-service`
   - Pajak yang dipungut masuk ke keuangan LockinSpace sebagai titipan dan disetor LockinSpace ke pemerintah. Tidak boleh tercampur dengan komisi atau pendapatan owner.
   - **Selesai jika:**

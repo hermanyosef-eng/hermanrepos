@@ -92,7 +92,8 @@
     "adminTalents": "Talent",
     "complaints": "Aduan",
     "ownerAddons": "Katalog tambahan",
-    "ownerSpaceAddons": "Tambahan ruang"
+    "ownerSpaceAddons": "Tambahan ruang",
+    "adminTax": "Baki cukai"
   },
   "common": {
     "hours": "{count, plural, one {# jam} other {# jam}}",
@@ -1218,7 +1219,9 @@
     "ADDON_STOCK": "Stok tidak cukup untuk masa ini.",
     "ADDON_LIMIT": "Sudah 100 item. Ubah yang sedia ada.",
     "ORDER_CLOSED": "Pesanan ini tidak boleh diubah lagi.",
-    "PACKAGE_HOURS": "Jam pakej tidak cukup atau pakej tidak sah untuk masa ini"
+    "PACKAGE_HOURS": "Jam pakej tidak cukup atau pakej tidak sah untuk masa ini",
+    "TAX_AMOUNT": "Jumlah melebihi cukai yang belum disetor",
+    "TAX_REFERENCE": "Nombor bukti ini sudah direkodkan"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1389,7 +1392,8 @@
     "priceRules": "Peraturan harga tidak sah",
     "packageInvalid": "Pakej jam tidak sah",
     "packageCombine": "Jam pakej tidak digabung dengan baucar atau item tambahan",
-    "extendHours": "Bilangan jam tambahan tidak sah"
+    "extendHours": "Bilangan jam tambahan tidak sah",
+    "taxRemittance": "Butiran setoran cukai tidak sah"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2803,5 +2807,24 @@
     "extendHint": "Jam tambahan bersambung dari {time}, jika slot masih kosong.",
     "extendSubmit": "Tambah & bayar",
     "extended": "Jam tempahan telah ditambah"
+  },
+  "tax": {
+    "intro": "Cukai yang dikutip dipegang untuk kerajaan, berasingan daripada komisen dan bahagian pemilik.",
+    "outstanding": "Belum disetor",
+    "collected": "Dikutip",
+    "returned": "Dipulangkan",
+    "remitted": "Disetor",
+    "periods": "Mengikut tempoh cukai",
+    "downloadPeriod": "Muat turun CSV {period}",
+    "record": "Rekod setoran",
+    "currency": "Mata wang",
+    "period": "Tempoh cukai",
+    "amount": "Jumlah",
+    "paidOn": "Tarikh setor",
+    "reference": "Nombor bukti",
+    "save": "Simpan setoran",
+    "remittedOn": "Tempoh {period} · disetor {date}",
+    "void": "Batalkan",
+    "empty": "Belum ada cukai dikutip."
   }
 }
