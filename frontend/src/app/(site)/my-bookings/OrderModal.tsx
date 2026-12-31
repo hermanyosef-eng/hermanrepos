@@ -121,7 +121,7 @@ export function OrderModal({ booking: b, onClose, onPaid }: { booking: MyBooking
             {orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span dir="auto" className="wrap-anywhere">
-                  {o.kind === "RESCHEDULE" ? t("difference") : o.lines.map((l) => `${l.name} × ${l.quantity}`).join(", ")} · <bdi>{money(o.total)}</bdi>
+                  {o.kind === "EXTEND" ? t("extraHours") : o.kind === "RESCHEDULE" ? t("difference") : o.lines.map((l) => `${l.name} × ${l.quantity}`).join(", ")} · <bdi>{money(o.total)}</bdi>
                 </span>
                 <span className="font-semibold">{o.status === "PAID" && o.served_at ? t("served") : t(`status-${o.status}`)}</span>
                 {o.status === "PENDING" && o.payment_url && (

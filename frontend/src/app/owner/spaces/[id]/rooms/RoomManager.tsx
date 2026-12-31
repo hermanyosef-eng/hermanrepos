@@ -21,6 +21,7 @@ import { useOwner } from "../../../OwnerShell";
 import { Blackouts } from "./Blackouts";
 import { CalendarSync } from "./CalendarSync";
 import { PricingButton } from "./PricingForm";
+import { PackagesButton } from "./PackagesButton";
 import { RoomStatusForm } from "./RoomStatusForm";
 
 interface Data {
@@ -168,6 +169,7 @@ function RoomCard({ room: r, space, onEdit, onStatus, onNote, onSaved }: CardPro
           {t("access.title")}
         </button>
         <PricingButton room={r} onSaved={onSaved} />
+        <PackagesButton room={r} />
         <CalendarSync room={r} />
       </div>
     </li>

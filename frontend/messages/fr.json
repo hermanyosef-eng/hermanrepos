@@ -1135,7 +1135,8 @@
     "ADDON_UNAVAILABLE": "Ce supplément n’est pas proposé ici.",
     "ADDON_STOCK": "Stock insuffisant pour ce créneau.",
     "ADDON_LIMIT": "Déjà 100 articles. Modifiez-en un.",
-    "ORDER_CLOSED": "Cette commande ne peut plus être modifiée."
+    "ORDER_CLOSED": "Cette commande ne peut plus être modifiée.",
+    "PACKAGE_HOURS": "Heures insuffisantes ou forfait non valable à cet horaire"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1301,7 +1302,10 @@
     "orderClosed": "Réservation payée requise, jusqu’à 30 minutes avant la fin",
     "chargeMethod": "Une réservation par carte se complète par carte, et inversement",
     "addonQuantity": "Quantité d’article non valide",
-    "priceRules": "Règles de prix non valides"
+    "priceRules": "Règles de prix non valides",
+    "packageInvalid": "Forfait d’heures non valide",
+    "packageCombine": "Les heures de forfait ne se cumulent pas avec un bon ou des extras",
+    "extendHours": "Nombre d’heures supplémentaires non valide"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1591,7 +1595,8 @@
     "noSaved": "You have no saved voucher for this space.",
     "seePromos": "See promos",
     "lastMinute": "Remise de dernière minute",
-    "lastMinuteNote": "La remise de dernière minute s’applique et ne se cumule pas avec un bon."
+    "lastMinuteNote": "La remise de dernière minute s’applique et ne se cumule pas avec un bon.",
+    "method-package": "Heures du forfait"
   },
   "vouchers": {
     "loading": "Chargement des bons…",
@@ -2576,7 +2581,8 @@
     "rejectTitle": "Refuser la commande ?",
     "rejectBody": "{items} sera annulé et {amount} remboursé au client.",
     "keep": "Retour",
-    "paid": "Commande supplémentaire payée"
+    "paid": "Commande supplémentaire payée",
+    "extraHours": "Heures en plus"
   },
   "pricing": {
     "open": "Tarifs dynamiques",
@@ -2606,5 +2612,41 @@
     "extra": "Paiements supplémentaires",
     "space": "Voir la page de l’espace",
     "extraNote": "Les montants payés sont déjà inclus dans le total."
+  },
+  "packages": {
+    "title": "Forfaits d’heures",
+    "use": "Utiliser {name}",
+    "left": "{count} h restantes, valable jusqu’au {date}",
+    "offer": "{hours} h, {price}, valable {days} jours",
+    "limited": "Uniquement de {from} h à {to} h certains jours",
+    "buy": "Acheter",
+    "buyItem": "Acheter {name}",
+    "noRefund": "Aucun remboursement. Les heures non utilisées à l’expiration sont perdues.",
+    "signIn": "Connectez-vous pour acheter",
+    "total": "Total {amount} (taxe {tax} et frais {fee} inclus)",
+    "pay": "Payer le forfait",
+    "mine": "Mes forfaits",
+    "status-PENDING": "Pas encore payé",
+    "status-ACTIVE": "Actif",
+    "status-CLOSED": "Expiré",
+    "status-CANCELLED": "Annulé",
+    "status-REFUNDED": "Remboursé",
+    "refunded": "{amount} recrédités sur le solde",
+    "continue": "Continuer le paiement",
+    "name": "Nom du forfait",
+    "hours": "Heures",
+    "price": "Prix",
+    "validDays": "Validité (jours)",
+    "days": "Jours utilisables",
+    "from": "De",
+    "to": "À",
+    "ownerNote": "Vous êtes payé à chaque séance terminée. Les heures perdues sont versées, commission déduite, à l’expiration.",
+    "create": "Créer le forfait",
+    "stop": "Arrêter la vente",
+    "resume": "Remettre en vente",
+    "extend": "Ajouter des heures",
+    "extendHint": "Les heures supplémentaires suivent {time}, si le créneau est libre.",
+    "extendSubmit": "Ajouter et payer",
+    "extended": "Heures ajoutées à la réservation"
   }
 }

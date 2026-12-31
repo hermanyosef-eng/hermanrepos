@@ -293,7 +293,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Hanya satu potongan per booking: voucher dan last-minute tidak ditumpuk, dipakai yang lebih besar.
     - Reschedule ke jadwal lebih mahal wajib membayar selisih; ke yang lebih murah, selisih tidak dikembalikan.
     - Harga di halaman detail dan checkout selalu sama dengan validasi backend.
-- [ ] **[UPS-02] Paket Membership / Credit Pack**
+- [x] **[UPS-02] Paket Membership / Credit Pack**
   - **Role:** Customer, Space Owner, Admin | **Area:** `/my-balance`, `/owner/spaces`, `booking-service`, `payment-mock-service`
   - **Selesai jika:**
     - Customer bisa membeli paket jam; jam terpotong atomik saat checkout, dan masa berlakunya terlihat.
@@ -301,6 +301,15 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Booking bisa ditambah jam kalau slot sesudahnya kosong; di luar itu berunding langsung dengan spaceowner.
 
 ## P2 — Sedang (Loyalitas, B2B & Operasional Owner)
+- [ ] **[FIN-TAX] Saldo Pajak Khusus**
+  - **Role:** Admin | **Area:** `/admin`, `booking-service`
+  - Pajak yang dipungut masuk ke keuangan LockinSpace sebagai titipan dan disetor LockinSpace ke pemerintah. Tidak boleh tercampur dengan komisi atau pendapatan owner.
+  - **Selesai jika:**
+    - Ada saldo pajak per mata uang: terkumpul (booking, add-on, selisih jadwal, paket jam) dikurangi yang dikembalikan lewat refund.
+    - Pajak paket jam dihitung sekali, saat dibeli; booking yang memakai jamnya tidak dihitung lagi.
+    - Admin mencatat setoran ke pemerintah (tanggal, masa pajak, jumlah, nomor bukti), dan sisa yang belum disetor terlihat.
+    - Bisa diunduh per masa pajak.
+
 - [ ] **[UPS-03] Waitlist & Notifikasi Slot Kosong (Wishlist Jadwal)**
   - **Role:** Customer | **Area:** `/spaces/[slug]`, `/my-bookings`, `booking-service`
   - **Selesai jika:**

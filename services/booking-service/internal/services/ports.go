@@ -18,6 +18,25 @@ type Store interface {
 	RejectCharge(ctx context.Context, ownerID, id string) (models.Charge, error)
 	ServeCharge(ctx context.Context, ownerID, id string) error
 	OwnerOrders(ctx context.Context, ownerID string) ([]models.OwnerOrder, error)
+	OwnerPackages(ctx context.Context, ownerID string) ([]models.Package, error)
+	SpacePackages(ctx context.Context, spaceID string) ([]models.Package, error)
+	Package(ctx context.Context, id string) (models.Package, error)
+	CreatePackage(ctx context.Context, p models.Package) (models.Package, error)
+	SetPackageActive(ctx context.Context, ownerID, id string, active bool) error
+	CommissionFor(ctx context.Context, ownerID, currency string) (models.Rate, error)
+	Purchase(ctx context.Context, id string) (models.Purchase, error)
+	Purchases(ctx context.Context, renterID string) ([]models.Purchase, error)
+	BookingPurchase(ctx context.Context, bookingID string) (models.Purchase, error)
+	AddPurchase(ctx context.Context, p models.Purchase, key string) (models.Purchase, error)
+	SetPurchasePayment(ctx context.Context, id, ref, url string) error
+	CancelPurchase(ctx context.Context, id string) error
+	ApplyPurchase(ctx context.Context, id, ref string, amount int64, currency string, paid bool) (models.Purchase, bool, error)
+	ExpiredPurchases(ctx context.Context) ([]models.Purchase, error)
+	ClosePurchase(ctx context.Context, id string, used int, refund, ownerNet int64) error
+	UncreditedPurchases(ctx context.Context) ([]models.Purchase, error)
+	MarkPurchaseCredited(ctx context.Context, id string) error
+	CreateFromPackage(ctx context.Context, b models.Booking, purchaseID, voucherCode string, buffer time.Duration) (models.Booking, error)
+	ExtendFromPackage(ctx context.Context, id, purchaseID string, hours int, buffer time.Duration) (models.Booking, error)
 	UncreditedCharges(ctx context.Context) ([]models.Refund, error)
 	MarkChargeCredited(ctx context.Context, id string) (bool, error)
 	Billings(ctx context.Context, bookingIDs []string) (map[string]models.Billing, error)

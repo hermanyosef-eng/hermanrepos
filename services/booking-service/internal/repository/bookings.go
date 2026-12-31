@@ -54,7 +54,7 @@ const columns = `b.id::text, b.space_id::text, COALESCE(b.room_id, b.space_id)::
 	(b.commission_rate * 100)::bigint, b.commission_amount, b.owner_net_amount,
 	b.reschedule_deadline_days, b.cancel_free_days_before, (b.late_cancel_penalty_percent * 100)::bigint,
 	COALESCE(b.original_start_at, b.start_time), b.reschedule_count, b.reschedule_requested_start, b.reschedule_requested_end, b.cancel_penalty_amount, b.refund_amount, b.checked_in_at,
-	b.payment_method, b.card_fee_amount, b.addon_amount,
+	b.payment_method, b.card_fee_amount, b.addon_amount, b.package_rent, b.package_tax,
 	(SELECT json_agg(json_build_object('addon_id', a.addon_id, 'name', a.name, 'addon_type', a.addon_type, 'pricing_unit', a.pricing_unit,
 		'unit_price', a.unit_price, 'quantity', a.quantity, 'amount', a.amount) ORDER BY a.name) FROM booking_addons a WHERE a.booking_id = b.id)`
 
@@ -66,7 +66,7 @@ func bookingDest(b *models.Booking) []any {
 		&b.CommissionRate, &b.CommissionAmount, &b.OwnerNetAmount,
 		&b.RescheduleDeadlineDays, &b.CancelFreeDaysBefore, &b.LateCancelPenaltyPercent,
 		&b.OriginalStartAt, &b.RescheduleCount, &b.RescheduleRequestedStart, &b.RescheduleRequestedEnd, &b.CancelPenaltyAmount, &b.RefundAmount, &b.CheckedInAt,
-		&b.PaymentMethod, &b.CardFeeAmount, &b.AddonAmount, &b.Addons}
+		&b.PaymentMethod, &b.CardFeeAmount, &b.AddonAmount, &b.PackageRent, &b.PackageTax, &b.Addons}
 }
 
 func scan(row pgx.Row) (models.Booking, error) {

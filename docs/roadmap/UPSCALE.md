@@ -1,6 +1,6 @@
 # Rencana Upscale (UPS-01 sampai UPS-08)
 
-Item ada di [BACKLOGS.MD](../BACKLOGS.MD). **Status: UPS-04, UPS-05, UPS-06, UPS-08, dan UPS-01 selesai; UPS-02, UPS-03, dan UPS-07 belum.**
+Item ada di [BACKLOGS.MD](../BACKLOGS.MD). **Status: UPS-04, UPS-05, UPS-06, UPS-08, UPS-01, dan UPS-02 selesai; UPS-03 dan UPS-07 belum.**
 
 ## Ringkasan dan urutan yang disarankan
 
@@ -53,6 +53,10 @@ Berlaku untuk semua item: 9 bahasa, light dan dark, sesuai `docs/DESIGN.md`, uni
 - Yang sudah dibayar tidak dikembalikan: sisa jam yang tidak dipakai hangus, dan ini ditulis jelas sebelum membeli.
 - Pembatalan booking dari paket mengembalikan jam, bukan uang.
 - Bagian owner cair per sesi yang selesai (aturan 3 hari); sisa paket yang hangus cair saat kedaluwarsa, dipotong komisi.
+- **Keputusan 1 Jan 2027:**
+  - Jam paket berlaku di semua jam; owner boleh membatasi paket ke hari dan jam tertentu.
+  - Pajak dan biaya admin dikenakan sekali saat membeli paket. Booking dengan jam paket tidak kena lagi. Add-on atau tambah jam yang dibayar lewat sistem tetap kena pajak (penjualan baru), tanpa biaya admin.
+  - Booking yang dibatalkan owner atau admin: jamnya kembali, dan sisa yang tidak bisa dipakai karena itu di-refund ke saldo customer.
 - **Tambah jam:** booking bisa diperpanjang kalau slot sesudahnya kosong, dibayar dengan jam paket atau harga normal. Di luar itu customer boleh berunding langsung dengan spaceowner, tanpa dicatat sistem.
 
 ## UPS-05 Patungan: kalkulator split bill

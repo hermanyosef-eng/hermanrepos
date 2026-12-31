@@ -38,6 +38,8 @@ export function useBooking(space: Space, returnTo: string) {
   const [quote, setQuote] = useState<{ key: string; price: Price } | null>(null);
   const [menu, setMenu] = useState<SpaceAddon[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  // Pembelian paket jam yang dipakai membayar booking ini; kosong berarti bayar biasa.
+  const [packageId, setPackageId] = useState("");
   // Hanya jumlah yang dikirim; harganya selalu dari backend.
   const addons = JSON.stringify(Object.entries(quantities).filter(([, n]) => n > 0).map(([addon_id, quantity]) => ({ addon_id, quantity })));
 
@@ -58,11 +60,11 @@ export function useBooking(space: Space, returnTo: string) {
   const request = useRef({ selection: "", id: "" });
 
   // Harga selalu dihitung backend: diskon, biaya admin, dan pajaknya tidak pernah ditebak di sini.
-  const key = slot && [room.id, slot.start_time, slot.end_time, voucher, method, addons].join("|");
+  const key = slot && [room.id, slot.start_time, slot.end_time, voucher, method, addons, packageId].join("|");
   useEffect(() => {
     if (!slot || !key) return;
     const abort = new AbortController();
-    const body = { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method, addons: JSON.parse(addons) as unknown };
+    const body = { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method, addons: JSON.parse(addons) as unknown, package_id: packageId || undefined };
     api<Price>("/bookings/calculate", { method: "POST", body, signal: abort.signal })
       .then((price) => setQuote({ key, price }))
       .catch((err: unknown) => {
@@ -71,10 +73,13 @@ export function useBooking(space: Space, returnTo: string) {
         if (voucher && isVoucherError(apiErr)) {
           setVoucherError(apiErr);
           setVoucher(""); // Harga dihitung ulang tanpa voucher.
-        } else setError(apiErr);
+        } else {
+          if (packageId) setPackageId(""); // Paketnya tidak bisa dipakai untuk jadwal ini.
+          setError(apiErr);
+        }
       });
     return () => abort.abort();
-  }, [key, slot, voucher, method, addons, room.id, space.id]);
+  }, [key, slot, voucher, method, addons, packageId, room.id, space.id]);
 
   const durations = Array.from({ length: 6 }, (_, i) => room.min_duration_hours + i * room.duration_step_hours).filter(
     (d) => d <= MAX_DURATION,
@@ -101,7 +106,7 @@ export function useBooking(space: Space, returnTo: string) {
       const res = await api<{ payment_url: string }>("/bookings", {
         method: "POST",
         headers: { "Idempotency-Key": request.current.id },
-        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method, addons: JSON.parse(addons) as unknown },
+        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method, addons: JSON.parse(addons) as unknown, package_id: packageId || undefined },
       });
       window.location.assign(res.payment_url);
     } catch (err) {
@@ -156,7 +161,14 @@ export function useBooking(space: Space, returnTo: string) {
     voucherError,
     method,
     pickMethod: setMethod,
-    menu,
+    menu: packageId ? [] : menu,
+    packageId,
+    pickPackage: (id: string) => {
+      setPackageId(id);
+      setQuantities({});
+      setVoucher("");
+      setError(null);
+    },
     quantities,
     setQuantity: (id: string, count: number) => {
       setError(null);

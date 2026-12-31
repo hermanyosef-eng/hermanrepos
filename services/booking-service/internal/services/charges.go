@@ -129,6 +129,9 @@ func (s *Bookings) charge(ctx context.Context, b models.Booking, c models.Charge
 // applyCharge menerima webhook untuk tagihan tambahan.
 func (s *Bookings) applyCharge(ctx context.Context, e payment.Event, paid bool) error {
 	c, b, changed, err := s.repo.ApplyCharge(ctx, e.BookingID, e.PaymentRef, e.Amount, e.Currency, paid, s.bufferOf(ctx))
+	if errors.Is(err, repository.ErrNotFound) { // Bukan tagihan tambahan: mungkin pembelian paket jam.
+		return s.applyPurchase(ctx, e, paid)
+	}
 	if err != nil || !changed {
 		return err
 	}
@@ -137,7 +140,9 @@ func (s *Bookings) applyCharge(ctx context.Context, e payment.Event, paid bool) 
 		s.creditCharges(ctx)
 	case models.ChargePaid:
 		subject, body := "Pesanan tambahan sudah dibayar", fmt.Sprintf("Pesanan tambahan untuk %s sudah kami terima. Kwitansinya terlampir.", b.SpaceTitle)
-		if c.Kind == models.ChargeReschedule {
+		if c.Kind == models.ChargeExtend {
+			subject, body = "Jam tambahan sudah dibayar", fmt.Sprintf("Jam booking %s sudah diperpanjang. Kwitansinya terlampir.", b.SpaceTitle)
+		} else if c.Kind == models.ChargeReschedule {
 			subject, body = "Jadwal booking sudah dipindah", fmt.Sprintf("Selisih harga sudah dibayar dan jadwal %s sudah dipindah. Kwitansinya terlampir.", b.SpaceTitle)
 		} else if b.OwnerID != "" {
 			s.publish(events.NotificationSend, events.Notification{UserID: b.OwnerID, Subject: "Ada pesanan tambahan",

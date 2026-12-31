@@ -17,6 +17,7 @@ import { BOOKING_BADGE } from "@/lib/status";
 import { canComplain } from "@/lib/complaints";
 import { BillingModal } from "./BillingModal";
 import { DetailModal } from "./DetailModal";
+import { ExtendModal } from "./ExtendModal";
 import { SplitBillModal } from "./SplitBillModal";
 import { OrderModal } from "./OrderModal";
 import type { MyBooking } from "@/lib/types";
@@ -43,6 +44,7 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
   const [splitting, setSplitting] = useState(false);
   const [ordering, setOrdering] = useState(false);
   const [detail, setDetail] = useState(false);
+  const [extending, setExtending] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useDismiss(open, menu, trigger, () => setOpen(false));
@@ -208,6 +210,11 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
                   </button>
                 </>
               )}
+              {upcoming && (
+                <button type="button" className={quiet} onClick={() => setExtending(true)}>
+                  {t("packages.extend")}
+                </button>
+              )}
               {b.can_order && (
                 <button type="button" className={quiet} onClick={() => setOrdering(true)}>
                   {t("orders.title")}
@@ -258,6 +265,16 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
         </p>
       )}
       <FormError error={file.error} />
+      {extending && (
+        <ExtendModal
+          booking={b}
+          onClose={() => setExtending(false)}
+          onDone={(message) => {
+            setExtending(false);
+            onDone(message);
+          }}
+        />
+      )}
       {detail && <DetailModal booking={b} onClose={() => setDetail(false)} />}
       {ordering && <OrderModal booking={b} onClose={() => setOrdering(false)} onPaid={() => onDone(t("orders.paid"))} />}
       {splitting && <SplitBillModal booking={b} onClose={() => setSplitting(false)} />}

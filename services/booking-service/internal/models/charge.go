@@ -5,6 +5,7 @@ import "time"
 const (
 	ChargeAddon      = "ADDON"
 	ChargeReschedule = "RESCHEDULE"
+	ChargeExtend     = "EXTEND"
 
 	ChargePending   = "PENDING"
 	ChargePaid      = "PAID"

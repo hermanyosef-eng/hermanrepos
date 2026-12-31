@@ -1135,7 +1135,8 @@
     "ADDON_UNAVAILABLE": "このアイテムはこのスペースでは利用できません。",
     "ADDON_STOCK": "この時間帯の在庫が足りません。",
     "ADDON_LIMIT": "アイテムは100件までです。既存のものを編集してください。",
-    "ORDER_CLOSED": "この注文は変更できません。"
+    "ORDER_CLOSED": "この注文は変更できません。",
+    "PACKAGE_HOURS": "パックの時間が足りないか、この日時には使えません"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1301,7 +1302,10 @@
     "orderClosed": "支払済みの予約のみ、終了30分前まで注文できます",
     "chargeMethod": "カード払いの予約はカードで、それ以外はカード以外で追加します",
     "addonQuantity": "在庫数が正しくありません",
-    "priceRules": "料金ルールが正しくありません"
+    "priceRules": "料金ルールが正しくありません",
+    "packageInvalid": "時間パックが正しくありません",
+    "packageCombine": "パック時間はクーポンや追加アイテムと併用できません",
+    "extendHours": "延長時間が正しくありません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1591,7 +1595,8 @@
     "noSaved": "You have no saved voucher for this space.",
     "seePromos": "See promos",
     "lastMinute": "直前割引",
-    "lastMinuteNote": "直前割引が適用されています。クーポンとは併用できません。"
+    "lastMinuteNote": "直前割引が適用されています。クーポンとは併用できません。",
+    "method-package": "パック時間"
   },
   "vouchers": {
     "loading": "クーポンを読み込み中…",
@@ -2576,7 +2581,8 @@
     "rejectTitle": "注文を断りますか？",
     "rejectBody": "{items}を取り消し、{amount}を返金します。",
     "keep": "戻る",
-    "paid": "追加注文を支払いました"
+    "paid": "追加注文を支払いました",
+    "extraHours": "時間延長"
   },
   "pricing": {
     "open": "変動料金",
@@ -2606,5 +2612,41 @@
     "extra": "追加の支払い",
     "space": "スペースのページを見る",
     "extraNote": "支払い済みの分は合計に含まれています。"
+  },
+  "packages": {
+    "title": "時間パック",
+    "use": "{name}を使う",
+    "left": "残り{count}時間、{date}まで有効",
+    "offer": "{hours}時間、{price}、{days}日間有効",
+    "limited": "指定曜日の{from}時〜{to}時のみ",
+    "buy": "購入",
+    "buyItem": "{name}を購入",
+    "noRefund": "支払いは返金されません。期限までに使わなかった時間は失効します。",
+    "signIn": "ログインして購入",
+    "total": "合計 {amount}（税 {tax}、手数料 {fee}を含む）",
+    "pay": "パックを支払う",
+    "mine": "マイ時間パック",
+    "status-PENDING": "未払い",
+    "status-ACTIVE": "有効",
+    "status-CLOSED": "期限切れ",
+    "status-CANCELLED": "キャンセル済み",
+    "status-REFUNDED": "返金済み",
+    "refunded": "{amount}を残高に返金",
+    "continue": "支払いを続ける",
+    "name": "パック名",
+    "hours": "時間数",
+    "price": "価格",
+    "validDays": "有効日数",
+    "days": "利用できる曜日",
+    "from": "開始",
+    "to": "終了",
+    "ownerNote": "終了したセッションごとに支払われます。失効した時間は期限切れ時に手数料を引いて支払われます。",
+    "create": "パックを作成",
+    "stop": "販売を停止",
+    "resume": "販売を再開",
+    "extend": "時間を延長",
+    "extendHint": "延長は{time}から続きます（空いている場合）。",
+    "extendSubmit": "延長して支払う",
+    "extended": "予約時間を延長しました"
   }
 }

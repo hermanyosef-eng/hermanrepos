@@ -24,7 +24,11 @@ func payout(row pgx.CollectableRow) (p models.Payout, err error) {
 
 // earned menjumlahkan pendapatan bersih yang sudah siap dibayarkan, dengan syarat yang sama seperti status READY di halaman Finance.
 const earned = `WITH paid AS (` + paidRows + `AND b.owner_id = $1::uuid)
-	SELECT currency, COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'READY'), 0)::bigint AS total FROM paid GROUP BY currency`
+	SELECT currency, sum(total)::bigint AS total FROM (
+		SELECT currency, COALESCE(sum(owner_net_amount) FILTER (WHERE payout = 'READY'), 0) AS total FROM paid GROUP BY currency
+		UNION ALL
+		SELECT currency, sum(owner_net_forfeit) FROM package_purchases WHERE owner_id = $1::uuid AND status = 'CLOSED' GROUP BY currency
+	) x GROUP BY currency`
 
 func (r *Bookings) PayoutBalances(ctx context.Context, ownerID string) ([]models.PayoutBalance, error) {
 	rows, err := r.pool.Query(ctx, `

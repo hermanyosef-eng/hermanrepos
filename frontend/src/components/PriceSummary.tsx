@@ -35,7 +35,7 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
   return (
     <section aria-label={t("title")} className="grid gap-4 border-t border-zinc-900/10 pt-5 dark:border-white/10">
       {price.last_minute && <p className="badge-success">{t("lastMinuteNote")}</p>}
-      {price.voucher_code ? (
+      {booking.packageId ? null : price.voucher_code ? (
         <p className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-500/15 py-1 ps-4 pe-1 font-semibold text-emerald-800 dark:text-emerald-300">
           <span className="wrap-anywhere">{t("applied", { code: price.voucher_code })}</span>
           <button

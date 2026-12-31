@@ -1135,7 +1135,8 @@
     "ADDON_UNAVAILABLE": "Dieses Extra gibt es hier nicht.",
     "ADDON_STOCK": "Nicht genug Bestand für diese Zeit.",
     "ADDON_LIMIT": "Schon 100 Einträge. Ändere einen vorhandenen.",
-    "ORDER_CLOSED": "Diese Bestellung kann nicht mehr geändert werden."
+    "ORDER_CLOSED": "Diese Bestellung kann nicht mehr geändert werden.",
+    "PACKAGE_HOURS": "Nicht genug Paketstunden oder das Paket gilt nicht für diese Zeit"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1301,7 +1302,10 @@
     "orderClosed": "Nur für bezahlte Buchungen, bis 30 Minuten vor Sitzungsende",
     "chargeMethod": "Kartenbuchungen nur per Karte ergänzen, andere ohne Karte",
     "addonQuantity": "Ungültige Menge",
-    "priceRules": "Ungültige Preisregeln"
+    "priceRules": "Ungültige Preisregeln",
+    "packageInvalid": "Ungültiges Stundenpaket",
+    "packageCombine": "Paketstunden sind nicht mit Gutscheinen oder Extras kombinierbar",
+    "extendHours": "Ungültige Anzahl Zusatzstunden"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1591,7 +1595,8 @@
     "noSaved": "You have no saved voucher for this space.",
     "seePromos": "See promos",
     "lastMinute": "Last-Minute-Rabatt",
-    "lastMinuteNote": "Der Last-Minute-Rabatt gilt und wird nicht mit Gutscheinen kombiniert."
+    "lastMinuteNote": "Der Last-Minute-Rabatt gilt und wird nicht mit Gutscheinen kombiniert.",
+    "method-package": "Paketstunden"
   },
   "vouchers": {
     "loading": "Gutscheine werden geladen…",
@@ -2576,7 +2581,8 @@
     "rejectTitle": "Bestellung ablehnen?",
     "rejectBody": "{items} wird storniert und {amount} erstattet.",
     "keep": "Zurück",
-    "paid": "Zusatzbestellung bezahlt"
+    "paid": "Zusatzbestellung bezahlt",
+    "extraHours": "Zusatzstunden"
   },
   "pricing": {
     "open": "Dynamische Preise",
@@ -2606,5 +2612,41 @@
     "extra": "Zusätzliche Zahlungen",
     "space": "Space-Seite ansehen",
     "extraNote": "Bezahlte Beträge sind in der Summe enthalten."
+  },
+  "packages": {
+    "title": "Stundenpakete",
+    "use": "{name} verwenden",
+    "left": "{count} Std. übrig, gültig bis {date}",
+    "offer": "{hours} Std., {price}, {days} Tage gültig",
+    "limited": "Nur {from}–{to} Uhr an bestimmten Tagen",
+    "buy": "Kaufen",
+    "buyItem": "{name} kaufen",
+    "noRefund": "Zahlungen werden nicht erstattet. Ungenutzte Stunden verfallen nach Ablauf.",
+    "signIn": "Zum Kaufen anmelden",
+    "total": "Summe {amount} (inkl. Steuer {tax} und Gebühren {fee})",
+    "pay": "Paket bezahlen",
+    "mine": "Meine Stundenpakete",
+    "status-PENDING": "Noch nicht bezahlt",
+    "status-ACTIVE": "Aktiv",
+    "status-CLOSED": "Abgelaufen",
+    "status-CANCELLED": "Storniert",
+    "status-REFUNDED": "Erstattet",
+    "refunded": "{amount} dem Guthaben gutgeschrieben",
+    "continue": "Zahlung fortsetzen",
+    "name": "Paketname",
+    "hours": "Stunden",
+    "price": "Preis",
+    "validDays": "Gültig (Tage)",
+    "days": "Nutzbare Tage",
+    "from": "Von",
+    "to": "Bis",
+    "ownerNote": "Auszahlung je abgeschlossener Sitzung. Verfallene Stunden werden bei Ablauf abzüglich Provision ausgezahlt.",
+    "create": "Paket erstellen",
+    "stop": "Verkauf stoppen",
+    "resume": "Wieder verkaufen",
+    "extend": "Verlängern",
+    "extendHint": "Zusatzstunden schließen an {time} an, falls frei.",
+    "extendSubmit": "Verlängern und bezahlen",
+    "extended": "Buchung verlängert"
   }
 }

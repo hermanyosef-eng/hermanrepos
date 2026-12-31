@@ -79,7 +79,7 @@ export function DetailModal({ booking: b, onClose }: { booking: MyBooking; onClo
             {orders.map((o) => (
               <li key={o.id} className="flex flex-wrap justify-between gap-2">
                 <span dir="auto" className="wrap-anywhere">
-                  {o.kind === "RESCHEDULE" ? t("orders.difference") : o.lines.map((l) => `${l.name} × ${l.quantity}`).join(", ")} · <bdi>{money(o.total)}</bdi>
+                  {o.kind === "EXTEND" ? t("packages.extend") : o.kind === "RESCHEDULE" ? t("orders.difference") : o.lines.map((l) => `${l.name} × ${l.quantity}`).join(", ")} · <bdi>{money(o.total)}</bdi>
                 </span>
                 <span className="font-semibold">{o.status === "PAID" && o.served_at ? t("orders.served") : t(`orders.status-${o.status}`)}</span>
               </li>
