@@ -2592,5 +2592,19 @@
     "lastMinuteHint": "Für Sessions morgen. Nicht mit Gutscheinen kombinierbar; der höhere gilt.",
     "save": "Preise speichern",
     "saved": "Preise für {name} gespeichert"
+  },
+  "detail": {
+    "start": "Beginn",
+    "end": "Ende",
+    "duration": "Dauer",
+    "booked": "Gebucht am",
+    "invoice": "Rechnungsnummer",
+    "each": "{price} je Stück",
+    "voucher": "Gutschein {code}",
+    "penalty": "Stornogebühr",
+    "refund": "Erstattet",
+    "extra": "Zusätzliche Zahlungen",
+    "space": "Space-Seite ansehen",
+    "extraNote": "Bezahlte Beträge sind in der Summe enthalten."
   }
 }

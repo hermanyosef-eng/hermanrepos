@@ -2592,5 +2592,19 @@
     "lastMinuteHint": "适用于明天的场次。不与优惠券叠加，取较大者。",
     "save": "保存价格",
     "saved": "{name} 的价格已保存"
+  },
+  "detail": {
+    "start": "开始",
+    "end": "结束",
+    "duration": "时长",
+    "booked": "预订时间",
+    "invoice": "发票号",
+    "each": "单价 {price}",
+    "voucher": "优惠券 {code}",
+    "penalty": "取消罚金",
+    "refund": "已退款",
+    "extra": "追加费用",
+    "space": "查看空间页面",
+    "extraNote": "已支付的部分已计入总额。"
   }
 }

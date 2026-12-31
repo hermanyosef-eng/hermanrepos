@@ -2592,5 +2592,19 @@
     "lastMinuteHint": "Pour les séances de demain. Non cumulable avec un bon ; le plus élevé s’applique.",
     "save": "Enregistrer les tarifs",
     "saved": "Tarifs de {name} enregistrés"
+  },
+  "detail": {
+    "start": "Début",
+    "end": "Fin",
+    "duration": "Durée",
+    "booked": "Réservé le",
+    "invoice": "Numéro de facture",
+    "each": "{price} l’unité",
+    "voucher": "Bon {code}",
+    "penalty": "Pénalité d’annulation",
+    "refund": "Remboursé",
+    "extra": "Paiements supplémentaires",
+    "space": "Voir la page de l’espace",
+    "extraNote": "Les montants payés sont déjà inclus dans le total."
   }
 }
