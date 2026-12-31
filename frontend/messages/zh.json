@@ -86,7 +86,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "投诉"
+    "complaints": "投诉",
+    "ownerAddons": "附加项目目录",
+    "ownerSpaceAddons": "场地附加项目"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -774,7 +776,8 @@
     "cancelledByCustomer": "客户已取消",
     "tab-analytics": "数据分析",
     "tab-checkin": "扫码签到",
-    "tab-reviews": "评价"
+    "tab-reviews": "评价",
+    "tab-addons": "附加项目"
   },
   "admin": {
     "login": "管理员登录",
@@ -1128,7 +1131,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "登录已过期，请重新登录。"
+    "SESSION_EXPIRED": "登录已过期，请重新登录。",
+    "ADDON_UNAVAILABLE": "该场地不提供此附加项目。",
+    "ADDON_STOCK": "该时段库存不足。",
+    "ADDON_LIMIT": "目录已满 100 项，请修改现有项目。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1283,7 +1289,14 @@
     "billingName": "请填写公司名称",
     "billingLength": "名称或地址过长",
     "billingTaxId": "税号无效",
-    "billingClosed": "已超过 7 天填写期限"
+    "billingClosed": "已超过 7 天填写期限",
+    "addonName": "名称须为 2 至 120 个字符",
+    "addonDescription": "说明最多 500 个字符",
+    "addonChoice": "未知的选项",
+    "addonPrice": "价格无效",
+    "addonLinks": "场地项目列表无效",
+    "addonFreeSpace": "赠品仅限单一场地的优惠券",
+    "addonFreeMissing": "该场地未提供此赠品"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1697,7 +1710,8 @@
     "penalty": "取消违约金",
     "penaltyIncluded": "含违约金 {amount}",
     "cancelled": "已取消",
-    "refundNote": "{count} 笔已取消，退款 {amount}。上方仅计入未退还的金额。"
+    "refundNote": "{count} 笔已取消，退款 {amount}。上方仅计入未退还的金额。",
+    "addons": "附加项目"
   },
   "reschedule": {
     "open": "改期",
@@ -2482,5 +2496,51 @@
     "share": "分享",
     "copied": "已复制",
     "even": "平均分摊"
+  },
+  "addons": {
+    "title": "附加项目",
+    "menuTitle": "附加项目",
+    "menuHint": "按需添加，随订单一起支付。",
+    "venue": "到场点单付款",
+    "unit-per_item": "每件",
+    "unit-per_hour": "每小时",
+    "unit-per_booking": "每单",
+    "less": "减少{name}",
+    "more": "增加{name}",
+    "freeItem": "赠送{name}",
+    "freeLabel": "赠品",
+    "noFree": "无",
+    "category-music_gear": "音乐器材",
+    "category-food_beverage": "餐饮",
+    "category-games_equipment": "游戏与设备",
+    "category-other": "其他",
+    "catalogHint": "向租客提供的器材、餐饮或服务。关联场地后才会显示。",
+    "empty": "还没有项目。",
+    "add": "添加项目",
+    "edit": "编辑项目",
+    "name": "项目名称",
+    "description": "说明",
+    "category": "类别",
+    "type": "类型",
+    "type-rent": "出租",
+    "type-buy": "出售",
+    "unit": "计价单位",
+    "price": "价格",
+    "currency": "货币",
+    "image": "照片",
+    "payAtVenue": "到场付款：仅作菜单展示，不能在此下单",
+    "active": "启用",
+    "inactive": "已停用",
+    "save": "保存",
+    "saved": "已保存",
+    "loading": "加载中…",
+    "spaceHint": "勾选本场地提供的项目，库存留空表示不限。",
+    "spacePrice": "本场地价格",
+    "samePrice": "目录价",
+    "stock": "库存",
+    "unlimited": "不限",
+    "noCatalog": "还没有本场地货币的项目。",
+    "openCatalog": "打开目录",
+    "manageOf": "管理{title}的附加项目"
   }
 }

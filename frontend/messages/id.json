@@ -90,7 +90,9 @@
     "talentDashboard": "Dashboard talent",
     "talentJobs": "Job saya",
     "adminTalents": "Talent",
-    "complaints": "Komplain"
+    "complaints": "Komplain",
+    "ownerAddons": "Katalog add-on",
+    "ownerSpaceAddons": "Add-on space"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -819,7 +821,8 @@
     "cancelledByCustomer": "Dibatalkan customer",
     "tab-analytics": "Analitik",
     "tab-checkin": "Scan Check-in",
-    "tab-reviews": "Ulasan"
+    "tab-reviews": "Ulasan",
+    "tab-addons": "Add-on"
   },
   "admin": {
     "login": "Login admin",
@@ -1210,7 +1213,10 @@
     "INSUFFICIENT_BALANCE": "Saldo tidak cukup. Isi saldo dulu.",
     "COMPLAINT_CLOSED": "Langkah ini sudah tidak bisa dilakukan. Muat ulang halaman.",
     "COMPLAINT_EXISTS": "Booking ini sudah pernah dikomplain",
-    "SESSION_EXPIRED": "Sesi berakhir. Silakan masuk lagi."
+    "SESSION_EXPIRED": "Sesi berakhir. Silakan masuk lagi.",
+    "ADDON_UNAVAILABLE": "Item tambahan ini tidak tersedia di space ini.",
+    "ADDON_STOCK": "Stok item tidak cukup untuk jadwal ini.",
+    "ADDON_LIMIT": "Item katalog sudah 100. Ubah yang sudah ada."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1367,7 +1373,14 @@
     "billingName": "Nama perusahaan wajib diisi",
     "billingLength": "Nama atau alamat terlalu panjang",
     "billingTaxId": "Nomor pajak tidak valid",
-    "billingClosed": "Batas pengisian sudah lewat (7 hari)"
+    "billingClosed": "Batas pengisian sudah lewat (7 hari)",
+    "addonName": "Nama item harus 2 sampai 120 karakter",
+    "addonDescription": "Deskripsi item maksimal 500 karakter",
+    "addonChoice": "Pilihan item tidak dikenal",
+    "addonPrice": "Harga item tidak valid",
+    "addonLinks": "Daftar item space tidak valid",
+    "addonFreeSpace": "Item gratis hanya untuk voucher satu space",
+    "addonFreeMissing": "Item gratis tidak ditawarkan di space ini"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1786,7 +1799,8 @@
     "penalty": "Denda pembatalan",
     "penaltyIncluded": "Termasuk denda {amount}",
     "cancelled": "Dibatalkan",
-    "refundNote": "{count} booking dibatalkan, {amount} dikembalikan. Di atas hanya dihitung uang yang tidak dikembalikan."
+    "refundNote": "{count} booking dibatalkan, {amount} dikembalikan. Di atas hanya dihitung uang yang tidak dikembalikan.",
+    "addons": "Add-on"
   },
   "reschedule": {
     "open": "Reschedule",
@@ -2637,5 +2651,51 @@
     "share": "Bagikan",
     "copied": "Tersalin",
     "even": "Bagi rata"
+  },
+  "addons": {
+    "title": "Add-on",
+    "menuTitle": "Tambahan",
+    "menuHint": "Pilih kalau perlu. Dibayar bersama booking.",
+    "venue": "Dipesan dan dibayar di lokasi",
+    "unit-per_item": "per item",
+    "unit-per_hour": "per jam",
+    "unit-per_booking": "per booking",
+    "less": "Kurangi {name}",
+    "more": "Tambah {name}",
+    "freeItem": "Gratis {name}",
+    "freeLabel": "Item gratis",
+    "noFree": "Tidak ada",
+    "category-music_gear": "Alat musik",
+    "category-food_beverage": "Makanan & minuman",
+    "category-games_equipment": "Game & perlengkapan",
+    "category-other": "Lainnya",
+    "catalogHint": "Alat, makanan, atau layanan yang ditawarkan ke penyewa. Tautkan ke space supaya tampil.",
+    "empty": "Belum ada item.",
+    "add": "Tambah item",
+    "edit": "Ubah item",
+    "name": "Nama item",
+    "description": "Deskripsi",
+    "category": "Kategori",
+    "type": "Jenis",
+    "type-rent": "Disewakan",
+    "type-buy": "Dijual",
+    "unit": "Satuan harga",
+    "price": "Harga",
+    "currency": "Mata uang",
+    "image": "Foto",
+    "payAtVenue": "Bayar di lokasi: hanya tampil sebagai menu, tidak bisa dipesan lewat sistem",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "save": "Simpan",
+    "saved": "Tersimpan",
+    "loading": "Memuat…",
+    "spaceHint": "Centang item yang tersedia di space ini. Stok kosong berarti tanpa batas.",
+    "spacePrice": "Harga di space ini",
+    "samePrice": "Harga katalog",
+    "stock": "Stok",
+    "unlimited": "Tanpa batas",
+    "noCatalog": "Belum ada item dengan mata uang space ini.",
+    "openCatalog": "Buka katalog",
+    "manageOf": "Kelola add-on {title}"
   }
 }

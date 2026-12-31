@@ -1,0 +1,108 @@
+//go:build integration
+
+package integration
+
+import (
+	"net/http"
+	"sync"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+type addonBooking struct {
+	Booking struct {
+		ID          string `json:"id"`
+		Total       int64  `json:"total_price"`
+		AddonAmount int64  `json:"addon_amount"`
+		Addons      []struct {
+			Name     string `json:"name"`
+			Quantity int    `json:"quantity"`
+			Amount   int64  `json:"amount"`
+		} `json:"addons"`
+	} `json:"booking"`
+	PaymentURL string `json:"payment_url"`
+}
+
+func newAddon(t *testing.T, owner account, name, kind, unit string, price int64, venue bool) string {
+	t.Helper()
+	return decode[struct{ ID string }](t, call(t, http.StatusCreated, http.MethodPost, "/provider/addons", owner.Token, map[string]any{
+		"name": name, "category": "other", "addon_type": kind, "pricing_unit": unit, "currency": "IDR", "base_price": price, "pay_at_venue": venue,
+	})).ID
+}
+
+func withAddons(s space, from, to int, addons map[string]int) map[string]any {
+	body := map[string]any{}
+	for k, v := range bookingBody(s, from, to) {
+		body[k] = v
+	}
+	items := []map[string]any{}
+	for id, n := range addons {
+		items = append(items, map[string]any{"addon_id": id, "quantity": n})
+	}
+	body["addons"] = items
+	return body
+}
+
+func TestAddon(t *testing.T) {
+	owner, other, customer, second := register(t, "PROVIDER"), register(t, "PROVIDER"), register(t, "RENTER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0, map[string]any{"cancel_free_days_before": 3, "late_cancel_penalty_percent": 40})
+	amp := newAddon(t, owner, "Ampli", "rent", "per_hour", 20_000, false)
+	coffee := newAddon(t, owner, "Kopi", "buy", "per_item", 10_000, false)
+	menu := newAddon(t, owner, "Nasi goreng", "buy", "per_item", 30_000, true)
+
+	// Owner lain tidak bisa melihat, mengubah, atau menautkan item ini.
+	assert.Empty(t, get[[]struct{ ID string }](t, "/provider/addons", other.Token))
+	call(t, http.StatusNotFound, http.MethodPatch, "/provider/addons/"+amp, other.Token, map[string]any{"base_price": 1})
+	link := map[string]any{"items": []map[string]any{{"addon_id": amp, "stock_qty": 1}, {"addon_id": coffee, "stock_qty": 3}, {"addon_id": menu}}}
+	call(t, http.StatusNotFound, http.MethodPut, "/provider/spaces/"+s.ID+"/addons", other.Token, link)
+	call(t, http.StatusOK, http.MethodPut, "/provider/spaces/"+s.ID+"/addons", owner.Token, link)
+	assert.Len(t, get[[]struct{ Name string }](t, "/spaces/"+s.ID+"/addons", ""), 3, "menu publik memuat item bayar di lokasi")
+
+	// Item bayar di lokasi hanya menu.
+	assert.Equal(t, "ADDON_UNAVAILABLE", call(t, 422, http.MethodPost, "/bookings", customer.Token, withAddons(s, 9, 11, map[string]int{menu: 1})).code())
+
+	b := decode[addonBooking](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, withAddons(s, 9, 11, map[string]int{amp: 1, coffee: 2})))
+	assert.Equal(t, int64(60_000), b.Booking.AddonAmount) // ampli 2 jam + 2 kopi
+	assert.Equal(t, int64(260_000*111/100+5000), b.Booking.Total)
+	require.Len(t, b.Booking.Addons, 2)
+	pay(t, b.PaymentURL, "success")
+
+	// Dua pemesan berebut kopi terakhir.
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	statuses := map[int]int{}
+	for hour, who := range map[int]account{13: customer, 15: second} {
+		wg.Go(func() {
+			status, _, err := send(http.MethodPost, gatewayURL+"/api/v1/bookings", who.Token, withAddons(s, hour, hour+1, map[string]int{coffee: 1}))
+			mu.Lock()
+			defer mu.Unlock()
+			assert.NoError(t, err)
+			statuses[status]++
+		})
+	}
+	wg.Wait()
+	assert.Equal(t, map[int]int{201: 1, 422: 1}, statuses)
+
+	// Denda terlambat juga kena add-on: 40% dari sewa 200.000 + add-on 60.000.
+	var quote *settlement
+	for _, x := range get[[]changeable](t, "/bookings/me", customer.Token) {
+		if x.ID == b.Booking.ID {
+			quote = x.Quote
+		}
+	}
+	require.NotNil(t, quote)
+	assert.Equal(t, settlement{104_000, 156_000 + 28_600, 5000, 28_600}, *quote)
+
+	// Voucher owner berhadiah item: harganya nol, dan hanya berlaku untuk space-nya.
+	call(t, http.StatusOK, http.MethodPut, "/provider/spaces/"+s.ID+"/addons", owner.Token,
+		map[string]any{"items": []map[string]any{{"addon_id": coffee}}})
+	call(t, http.StatusCreated, http.MethodPost, "/owner/vouchers", owner.Token, map[string]any{"code": "KOPIGRATIS", "name": "Gratis kopi", "space_id": s.ID, "discount_percent": 0, "free_addon_id": coffee})
+	body := withAddons(s, 17, 19, nil)
+	body["voucher_code"] = "KOPIGRATIS"
+	free := decode[addonBooking](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", second.Token, body))
+	assert.Equal(t, paid(2), free.Booking.Total)
+	require.Len(t, free.Booking.Addons, 1)
+	assert.Zero(t, free.Booking.Addons[0].Amount)
+}

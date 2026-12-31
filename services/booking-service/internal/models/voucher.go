@@ -46,6 +46,10 @@ type VoucherInput struct {
 	Terms       string `json:"terms"`
 	ImageURL    string `json:"image_url"`
 
+	// FreeAddonID: item yang diberikan gratis, ditanggung pemilik space. Namanya diisi server.
+	FreeAddonID   *string `json:"free_addon_id"`
+	FreeAddonName string  `json:"free_addon_name"`
+
 	VoucherRules
 }
 
@@ -105,7 +109,13 @@ func (in *VoucherInput) Normalize(currencies []string) (errs []string) {
 	if in.Name == "" || utf8.RuneCountInString(in.Name) > 120 {
 		errs = append(errs, "Nama voucher wajib diisi, maksimal 120 karakter")
 	}
-	if in.Percent <= 0 || in.Percent > 10000 {
+	if in.FreeAddonID != nil && *in.FreeAddonID == "" {
+		in.FreeAddonID = nil
+	}
+	if in.FreeAddonID != nil && in.SpaceID == nil {
+		errs = append(errs, "Item gratis hanya untuk voucher satu space")
+	}
+	if in.Percent < 0 || in.Percent > 10000 || in.Percent == 0 && in.FreeAddonID == nil {
 		errs = append(errs, "Diskon harus lebih dari 0 dan paling besar 100 persen")
 	}
 	if in.MaxDiscount != nil && *in.MaxDiscount <= 0 {

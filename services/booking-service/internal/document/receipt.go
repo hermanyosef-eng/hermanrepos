@@ -68,6 +68,9 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 
 	row := style{10.5, false, ink}
 	rows := [][2]string{{p.t("subtotal"), p.money(r.SubtotalAmount, r.Currency)}}
+	for _, a := range r.Addons {
+		rows = append(rows, [2]string{fmt.Sprintf("%s × %d", a.Name, a.Quantity), p.money(a.Amount, r.Currency)})
+	}
 	if r.DiscountAmount > 0 {
 		name := p.t("discount")
 		if r.VoucherCode != nil {

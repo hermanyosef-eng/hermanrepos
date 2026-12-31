@@ -80,6 +80,8 @@ type Space struct {
 
 	// Rooms berisi room yang aktif. Harga, kapasitas, dan durasi minimal di atas adalah yang termurah, terbesar, dan tersingkat.
 	Rooms []Room `json:"rooms"`
+	// Addons hanya diisi di jawaban internal untuk booking-service.
+	Addons []SpaceAddon `json:"addons,omitempty"`
 
 	AvgRating   float64 `json:"avg_rating"` // 0 kalau belum ada ulasan
 	ReviewCount int     `json:"review_count"`

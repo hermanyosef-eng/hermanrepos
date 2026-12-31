@@ -21,6 +21,7 @@ const reportRows = `WITH paid AS (` + paidRows + `
 	kept AS (
 		SELECT *, status = 'CANCELLED' AS gone, total_paid_amount - refund_amount AS paid_kept,
 		       CASE WHEN status = 'CANCELLED' THEN 0 ELSE subtotal_amount END AS rent,
+		       CASE WHEN status = 'CANCELLED' THEN 0 ELSE addon_amount END AS addons,
 		       CASE WHEN status <> 'CANCELLED' AND voucher_funded_by = 'admin' THEN discount_amount ELSE 0 END AS platform_discount,
 		       CASE WHEN status <> 'CANCELLED' AND voucher_funded_by = 'spaceowner' THEN discount_amount ELSE 0 END AS owner_discount,
 		       CASE WHEN status = 'CANCELLED' THEN least((admin_fee_amount + card_fee_amount), total_paid_amount - refund_amount - cancel_penalty_amount)
@@ -36,7 +37,7 @@ func reportArgs(ownerID string, month time.Time) []any {
 
 func (r *Bookings) ReportTotals(ctx context.Context, ownerID string, month time.Time) ([]models.ReportTotals, error) {
 	rows, err := r.pool.Query(ctx, reportRows+`
-		SELECT currency, count(*) FILTER (WHERE NOT gone), sum(rent)::bigint, sum(platform_discount)::bigint, sum(owner_discount)::bigint,
+		SELECT currency, count(*) FILTER (WHERE NOT gone), sum(rent)::bigint, sum(addons)::bigint, sum(platform_discount)::bigint, sum(owner_discount)::bigint,
 		       sum(fee)::bigint, sum(tax)::bigint, sum(paid_kept)::bigint, sum(commission_amount)::bigint, sum(cancel_penalty_amount)::bigint,
 		       sum(owner_net_amount)::bigint, count(*) FILTER (WHERE gone), sum(refund_amount)::bigint
 		FROM kept GROUP BY currency ORDER BY currency`, reportArgs(ownerID, month)...)
@@ -49,7 +50,7 @@ func (r *Bookings) ReportTotals(ctx context.Context, ownerID string, month time.
 // ReportRows mengurutkan dari yang terbaru. limit 0 berarti semuanya.
 func (r *Bookings) ReportRows(ctx context.Context, ownerID string, month time.Time, limit int) ([]models.ReportRow, error) {
 	rows, err := r.pool.Query(ctx, reportRows+`
-		SELECT id::text, COALESCE(invoice_number, ''), paid_at, space_title, currency, timezone, rent, platform_discount, owner_discount,
+		SELECT id::text, COALESCE(invoice_number, ''), paid_at, space_title, currency, timezone, rent, addons, platform_discount, owner_discount,
 		       fee, (tax_rate * 100)::bigint, tax, paid_kept, (commission_rate * 100)::bigint, commission_amount,
 		       cancel_penalty_amount, owner_net_amount, refund_amount, gone, payout
 		FROM kept ORDER BY paid_at DESC, id LIMIT NULLIF($4::int, 0)`, append(reportArgs(ownerID, month), limit)...)

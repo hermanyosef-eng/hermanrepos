@@ -81,14 +81,14 @@ type Settlement struct {
 	TaxAmount      int64 `json:"tax_amount"`            // bagian pajak di RefundAmount
 }
 
-// Settle menghitung pembatalan oleh customer pada saat now. Denda dihitung dari harga sewa setelah diskon.
+// Settle menghitung pembatalan oleh customer pada saat now. Denda dihitung dari harga sewa setelah diskon ditambah item tambahan, karena misalnya makanan sudah disiapkan.
 func (b Booking) Settle(now time.Time) (Settlement, error) {
 	days, err := b.daysLeft(b.penaltyStart(), now)
 	if err != nil {
 		return Settlement{}, err
 	}
 	s := Settlement{DaysBefore: days, IsLate: days < b.CancelFreeDaysBefore, AdminFeeAmount: b.AdminFeeAmount + b.CardFeeAmount, TaxAmount: b.TaxAmount}
-	rent := b.SubtotalAmount - b.DiscountAmount
+	rent := b.SubtotalAmount - b.DiscountAmount + b.AddonAmount
 	if s.IsLate {
 		s.PenaltyAmount = b.LateCancelPenaltyPercent.Of(rent)
 	}

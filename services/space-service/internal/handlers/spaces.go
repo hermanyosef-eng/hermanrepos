@@ -18,6 +18,9 @@ import (
 
 func (h *Handler) internalSpace(c *gin.Context) {
 	s, err := h.repo.ActiveByID(c, c.Param("id"))
+	if err == nil {
+		s.Addons, err = h.repo.SpaceAddons(c, s.ID)
+	}
 	reply(c, http.StatusOK, "OK", s, err)
 }
 

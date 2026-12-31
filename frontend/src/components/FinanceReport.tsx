@@ -16,7 +16,7 @@ import { useSubmit } from "@/lib/useSubmit";
 import { TierCard } from "./TierCard";
 
 const YEARS = 5;
-const NOTHING = { transactions: 0, subtotal_amount: 0, platform_discount: 0, owner_discount: 0, admin_fee_amount: 0, tax_amount: 0, commission_amount: 0, cancel_penalty_amount: 0, owner_net_amount: 0, refunds: 0, refunded_amount: 0 };
+const NOTHING = { transactions: 0, subtotal_amount: 0, addon_amount: 0, platform_discount: 0, owner_discount: 0, admin_fee_amount: 0, tax_amount: 0, commission_amount: 0, cancel_penalty_amount: 0, owner_net_amount: 0, refunds: 0, refunded_amount: 0 };
 
 /** Laporan keuangan dan pajak satu bulan, dengan unduhan CSV dan PDF. Admin melihat semua space, owner hanya miliknya. */
 export function FinanceReport({ role }: { role: "admin" | "owner" }) {
@@ -87,6 +87,7 @@ export function FinanceReport({ role }: { role: "admin" | "owner" }) {
                 key={x.currency}
                 items={[
                   { label: t(admin ? "gmv" : "gross"), value: money(x.subtotal_amount), note: t("bookingCount", { count: x.transactions }) },
+                  ...(x.addon_amount > 0 ? [{ label: t("addons"), value: money(x.addon_amount) }] : []),
                   ...(admin
                     ? [
                         { label: t("subsidy"), value: money(x.platform_discount) },
@@ -127,7 +128,7 @@ function Rows({ rows, admin }: { rows: Report["transactions"]; admin: boolean })
   const t = useTranslations("reports");
   const owner = useTranslations("owner");
   const f = useFormat();
-  const columns = [t("subtotal"), admin && t("subsidy"), t("ownerDiscount"), t("commission"), t("penalty"), admin ? t("adminFee") : t("net"), t("tax"), admin && t("paid")];
+  const columns = [t("subtotal"), t("addons"), admin && t("subsidy"), t("ownerDiscount"), t("commission"), t("penalty"), admin ? t("adminFee") : t("net"), t("tax"), admin && t("paid")];
   return (
     <div className="glass-panel overflow-x-auto p-3" tabIndex={0} role="region" aria-label={t("transactions")}>
       <table className={TABLE}>
@@ -150,6 +151,7 @@ function Rows({ rows, admin }: { rows: Report["transactions"]; admin: boolean })
           {rows.map((x) => {
             const amounts = [
               x.subtotal_amount,
+              x.addon_amount,
               admin && x.platform_discount,
               x.owner_discount,
               x.commission_amount,
@@ -170,7 +172,7 @@ function Rows({ rows, admin }: { rows: Report["transactions"]; admin: boolean })
                     n !== false && (
                       <td key={i} className="text-end whitespace-nowrap tabular-nums">
                         {f.money(n, x.currency)}
-                        {i === 3 && <span className="block text-sm text-zinc-500 dark:text-zinc-400">{f.percent(x.commission_rate)}</span>}
+                        {i === 4 && <span className="block text-sm text-zinc-500 dark:text-zinc-400">{f.percent(x.commission_rate)}</span>}
                       </td>
                     ),
                 )}

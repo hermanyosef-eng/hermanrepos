@@ -90,7 +90,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "Aduan"
+    "complaints": "Aduan",
+    "ownerAddons": "Katalog tambahan",
+    "ownerSpaceAddons": "Tambahan ruang"
   },
   "common": {
     "hours": "{count, plural, one {# jam} other {# jam}}",
@@ -819,7 +821,8 @@
     "cancelledByCustomer": "Dibatalkan oleh pelanggan",
     "tab-analytics": "Analitik",
     "tab-checkin": "Imbas daftar masuk",
-    "tab-reviews": "Ulasan"
+    "tab-reviews": "Ulasan",
+    "tab-addons": "Tambahan"
   },
   "admin": {
     "login": "Log masuk admin",
@@ -1210,7 +1213,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "Sesi tamat. Sila log masuk semula."
+    "SESSION_EXPIRED": "Sesi tamat. Sila log masuk semula.",
+    "ADDON_UNAVAILABLE": "Tambahan ini tidak tersedia di ruang ini.",
+    "ADDON_STOCK": "Stok tidak cukup untuk masa ini.",
+    "ADDON_LIMIT": "Sudah 100 item. Ubah yang sedia ada."
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1367,7 +1373,14 @@
     "billingName": "Nama syarikat diperlukan",
     "billingLength": "Nama atau alamat terlalu panjang",
     "billingTaxId": "No. cukai tidak sah",
-    "billingClosed": "Tempoh 7 hari sudah tamat"
+    "billingClosed": "Tempoh 7 hari sudah tamat",
+    "addonName": "Nama item mesti 2 hingga 120 aksara",
+    "addonDescription": "Penerangan item maksimum 500 aksara",
+    "addonChoice": "Pilihan item tidak dikenali",
+    "addonPrice": "Harga item tidak sah",
+    "addonLinks": "Senarai item ruang tidak sah",
+    "addonFreeSpace": "Item percuma hanya untuk baucar satu ruang",
+    "addonFreeMissing": "Item percuma tidak ditawarkan di ruang ini"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -1786,7 +1799,8 @@
     "penalty": "Penalti pembatalan",
     "penaltyIncluded": "Termasuk penalti sebanyak {amount}",
     "cancelled": "Dibatalkan",
-    "refundNote": "{count, plural, one {# tempahan dibatalkan} other {# tempahan dibatalkan}}, {amount} dibayar balik. Hanya wang yang disimpan dikira di atas."
+    "refundNote": "{count, plural, one {# tempahan dibatalkan} other {# tempahan dibatalkan}}, {amount} dibayar balik. Hanya wang yang disimpan dikira di atas.",
+    "addons": "Tambahan"
   },
   "reschedule": {
     "open": "Jadualkan semula",
@@ -2637,5 +2651,51 @@
     "share": "Kongsi",
     "copied": "Disalin",
     "even": "Bahagi sama"
+  },
+  "addons": {
+    "title": "Tambahan",
+    "menuTitle": "Tambahan",
+    "menuHint": "Pilih jika perlu. Dibayar bersama tempahan.",
+    "venue": "Pesan dan bayar di lokasi",
+    "unit-per_item": "setiap item",
+    "unit-per_hour": "sejam",
+    "unit-per_booking": "setiap tempahan",
+    "less": "Kurangkan {name}",
+    "more": "Tambah {name}",
+    "freeItem": "Percuma {name}",
+    "freeLabel": "Item percuma",
+    "noFree": "Tiada",
+    "category-music_gear": "Peralatan muzik",
+    "category-food_beverage": "Makanan & minuman",
+    "category-games_equipment": "Permainan & kelengkapan",
+    "category-other": "Lain-lain",
+    "catalogHint": "Peralatan, makanan atau servis untuk penyewa. Pautkan ke ruang supaya dipaparkan.",
+    "empty": "Belum ada item.",
+    "add": "Tambah item",
+    "edit": "Ubah item",
+    "name": "Nama item",
+    "description": "Penerangan",
+    "category": "Kategori",
+    "type": "Jenis",
+    "type-rent": "Disewa",
+    "type-buy": "Dijual",
+    "unit": "Unit harga",
+    "price": "Harga",
+    "currency": "Mata wang",
+    "image": "Foto",
+    "payAtVenue": "Bayar di lokasi: dipaparkan sebagai menu sahaja",
+    "active": "Aktif",
+    "inactive": "Tidak aktif",
+    "save": "Simpan",
+    "saved": "Disimpan",
+    "loading": "Memuatkan…",
+    "spaceHint": "Tandakan item yang ada di ruang ini. Stok kosong bermakna tanpa had.",
+    "spacePrice": "Harga di ruang ini",
+    "samePrice": "Harga katalog",
+    "stock": "Stok",
+    "unlimited": "Tanpa had",
+    "noCatalog": "Belum ada item dalam mata wang ruang ini.",
+    "openCatalog": "Buka katalog",
+    "manageOf": "Urus tambahan {title}"
   }
 }

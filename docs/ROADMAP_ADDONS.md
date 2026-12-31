@@ -100,6 +100,7 @@ Salinan nama dan harga memastikan invoice lama tidak berubah saat owner mengubah
 
 ### Usulan turunan (berlaku kalau tidak diubah)
 - Metode bayar sama dengan booking: saldo dengan PIN, QRIS, VA, atau kartu.
+- Owner boleh menandai item **bayar di lokasi**: item itu hanya tampil seperti daftar menu. Tidak bisa dipesan lewat sistem, tidak dicatat di booking, dan tidak kena komisi, pajak, denda, atau stok.
 - Pembatalan oleh owner atau admin, dan pesanan yang ditolak, dikembalikan penuh tanpa denda.
 - Pajak mengikuti tarif space; biaya admin tidak dipungut lagi untuk pesanan susulan; biaya kartu tetap berlaku.
 - Owner bisa menolak pesanan (mis. habis), dan uangnya langsung kembali.

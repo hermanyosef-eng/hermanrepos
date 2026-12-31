@@ -40,7 +40,7 @@ func TestCheckLead(t *testing.T) {
 // Sewa Rp400.000, voucher owner Rp100.000, biaya admin Rp5.000, PPN 11% dari Rp300.000.
 func bookingWith(p Policy) Booking {
 	v := Voucher{ID: "v", VoucherInput: VoucherInput{Code: "HEMAT", Percent: 2500}, CreatedByRole: VoucherByOwner}
-	b := Booking{Status: StatusConfirmed, Timezone: "Asia/Jakarta", Policy: p, Price: Calculate(400_000, Fees{Admin: 5000, Tax: 1100}, 2500, &v)}
+	b := Booking{Status: StatusConfirmed, Timezone: "Asia/Jakarta", Policy: p, Price: Calculate(400_000, 0, Fees{Admin: 5000, Tax: 1100}, 2500, &v)}
 	b.TotalPrice = b.TotalPaidAmount
 	return b
 }

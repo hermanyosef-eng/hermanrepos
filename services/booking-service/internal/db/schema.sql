@@ -469,3 +469,27 @@ ALTER TABLE bookings
     ADD COLUMN IF NOT EXISTS billing_name    varchar(150) NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS billing_tax_id  varchar(30)  NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS billing_address varchar(300) NOT NULL DEFAULT '';
+
+-- Item tambahan yang dibayar bersama booking. Nama dan harga disalin saat dipesan. amount 0 untuk item hadiah voucher.
+CREATE TABLE IF NOT EXISTS booking_addons (
+    booking_id   uuid         NOT NULL REFERENCES bookings (id) ON DELETE CASCADE,
+    addon_id     uuid         NOT NULL,
+    name         varchar(120) NOT NULL,
+    addon_type   varchar(8)   NOT NULL,
+    pricing_unit varchar(16)  NOT NULL,
+    unit_price   bigint       NOT NULL CHECK (unit_price >= 0),
+    quantity     int          NOT NULL CHECK (quantity > 0),
+    amount       bigint       NOT NULL CHECK (amount >= 0),
+    stock_limit  int,
+    PRIMARY KEY (booking_id, addon_id)
+);
+CREATE INDEX IF NOT EXISTS booking_addons_addon_idx ON booking_addons (addon_id);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS addon_amount bigint NOT NULL DEFAULT 0 CHECK (addon_amount >= 0);
+ALTER TABLE vouchers
+    ADD COLUMN IF NOT EXISTS free_addon_id   uuid,
+    ADD COLUMN IF NOT EXISTS free_addon_name varchar(120) NOT NULL DEFAULT '';
+-- Voucher item gratis boleh tanpa diskon.
+ALTER TABLE vouchers DROP CONSTRAINT IF EXISTS vouchers_discount_percent_check;
+ALTER TABLE vouchers DROP CONSTRAINT IF EXISTS vouchers_benefit_check;
+ALTER TABLE vouchers ADD CONSTRAINT vouchers_benefit_check
+    CHECK (discount_percent >= 0 AND discount_percent <= 100 AND (discount_percent > 0 OR free_addon_id IS NOT NULL));

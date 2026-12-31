@@ -76,6 +76,7 @@ type SpaceRules struct {
 	DurationStepHours int    `json:"duration_step_hours"`
 	BufferMinutes     int    `json:"buffer_minutes"`
 	Closure
+	Addons []SpaceAddon `json:"addons"`
 
 	Timezone       string           `json:"timezone"`
 	OperatingHours []OperatingHours `json:"operating_hours"`

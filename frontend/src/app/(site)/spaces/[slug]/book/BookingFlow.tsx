@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { AddonMenu } from "@/components/AddonMenu";
 import { PolicyNote } from "@/components/PolicyNote";
 import { PriceSummary } from "@/components/PriceSummary";
 import { RoomSelector } from "@/components/RoomSelector";
@@ -35,6 +36,7 @@ export function BookingFlow({ space }: { space: Space }) {
           refreshKey={booking.refreshKey}
           columns="grid-cols-4 sm:grid-cols-6"
         />
+        <AddonMenu booking={booking} />
         <PriceSummary booking={booking} currency={space.currency} />
         <PolicyNote policy={space} />
       </section>

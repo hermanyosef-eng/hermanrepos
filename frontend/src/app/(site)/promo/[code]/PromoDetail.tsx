@@ -11,6 +11,7 @@ import { VoucherActions } from "./VoucherActions";
 
 export function PromoDetail({ promo }: { promo: Promo }) {
   const t = useTranslations("promo");
+  const freeItem = useTranslations("addons");
   const f = useFormat();
   const requirements = useVoucherRequirements();
   const image = promo.image_url || promo.spaces[0]?.image_url;
@@ -34,7 +35,7 @@ export function PromoDetail({ promo }: { promo: Promo }) {
         {image && <img src={image} alt="" className="aspect-[2/1] max-h-80 w-full object-cover sm:aspect-[3/1]" />}
         <div className="grid gap-5 p-5 sm:p-8">
           <header className="grid gap-2">
-            <p className="w-fit rounded-full bg-brand px-4 py-1 text-lg font-semibold text-on-brand">{t("off", { percent: f.percent(promo.discount_percent) })}</p>
+            <p className="w-fit rounded-full bg-brand px-4 py-1 text-lg font-semibold text-on-brand">{[promo.discount_percent > 0 && t("off", { percent: f.percent(promo.discount_percent) }), promo.free_addon_name && freeItem("freeItem", { name: promo.free_addon_name })].filter(Boolean).join(" + ")}</p>
             <h1 dir="auto">{promo.name}</h1>
             <p>
               <PromoPeriod promo={promo} />

@@ -22,7 +22,7 @@ import (
 )
 
 func priced(b models.Booking, in models.PriceInput) models.Booking {
-	b.Price = models.Calculate(in.Subtotal, in.Fees, models.MaxCommission, nil)
+	b.Price = models.Calculate(in.Subtotal, 0, in.Fees, models.MaxCommission, nil)
 	b.OwnerID, b.TotalPrice = in.OwnerID, b.TotalPaidAmount
 	return b
 }

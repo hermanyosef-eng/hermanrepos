@@ -12,6 +12,7 @@ type ReportRow struct {
 	Currency         string    `json:"currency"`
 	Timezone         string    `json:"timezone"`
 	Subtotal         int64     `json:"subtotal_amount"`
+	Addons           int64     `json:"addon_amount"`
 	PlatformDiscount int64     `json:"platform_discount"` // disubsidi platform
 	OwnerDiscount    int64     `json:"owner_discount"`    // memotong pendapatan owner
 	AdminFee         int64     `json:"admin_fee_amount"`
@@ -31,7 +32,8 @@ type ReportRow struct {
 type ReportTotals struct {
 	Currency         string `json:"currency"`
 	Transactions     int64  `json:"transactions"`
-	Subtotal         int64  `json:"subtotal_amount"` // GMV
+	Subtotal         int64  `json:"subtotal_amount"` // GMV sewa
+	Addons           int64  `json:"addon_amount"`
 	PlatformDiscount int64  `json:"platform_discount"`
 	OwnerDiscount    int64  `json:"owner_discount"`
 	AdminFee         int64  `json:"admin_fee_amount"`

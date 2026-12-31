@@ -78,6 +78,7 @@ type Order struct {
 	VoucherCode     string
 	Key             string // Idempotency-Key, boleh kosong
 	Method          string // metode bayar; kosong memakai pilihan bawaan
+	Addons          []models.AddonChoice
 }
 
 // checked adalah Order yang sudah lolos aturan space, dan siap dihitung harganya.
@@ -113,7 +114,12 @@ func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) 
 	if !ok {
 		return out, fmt.Errorf("mata uang space %s tidak dikenal: %q", out.space.ID, out.space.Currency)
 	}
+	lines, err := models.AddonLines(out.space.Addons, o.Addons, out.space.Currency, out.hours)
+	if err != nil {
+		return out, err
+	}
 	out.price = models.PriceInput{
+		Addons: lines, Offered: out.space.Addons,
 		OwnerID: out.space.OwnerID, SpaceID: out.space.ID, Currency: out.space.Currency,
 		Subtotal: models.Subtotal(out.hours, out.room.PricePerHour), VoucherCode: models.CleanCode(o.VoucherCode),
 		Fees: models.Fees{Admin: country.CustomerAdminFee, Tax: models.Fraction(country.TaxRate)},

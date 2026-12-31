@@ -132,7 +132,7 @@ describe("owner", () => {
     fireEvent.change(within(form).getByLabelText(/^Minimal jam per booking/), { target: { value: "2" } });
     fireEvent.click(within(form).getByRole("button", { name: "Simpan" }));
     await waitFor(() => expect(saved).toHaveBeenCalled());
-    expect(saved.mock.calls[0][0]).toEqual({ code: "SYD5", name: "Sydney", discount_percent: 12.5, max_discount_amount: null, min_transaction: 0, usage_limit: 5,
+    expect(saved.mock.calls[0][0]).toEqual({ code: "SYD5", name: "Sydney", discount_percent: 12.5, free_addon_id: null, max_discount_amount: null, min_transaction: 0, usage_limit: 5,
       currency: "AUD", space_id: "s2", starts_at: null, ends_at: null, is_active: true, is_public: false, description: "", terms: "", image_url: "", windows: [{ days: [3], from: "09:00", to: "13:00" }], min_hours: 2, room_ids: [] });
 
     const use = screen.getByRole("switch", { name: "Pakai PLATFORM10 di space saya" });
@@ -143,10 +143,10 @@ describe("owner", () => {
   });
 
   const row: Report["transactions"][number] = { booking_id: "b1", invoice_number: "INV-ID-202612-0001", paid_at: "2026-12-05T03:00:00Z", space_title: "Ruang Gema", currency: "IDR", timezone: "Asia/Jakarta",
-    subtotal_amount: 200000, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, total_paid_amount: 182600, commission_rate: 20, commission_amount: 32000, cancel_penalty_amount: 0, owner_net_amount: 128000, refund_amount: 0, cancelled: false, payout_status: "READY" };
+    subtotal_amount: 200000, addon_amount: 0, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, total_paid_amount: 182600, commission_rate: 20, commission_amount: 32000, cancel_penalty_amount: 0, owner_net_amount: 128000, refund_amount: 0, cancelled: false, payout_status: "READY" };
   const report = (month: number): Report => ({
     year: now.getFullYear(), month, transactions: [row],
-    totals: [{ currency: "IDR", transactions: 1, subtotal_amount: 200000, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, commission_amount: 32000, cancel_penalty_amount: 0, owner_net_amount: 128000, refunds: 2, refunded_amount: 90000 }],
+    totals: [{ currency: "IDR", transactions: 1, subtotal_amount: 200000, addon_amount: 0, platform_discount: 0, owner_discount: 40000, admin_fee_amount: 5000, tax_amount: 17600, commission_amount: 32000, cancel_penalty_amount: 0, owner_net_amount: 128000, refunds: 2, refunded_amount: 90000 }],
     tiers: [{ currency: "IDR", revenue_30_days: 20000000, commission_rate: 20, min_monthly_revenue: 10000000, next: { currency: "IDR", min_monthly_revenue: 50000000, max_monthly_revenue: null, commission_rate: 15 } }],
   });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "@/components/Check";
 import { FormError } from "@/components/FormError";
@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 import { fromInput, toInput } from "@/lib/inputTime";
 import { SYMBOL, type Currency } from "@/lib/money";
 import { toWebp } from "@/lib/toWebp";
-import type { Media, Space, Voucher } from "@/lib/types";
+import type { SpaceAddon, Media, Space, Voucher } from "@/lib/types";
 import { checkMedia } from "@/lib/upload";
 import { useSubmit } from "@/lib/useSubmit";
 import { useUploads } from "@/lib/useUploads";
@@ -39,6 +39,17 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
   const currency = fixed ?? picked;
   const uploads = useUploads<Media>("/provider/media", { check: (f) => checkMedia(f, "image"), prepare: toWebp });
   const [kept, setKept] = useState(voucher?.image_url ?? "");
+  // Item gratis hanya bisa dipilih untuk voucher satu space.
+  const [freeId, setFreeId] = useState(voucher?.free_addon_id ?? "");
+  const [offered, setOffered] = useState<{ space: string; items: SpaceAddon[] } | null>(null);
+  useEffect(() => {
+    if (!spaces || !spaceId) return;
+    api<SpaceAddon[]>(`/spaces/${spaceId}/addons`)
+      .then((list) => setOffered({ space: spaceId, items: (Array.isArray(list) ? list : []).filter((a) => !a.pay_at_venue) }))
+      .catch(() => undefined);
+  }, [spaces, spaceId]);
+  const freeItems = offered?.space === spaceId ? offered.items : [];
+  const free = spaces && spaceId ? freeId : "";
   const image = uploads.results[0]?.url ?? kept;
   const [code, setCode] = useState(voucher?.code ?? "");
   // Hasil pengecekan hanya berlaku untuk kode yang ditanyakan.
@@ -66,7 +77,8 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
         body: {
           code: code.trim().toUpperCase(),
           name: text("name"),
-          discount_percent: number("discount_percent"),
+          discount_percent: number("discount_percent") ?? 0,
+          free_addon_id: free || null,
           max_discount_amount: number("max_discount_amount"),
           min_transaction: number("min_transaction") ?? 0,
           usage_limit: number("usage_limit"),
@@ -141,7 +153,7 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
         </label>
         <label className="field">
           {t("vouchers.percent")}
-          <input name="discount_percent" type="number" defaultValue={voucher?.discount_percent} required min={0.01} max={100} step={0.01} className="glass-input" />
+          <input name="discount_percent" type="number" defaultValue={voucher?.discount_percent} required={!free} min={free ? 0 : 0.01} max={100} step={0.01} className="glass-input" />
         </label>
         {spaces && (
           <label className="field">
@@ -151,6 +163,19 @@ export function VoucherForm({ path, voucher, spaces, onClose, onSaved }: Props) 
               {spaces.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {freeItems.length > 0 && (
+          <label className="field">
+            {t("addons.freeLabel")}
+            <select value={freeId} onChange={(e) => setFreeId(e.target.value)} className="glass-input">
+              <option value="">{t("addons.noFree")}</option>
+              {freeItems.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
                 </option>
               ))}
             </select>

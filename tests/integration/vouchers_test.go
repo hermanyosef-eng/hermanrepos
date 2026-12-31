@@ -167,7 +167,7 @@ func TestVoucherSampaiLaporan(t *testing.T) {
 	download(t, 404, receipt, register(t, "RENTER").Token)
 	csv := download(t, 200, "/owner/reports/finance?format=csv&lang=id", owner.Token)
 	assert.Contains(t, csv, mine[ids["owner20"]].Invoice)
-	assert.Contains(t, csv, "TOTAL,,,600000,40000,,140000,0,420000,57200,IDR")
+	assert.Contains(t, csv, "TOTAL,,,600000,0,40000,,140000,0,420000,57200,IDR")
 	assert.Contains(t, download(t, 200, "/admin/reports/finance?format=csv", admin.Token), mine[ids["owner20"]].Invoice)
 	assert.True(t, strings.HasPrefix(download(t, 200, "/admin/reports/finance?format=pdf", admin.Token), "%PDF-"))
 	download(t, 404, "/admin/reports/finance?format=csv", owner.Token)

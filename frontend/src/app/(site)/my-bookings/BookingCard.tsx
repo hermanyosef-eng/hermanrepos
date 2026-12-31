@@ -93,6 +93,11 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
           </h2>
           <p className="text-zinc-500 dark:text-zinc-400"><bdi>{f.localTime(b.start_time, b.timezone)}</bdi>, {t("common.hours", { count: b.duration_hours })}</p>
           <p className="font-semibold">{f.money(b.total_price, b.currency)}</p>
+          {!!b.addons?.length && (
+            <p dir="auto" className="wrap-anywhere text-sm text-zinc-500 dark:text-zinc-400">
+              {b.addons.map((a) => `${a.name} × ${a.quantity}`).join(", ")}
+            </p>
+          )}
           {b.checked_in_at && (
             <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
               {t.rich("checkin.arrived", { time: () => <bdi>{f.localTime(b.checked_in_at!, b.timezone)}</bdi> })}

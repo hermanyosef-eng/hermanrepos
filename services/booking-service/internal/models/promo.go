@@ -23,6 +23,7 @@ type Promo struct {
 	Code        string       `json:"code"`
 	Name        string       `json:"name"`
 	Percent     Rate         `json:"discount_percent"`
+	FreeItem    string       `json:"free_addon_name"`
 	MaxDiscount *int64       `json:"max_discount_amount"`
 	MinSpend    int64        `json:"min_transaction"`
 	Currency    string       `json:"currency"`
@@ -42,7 +43,7 @@ type Promo struct {
 // PromoOf menyusun promo dari voucher dan space para pemiliknya. owners adalah owner tempat voucher ini berlaku.
 func PromoOf(v Voucher, owners []string, spaces map[string][]PromoSpace) Promo {
 	p := Promo{
-		Code: v.Code, Name: v.Name, Percent: v.Percent, MaxDiscount: v.MaxDiscount, MinSpend: v.MinSpend, Currency: v.Currency,
+		Code: v.Code, Name: v.Name, Percent: v.Percent, FreeItem: v.FreeAddonName, MaxDiscount: v.MaxDiscount, MinSpend: v.MinSpend, Currency: v.Currency,
 		StartsAt: v.StartsAt, EndsAt: v.EndsAt, Description: v.Description, Terms: v.Terms, ImageURL: v.ImageURL,
 		FundedBy: v.CreatedByRole, Spaces: []PromoSpace{}, RoomNames: []string{},
 		Windows: append([]VoucherWindow{}, v.Windows...), MinHours: v.MinHours,

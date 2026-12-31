@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { api, toApiError, type ApiError } from "./api";
 import { dateIn, hoursOn } from "./hours";
 import { newKey } from "./newKey";
-import type { PaymentMethod, Price, Room, SlotOption, Space } from "./types";
+import type { PaymentMethod, Price, Room, SlotOption, Space, SpaceAddon } from "./types";
 import { useSession } from "./useSession";
 
 const MAX_DURATION = 72; // Sama dengan MaxDurationHours di booking-service.
@@ -36,6 +36,16 @@ export function useBooking(space: Space, returnTo: string) {
   const [method, setMethod] = useState<PaymentMethod | "">("");
   const [voucherError, setVoucherError] = useState<ApiError | null>(null);
   const [quote, setQuote] = useState<{ key: string; price: Price } | null>(null);
+  const [menu, setMenu] = useState<SpaceAddon[]>([]);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  // Hanya jumlah yang dikirim; harganya selalu dari backend.
+  const addons = JSON.stringify(Object.entries(quantities).filter(([, n]) => n > 0).map(([addon_id, quantity]) => ({ addon_id, quantity })));
+
+  useEffect(() => {
+    api<SpaceAddon[]>(`/spaces/${space.id}/addons`)
+      .then((list) => setMenu(Array.isArray(list) ? list : []))
+      .catch(() => undefined); // Tanpa menu, booking tetap bisa jalan.
+  }, [space.id]);
 
   useEffect(() => {
     // Booking paling cepat untuk besok. Hari tutup dilompati.
@@ -48,11 +58,11 @@ export function useBooking(space: Space, returnTo: string) {
   const request = useRef({ selection: "", id: "" });
 
   // Harga selalu dihitung backend: diskon, biaya admin, dan pajaknya tidak pernah ditebak di sini.
-  const key = slot && [room.id, slot.start_time, slot.end_time, voucher, method].join("|");
+  const key = slot && [room.id, slot.start_time, slot.end_time, voucher, method, addons].join("|");
   useEffect(() => {
     if (!slot || !key) return;
     const abort = new AbortController();
-    const body = { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method };
+    const body = { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method, addons: JSON.parse(addons) as unknown };
     api<Price>("/bookings/calculate", { method: "POST", body, signal: abort.signal })
       .then((price) => setQuote({ key, price }))
       .catch((err: unknown) => {
@@ -64,7 +74,7 @@ export function useBooking(space: Space, returnTo: string) {
         } else setError(apiErr);
       });
     return () => abort.abort();
-  }, [key, slot, voucher, method, room.id, space.id]);
+  }, [key, slot, voucher, method, addons, room.id, space.id]);
 
   const durations = Array.from({ length: 6 }, (_, i) => room.min_duration_hours + i * room.duration_step_hours).filter(
     (d) => d <= MAX_DURATION,
@@ -91,7 +101,7 @@ export function useBooking(space: Space, returnTo: string) {
       const res = await api<{ payment_url: string }>("/bookings", {
         method: "POST",
         headers: { "Idempotency-Key": request.current.id },
-        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method },
+        body: { space_id: space.id, room_id: room.id, start_time: slot.start_time, end_time: slot.end_time, voucher_code: voucher, payment_method: method, addons: JSON.parse(addons) as unknown },
       });
       window.location.assign(res.payment_url);
     } catch (err) {
@@ -107,6 +117,7 @@ export function useBooking(space: Space, returnTo: string) {
         return;
       }
       setError(apiErr);
+      if (apiErr.code.startsWith("ADDON_")) return; // Slotnya masih kosong; yang perlu diubah pesanannya.
       if (waiting || apiErr.code === "TOO_MANY_UNPAID") return; // Slotnya sendiri tidak bermasalah.
       if (apiErr.code === "BOOKING_TOO_SOON") setEarliest(dateIn(space.timezone, 1)); // Hari berganti selama halaman terbuka.
       if (apiErr.status === 400 || apiErr.status === 409 || apiErr.status === 422) {
@@ -145,6 +156,12 @@ export function useBooking(space: Space, returnTo: string) {
     voucherError,
     method,
     pickMethod: setMethod,
+    menu,
+    quantities,
+    setQuantity: (id: string, count: number) => {
+      setError(null);
+      setQuantities((q) => ({ ...q, [id]: count }));
+    },
     applyVoucher: (code: string) => {
       setVoucherError(null);
       setVoucher(code.trim().toUpperCase());

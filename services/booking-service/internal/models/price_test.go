@@ -21,7 +21,7 @@ func voucher(role string, percent Rate) *Voucher {
 var rupiah = Fees{Admin: 5000, Tax: 1100}
 
 func TestVoucherAdminTidakMengurangiPendapatanOwner(t *testing.T) {
-	plain, p := Calculate(1_000_000, rupiah, 2000, nil), Calculate(1_000_000, rupiah, 2000, voucher(VoucherByAdmin, 2000))
+	plain, p := Calculate(1_000_000, 0, rupiah, 2000, nil), Calculate(1_000_000, 0, rupiah, 2000, voucher(VoucherByAdmin, 2000))
 	assert.EqualValues(t, 200_000, p.DiscountAmount)
 	assert.EqualValues(t, 800_000+5_000+88_000, p.TotalPaidAmount)
 	assert.Less(t, p.TotalPaidAmount, plain.TotalPaidAmount)
@@ -31,7 +31,7 @@ func TestVoucherAdminTidakMengurangiPendapatanOwner(t *testing.T) {
 }
 
 func TestVoucherOwnerMengurangiDasarKomisi(t *testing.T) {
-	p := Calculate(1_000_000, rupiah, 2000, voucher(VoucherByOwner, 2000))
+	p := Calculate(1_000_000, 0, rupiah, 2000, voucher(VoucherByOwner, 2000))
 	assert.EqualValues(t, 160_000, p.CommissionAmount, "20% dari 800.000")
 	assert.EqualValues(t, 640_000, p.OwnerNetAmount)
 	assert.EqualValues(t, 893_000, p.TotalPaidAmount, "customer membayar sama seperti dengan voucher admin")
@@ -41,7 +41,7 @@ func TestBiayaAdminPerNegara(t *testing.T) {
 	for code, want := range map[string]struct{ fee, tax, total int64 }{"ID": {5000, 1100, 116_000}, "AU": {2, 1000, 110_002}, "JP": {200, 1000, 110_200}} {
 		c, ok := config.CountryByCode(code)
 		require.True(t, ok)
-		p := Calculate(100_000, Fees{c.CustomerAdminFee, Fraction(c.TaxRate)}, MaxCommission, nil)
+		p := Calculate(100_000, 0, Fees{c.CustomerAdminFee, Fraction(c.TaxRate)}, MaxCommission, nil)
 		assert.Equal(t, want.fee, p.AdminFeeAmount, code)
 		assert.EqualValues(t, want.tax, p.TaxRate, code)
 		assert.Equal(t, want.total, p.TotalPaidAmount, code)
@@ -52,7 +52,7 @@ func TestBiayaAdminPerNegara(t *testing.T) {
 func TestRincianSelaluSeimbang(t *testing.T) {
 	for subtotal := int64(1); subtotal < 3000; subtotal += 7 {
 		for _, v := range []*Voucher{nil, voucher(VoucherByAdmin, 3333), voucher(VoucherByOwner, 3333), voucher(VoucherByOwner, 10000)} {
-			p := Calculate(subtotal, Fees{2, 1000}, 1500, v)
+			p := Calculate(subtotal, 0, Fees{2, 1000}, 1500, v)
 			gross := subtotal
 			if v != nil && v.CreatedByRole == VoucherByOwner {
 				gross -= p.DiscountAmount
@@ -154,7 +154,7 @@ func TestRateJSON(t *testing.T) {
 
 // Customer tidak boleh melihat komisi dan pendapatan owner lewat /bookings/me.
 func TestBookingJSONTanpaKomisi(t *testing.T) {
-	raw, err := json.Marshal(Booking{Price: Calculate(100, rupiah, 2500, voucher(VoucherByOwner, 1000)), OwnerID: "owner"})
+	raw, err := json.Marshal(Booking{Price: Calculate(100, 0, rupiah, 2500, voucher(VoucherByOwner, 1000)), OwnerID: "owner"})
 	require.NoError(t, err)
 	assert.Contains(t, string(raw), `"voucher_code":"HEMAT20"`)
 	for _, secret := range []string{"commission", "owner", "funded"} {

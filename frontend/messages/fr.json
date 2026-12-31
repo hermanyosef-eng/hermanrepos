@@ -86,7 +86,9 @@
     "talentDashboard": "Talent dashboard",
     "talentJobs": "My job requests",
     "adminTalents": "Talent",
-    "complaints": "Réclamations"
+    "complaints": "Réclamations",
+    "ownerAddons": "Catalogue des suppléments",
+    "ownerSpaceAddons": "Suppléments de l’espace"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -774,7 +776,8 @@
     "cancelledByCustomer": "Annulée par le client",
     "tab-analytics": "Statistiques",
     "tab-checkin": "Scanner les arrivées",
-    "tab-reviews": "Avis"
+    "tab-reviews": "Avis",
+    "tab-addons": "Suppléments"
   },
   "admin": {
     "login": "Connexion admin",
@@ -1128,7 +1131,10 @@
     "INSUFFICIENT_BALANCE": "Your balance is not enough. Top up first.",
     "COMPLAINT_CLOSED": "This step is no longer possible. Reload the page.",
     "COMPLAINT_EXISTS": "This booking already has a complaint",
-    "SESSION_EXPIRED": "Session terminée. Reconnecte-toi."
+    "SESSION_EXPIRED": "Session terminée. Reconnecte-toi.",
+    "ADDON_UNAVAILABLE": "Ce supplément n’est pas proposé ici.",
+    "ADDON_STOCK": "Stock insuffisant pour ce créneau.",
+    "ADDON_LIMIT": "Déjà 100 articles. Modifiez-en un."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1283,7 +1289,14 @@
     "billingName": "Nom de l’entreprise requis",
     "billingLength": "Nom ou adresse trop long",
     "billingTaxId": "Numéro fiscal invalide",
-    "billingClosed": "Le délai de 7 jours est passé"
+    "billingClosed": "Le délai de 7 jours est passé",
+    "addonName": "Le nom doit compter 2 à 120 caractères",
+    "addonDescription": "La description est limitée à 500 caractères",
+    "addonChoice": "Option d’article inconnue",
+    "addonPrice": "Prix invalide",
+    "addonLinks": "Liste d’articles invalide",
+    "addonFreeSpace": "Un article offert exige un bon pour un seul espace",
+    "addonFreeMissing": "L’article offert n’est pas proposé ici"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1697,7 +1710,8 @@
     "penalty": "Pénalité d’annulation",
     "penaltyIncluded": "Dont {amount} de pénalités",
     "cancelled": "Annulée",
-    "refundNote": "{count, plural, one {# réservation annulée} other {# réservations annulées}}, {amount} remboursés. Seul le montant conservé est compté ci-dessus."
+    "refundNote": "{count, plural, one {# réservation annulée} other {# réservations annulées}}, {amount} remboursés. Seul le montant conservé est compté ci-dessus.",
+    "addons": "Suppléments"
   },
   "reschedule": {
     "open": "Reporter",
@@ -2482,5 +2496,51 @@
     "share": "Partager",
     "copied": "Copié",
     "even": "Parts égales"
+  },
+  "addons": {
+    "title": "Suppléments",
+    "menuTitle": "Suppléments",
+    "menuHint": "Ajoutez au besoin. Payé avec la réservation.",
+    "venue": "À commander et payer sur place",
+    "unit-per_item": "par article",
+    "unit-per_hour": "par heure",
+    "unit-per_booking": "par réservation",
+    "less": "Retirer un {name}",
+    "more": "Ajouter un {name}",
+    "freeItem": "{name} offert",
+    "freeLabel": "Article offert",
+    "noFree": "Aucun",
+    "category-music_gear": "Matériel musical",
+    "category-food_beverage": "Restauration",
+    "category-games_equipment": "Jeux & équipement",
+    "category-other": "Autre",
+    "catalogHint": "Matériel, restauration ou services. Liez-les à un espace pour les afficher.",
+    "empty": "Aucun article.",
+    "add": "Ajouter un article",
+    "edit": "Modifier l’article",
+    "name": "Nom",
+    "description": "Description",
+    "category": "Catégorie",
+    "type": "Type",
+    "type-rent": "En location",
+    "type-buy": "En vente",
+    "unit": "Unité de prix",
+    "price": "Prix",
+    "currency": "Devise",
+    "image": "Photo",
+    "payAtVenue": "Paiement sur place : affiché comme menu, sans commande ici",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "loading": "Chargement…",
+    "spaceHint": "Cochez les articles disponibles ici. Stock vide = illimité.",
+    "spacePrice": "Prix ici",
+    "samePrice": "Prix catalogue",
+    "stock": "Stock",
+    "unlimited": "Illimité",
+    "noCatalog": "Aucun article dans cette devise.",
+    "openCatalog": "Ouvrir le catalogue",
+    "manageOf": "Gérer les suppléments de {title}"
   }
 }

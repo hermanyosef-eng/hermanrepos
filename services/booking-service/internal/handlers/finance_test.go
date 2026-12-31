@@ -48,7 +48,7 @@ func (s *store) ByID(_ context.Context, id string) (models.Booking, error) {
 	}
 	at := time.Date(2026, 12, 5, 3, 0, 0, 0, time.UTC)
 	b := models.Booking{ID: id, RenterID: "customer", SpaceTitle: "Ruang", Currency: "IDR", Timezone: "Asia/Jakarta", StartTime: at, EndTime: at.Add(time.Hour),
-		DurationHours: 1, Status: models.StatusPending, Price: models.Calculate(100_000, models.Fees{Admin: 5000, Tax: 1100}, 2500, nil)}
+		DurationHours: 1, Status: models.StatusPending, Price: models.Calculate(100_000, 0, models.Fees{Admin: 5000, Tax: 1100}, 2500, nil)}
 	switch id {
 	case paidID:
 		invoice := "INV-ID-202612-0001"
