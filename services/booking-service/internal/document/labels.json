@@ -41,5 +41,8 @@
   "refunded": {"id": "Dikembalikan ke saldo", "en": "Returned to balance"},
   "statusCancelled": {"id": "Dibatalkan dengan denda", "en": "Cancelled with penalty"},
   "reportNote": {"id": "Pajak dihitung dari harga sewa setelah diskon. Cocokkan dengan aturan pajak setempat sebelum dilaporkan.", "en": "Tax is calculated on the rent after discounts. Check it against your local tax rules before filing.", "ja": "税額は割引後の利用料金から計算しています。申告前に現地の税制をご確認ください。", "zh": "税额按折扣后的租金计算。申报前请核对当地税务规定。", "fr": "Taxe calculée sur le loyer après remise. Vérifiez les règles fiscales locales avant de déclarer.", "de": "Steuer berechnet auf die Miete nach Rabatt. Vor der Meldung mit den lokalen Steuerregeln abgleichen.", "ar": "تحسب الضريبة على الإيجار بعد الخصم. راجع القواعد الضريبية المحلية قبل تقديمها."},
-  "accessNote": {"id": "Catatan akses", "en": "Access note", "ja": "入室案内", "zh": "门禁说明", "fr": "Accès", "de": "Zugangshinweis", "ar": "تعليمات الدخول"}
+  "accessNote": {"id": "Catatan akses", "en": "Access note", "ja": "入室案内", "zh": "门禁说明", "fr": "Accès", "de": "Zugangshinweis", "ar": "تعليمات الدخول"},
+  "billedTo": {"id": "Ditagihkan kepada", "en": "Billed to", "ja": "宛名", "zh": "抬头", "fr": "Facturé à", "de": "Rechnung an", "ar": "الفاتورة إلى"},
+  "taxID": {"id": "NPWP", "en": "Tax ID", "ja": "登録番号", "zh": "税号", "fr": "Numéro fiscal", "de": "Steuernummer", "ar": "الرقم الضريبي"},
+  "billingAddress": {"id": "Alamat perusahaan", "en": "Company address", "ja": "会社住所", "zh": "公司地址", "fr": "Adresse de l’entreprise", "de": "Firmenanschrift", "ar": "عنوان الشركة"}
 }

@@ -1279,7 +1279,11 @@
     "roomStatusNote": "原因最多 300 字，不含联系方式",
     "roomStatusDate": "日期格式无效",
     "roomStatusRange": "结束日期早于开始日期",
-    "accessNoteLong": "门禁说明最多 500 字"
+    "accessNoteLong": "门禁说明最多 500 字",
+    "billingName": "请填写公司名称",
+    "billingLength": "名称或地址过长",
+    "billingTaxId": "税号无效",
+    "billingClosed": "已超过 7 天填写期限"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2452,5 +2456,14 @@
     "default": "适用于此房间的所有预订。",
     "save": "保存",
     "saved": "门禁说明已保存"
+  },
+  "billing": {
+    "open": "公司信息",
+    "hint": "选填，用于报销。更新后的收据会发到邮箱。不是正式税务发票。",
+    "name": "公司名称",
+    "taxId": "税号",
+    "address": "公司地址",
+    "save": "保存",
+    "saved": "公司信息已保存"
   }
 }

@@ -1363,7 +1363,11 @@
     "roomStatusNote": "Alasan maks. 300 karakter, tanpa kontak",
     "roomStatusDate": "Format tanggal tidak valid",
     "roomStatusRange": "Tanggal selesai sebelum tanggal mulai",
-    "accessNoteLong": "Catatan akses maks. 500 karakter"
+    "accessNoteLong": "Catatan akses maks. 500 karakter",
+    "billingName": "Nama perusahaan wajib diisi",
+    "billingLength": "Nama atau alamat terlalu panjang",
+    "billingTaxId": "Nomor pajak tidak valid",
+    "billingClosed": "Batas pengisian sudah lewat (7 hari)"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2607,5 +2611,14 @@
     "default": "Berlaku untuk semua booking ruangan ini.",
     "save": "Simpan",
     "saved": "Catatan akses disimpan"
+  },
+  "billing": {
+    "open": "Data perusahaan",
+    "hint": "Opsional, untuk reimburse. Kwitansi terbaru dikirim ke emailmu. Bukan faktur pajak resmi.",
+    "name": "Nama perusahaan",
+    "taxId": "NPWP / nomor pajak",
+    "address": "Alamat perusahaan",
+    "save": "Simpan",
+    "saved": "Data perusahaan disimpan"
   }
 }

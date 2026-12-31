@@ -1279,7 +1279,11 @@
     "roomStatusNote": "Motif : 300 caractères max, sans contact",
     "roomStatusDate": "Format de date invalide",
     "roomStatusRange": "La fin précède le début",
-    "accessNoteLong": "Note d’accès : 500 caractères max"
+    "accessNoteLong": "Note d’accès : 500 caractères max",
+    "billingName": "Nom de l’entreprise requis",
+    "billingLength": "Nom ou adresse trop long",
+    "billingTaxId": "Numéro fiscal invalide",
+    "billingClosed": "Le délai de 7 jours est passé"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2452,5 +2456,14 @@
     "default": "S’applique à toutes les réservations de la salle.",
     "save": "Enregistrer",
     "saved": "Note d’accès enregistrée"
+  },
+  "billing": {
+    "open": "Infos entreprise",
+    "hint": "Facultatif, pour remboursement. Le reçu à jour est envoyé par e-mail. Pas une facture fiscale.",
+    "name": "Nom de l’entreprise",
+    "taxId": "Numéro fiscal",
+    "address": "Adresse",
+    "save": "Enregistrer",
+    "saved": "Infos enregistrées"
   }
 }

@@ -266,3 +266,5 @@ func TestKalender(t *testing.T) {
 }
 
 func (s *store) AccessNotes(context.Context, []string) (map[string]string, error) { return nil, nil }
+
+func (s *store) Billings(context.Context, []string) (map[string]models.Billing, error) { return nil, nil }

@@ -31,6 +31,17 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 	y += 16
 	field(p.margin, p.t("paidAt"), dateTime(*r.PaidAt, r.Timezone), half-6)
 	field(p.margin+half, p.t("paymentRef"), ref, half)
+	if company := r.Billing.CompanyName; company != "" {
+		y += 16
+		field(p.margin, p.t("billedTo"), company, half-6)
+		if r.Billing.TaxID != "" {
+			field(p.margin+half, p.t("taxID"), r.Billing.TaxID, half)
+		}
+		if r.Billing.Address != "" {
+			y += 16
+			field(p.margin, p.t("billingAddress"), strings.Join(strings.Fields(r.Billing.Address), " "), 2*half)
+		}
+	}
 	y += 16
 	p.rule(y - 5)
 	y += 4

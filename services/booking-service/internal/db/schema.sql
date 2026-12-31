@@ -353,7 +353,7 @@ CREATE OR REPLACE TRIGGER change_history_immutable BEFORE UPDATE OR DELETE OR TR
     FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
 CREATE OR REPLACE TRIGGER bookings_history AFTER INSERT OR UPDATE OR DELETE ON bookings
     FOR EACH ROW EXECUTE FUNCTION record_change('renter_id,owner_id',
-    'status,space_title,start_time,end_time,total_price', '');
+    'status,space_title,start_time,end_time,total_price,billing_name,billing_tax_id,billing_address', '');
 CREATE OR REPLACE TRIGGER booking_cancellations_history AFTER INSERT OR UPDATE OR DELETE ON booking_cancellations
     FOR EACH ROW EXECUTE FUNCTION record_change('requested_by',
     'status,reason,owner_approved,customer_approved,response_note', '');
@@ -463,3 +463,9 @@ CREATE TABLE IF NOT EXISTS room_access_notes (
     note       varchar(500)  NOT NULL,
     updated_at timestamptz   NOT NULL DEFAULT now()
 );
+
+-- Data pembeli untuk reimburse. Opsional, diisi penyewa sesudah lunas sampai 7 hari setelah sesi.
+ALTER TABLE bookings
+    ADD COLUMN IF NOT EXISTS billing_name    varchar(150) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS billing_tax_id  varchar(30)  NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS billing_address varchar(300) NOT NULL DEFAULT '';

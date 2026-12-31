@@ -30,3 +30,18 @@ FROM mark, (VALUES
         ('de', 'Wie beschwere ich mich, und wann wird der Anbieter bezahlt?', 'Reiche die Beschwerde unter deinen Buchungen ein, vom Check-in bis 3 Tage danach, mit Foto und Video als Nachweis. Ihr einigt euch auf den Erstattungsbetrag, ein Admin genehmigt ihn; ohne Einigung in 3 Tagen entscheidet der Admin. Ohne Beschwerde geht die Miete 3 Tage nach dem Check-in ins Guthaben des Anbieters.'),
         ('ar', 'كيف أقدّم شكوى ومتى يُدفع لمالك المساحة؟', 'قدّم الشكوى من حجوزاتك من تسجيل الوصول حتى 3 أيام بعده مع صورة وفيديو دليلًا. تتفق مع المالك على المبلغ المُعاد ثم يوافق المشرف، وإن لم تتفقا خلال 3 أيام يقرر المشرف. دون شكوى يدخل الإيجار رصيد أرباح المالك بعد 3 أيام من تسجيل الوصول.')
 ) AS v (locale, question, answer);
+
+-- Data perusahaan di kwitansi dan catatan akses: paragraf Privacy. Halaman yang sudah diedit admin dibiarkan.
+UPDATE site_pages p SET content = p.content || E'\n\n## ' || v.heading || E'\n\n' || v.body
+FROM (VALUES
+    ('id', 'Kwitansi dan akses', 'Nama perusahaan, NPWP, dan alamat yang kamu isi hanya dicantumkan di kwitansimu. Catatan akses dari spaceowner hanya terlihat setelah kamu membayar, selama booking masih berjalan.'),
+    ('en', 'Receipts and access', 'The company name, tax ID and address you enter appear only on your receipt. The space owner’s access note is visible only after you pay, while the booking is active.'),
+    ('ms', 'Resit dan akses', 'Nama syarikat, nombor cukai dan alamat yang anda isi hanya dipaparkan pada resit anda. Nota akses pemilik ruang hanya kelihatan selepas anda membayar, semasa tempahan aktif.'),
+    ('ja', '領収書と入室案内', '入力した会社名、登録番号、住所は領収書にのみ記載されます。オーナーの入室案内は支払い後、予約が有効な間だけ表示されます。'),
+    ('zh', '收据与门禁', '您填写的公司名称、税号和地址仅显示在您的收据上。场地主的门禁说明仅在您付款后、预订有效期间可见。'),
+    ('zh-TW', '收據與門禁', '您填寫的公司名稱、統一編號和地址僅顯示在您的收據上。場地主的門禁說明僅在您付款後、預訂有效期間可見。'),
+    ('fr', 'Reçus et accès', 'Le nom, le numéro fiscal et l’adresse de l’entreprise figurent uniquement sur votre reçu. La note d’accès n’est visible qu’après paiement, tant que la réservation est active.'),
+    ('de', 'Belege und Zugang', 'Firmenname, Steuernummer und Anschrift stehen nur auf deinem Beleg. Der Zugangshinweis des Anbieters ist erst nach der Zahlung und nur während der aktiven Buchung sichtbar.'),
+    ('ar', 'الإيصالات والدخول', 'اسم الشركة ورقمها الضريبي وعنوانها تظهر في إيصالك فقط. تعليمات الدخول لا تظهر إلا بعد الدفع وأثناء سريان الحجز.')
+) AS v (locale, heading, body)
+WHERE p.slug = 'privacy' AND p.locale = v.locale AND p.updated_by IS NULL AND strpos(p.content, '## ' || v.heading) = 0;

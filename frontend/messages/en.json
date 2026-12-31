@@ -1363,7 +1363,11 @@
     "roomStatusNote": "Reason max. 300 characters, no contacts",
     "roomStatusDate": "Invalid date format",
     "roomStatusRange": "End date is before start date",
-    "accessNoteLong": "Access note max. 500 characters"
+    "accessNoteLong": "Access note max. 500 characters",
+    "billingName": "Company name is required",
+    "billingLength": "Name or address is too long",
+    "billingTaxId": "Invalid tax ID",
+    "billingClosed": "The 7-day window has closed"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2607,5 +2611,14 @@
     "default": "Applies to every booking of this room.",
     "save": "Save",
     "saved": "Access note saved"
+  },
+  "billing": {
+    "open": "Company details",
+    "hint": "Optional, for reimbursement. The updated receipt is emailed to you. Not an official tax invoice.",
+    "name": "Company name",
+    "taxId": "Tax ID",
+    "address": "Company address",
+    "save": "Save",
+    "saved": "Company details saved"
   }
 }

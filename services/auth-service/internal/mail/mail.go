@@ -2,12 +2,16 @@
 package mail
 
 import (
+	"bytes"
 	"crypto/tls"
+	"encoding/base64"
 	"fmt"
 	"mime"
+	"mime/multipart"
 	"net"
 	netmail "net/mail"
 	"net/smtp"
+	"net/textproto"
 	"strings"
 	"time"
 
@@ -35,12 +39,64 @@ func (s *Sender) SendNotification(to, name, subject, body string) error {
 	return s.SendText(to, subject, fmt.Sprintf("Halo %s,\n\n%s\n", name, body))
 }
 
+// SendAttachment seperti SendNotification, dengan satu lampiran PDF.
+func (s *Sender) SendAttachment(to, name, subject, body, filename string, data []byte) error {
+	text := strings.ReplaceAll(fmt.Sprintf("Halo %s,\n\n%s\n", name, body), "\n", "\r\n")
+	return s.send(to, subject, text, attachment{filename, data})
+}
+
+type attachment struct {
+	name string
+	data []byte
+}
+
+// mimeBody menyusun header Content-Type dan isi pesan, dengan atau tanpa lampiran.
+func mimeBody(text string, files []attachment) (contentType, body string, err error) {
+	if len(files) == 0 {
+		return "text/plain; charset=utf-8", text, nil
+	}
+	var out bytes.Buffer
+	w := multipart.NewWriter(&out)
+	part, err := w.CreatePart(textproto.MIMEHeader{"Content-Type": {"text/plain; charset=utf-8"}, "Content-Transfer-Encoding": {"8bit"}})
+	if err != nil {
+		return "", "", err
+	}
+	if _, err = part.Write([]byte(text)); err != nil {
+		return "", "", err
+	}
+	for _, f := range files {
+		part, err = w.CreatePart(textproto.MIMEHeader{
+			"Content-Type":              {"application/pdf"},
+			"Content-Disposition":       {mime.FormatMediaType("attachment", map[string]string{"filename": f.name})},
+			"Content-Transfer-Encoding": {"base64"},
+		})
+		if err != nil {
+			return "", "", err
+		}
+		for encoded := base64.StdEncoding.EncodeToString(f.data); encoded != ""; {
+			n := min(76, len(encoded)) // batas panjang baris SMTP
+			if _, err = part.Write([]byte(encoded[:n] + "\r\n")); err != nil {
+				return "", "", err
+			}
+			encoded = encoded[n:]
+		}
+	}
+	if err = w.Close(); err != nil {
+		return "", "", err
+	}
+	return "multipart/mixed; boundary=" + w.Boundary(), out.String(), nil
+}
+
 // SendText mengirim body apa adanya, tanpa sapaan.
 func (s *Sender) SendText(to, subject, body string) error {
 	return s.send(to, subject, strings.ReplaceAll(body, "\n", "\r\n"))
 }
 
-func (s *Sender) send(to, subject, body string) error {
+func (s *Sender) send(to, subject, text string, files ...attachment) error {
+	contentType, body, err := mimeBody(text, files)
+	if err != nil {
+		return err
+	}
 	addr := net.JoinHostPort(s.cfg.Host, s.cfg.Port)
 	tlsCfg := &tls.Config{ServerName: s.cfg.Host, MinVersion: tls.VersionTLS12}
 	conn, err := net.DialTimeout("tcp", addr, 10*time.Second)
@@ -84,7 +140,7 @@ func (s *Sender) send(to, subject, body string) error {
 		"Subject: " + mime.QEncoding.Encode("utf-8", subject),
 		"Date: " + time.Now().Format(time.RFC1123Z),
 		"MIME-Version: 1.0",
-		"Content-Type: text/plain; charset=utf-8",
+		"Content-Type: " + contentType,
 	}
 	if _, err := fmt.Fprint(w, strings.Join(headers, "\r\n")+"\r\n\r\n"+body); err != nil {
 		return err

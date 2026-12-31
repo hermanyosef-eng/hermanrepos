@@ -1279,7 +1279,11 @@
     "roomStatusNote": "理由は300文字以内、連絡先は不可",
     "roomStatusDate": "日付の形式が正しくありません",
     "roomStatusRange": "終了日が開始日より前です",
-    "accessNoteLong": "入室案内は500文字以内です"
+    "accessNoteLong": "入室案内は500文字以内です",
+    "billingName": "会社名は必須です",
+    "billingLength": "会社名または住所が長すぎます",
+    "billingTaxId": "登録番号が正しくありません",
+    "billingClosed": "入力期限（7日）を過ぎました"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2452,5 +2456,14 @@
     "default": "この部屋のすべての予約に適用されます。",
     "save": "保存",
     "saved": "入室案内を保存しました"
+  },
+  "billing": {
+    "open": "会社情報",
+    "hint": "任意（経費精算用）。更新した領収書をメールします。正式な税務請求書ではありません。",
+    "name": "会社名",
+    "taxId": "登録番号",
+    "address": "会社住所",
+    "save": "保存",
+    "saved": "会社情報を保存しました"
   }
 }

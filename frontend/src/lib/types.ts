@@ -435,6 +435,9 @@ export interface Settlement {
 export interface MyBooking extends Booking, BookingPolicy {
   /** Kode pintu dan petunjuk masuk; kosong kalau tidak ada atau belum boleh dilihat. */
   access_note?: string;
+  billing?: { company_name: string; tax_id: string; address: string };
+  /** Sudah lunas dan masih dalam 7 hari setelah sesi. */
+  can_bill?: boolean;
   room_id: string;
   space_address: string;
   can_reschedule: boolean;

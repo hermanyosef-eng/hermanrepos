@@ -25,11 +25,21 @@ func (s *Bookings) Receipt(ctx context.Context, actor Actor, bookingID string) (
 	if b.InvoiceNumber == nil || b.PaidAt == nil {
 		return models.Receipt{}, ErrUnpaid
 	}
+	return s.receipt(ctx, actor, b)
+}
+
+// receipt melengkapi booking lunas menjadi data kwitansi. Aksesnya sudah diperiksa pemanggil.
+func (s *Bookings) receipt(ctx context.Context, actor Actor, b models.Booking) (models.Receipt, error) {
 	users, err := s.users(ctx, b.RenterID)
 	if err != nil {
 		return models.Receipt{}, err
 	}
 	r := models.Receipt{Booking: b, CustomerName: users[b.RenterID].Name}
+	billings, err := s.repo.Billings(ctx, []string{b.ID})
+	if err != nil {
+		return models.Receipt{}, err
+	}
+	r.Billing = billings[b.ID]
 	if b.ShowsContact() {
 		spaces, err := s.spacesByID(ctx, []string{b.SpaceID})
 		if err != nil { // Receipt tetap sah tanpa kontak host.

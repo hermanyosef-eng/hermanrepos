@@ -21,6 +21,8 @@ type MyBooking struct {
 	HostContact *HostContact `json:"host_contact"`
 	// AccessNote (kode pintu dan petunjuk masuk) hanya terisi selama booking lunas dan masih berjalan.
 	AccessNote string `json:"access_note"`
+	Billing    Billing `json:"billing"`
+	CanBill    bool    `json:"can_bill"`
 }
 
 // HostContact adalah kontak resmi brand. Phone adalah nomor lokasi space, atau nomor brand kalau lokasinya tidak punya.
