@@ -23,6 +23,8 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   taxRemittance: "Data setoran pajak tidak valid",
   waitlistFree: "Jam ini masih kosong, langsung booking saja",
   waitlistInvalid: "Jadwal antrean tidak valid",
+  calendarUrl: "Alamat kalender tidak valid",
+  calendarFetch: "Kalender tidak bisa diambil atau bukan file iCal",
   waitlistOwn: "Jam ini sudah kamu booking",
   waitlistLimit: "Antrean jadwal paling banyak 10",
   addonQuantity: "Jumlah barang tidak valid",

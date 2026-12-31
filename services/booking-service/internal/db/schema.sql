@@ -648,3 +648,19 @@ CREATE TABLE IF NOT EXISTS waitlist (
     UNIQUE (user_id, room_id, start_time, hours)
 );
 CREATE INDEX IF NOT EXISTS waitlist_start_idx ON waitlist (start_time, created_at);
+
+-- Kalender luar per ruangan. provider sekarang selalu 'ical'; 'google' disiapkan untuk sync dua arah nanti.
+CREATE TABLE IF NOT EXISTS room_calendars (
+    room_id        uuid        PRIMARY KEY,
+    space_id       uuid        NOT NULL,
+    provider       text        NOT NULL DEFAULT 'ical',
+    url            text        NOT NULL,
+    timezone       text        NOT NULL,
+    last_synced_at timestamptz,
+    failed         boolean     NOT NULL DEFAULT false,
+    created_at     timestamptz NOT NULL DEFAULT now()
+);
+-- Blokir hasil impor diganti seluruhnya setiap sync. external_uid disimpan untuk mencocokkan jadwal saat sync dua arah.
+ALTER TABLE room_blackouts
+    ADD COLUMN IF NOT EXISTS source       text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS external_uid text NOT NULL DEFAULT '';

@@ -1397,7 +1397,9 @@
     "waitlistFree": "Masa ini masih kosong, terus tempah",
     "waitlistInvalid": "Masa senarai tunggu tidak sah",
     "waitlistLimit": "Paling banyak 10 senarai tunggu",
-    "waitlistOwn": "Anda sudah menempah masa ini"
+    "waitlistOwn": "Anda sudah menempah masa ini",
+    "calendarUrl": "Alamat kalendar tidak sah",
+    "calendarFetch": "Kalendar tidak dapat diambil atau bukan fail iCal"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2841,5 +2843,15 @@
     "offered": "Sudah kosong, tempah segera",
     "book": "Tempah sekarang",
     "leave": "Keluar"
+  },
+  "calendarImport": {
+    "title": "Import kalendar",
+    "note": "Tampal alamat iCal (Google Calendar: Tetapan → Alamat rahsia dalam format iCal). Masa sibuk menutup slot, dikemas kini setiap 30 minit. Tempahan sedia ada tidak berubah.",
+    "room": "Bilik",
+    "url": "Alamat iCal",
+    "save": "Sambungkan",
+    "remove": "Putuskan",
+    "synced": "Kemas kini terakhir {time}",
+    "failed": "Gagal dikemas kini. Jadual lama masih digunakan; semak alamat."
   }
 }

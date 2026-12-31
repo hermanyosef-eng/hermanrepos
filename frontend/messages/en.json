@@ -1397,7 +1397,9 @@
     "waitlistFree": "This time is still free, just book it",
     "waitlistInvalid": "Invalid waitlist time",
     "waitlistLimit": "You can wait for at most 10 times",
-    "waitlistOwn": "You already booked this time"
+    "waitlistOwn": "You already booked this time",
+    "calendarUrl": "Invalid calendar address",
+    "calendarFetch": "The calendar could not be fetched or is not an iCal file"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2841,5 +2843,15 @@
     "offered": "Free now, book quickly",
     "book": "Book now",
     "leave": "Leave"
+  },
+  "calendarImport": {
+    "title": "Import calendar",
+    "note": "Paste an iCal address (Google Calendar: Settings → Secret address in iCal format). Busy times close slots and refresh every 30 minutes. Existing bookings are not changed.",
+    "room": "Room",
+    "url": "iCal address",
+    "save": "Connect",
+    "remove": "Disconnect",
+    "synced": "Last updated {time}",
+    "failed": "Update failed. The previous times still apply; check the address."
   }
 }

@@ -19,6 +19,7 @@ import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 import { useOwner } from "../../../OwnerShell";
 import { Blackouts } from "./Blackouts";
+import { CalendarImport } from "./CalendarImport";
 import { CalendarSync } from "./CalendarSync";
 import { PricingButton } from "./PricingForm";
 import { PackagesButton } from "./PackagesButton";
@@ -36,6 +37,8 @@ export function RoomManager({ id }: { id: string }) {
   const { toast } = useOwner();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  // Daftar blokir dimuat ulang sesudah kalender disambungkan atau dilepas.
+  const [imported, setImported] = useState(0);
   const [editing, setEditing] = useState<Room | "new" | null>(null);
   const [closing, setClosing] = useState<Room | null>(null);
   const [noting, setNoting] = useState<Room | null>(null);
@@ -103,7 +106,8 @@ export function RoomManager({ id }: { id: string }) {
               onSaved={saved}
             />
           )}
-          <Blackouts space={space} rooms={data.rooms.filter((r) => r.is_active)} />
+          <Blackouts key={imported} space={space} rooms={data.rooms.filter((r) => r.is_active)} />
+          <CalendarImport space={space} rooms={data.rooms.filter((r) => r.is_active)} onChanged={() => setImported((n) => n + 1)} />
           {editing && categories && (
             <Modal title={editing === "new" ? t("rooms.add") : t("common.editItem", { name: editing.name })} onClose={() => setEditing(null)}>
               <RoomForm room={editing === "new" ? undefined : editing} space={space} categories={categories} onSaved={saved} />

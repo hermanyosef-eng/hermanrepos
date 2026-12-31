@@ -332,7 +332,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Ruangan berstatus *Maintenance* otomatis tidak bisa di-booking baru selama periode tersebut dan menampilkan label status yang jelas di katalog.
 
 ## P3 — Rendah (Integrasi Lanjutan & Smart Automation)
-- [ ] **[UPS-07] Impor Kalender (siap untuk sync Google)**
+- [x] **[UPS-07] Impor Kalender (siap untuk sync Google)**
   - **Role:** Space Owner | **Area:** `/owner/settings`, `/owner/spaces`, `space-service`, `booking-service`
   - **Selesai jika:**
     - Owner bisa menempel alamat iCal kalendernya per ruangan, dan jadwal sibuknya memblokir slot di LockinSpace.

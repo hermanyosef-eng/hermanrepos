@@ -75,6 +75,8 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner := r.Group("/api/v1/owner", middleware.Owner(cfg.JWTSecret))
 	owner.GET("/analytics", h.ownerAnalytics)
 	owner.GET("/blackouts", h.listBlackouts)
+	owner.GET("/calendars", h.calendars)
+	owner.PUT("/calendars", h.setCalendar)
 	owner.GET("/orders", h.ownerOrders)
 	owner.GET("/packages", h.ownerPackages)
 	owner.POST("/packages", h.createPackage)
