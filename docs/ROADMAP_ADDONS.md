@@ -93,11 +93,14 @@ Salinan nama dan harga memastikan invoice lama tidak berubah saat owner mengubah
 | :-- | :-- |
 | Komisi | Nilai add-on dijumlahkan dengan booking, lalu dipotong komisi. Ikut menambah pendapatan bulanan owner, sehingga bisa menurunkan tarif komisinya. |
 | Voucher | Tidak memotong harga add-on. Spaceowner boleh membuat voucher berhadiah item gratis (mis. makanan); biayanya ditanggung owner. Tetap satu voucher per booking. |
-| Pembatalan | Booking batal: uang add-on kembali seluruhnya. |
+| Pembatalan | Add-on ikut kena denda seperti sewa, karena misalnya makanan sudah disiapkan. Batal dalam masa gratis: kembali seluruhnya. |
+| Pembayaran | Setiap pesanan harus dibayar saat memesan. |
+| Pencairan | Uang add-on baru masuk ke spaceowner bersamaan dengan uang booking (3 hari sesudah check-in, ditahan kalau ada komplain). |
 | Waktu pesan | Saat checkout, sesudah booking, dan selama check-in (seperti memesan di restoran), sampai **30 menit sebelum sesi berakhir**. |
 
 ### Usulan turunan (berlaku kalau tidak diubah)
-- Setiap pesanan dibayar saat memesan (saldo dengan PIN, QRIS, VA, kartu), tidak ada tagihan yang ditumpuk sampai akhir.
+- Metode bayar sama dengan booking: saldo dengan PIN, QRIS, VA, atau kartu.
+- Pembatalan oleh owner atau admin, dan pesanan yang ditolak, dikembalikan penuh tanpa denda.
 - Pajak mengikuti tarif space; biaya admin tidak dipungut lagi untuk pesanan susulan; biaya kartu tetap berlaku.
 - Owner bisa menolak pesanan (mis. habis), dan uangnya langsung kembali.
 - Owner punya antrean pesanan untuk sesi yang sedang berjalan.
@@ -108,6 +111,6 @@ Salinan nama dan harga memastikan invoice lama tidak berubah saat owner mengubah
 
 ## 6. Urutan Implementasi
 1. **ADD-01:** katalog owner, tautan ke space, stok per space.
-2. **ADD-02:** add-on saat checkout, dibayar sekaligus; komisi, pajak, pembatalan, pencairan, dan voucher item gratis.
+2. **ADD-02:** add-on saat checkout, dibayar sekaligus; komisi, pajak, denda pembatalan, pencairan, dan voucher item gratis.
 3. **ADD-03:** tagihan tambahan dan pesan dari `/my-bookings` termasuk saat check-in, antrean pesanan owner. Tagihan tambahan dipakai bersama UPS-01 (bayar selisih) dan UPS-02 (tambah jam).
 4. **Kemudian:** bayar di lokasi.
