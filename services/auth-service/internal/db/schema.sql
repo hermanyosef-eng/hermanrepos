@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (
     id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    uuid        NOT NULL REFERENCES users (id),
     subject    text        NOT NULL,
-    category   text        NOT NULL CHECK (category IN ('booking', 'payment', 'refund', 'account', 'other')),
+    category   text        NOT NULL CHECK (category IN ('booking', 'payment', 'refund', 'account', 'talent', 'other')),
     status     text        NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
@@ -712,6 +712,13 @@ CREATE TABLE IF NOT EXISTS talent_reviews (
     updated_at  timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (profile_id, customer_id)
 );
+-- Moderasi: ulasan yang disembunyikan admin tidak tampil dan tidak dihitung poinnya.
+ALTER TABLE talent_reviews ADD COLUMN IF NOT EXISTS hidden boolean NOT NULL DEFAULT false;
+ALTER TABLE talent_reviews ADD COLUMN IF NOT EXISTS hidden_reason text NOT NULL DEFAULT '';
+ALTER TABLE talent_reviews ADD COLUMN IF NOT EXISTS hidden_by uuid REFERENCES users (id);
+-- Pengingat badge verified yang sudah dikirim: 0 belum, 1 tinggal 30 hari, 2 tinggal 7 hari, 3 sudah habis.
+ALTER TABLE talent_profiles ADD COLUMN IF NOT EXISTS verified_reminder smallint NOT NULL DEFAULT 0;
+
 -- Sertifikasi keahlian: dikirim talent, diputuskan admin. Satu saja yang disetujui memberi badge Certified.
 -- file_name ada di penyimpanan privat: hanya pemilik dan admin yang bisa membukanya.
 CREATE TABLE IF NOT EXISTS talent_certificates (
@@ -735,10 +742,14 @@ WITH score AS (
            COALESCE(round(avg(r.rating), 1), 0)::float8 AS rating,
            (p.status = 'PUBLISHED' AND u.is_active) AS listed,
            EXISTS (SELECT 1 FROM talent_certificates c WHERE c.profile_id = p.id AND c.status = 'APPROVED') AS is_certified
-    FROM talent_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN talent_reviews r ON r.profile_id = p.id
+    FROM talent_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN talent_reviews r ON r.profile_id = p.id AND NOT r.hidden
     GROUP BY p.id, u.is_active
 )
 SELECT profile_id, points, reviews, rating,
        listed AND points > 0 AND rank() OVER (PARTITION BY listed ORDER BY points DESC) <= ceil(count(*) OVER (PARTITION BY listed) * 0.2) AS is_top,
        is_certified
 FROM score;
+
+-- Kategori tiket bantuan untuk Jasa & Talent.
+ALTER TABLE support_tickets DROP CONSTRAINT IF EXISTS support_tickets_category_check;
+ALTER TABLE support_tickets ADD CONSTRAINT support_tickets_category_check CHECK (category IN ('booking', 'payment', 'refund', 'account', 'talent', 'other'));

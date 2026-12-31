@@ -780,7 +780,7 @@ export interface MessagePage {
 }
 
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
-export type TicketCategory = "booking" | "payment" | "refund" | "account" | "other";
+export type TicketCategory = "booking" | "payment" | "refund" | "account" | "talent" | "other";
 
 /** guest: pengirim tiket tanpa akun. */
 export type TicketRole = Role | "guest";

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"lockinspace/auth-service/internal/config"
+	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
 )
@@ -106,4 +107,23 @@ func TestProfilBaruTayangSetelahIdentitasTerverifikasi(t *testing.T) {
 
 	var invalid InvalidError
 	assert.ErrorAs(t, s.Moderate(ctx, "p", models.TalentHidden, ""), &invalid, "menyembunyikan butuh alasan")
+}
+
+func (m *memTalent) DueReminders(context.Context) ([]models.Reminder, error) {
+	return []models.Reminder{{UserID: "tal", Until: time.Date(2030, 6, 1, 0, 0, 0, 0, time.UTC), Stage: 1}, {UserID: "tal", Stage: 3}}, nil
+}
+
+type spyBus struct{ subjects []string }
+
+func (b *spyBus) Publish(_ context.Context, _ string, data any) error {
+	b.subjects = append(b.subjects, data.(events.Notification).Subject)
+	return nil
+}
+
+func TestPengingatBadgeMengirimEmail(t *testing.T) {
+	s, _, _ := talentService()
+	bus := &spyBus{}
+	s.UseBus(bus)
+	require.NoError(t, s.Remind(context.Background()))
+	assert.Equal(t, []string{"Badge verified akan habis", "Badge verified sudah habis"}, bus.subjects)
 }

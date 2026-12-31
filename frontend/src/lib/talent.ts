@@ -41,7 +41,7 @@ export interface TalentDetail extends Omit<TalentCardData, "price_from" | "curre
   status: TalentStatus;
   rejection_reason?: string;
   packages: TalentPackage[];
-  certificates: { id: string; title: string; issuer: string; status: "PENDING" | "APPROVED" | "REJECTED"; rejection_reason?: string }[];
+  certificates: { id: string; title: string; issuer: string; status: "PENDING" | "APPROVED" | "REJECTED"; rejection_reason?: string; has_file: boolean }[];
   reviews: { name: string; rating: number; comment: string; updated_at: string }[];
   portfolio: { id: string; media_url: string; media_type: "IMAGE" | "LINK"; caption: string }[];
 }

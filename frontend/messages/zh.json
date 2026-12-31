@@ -194,7 +194,10 @@
     "talentReviewed": "You have a new review",
     "certificateApproved": "Certification approved",
     "certificateRejected": "Certification rejected",
-    "talentWaiting": "A talent is waiting for approval"
+    "talentWaiting": "A talent is waiting for approval",
+    "reviewHiddenNotice": "An admin hid your review",
+    "badgeEnding": "Your Verified badge is ending soon",
+    "badgeEnded": "Your Verified badge has ended"
   },
   "categories": {
     "label": "类别",
@@ -545,7 +548,10 @@
     "history": "你的工单",
     "guest": "访客",
     "registered": "已注册",
-    "guestReplyNote": "你的回复会发送到访客邮箱。"
+    "guestReplyNote": "你的回复会发送到访客邮箱。",
+    "talentTitle": "服务与人才",
+    "talentNote": "如遇订单、徽章或评价问题，提交工单时请选择“服务与人才”类别。",
+    "category-talent": "服务与人才"
   },
   "upload": {
     "waiting": "等待中",
@@ -1516,7 +1522,8 @@
     "imageHint": "JPG、PNG 或 WebP，最大 10 MB",
     "removeImage": "移除图片",
     "deleteTitle": "删除这个问题？",
-    "deleteNote": "“{title}”删除后无法恢复。如只想暂时隐藏，请停用它。"
+    "deleteNote": "“{title}”删除后无法恢复。如只想暂时隐藏，请停用它。",
+    "category-talent": "服务与人才"
   },
   "price": {
     "method-balance": "余额",
@@ -2354,6 +2361,9 @@
     "certificate-PENDING": "Waiting for review",
     "certificate-APPROVED": "Approved",
     "certificate-REJECTED": "Rejected",
-    "approve": "Approve"
+    "approve": "Approve",
+    "moderateReviews": "Customer reviews",
+    "reviewHidden": "Hidden",
+    "showReview": "Show again"
   }
 }

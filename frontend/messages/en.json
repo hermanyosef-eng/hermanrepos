@@ -201,7 +201,10 @@
     "talentReviewed": "You have a new review",
     "certificateApproved": "Certification approved",
     "certificateRejected": "Certification rejected",
-    "talentWaiting": "A talent is waiting for approval"
+    "talentWaiting": "A talent is waiting for approval",
+    "reviewHiddenNotice": "An admin hid your review",
+    "badgeEnding": "Your Verified badge is ending soon",
+    "badgeEnded": "Your Verified badge has ended"
   },
   "categories": {
     "label": "Categories",
@@ -574,7 +577,10 @@
     "history": "Your tickets",
     "guest": "Guest",
     "registered": "Registered",
-    "guestReplyNote": "Your reply is sent to the guest’s email."
+    "guestReplyNote": "Your reply is sent to the guest’s email.",
+    "talentTitle": "Services and talent",
+    "talentNote": "For problems with jobs, badges or reviews, choose the Services and talent category in your ticket.",
+    "category-talent": "Services & talent"
   },
   "upload": {
     "waiting": "Waiting",
@@ -1604,7 +1610,8 @@
     "imageHint": "JPG, PNG or WebP, up to 10 MB",
     "removeImage": "Remove picture",
     "deleteTitle": "Delete this question?",
-    "deleteNote": "“{title}” can’t be restored. To hide it for a while, turn it off instead."
+    "deleteNote": "“{title}” can’t be restored. To hide it for a while, turn it off instead.",
+    "category-talent": "Services & talent"
   },
   "price": {
     "method-balance": "Balance",
@@ -2509,6 +2516,9 @@
     "certificate-PENDING": "Waiting for review",
     "certificate-APPROVED": "Approved",
     "certificate-REJECTED": "Rejected",
-    "approve": "Approve"
+    "approve": "Approve",
+    "moderateReviews": "Customer reviews",
+    "reviewHidden": "Hidden",
+    "showReview": "Show again"
   }
 }

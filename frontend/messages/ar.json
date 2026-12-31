@@ -194,7 +194,10 @@
     "talentReviewed": "You have a new review",
     "certificateApproved": "Certification approved",
     "certificateRejected": "Certification rejected",
-    "talentWaiting": "A talent is waiting for approval"
+    "talentWaiting": "A talent is waiting for approval",
+    "reviewHiddenNotice": "An admin hid your review",
+    "badgeEnding": "Your Verified badge is ending soon",
+    "badgeEnded": "Your Verified badge has ended"
   },
   "categories": {
     "label": "الفئات",
@@ -545,7 +548,10 @@
     "history": "تذاكرك",
     "guest": "زائر",
     "registered": "مسجّل",
-    "guestReplyNote": "يُرسل ردك إلى بريد الزائر."
+    "guestReplyNote": "يُرسل ردك إلى بريد الزائر.",
+    "talentTitle": "الخدمات والمواهب",
+    "talentNote": "لمشاكل الأعمال أو الشارات أو التقييمات اختر فئة الخدمات والمواهب عند إرسال التذكرة.",
+    "category-talent": "الخدمات والمواهب"
   },
   "upload": {
     "waiting": "في الانتظار",
@@ -1516,7 +1522,8 @@
     "imageHint": "JPG أو PNG أو WebP، حتى 10 ميغابايت",
     "removeImage": "إزالة الصورة",
     "deleteTitle": "حذف هذا السؤال؟",
-    "deleteNote": "لا يمكن استعادة «{title}». لإخفائه مؤقتًا، أوقف تفعيله فقط."
+    "deleteNote": "لا يمكن استعادة «{title}». لإخفائه مؤقتًا، أوقف تفعيله فقط.",
+    "category-talent": "الخدمات والمواهب"
   },
   "price": {
     "method-balance": "الرصيد",
@@ -2354,6 +2361,9 @@
     "certificate-PENDING": "Waiting for review",
     "certificate-APPROVED": "Approved",
     "certificate-REJECTED": "Rejected",
-    "approve": "Approve"
+    "approve": "Approve",
+    "moderateReviews": "Customer reviews",
+    "reviewHidden": "Hidden",
+    "showReview": "Show again"
   }
 }

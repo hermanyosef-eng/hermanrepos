@@ -29,6 +29,10 @@ export function HelpCenter() {
         </span>
         <ArrowRight className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden />
       </Link>
+      <div className="glass-panel grid gap-1 rounded-[24px] px-5 py-4">
+        <h2>{t("talentTitle")}</h2>
+        <p className="text-sm">{t("talentNote")}</p>
+      </div>
       {session === undefined ? null : session && isAdmin(session.user.role) ? (
         <div className="glass-panel grid justify-items-start gap-4 p-6 sm:p-8">
           <p>{t("adminNote")}</p>

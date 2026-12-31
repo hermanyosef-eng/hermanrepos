@@ -44,7 +44,7 @@ function Content() {
       {fees.length > 0 && (
         <section className="glass-panel grid gap-3 p-5">
           <h2>{t("feeTitle")}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {fees.map((fee) => (
               <form
                 key={`${fee.currency}:${fee.amount}`}
@@ -97,7 +97,7 @@ function Content() {
                 <ul className="grid gap-3 md:w-72">
                   {row.certificates.map((c) => (
                     <li key={c.id} className="grid gap-2 text-sm">
-                      <KycPhoto path={`/talent-certificates/${c.id}/file`} label={`${c.title} · ${c.issuer}`} />
+                      {c.has_file ? <KycPhoto path={`/talent-certificates/${c.id}/file`} label={`${c.title} · ${c.issuer}`} /> : <p dir="auto" className="font-semibold">{c.title} · {c.issuer}</p>}
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="badge-info">{t(`certificate-${c.status}`)}</span>
                         {c.status === "PENDING" && (
@@ -138,6 +138,7 @@ function Content() {
           ))}
         </ul>
       )}
+      <Reviews />
       {asking && (
         <Modal title={asking.title} onClose={() => setAsking(null)}>
           <form
@@ -156,5 +157,73 @@ function Content() {
         </Modal>
       )}
     </div>
+  );
+}
+
+interface Review {
+  id: string;
+  talent_name: string;
+  talent_slug: string;
+  customer: string;
+  rating: number;
+  comment: string;
+  hidden: boolean;
+  hidden_reason: string;
+}
+
+/** Moderasi ulasan: yang disembunyikan tidak tampil di profil dan poinnya tidak dihitung. */
+function Reviews() {
+  const t = useTranslations("talent");
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [asking, setAsking] = useState<Review | null>(null);
+  const load = useCallback(async () => setReviews(await api<Review[]>("/admin/talents/reviews")), []);
+  const { error, run } = useAdminActions(load);
+  const moderate = (review: Review, status: "HIDDEN" | "VISIBLE", reason = "") => void run(() => api(`/admin/talents/reviews/${review.id}/status`, { method: "PATCH", body: { status, reason } }));
+
+  return (
+    <section className="grid gap-3">
+      <h2>{t("moderateReviews")}</h2>
+      <FormError error={error} />
+      {reviews.length === 0 && <p className="glass-panel p-5">{t("noReviews")}</p>}
+      {reviews.length > 0 && (
+        <ul className="glass-panel divide-y divide-zinc-900/10 px-5 dark:divide-white/10">
+          {reviews.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center gap-3 py-4">
+              <div className="grid min-w-0 flex-1 gap-1">
+                <p dir="auto" className="font-semibold wrap-anywhere">
+                  {r.talent_name} · {r.customer} · {r.rating}/5
+                </p>
+                <p dir="auto" className="text-sm wrap-anywhere">{r.comment}</p>
+                {r.hidden && (
+                  <p dir="auto" className="text-sm wrap-anywhere">
+                    <span className="badge-info">{t("reviewHidden")}</span> {r.hidden_reason}
+                  </p>
+                )}
+              </div>
+              <button type="button" className="btn-quiet min-h-11" onClick={() => (r.hidden ? moderate(r, "VISIBLE") : setAsking(r))}>
+                {t(r.hidden ? "showReview" : "hide")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {asking && (
+        <Modal title={`${t("hide")}: ${asking.customer}`} onClose={() => setAsking(null)}>
+          <form
+            className="grid gap-3"
+            action={(form) => {
+              moderate(asking, "HIDDEN", String(form.get("reason")));
+              setAsking(null);
+            }}
+          >
+            <label className="field">
+              {t("reason")}
+              <textarea name="reason" required maxLength={500} rows={3} className="glass-input" />
+            </label>
+            <button className="btn min-h-11">{t("hide")}</button>
+          </form>
+        </Modal>
+      )}
+    </section>
   );
 }

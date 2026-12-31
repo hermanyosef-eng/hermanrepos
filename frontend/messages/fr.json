@@ -194,7 +194,10 @@
     "talentReviewed": "You have a new review",
     "certificateApproved": "Certification approved",
     "certificateRejected": "Certification rejected",
-    "talentWaiting": "A talent is waiting for approval"
+    "talentWaiting": "A talent is waiting for approval",
+    "reviewHiddenNotice": "An admin hid your review",
+    "badgeEnding": "Your Verified badge is ending soon",
+    "badgeEnded": "Your Verified badge has ended"
   },
   "categories": {
     "label": "Catégories",
@@ -545,7 +548,10 @@
     "history": "Tes tickets",
     "guest": "Invité",
     "registered": "Inscrit",
-    "guestReplyNote": "Ta réponse est envoyée à l’e-mail de l’invité."
+    "guestReplyNote": "Ta réponse est envoyée à l’e-mail de l’invité.",
+    "talentTitle": "Services et talents",
+    "talentNote": "Pour un problème de mission, de badge ou d’avis, choisissez la catégorie Services et talents dans votre ticket.",
+    "category-talent": "Services et talents"
   },
   "upload": {
     "waiting": "En attente",
@@ -1516,7 +1522,8 @@
     "imageHint": "JPG, PNG ou WebP, 10 Mo maximum",
     "removeImage": "Retirer l’image",
     "deleteTitle": "Supprimer cette question ?",
-    "deleteNote": "« {title} » ne pourra pas être restaurée. Pour la masquer un temps, désactive-la."
+    "deleteNote": "« {title} » ne pourra pas être restaurée. Pour la masquer un temps, désactive-la.",
+    "category-talent": "Services et talents"
   },
   "price": {
     "method-balance": "Solde",
@@ -2354,6 +2361,9 @@
     "certificate-PENDING": "Waiting for review",
     "certificate-APPROVED": "Approved",
     "certificate-REJECTED": "Rejected",
-    "approve": "Approve"
+    "approve": "Approve",
+    "moderateReviews": "Customer reviews",
+    "reviewHidden": "Hidden",
+    "showReview": "Show again"
   }
 }

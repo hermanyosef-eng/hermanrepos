@@ -15,6 +15,7 @@ import (
 	"uuid"
 
 	"lockinspace/auth-service/internal/config"
+	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
 	"lockinspace/auth-service/internal/storage"
@@ -50,6 +51,9 @@ type TalentStore interface {
 	RemoveCertificate(ctx context.Context, profileID, id string) (string, error)
 	CertificateFile(ctx context.Context, id string) (string, string, error)
 	DecideCertificate(ctx context.Context, id, adminID string, from []string, to, reason string) (string, string, error)
+	AllReviews(ctx context.Context) ([]models.ReviewRow, error)
+	HideReview(ctx context.Context, jobID, adminID string, hidden bool, reason string) (string, error)
+	DueReminders(ctx context.Context) ([]models.Reminder, error)
 }
 
 // TalentInbox adalah bagian chat dan notifikasi yang dipakai talent. Implementasinya repository.Inbox.
@@ -81,6 +85,7 @@ type Talent struct {
 	inbox    TalentInbox
 	files    storage.Provider
 	private  storage.Provider // file sertifikat
+	bus      Publisher        // email pengingat
 	mediaURL string
 	region   config.Region
 	now      func() time.Time
@@ -685,4 +690,72 @@ func (s *Talent) DecideCertificate(ctx context.Context, adminID, id, status, rea
 	}
 	s.notify(ctx, owner, message, title, talentLink)
 	return nil
+}
+
+func (s *Talent) AllReviews(ctx context.Context) ([]models.ReviewRow, error) {
+	return s.store.AllReviews(ctx)
+}
+
+// ModerateReview menyembunyikan ulasan (dengan alasan) atau menampilkannya lagi. Penulisnya dikabari saat disembunyikan.
+func (s *Talent) ModerateReview(ctx context.Context, adminID, jobID, status, reason string) error {
+	reason = strings.TrimSpace(reason)
+	switch {
+	case status != "HIDDEN" && status != "VISIBLE":
+		return InvalidError{"Status harus HIDDEN atau VISIBLE"}
+	case status == "VISIBLE":
+		reason = ""
+	case reason == "" || len(reason) > 500:
+		return InvalidError{"Alasan wajib diisi, maksimal 500 karakter"}
+	}
+	author, err := s.store.HideReview(ctx, jobID, adminID, status == "HIDDEN", reason)
+	if err != nil {
+		return err
+	}
+	if status == "HIDDEN" {
+		s.notify(ctx, author, "Ulasanmu disembunyikan admin", shorten(reason), customerJobs)
+	}
+	return nil
+}
+
+// UseBus memasang pengirim email untuk pengingat.
+func (s *Talent) UseBus(bus Publisher) { s.bus = bus }
+
+// Remind mengabari talent yang badge verified-nya akan atau sudah habis, lewat notifikasi dan email.
+func (s *Talent) Remind(ctx context.Context) error {
+	due, err := s.store.DueReminders(ctx)
+	if err != nil {
+		return err
+	}
+	for _, r := range due {
+		title := "Badge verified akan habis"
+		if r.Stage == 3 {
+			title = "Badge verified sudah habis"
+		}
+		date := r.Until.Format("02-01-2006")
+		s.notify(ctx, r.UserID, title, date, talentLink)
+		if s.bus == nil {
+			continue
+		}
+		if err := s.bus.Publish(ctx, events.NotificationSend, events.Notification{UserID: r.UserID, Subject: title,
+			Body: "Masa badge verified talent kamu sampai " + date + ".\n\nPerpanjang dari Dashboard talent di LockinSpace, dibayar dari saldo."}); err != nil {
+			slog.Error("email pengingat badge gagal dikirim", "user_id", r.UserID, "err", err)
+		}
+	}
+	return nil
+}
+
+// RunReminders memeriksa pengingat sekarang lalu berkala sampai ctx selesai.
+func (s *Talent) RunReminders(ctx context.Context, every time.Duration) {
+	tick := time.NewTicker(every)
+	defer tick.Stop()
+	for {
+		if err := s.Remind(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("pengingat badge verified gagal", "err", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
 }

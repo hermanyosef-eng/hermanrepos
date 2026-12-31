@@ -85,7 +85,7 @@ const (
 
 var (
 	TicketStatuses   = []string{TicketOpen, TicketInProgress, TicketResolved, TicketClosed}
-	TicketCategories = []string{"booking", "payment", "refund", "account", "other"}
+	TicketCategories = []string{"booking", "payment", "refund", "account", "talent", "other"}
 )
 
 // RoleGuest menandai pengirim tiket tanpa akun. Bukan role akun, jadi tidak ada di users.role.

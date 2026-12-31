@@ -10,7 +10,7 @@ import (
 const DefaultFAQCategory = "General"
 
 // FAQCategories juga tertulis di frontend/src/lib/faqs.ts, yang menerjemahkan labelnya.
-var FAQCategories = []string{"Booking", "Payment", "Cancellation & Refund", "Space Owner", "Account & KYC", DefaultFAQCategory}
+var FAQCategories = []string{"Booking", "Payment", "Cancellation & Refund", "Space Owner", "Account & KYC", "Talent", DefaultFAQCategory}
 
 // PublicFAQ adalah bagian pertanyaan yang dikirim ke pengunjung.
 type PublicFAQ struct {

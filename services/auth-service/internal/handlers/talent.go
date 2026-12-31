@@ -54,6 +54,8 @@ func TalentRoutes(r *gin.Engine, talent *services.Talent, jwtSecret string, gate
 	v1.GET("/talent-certificates/:id/file", middleware.Auth(jwtSecret), pathID, h.certificateFile)
 	v1.PATCH("/admin/talents/certificates/:certificate/status", admin, h.decideCertificate)
 	v1.GET("/admin/talents", admin, h.adminList)
+	v1.GET("/admin/talents/reviews", admin, h.adminReviews)
+	v1.PATCH("/admin/talents/reviews/:review/status", admin, h.moderateReview)
 	v1.GET("/admin/talents/fees", admin, h.fees)
 	v1.PUT("/admin/talents/fees", admin, h.setFee)
 	v1.PATCH("/admin/talents/:id/status", admin, pathID, h.moderate)
@@ -323,5 +325,21 @@ func (h *talentHandler) decideCertificate(c *gin.Context) {
 	var in statusInput
 	if bindInbox(c, &in) {
 		replyTalent(c, http.StatusOK, "Keputusan disimpan", nil, h.talent.DecideCertificate(c, middleware.UserID(c), c.Param("certificate"), in.Status, in.Reason))
+	}
+}
+
+func (h *talentHandler) adminReviews(c *gin.Context) {
+	out, err := h.talent.AllReviews(c)
+	replyTalent(c, http.StatusOK, "OK", out, err)
+}
+
+func (h *talentHandler) moderateReview(c *gin.Context) {
+	if !uuidRe.MatchString(c.Param("review")) {
+		replyTalent(c, 0, "", nil, repository.ErrNotFound)
+		return
+	}
+	var in statusInput
+	if bindInbox(c, &in) {
+		replyTalent(c, http.StatusOK, "Ulasan diperbarui", nil, h.talent.ModerateReview(c, middleware.UserID(c), c.Param("review"), in.Status, in.Reason))
 	}
 }

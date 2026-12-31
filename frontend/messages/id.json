@@ -201,7 +201,10 @@
     "talentReviewed": "Ada ulasan baru",
     "certificateApproved": "Sertifikasi disetujui",
     "certificateRejected": "Sertifikasi ditolak",
-    "talentWaiting": "Talent menunggu persetujuan"
+    "talentWaiting": "Talent menunggu persetujuan",
+    "reviewHiddenNotice": "Ulasanmu disembunyikan admin",
+    "badgeEnding": "Badge Verified akan habis",
+    "badgeEnded": "Badge Verified sudah habis"
   },
   "categories": {
     "label": "Kategori",
@@ -574,7 +577,10 @@
     "history": "Riwayat tiketmu",
     "guest": "Guest",
     "registered": "Registered",
-    "guestReplyNote": "Balasanmu dikirim ke email guest."
+    "guestReplyNote": "Balasanmu dikirim ke email guest.",
+    "talentTitle": "Jasa & talent",
+    "talentNote": "Untuk masalah job, badge, atau ulasan, pilih kategori Jasa & talent saat mengirim tiket.",
+    "category-talent": "Jasa & talent"
   },
   "upload": {
     "waiting": "Menunggu",
@@ -1604,7 +1610,8 @@
     "imageHint": "JPG, PNG, atau WebP, maksimal 10 MB",
     "removeImage": "Hapus gambar",
     "deleteTitle": "Hapus pertanyaan ini?",
-    "deleteNote": "“{title}” tidak bisa dikembalikan. Kalau hanya mau disembunyikan, nonaktifkan saja."
+    "deleteNote": "“{title}” tidak bisa dikembalikan. Kalau hanya mau disembunyikan, nonaktifkan saja.",
+    "category-talent": "Jasa & talent"
   },
   "price": {
     "method-balance": "Saldo",
@@ -2509,6 +2516,9 @@
     "certificate-PENDING": "Menunggu admin",
     "certificate-APPROVED": "Disetujui",
     "certificate-REJECTED": "Ditolak",
-    "approve": "Setujui"
+    "approve": "Setujui",
+    "moderateReviews": "Ulasan customer",
+    "reviewHidden": "Disembunyikan",
+    "showReview": "Tampilkan lagi"
   }
 }

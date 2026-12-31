@@ -113,7 +113,7 @@ func run() error {
 	inbox.UseTalentGate(talents)
 	// Contoh talent untuk development, mengikuti SEED_DEMO_DATA.
 	if cfg.SeedDemo && cfg.Env != "production" {
-		if err := talents.SeedDemo(ctx); err != nil {
+		if err := talents.SeedDemo(ctx, strings.ToLower(os.Getenv("CUSTOMER_USERNAME"))); err != nil {
 			return err
 		}
 	}
@@ -134,6 +134,8 @@ func run() error {
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
 	talentService := services.NewTalent(talents, users, repository.NewInbox(pool), media, cfg.PublicAPIURL, cfg.Region)
 	talentService.UseCertificateFiles(kycFiles)
+	talentService.UseBus(bus)
+	go talentService.RunReminders(ctx, time.Hour)
 	handlers.TalentRoutes(r, talentService, cfg.JWTSecret, auth.AdminGate)
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)

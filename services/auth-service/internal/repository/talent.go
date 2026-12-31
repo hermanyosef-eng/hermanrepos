@@ -74,7 +74,7 @@ func (r *Talent) Detail(ctx context.Context, p models.TalentProfile) (d models.T
 	if d.Comments, err = r.reviews(ctx, p.ID); err != nil {
 		return d, err
 	}
-	rows, err = r.pool.Query(ctx, `SELECT id::text, title, issuer, status, rejection_reason FROM talent_certificates WHERE profile_id = $1 ORDER BY created_at, id`, p.ID)
+	rows, err = r.pool.Query(ctx, `SELECT id::text, title, issuer, status, rejection_reason, file_name <> '' FROM talent_certificates WHERE profile_id = $1 ORDER BY created_at, id`, p.ID)
 	if err != nil {
 		return d, err
 	}
@@ -328,7 +328,7 @@ func (r *Talent) BuyVerified(ctx context.Context, userID, currency string, amoun
 			return err
 		}
 		// Perpanjangan dini tidak menghanguskan sisa masa yang sudah dibayar.
-		_, err = tx.Exec(ctx, `UPDATE talent_profiles SET verified_until = greatest(coalesce(verified_until, now()), now()) + interval '1 year' WHERE user_id = $1`, userID)
+		_, err = tx.Exec(ctx, `UPDATE talent_profiles SET verified_until = greatest(coalesce(verified_until, now()), now()) + interval '1 year', verified_reminder = 0 WHERE user_id = $1`, userID)
 		return err
 	})
 }
@@ -336,7 +336,7 @@ func (r *Talent) BuyVerified(ctx context.Context, userID, currency string, amoun
 // reviews mengembalikan 50 ulasan terbaru. Nama pengulas disingkat seperti di bagian lain aplikasi.
 func (r *Talent) reviews(ctx context.Context, profileID string) ([]models.TalentReview, error) {
 	rows, err := r.pool.Query(ctx, `SELECT u.full_name, u.display_name, u.role, v.rating, v.comment, v.updated_at
-		FROM talent_reviews v JOIN users u ON u.id = v.customer_id WHERE v.profile_id = $1 ORDER BY v.updated_at DESC LIMIT 50`, profileID)
+		FROM talent_reviews v JOIN users u ON u.id = v.customer_id WHERE v.profile_id = $1 AND NOT v.hidden ORDER BY v.updated_at DESC LIMIT 50`, profileID)
 	if err != nil {
 		return nil, err
 	}
@@ -384,4 +384,39 @@ func (r *Talent) DecideCertificate(ctx context.Context, id, adminID string, from
 		err = ErrState
 	}
 	return ownerID, title, err
+}
+
+// AllReviews: 200 ulasan terbaru dari semua talent, untuk moderasi.
+func (r *Talent) AllReviews(ctx context.Context) ([]models.ReviewRow, error) {
+	rows, err := r.pool.Query(ctx, `SELECT v.job_id::text, p.name, p.slug, u.full_name, v.rating, v.comment, v.hidden, v.hidden_reason, v.updated_at
+		FROM talent_reviews v JOIN talent_profiles p ON p.id = v.profile_id JOIN users u ON u.id = v.customer_id ORDER BY v.updated_at DESC LIMIT 200`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.ReviewRow])
+}
+
+// HideReview menyembunyikan atau menampilkan lagi satu ulasan, dan mengembalikan akun penulisnya.
+func (r *Talent) HideReview(ctx context.Context, jobID, adminID string, hidden bool, reason string) (author string, err error) {
+	err = r.pool.QueryRow(ctx, `UPDATE talent_reviews SET hidden = $3, hidden_reason = $4, hidden_by = $2 WHERE job_id = $1 AND hidden <> $3
+		RETURNING customer_id::text`, jobID, adminID, hidden, reason).Scan(&author)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrState
+	}
+	return author, err
+}
+
+// DueReminders menandai sekaligus mengambil pengingat yang belum dikirim, jadi tidak terkirim dua kali.
+func (r *Talent) DueReminders(ctx context.Context) ([]models.Reminder, error) {
+	rows, err := r.pool.Query(ctx, `WITH due AS (
+			SELECT id, CASE WHEN verified_until <= now() THEN 3 WHEN verified_until <= now() + interval '7 days' THEN 2
+			           WHEN verified_until <= now() + interval '30 days' THEN 1 ELSE 0 END AS stage
+			FROM talent_profiles WHERE verified_until IS NOT NULL
+		)
+		UPDATE talent_profiles p SET verified_reminder = due.stage FROM due WHERE p.id = due.id AND due.stage > p.verified_reminder
+		RETURNING p.user_id::text, p.verified_until, due.stage`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Reminder])
 }
