@@ -2,10 +2,12 @@
 
 import { useState, type ComponentProps } from "react";
 import { useTranslations } from "next-intl";
+import { AccessNoteModal } from "@/components/AccessNoteModal";
 import { CancelRequestModal } from "@/components/CancelRequestModal";
 import { CancelResponse } from "@/components/CancelResponse";
 import { Pager } from "@/components/Pager";
 import { Success } from "@/components/Success";
+import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { CANCELLATION_BADGE } from "@/lib/status";
 import type { CancellationDetail, Transaction } from "@/lib/types";
@@ -22,9 +24,11 @@ export function BookingsTab({ transactions, cancellations, onChanged, pager }: P
   const common = useTranslations("common");
   const cancellation = useTranslations("cancellation");
   const mine = useTranslations("bookings");
+  const access = useTranslations("access");
   const f = useFormat();
   const [done, setDone] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<Transaction | null>(null);
+  const [noting, setNoting] = useState<Transaction | null>(null);
   const row = "flex flex-wrap items-start justify-between gap-3 border-t border-zinc-900/10 py-4 dark:border-white/10";
   const bookings = transactions.filter((b) => b.payout_status !== "REFUNDED" && b.cancel_penalty_amount === 0);
 
@@ -81,15 +85,32 @@ export function BookingsTab({ transactions, cancellations, onChanged, pager }: P
               ) : b.cancellation_status?.startsWith("PENDING") ? (
                 <p className="badge-warning">{t("cancelProcessing")}</p>
               ) : (
-                <button type="button" className="btn-quiet" aria-label={cancellation("requestAria", { space: `${b.space_title}, ${b.customer_name}` })} onClick={() => setCancelling(b)}>
-                  {cancellation("request")}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="btn-quiet" onClick={() => setNoting(b)}>
+                    {access("title")}
+                  </button>
+                  <button type="button" className="btn-quiet" aria-label={cancellation("requestAria", { space: `${b.space_title}, ${b.customer_name}` })} onClick={() => setCancelling(b)}>
+                    {cancellation("request")}
+                  </button>
+                </div>
               )}
             </li>
           ))}
         </ul>
         {pager && <Pager {...pager} />}
       </section>
+      {noting && (
+        <AccessNoteModal
+          title={`${access("title")}: ${noting.space_title}`}
+          load={async () => (await api<{ note: string }>(`/owner/bookings/${noting.booking_id}/access-note`)).note}
+          save={(note) => api(`/owner/bookings/${noting.booking_id}/access-note`, { method: "PUT", body: { note } })}
+          onClose={() => setNoting(null)}
+          onSaved={(message) => {
+            setNoting(null);
+            setDone(message);
+          }}
+        />
+      )}
       {cancelling && (
         <CancelRequestModal
           bookingId={cancelling.booking_id}

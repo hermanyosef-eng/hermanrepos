@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useCallback, useEffect, useState, type ComponentProps, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { AccessNoteModal } from "@/components/AccessNoteModal";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { RoomStatusNotice } from "@/components/RoomStatusNotice";
@@ -35,6 +36,7 @@ export function RoomManager({ id }: { id: string }) {
   const [error, setError] = useState<ApiError | null>(null);
   const [editing, setEditing] = useState<Room | "new" | null>(null);
   const [closing, setClosing] = useState<Room | null>(null);
+  const [noting, setNoting] = useState<Room | null>(null);
   const { categories, error: categoriesError } = useCategories();
 
   const load = useCallback(async () => {
@@ -57,6 +59,7 @@ export function RoomManager({ id }: { id: string }) {
     toast(message);
     setEditing(null);
     setClosing(null);
+    setNoting(null);
     void load();
   };
   const space = data?.space;
@@ -80,13 +83,23 @@ export function RoomManager({ id }: { id: string }) {
           </div>
           <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
             {data.rooms.map((r) => (
-              <RoomCard key={r.id} room={r} space={space} onEdit={() => setEditing(r)} onStatus={() => setClosing(r)} onSaved={saved} />
+              <RoomCard key={r.id} room={r} space={space} onEdit={() => setEditing(r)} onStatus={() => setClosing(r)} onNote={() => setNoting(r)} onSaved={saved} />
             ))}
           </ul>
           {closing && (
             <Modal title={`${t("roomStatus.status")}: ${closing.name}`} onClose={() => saved(t("roomStatus.saved", { name: closing.name }))}>
               <RoomStatusForm room={closing} space={space} onSaved={saved} />
             </Modal>
+          )}
+          {noting && (
+            <AccessNoteModal
+              title={`${t("access.title")}: ${noting.name}`}
+              hint={t("access.default")}
+              load={async () => (await api<{ room_id: string; note: string }[]>(`/owner/access-notes?space_id=${space.id}`)).find((n) => n.room_id === noting.id)?.note ?? ""}
+              save={(note) => api("/owner/access-notes", { method: "PUT", body: { space_id: space.id, room_id: noting.id, note } })}
+              onClose={() => setNoting(null)}
+              onSaved={saved}
+            />
           )}
           <Blackouts space={space} rooms={data.rooms.filter((r) => r.is_active)} />
           {editing && categories && (
@@ -105,10 +118,11 @@ interface CardProps {
   space: Space;
   onEdit: () => void;
   onStatus: () => void;
+  onNote: () => void;
   onSaved: (message: string) => void;
 }
 
-function RoomCard({ room: r, space, onEdit, onStatus, onSaved }: CardProps) {
+function RoomCard({ room: r, space, onEdit, onStatus, onNote, onSaved }: CardProps) {
   const t = useTranslations();
   const f = useFormat();
   const categoryName = useCategoryName();
@@ -148,6 +162,9 @@ function RoomCard({ room: r, space, onEdit, onStatus, onSaved }: CardProps) {
         </button>
         <button type="button" className="btn-quiet" onClick={onStatus}>
           {t("roomStatus.status")}
+        </button>
+        <button type="button" className="btn-quiet" onClick={onNote}>
+          {t("access.title")}
         </button>
         <CalendarSync room={r} />
       </div>

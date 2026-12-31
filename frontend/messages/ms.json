@@ -1362,7 +1362,8 @@
     "roomStatusUnknown": "Status bilik tidak dikenali",
     "roomStatusNote": "Sebab maks. 300 aksara, tanpa maklumat hubungan",
     "roomStatusDate": "Format tarikh tidak sah",
-    "roomStatusRange": "Tarikh tamat sebelum tarikh mula"
+    "roomStatusRange": "Tarikh tamat sebelum tarikh mula",
+    "accessNoteLong": "Nota akses maks. 500 aksara"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2599,5 +2600,12 @@
     "saved": "Status {name} disimpan",
     "affected": "{count} tempahan berbayar dalam tempoh ini. Hubungi penyewa atau batalkan di tab tempahan.",
     "done": "Faham"
+  },
+  "access": {
+    "title": "Nota akses",
+    "hint": "Kod pintu atau arahan masuk. Hanya penyewa yang sudah membayar boleh melihat.",
+    "default": "Terpakai untuk semua tempahan bilik ini.",
+    "save": "Simpan",
+    "saved": "Nota akses disimpan"
   }
 }

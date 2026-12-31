@@ -466,3 +466,5 @@ func TestSignature(t *testing.T) {
 
 func (m *storeMock) VoidedCandidates(context.Context) ([]string, error) { return nil, nil }
 func (m *storeMock) MarkBalanceVoided(context.Context, string) error    { return nil }
+
+func (s *storeMock) AccessNotes(context.Context, []string) (map[string]string, error) { return nil, nil }

@@ -122,6 +122,12 @@ export function BookingCard({ booking: b, onReschedule, onCheckin, onReview, onC
           </div>
         )
       )}
+      {b.access_note && (
+        <div className="relative z-10 rounded-2xl bg-emerald-500/15 p-4">
+          <p className="text-sm font-semibold">{t("access.title")}</p>
+          <p dir="auto" className="wrap-anywhere whitespace-pre-line">{b.access_note}</p>
+        </div>
+      )}
       {b.status === "PENDING_PAYMENT" && (
         <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
           {payable ? t.rich("bookings.payUntil", { time: () => <bdi>{f.shortTime(b.payable_until!)}</bdi> }) : t("bookings.payExpired")}

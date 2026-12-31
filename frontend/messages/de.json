@@ -1278,7 +1278,8 @@
     "roomStatusUnknown": "Unbekannter Raumstatus",
     "roomStatusNote": "Grund max. 300 Zeichen, ohne Kontakte",
     "roomStatusDate": "Ungültiges Datumsformat",
-    "roomStatusRange": "Enddatum liegt vor dem Start"
+    "roomStatusRange": "Enddatum liegt vor dem Start",
+    "accessNoteLong": "Zugangshinweis max. 500 Zeichen"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2444,5 +2445,12 @@
     "saved": "Status von {name} gespeichert",
     "affected": "{count} bezahlte Buchungen in diesem Zeitraum. Kontaktiere die Mieter oder storniere im Buchungs-Tab.",
     "done": "Verstanden"
+  },
+  "access": {
+    "title": "Zugangshinweis",
+    "hint": "Türcode oder Zutrittshinweise. Nur für zahlende Mieter sichtbar.",
+    "default": "Gilt für alle Buchungen dieses Raums.",
+    "save": "Speichern",
+    "saved": "Zugangshinweis gespeichert"
   }
 }

@@ -329,7 +329,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
     - Owner bisa menempel alamat iCal kalendernya per ruangan, dan jadwal sibuknya memblokir slot di LockinSpace.
     - Struktur data siap untuk sync Google 2 arah di tahap berikutnya.
 
-- [ ] **[UPS-08] Kode Pintu di Bukti Booking**
+- [x] **[UPS-08] Kode Pintu di Bukti Booking**
   - **Role:** Space Owner, Customer | **Area:** `/owner/spaces`, `/my-bookings`, `space-service`, `booking-service`
   - **Selesai jika:**
     - Owner mengatur kunci pintunya sendiri (TTLock, Tuya, dll.) dan menulis kode/petunjuk sebagai catatan akses, tanpa integrasi API.

@@ -338,11 +338,12 @@ func (s *Bookings) mine(ctx context.Context, renterID string, list []models.Book
 		slog.Warn("data ulasan tidak bisa dimuat", "err", err)
 	}
 	contacts := s.hostContacts(ctx, list, info)
+	notes := s.accessNotes(ctx, list)
 	now := time.Now()
 	out := make([]models.MyBooking, len(list))
 	for i, b := range list {
 		sp := info[b.SpaceID]
-		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceServing: sp.IsServing, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID]}
+		out[i] = models.MyBooking{Booking: b, SpaceAvailable: sp.IsAvailable, SpaceServing: sp.IsServing, SpaceAddress: sp.Address, Cancellation: cancellations[b.ID], HostContact: contacts[b.ID], AccessNote: notes[b.ID]}
 		out[i].CanReview = b.Status == models.StatusCompleted && reviewed != nil && !reviewed[b.ID]
 		s.addActions(&out[i], now)
 		out[i].PayableUntil = s.payableUntil(b, now)

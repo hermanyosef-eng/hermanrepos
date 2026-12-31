@@ -264,3 +264,5 @@ func TestKalender(t *testing.T) {
 	assert.Equal(t, 1, strings.Count(body, "BEGIN:VEVENT"), "booking yang batal tidak ikut")
 	assert.NotContains(t, body, "Sari", "nama customer tidak ada di feed")
 }
+
+func (s *store) AccessNotes(context.Context, []string) (map[string]string, error) { return nil, nil }

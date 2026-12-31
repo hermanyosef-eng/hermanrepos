@@ -433,6 +433,8 @@ export interface Settlement {
 }
 
 export interface MyBooking extends Booking, BookingPolicy {
+  /** Kode pintu dan petunjuk masuk; kosong kalau tidak ada atau belum boleh dilihat. */
+  access_note?: string;
   room_id: string;
   space_address: string;
   can_reschedule: boolean;

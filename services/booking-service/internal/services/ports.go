@@ -9,6 +9,11 @@ import (
 
 // Store adalah penyimpanan booking. Implementasinya repository.Bookings; unit test memakai mock.
 type Store interface {
+	AccessNotes(ctx context.Context, bookingIDs []string) (map[string]string, error)
+	RoomAccessNotes(ctx context.Context, spaceID string) ([]models.RoomAccessNote, error)
+	SetRoomAccessNote(ctx context.Context, spaceID, roomID, note string) error
+	SetBookingAccessNote(ctx context.Context, ownerID, bookingID, note string) (renterID, title string, err error)
+	BookingAccessNote(ctx context.Context, ownerID, bookingID string) (string, error)
 	Complainable(ctx context.Context, bookingID, renterID string) (int64, error)
 	CreateComplaint(ctx context.Context, c models.Complaint) (string, error)
 	Complaints(ctx context.Context, userID string) ([]models.Complaint, error)
