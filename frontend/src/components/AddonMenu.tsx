@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { AddonImage } from "@/components/AddonImage";
 import { useFormat } from "@/lib/format";
 import type { useBooking } from "@/lib/useBooking";
 
@@ -21,10 +22,7 @@ export function AddonMenu({ booking }: { booking: ReturnType<typeof useBooking> 
           const max = a.pricing_unit === "per_booking" ? 1 : 99;
           return (
             <li key={a.id} className="flex flex-wrap items-center gap-3">
-              {a.image_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.image_url} alt="" className="size-14 rounded-2xl object-cover" />
-              )}
+              <AddonImage url={a.image_url} category={a.category} className="size-14" />
               <div className="min-w-40 flex-1">
                 <p dir="auto" className="wrap-anywhere font-semibold">{a.name}</p>
                 {a.description && <p dir="auto" className="wrap-anywhere text-sm text-zinc-600 dark:text-zinc-300">{a.description}</p>}

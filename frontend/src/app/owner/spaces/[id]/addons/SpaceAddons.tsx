@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { AddonImage } from "@/components/AddonImage";
 import { FormError } from "@/components/FormError";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
@@ -78,6 +79,7 @@ export function SpaceAddons({ id }: { id: string }) {
                         })
                       }
                     />
+                    <AddonImage url={a.image_url} category={a.category} className="size-14" />
                     <span className="wrap-anywhere">
                       <strong dir="auto">{a.name}</strong>
                       <span className="block text-sm">
