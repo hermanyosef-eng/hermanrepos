@@ -31,7 +31,8 @@ type NotificationList struct {
 // Conversation adalah thread antara satu customer dan pemilik satu space.
 type Conversation struct {
 	ID         string `json:"id"`
-	SpaceID    string `json:"space_id"`
+	Kind       string `json:"kind"`     // space atau talent
+	SpaceID    string `json:"space_id"` // kosong untuk chat talent
 	SpaceTitle string `json:"space_title"`
 	SpaceSlug  string `json:"space_slug"`
 	CustomerID string `json:"customer_id"`

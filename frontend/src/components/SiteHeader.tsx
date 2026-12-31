@@ -33,6 +33,10 @@ export function SiteHeader() {
           <Compass className="size-6 sm:hidden" strokeWidth={1.5} aria-hidden />
           <span className="max-sm:hidden">{t("meta.explore")}</span>
         </Link>
+        {/* Di layar sempit talent dicapai lewat sub-tab Jelajah. */}
+        <Link href="/talent" className={`hidden lg:inline-flex ${link}`}>
+          {t("meta.talent")}
+        </Link>
         <Link href="/events" className={`hidden md:inline-flex ${link}`}>
           {t("meta.events")}
         </Link>

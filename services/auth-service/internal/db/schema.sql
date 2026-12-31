@@ -549,7 +549,7 @@ CREATE OR REPLACE TRIGGER user_bank_accounts_history AFTER INSERT OR UPDATE OR D
 -- Dompet (PAY-02, PAY-04). Semua perubahan saldo tercatat di balance_transactions.
 ALTER TABLE balance_transactions DROP CONSTRAINT IF EXISTS balance_transactions_type_check;
 ALTER TABLE balance_transactions ADD CONSTRAINT balance_transactions_type_check
-    CHECK (type IN ('REFUND_CREDIT', 'BOOKING_DEBIT', 'TOPUP', 'WITHDRAWAL', 'WITHDRAWAL_RETURN'));
+    CHECK (type IN ('REFUND_CREDIT', 'BOOKING_DEBIT', 'TOPUP', 'WITHDRAWAL', 'WITHDRAWAL_RETURN', 'TALENT_VERIFICATION'));
 -- Satu booking hanya bisa dibayar sekali dari saldo.
 CREATE UNIQUE INDEX IF NOT EXISTS balance_transactions_one_debit ON balance_transactions (booking_id) WHERE type = 'BOOKING_DEBIT';
 -- Booking yang pembayaran saldonya sudah dibatalkan: pemotongan yang terlambat datang ditolak.
@@ -624,3 +624,121 @@ INSERT INTO banks (code, name, country) VALUES
     ('SG_CIMB', 'CIMB Singapore', 'SG'), ('SG_CITI', 'Citibank Singapore', 'SG'), ('SG_DBS', 'DBS / POSB', 'SG'), ('SG_HSBC', 'HSBC Singapore', 'SG'),
     ('SG_MAYBANK', 'Maybank Singapore', 'SG'), ('SG_OCBC', 'OCBC Bank', 'SG'), ('SG_SC', 'Standard Chartered Singapore', 'SG'), ('SG_UOB', 'UOB', 'SG')
 ON CONFLICT (code) DO NOTHING;
+
+-- Jasa & Talent: profil, portofolio, paket harga tetap, dan permintaan job. Tanpa pembayaran di platform.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_talent boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS talent_profiles (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id          uuid         NOT NULL UNIQUE REFERENCES users (id),
+    slug             text         NOT NULL UNIQUE,
+    name             varchar(80)  NOT NULL,
+    headline         varchar(120) NOT NULL DEFAULT '',
+    bio              text         NOT NULL DEFAULT '',
+    photo_url        text         NOT NULL DEFAULT '',
+    categories       text[]       NOT NULL DEFAULT '{}',
+    cities           text[]       NOT NULL DEFAULT '{}',
+    availability     text         NOT NULL DEFAULT 'AVAILABLE' CHECK (availability IN ('AVAILABLE', 'FULL')),
+    status           text         NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'PENDING', 'PUBLISHED', 'REJECTED', 'HIDDEN')),
+    rejection_reason text         NOT NULL DEFAULT '',
+    created_at       timestamptz  NOT NULL DEFAULT now(),
+    updated_at       timestamptz  NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS talent_portfolio (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id uuid         NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    media_url  text         NOT NULL,
+    media_type text         NOT NULL CHECK (media_type IN ('IMAGE', 'LINK')),
+    caption    varchar(120) NOT NULL DEFAULT '',
+    created_at timestamptz  NOT NULL DEFAULT now()
+);
+-- Paket yang dihapus hanya dinonaktifkan, karena job lama masih merujuknya.
+CREATE TABLE IF NOT EXISTS talent_packages (
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id     uuid        NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    title          varchar(80) NOT NULL,
+    description    text        NOT NULL DEFAULT '',
+    price          bigint      NOT NULL CHECK (price > 0),
+    currency       char(3)     NOT NULL,
+    duration_hours int         NOT NULL CHECK (duration_hours BETWEEN 1 AND 72),
+    is_active      boolean     NOT NULL DEFAULT true,
+    created_at     timestamptz NOT NULL DEFAULT now()
+);
+-- title, price, currency, dan durasi disalin dari paket saat diajukan.
+CREATE TABLE IF NOT EXISTS talent_jobs (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id       uuid         NOT NULL REFERENCES talent_profiles (id),
+    package_id       uuid         NOT NULL REFERENCES talent_packages (id),
+    customer_id      uuid         NOT NULL REFERENCES users (id),
+    title            varchar(80)  NOT NULL,
+    price            bigint       NOT NULL,
+    currency         char(3)      NOT NULL,
+    duration_hours   int          NOT NULL,
+    job_date         date         NOT NULL,
+    location         varchar(200) NOT NULL DEFAULT '',
+    note             text         NOT NULL DEFAULT '',
+    status           text         NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED', 'CONFIRMED', 'COMPLETED', 'REJECTED', 'CANCELLED')),
+    rejection_reason text         NOT NULL DEFAULT '',
+    created_at       timestamptz  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS talent_jobs_customer_idx ON talent_jobs (customer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS talent_jobs_profile_idx ON talent_jobs (profile_id, created_at DESC);
+-- Satu permintaan terbuka per paket dan tanggal, supaya tombol yang ditekan dua kali tidak membuat dua job.
+CREATE UNIQUE INDEX IF NOT EXISTS talent_jobs_open_key ON talent_jobs (package_id, customer_id, job_date) WHERE status IN ('REQUESTED', 'CONFIRMED');
+
+-- Chat talent memakai tabel chat yang sama: tanpa space, owner_id adalah akun talent.
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'space' CHECK (kind IN ('space', 'talent'));
+ALTER TABLE conversations ALTER COLUMN space_id DROP NOT NULL;
+ALTER TABLE conversations DROP CONSTRAINT IF EXISTS conversations_space_check;
+ALTER TABLE conversations ADD CONSTRAINT conversations_space_check CHECK ((kind = 'space') = (space_id IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS conversations_talent_key ON conversations (customer_id, owner_id) WHERE kind = 'talent';
+
+-- Badge verified talent: opsional, berbayar, berlaku satu tahun. Terpisah dari KYC, dan profil tetap tayang tanpanya.
+ALTER TABLE talent_profiles ADD COLUMN IF NOT EXISTS verified_until timestamptz;
+-- Tarif per mata uang yang diubah admin. Yang belum diubah memakai nilai bawaan di kode.
+CREATE TABLE IF NOT EXISTS talent_fees (
+    currency   text        PRIMARY KEY,
+    amount     bigint      NOT NULL CHECK (amount > 0),
+    updated_by uuid        NOT NULL REFERENCES users (id),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Ulasan talent: satu per customer per talent, jadi poin selalu datang dari customer yang berbeda.
+CREATE TABLE IF NOT EXISTS talent_reviews (
+    profile_id  uuid        NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    customer_id uuid        NOT NULL REFERENCES users (id),
+    job_id      uuid        NOT NULL REFERENCES talent_jobs (id),
+    rating      int         NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment     text        NOT NULL DEFAULT '',
+    updated_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (profile_id, customer_id)
+);
+-- Sertifikasi keahlian: dikirim talent, diputuskan admin. Satu saja yang disetujui memberi badge Certified.
+-- file_name ada di penyimpanan privat: hanya pemilik dan admin yang bisa membukanya.
+CREATE TABLE IF NOT EXISTS talent_certificates (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    profile_id       uuid         NOT NULL REFERENCES talent_profiles (id) ON DELETE CASCADE,
+    title            varchar(120) NOT NULL,
+    issuer           varchar(120) NOT NULL,
+    file_name        text         NOT NULL,
+    status           text         NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    rejection_reason text         NOT NULL DEFAULT '',
+    reviewed_by      uuid REFERENCES users (id),
+    created_at       timestamptz  NOT NULL DEFAULT now()
+);
+-- Poin: bintang 5 = 10, 4 = 5, 3 = 0, 2 = -5, 1 = -10. Top talent adalah 20% talent tayang dengan poin tertinggi
+-- (yang seri di batas ikut), dan poinnya harus di atas nol.
+CREATE OR REPLACE VIEW talent_scores AS
+WITH score AS (
+    SELECT p.id AS profile_id,
+           COALESCE(sum(CASE r.rating WHEN 5 THEN 10 WHEN 4 THEN 5 WHEN 2 THEN -5 WHEN 1 THEN -10 ELSE 0 END), 0)::bigint AS points,
+           count(r.rating) AS reviews,
+           COALESCE(round(avg(r.rating), 1), 0)::float8 AS rating,
+           (p.status = 'PUBLISHED' AND u.is_active) AS listed,
+           EXISTS (SELECT 1 FROM talent_certificates c WHERE c.profile_id = p.id AND c.status = 'APPROVED') AS is_certified
+    FROM talent_profiles p JOIN users u ON u.id = p.user_id LEFT JOIN talent_reviews r ON r.profile_id = p.id
+    GROUP BY p.id, u.is_active
+)
+SELECT profile_id, points, reviews, rating,
+       listed AND points > 0 AND rank() OVER (PARTITION BY listed ORDER BY points DESC) <= ceil(count(*) OVER (PARTITION BY listed) * 0.2) AS is_top,
+       is_certified
+FROM score;

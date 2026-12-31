@@ -1,5 +1,17 @@
 # Fase 3: Jasa & Talent (`/talent`) dengan model Freelance Job
 
+**Status: selesai** (31 Des 2026).
+
+## Yang berjalan sekarang
+- Keputusan T1–T5 dipakai seperti usulan. Lokasi job diisi teks; `booking_id` tidak disimpan.
+- **Verified** (biru): opsional, dibeli dari saldo dengan PIN, berlaku 1 tahun, bisa diperpanjang 30 hari sebelum habis. Admin mengatur tarif di `/admin/talents` (Rp50.000–100.000). Terpisah dari KYC.
+- **Top Talent**: poin dari ulasan (★5 +10, ★4 +5, ★2 -5, ★1 -10), satu ulasan per customer. 20% talent tayang dengan poin tertinggi, poin di atas 0.
+- **Certified Talent**: talent mengirim foto sertifikat, admin menyetujui. File hanya bisa dibuka pemilik dan admin.
+- Data contoh muncul kalau `SEED_DEMO_DATA=true` (bukan production).
+- Belum ada: pengingat badge Verified yang akan habis, moderasi ulasan oleh admin, dan paragraf talent di Privacy.
+
+---
+
 **Tujuan:** direktori dan permintaan job untuk jasa kreatif (EO, fotografer, videografer, sound engineer, MC/moderator, model foto, gym trainer, dan lainnya), bisa dikaitkan dengan space yang dipesan. Belum ada pembayaran di platform.
 
 ## Kondisi sekarang

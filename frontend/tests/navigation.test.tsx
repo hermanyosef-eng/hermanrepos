@@ -50,7 +50,7 @@ function menuGroups() {
 }
 
 // Sama untuk semua akun dan semua layout.
-const ACCOUNT = ["Booking saya /my-bookings", "Saldo saya /my-balance", "Profil & akun /profile", "Riwayat /history"];
+const ACCOUNT = ["Booking saya /my-bookings", "Saldo saya /my-balance", "Dashboard talent /talent/dashboard", "Job saya /talent/jobs", "Profil & akun /profile", "Riwayat /history"];
 
 test.each<[string, Partial<User>, string[]]>([
   ["customer", { is_spaceowner: false }, ["Upgrade ke Space Owner /become-spaceowner", "Customer View /explore"]],
@@ -59,7 +59,8 @@ test.each<[string, Partial<User>, string[]]>([
   ["co-admin", { role: "co_admin" }, ["Admin Panel /admin", "Space Owner /owner/spaces", "Customer View /explore"]],
 ])("navbar publik: pindah mode hanya di dropdown profil untuk %s", async (_name, user, modes) => {
   goTo("/explore");
-  expect(await publicMenu(user)).toEqual([modes, ACCOUNT, ["Keluar"]]);
+  const account = user.role === "superadmin" || user.role === "co_admin" ? ACCOUNT.filter((a) => !a.includes("/talent/")) : ACCOUNT;
+  expect(await publicMenu(user)).toEqual([modes, account, ["Keluar"]]);
   expect(screen.getByRole("link", { name: "Customer View" })).toHaveAttribute("aria-current", "true");
 });
 

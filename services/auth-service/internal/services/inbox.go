@@ -87,11 +87,15 @@ type Inbox struct {
 	bus    Publisher
 	spaces SpaceFinder
 	gate   ContactGate
+	talent ContactGate // membuka kontak di chat talent setelah job diterima
 }
 
 func NewInbox(store InboxStore, users UserReader, bus Publisher, spaces SpaceFinder, gate ContactGate) *Inbox {
-	return &Inbox{store, users, bus, spaces, gate}
+	return &Inbox{store: store, users: users, bus: bus, spaces: spaces, gate: gate}
 }
+
+// UseTalentGate memasang pemeriksa kontak untuk chat talent. Tanpanya, kontak di chat talent selalu ditahan.
+func (s *Inbox) UseTalentGate(g ContactGate) { s.talent = g }
 
 // publish berjalan di belakang: RabbitMQ yang mati tidak boleh menggagalkan pesan yang sudah tersimpan.
 func (s *Inbox) publish(eventType string, data any) {
@@ -356,7 +360,14 @@ func (s *Inbox) SendMessage(ctx context.Context, userID, id, body string) (model
 		return models.ChatMessage{}, ErrRecipientInactive
 	}
 	if models.HasContact(body) {
-		open, err := s.gate.ContactOpen(ctx, c.CustomerID, c.OwnerID)
+		gate := s.gate
+		if c.Kind == "talent" {
+			gate = s.talent
+		}
+		open, err := false, error(nil)
+		if gate != nil {
+			open, err = gate.ContactOpen(ctx, c.CustomerID, c.OwnerID)
+		}
 		if err != nil { // Tanpa jawaban booking-service, kontak tetap ditahan. Pesan tanpa kontak tidak terpengaruh.
 			slog.Warn("status booking tidak bisa diperiksa", "err", err)
 		}
