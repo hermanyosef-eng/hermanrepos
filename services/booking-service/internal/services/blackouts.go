@@ -79,3 +79,16 @@ func (s *Bookings) DeleteBlackout(ctx context.Context, userID, id string) error 
 	}
 	return s.repo.DeleteBlackout(ctx, id)
 }
+
+// ClosureBookings memakai tanggal setempat; from dan until kosong berarti tanpa batas.
+func (s *Bookings) ClosureBookings(ctx context.Context, userID, spaceID, roomID, from, until string) ([]models.BookedTime, error) {
+	if _, err := s.ownSpace(ctx, userID, spaceID); err != nil {
+		return nil, err
+	}
+	for _, date := range []string{from, until} {
+		if _, err := time.Parse(time.DateOnly, date); date != "" && err != nil {
+			return nil, RuleError{"date harus berformat YYYY-MM-DD"}
+		}
+	}
+	return s.repo.ClosureBookings(ctx, spaceID, roomID, from, until)
+}

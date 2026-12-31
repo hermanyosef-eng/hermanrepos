@@ -59,3 +59,18 @@ func (h *Handler) deleteBlackout(c *gin.Context) {
 		response.OK(c, http.StatusOK, "Blokir dibuka", nil)
 	}
 }
+
+// closureBookings: booking terbayar pada periode sebuah ruangan ditutup, supaya owner bisa mengurusnya.
+func (h *Handler) closureBookings(c *gin.Context) {
+	spaceID, roomID := c.Query("space_id"), c.Query("room_id")
+	if !uuidRe.MatchString(spaceID) || !uuidRe.MatchString(roomID) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_QUERY", "space_id dan room_id wajib diisi")
+		return
+	}
+	list, err := h.svc.ClosureBookings(c, middleware.UserID(c), spaceID, roomID, c.Query("from"), c.Query("until"))
+	if err != nil {
+		failBooking(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", list)
+}

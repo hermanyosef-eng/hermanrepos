@@ -250,6 +250,14 @@ ALTER TABLE spaces
 -- Kunci di URL feed kalender room. NULL berarti pemiliknya belum pernah meminta URL-nya, jadi feed-nya tertutup.
 ALTER TABLE rooms ADD COLUMN IF NOT EXISTS ical_feed_token varchar(64) UNIQUE;
 
+-- Status operasional. Selama op_from sampai op_until (tanggal setempat, keduanya termasuk) ruangan yang tidak AVAILABLE
+-- tidak menerima booking. NULL berarti sejak sekarang, atau sampai diubah lagi.
+ALTER TABLE rooms
+    ADD COLUMN IF NOT EXISTS op_status varchar(16)  NOT NULL DEFAULT 'AVAILABLE' CHECK (op_status IN ('AVAILABLE', 'MAINTENANCE', 'CLOSED')),
+    ADD COLUMN IF NOT EXISTS op_note   varchar(300) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS op_from   date,
+    ADD COLUMN IF NOT EXISTS op_until  date;
+
 -- Ulasan customer. Satu booking maksimal satu ulasan. booking_id dan user_id ada di database lain, jadi tanpa foreign key;
 -- space-service menanyakan pemilik dan status bookingnya ke booking-service sebelum menyimpan.
 CREATE TABLE IF NOT EXISTS space_reviews (
@@ -391,7 +399,7 @@ CREATE OR REPLACE TRIGGER spaces_history AFTER INSERT OR UPDATE OR DELETE ON spa
     'title,price_per_hour,max_capacity,area_sqm,min_duration_hours,address,location_city,is_active,paused_at,takedown_reason,staff_pin_hash', 'staff_pin_hash');
 CREATE OR REPLACE TRIGGER rooms_history AFTER INSERT OR UPDATE OR DELETE ON rooms
     FOR EACH ROW EXECUTE FUNCTION record_change('space_id',
-    'name,price_per_hour,capacity,min_duration_hours,is_active', '');
+    'name,price_per_hour,capacity,min_duration_hours,is_active,op_status,op_note,op_from,op_until', '');
 CREATE OR REPLACE TRIGGER space_categories_history AFTER INSERT OR UPDATE OR DELETE ON space_categories
     FOR EACH ROW EXECUTE FUNCTION record_change('',
     'name,is_active,is_highlighted', '');

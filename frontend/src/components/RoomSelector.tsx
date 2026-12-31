@@ -4,6 +4,8 @@ import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { categoryIcon } from "@/lib/categories";
 import { useFormat } from "@/lib/format";
+import { closureOf } from "@/lib/closure";
+import { RoomStatusNotice } from "./RoomStatusNotice";
 import type { Room, Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
 
@@ -41,6 +43,7 @@ export function RoomSelector({ space, value, onChange, className = "" }: Props) 
                 <span className="block text-sm">
                   {categoryName(r.category, r.category_name)}
                 </span>
+                {closureOf(r, space.timezone) && <span className="badge-warning mt-1">{t(`roomStatus.${closureOf(r, space.timezone)!.status}`)}</span>}
                 <span className="flex flex-wrap gap-x-3 text-sm">
                   <span>{t("common.people", { count: r.capacity })}</span>
                   {r.area_sqm !== null && <bdi className="whitespace-nowrap">{f.number(r.area_sqm)} m²</bdi>}
@@ -50,6 +53,9 @@ export function RoomSelector({ space, value, onChange, className = "" }: Props) 
             </label>
           );
         })}
+      </div>
+      <div className="mt-3 empty:hidden">
+        <RoomStatusNotice room={value} timeZone={space.timezone} />
       </div>
       {value.description && (
         <p dir="auto" className="mt-3 text-sm">

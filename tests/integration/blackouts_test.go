@@ -5,6 +5,7 @@ package integration
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -34,5 +35,28 @@ func TestBlokirJadwal(t *testing.T) {
 
 	call(t, http.StatusNotFound, http.MethodDelete, "/owner/blackouts/"+id, register(t, "PROVIDER").Token, nil)
 	call(t, http.StatusOK, http.MethodDelete, "/owner/blackouts/"+id, owner.Token, nil)
+	confirmedBooking(t, customer, s, 10, 12)
+}
+
+func TestStatusRuangan(t *testing.T) {
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0)
+	b := confirmedBooking(t, customer, s, 14, 16)
+	day := at(10).Format(time.DateOnly)
+	close := map[string]any{"status": "MAINTENANCE", "status_note": "servis AC", "closed_from": day, "closed_until": day}
+	call(t, http.StatusOK, http.MethodPatch, "/rooms/"+s.ID, owner.Token, close) // room bawaan ber-ID sama dengan space-nya
+
+	status, _, _, message, err := book(customer.Token, "", bookingBody(s, 11, 13))
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusUnprocessableEntity, status, message)
+
+	// Booking yang sudah dibayar tidak dibatalkan, tetapi ditampilkan ke owner.
+	listed := decode[[]struct {
+		ID string `json:"id"`
+	}](t, call(t, http.StatusOK, http.MethodGet, "/owner/closure-bookings?space_id="+s.ID+"&room_id="+s.ID+"&from="+day+"&until="+day, owner.Token, nil))
+	require.Len(t, listed, 1)
+	assert.Equal(t, b, listed[0].ID)
+
+	call(t, http.StatusOK, http.MethodPatch, "/rooms/"+s.ID, owner.Token, map[string]any{"status": "AVAILABLE"})
 	confirmedBooking(t, customer, s, 10, 12)
 }

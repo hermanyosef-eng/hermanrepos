@@ -22,6 +22,7 @@ type Store interface {
 	Quote(ctx context.Context, in models.PriceInput) (models.Price, error)
 	ExpiredWithVoucher(ctx context.Context) ([]string, error)
 	ByID(ctx context.Context, id string) (models.Booking, error)
+	ClosureBookings(ctx context.Context, spaceID, roomID, from, until string) ([]models.BookedTime, error)
 	AddBlackout(ctx context.Context, b models.Blackout) (models.Blackout, error)
 	Blackouts(ctx context.Context, spaceID string) ([]models.Blackout, error)
 	Blackout(ctx context.Context, id string) (models.Blackout, error)

@@ -352,7 +352,8 @@
     "ownSpace": "Ini ruang anda sendiri, jadi anda tidak boleh menempahnya.",
     "totalFor": "jumlah untuk {count, plural, one {# jam} other {# jam}}",
     "reasonPAST": "tempahan bermula dari esok",
-    "dateEarly": "{date}, tempahan bermula dari esok"
+    "dateEarly": "{date}, tempahan bermula dari esok",
+    "reasonUNAVAILABLE": "bilik ditutup"
   },
   "bookings": {
     "title": "Tempahan saya",
@@ -1356,7 +1357,12 @@
     "complaintAmount": "The amount must be above 0 and no more than the rent",
     "complaintFiles": "Photos must be JPG, PNG or WebP up to 5 MB; video MP4 or WebM up to 50 MB",
     "complaintNote": "Notes can be up to 1000 characters",
-    "complaintNoteRequired": "Write the reason for the decision in the note"
+    "complaintNoteRequired": "Write the reason for the decision in the note",
+    "roomClosed": "Bilik ditutup pada tarikh itu",
+    "roomStatusUnknown": "Status bilik tidak dikenali",
+    "roomStatusNote": "Sebab maks. 300 aksara, tanpa maklumat hubungan",
+    "roomStatusDate": "Format tarikh tidak sah",
+    "roomStatusRange": "Tarikh tamat sebelum tarikh mula"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2577,5 +2583,21 @@
     "action-RESOLVED": "decided",
     "action-REJECTED": "rejected",
     "todo": "Complaints awaiting a decision"
+  },
+  "roomStatus": {
+    "AVAILABLE": "Tersedia",
+    "MAINTENANCE": "Dalam penyelenggaraan",
+    "CLOSED": "Ditutup sementara",
+    "status": "Status operasi",
+    "from": "mulai {date}",
+    "until": "hingga {date}",
+    "fromLabel": "Mula (kosong = sekarang)",
+    "untilLabel": "Jangkaan siap",
+    "note": "Sebab",
+    "hint": "Tempahan berbayar tidak dibatalkan automatik.",
+    "save": "Simpan status",
+    "saved": "Status {name} disimpan",
+    "affected": "{count} tempahan berbayar dalam tempoh ini. Hubungi penyewa atau batalkan di tab tempahan.",
+    "done": "Faham"
   }
 }

@@ -29,6 +29,7 @@ type Room struct {
 	IsActive          bool      `json:"is_active"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
+	Closure
 }
 
 type RoomInput struct {
@@ -42,12 +43,13 @@ type RoomInput struct {
 	DurationStepHours int      `json:"duration_step_hours"` // kosong berarti 1
 	BufferMinutes     int      `json:"buffer_minutes"`
 	IsActive          *bool    `json:"is_active"` // kosong berarti aktif
+	Closure
 }
 
 // Input adalah isi room sekarang dalam bentuk formulir, dasar untuk perubahan sebagian.
 func (r Room) Input() RoomInput {
 	return RoomInput{r.Name, r.Category, r.Description, r.AreaSqm, r.Capacity, r.PricePerHour, r.MinDurationHours,
-		r.DurationStepHours, r.BufferMinutes, &r.IsActive}
+		r.DurationStepHours, r.BufferMinutes, &r.IsActive, r.Closure}
 }
 
 // Validate merapikan isian lalu memeriksanya. hours adalah jam operasional space-nya.
@@ -69,6 +71,7 @@ func (in *RoomInput) Validate(hours []OperatingHours) []string {
 		active := true
 		in.IsActive = &active
 	}
+	errs = append(errs, in.Closure.validate()...)
 	n := utf8.RuneCountInString(in.Name)
 	check(n >= 2 && n <= 120, "Nama room harus 2 sampai 120 karakter")
 	check(in.Category != "", "Kategori wajib dipilih")

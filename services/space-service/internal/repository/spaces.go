@@ -69,7 +69,9 @@ const selectSpace = `
 	                 'description', COALESCE(r.description, ''), 'area_sqm', r.area_sqm, 'capacity', r.capacity,
 	                 'price_per_hour', r.price_per_hour, 'min_duration_hours', r.min_duration_hours,
 	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active,
-	                 'created_at', r.created_at, 'updated_at', r.updated_at) ORDER BY r.created_at, r.id)
+	                 'created_at', r.created_at, 'updated_at', r.updated_at,
+	                 'status', r.op_status, 'status_note', r.op_note, 'closed_from', COALESCE(to_char(r.op_from, 'YYYY-MM-DD'), ''),
+	                 'closed_until', COALESCE(to_char(r.op_until, 'YYYY-MM-DD'), '')) ORDER BY r.created_at, r.id)
 	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]'),
 	       ` + rating + `::float8, s.review_count, COALESCE(s.host_display_name, ''), COALESCE(s.contact_phone, ''),
 	       s.paused_at IS NOT NULL, COALESCE(s.takedown_reason, ''), ` + serving + `

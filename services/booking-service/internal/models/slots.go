@@ -10,6 +10,7 @@ const (
 	ReasonPast   = "PAST"          // hari ini atau sudah lewat; booking paling cepat besok
 	ReasonClosed = "OUTSIDE_HOURS" // selesai setelah tempat tutup
 	ReasonBooked = "BOOKED"        // bentrok dengan booking lain
+	ReasonOff    = "UNAVAILABLE"   // ruangan sedang diperbaiki atau ditutup
 )
 
 // OperatingHours adalah jam buka satu hari menurut zona waktu space. Hari tanpa entri berarti tutup.
@@ -81,6 +82,8 @@ func (rules SpaceRules) Slots(date time.Time, hours int, busy []Slot, now time.T
 			s.Reason = ReasonPast
 		case !rules.covers(s.StartTime, s.EndTime):
 			s.Reason = ReasonClosed
+		case rules.Blocks(s.StartTime, s.EndTime):
+			s.Reason = ReasonOff
 		case overlapsAny(s, busy, rules.Buffer()):
 			s.Reason = ReasonBooked
 		default:
@@ -110,6 +113,9 @@ func (rules SpaceRules) CheckOpen(start, end time.Time) error {
 	start, end = start.In(loc), end.In(loc)
 	if !rules.covers(start, end) {
 		return errors.New("Jam ini di luar jam operasional")
+	}
+	if rules.Blocks(start, end) {
+		return errors.New("Ruangan tidak menerima booking pada tanggal itu")
 	}
 	if open, _, _ := rules.window(start); start.Sub(open)%time.Hour != 0 {
 		return errors.New("Jam mulai harus sesuai slot yang tersedia")

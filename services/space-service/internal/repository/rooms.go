@@ -18,7 +18,8 @@ var (
 )
 
 const roomColumns = `r.id::text, r.space_id::text, r.name, r.category, c.name, COALESCE(c.icon, ''), COALESCE(r.description, ''), r.area_sqm::float8, r.capacity,
-	r.price_per_hour, r.min_duration_hours, r.duration_step_hours, r.buffer_minutes, r.is_active, r.created_at, r.updated_at`
+	r.price_per_hour, r.min_duration_hours, r.duration_step_hours, r.buffer_minutes, r.is_active, r.created_at, r.updated_at,
+	r.op_status, r.op_note, COALESCE(to_char(r.op_from, 'YYYY-MM-DD'), ''), COALESCE(to_char(r.op_until, 'YYYY-MM-DD'), '')`
 
 func (r *Repo) rooms(ctx context.Context, tail string, args ...any) ([]models.Room, error) {
 	rows, err := r.pool.Query(ctx, `SELECT `+roomColumns+` FROM rooms r JOIN space_categories c ON c.slug = r.category `+tail, args...)
@@ -108,9 +109,11 @@ func (r *Repo) UpdateRoom(ctx context.Context, room models.Room, providerID stri
 	return r.changeRooms(ctx, room.SpaceID, providerID, func(tx pgx.Tx) (string, error) {
 		_, err := tx.Exec(ctx, `
 			UPDATE rooms SET name = $2, category = $3, description = NULLIF($4, ''), area_sqm = $5, capacity = $6, price_per_hour = $7,
-			                 min_duration_hours = $8, duration_step_hours = $9, buffer_minutes = $10, is_active = $11, updated_at = now()
+			                 min_duration_hours = $8, duration_step_hours = $9, buffer_minutes = $10, is_active = $11, updated_at = now(),
+			                 op_status = $12, op_note = $13, op_from = NULLIF($14, '')::date, op_until = NULLIF($15, '')::date
 			WHERE id = $1`, room.ID, in.Name, in.Category, in.Description, in.AreaSqm, in.Capacity, in.PricePerHour,
-			in.MinDurationHours, in.DurationStepHours, in.BufferMinutes, in.IsActive)
+			in.MinDurationHours, in.DurationStepHours, in.BufferMinutes, in.IsActive,
+			in.Status, in.StatusNote, in.ClosedFrom, in.ClosedUntil)
 		return room.ID, err
 	})
 }

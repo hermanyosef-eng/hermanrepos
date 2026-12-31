@@ -37,12 +37,13 @@ func (a *Availability) Filter(ctx context.Context, spaces []models.Space, date s
 		BufferMinutes     int                     `json:"buffer_minutes"`
 		Timezone          string                  `json:"timezone"`
 		OperatingHours    []models.OperatingHours `json:"operating_hours"`
+		models.Closure
 	}
 	list := []rules{}
 	for _, s := range spaces {
 		for _, r := range s.Rooms {
 			if r.Matches(minCapacity, hours) {
-				list = append(list, rules{r.ID, r.MinDurationHours, r.DurationStepHours, r.BufferMinutes, s.Timezone, s.OperatingHours})
+				list = append(list, rules{r.ID, r.MinDurationHours, r.DurationStepHours, r.BufferMinutes, s.Timezone, s.OperatingHours, r.Closure})
 			}
 		}
 	}

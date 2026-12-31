@@ -75,6 +75,7 @@ type SpaceRules struct {
 	MinDurationHours  int    `json:"min_duration_hours"`
 	DurationStepHours int    `json:"duration_step_hours"`
 	BufferMinutes     int    `json:"buffer_minutes"`
+	Closure
 
 	Timezone       string           `json:"timezone"`
 	OperatingHours []OperatingHours `json:"operating_hours"`
@@ -97,6 +98,7 @@ type Room struct {
 	MinDurationHours  int    `json:"min_duration_hours"`
 	DurationStepHours int    `json:"duration_step_hours"`
 	BufferMinutes     int    `json:"buffer_minutes"`
+	Closure
 }
 
 var (
@@ -117,7 +119,7 @@ func (rules SpaceRules) ForRoom(roomID string) (SpaceRules, error) {
 		if len(rules.Rooms) > 1 {
 			rules.Title += ", " + room.Name
 		}
-		rules.ID, rules.PricePerHour, rules.BufferMinutes = room.ID, room.PricePerHour, room.BufferMinutes
+		rules.ID, rules.PricePerHour, rules.BufferMinutes, rules.Closure = room.ID, room.PricePerHour, room.BufferMinutes, room.Closure
 		rules.MinDurationHours, rules.DurationStepHours, rules.Rooms = room.MinDurationHours, room.DurationStepHours, nil
 		return rules, nil
 	}

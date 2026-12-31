@@ -341,7 +341,8 @@
     "ownSpace": "هذه مساحتك الخاصة، لذلك لا يمكنك حجزها.",
     "totalFor": "الإجمالي لمدة {count, plural, one {ساعة} two {ساعتين} few {# ساعات} other {# ساعة}}",
     "reasonPAST": "الحجز متاح ابتداءً من الغد",
-    "dateEarly": "{date}، الحجز متاح ابتداءً من الغد"
+    "dateEarly": "{date}، الحجز متاح ابتداءً من الغد",
+    "reasonUNAVAILABLE": "الغرفة مغلقة"
   },
   "bookings": {
     "title": "حجوزاتي",
@@ -1272,7 +1273,12 @@
     "complaintAmount": "The amount must be above 0 and no more than the rent",
     "complaintFiles": "Photos must be JPG, PNG or WebP up to 5 MB; video MP4 or WebM up to 50 MB",
     "complaintNote": "Notes can be up to 1000 characters",
-    "complaintNoteRequired": "Write the reason for the decision in the note"
+    "complaintNoteRequired": "Write the reason for the decision in the note",
+    "roomClosed": "الغرفة مغلقة في ذلك التاريخ",
+    "roomStatusUnknown": "حالة الغرفة غير معروفة",
+    "roomStatusNote": "السبب 300 حرف كحد أقصى، دون جهات اتصال",
+    "roomStatusDate": "صيغة التاريخ غير صالحة",
+    "roomStatusRange": "تاريخ الانتهاء قبل البدء"
   },
   "onboarding": {
     "phone": "رقم الهاتف",
@@ -2422,5 +2428,21 @@
     "action-RESOLVED": "decided",
     "action-REJECTED": "rejected",
     "todo": "Complaints awaiting a decision"
+  },
+  "roomStatus": {
+    "AVAILABLE": "متاحة",
+    "MAINTENANCE": "قيد الصيانة",
+    "CLOSED": "مغلقة مؤقتًا",
+    "status": "حالة التشغيل",
+    "from": "من {date}",
+    "until": "حتى {date}",
+    "fromLabel": "من (فارغ = الآن)",
+    "untilLabel": "الانتهاء المتوقع",
+    "note": "السبب",
+    "hint": "لا تُلغى الحجوزات المدفوعة تلقائيًا.",
+    "save": "حفظ",
+    "saved": "تم حفظ حالة {name}",
+    "affected": "{count} حجوزات مدفوعة في هذه الفترة. تواصل مع المستأجرين أو ألغِها من تبويب الحجوزات.",
+    "done": "حسنًا"
   }
 }

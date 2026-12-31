@@ -341,7 +341,8 @@
     "ownSpace": "ご自身のスペースは予約できません。",
     "totalFor": "{count}時間の合計",
     "reasonPAST": "予約は明日以降",
-    "dateEarly": "{date}、予約は明日以降"
+    "dateEarly": "{date}、予約は明日以降",
+    "reasonUNAVAILABLE": "利用停止"
   },
   "bookings": {
     "title": "予約一覧",
@@ -1272,7 +1273,12 @@
     "complaintAmount": "The amount must be above 0 and no more than the rent",
     "complaintFiles": "Photos must be JPG, PNG or WebP up to 5 MB; video MP4 or WebM up to 50 MB",
     "complaintNote": "Notes can be up to 1000 characters",
-    "complaintNoteRequired": "Write the reason for the decision in the note"
+    "complaintNoteRequired": "Write the reason for the decision in the note",
+    "roomClosed": "その日は利用停止です",
+    "roomStatusUnknown": "不明な部屋の状況です",
+    "roomStatusNote": "理由は300文字以内、連絡先は不可",
+    "roomStatusDate": "日付の形式が正しくありません",
+    "roomStatusRange": "終了日が開始日より前です"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2422,5 +2428,21 @@
     "action-RESOLVED": "decided",
     "action-REJECTED": "rejected",
     "todo": "Complaints awaiting a decision"
+  },
+  "roomStatus": {
+    "AVAILABLE": "利用可能",
+    "MAINTENANCE": "メンテナンス中",
+    "CLOSED": "一時休止",
+    "status": "稼働状況",
+    "from": "{date}から",
+    "until": "{date}まで",
+    "fromLabel": "開始（空欄は今すぐ）",
+    "untilLabel": "終了予定",
+    "note": "理由",
+    "hint": "支払済みの予約は自動キャンセルされません。",
+    "save": "保存",
+    "saved": "{name}の状況を保存しました",
+    "affected": "この期間に支払済みの予約が{count}件あります。利用者に連絡するか予約タブでキャンセルしてください。",
+    "done": "了解"
   }
 }

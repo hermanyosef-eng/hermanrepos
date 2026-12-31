@@ -62,7 +62,7 @@ export interface SlotOption {
   start_time: string;
   end_time: string;
   available: boolean;
-  reason?: "PAST" | "OUTSIDE_HOURS" | "BOOKED";
+  reason?: "PAST" | "OUTSIDE_HOURS" | "BOOKED" | "UNAVAILABLE";
 }
 
 export interface Availability {
@@ -158,7 +158,14 @@ export interface Room {
   duration_step_hours: number;
   buffer_minutes: number;
   is_active: boolean;
+  status?: RoomStatus;
+  status_note?: string;
+  /** "YYYY-MM-DD" waktu setempat; kosong berarti tanpa batas. */
+  closed_from?: string;
+  closed_until?: string;
 }
+
+export type RoomStatus = "AVAILABLE" | "MAINTENANCE" | "CLOSED";
 
 /** Jawaban GET /geo/me. country kosong kalau tidak dikenali; currency kosong kalau LockinSpace belum ada di sana. */
 export interface Region {

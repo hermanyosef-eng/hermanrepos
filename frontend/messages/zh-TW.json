@@ -341,7 +341,8 @@
     "ownSpace": "這是你自己的空間，不能預訂。",
     "totalFor": "{count} 小時總價",
     "reasonPAST": "最早可預訂明天",
-    "dateEarly": "{date}，最早可預訂明天"
+    "dateEarly": "{date}，最早可預訂明天",
+    "reasonUNAVAILABLE": "房間關閉"
   },
   "bookings": {
     "title": "我的預訂",
@@ -1272,7 +1273,12 @@
     "complaintAmount": "The amount must be above 0 and no more than the rent",
     "complaintFiles": "Photos must be JPG, PNG or WebP up to 5 MB; video MP4 or WebM up to 50 MB",
     "complaintNote": "Notes can be up to 1000 characters",
-    "complaintNoteRequired": "Write the reason for the decision in the note"
+    "complaintNoteRequired": "Write the reason for the decision in the note",
+    "roomClosed": "該日期房間關閉",
+    "roomStatusUnknown": "未知的房間狀態",
+    "roomStatusNote": "原因最多 300 字，不含聯絡方式",
+    "roomStatusDate": "日期格式無效",
+    "roomStatusRange": "結束日期早於開始日期"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2422,5 +2428,21 @@
     "action-RESOLVED": "decided",
     "action-REJECTED": "rejected",
     "todo": "Complaints awaiting a decision"
+  },
+  "roomStatus": {
+    "AVAILABLE": "可預訂",
+    "MAINTENANCE": "維護中",
+    "CLOSED": "暫停開放",
+    "status": "營業狀態",
+    "from": "自 {date}",
+    "until": "至 {date}",
+    "fromLabel": "開始（留空為現在）",
+    "untilLabel": "預計結束",
+    "note": "原因",
+    "hint": "已付款的預訂不會自動取消。",
+    "save": "儲存",
+    "saved": "已儲存 {name} 的狀態",
+    "affected": "此期間有 {count} 筆已付款預訂。請聯絡租客或在預訂頁取消。",
+    "done": "知道了"
   }
 }
