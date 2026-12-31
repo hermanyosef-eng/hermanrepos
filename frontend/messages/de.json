@@ -2465,5 +2465,22 @@
     "address": "Firmenanschrift",
     "save": "Speichern",
     "saved": "Firmendaten gespeichert"
+  },
+  "split": {
+    "title": "Rechnung teilen",
+    "hint": "Anteile berechnen und teilen. Bezahlt per Überweisung oder E-Wallet.",
+    "total": "Gesamt",
+    "people": "{count} Personen",
+    "fewer": "Weniger Personen",
+    "more": "Mehr Personen",
+    "person": "Person {number}",
+    "nameOf": "Name von Person {number}",
+    "amountOf": "Anteil von {name}",
+    "balanced": "Passt genau",
+    "left": "{amount} noch offen",
+    "over": "{amount} zu viel",
+    "share": "Teilen",
+    "copied": "Kopiert",
+    "even": "Gleich teilen"
   }
 }

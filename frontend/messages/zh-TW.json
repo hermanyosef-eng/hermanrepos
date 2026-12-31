@@ -2465,5 +2465,22 @@
     "address": "公司地址",
     "save": "儲存",
     "saved": "公司資料已儲存"
+  },
+  "split": {
+    "title": "分攤帳單",
+    "hint": "算好每人份額後分享，以轉帳或電子錢包付款。",
+    "total": "總計",
+    "people": "{count} 人",
+    "fewer": "減少人數",
+    "more": "增加人數",
+    "person": "第 {number} 人",
+    "nameOf": "第 {number} 人姓名",
+    "amountOf": "{name} 的份額",
+    "balanced": "金額剛好",
+    "left": "還差 {amount}",
+    "over": "多出 {amount}",
+    "share": "分享",
+    "copied": "已複製",
+    "even": "平均分攤"
   }
 }

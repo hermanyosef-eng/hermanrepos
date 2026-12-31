@@ -2465,5 +2465,22 @@
     "address": "会社住所",
     "save": "保存",
     "saved": "会社情報を保存しました"
+  },
+  "split": {
+    "title": "割り勘",
+    "hint": "各自の金額を計算して共有します。支払いは振込や電子マネーで。",
+    "total": "合計",
+    "people": "{count}人",
+    "fewer": "人数を減らす",
+    "more": "人数を増やす",
+    "person": "{number}人目",
+    "nameOf": "{number}人目の名前",
+    "amountOf": "{name}の金額",
+    "balanced": "ぴったりです",
+    "left": "未配分 {amount}",
+    "over": "{amount} 超過",
+    "share": "共有",
+    "copied": "コピーしました",
+    "even": "均等にする"
   }
 }

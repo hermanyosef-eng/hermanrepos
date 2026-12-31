@@ -310,7 +310,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
   - **Role:** Customer, Space Owner, Admin | **Area:** `/my-bookings`, `/owner/finance`, `booking-service`
   - **Selesai jika:**
     - Setiap booking berstatus `PAID` otomatis menghasilkan *invoice* digital (PDF) lengkap dengan detail perusahaan/NPWP (opsional), rincian pajak/biaya, dan nomor transaksi resmi untuk kebutuhan *reimburse*.
-- [ ] **[UPS-05] Smart Split-Payment (Patungan Grup / EO)**
+- [x] **[UPS-05] Smart Split-Payment (Patungan Grup / EO)**
   - **Role:** Customer | **Area:** `/bookings/[id]/payment`, `booking-service`, `payment-mock-service`
   - **Selesai jika:**
     - Pemesan membayar penuh, lalu memakai kalkulator split bill (rata atau nominal per orang) seperti GoPay/ShopeePay.
@@ -337,7 +337,7 @@ Legenda: `[ ]` belum dikerjakan, `[x]` selesai dan test lulus, `[!]` gagal/terbl
 
 # Add-ons & Marketplace
 
-Rincian dan aturan: [ROADMAP_ADDONS.md](ROADMAP_ADDONS.md).
+Rincian dan aturan: [ROADMAP_ADDONS.md](ROADMAP_ADDONS.md). Rencana kerja: [roadmap/ADDONS.md](roadmap/ADDONS.md).
 
 - [ ] **[ADD-01] Katalog add-on owner**
   - **Selesai jika:** owner membuat item sekali lalu menautkannya ke beberapa space, dengan harga dan stok per space.

@@ -2620,5 +2620,22 @@
     "address": "Company address",
     "save": "Save",
     "saved": "Company details saved"
+  },
+  "split": {
+    "title": "Split bill",
+    "hint": "Work out each share and send it. Pay each other by transfer or e-wallet.",
+    "total": "Total",
+    "people": "{count} people",
+    "fewer": "Fewer people",
+    "more": "More people",
+    "person": "Person {number}",
+    "nameOf": "Name of person {number}",
+    "amountOf": "{name}’s share",
+    "balanced": "All covered",
+    "left": "{amount} left to assign",
+    "over": "{amount} too much",
+    "share": "Share",
+    "copied": "Copied",
+    "even": "Split evenly"
   }
 }

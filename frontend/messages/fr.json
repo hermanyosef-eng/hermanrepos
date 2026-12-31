@@ -2465,5 +2465,22 @@
     "address": "Adresse",
     "save": "Enregistrer",
     "saved": "Infos enregistrées"
+  },
+  "split": {
+    "title": "Partager l’addition",
+    "hint": "Calculez les parts et partagez. Réglez par virement ou e-wallet.",
+    "total": "Total",
+    "people": "{count} personnes",
+    "fewer": "Moins de personnes",
+    "more": "Plus de personnes",
+    "person": "Personne {number}",
+    "nameOf": "Nom de la personne {number}",
+    "amountOf": "Part de {name}",
+    "balanced": "Compte juste",
+    "left": "Reste {amount}",
+    "over": "{amount} en trop",
+    "share": "Partager",
+    "copied": "Copié",
+    "even": "Parts égales"
   }
 }

@@ -2620,5 +2620,22 @@
     "address": "Alamat perusahaan",
     "save": "Simpan",
     "saved": "Data perusahaan disimpan"
+  },
+  "split": {
+    "title": "Split bill",
+    "hint": "Hitung bagian tiap orang lalu bagikan. Bayarnya lewat transfer atau e-wallet kalian.",
+    "total": "Total",
+    "people": "{count} orang",
+    "fewer": "Kurangi orang",
+    "more": "Tambah orang",
+    "person": "Orang {number}",
+    "nameOf": "Nama orang {number}",
+    "amountOf": "Bagian {name}",
+    "balanced": "Sudah pas",
+    "left": "Belum terbagi {amount}",
+    "over": "Kelebihan {amount}",
+    "share": "Bagikan",
+    "copied": "Tersalin",
+    "even": "Bagi rata"
   }
 }
