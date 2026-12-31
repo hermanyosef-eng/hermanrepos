@@ -1384,7 +1384,8 @@
     "addonFreeMissing": "Item percuma tidak ditawarkan di ruang ini",
     "orderClosed": "Pesanan perlukan tempahan berbayar dan ditutup 30 minit sebelum sesi tamat",
     "chargeMethod": "Tempahan kad hanya boleh ditambah dengan kad, dan sebaliknya",
-    "addonQuantity": "Kuantiti barang tidak sah"
+    "addonQuantity": "Kuantiti barang tidak sah",
+    "priceRules": "Peraturan harga tidak sah"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -1676,7 +1677,9 @@
     "tax-SGD": "GST ({rate})",
     "savedVouchers": "Saved vouchers",
     "noSaved": "You have no saved voucher for this space.",
-    "seePromos": "See promos"
+    "seePromos": "See promos",
+    "lastMinute": "Diskaun saat akhir",
+    "lastMinuteNote": "Diskaun saat akhir digunakan dan tidak digabung dengan baucar."
   },
   "vouchers": {
     "loading": "Memuatkan baucar…",
@@ -1813,13 +1816,14 @@
     "inactive": "Space ini tidak aktif, jadi ia tidak boleh dijadualkan semula.",
     "title": "Jadualkan semula {space}",
     "current": "Jadual semasa: {time}",
-    "note": "Room, harga dan tempoh ({count, plural, one {# jam} other {# jam}}) kekal sama.",
+    "note": "Bilik dan tempoh ({count} jam) kekal. Masa yang lebih mahal perlu membayar beza; yang lebih murah tidak dipulangkan.",
     "submit": "Pindahkan tempahan",
     "done": "{space} dipindahkan ke {time}.",
     "once": "Anda hanya boleh memindahkan tempahan sekali. Jika anda membatalkannya kemudian, penalti dikira berdasarkan tarikh lama atau baharu, yang mana lebih awal.",
     "used": "Tempahan ini sudah dijadualkan semula sekali.",
     "quota": "Baki penjadualan semula: {left}",
-    "original": "Masa asal: {time}"
+    "original": "Masa asal: {time}",
+    "payFirst": "Membuka bayaran beza. Jadual berpindah selepas dibayar."
   },
   "policy": {
     "title": "Dasar penjadualan semula & pembatalan",
@@ -2728,5 +2732,20 @@
     "rejectBody": "{items} akan dibatalkan dan {amount} dipulangkan kepada pelanggan.",
     "keep": "Kembali",
     "paid": "Pesanan tambahan dibayar"
+  },
+  "pricing": {
+    "open": "Harga dinamik",
+    "title": "Harga dinamik: {name}",
+    "hint": "Peratus daripada harga sejam. Nombor negatif bermaksud diskaun. Jika dua peraturan sepadan, yang teratas digunakan.",
+    "rule": "Peraturan {number}",
+    "from": "Mula",
+    "to": "Hingga",
+    "percent": "Peratus",
+    "remove": "Buang peraturan",
+    "add": "Tambah peraturan",
+    "lastMinute": "Diskaun saat akhir (%)",
+    "lastMinuteHint": "Untuk sesi esok. Tidak digabung dengan baucar; yang lebih besar digunakan.",
+    "save": "Simpan harga",
+    "saved": "Harga {name} disimpan"
   }
 }

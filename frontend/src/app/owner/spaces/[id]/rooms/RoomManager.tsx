@@ -20,6 +20,7 @@ import { useSubmit } from "@/lib/useSubmit";
 import { useOwner } from "../../../OwnerShell";
 import { Blackouts } from "./Blackouts";
 import { CalendarSync } from "./CalendarSync";
+import { PricingButton } from "./PricingForm";
 import { RoomStatusForm } from "./RoomStatusForm";
 
 interface Data {
@@ -166,6 +167,7 @@ function RoomCard({ room: r, space, onEdit, onStatus, onNote, onSaved }: CardPro
         <button type="button" className="btn-quiet" onClick={onNote}>
           {t("access.title")}
         </button>
+        <PricingButton room={r} onSaved={onSaved} />
         <CalendarSync room={r} />
       </div>
     </li>

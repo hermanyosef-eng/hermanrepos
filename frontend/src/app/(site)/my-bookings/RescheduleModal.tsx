@@ -8,10 +8,10 @@ import { SlotPicker } from "@/components/SlotPicker";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { dateIn } from "@/lib/hours";
-import type { MyBooking, SlotOption } from "@/lib/types";
+import type { Booking, MyBooking, SlotOption } from "@/lib/types";
 import { useSubmit } from "@/lib/useSubmit";
 
-/** Memilih jadwal lain untuk booking yang sudah dibayar. Room, durasi, dan harganya tetap. */
+/** Memilih jadwal lain untuk booking yang sudah dibayar. Room dan durasinya tetap; jam yang lebih mahal membayar selisih. */
 export function RescheduleModal({ booking: b, onClose, onDone }: { booking: MyBooking; onClose: () => void; onDone: (message: string) => void }) {
   const t = useTranslations();
   const f = useFormat();
@@ -25,7 +25,11 @@ export function RescheduleModal({ booking: b, onClose, onDone }: { booking: MyBo
     void run(async () => {
       if (!slot) return "";
       try {
-        await api(`/bookings/${b.id}/reschedule`, { method: "POST", body: { start_time: slot.start_time } });
+        const res = await api<Booking>(`/bookings/${b.id}/reschedule`, { method: "POST", body: { start_time: slot.start_time } });
+        if (res?.charge?.payment_url) {
+          window.location.assign(res.charge.payment_url);
+          return t("reschedule.payFirst");
+        }
       } catch (err) {
         // Slotnya mungkin baru diambil orang lain, jadi pilihan jam dimuat ulang.
         setSlot(null);

@@ -484,3 +484,7 @@ CREATE OR REPLACE TRIGGER addons_history AFTER INSERT OR UPDATE OR DELETE ON add
 ALTER TABLE addons
     ADD COLUMN IF NOT EXISTS stock_qty    int         CHECK (stock_qty >= 0),
     ADD COLUMN IF NOT EXISTS stock_set_at timestamptz NOT NULL DEFAULT now();
+-- Harga dinamis per ruangan: aturan hari dan jam, serta diskon last-minute untuk sesi besok.
+ALTER TABLE rooms
+    ADD COLUMN IF NOT EXISTS price_rules         jsonb NOT NULL DEFAULT '[]',
+    ADD COLUMN IF NOT EXISTS last_minute_percent int   NOT NULL DEFAULT 0 CHECK (last_minute_percent BETWEEN 0 AND 90);

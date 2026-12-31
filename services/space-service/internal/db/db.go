@@ -34,6 +34,9 @@ var complaintPages string
 //go:embed addon_pages.sql
 var addonPages string
 
+//go:embed pricing_pages.sql
+var pricingPages string
+
 // Connect mencoba ulang selama ±30 detik, lalu menjalankan schema.sql, site_pages.sql, dan faq_items.sql (idempotent).
 func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(url)
@@ -56,7 +59,7 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 		}
 		time.Sleep(2 * time.Second)
 	}
-	if _, err = pool.Exec(ctx, schema+sitePages+faqItems+siteLegal+siteLocales+talentPages+complaintPages+addonPages); err != nil {
+	if _, err = pool.Exec(ctx, schema+sitePages+faqItems+siteLegal+siteLocales+talentPages+complaintPages+addonPages+pricingPages); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("menerapkan skema: %w", err)
 	}

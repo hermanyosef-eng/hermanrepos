@@ -1,6 +1,6 @@
 # Rencana Upscale (UPS-01 sampai UPS-08)
 
-Item ada di [BACKLOGS.MD](../BACKLOGS.MD). **Status: rencana, belum ada yang dikerjakan.**
+Item ada di [BACKLOGS.MD](../BACKLOGS.MD). **Status: UPS-04, UPS-05, UPS-06, UPS-08, dan UPS-01 selesai; UPS-02, UPS-03, dan UPS-07 belum.**
 
 ## Ringkasan dan urutan yang disarankan
 

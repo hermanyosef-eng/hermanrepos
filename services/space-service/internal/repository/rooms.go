@@ -19,7 +19,8 @@ var (
 
 const roomColumns = `r.id::text, r.space_id::text, r.name, r.category, c.name, COALESCE(c.icon, ''), COALESCE(r.description, ''), r.area_sqm::float8, r.capacity,
 	r.price_per_hour, r.min_duration_hours, r.duration_step_hours, r.buffer_minutes, r.is_active, r.created_at, r.updated_at,
-	r.op_status, r.op_note, COALESCE(to_char(r.op_from, 'YYYY-MM-DD'), ''), COALESCE(to_char(r.op_until, 'YYYY-MM-DD'), '')`
+	r.op_status, r.op_note, COALESCE(to_char(r.op_from, 'YYYY-MM-DD'), ''), COALESCE(to_char(r.op_until, 'YYYY-MM-DD'), ''),
+	r.price_rules, r.last_minute_percent`
 
 func (r *Repo) rooms(ctx context.Context, tail string, args ...any) ([]models.Room, error) {
 	rows, err := r.pool.Query(ctx, `SELECT `+roomColumns+` FROM rooms r JOIN space_categories c ON c.slug = r.category `+tail, args...)
@@ -157,4 +158,10 @@ func (r *Repo) RoomCalendar(ctx context.Context, roomID, token string) (models.R
 		return models.RoomCalendar{}, ErrNotFound
 	}
 	return out, err
+}
+
+// SetPricing mengganti aturan harga satu ruangan. Kepemilikannya sudah diperiksa pemanggil.
+func (r *Repo) SetPricing(ctx context.Context, roomID string, p models.Pricing) error {
+	_, err := r.pool.Exec(ctx, `UPDATE rooms SET price_rules = $2, last_minute_percent = $3, updated_at = now() WHERE id = $1`, roomID, p.PriceRules, p.LastMinutePercent)
+	return err
 }

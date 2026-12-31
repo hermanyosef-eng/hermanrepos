@@ -47,6 +47,8 @@ type Booking struct {
 	PaymentMethod string `json:"payment_method"`
 
 	IdempotencyKey string `json:"-"` // hanya diisi saat membuat booking
+	// Charge terisi di jawaban reschedule yang harus membayar selisih dulu; jadwalnya belum pindah.
+	Charge *Charge `json:"charge,omitempty"`
 
 	// OriginalStartAt adalah jadwal saat booking dibuat dan tidak berubah saat reschedule. Lihat Settle.
 	OriginalStartAt          time.Time  `json:"original_start_at"`
@@ -76,6 +78,7 @@ type SpaceRules struct {
 	DurationStepHours int    `json:"duration_step_hours"`
 	BufferMinutes     int    `json:"buffer_minutes"`
 	Closure
+	Pricing
 	Addons []SpaceAddon `json:"addons"`
 
 	Timezone       string           `json:"timezone"`
@@ -100,6 +103,7 @@ type Room struct {
 	DurationStepHours int    `json:"duration_step_hours"`
 	BufferMinutes     int    `json:"buffer_minutes"`
 	Closure
+	Pricing
 }
 
 var (
@@ -121,6 +125,7 @@ func (rules SpaceRules) ForRoom(roomID string) (SpaceRules, error) {
 			rules.Title += ", " + room.Name
 		}
 		rules.ID, rules.PricePerHour, rules.BufferMinutes, rules.Closure = room.ID, room.PricePerHour, room.BufferMinutes, room.Closure
+		rules.Pricing = room.Pricing
 		rules.MinDurationHours, rules.DurationStepHours, rules.Rooms = room.MinDurationHours, room.DurationStepHours, nil
 		return rules, nil
 	}

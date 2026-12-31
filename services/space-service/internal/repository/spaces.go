@@ -68,7 +68,7 @@ const selectSpace = `
 	                 'category_name', rc.name, 'category_icon', COALESCE(rc.icon, ''),
 	                 'description', COALESCE(r.description, ''), 'area_sqm', r.area_sqm, 'capacity', r.capacity,
 	                 'price_per_hour', r.price_per_hour, 'min_duration_hours', r.min_duration_hours,
-	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active,
+	                 'duration_step_hours', r.duration_step_hours, 'buffer_minutes', r.buffer_minutes, 'is_active', r.is_active, 'price_rules', r.price_rules, 'last_minute_percent', r.last_minute_percent,
 	                 'created_at', r.created_at, 'updated_at', r.updated_at,
 	                 'status', r.op_status, 'status_note', r.op_note, 'closed_from', COALESCE(to_char(r.op_from, 'YYYY-MM-DD'), ''),
 	                 'closed_until', COALESCE(to_char(r.op_until, 'YYYY-MM-DD'), '')) ORDER BY r.created_at, r.id)

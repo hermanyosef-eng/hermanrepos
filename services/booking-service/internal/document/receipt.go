@@ -75,6 +75,8 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 		name := p.t("discount")
 		if r.VoucherCode != nil {
 			name += " (" + *r.VoucherCode + ")"
+		} else {
+			name = p.t("lastMinute")
 		}
 		rows = append(rows, [2]string{name, "-" + p.money(r.DiscountAmount, r.Currency)})
 	}

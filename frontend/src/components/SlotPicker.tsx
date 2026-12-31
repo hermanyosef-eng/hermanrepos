@@ -81,6 +81,8 @@ export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, r
     ? `${t("space.open24")} ${zone}`
     : t("booking.openHours", { hours: f.range({ open_time: data.open_time ?? "", close_time: data.close_time ?? "" }), zone });
   const noneLeft = data.slots.every((s) => !s.available);
+  // Harga per slot hanya ditampilkan kalau memang berbeda antar jam.
+  const varies = new Set(data.slots.map((s) => s.price)).size > 1;
   return (
     <fieldset>
       <legend className="field-label">{t("booking.start")}</legend>
@@ -99,13 +101,18 @@ export function SlotPicker({ spaceId, roomId, date, duration, value, onChange, r
               aria-label={status ? t("booking.slotStatus", { time: label, status }) : t("booking.slot", { time: label })}
               title={status}
               onClick={() => s.available && onChange(s)}
-              className={`h-11 rounded-2xl font-semibold tabular-nums transition-all duration-300 enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:line-through disabled:opacity-40 ${
+              className={`${varies ? "min-h-14 py-1" : "h-11"} rounded-2xl font-semibold tabular-nums transition-all duration-300 enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:line-through disabled:opacity-40 ${
                 inRange
                   ? "bg-brand text-on-brand"
                   : "enabled:bg-emerald-500/10 enabled:text-emerald-800 enabled:hover:bg-emerald-500/20 dark:enabled:text-emerald-300"
               }`}
             >
               {label}
+              {varies && s.price !== undefined && (
+                <span className="block text-xs font-normal" dir="ltr">
+                  {f.money(s.price, data.currency)}
+                </span>
+              )}
             </button>
           );
         })}

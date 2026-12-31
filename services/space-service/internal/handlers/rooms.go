@@ -17,6 +17,7 @@ import (
 
 // SpaceStore menyimpan space dan room-nya. Implementasinya repository.Repo. providerID kosong berarti admin.
 type SpaceStore interface {
+	SetPricing(ctx context.Context, roomID string, p models.Pricing) error
 	CreateSpace(ctx context.Context, providerID, slug string, active bool, in models.SpaceInput) (models.Space, error)
 	UpdateSpace(ctx context.Context, id, providerID string, in models.SpaceInput) (models.Space, error)
 	OwnedBy(ctx context.Context, id, providerID string) (models.Space, error)
@@ -59,6 +60,7 @@ func SpaceRoutes(r *gin.Engine, store SpaceStore, accounts Accounts, jwtSecret s
 	v1.POST("/spaces/:slug/rooms", owner, spaceID, h.createRoom)
 	v1.GET("/provider/spaces/:id/rooms", owner, validID, h.ownerRooms)
 	v1.PATCH("/rooms/:id", owner, validID, h.updateRoom)
+	v1.PUT("/provider/rooms/:id/pricing", owner, validID, h.setPricing)
 	v1.DELETE("/rooms/:id", owner, validID, h.deactivateRoom)
 	v1.POST("/rooms/:id/calendar-token", owner, validID, h.calendarToken)
 	// Feed-nya disusun booking-service, pemilik jadwalnya. Yang diperiksa di sini hanya token-nya.
@@ -301,4 +303,17 @@ func replyRoom(c *gin.Context, status int, msg string, room models.Room, err err
 	default:
 		reply(c, status, msg, room, err)
 	}
+}
+
+func (h *spaceHandler) setPricing(c *gin.Context) {
+	room, _, ok := h.ownedRoom(c)
+	if !ok {
+		return
+	}
+	var in models.Pricing
+	if !bind(c, &in) || invalid(c, in.Validate()) {
+		return
+	}
+	err := h.store.SetPricing(c, room.ID, in)
+	reply(c, http.StatusOK, "Harga ruangan disimpan", in, err)
 }

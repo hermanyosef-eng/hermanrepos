@@ -37,6 +37,8 @@ func (s *store) Refund(_ context.Context, r models.Refund) (bool, error) {
 func (s *store) MarkRefundCredited(context.Context, string) (bool, error) { return true, nil }
 
 // Reschedule meniru constraint bookings_room_no_overlap.
+func (s *store) Charges(context.Context, string) ([]models.Charge, error) { return nil, nil }
+
 func (s *store) Reschedule(_ context.Context, b models.Booking, start, end time.Time, _ time.Duration) (models.Booking, error) {
 	for _, x := range s.bookings {
 		if x.ID != b.ID && x.RoomID == b.RoomID && x.StartTime.Before(end) && start.Before(x.EndTime) {

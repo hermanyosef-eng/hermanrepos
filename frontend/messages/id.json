@@ -1384,7 +1384,8 @@
     "addonFreeMissing": "Item gratis tidak ditawarkan di space ini",
     "orderClosed": "Pesanan hanya bisa dibuat untuk booking lunas, paling lambat 30 menit sebelum sesi berakhir",
     "chargeMethod": "Booking yang dibayar dengan kartu hanya bisa ditambah dengan kartu, dan sebaliknya",
-    "addonQuantity": "Jumlah barang tidak valid"
+    "addonQuantity": "Jumlah barang tidak valid",
+    "priceRules": "Aturan harga tidak valid"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1676,7 +1677,9 @@
     "tax-SGD": "Pajak (GST {rate})",
     "savedVouchers": "Voucher tersimpan",
     "noSaved": "Tidak ada voucher tersimpan untuk space ini.",
-    "seePromos": "Lihat promo"
+    "seePromos": "Lihat promo",
+    "lastMinute": "Diskon last-minute",
+    "lastMinuteNote": "Diskon last-minute sedang dipakai dan tidak digabung dengan voucher."
   },
   "vouchers": {
     "loading": "Memuat voucher…",
@@ -1813,13 +1816,14 @@
     "inactive": "Space ini sedang tidak aktif, jadi jadwalnya tidak bisa diubah.",
     "title": "Reschedule {space}",
     "current": "Jadwal sekarang: {time}",
-    "note": "Room, harga, dan durasinya ({count} jam) tetap sama.",
+    "note": "Room dan durasinya ({count} jam) tetap. Jam yang lebih mahal membayar selisihnya; yang lebih murah tidak dikembalikan.",
     "submit": "Pindahkan jadwal",
     "done": "Booking {space} dipindah ke {time}.",
     "once": "Booking hanya bisa dipindah satu kali. Kalau nanti dibatalkan, dendanya dihitung dari jadwal lama atau baru, mana yang lebih awal.",
     "used": "Booking ini sudah pernah di-reschedule satu kali.",
     "quota": "Sisa reschedule: {left}",
-    "original": "Jadwal awal: {time}"
+    "original": "Jadwal awal: {time}",
+    "payFirst": "Membuka pembayaran selisih. Jadwal pindah setelah lunas."
   },
   "policy": {
     "title": "Kebijakan Reschedule & Pembatalan",
@@ -2728,5 +2732,20 @@
     "rejectBody": "{items} akan dibatalkan dan {amount} dikembalikan ke customer.",
     "keep": "Kembali",
     "paid": "Pesanan tambahan dibayar"
+  },
+  "pricing": {
+    "open": "Harga dinamis",
+    "title": "Harga dinamis: {name}",
+    "hint": "Persen dari harga per jam. Angka minus berarti diskon. Kalau dua aturan cocok, yang paling atas dipakai.",
+    "rule": "Aturan {number}",
+    "from": "Mulai",
+    "to": "Sampai",
+    "percent": "Persen",
+    "remove": "Hapus aturan",
+    "add": "Tambah aturan",
+    "lastMinute": "Diskon last-minute (%)",
+    "lastMinuteHint": "Untuk sesi besok. Tidak digabung dengan voucher; yang lebih besar yang dipakai.",
+    "save": "Simpan harga",
+    "saved": "Harga {name} disimpan"
   }
 }

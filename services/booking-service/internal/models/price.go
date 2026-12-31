@@ -45,6 +45,7 @@ type Price struct {
 	CardFeeAmount   int64   `json:"card_fee_amount"` // hanya untuk kartu kredit
 	AddonAmount     int64   `json:"addon_amount"`    // item tambahan; tidak dipotong voucher
 	Addons          []AddonLine `json:"addons,omitempty"`
+	LastMinute      bool        `json:"last_minute,omitempty"`
 	VoucherCode     *string `json:"voucher_code"`
 
 	VoucherID        *string `json:"-"`
@@ -66,6 +67,7 @@ type PriceInput struct {
 	Subtotal                   int64
 	Addons                     []AddonLine
 	Offered                    []SpaceAddon // daftar item space, untuk item hadiah voucher
+	LastMinute                 Rate         // nol kalau sesinya bukan besok
 	Fees                       Fees
 	VoucherCode                string // kosong berarti tanpa voucher
 	Method                     string // Method*; kosong berarti dipilih di halaman payment gateway
