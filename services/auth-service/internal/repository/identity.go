@@ -16,6 +16,7 @@ var (
 	ErrOTPTooSoon  = errors.New("kode baru saja dikirim")
 	ErrKYCActive   = errors.New("masih ada pengajuan yang menunggu atau sudah disetujui")
 	ErrKYCReviewed = errors.New("pengajuan sudah diputuskan")
+	ErrKYCDuplicate = errors.New("nomor identitas sudah dipakai akun lain")
 	ErrBankLinked  = errors.New("rekening sudah terhubung")
 	// ErrCountryChanged: negara akun berbeda dari negara dokumen.
 	ErrCountryChanged = errors.New("negara akun berbeda dari negara dokumen")
@@ -137,13 +138,15 @@ func (r *Users) ConfirmOTP(ctx context.Context, o models.OTP) (u models.User, er
 
 const kycColumns = `k.id::text, k.user_id::text, k.country, k.document_type, k.id_number, k.id_document_url,
 	k.selfie_with_id_url, k.photo_360_url, k.status,
-	k.rejection_reason, k.reviewed_by::text, k.submitted_at, k.reviewed_at, k.full_name, k.address, k.details`
+	k.rejection_reason, k.reviewed_by::text, k.submitted_at, k.reviewed_at, k.full_name, k.address, k.details,
+	k.file_deleted_at, k.id_number_hash, k.id_number_encrypted`
 
 func scanKYC(row pgx.Row, extra ...any) (k models.KYC, err error) {
 	var angles string
 	dest := []any{&k.ID, &k.UserID, &k.Country, &k.DocumentType, &k.IDNumber, &k.IDDocumentURL,
 		&k.SelfieWithIDURL, &angles, &k.Status,
-		&k.RejectionReason, &k.ReviewedBy, &k.SubmittedAt, &k.ReviewedAt, &k.FullName, &k.Address, &k.Details}
+		&k.RejectionReason, &k.ReviewedBy, &k.SubmittedAt, &k.ReviewedAt, &k.FullName, &k.Address, &k.Details,
+		&k.FileDeletedAt, &k.IDNumberHash, &k.IDNumberEncrypted}
 	if err := row.Scan(append(dest, extra...)...); err != nil {
 		return k, notFound(err)
 	}
@@ -169,10 +172,22 @@ func (r *Users) CreateKYC(ctx context.Context, k models.KYC, phone string, phone
 		if tag.RowsAffected() == 0 {
 			return ErrCountryChanged
 		}
+		// Dikunci per nomor, supaya dua akun tidak bisa mendaftarkan nomor yang sama secara bersamaan.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, k.IDNumberHash); err != nil {
+			return err
+		}
+		var taken bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM kyc_verifications WHERE id_number_hash = $1 AND user_id <> $2 AND status <> 'REJECTED')`,
+			k.IDNumberHash, k.UserID).Scan(&taken); err != nil {
+			return err
+		}
+		if taken {
+			return ErrKYCDuplicate
+		}
 		saved, err = scanKYC(tx.QueryRow(ctx,
-			`INSERT INTO kyc_verifications AS k (user_id, country, document_type, id_number, id_document_url, selfie_with_id_url, photo_360_url, full_name, address, details)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING `+kycColumns,
-			k.UserID, k.Country, k.DocumentType, k.IDNumber, k.IDDocumentURL, k.SelfieWithIDURL, string(angles), k.FullName, k.Address, k.Details))
+			`INSERT INTO kyc_verifications AS k (user_id, country, document_type, id_number, id_document_url, selfie_with_id_url, photo_360_url, full_name, address, details, id_number_hash, id_number_encrypted)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING `+kycColumns,
+			k.UserID, k.Country, k.DocumentType, k.IDNumber, k.IDDocumentURL, k.SelfieWithIDURL, string(angles), k.FullName, k.Address, k.Details, k.IDNumberHash, k.IDNumberEncrypted))
 		return err
 	})
 	if isUnique(err) {
@@ -210,14 +225,72 @@ func (r *Users) KYCQueue(ctx context.Context, status string) ([]models.KYCReview
 }
 
 // ReviewKYC hanya memutuskan pengajuan yang masih menunggu, jadi dua admin tidak bisa saling menimpa.
-func (r *Users) ReviewKYC(ctx context.Context, id, reviewerID string, d models.KYCDecision) (models.KYC, error) {
-	k, err := scanKYC(r.pool.QueryRow(ctx,
-		`UPDATE kyc_verifications k SET status = $3, rejection_reason = NULLIF($4, ''), reviewed_by = NULLIF($2, '')::uuid, reviewed_at = now()
-		 WHERE k.id = $1 AND k.status = 'PENDING' RETURNING `+kycColumns, id, reviewerID, d.Status, d.Reason))
+// Keputusan dan jejak auditnya disimpan dalam satu transaksi.
+func (r *Users) ReviewKYC(ctx context.Context, id, reviewerID string, d models.KYCDecision) (k models.KYC, err error) {
+	action := models.KTPApprove
+	if d.Status == models.KYCRejected {
+		action = models.KTPReject
+	}
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		k, err = scanKYC(tx.QueryRow(ctx,
+			`UPDATE kyc_verifications k SET status = $3, rejection_reason = NULLIF($4, ''), reviewed_by = NULLIF($2, '')::uuid, reviewed_at = now(),
+			        files_purge_requested_at = CASE WHEN $5 THEN now() END
+			 WHERE k.id = $1 AND k.status = 'PENDING' RETURNING `+kycColumns, id, reviewerID, d.Status, d.Reason, d.PurgeFiles))
+		if err != nil {
+			return err
+		}
+		return logKTP(ctx, tx, id, reviewerID, action, d.IP)
+	})
 	if errors.Is(err, ErrNotFound) {
 		return k, ErrKYCReviewed
 	}
 	return k, err
+}
+
+type execer interface {
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+}
+
+func logKTP(ctx context.Context, db execer, id, adminID, action, ip string) error {
+	_, err := db.Exec(ctx, `INSERT INTO ktp_access_logs (verification_id, admin_user_id, action, ip_address) VALUES ($1, NULLIF($2, '')::uuid, $3, left($4, 64))`,
+		id, adminID, action, ip)
+	return err
+}
+
+// LogKTPAccess mencatat siapa membuka identitas. adminID kosong berarti sistem.
+func (r *Users) LogKTPAccess(ctx context.Context, id, adminID, action, ip string) error {
+	return logKTP(ctx, r.pool, id, adminID, action, ip)
+}
+
+// KYCToPurge adalah pengajuan disetujui yang fotonya belum terhapus.
+func (r *Users) KYCToPurge(ctx context.Context) ([]models.KYC, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+kycColumns+` FROM kyc_verifications k WHERE k.files_purge_requested_at IS NOT NULL AND k.file_deleted_at IS NULL LIMIT 100`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.KYC, error) { return scanKYC(row) })
+}
+
+// MarkKYCPurged mengosongkan alamat foto dan nomor terenkripsi sesudah filenya terhapus.
+func (r *Users) MarkKYCPurged(ctx context.Context, id string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE kyc_verifications SET file_deleted_at = now(), id_number_encrypted = '',
+		id_document_url = '', selfie_with_id_url = '', photo_360_url = '[]' WHERE id = $1`, id)
+	return err
+}
+
+// UnprotectedKYC adalah pengajuan lama yang nomornya masih polos.
+func (r *Users) UnprotectedKYC(ctx context.Context) ([]models.KYC, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+kycColumns+` FROM kyc_verifications k WHERE k.id_number_hash = ''`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.KYC, error) { return scanKYC(row) })
+}
+
+func (r *Users) ProtectKYC(ctx context.Context, k models.KYC) error {
+	_, err := r.pool.Exec(ctx, `UPDATE kyc_verifications SET id_number = $2, id_number_hash = $3, id_number_encrypted = $4 WHERE id = $1 AND id_number_hash = ''`,
+		k.ID, k.IDNumber, k.IDNumberHash, k.IDNumberEncrypted)
+	return err
 }
 
 func (r *Users) Banks(ctx context.Context, country string) ([]models.Bank, error) {

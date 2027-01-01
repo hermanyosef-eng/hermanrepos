@@ -3,6 +3,7 @@
 package integration
 
 import (
+	"fmt"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -12,6 +13,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -63,6 +65,11 @@ type kyc struct {
 	Reason *string  `json:"rejection_reason"`
 }
 
+// nextNIK memberi tiap akun uji nomornya sendiri, karena nomor yang sama di dua akun ditolak.
+var nikCounter atomic.Int64
+
+func nextNIK() string { return fmt.Sprintf("320101%010d", nikCounter.Add(1)) }
+
 func kycBody(t *testing.T, a account) map[string]any {
 	t.Helper()
 	png := append([]byte("\x89PNG\x0D\x0A\x1A\x0A"), make([]byte, 2<<20)...) // Di atas batas umum gateway 1 MB.
@@ -72,7 +79,7 @@ func kycBody(t *testing.T, a account) map[string]any {
 		require.Equal(t, http.StatusCreated, status, e.Message)
 		names = append(names, decode[struct{ Name string }](t, e).Name)
 	}
-	return map[string]any{"country": "ID", "document_type": "KTP", "id_number": "3201010101900001", "phone": "0812 3456 7890",
+	return map[string]any{"country": "ID", "document_type": "KTP", "id_number": nextNIK(), "phone": "0812 3456 7890",
 		"id_document": names[0], "selfie_with_id": names[1], "photo_360": names[2:]}
 }
 
@@ -166,7 +173,7 @@ func TestKYC(t *testing.T) {
 		}
 		return found
 	}
-	assert.Equal(t, []string{"ID", "KTP", "3201010101900001"}, []string{find().Country, find().Type, find().Number}, "admin melihat nomor lengkap")
+	assert.Equal(t, []string{"ID", "KTP", body["id_number"].(string)}, []string{find().Country, find().Type, find().Number}, "admin melihat nomor lengkap")
 	path := "/admin/kyc/" + k.ID + "/review"
 	call(t, http.StatusUnprocessableEntity, http.MethodPatch, path, admin.Token, map[string]string{"status": "REJECTED"})
 	call(t, http.StatusOK, http.MethodPatch, path, admin.Token, map[string]string{"status": "REJECTED", "reason": "Foto KTP buram"})
@@ -174,7 +181,8 @@ func TestKYC(t *testing.T) {
 	assert.Empty(t, find().ID)
 	mine := get[kyc](t, "/kyc/me", owner.Token)
 	assert.Equal(t, "Foto KTP buram", *mine.Reason)
-	assert.Equal(t, "••••••••••••0001", mine.Number)
+	number := body["id_number"].(string)
+	assert.Equal(t, strings.Repeat("•", 12)+number[12:], mine.Number)
 
 	// Setelah ditolak boleh mengirim lagi, dan persetujuan membuka payout.
 	assert.False(t, get[finance](t, "/owner/finance", owner.Token).KYCVerified)

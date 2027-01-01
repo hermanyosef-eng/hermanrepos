@@ -56,7 +56,7 @@ function SystemContent() {
         title={t("admin.manage")}
         items={[
           { href: "/admin/users", label: t("meta.users") },
-          { href: "/admin/kyc", label: t("admin.todoKyc"), count: data.kyc },
+          { href: "/admin/verifications", label: t("admin.todoKyc"), count: data.kyc },
           { href: "/admin/invitations", label: t("meta.adminInvitations") },
           { href: "/admin/metrics", label: t("meta.adminMetrics") },
           { href: "/admin/logs", label: t("meta.adminLogs") },
@@ -127,7 +127,7 @@ function Content() {
     { href: "/admin/payouts", label: t("todoPayouts"), count: n.payouts },
     { href: "/admin/payouts", label: complaintText("todo"), count: n.complaints },
     { href: "/admin/spaces", label: t("todoSpaces"), count: n.pendingSpaces },
-    { href: "/admin/kyc", label: t("todoKyc"), count: n.kyc },
+    { href: "/admin/verifications", label: t("todoKyc"), count: n.kyc },
     { href: "/admin/tickets", label: t("todoTickets"), count: n.tickets },
   ];
   return (

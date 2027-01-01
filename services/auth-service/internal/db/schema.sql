@@ -790,3 +790,22 @@ CREATE TABLE IF NOT EXISTS community_members (
     UNIQUE (community_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS community_members_user_idx ON community_members (user_id);
+
+-- Perlindungan data identitas (UU PDP). File di penyimpanan privat dienkripsi; id_number hanya berisi empat digit terakhir,
+-- nomor lengkapnya terenkripsi selama diperiksa, dan hash-nya dipakai untuk menemukan nomor yang sama.
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS id_number_hash text NOT NULL DEFAULT '';
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS id_number_encrypted text NOT NULL DEFAULT '';
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS files_purge_requested_at timestamptz;
+ALTER TABLE kyc_verifications ADD COLUMN IF NOT EXISTS file_deleted_at timestamptz;
+CREATE INDEX IF NOT EXISTS kyc_verifications_number_idx ON kyc_verifications (id_number_hash);
+
+-- Jejak audit akses identitas. admin_user_id kosong berarti dikerjakan sistem.
+CREATE TABLE IF NOT EXISTS ktp_access_logs (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    verification_id uuid REFERENCES kyc_verifications (id) ON DELETE SET NULL,
+    admin_user_id   uuid REFERENCES users (id),
+    action          varchar(16) NOT NULL CHECK (action IN ('VIEW_KTP', 'APPROVE', 'REJECT', 'DELETE_FILE')),
+    ip_address      varchar(64) NOT NULL DEFAULT '',
+    accessed_at     timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ktp_access_logs_verification_idx ON ktp_access_logs (verification_id, accessed_at);

@@ -1,8 +1,10 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"path"
@@ -18,7 +20,7 @@ import (
 
 const (
 	// MaxKYCBytes adalah ukuran satu foto KYC terbesar.
-	MaxKYCBytes = 10 << 20
+	MaxKYCBytes = 5 << 20
 	// KYCFilePath adalah awalan path foto yang disimpan di database.
 	KYCFilePath = "/kyc/files/"
 
@@ -61,7 +63,7 @@ func (s *Identity) pruneKYCFiles(ctx context.Context, userID string, minAge time
 	}
 	used := map[string]bool{}
 	for _, k := range history {
-		for _, p := range append([]string{k.IDDocumentURL, k.SelfieWithIDURL}, k.Photo360URL...) {
+		for _, p := range kycPaths(k) {
 			used[path.Base(p)] = true
 		}
 	}
@@ -122,6 +124,9 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 	for _, name := range in.Photo360 {
 		k.Photo360URL = append(k.Photo360URL, KYCFilePath+name)
 	}
+	if k, err = s.protect(k); err != nil {
+		return models.KYC{}, err
+	}
 	if k, err = s.store.CreateKYC(ctx, k, phone, unchanged); errors.Is(err, repository.ErrCountryChanged) {
 		return k, CountryError(models.DocCountryRule)
 	} else if err != nil {
@@ -132,9 +137,10 @@ func (s *Identity) SubmitKYC(ctx context.Context, userID string, in models.KYCIn
 	}
 	event := events.KYCSubmitted
 	if s.cfg.AutoVerify {
-		if k, err = s.store.ReviewKYC(ctx, k.ID, "", models.KYCDecision{Status: models.KYCVerified}); err != nil {
+		if k, err = s.store.ReviewKYC(ctx, k.ID, "", models.KYCDecision{Status: models.KYCVerified, PurgeFiles: s.cfg.PurgeVerified}); err != nil {
 			return k, err
 		}
+		k = s.purgeNow(ctx, k, "", "", s.cfg.PurgeVerified)
 		event = events.KYCReviewed // Admin tidak diminta memeriksa apa pun; yang diberi tahu pengirimnya.
 	}
 	s.publish(event, events.KYC{ID: k.ID, UserID: userID, UserName: u.FullName, UserRole: u.Role, Status: k.Status})
@@ -154,6 +160,16 @@ func (s *Identity) MyKYC(ctx context.Context, userID string) (*models.KYC, error
 // KYCQueue: co_admin tidak melihat pengajuan admin lain, karena hanya superadmin yang boleh memutuskannya.
 func (s *Identity) KYCQueue(ctx context.Context, role, status string) ([]models.KYCReview, error) {
 	list, err := s.store.KYCQueue(ctx, status)
+	if err != nil {
+		return nil, err
+	}
+	for i := range list {
+		if sealed := list[i].IDNumberEncrypted; sealed != "" {
+			if list[i].IDNumber, err = s.cfg.Keys.Open(sealed); err != nil {
+				return nil, fmt.Errorf("nomor identitas tidak bisa dibuka: %w", err)
+			}
+		}
+	}
 	if role != models.RoleSuperadmin {
 		list = slices.DeleteFunc(list, func(k models.KYCReview) bool { return models.IsAdmin(k.UserRole) })
 	}
@@ -180,16 +196,18 @@ func (s *Identity) ReviewKYC(ctx context.Context, adminID, id string, d models.K
 	if admin.ID == target.ID || !admin.CanManage(target) {
 		return models.KYC{}, ErrNotAllowed
 	}
+	d.PurgeFiles = d.Status == models.KYCVerified && s.cfg.PurgeVerified
 	if k, err = s.store.ReviewKYC(ctx, id, adminID, d); err != nil {
 		return k, err
 	}
+	k = s.purgeNow(ctx, k, adminID, d.IP, d.PurgeFiles)
 	s.publish(events.KYCReviewed, events.KYC{ID: k.ID, UserID: k.UserID, UserName: target.FullName, UserRole: target.Role, Status: d.Status, Reason: d.Reason})
 	return k, nil
 }
 
 // KYCFile membuka foto untuk pemiliknya, atau admin yang berhak memutuskan pengajuannya.
 // Untuk orang lain foto itu dianggap tidak ada.
-func (s *Identity) KYCFile(ctx context.Context, userID, name string) (storage.File, error) {
+func (s *Identity) KYCFile(ctx context.Context, userID, name, ip string) (storage.File, error) {
 	m := kycNameRe.FindStringSubmatch(name)
 	if m == nil {
 		return storage.File{}, ErrKYCFile
@@ -206,12 +224,121 @@ func (s *Identity) KYCFile(ctx context.Context, userID, name string) (storage.Fi
 		if err != nil || !viewer.CanManage(owner) {
 			return storage.File{}, ErrKYCFile
 		}
+		// Admin hanya membuka foto yang memang diajukan, dan setiap pembukaan tercatat sebelum isinya dikirim.
+		history, err := s.store.KYCByUser(ctx, owner.ID)
+		if err != nil {
+			return storage.File{}, err
+		}
+		i := slices.IndexFunc(history, func(k models.KYC) bool { return slices.Contains(kycPaths(k), KYCFilePath+name) })
+		if i < 0 {
+			return storage.File{}, ErrKYCFile
+		}
+		if err := s.store.LogKTPAccess(ctx, history[i].ID, userID, models.KTPView, ip); err != nil {
+			return storage.File{}, err
+		}
 	}
 	file, err := s.cfg.Files.Open(ctx, name)
 	if errors.Is(err, storage.ErrNotFound) {
 		err = ErrKYCFile
 	}
 	return file, err
+}
+
+func kycPaths(k models.KYC) []string {
+	return append([]string{k.IDDocumentURL, k.SelfieWithIDURL}, k.Photo360URL...)
+}
+
+// protect mengganti nomor polos dengan empat digit terakhir, hash, dan salinan terenkripsi.
+func (s *Identity) protect(k models.KYC) (models.KYC, error) {
+	sealed, err := s.cfg.Keys.Seal(k.IDNumber)
+	if err != nil {
+		return k, err
+	}
+	k.IDNumberHash, k.IDNumberEncrypted = s.cfg.Keys.Hash(k.Country, k.DocumentType, k.IDNumber), sealed
+	return k.Masked(), nil
+}
+
+// ProtectExisting melindungi nomor pada pengajuan yang dibuat sebelum enkripsi dipasang. Aman diulang.
+func (s *Identity) ProtectExisting(ctx context.Context) error {
+	list, err := s.store.UnprotectedKYC(ctx)
+	if err != nil {
+		return err
+	}
+	for _, k := range list {
+		if k, err = s.protect(k); err != nil {
+			return err
+		}
+		if err := s.store.ProtectKYC(ctx, k); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// AdminKYCFile membuka satu foto pengajuan untuk admin. part: ktp (bawaan), selfie, front, left, atau right.
+func (s *Identity) AdminKYCFile(ctx context.Context, adminID, id, part, ip string) (string, storage.File, error) {
+	k, err := s.store.KYC(ctx, id)
+	if err != nil {
+		return "", storage.File{}, err
+	}
+	if k.FileDeletedAt != nil {
+		return "", storage.File{}, ErrKYCFileDeleted
+	}
+	paths := kycPaths(k)
+	i := slices.Index([]string{"ktp", "selfie", "front", "left", "right"}, cmp.Or(part, "ktp"))
+	if i < 0 || i >= len(paths) {
+		return "", storage.File{}, ErrKYCFile
+	}
+	name := path.Base(paths[i])
+	// Pemilik membuka fotonya sendiri lewat /kyc/files; rute ini hanya untuk yang berhak memeriksa.
+	if k.UserID == adminID {
+		return "", storage.File{}, ErrNotAllowed
+	}
+	file, err := s.KYCFile(ctx, adminID, name, ip)
+	return name, file, err
+}
+
+// purgeNow menghapus foto begitu disetujui. Kalau gagal, PurgeVerifiedFiles mengulanginya.
+func (s *Identity) purgeNow(ctx context.Context, k models.KYC, adminID, ip string, wanted bool) models.KYC {
+	if !wanted {
+		return k
+	}
+	if err := s.purge(ctx, k, adminID, ip); err != nil {
+		slog.Warn("foto identitas belum terhapus, akan diulang", "verification", k.ID, "err", err)
+		return k
+	}
+	now := time.Now()
+	k.FileDeletedAt, k.IDDocumentURL, k.SelfieWithIDURL, k.Photo360URL = &now, "", "", []string{}
+	return k
+}
+
+func (s *Identity) purge(ctx context.Context, k models.KYC, adminID, ip string) error {
+	for _, p := range kycPaths(k) {
+		if p == "" {
+			continue
+		}
+		if err := s.cfg.Files.Delete(ctx, path.Base(p)); err != nil && !errors.Is(err, storage.ErrNotFound) {
+			return err
+		}
+	}
+	if err := s.store.MarkKYCPurged(ctx, k.ID); err != nil {
+		return err
+	}
+	return s.store.LogKTPAccess(ctx, k.ID, adminID, models.KTPDelete, ip)
+}
+
+// PurgeVerifiedFiles menyelesaikan penghapusan yang tertunda, misalnya karena penyimpanan sedang tidak bisa dihubungi.
+func (s *Identity) PurgeVerifiedFiles(ctx context.Context) {
+	list, err := s.store.KYCToPurge(ctx)
+	if err != nil {
+		slog.Warn("daftar foto identitas yang akan dihapus tidak terbaca", "err", err)
+		return
+	}
+	for _, k := range list {
+		if err := s.purge(ctx, k, "", ""); err != nil {
+			slog.Warn("foto identitas belum terhapus", "verification", k.ID, "err", err)
+		}
+	}
 }
 
 // ValidKYCStatus: kosong berarti tidak difilter.

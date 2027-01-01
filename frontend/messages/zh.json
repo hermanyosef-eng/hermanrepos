@@ -1049,7 +1049,7 @@
     "PASSWORD_CHANGE_REQUIRED": "使用管理后台前请先更改密码",
     "KYC_ACTIVE": "你的身份资料已提交",
     "KYC_FILE_NOT_FOUND": "找不到照片，请重新上传。",
-    "KYC_FILE_TOO_LARGE": "照片最大 10 MB",
+    "KYC_FILE_TOO_LARGE": "照片最大 5 MB",
     "KYC_FILE_TYPE": "照片必须为 JPG、PNG 或 WebP",
     "KYC_NOT_ALLOWED": "此申请需由其他超级管理员处理",
     "KYC_NOT_REQUIRED": "超级管理员无需身份验证",
@@ -1153,7 +1153,9 @@
     "SLOT_FULL": "该场次已满或已关闭。",
     "PENDING_LIMIT": "请先完成待支付订单。",
     "EXPERIENCE_CLOSED": "当前状态下无法修改。",
-    "OWN_EXPERIENCE": "不能预订自己的体验。"
+    "OWN_EXPERIENCE": "不能预订自己的体验。",
+    "KYC_DUPLICATE": "该证件号码已被其他账号使用",
+    "KYC_FILE_DELETED": "照片已在审核通过后删除"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1430,8 +1432,8 @@
     "front": "正面",
     "left": "左侧",
     "right": "右侧",
-    "photoRule": "JPG、PNG 或 WebP，最大 10 MB",
-    "privacy": "只有你和负责审核的管理员可以查看这些照片。",
+    "photoRule": "JPG、PNG 或 WebP，最大 5 MB",
+    "privacy": "你的证件会加密保存，仅用于 LockinSpace 合作伙伴认证。审核通过后照片会删除。",
     "legalName": "证件上的姓名",
     "address": "证件上的地址",
     "ocr": {
@@ -1487,7 +1489,10 @@
     "reason": "原因",
     "reasonHint": "申请人会看到，请说明需要修改的内容。",
     "approved": "已批准身份。",
-    "rejected": "已拒绝申请。"
+    "rejected": "已拒绝申请。",
+    "viewDocuments": "查看证件",
+    "documents": "身份证件",
+    "fileDeleted": "审核通过后，照片和完整号码已删除（{time}）。"
   },
   "banners": {
     "label": "促销与公告",

@@ -170,6 +170,11 @@ type KYC struct {
 	ReviewedBy      *string    `json:"reviewed_by"`
 	SubmittedAt     time.Time  `json:"submitted_at"`
 	ReviewedAt      *time.Time `json:"reviewed_at"`
+	// FileDeletedAt: foto dan nomor lengkap sudah dihapus sesudah disetujui.
+	FileDeletedAt *time.Time `json:"file_deleted_at"`
+
+	IDNumberHash      string `json:"-"`
+	IDNumberEncrypted string `json:"-"`
 }
 
 // Masked menyembunyikan nomor dokumen kecuali empat karakter terakhir. Dipakai untuk pemiliknya; hanya admin yang butuh nomor lengkap.
@@ -190,7 +195,18 @@ type KYCReview struct {
 type KYCDecision struct {
 	Status string `json:"status" binding:"max=20"`
 	Reason string `json:"reason" binding:"max=5000"`
+
+	IP         string `json:"-"` // dicatat di ktp_access_logs
+	PurgeFiles bool   `json:"-"` // hapus foto dan nomor lengkap sesudah disetujui
 }
+
+// Tindakan yang dicatat di ktp_access_logs.
+const (
+	KTPView    = "VIEW_KTP"
+	KTPApprove = "APPROVE"
+	KTPReject  = "REJECT"
+	KTPDelete  = "DELETE_FILE"
+)
 
 func (d *KYCDecision) Normalize() []string {
 	d.Reason = strings.TrimSpace(d.Reason)
@@ -232,10 +248,11 @@ func (b BankAccount) Masked() BankAccount {
 }
 
 func maskNumber(s string) string {
-	if len(s) <= 4 {
+	r := []rune(s) // nomor yang sudah disamarkan tidak boleh memanjang kalau disamarkan lagi
+	if len(r) <= 4 {
 		return s
 	}
-	return strings.Repeat("•", len(s)-4) + s[len(s)-4:]
+	return strings.Repeat("•", len(r)-4) + string(r[len(r)-4:])
 }
 
 const maxAddress = 500

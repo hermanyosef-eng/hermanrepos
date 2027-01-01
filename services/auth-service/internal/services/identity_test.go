@@ -18,6 +18,7 @@ import (
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/security"
 	"lockinspace/auth-service/internal/storage"
 )
 
@@ -36,6 +37,7 @@ type identityMem struct {
 	attempts map[string]int
 	kyc      []models.KYC
 	accounts []models.BankAccount
+	logs     []string // "tindakan admin ip"
 }
 
 func (m *identityMem) ByID(_ context.Context, id string) (models.User, error) {
@@ -115,6 +117,18 @@ func (m *identityMem) KYCQueue(context.Context, string) (list []models.KYCReview
 	return list, nil
 }
 
+func (m *identityMem) LogKTPAccess(_ context.Context, _, adminID, action, ip string) error {
+	m.logs = append(m.logs, action+" "+adminID+" "+ip)
+	return nil
+}
+
+func (m *identityMem) MarkKYCPurged(context.Context, string) error {
+	now := time.Now()
+	k := &m.kyc[0]
+	k.FileDeletedAt, k.IDNumberEncrypted, k.IDDocumentURL, k.SelfieWithIDURL, k.Photo360URL = &now, "", "", "", nil
+	return nil
+}
+
 func (m *identityMem) ReviewKYC(_ context.Context, _, by string, d models.KYCDecision) (models.KYC, error) {
 	m.kyc[0].Status, m.kyc[0].ReviewedBy = d.Status, &by
 	return m.kyc[0], nil
@@ -147,6 +161,10 @@ func (b *busMem) Publish(_ context.Context, eventType string, data any) error {
 	return err
 }
 
+func testKeys() security.Keys {
+	return security.Keys{File: bytes.Repeat([]byte{7}, 32), Pepper: []byte("pepper-uji")}
+}
+
 func newIdentity(t *testing.T) (*Identity, *identityMem, *busMem) {
 	t.Helper()
 	phone, pending := "0812 3456 7890", models.KYCPending
@@ -160,7 +178,7 @@ func newIdentity(t *testing.T) (*Identity, *identityMem, *busMem) {
 	bus := &busMem{sent: make(chan events.Event, 10)}
 	files, err := storage.NewLocal(t.TempDir())
 	require.NoError(t, err)
-	return NewIdentity(IdentityConfig{Secret: "secret-uji", Files: files, Dev: true}, store, bus, mockOTP{dev: true}, DummyPaymentProvider{}), store, bus
+	return NewIdentity(IdentityConfig{Secret: "secret-uji", Files: files, Dev: true, Keys: testKeys()}, store, bus, mockOTP{dev: true}, DummyPaymentProvider{}), store, bus
 }
 
 func sentCode(t *testing.T, bus *busMem, wantType string) string {
@@ -313,24 +331,37 @@ func TestKYCDikirimLaluDiputuskan(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, models.KYCPending, k.Status)
 	assert.Equal(t, "••••••••••••0001", k.IDNumber, "pemiliknya pun hanya melihat empat digit terakhir")
-	assert.Equal(t, "3201010101900001", store.kyc[0].IDNumber)
+	assert.Equal(t, "••••••••••••0001", store.kyc[0].IDNumber, "nomor lengkap tidak disimpan polos")
+	assert.NotContains(t, store.kyc[0].IDNumberEncrypted, "3201010101900001")
+	assert.Equal(t, testKeys().Hash("ID", models.DocKTP, "3201010101900001"), store.kyc[0].IDNumberHash)
+	queue, err := s.KYCQueue(t.Context(), models.RoleSuperadmin, "")
+	require.NoError(t, err)
+	assert.Equal(t, "3201010101900001", queue[0].IDNumber, "admin melihat nomor lengkap selama diperiksa")
 	assert.Equal(t, events.KYCSubmitted, (<-bus.sent).Type)
 	assert.NoFileExists(t, filepath.Join(s.cfg.Files.(*storage.Local).Dir, unused), "foto yang tidak jadi dipakai dibuang")
 
 	// Pemilik dan admin bisa membuka foto; orang lain dianggap tidak menemukannya.
 	for id, want := range map[string]error{ownerID: nil, coID: nil, superID: nil, otherID: ErrKYCFile} {
-		f, err := s.KYCFile(t.Context(), id, in.IDDocument)
+		f, err := s.KYCFile(t.Context(), id, in.IDDocument, "10.0.0.1")
 		assert.ErrorIs(t, err, want, id)
 		if err == nil {
 			assert.NoError(t, f.Close())
 		}
 	}
+	assert.ElementsMatch(t, []string{"VIEW_KTP " + coID + " 10.0.0.1", "VIEW_KTP " + superID + " 10.0.0.1"}, store.logs, "hanya admin yang dicatat")
+	name, f, err := s.AdminKYCFile(t.Context(), superID, "k1", "", "10.0.0.2")
+	require.NoError(t, err)
+	assert.Equal(t, in.IDDocument, name)
+	require.NoError(t, f.Close())
+	assert.Equal(t, "VIEW_KTP "+superID+" 10.0.0.2", store.logs[len(store.logs)-1])
+	_, _, err = s.AdminKYCFile(t.Context(), superID, "k1", "ijazah", "")
+	assert.ErrorIs(t, err, ErrKYCFile)
 	locked := store.users[coID]
 	locked.MustChangePassword = true
 	store.users[coID] = locked
-	_, err = s.KYCFile(t.Context(), coID, in.IDDocument)
+	_, err = s.KYCFile(t.Context(), coID, in.IDDocument, "")
 	assert.ErrorIs(t, err, ErrKYCFile, "co_admin yang belum ganti password")
-	_, err = s.KYCFile(t.Context(), superID, "../"+in.IDDocument)
+	_, err = s.KYCFile(t.Context(), superID, "../"+in.IDDocument, "")
 	assert.ErrorIs(t, err, ErrKYCFile)
 
 	var invalid InvalidError
@@ -338,10 +369,20 @@ func TestKYCDikirimLaluDiputuskan(t *testing.T) {
 	assert.ErrorAs(t, err, &invalid, "penolakan butuh alasan")
 	_, err = s.ReviewKYC(t.Context(), superID, "k1", models.KYCDecision{Status: models.KYCPending})
 	assert.ErrorAs(t, err, &invalid)
-	k, err = s.ReviewKYC(t.Context(), coID, "k1", models.KYCDecision{Status: models.KYCVerified})
+	s.cfg.PurgeVerified = true
+	k, err = s.ReviewKYC(t.Context(), coID, "k1", models.KYCDecision{Status: models.KYCVerified, IP: "10.0.0.3"})
 	require.NoError(t, err)
 	assert.Equal(t, models.KYCVerified, k.Status)
 	assert.Equal(t, events.KYCReviewed, (<-bus.sent).Type)
+
+	assert.NotNil(t, k.FileDeletedAt)
+	assert.NoFileExists(t, filepath.Join(s.cfg.Files.(*storage.Local).Dir, in.IDDocument))
+	assert.NoFileExists(t, filepath.Join(s.cfg.Files.(*storage.Local).Dir, in.SelfieWithID))
+	assert.Empty(t, store.kyc[0].IDNumberEncrypted)
+	assert.NotEmpty(t, store.kyc[0].IDNumberHash, "hash tetap ada untuk cek nomor ganda")
+	assert.Equal(t, "DELETE_FILE "+coID+" 10.0.0.3", store.logs[len(store.logs)-1])
+	_, _, err = s.AdminKYCFile(t.Context(), superID, "k1", "", "")
+	assert.ErrorIs(t, err, ErrKYCFileDeleted)
 }
 
 func TestKYCCoAdminDiputuskanSuperadmin(t *testing.T) {

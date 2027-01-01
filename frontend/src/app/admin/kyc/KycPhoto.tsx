@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { baseURL } from "@/lib/api";
 
 /** Foto KYC tidak punya alamat publik, jadi diambil dengan sesi login lalu ditampilkan dari memori browser. */
-export function KycPhoto({ path, label }: { path: string; label: string }) {
+export function KycPhoto({ path, label, watermark }: { path: string; label: string; watermark?: string }) {
   const t = useTranslations("kyc");
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -34,7 +34,19 @@ export function KycPhoto({ path, label }: { path: string; label: string }) {
 
   return (
     <figure className="grid min-w-0 gap-1.5">
-      {url ? (
+      {url && watermark ? (
+        // Tanpa tautan "buka ukuran penuh": gambar polos tidak boleh tampil di luar watermark.
+        <div className="relative overflow-hidden rounded-[24px]">
+          <img src={url} alt={label} draggable={false} className="aspect-[4/3] w-full bg-zinc-900/[0.06] object-contain select-none dark:bg-white/10" />
+          <div aria-hidden className="pointer-events-none absolute inset-[-50%] flex -rotate-[30deg] flex-col items-center justify-around select-none">
+            {[0, 1, 2, 3, 4, 5].map((row) => (
+              <span key={row} dir="ltr" className="text-[0.7rem] font-semibold whitespace-nowrap text-white/60 [text-shadow:0_0_2px_rgb(0_0_0/70%)]">
+                {watermark}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : url ? (
         <a href={url} target="_blank" rel="noreferrer" aria-label={t("openPhoto", { name: label })} className="rounded-[24px]">
           <img src={url} alt="" className="aspect-[4/3] w-full rounded-[24px] bg-zinc-900/[0.06] object-contain dark:bg-white/10" />
         </a>

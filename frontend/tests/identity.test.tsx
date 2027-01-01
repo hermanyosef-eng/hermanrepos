@@ -277,38 +277,52 @@ describe("admin", () => {
   const review: KycReview = { ...kyc, id_number: "3273010101010001", user_name: "Dewi", user_email: "dewi@test.local", user_role: "customer" };
   function stubReviews(rows: KycReview[]) {
     const mock = vi.fn(async (input: string, init?: RequestInit) => {
-      if (input.includes("/kyc/files/")) return new Response(new Blob(["x"]));
-      if (init?.method === "PATCH") rows[0] = { ...rows[0], ...JSON.parse(String(init.body)) };
+      if (input.includes("/ktp-file")) return new Response(new Blob(["x"]));
+      if (init?.method === "POST") rows[0] = { ...rows[0], status: input.endsWith("/approve") ? "VERIFIED" : "REJECTED" };
       return Response.json({ success: true, message: "OK", data: [...rows], error: null });
     });
     vi.stubGlobal("fetch", mock);
     return mock;
   }
 
+  beforeEach(() => {
+    // jsdom belum punya showModal/close untuk <dialog>.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute("open");
+    };
+  });
+
   test("KYC: foto diambil dengan cookie login, lalu disetujui", async () => {
     setSession(coAdmin);
-    goTo("/admin/kyc?k=k1");
+    goTo("/admin/verifications?k=k1");
     const mock = stubReviews([{ ...review }]);
     const { unmount } = render(<KycReviews />);
     expect(await screen.findByText("3273010101010001")).toBeInTheDocument();
+    const fetched = () => mock.mock.calls.filter(([url]) => url.includes("/ktp-file"));
+    expect(fetched()).toHaveLength(0); // tidak ada akses tercatat sebelum admin membukanya
+    fireEvent.click(screen.getByRole("button", { name: "Lihat dokumen" }));
     for (const name of ["Foto KTP", "Selfie bersama KTP", "Menghadap depan", "Sisi kiri", "Sisi kanan"]) {
-      expect(await screen.findByRole("link", { name: `Buka ${name} ukuran penuh` })).toHaveAttribute("href", "blob:foto");
+      expect(await screen.findByRole("img", { name })).toHaveAttribute("src", "blob:foto");
     }
-    const photos = mock.mock.calls.filter(([url]) => url.includes("/kyc/files/"));
-    expect(photos).toHaveLength(5);
-    expect(photos.every(([url, init]) => init?.credentials === "include" && !url.includes("?"))).toBe(true);
+    expect(screen.queryByRole("link", { name: /ukuran penuh/ })).not.toBeInTheDocument();
+    expect(screen.getAllByText(new RegExp(`FOR LOCKINSPACE VERIFICATION ONLY • ${coAdmin.user.email}`)).length).toBeGreaterThan(0);
+    expect(fetched()).toHaveLength(5);
+    expect(fetched().every(([, init]) => init?.credentials === "include" && init.cache === "no-store")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Tutup" }));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
     fireEvent.click(screen.getByRole("button", { name: "Setujui" }));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Setujui" })).not.toBeInTheDocument());
-    const patch = mock.mock.calls.find(([, init]) => init?.method === "PATCH")!;
-    expect(patch[0]).toContain("/admin/kyc/k1/review");
-    expect(JSON.parse(String(patch[1]?.body))).toEqual({ status: "VERIFIED" });
+    const post = mock.mock.calls.find(([, init]) => init?.method === "POST")!;
+    expect(post[0]).toContain("/admin/verifications/k1/approve");
     unmount();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
   });
 
   test("KYC: negara dan jenis dokumen tampil di antrean dan di rinciannya", async () => {
     setSession(coAdmin);
-    goTo("/admin/kyc?k=k1");
+    goTo("/admin/verifications?k=k1");
     stubReviews([{ ...review, country: "JP", document_type: "RESIDENCE_CARD", id_number: "AB12345678CD" }, { ...review, id: "k2", country: "AU", document_type: "PASSPORT" }]);
     render(<KycReviews />);
     const [first, second] = within(await screen.findByRole("list", { name: "Daftar verifikasi identitas" })).getAllByRole("listitem");
@@ -318,12 +332,12 @@ describe("admin", () => {
     expect(second).toHaveTextContent("Paspor");
     expect(screen.getByText("Nomor Kartu Residen")).toBeInTheDocument();
     expect(screen.getByText("AB12345678CD")).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Buka Selfie bersama Kartu Residen ukuran penuh" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lihat dokumen" })).toBeInTheDocument();
   });
 
   test("KYC: penolakan wajib memakai alasan", async () => {
     setSession(coAdmin);
-    goTo("/admin/kyc?k=k1");
+    goTo("/admin/verifications?k=k1");
     const mock = stubReviews([{ ...review }]);
     render(<KycReviews />);
     fireEvent.click(await screen.findByRole("button", { name: "Tolak" }));
@@ -331,7 +345,7 @@ describe("admin", () => {
     expect(reason).toBeRequired();
     fireEvent.change(reason, { target: { value: "Foto KTP buram" } });
     fireEvent.click(screen.getByRole("button", { name: "Tolak" }));
-    await waitFor(() => expect(mock.mock.calls.some(([, init]) => init?.method === "PATCH" && init.body === JSON.stringify({ status: "REJECTED", reason: "Foto KTP buram" }))).toBe(true));
+    await waitFor(() => expect(mock.mock.calls.some(([, init]) => init?.method === "POST" && init.body === JSON.stringify({ reason: "Foto KTP buram" }))).toBe(true));
   });
 
   test("wajib ganti password: sesi baru dipakai lalu area admin terbuka", async () => {

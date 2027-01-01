@@ -1049,7 +1049,7 @@
     "PASSWORD_CHANGE_REQUIRED": "Change ton mot de passe avant d’utiliser l’espace admin",
     "KYC_ACTIVE": "Tes informations d’identité ont déjà été envoyées",
     "KYC_FILE_NOT_FOUND": "Une photo est introuvable. Envoie-la à nouveau.",
-    "KYC_FILE_TOO_LARGE": "Les photos ne doivent pas dépasser 10 Mo",
+    "KYC_FILE_TOO_LARGE": "Les photos font 5 Mo maximum",
     "KYC_FILE_TYPE": "Les photos doivent être en JPG, PNG ou WebP",
     "KYC_NOT_ALLOWED": "Un autre superadmin doit prendre cette décision",
     "KYC_NOT_REQUIRED": "Les superadmins n’ont pas besoin de vérification",
@@ -1153,7 +1153,9 @@
     "SLOT_FULL": "Ce créneau est complet ou fermé.",
     "PENDING_LIMIT": "Terminez d’abord vos paiements en attente.",
     "EXPERIENCE_CLOSED": "Modification impossible dans cet état.",
-    "OWN_EXPERIENCE": "Impossible de réserver votre propre expérience."
+    "OWN_EXPERIENCE": "Impossible de réserver votre propre expérience.",
+    "KYC_DUPLICATE": "Ce numéro est déjà utilisé par un autre compte",
+    "KYC_FILE_DELETED": "La photo a été supprimée après approbation"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1430,8 +1432,8 @@
     "front": "De face",
     "left": "Côté gauche",
     "right": "Côté droit",
-    "photoRule": "JPG, PNG ou WebP, 10 Mo maximum",
-    "privacy": "Seuls toi et l’admin qui vérifie ton identité pouvez ouvrir ces photos.",
+    "photoRule": "JPG, PNG ou WebP, 5 Mo maximum",
+    "privacy": "Votre pièce d'identité est chiffrée et sert uniquement à la vérification des partenaires LockinSpace. Les photos sont supprimées après approbation.",
     "legalName": "Nom tel qu'il figure sur le document",
     "address": "Adresse telle qu'elle figure sur le document",
     "ocr": {
@@ -1487,7 +1489,10 @@
     "reason": "Motif",
     "reasonHint": "Le demandeur lira ce texte : dis ce qu’il faut corriger.",
     "approved": "Identité approuvée.",
-    "rejected": "Vérification refusée."
+    "rejected": "Vérification refusée.",
+    "viewDocuments": "Voir les documents",
+    "documents": "Pièces d'identité",
+    "fileDeleted": "Photos et numéro complet supprimés après approbation ({time})."
   },
   "banners": {
     "label": "Promos et annonces",

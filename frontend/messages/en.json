@@ -1120,7 +1120,7 @@
     "PASSWORD_CHANGE_REQUIRED": "Change your password before using the admin area",
     "KYC_ACTIVE": "Your identity details were already sent",
     "KYC_FILE_NOT_FOUND": "A photo is missing. Upload it again.",
-    "KYC_FILE_TOO_LARGE": "Photos can be up to 10 MB",
+    "KYC_FILE_TOO_LARGE": "Photos can be up to 5 MB",
     "KYC_FILE_TYPE": "Photos must be JPG, PNG or WebP",
     "KYC_NOT_ALLOWED": "Another superadmin has to decide this one",
     "KYC_NOT_REQUIRED": "Superadmins don’t need an identity check",
@@ -1235,7 +1235,9 @@
     "SLOT_FULL": "That time is full or no longer open.",
     "PENDING_LIMIT": "Finish your pending payments first.",
     "EXPERIENCE_CLOSED": "This cannot be changed in its current status.",
-    "OWN_EXPERIENCE": "You cannot book your own experience."
+    "OWN_EXPERIENCE": "You cannot book your own experience.",
+    "KYC_DUPLICATE": "This ID number is already used by another account",
+    "KYC_FILE_DELETED": "The photo was deleted after approval"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1514,8 +1516,8 @@
     "front": "Facing the camera",
     "left": "Left side",
     "right": "Right side",
-    "photoRule": "JPG, PNG or WebP, up to 10 MB",
-    "privacy": "Only you and the admin who checks your identity can open these photos.",
+    "photoRule": "JPG, PNG, or WebP, up to 5 MB",
+    "privacy": "Your KTP is encrypted and only used for LockinSpace partner verification. Photos are deleted after approval.",
     "legalName": "Name as on the document",
     "address": "Address as on the document",
     "ocr": {
@@ -1575,7 +1577,10 @@
     "reason": "Reason",
     "reasonHint": "The applicant reads this, so say what to fix.",
     "approved": "Identity approved.",
-    "rejected": "Identity check declined."
+    "rejected": "Identity check declined.",
+    "viewDocuments": "View documents",
+    "documents": "Identity documents",
+    "fileDeleted": "Photos and the full number were deleted after approval ({time})."
   },
   "banners": {
     "label": "Promos and announcements",

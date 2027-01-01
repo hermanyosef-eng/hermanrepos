@@ -18,6 +18,7 @@ import (
 	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/security"
 	"lockinspace/auth-service/internal/storage"
 )
 
@@ -37,6 +38,7 @@ var (
 	ErrDelivery         = errors.New("kode gagal dikirim")
 	ErrKYCNotRequired   = errors.New("superadmin tidak perlu KYC")
 	ErrKYCFile          = errors.New("file KYC tidak ditemukan")
+	ErrKYCFileDeleted   = errors.New("foto identitas sudah dihapus")
 	ErrKYCTooManyFiles  = errors.New("terlalu banyak file KYC yang belum dikirim")
 	ErrBankUnknown      = errors.New("bank tidak dikenal")
 	ErrProfileCompleted = errors.New("profil sudah lengkap")
@@ -56,6 +58,11 @@ type IdentityStore interface {
 	KYCByUser(ctx context.Context, userID string) ([]models.KYC, error)
 	KYC(ctx context.Context, id string) (models.KYC, error)
 	KYCQueue(ctx context.Context, status string) ([]models.KYCReview, error)
+	LogKTPAccess(ctx context.Context, id, adminID, action, ip string) error
+	KYCToPurge(ctx context.Context) ([]models.KYC, error)
+	MarkKYCPurged(ctx context.Context, id string) error
+	UnprotectedKYC(ctx context.Context) ([]models.KYC, error)
+	ProtectKYC(ctx context.Context, k models.KYC) error
 	ReviewKYC(ctx context.Context, id, reviewerID string, d models.KYCDecision) (models.KYC, error)
 
 	Banks(ctx context.Context, country string) ([]models.Bank, error)
@@ -73,6 +80,8 @@ type IdentityConfig struct {
 	// AutoVerify meloloskan pengajuan KYC begitu dikirim, tanpa diperiksa admin.
 	AutoVerify bool
 	OCR        OCRProvider // nil: formulir diisi sendiri
+	Keys          security.Keys // enkripsi dan hash nomor identitas
+	PurgeVerified bool          // hapus foto sesudah disetujui
 }
 
 // Identity mengurus verifikasi email dan WhatsApp, KYC, dan rekening bank.

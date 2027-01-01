@@ -14,6 +14,7 @@ import (
 	"lockinspace/auth-service/internal/repository"
 	"lockinspace/auth-service/internal/response"
 	"lockinspace/auth-service/internal/services"
+	"lockinspace/auth-service/internal/storage"
 )
 
 type identityHandler struct{ identity *services.Identity }
@@ -38,6 +39,9 @@ func IdentityRoutes(r *gin.Engine, identity *services.Identity, jwtSecret string
 	v1.GET("/kyc/me", login, h.myKYC)
 	v1.GET("/admin/kyc", admin, h.kycQueue)
 	v1.PATCH("/admin/kyc/:id/review", admin, pathID, h.reviewKYC)
+	v1.GET("/admin/verifications/:id/ktp-file", admin, pathID, h.adminKYCFile)
+	v1.POST("/admin/verifications/:id/approve", admin, pathID, h.decideKYC(models.KYCVerified))
+	v1.POST("/admin/verifications/:id/reject", admin, pathID, h.decideKYC(models.KYCRejected))
 
 	v1.GET("/banks", h.banks)
 	v1.POST("/bank-accounts/link", member, middleware.PIN(jwtSecret), h.linkBank)
@@ -96,15 +100,45 @@ func (h *identityHandler) uploadKYCFile(c *gin.Context) {
 }
 
 func (h *identityHandler) kycFile(c *gin.Context) {
-	file, err := h.identity.KYCFile(c, middleware.UserID(c), c.Param("name"))
+	file, err := h.identity.KYCFile(c, middleware.UserID(c), c.Param("name"), c.ClientIP())
 	if err != nil {
 		replyIdentity(c, 0, "", nil, err)
 		return
 	}
-	c.Header("Cache-Control", "private, no-store")
-	c.Header("X-Content-Type-Options", "nosniff")
+	serveIdentityFile(c, c.Param("name"), file)
+}
+
+// serveIdentityFile mengirim foto yang sudah didekripsi di memori, tanpa boleh disimpan di cache mana pun.
+func serveIdentityFile(c *gin.Context, name string, file storage.File) {
 	defer file.Close()
-	http.ServeContent(c.Writer, c.Request, c.Param("name"), file.Modified, file)
+	c.Header("Cache-Control", "no-store, no-cache, must-revalidate, private")
+	c.Header("X-Content-Type-Options", "nosniff")
+	http.ServeContent(c.Writer, c.Request, name, file.Modified, file)
+}
+
+// adminKYCFile: ?part=ktp (bawaan), selfie, front, left, atau right.
+func (h *identityHandler) adminKYCFile(c *gin.Context) {
+	name, file, err := h.identity.AdminKYCFile(c, middleware.UserID(c), c.Param("id"), c.Query("part"), c.ClientIP())
+	if err != nil {
+		replyIdentity(c, 0, "", nil, err)
+		return
+	}
+	serveIdentityFile(c, name, file)
+}
+
+func (h *identityHandler) decideKYC(status string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var in struct {
+			Reason string `json:"reason" binding:"max=5000"`
+		}
+		if c.Request.ContentLength != 0 {
+			if err := c.ShouldBindJSON(&in); err != nil {
+				response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
+				return
+			}
+		}
+		h.review(c, models.KYCDecision{Status: status, Reason: in.Reason})
+	}
 }
 
 // readKTP mengisi formulir dari foto KTP yang sudah diupload.
@@ -159,6 +193,11 @@ func (h *identityHandler) reviewKYC(c *gin.Context) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
 		return
 	}
+	h.review(c, in)
+}
+
+func (h *identityHandler) review(c *gin.Context, in models.KYCDecision) {
+	in.IP = c.ClientIP()
 	k, err := h.identity.ReviewKYC(c, middleware.UserID(c), c.Param("id"), in)
 	msg := "Identitas disetujui"
 	if in.Status == models.KYCRejected {
@@ -227,6 +266,10 @@ func replyIdentity(c *gin.Context, status int, msg string, data any, err error) 
 		fail(http.StatusConflict, "PHONE_MISSING", "Isi nomor telepon dulu")
 	case errors.Is(err, services.ErrChannelInactive):
 		fail(http.StatusServiceUnavailable, "OTP_CHANNEL_UNAVAILABLE", "Verifikasi nomor telepon belum tersedia")
+	case errors.Is(err, services.ErrKYCFileDeleted):
+		fail(http.StatusGone, "KYC_FILE_DELETED", "Foto sudah dihapus sesudah disetujui")
+	case errors.Is(err, repository.ErrKYCDuplicate):
+		fail(http.StatusConflict, "KYC_DUPLICATE", "Nomor identitas ini sudah dipakai akun lain")
 	case errors.Is(err, services.ErrKYCNotRequired):
 		fail(http.StatusForbidden, "KYC_NOT_REQUIRED", "Superadmin tidak perlu verifikasi identitas")
 	case errors.Is(err, services.ErrKYCFile):
@@ -236,7 +279,7 @@ func replyIdentity(c *gin.Context, status int, msg string, data any, err error) 
 	case errors.Is(err, services.ErrImageType):
 		fail(http.StatusUnsupportedMediaType, "KYC_FILE_TYPE", "Foto harus JPG, PNG, atau WebP")
 	case errors.Is(err, services.ErrImageSize), errors.As(err, &tooLarge):
-		fail(http.StatusRequestEntityTooLarge, "KYC_FILE_TOO_LARGE", "Ukuran foto maksimal 10 MB")
+		fail(http.StatusRequestEntityTooLarge, "KYC_FILE_TOO_LARGE", "Ukuran foto maksimal 5 MB")
 	case errors.Is(err, repository.ErrKYCActive):
 		fail(http.StatusConflict, "KYC_ACTIVE", "Data identitasmu sudah dikirim")
 	case errors.Is(err, repository.ErrKYCReviewed):

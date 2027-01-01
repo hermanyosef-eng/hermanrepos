@@ -12,7 +12,7 @@ export const ADMIN_NAV = [
   { href: "/admin/spaces", label: "meta.adminSpaces", icon: House, area: "operations" },
   { href: "/admin/categories", label: "meta.adminCategories", icon: Tags, area: "operations" },
   { href: "/admin/users", label: "meta.users", icon: Users },
-  { href: "/admin/kyc", label: "meta.adminKyc", icon: IdCard },
+  { href: "/admin/verifications", label: "meta.adminKyc", icon: IdCard },
   { href: "/admin/talents", label: "meta.adminTalents", icon: UsersRound, area: "operations" },
   { href: "/admin/experiences", label: "meta.adminExperiences", icon: Route, area: "operations" },
   { href: "/admin/communities", label: "meta.adminCommunities", icon: Handshake, area: "operations" },

@@ -1049,7 +1049,7 @@
     "PASSWORD_CHANGE_REQUIRED": "管理画面を使う前にパスワードを変更してください",
     "KYC_ACTIVE": "本人確認書類はすでに送信済みです",
     "KYC_FILE_NOT_FOUND": "写真が見つかりません。もう一度アップロードしてください。",
-    "KYC_FILE_TOO_LARGE": "写真は10 MBまでです",
+    "KYC_FILE_TOO_LARGE": "写真は 5 MB までです",
     "KYC_FILE_TYPE": "写真はJPG、PNG、WebPのみです",
     "KYC_NOT_ALLOWED": "この申請は別のスーパー管理者が判断する必要があります",
     "KYC_NOT_REQUIRED": "スーパー管理者に本人確認は不要です",
@@ -1153,7 +1153,9 @@
     "SLOT_FULL": "この日程は満席か受付終了です。",
     "PENDING_LIMIT": "先に未払いの支払いを完了してください。",
     "EXPERIENCE_CLOSED": "現在の状態では変更できません。",
-    "OWN_EXPERIENCE": "自分の体験は予約できません。"
+    "OWN_EXPERIENCE": "自分の体験は予約できません。",
+    "KYC_DUPLICATE": "この番号は別のアカウントで使われています",
+    "KYC_FILE_DELETED": "写真は承認後に削除されました"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1430,8 +1432,8 @@
     "front": "正面",
     "left": "左側",
     "right": "右側",
-    "photoRule": "JPG、PNG、WebP、10 MBまで",
-    "privacy": "これらの写真を見られるのは、あなたと審査担当の管理者だけです。",
+    "photoRule": "JPG、PNG、WebP、5 MB まで",
+    "privacy": "身分証は暗号化され、LockinSpace のパートナー認証にのみ使用します。写真は承認後に削除されます。",
     "legalName": "書類に記載の氏名",
     "address": "書類に記載の住所",
     "ocr": {
@@ -1487,7 +1489,10 @@
     "reason": "理由",
     "reasonHint": "申請者に表示されます。直すべき点を書いてください。",
     "approved": "承認しました。",
-    "rejected": "却下しました。"
+    "rejected": "却下しました。",
+    "viewDocuments": "書類を見る",
+    "documents": "本人確認書類",
+    "fileDeleted": "承認後、写真と番号の全桁を削除しました（{time}）。"
   },
   "banners": {
     "label": "キャンペーンとお知らせ",

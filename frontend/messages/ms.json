@@ -1120,7 +1120,7 @@
     "PASSWORD_CHANGE_REQUIRED": "Tukar kata laluan anda sebelum menggunakan kawasan pentadbir",
     "KYC_ACTIVE": "Butiran identiti anda sudah dihantar",
     "KYC_FILE_NOT_FOUND": "Ada foto yang hilang. Muat naik semula.",
-    "KYC_FILE_TOO_LARGE": "Foto boleh bersaiz sehingga 10 MB",
+    "KYC_FILE_TOO_LARGE": "Saiz foto maksimum 5 MB",
     "KYC_FILE_TYPE": "Foto mestilah JPG, PNG atau WebP",
     "KYC_NOT_ALLOWED": "Superadmin lain perlu membuat keputusan untuk permohonan ini",
     "KYC_NOT_REQUIRED": "Superadmin tidak perlu menjalani semakan identiti",
@@ -1235,7 +1235,9 @@
     "SLOT_FULL": "Slot itu sudah penuh atau ditutup.",
     "PENDING_LIMIT": "Selesaikan bayaran tertunda dahulu.",
     "EXPERIENCE_CLOSED": "Tidak boleh diubah pada status ini.",
-    "OWN_EXPERIENCE": "Anda tidak boleh menempah pengalaman sendiri."
+    "OWN_EXPERIENCE": "Anda tidak boleh menempah pengalaman sendiri.",
+    "KYC_DUPLICATE": "Nombor pengenalan ini sudah digunakan oleh akaun lain",
+    "KYC_FILE_DELETED": "Foto sudah dipadam selepas diluluskan"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1514,8 +1516,8 @@
     "front": "Menghadap kamera",
     "left": "Sisi kiri",
     "right": "Sisi kanan",
-    "photoRule": "JPG, PNG atau WebP, sehingga 10 MB",
-    "privacy": "Hanya anda dan pentadbir yang menyemak identiti anda boleh membuka foto ini.",
+    "photoRule": "JPG, PNG atau WebP, maksimum 5 MB",
+    "privacy": "KTP anda disulitkan dan hanya digunakan untuk pengesahan rakan LockinSpace. Foto dipadam selepas diluluskan.",
     "legalName": "Nama seperti dalam dokumen",
     "address": "Alamat seperti dalam dokumen",
     "ocr": {
@@ -1575,7 +1577,10 @@
     "reason": "Sebab",
     "reasonHint": "Pemohon akan membacanya, jadi nyatakan apa yang perlu dibetulkan.",
     "approved": "Identiti diluluskan.",
-    "rejected": "Semakan identiti ditolak."
+    "rejected": "Semakan identiti ditolak.",
+    "viewDocuments": "Lihat dokumen",
+    "documents": "Dokumen identiti",
+    "fileDeleted": "Foto dan nombor penuh dipadam selepas diluluskan ({time})."
   },
   "banners": {
     "label": "Promosi dan pengumuman",
