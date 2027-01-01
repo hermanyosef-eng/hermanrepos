@@ -58,7 +58,7 @@ export function LiveTile({ tile, order, className = "" }: { tile: Tile; order: n
       onTouchEnd={pause(false)}
       onFocus={pause(true)}
       onBlur={pause(false)}
-      className={`group @container relative block overflow-hidden rounded-2xl bg-zinc-800 ring-brand transition duration-300 hover:z-10 hover:scale-[1.01] hover:shadow-[0_12px_32px_rgb(0_0_0/0.18)] hover:ring-2 motion-reduce:transform-none ${className}`}
+      className={`group @container relative block motion-safe:animate-[tilein_0.7s_ease-out] overflow-hidden rounded-2xl bg-zinc-800 ring-brand transition duration-300 hover:z-10 hover:scale-[1.01] hover:shadow-[0_12px_32px_rgb(0_0_0/0.18)] hover:ring-2 motion-reduce:transform-none ${className}`}
     >
       <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none">
         {tile.images.length === 0 && <CalendarDays className="absolute start-1/2 top-1/3 size-10 -translate-x-1/2 text-white/70 rtl:translate-x-1/2" strokeWidth={1.5} aria-hidden />}

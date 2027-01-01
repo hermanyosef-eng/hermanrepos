@@ -82,7 +82,7 @@ test("mozaik: space, talent, dan event tercampur, tiap tile ke halaman detailnya
   expect(region.getByRole("link", { name: /Sematan/ })).toHaveAttribute("href", "/spaces/a");
   expect(region.getByRole("link", { name: /Nadia/ })).toHaveAttribute("href", "/talent/t");
   expect(region.getByRole("link", { name: /Akustik/ })).toHaveAttribute("href", "/events/e");
-  expect(region.getByRole("link", { name: /Semua space/ })).toHaveAttribute("href", "/explore");
+  expect(region.getAllByRole("link")).toHaveLength(3);
   expect(region.queryByRole("button")).not.toBeInTheDocument();
 });
 
@@ -101,6 +101,12 @@ test("live tile: foto berganti sendiri, dan panah menggeser mozaik tanpa menyisa
 
   fireEvent.click(screen.getByRole("button", { name: "Geser ke berikutnya" }));
   expect(visible()).toEqual(["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s0", "s1", "s2"]);
+  // Tanpa disentuh, mozaik bergeser sendiri; selagi disorot, diam.
+  act(() => void vi.advanceTimersByTime(9000));
+  expect(visible()[0]).toBe("s10");
+  fireEvent.pointerEnter(container.querySelector('a[href="/spaces/s10"]')!.parentElement!);
+  act(() => void vi.advanceTimersByTime(20000));
+  expect(visible()[0]).toBe("s10");
   unmount();
   vi.useRealTimers();
 });

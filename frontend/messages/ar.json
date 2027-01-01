@@ -228,12 +228,9 @@
   },
   "landing": {
     "failed": "تعذّر تحميل المساحات الآن. أعد تحميل الصفحة بعد قليل.",
-    "allTalents": "كل المواهب",
-    "allEvents": "كل الفعاليات",
     "previous": "السابق",
     "next": "التالي",
     "showcase": "استكشف LockinSpace",
-    "allSpaces": "كل المساحات",
     "typeSpace": "مساحة",
     "typeTalent": "موهبة",
     "typeEvent": "فعالية"

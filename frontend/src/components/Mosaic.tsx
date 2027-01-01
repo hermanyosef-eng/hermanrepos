@@ -1,8 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { closureOf } from "@/lib/closure";
 import { useFormat } from "@/lib/format";
@@ -12,6 +11,7 @@ import { LiveTile, type Tile } from "./LiveTile";
 
 const PHOTOS = 4;
 const PAGE = 10;
+const SLIDE_MS = 9000;
 
 export interface MosaicSpace {
   space: Space;
@@ -59,7 +59,6 @@ function mix<T>(spaces: T[], talents: T[], events: T[]): T[] {
 }
 
 const ARROW = "grid size-9 place-items-center rounded-full border border-zinc-200 bg-white text-zinc-900 transition hover:border-brand active:scale-95 dark:border-white/10 dark:bg-zinc-900 dark:text-white";
-const MORE = "inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline";
 
 /** Satu mozaik Live Tile berisi space, talent, dan event. */
 export function Mosaic({ spaces, talents, events }: Props) {
@@ -67,6 +66,8 @@ export function Mosaic({ spaces, talents, events }: Props) {
   const f = useFormat();
   const categoryName = useCategoryName();
   const [offset, setOffset] = useState(0);
+  // Mozaik diam selagi disorot, disentuh, atau difokus, supaya tile tidak pindah saat mau diklik.
+  const paused = useRef(false);
 
   const spaceTiles: Tile[] = spaces.map(({ space, title }) => {
     // Label hanya kalau semua ruangannya sedang ditutup.
@@ -88,36 +89,35 @@ export function Mosaic({ spaces, talents, events }: Props) {
     talents.map((x) => ({ ...x, kind: t("landing.typeTalent") })),
     events.map((x) => ({ ...x, kind: t("landing.typeEvent") })),
   );
-  if (items.length === 0) return null;
+  const total = items.length;
+  useEffect(() => {
+    if (total <= PAGE || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    // offset ikut jadi dependensi, jadi hitungan mulai lagi setelah digeser manual.
+    const timer = window.setInterval(() => {
+      if (!paused.current && !document.hidden) setOffset((o) => (o + 5) % total);
+    }, SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [total, offset]);
+  const pause = (value: boolean) => () => {
+    paused.current = value;
+  };
+
+  if (total === 0) return null;
 
   const size = Math.min(items.length, PAGE);
   // Jendela geser yang memutar, jadi grid tetap penuh di posisi mana pun.
   const shown = Array.from({ length: size }, (_, i) => items[(offset + i) % items.length]!);
   const classes = spans(size);
   const move = (step: 1 | -1) => setOffset((o) => (o + step * 5 + items.length) % items.length);
-  const links = [
-    ["/explore", t("landing.allSpaces")],
-    ["/talent", t("landing.allTalents")],
-    ["/events", t("landing.allEvents")],
-  ] as const;
 
   return (
     <section aria-labelledby="showcase" className="grid min-w-0 grid-cols-1 gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="flex items-center justify-between gap-3">
         <h2 id="showcase" className="text-2xl">
           {t("landing.showcase")}
         </h2>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {links.map(([href, label]) => (
-            <Link key={href} href={href} className={MORE}>
-              {label}
-              <span aria-hidden className="rtl:rotate-180">
-                →
-              </span>
-            </Link>
-          ))}
           {items.length > size && (
-            <span className="flex gap-2">
+            <span className="flex shrink-0 gap-2">
               <button type="button" aria-label={t("landing.previous")} onClick={() => move(-1)} className={ARROW}>
                 <ChevronLeft className="size-4 rtl:rotate-180" strokeWidth={1.75} aria-hidden />
               </button>
@@ -126,9 +126,15 @@ export function Mosaic({ spaces, talents, events }: Props) {
               </button>
             </span>
           )}
-        </div>
       </div>
-      <div className="grid grid-flow-dense auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4 md:gap-4">
+      <div
+        onPointerEnter={pause(true)}
+        onPointerLeave={pause(false)}
+        onTouchStart={pause(true)}
+        onTouchEnd={pause(false)}
+        onFocus={pause(true)}
+        onBlur={pause(false)}
+        className="grid grid-flow-dense auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4 md:gap-4">
         {shown.map((tile, i) => (
           <LiveTile key={tile.href} tile={tile} order={i} className={classes[i]} />
         ))}

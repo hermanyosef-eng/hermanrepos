@@ -228,12 +228,9 @@
   },
   "landing": {
     "failed": "暂时无法加载空间列表，请稍后刷新页面。",
-    "allTalents": "全部达人",
-    "allEvents": "全部活动",
     "previous": "上一个",
     "next": "下一个",
     "showcase": "探索 LockinSpace",
-    "allSpaces": "全部空间",
     "typeSpace": "空间",
     "typeTalent": "达人",
     "typeEvent": "活动"

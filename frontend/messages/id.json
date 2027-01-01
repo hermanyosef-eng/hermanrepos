@@ -235,12 +235,9 @@
   },
   "landing": {
     "failed": "Daftar ruang belum bisa dimuat. Muat ulang halaman sebentar lagi.",
-    "allTalents": "Lihat semua talent",
-    "allEvents": "Semua event",
     "previous": "Geser ke sebelumnya",
     "next": "Geser ke berikutnya",
     "showcase": "Jelajahi LockinSpace",
-    "allSpaces": "Semua space",
     "typeSpace": "Space",
     "typeTalent": "Talent",
     "typeEvent": "Event"
