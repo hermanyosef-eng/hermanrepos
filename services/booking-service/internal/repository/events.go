@@ -1,0 +1,150 @@
+package repository
+
+import (
+	"context"
+	"errors"
+
+	"github.com/jackc/pgx/v5"
+
+	"lockinspace/booking-service/internal/models"
+)
+
+const eventColumns = `id::text, slug, organizer_id::text, organizer_role, title, description, city, venue,
+	COALESCE(space_id::text, ''), COALESCE(room_id::text, ''), space_name, space_slug, timezone, start_time, end_time,
+	youtube, image, status, pinned, reject_note, '', ''`
+
+func events(rows pgx.Rows, err error) ([]models.Event, error) {
+	if err != nil {
+		return nil, err
+	}
+	out, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.Event])
+	for i := range out {
+		out[i].Localize()
+	}
+	return out, err
+}
+
+// lockEventRoom menutup ruangan selama acara. Ditolak kalau jamnya sudah dibooking.
+func (r *Bookings) lockEventRoom(ctx context.Context, tx pgx.Tx, e models.Event) error {
+	if e.RoomID == "" {
+		return nil
+	}
+	if err := lockRoom(ctx, tx, e.RoomID); err != nil {
+		return err
+	}
+	slot := models.Booking{RoomID: e.RoomID, StartTime: e.StartTime, EndTime: e.EndTime}
+	if err := r.clearSlot(ctx, tx, slot, "", 0); err != nil {
+		return err
+	}
+	var taken bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM bookings WHERE `+roomID+` = $1
+			AND status IN ('PENDING_PAYMENT', 'CONFIRMED', 'CHECKED_IN') AND start_time < $3 AND end_time > $2)
+		OR EXISTS (SELECT 1 FROM room_blackouts WHERE room_id = $1 AND source = 'event' AND start_time < $3 AND end_time > $2)`,
+		e.RoomID, e.StartTime, e.EndTime).Scan(&taken); err != nil {
+		return err
+	}
+	if taken {
+		return ErrOverlap
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO room_blackouts (space_id, room_id, start_time, end_time, reason, source, external_uid)
+		VALUES ($1, $2, $3, $4, $5, 'event', $6)`, e.SpaceID, e.RoomID, e.StartTime, e.EndTime, e.Title, e.ID)
+	return err
+}
+
+// CreateEvent menyimpan event; yang langsung tayang sekaligus mengunci ruangannya.
+func (r *Bookings) CreateEvent(ctx context.Context, e models.Event) (out models.Event, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		list, err := events(tx.Query(ctx, `INSERT INTO events (slug, organizer_id, organizer_role, title, description, city, venue, space_id, room_id,
+				space_name, space_slug, timezone, start_time, end_time, youtube, image, status)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::uuid, $10, $11, $12, $13, $14, $15, $16, $17)
+			RETURNING `+eventColumns, e.Slug, e.OrganizerID, e.OrganizerRole, e.Title, e.Description, e.City, e.Venue, e.SpaceID, e.RoomID,
+			e.SpaceName, e.SpaceSlug, e.Timezone, e.StartTime, e.EndTime, e.Youtube, e.Image, e.Status))
+		if err != nil {
+			return err
+		}
+		out = list[0]
+		if out.Status == models.EventPublished {
+			return r.lockEventRoom(ctx, tx, out)
+		}
+		return nil
+	})
+	return out, err
+}
+
+// PublicEvents: yang tayang dan belum selesai, disematkan dulu lalu yang paling dekat. date (YYYY-MM-DD) opsional.
+func (r *Bookings) PublicEvents(ctx context.Context, date string, limit, offset int) ([]models.Event, int, error) {
+	const where = ` FROM events WHERE status = 'PUBLISHED' AND end_time > now()
+		AND ($1 = '' OR $1::date BETWEEN (start_time AT TIME ZONE timezone)::date AND (end_time AT TIME ZONE timezone)::date)`
+	var total int
+	if err := r.pool.QueryRow(ctx, `SELECT count(*)`+where, date).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+	out, err := events(r.pool.Query(ctx, `SELECT `+eventColumns+where+` ORDER BY pinned DESC, start_time, id LIMIT $2 OFFSET $3`, date, limit, offset))
+	return out, total, err
+}
+
+func (r *Bookings) PublicEvent(ctx context.Context, slug string) (models.Event, error) {
+	out, err := events(r.pool.Query(ctx, `SELECT `+eventColumns+` FROM events WHERE slug = $1 AND status = 'PUBLISHED' AND end_time > now()`, slug))
+	if err == nil && len(out) == 0 {
+		err = ErrNotFound
+	}
+	if err != nil {
+		return models.Event{}, err
+	}
+	return out[0], nil
+}
+
+// Events berisi event satu penyelenggara, atau semuanya untuk admin (organizerID kosong). Yang menunggu tampil dulu.
+func (r *Bookings) Events(ctx context.Context, organizerID string) ([]models.Event, error) {
+	return events(r.pool.Query(ctx, `SELECT `+eventColumns+` FROM events WHERE $1 = '' OR organizer_id::text = $1
+		ORDER BY (status = 'PENDING') DESC, created_at DESC LIMIT 200`, organizerID))
+}
+
+// ReviewEvent menyetujui (note kosong) atau menolak event yang masih menunggu.
+func (r *Bookings) ReviewEvent(ctx context.Context, id, adminID, note string) (out models.Event, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		status := models.EventPublished
+		if note != "" {
+			status = models.EventRejected
+		}
+		list, err := events(tx.Query(ctx, `UPDATE events SET status = $2, reject_note = $3, reviewed_by = $4
+			WHERE id = $1 AND status = 'PENDING' AND ($2 = 'REJECTED' OR start_time > now()) RETURNING `+eventColumns, id, status, note, adminID))
+		if err != nil {
+			return err
+		}
+		if len(list) == 0 {
+			return ErrState
+		}
+		out = list[0]
+		if status == models.EventPublished {
+			return r.lockEventRoom(ctx, tx, out)
+		}
+		return nil
+	})
+	return out, err
+}
+
+func (r *Bookings) PinEvent(ctx context.Context, id string, pinned bool) error {
+	tag, err := r.pool.Exec(ctx, `UPDATE events SET pinned = $2 WHERE id = $1 AND status = 'PUBLISHED'`, id, pinned)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrState
+	}
+	return err
+}
+
+// DeleteEvent hanya untuk milik sendiri yang belum tayang.
+func (r *Bookings) DeleteEvent(ctx context.Context, id, organizerID string) error {
+	var status string
+	err := r.pool.QueryRow(ctx, `SELECT status FROM events WHERE id = $1 AND organizer_id = $2`, id, organizerID).Scan(&status)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	tag, err := r.pool.Exec(ctx, `DELETE FROM events WHERE id = $1 AND status <> 'PUBLISHED'`, id)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrState
+	}
+	return err
+}

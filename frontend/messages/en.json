@@ -93,7 +93,9 @@
     "complaints": "Complaints",
     "ownerAddons": "Add-on catalogue",
     "ownerSpaceAddons": "Space add-ons",
-    "adminTax": "Tax balance"
+    "adminTax": "Tax balance",
+    "adminEvents": "Events",
+    "ownerEvents": "My events"
   },
   "common": {
     "hours": "{count, plural, one {# hour} other {# hours}}",
@@ -823,7 +825,8 @@
     "tab-analytics": "Analytics",
     "tab-checkin": "Scan check-in",
     "tab-reviews": "Reviews",
-    "tab-addons": "Add-ons"
+    "tab-addons": "Add-ons",
+    "tab-events": "Events"
   },
   "admin": {
     "login": "Admin sign-in",
@@ -1221,7 +1224,9 @@
     "ORDER_CLOSED": "This order can no longer be changed.",
     "PACKAGE_HOURS": "Not enough package hours, or the package does not cover this time",
     "TAX_AMOUNT": "The amount is more than the tax still to be remitted",
-    "TAX_REFERENCE": "This receipt number is already recorded"
+    "TAX_REFERENCE": "This receipt number is already recorded",
+    "EVENT_OVERLAP": "That room is already taken at the event time",
+    "EVENT_CLOSED": "This event can no longer be changed"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1399,7 +1404,14 @@
     "waitlistLimit": "You can wait for at most 10 times",
     "waitlistOwn": "You already booked this time",
     "calendarUrl": "Invalid calendar address",
-    "calendarFetch": "The calendar could not be fetched or is not an iCal file"
+    "calendarFetch": "The calendar could not be fetched or is not an iCal file",
+    "eventTitle": "Event title must be 5 to 120 characters",
+    "eventDescription": "Description must be 20 to 5000 characters",
+    "eventPlace": "City and address are required",
+    "eventSchedule": "Invalid event schedule",
+    "eventVideo": "The video link must be from YouTube",
+    "eventImage": "The event photo must be an upload",
+    "eventReason": "A rejection reason is required"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2856,5 +2868,37 @@
     "remove": "Disconnect",
     "synced": "Last updated {time}",
     "failed": "Update failed. The previous times still apply; check the address."
+  },
+  "eventAdmin": {
+    "intro": "Submit an event in your room or elsewhere. It goes live after admin approval.",
+    "introAdmin": "Approve host submissions, or create an event that goes live at once.",
+    "final": "A published event cannot be cancelled or rescheduled.",
+    "create": "New event",
+    "title": "Event title",
+    "city": "City",
+    "space": "Venue",
+    "outside": "Outside LockinSpace",
+    "room": "Room (its hours get locked)",
+    "venue": "Event address",
+    "venueRoom": "Location note (optional)",
+    "timezone": "Time zone",
+    "start": "Starts",
+    "end": "Ends",
+    "description": "Description",
+    "video": "YouTube link (optional)",
+    "image": "Event photo (optional)",
+    "submit": "Submit event",
+    "publish": "Publish",
+    "empty": "No events yet.",
+    "status-PENDING": "Waiting for approval",
+    "status-PUBLISHED": "Published",
+    "status-REJECTED": "Rejected",
+    "view": "View",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reason": "Reason for rejection",
+    "delete": "Delete"
   }
 }

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
-import { SafeHtml } from "@/components/SafeHtml";
 import { Showcase } from "@/components/Showcase";
 import { eventWhen, getEvent } from "@/lib/events";
 
@@ -21,7 +20,8 @@ const find = cache(async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await find((await params).slug);
   if (!event) return { title: (await getTranslations("meta"))("events") };
-  return { title: event.title, description: event.excerpt, openGraph: { title: event.title, description: event.excerpt, ...(event.image && { images: [event.image] }) } };
+  const description = event.description.slice(0, 200);
+  return { title: event.title, description, openGraph: { title: event.title, description, ...(event.image && { images: [event.image] }) } };
 }
 
 export default async function EventPage({ params }: Props) {
@@ -54,20 +54,15 @@ export default async function EventPage({ params }: Props) {
                 </span>
               </p>
             )}
-            <div className="flex flex-wrap gap-2">
-              {event.space_slug && (
-                <Link href={`/spaces/${event.space_slug}`} className="btn">
-                  {t("viewSpace")}
-                </Link>
-              )}
-              {event.link && (
-                <a href={event.link} target="_blank" rel="noopener noreferrer" className="btn-quiet">
-                  {t("register")}
-                </a>
-              )}
-            </div>
-            <SafeHtml html={event.html} />
-            <Showcase title={event.title} video={event.youtube} photos={event.photos} />
+            {event.space_slug && (
+              <Link href={`/spaces/${event.space_slug}`} className="btn w-fit">
+                {t("viewSpace")}
+              </Link>
+            )}
+            <p className="whitespace-pre-line wrap-anywhere" dir="auto">
+              {event.description}
+            </p>
+            <Showcase title={event.title} video={event.youtube} />
           </div>
         </article>
       )}

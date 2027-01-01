@@ -1,23 +1,25 @@
+import { ApiError } from "./api";
 import { zoneLabel } from "./hours";
-import { cleanHtml, payloadURL as baseURL, type Details } from "./content";
+import { visitorApi } from "./visitor";
 
-// Khusus server. Event hanya ditulis di admin Payload (cms/). Tanpa CMS_PROVIDER=payload, halamannya
-// memberi tahu bahwa event belum tersedia.
+// Khusus server. Event disimpan di booking-service: dibuat space owner (disetujui admin) atau admin.
 
-export interface LockinEvent extends Details {
+export interface LockinEvent {
+  id: string;
   slug: string;
   title: string;
-  excerpt: string;
-  html: string;
+  description: string;
+  city: string;
+  venue: string;
+  space_name: string;
+  space_slug: string;
   /** Jam setempat acara, "2027-01-10T19:00". */
   start: string;
   end: string;
   timezone: string;
-  venue: string;
-  space_slug: string;
-  link: string;
-  pinned: boolean;
+  youtube: string;
   image: string;
+  pinned: boolean;
 }
 
 export interface EventList {
@@ -25,35 +27,21 @@ export interface EventList {
   total_pages: number;
 }
 
-async function cms<T>(path: string): Promise<T | "missing" | null> {
-  if (!baseURL) return null;
-  try {
-    const res = await fetch(`${baseURL}${path}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
-    if (res.status === 404) return "missing";
-    return res.ok ? ((await res.json()) as T) : null;
-  } catch (err) {
-    console.warn("Payload tidak bisa dihubungi:", err instanceof Error ? err.message : err);
-    return null;
-  }
-}
-
-const clean = (e: LockinEvent): LockinEvent => ({ ...e, html: cleanHtml(e.html) });
-
-/** null berarti Payload tidak bisa dibaca, berbeda dari daftar yang memang kosong. */
+/** null berarti daftar tidak bisa dibaca, berbeda dari daftar yang memang kosong. */
 export async function getEvents({ page = 1, date = "", perPage }: { page?: number; date?: string; perPage?: number } = {}): Promise<EventList | null> {
   const query = new URLSearchParams({ page: String(page) });
   if (date) query.set("date", date);
   if (perPage) query.set("per_page", String(perPage));
-  const list = await cms<EventList>(`/events?${query}`);
-  // 404 di daftar berarti alamatnya bukan service cms.
-  return list && list !== "missing" ? { ...list, events: list.events.map(clean) } : null;
+  return visitorApi<EventList>(`/events?${query}`).catch(() => null);
 }
 
-/** undefined berarti tidak ada atau sudah lewat; null berarti Payload tidak bisa dibaca. */
+/** undefined berarti tidak ada atau sudah lewat; null berarti tidak bisa dibaca. */
 export async function getEvent(slug: string): Promise<LockinEvent | undefined | null> {
-  const event = await cms<LockinEvent>(`/events/${encodeURIComponent(slug)}`);
-  if (event === "missing") return undefined;
-  return event && clean(event);
+  try {
+    return await visitorApi<LockinEvent>(`/events/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    return err instanceof ApiError && err.status === 404 ? undefined : null;
+  }
 }
 
 /** Jadwal di zona waktu acara, misalnya "Sab, 9 Jan 2027, 19.00–21.00 WIB". Tidak bergantung pada zona server. */

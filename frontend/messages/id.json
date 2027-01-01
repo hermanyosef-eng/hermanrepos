@@ -93,7 +93,9 @@
     "complaints": "Komplain",
     "ownerAddons": "Katalog add-on",
     "ownerSpaceAddons": "Add-on space",
-    "adminTax": "Saldo pajak"
+    "adminTax": "Saldo pajak",
+    "adminEvents": "Event",
+    "ownerEvents": "Event saya"
   },
   "common": {
     "hours": "{count, plural, other {# jam}}",
@@ -823,7 +825,8 @@
     "tab-analytics": "Analitik",
     "tab-checkin": "Scan Check-in",
     "tab-reviews": "Ulasan",
-    "tab-addons": "Add-on"
+    "tab-addons": "Add-on",
+    "tab-events": "Event"
   },
   "admin": {
     "login": "Login admin",
@@ -1221,7 +1224,9 @@
     "ORDER_CLOSED": "Pesanan ini tidak bisa diubah lagi.",
     "PACKAGE_HOURS": "Jam paket tidak cukup atau paketnya tidak berlaku untuk jadwal ini",
     "TAX_AMOUNT": "Jumlah setoran melebihi pajak yang belum disetor",
-    "TAX_REFERENCE": "Nomor bukti ini sudah dicatat"
+    "TAX_REFERENCE": "Nomor bukti ini sudah dicatat",
+    "EVENT_OVERLAP": "Ruangan itu sudah terisi di jam acara",
+    "EVENT_CLOSED": "Event ini tidak bisa diubah lagi"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1399,7 +1404,14 @@
     "waitlistLimit": "Antrean jadwal paling banyak 10",
     "waitlistOwn": "Jam ini sudah kamu booking",
     "calendarUrl": "Alamat kalender tidak valid",
-    "calendarFetch": "Kalender tidak bisa diambil atau bukan file iCal"
+    "calendarFetch": "Kalender tidak bisa diambil atau bukan file iCal",
+    "eventTitle": "Judul event 5 sampai 120 karakter",
+    "eventDescription": "Deskripsi event 20 sampai 5000 karakter",
+    "eventPlace": "Kota dan alamat event wajib diisi",
+    "eventSchedule": "Jadwal event tidak valid",
+    "eventVideo": "Link video harus dari YouTube",
+    "eventImage": "Foto event harus hasil upload",
+    "eventReason": "Alasan penolakan wajib diisi"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2856,5 +2868,37 @@
     "remove": "Lepas",
     "synced": "Terakhir diperbarui {time}",
     "failed": "Gagal diperbarui. Jadwal lama masih dipakai; periksa alamatnya."
+  },
+  "eventAdmin": {
+    "intro": "Ajukan event di ruanganmu atau di luar. Tayang setelah disetujui admin.",
+    "introAdmin": "Setujui pengajuan space owner, atau buat event yang langsung tayang.",
+    "final": "Event yang sudah tayang tidak bisa dibatalkan atau dipindah jadwalnya.",
+    "create": "Event baru",
+    "title": "Judul event",
+    "city": "Kota",
+    "space": "Tempat",
+    "outside": "Di luar LockinSpace",
+    "room": "Ruangan (jamnya ikut terkunci)",
+    "venue": "Alamat acara",
+    "venueRoom": "Keterangan tempat (opsional)",
+    "timezone": "Zona waktu",
+    "start": "Mulai",
+    "end": "Selesai",
+    "description": "Deskripsi",
+    "video": "Link video YouTube (opsional)",
+    "image": "Foto event (opsional)",
+    "submit": "Ajukan event",
+    "publish": "Tayangkan",
+    "empty": "Belum ada event.",
+    "status-PENDING": "Menunggu persetujuan",
+    "status-PUBLISHED": "Tayang",
+    "status-REJECTED": "Ditolak",
+    "view": "Lihat",
+    "pin": "Sematkan",
+    "unpin": "Lepas sematan",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "reason": "Alasan penolakan",
+    "delete": "Hapus"
   }
 }

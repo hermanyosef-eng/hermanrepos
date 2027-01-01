@@ -89,7 +89,9 @@
     "complaints": "投诉",
     "ownerAddons": "附加项目目录",
     "ownerSpaceAddons": "场地附加项目",
-    "adminTax": "税款余额"
+    "adminTax": "税款余额",
+    "adminEvents": "活动",
+    "ownerEvents": "我的活动"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -778,7 +780,8 @@
     "tab-analytics": "数据分析",
     "tab-checkin": "扫码签到",
     "tab-reviews": "评价",
-    "tab-addons": "附加项目"
+    "tab-addons": "附加项目",
+    "tab-events": "活动"
   },
   "admin": {
     "login": "管理员登录",
@@ -1139,7 +1142,9 @@
     "ORDER_CLOSED": "该订单无法再更改。",
     "PACKAGE_HOURS": "套餐时数不足，或该套餐不适用于此时段",
     "TAX_AMOUNT": "金额超过待缴税款",
-    "TAX_REFERENCE": "该凭证号已记录"
+    "TAX_REFERENCE": "该凭证号已记录",
+    "EVENT_OVERLAP": "该房间在活动时段已被占用",
+    "EVENT_CLOSED": "该活动已无法更改"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1315,7 +1320,14 @@
     "waitlistLimit": "最多候补 10 个时段",
     "waitlistOwn": "该时段你已预订",
     "calendarUrl": "日历地址无效",
-    "calendarFetch": "无法获取日历或不是 iCal 文件"
+    "calendarFetch": "无法获取日历或不是 iCal 文件",
+    "eventTitle": "活动标题需 5 到 120 个字符",
+    "eventDescription": "活动介绍需 20 到 5000 个字符",
+    "eventPlace": "请填写城市和地址",
+    "eventSchedule": "活动时间无效",
+    "eventVideo": "视频链接须来自 YouTube",
+    "eventImage": "活动图片须为上传的图片",
+    "eventReason": "请填写拒绝原因"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2701,5 +2713,37 @@
     "remove": "断开",
     "synced": "上次更新 {time}",
     "failed": "更新失败，仍沿用旧时段，请检查地址。"
+  },
+  "eventAdmin": {
+    "intro": "在自己的房间或场外申请活动，管理员审核后发布。",
+    "introAdmin": "审核场地方的申请，或直接发布活动。",
+    "final": "已发布的活动不能取消或改期。",
+    "create": "新活动",
+    "title": "活动标题",
+    "city": "城市",
+    "space": "场地",
+    "outside": "LockinSpace 场外",
+    "room": "房间（时段将锁定）",
+    "venue": "活动地址",
+    "venueRoom": "地点说明（可选）",
+    "timezone": "时区",
+    "start": "开始",
+    "end": "结束",
+    "description": "介绍",
+    "video": "YouTube 链接（可选）",
+    "image": "活动图片（可选）",
+    "submit": "提交活动",
+    "publish": "发布",
+    "empty": "暂无活动。",
+    "status-PENDING": "等待审核",
+    "status-PUBLISHED": "已发布",
+    "status-REJECTED": "已拒绝",
+    "view": "查看",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "approve": "通过",
+    "reject": "拒绝",
+    "reason": "拒绝原因",
+    "delete": "删除"
   }
 }

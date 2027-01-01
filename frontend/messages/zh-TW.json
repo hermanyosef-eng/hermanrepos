@@ -89,7 +89,9 @@
     "complaints": "投訴",
     "ownerAddons": "附加項目目錄",
     "ownerSpaceAddons": "場地附加項目",
-    "adminTax": "稅款餘額"
+    "adminTax": "稅款餘額",
+    "adminEvents": "活動",
+    "ownerEvents": "我的活動"
   },
   "common": {
     "hours": "{count, plural, other {# 小時}}",
@@ -778,7 +780,8 @@
     "tab-analytics": "資料分析",
     "tab-checkin": "掃碼簽到",
     "tab-reviews": "評價",
-    "tab-addons": "附加項目"
+    "tab-addons": "附加項目",
+    "tab-events": "活動"
   },
   "admin": {
     "login": "管理員登入",
@@ -1139,7 +1142,9 @@
     "ORDER_CLOSED": "該訂單無法再更改。",
     "PACKAGE_HOURS": "套餐時數不足，或此套餐不適用於這個時段",
     "TAX_AMOUNT": "金額超過待繳稅款",
-    "TAX_REFERENCE": "此憑證號碼已記錄"
+    "TAX_REFERENCE": "此憑證號碼已記錄",
+    "EVENT_OVERLAP": "該房間在活動時段已被佔用",
+    "EVENT_CLOSED": "此活動已無法變更"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1315,7 +1320,14 @@
     "waitlistLimit": "最多候補 10 個時段",
     "waitlistOwn": "該時段你已預訂",
     "calendarUrl": "行事曆網址無效",
-    "calendarFetch": "無法取得行事曆或不是 iCal 檔案"
+    "calendarFetch": "無法取得行事曆或不是 iCal 檔案",
+    "eventTitle": "活動標題需 5 到 120 個字元",
+    "eventDescription": "活動介紹需 20 到 5000 個字元",
+    "eventPlace": "請填寫城市和地址",
+    "eventSchedule": "活動時間無效",
+    "eventVideo": "影片連結須來自 YouTube",
+    "eventImage": "活動圖片須為上傳的圖片",
+    "eventReason": "請填寫拒絕原因"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2701,5 +2713,37 @@
     "remove": "中斷連結",
     "synced": "上次更新 {time}",
     "failed": "更新失敗，仍沿用舊時段，請檢查網址。"
+  },
+  "eventAdmin": {
+    "intro": "在自己的房間或場外申請活動，管理員審核後發布。",
+    "introAdmin": "審核場地方的申請，或直接發布活動。",
+    "final": "已發布的活動不能取消或改期。",
+    "create": "新活動",
+    "title": "活動標題",
+    "city": "城市",
+    "space": "場地",
+    "outside": "LockinSpace 場外",
+    "room": "房間（時段將鎖定）",
+    "venue": "活動地址",
+    "venueRoom": "地點說明（選填）",
+    "timezone": "時區",
+    "start": "開始",
+    "end": "結束",
+    "description": "介紹",
+    "video": "YouTube 連結（選填）",
+    "image": "活動圖片（選填）",
+    "submit": "送出活動",
+    "publish": "發布",
+    "empty": "尚無活動。",
+    "status-PENDING": "等待審核",
+    "status-PUBLISHED": "已發布",
+    "status-REJECTED": "已拒絕",
+    "view": "查看",
+    "pin": "置頂",
+    "unpin": "取消置頂",
+    "approve": "通過",
+    "reject": "拒絕",
+    "reason": "拒絕原因",
+    "delete": "刪除"
   }
 }
