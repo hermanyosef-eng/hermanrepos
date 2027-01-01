@@ -228,13 +228,15 @@
   },
   "landing": {
     "failed": "تعذّر تحميل المساحات الآن. أعد تحميل الصفحة بعد قليل.",
-    "topRated": "الأعلى تقييمًا",
-    "booked": "الأكثر حجزاً",
-    "visited": "الأكثر مشاهدة",
-    "talents": "أعمال المواهب",
     "allTalents": "كل المواهب",
-    "events": "الفعاليات القادمة",
-    "allEvents": "كل الفعاليات"
+    "allEvents": "كل الفعاليات",
+    "previous": "السابق",
+    "next": "التالي",
+    "showcase": "استكشف LockinSpace",
+    "allSpaces": "كل المساحات",
+    "typeSpace": "مساحة",
+    "typeTalent": "موهبة",
+    "typeEvent": "فعالية"
   },
   "explore": {
     "title": "ابحث عن مساحة",

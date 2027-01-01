@@ -1,11 +1,11 @@
-import { fireEvent, render as renderPlain, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render as renderPlain, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { AdminShell } from "@/app/admin/AdminShell";
 import { MyBalance } from "@/app/(site)/my-balance/MyBalance";
 import { OwnerShell } from "@/app/owner/OwnerShell";
 import { Ecosystem } from "@/components/Ecosystem";
 import { PartnerGuide } from "@/components/PartnerGuide";
-import { MetroGrid } from "@/components/MetroGrid";
+import { Mosaic } from "@/components/Mosaic";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Providers } from "@/components/Providers";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -73,24 +73,36 @@ test("menu pindah mode menandai area admin yang sedang dibuka", async () => {
   expect(screen.getByRole("link", { name: "Admin Panel" })).not.toHaveAttribute("aria-current");
 });
 
-test("highlight berisi space rating tertinggi dan tidak diulang di tile", () => {
+test("mozaik: space, talent, dan event tercampur, tiap tile ke halaman detailnya", () => {
   setSession(null);
-  const tile = (id: string, title: string) => ({ id: `t-${id}`, space_id: id, title_override: "", col_span: 1, row_span: 1, order_index: 0, is_visible: true, space: { ...space, id, title } });
-  render(<MetroGrid tiles={[tile("a", "Ruang Terbaik"), tile("b", "Ruang Lain")]} highlights={[{ ...space, id: "a", title: "Ruang Terbaik", avg_rating: 4.9, review_count: 12 }]} />);
-  const top = screen.getByRole("region", { name: "Rating tertinggi" });
-  expect(within(top).getByText("Ruang Terbaik")).toBeInTheDocument();
-  expect(screen.getAllByText("Ruang Terbaik")).toHaveLength(1);
-  expect(within(top).queryByText("Ruang Lain")).not.toBeInTheDocument();
+  const named = { ...space, id: "a", slug: "a", title: "Satu" };
+  const other = (href: string, title: string) => ({ href, images: ["/x.jpg"], title, subtitle: "" });
+  render(<Mosaic spaces={[{ space: named, title: "Sematan" }]} talents={[other("/talent/t", "Nadia")]} events={[other("/events/e", "Akustik")]} />);
+  const region = within(screen.getByRole("region", { name: "Jelajahi LockinSpace" }));
+  expect(region.getByRole("link", { name: /Sematan/ })).toHaveAttribute("href", "/spaces/a");
+  expect(region.getByRole("link", { name: /Nadia/ })).toHaveAttribute("href", "/talent/t");
+  expect(region.getByRole("link", { name: /Akustik/ })).toHaveAttribute("href", "/events/e");
+  expect(region.getByRole("link", { name: /Semua space/ })).toHaveAttribute("href", "/explore");
+  expect(region.queryByRole("button")).not.toBeInTheDocument();
 });
 
-test("sorotan landing: terlaris, paling dilihat, lalu rating, tanpa pengulangan", () => {
+test("live tile: foto berganti sendiri, dan panah menggeser mozaik tanpa menyisakan ruang", () => {
   setSession(null);
-  const named = (id: string, title: string) => ({ ...space, id, title });
-  render(<MetroGrid tiles={[]} highlights={[named("a", "Satu"), named("c", "Tiga")]} booked={[named("a", "Satu")]} visited={[named("a", "Satu"), named("b", "Dua")]} />);
-  expect(within(screen.getByRole("region", { name: "Paling banyak dibooking" })).getByText("Satu")).toBeInTheDocument();
-  expect(within(screen.getByRole("region", { name: "Paling banyak dilihat" })).getByText("Dua")).toBeInTheDocument();
-  expect(within(screen.getByRole("region", { name: "Rating tertinggi" })).getByText("Tiga")).toBeInTheDocument();
-  expect(screen.getAllByText("Satu")).toHaveLength(1);
+  vi.useFakeTimers();
+  const spaces = Array.from({ length: 12 }, (_, i) => ({ space: { ...space, id: `s${i}`, slug: `s${i}`, title: `Ruang ${i}`, media: [{ media_type: "IMAGE" as const, url: `/a${i}.jpg`, sort_order: 0 }, { media_type: "IMAGE" as const, url: `/b${i}.jpg`, sort_order: 1 }] } }));
+  const { container, unmount } = render(<Mosaic spaces={spaces} talents={[]} events={[]} />);
+  const visible = () => [...container.querySelectorAll('a[href^="/spaces/"]')].map((a) => a.getAttribute("href")!.slice(8));
+  const active = () => container.querySelector('img[class*="opacity-100"]')!.getAttribute("src");
+
+  expect(visible()).toEqual(["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]);
+  expect(active()).toBe("/a0.jpg");
+  act(() => void vi.advanceTimersByTime(4000));
+  expect(active()).toBe("/b0.jpg");
+
+  fireEvent.click(screen.getByRole("button", { name: "Geser ke berikutnya" }));
+  expect(visible()).toEqual(["s5", "s6", "s7", "s8", "s9", "s10", "s11", "s0", "s1", "s2"]);
+  unmount();
+  vi.useRealTimers();
 });
 
 test("sidebar space owner dan admin sama-sama di sisi awal", async () => {

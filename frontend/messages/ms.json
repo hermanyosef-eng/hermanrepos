@@ -235,13 +235,15 @@
   },
   "landing": {
     "failed": "Ruang tidak dapat dimuatkan sekarang. Muat semula halaman sebentar lagi.",
-    "topRated": "Penilaian tertinggi",
-    "booked": "Paling banyak ditempah",
-    "visited": "Paling banyak dilihat",
-    "talents": "Karya bakat",
     "allTalents": "Semua bakat",
-    "events": "Acara akan datang",
-    "allEvents": "Semua acara"
+    "allEvents": "Semua acara",
+    "previous": "Sebelumnya",
+    "next": "Seterusnya",
+    "showcase": "Terokai LockinSpace",
+    "allSpaces": "Semua ruang",
+    "typeSpace": "Ruang",
+    "typeTalent": "Bakat",
+    "typeEvent": "Acara"
   },
   "explore": {
     "title": "Cari ruang",

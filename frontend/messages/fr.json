@@ -228,13 +228,15 @@
   },
   "landing": {
     "failed": "Impossible de charger les espaces. Recharge la page dans un instant.",
-    "topRated": "Les mieux notés",
-    "booked": "Les plus réservés",
-    "visited": "Les plus consultés",
-    "talents": "Portfolios de talents",
     "allTalents": "Tous les talents",
-    "events": "Événements à venir",
-    "allEvents": "Tous les événements"
+    "allEvents": "Tous les événements",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "showcase": "Découvrir LockinSpace",
+    "allSpaces": "Tous les espaces",
+    "typeSpace": "Espace",
+    "typeTalent": "Talent",
+    "typeEvent": "Événement"
   },
   "explore": {
     "title": "Trouver un espace",

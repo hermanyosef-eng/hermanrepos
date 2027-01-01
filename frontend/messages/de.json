@@ -228,13 +228,15 @@
   },
   "landing": {
     "failed": "Räume können gerade nicht geladen werden. Lade die Seite gleich neu.",
-    "topRated": "Am besten bewertet",
-    "booked": "Am häufigsten gebucht",
-    "visited": "Am häufigsten angesehen",
-    "talents": "Arbeiten der Talente",
     "allTalents": "Alle Talente",
-    "events": "Kommende Events",
-    "allEvents": "Alle Events"
+    "allEvents": "Alle Events",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "showcase": "LockinSpace entdecken",
+    "allSpaces": "Alle Räume",
+    "typeSpace": "Raum",
+    "typeTalent": "Talent",
+    "typeEvent": "Event"
   },
   "explore": {
     "title": "Raum suchen",
