@@ -228,12 +228,6 @@
   },
   "landing": {
     "failed": "Räume können gerade nicht geladen werden. Lade die Seite gleich neu.",
-    "hostTitle": "Steht bei dir ein Raum leer?",
-    "hostBody": "Vermiete ihn stundenweise. Halte 1 Video und 5 Fotos vom Raum bereit.",
-    "hostCta": "Raum anbieten",
-    "ownerTitle": "Deine Räume",
-    "ownerBody": "Verwalte deine Räume, eingehende Buchungen und Einnahmen.",
-    "ownerCta": "Anbieter-Dashboard öffnen",
     "topRated": "Am besten bewertet",
     "explore": "Alle Räume entdecken",
     "booked": "Am häufigsten gebucht",
@@ -241,13 +235,7 @@
     "talents": "Arbeiten der Talente",
     "allTalents": "Alle Talente",
     "events": "Kommende Events",
-    "allEvents": "Alle Events",
-    "talentTitle": "Talent? Zeig es hier.",
-    "talentBody": "Profil anlegen, Portfolio hochladen und Aufträge von Kunden erhalten.",
-    "talentCta": "Als Talent anmelden",
-    "eventTitle": "Event veranstalten, Tickets verkaufen.",
-    "eventBody": "Für Space-Anbieter: Event einreichen, Tickets verkaufen, QR scannen.",
-    "eventCta": "Event einreichen"
+    "allEvents": "Alle Events"
   },
   "explore": {
     "title": "Raum suchen",
@@ -2814,5 +2802,35 @@
     "check": "Prüfen",
     "ok": "Einlass ({time})",
     "already": "Heute schon um {time} eingelassen"
+  },
+  "ecosystem": {
+    "eyebrow": "Ökosystem",
+    "headline": "Mach aus deinem Raum, Können oder deiner Idee ein Erlebnis.",
+    "howItWorks": "So funktioniert es",
+    "pageTitle": "Partner werden",
+    "space": {
+      "title": "Raum anbieten",
+      "body": "Verdiene mit Studio, Workshopraum oder Kreativlocation, inklusive Extras.",
+      "cta": "Gastgeber werden",
+      "step1": "Als Space-Anbieter registrieren.",
+      "step2": "Raum mit 1 Video und mindestens 5 Fotos anlegen.",
+      "step3": "Buchungen erhalten; Einnahmen 3 Tage nach der Sitzung im Guthaben."
+    },
+    "event": {
+      "title": "Event veranstalten",
+      "body": "Workshops oder Community-Treffen starten, Tickets verkaufen, per QR einchecken.",
+      "cta": "Event einreichen",
+      "step1": "Zugang als Space-Anbieter holen.",
+      "step2": "Event mit Unterlagen einreichen und Freigabe abwarten.",
+      "step3": "Tickets verkaufen, QR scannen; Auszahlung 3 Tage nach dem Event."
+    },
+    "talent": {
+      "title": "Als Talent mitmachen",
+      "body": "Zeig dein Portfolio als Fotograf, Coach oder Techniker und werde gebucht.",
+      "cta": "Profil anlegen",
+      "step1": "Konto erstellen und Talentprofil ausfüllen.",
+      "step2": "Preispakete und Fotos hinzufügen, dann zur Prüfung einreichen.",
+      "step3": "Nach Veröffentlichung Anfragen erhalten."
+    }
   }
 }

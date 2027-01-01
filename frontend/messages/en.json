@@ -235,12 +235,6 @@
   },
   "landing": {
     "failed": "Spaces can’t be loaded right now. Reload the page shortly.",
-    "hostTitle": "Got a room sitting empty?",
-    "hostBody": "Rent it out by the hour. Have 1 video and 5 photos of the room ready.",
-    "hostCta": "List your space",
-    "ownerTitle": "Your spaces",
-    "ownerBody": "Manage your spaces, incoming bookings and earnings.",
-    "ownerCta": "Open Space Owner dashboard",
     "topRated": "Top rated",
     "explore": "Explore all spaces",
     "booked": "Most booked",
@@ -248,13 +242,7 @@
     "talents": "Talent portfolios",
     "allTalents": "All talents",
     "events": "Upcoming events",
-    "allEvents": "All events",
-    "talentTitle": "Got talent? Show it here.",
-    "talentBody": "Create a profile, upload your portfolio and receive job requests from LockinSpace customers.",
-    "talentCta": "Register as talent",
-    "eventTitle": "Host an event, sell the tickets.",
-    "eventBody": "For space owners: submit your event, sell tickets and scan QR codes at the door.",
-    "eventCta": "Submit an event"
+    "allEvents": "All events"
   },
   "explore": {
     "title": "Find a space",
@@ -2969,5 +2957,35 @@
     "check": "Check",
     "ok": "Admit ({time})",
     "already": "Already entered today at {time}"
+  },
+  "ecosystem": {
+    "eyebrow": "Ecosystem",
+    "headline": "Turn your space, skill, or idea into an experience.",
+    "howItWorks": "See how it works",
+    "pageTitle": "Become a partner",
+    "space": {
+      "title": "List a Space",
+      "body": "Monetize your studio, workshop room, or creative venue with built-in add-ons.",
+      "cta": "Become a host",
+      "step1": "Sign up as a space owner.",
+      "step2": "Add your space with 1 video and at least 5 photos.",
+      "step3": "Take bookings; earnings reach your balance 3 days after each session."
+    },
+    "event": {
+      "title": "Host an Event",
+      "body": "Launch workshops or community sessions, sell tickets, and check in with QR codes.",
+      "cta": "Submit an event",
+      "step1": "Get space owner access.",
+      "step2": "Submit the event with supporting documents and wait for admin approval.",
+      "step3": "Sell tickets and scan QR codes; payout 3 days after the event."
+    },
+    "talent": {
+      "title": "Join as Talent",
+      "body": "Showcase your portfolio as a photographer, instructor, or engineer and get booked.",
+      "cta": "Register profile",
+      "step1": "Create an account and fill in your talent profile.",
+      "step2": "Add price packages and portfolio photos, then submit for review.",
+      "step3": "Once published, receive job requests from customers."
+    }
   }
 }

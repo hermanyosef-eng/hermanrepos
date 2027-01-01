@@ -83,10 +83,10 @@ describe("satu sumber: GET /categories", () => {
     expect(options()).toEqual(LABELS);
   });
 
-  test("halaman utama hanya menampilkan yang di-highlight", async () => {
+  test("halaman utama tidak menampilkan filter kategori", async () => {
     stubCategories(ALL, { "GET /banners/active": [], "GET /highlights": [] });
     render(await LandingPage());
-    expect(pills()).toEqual(["Semua", "Studio Musik"]);
+    expect(screen.queryByRole("group", { name: "Kategori" })).not.toBeInTheDocument();
   });
 
   test("kategori yang sudah nonaktif tetap terpilih di space yang memakainya", async () => {

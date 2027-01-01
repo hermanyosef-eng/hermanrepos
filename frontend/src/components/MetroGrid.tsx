@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 import type { LandingTile, Space } from "@/lib/types";
-import { OwnerCta } from "./OwnerCta";
 import { SpaceTile } from "./SpaceTile";
 
 // Ditulis utuh supaya Tailwind menemukannya saat build. Nilai span dibatasi 1-2 oleh space-service.
@@ -43,7 +42,6 @@ export function MetroGrid({ tiles, highlights, booked = [], visited = [] }: Prop
           />
         ))}
       </div>
-      <OwnerCta />
       {sections.map(
         ({ id, title, spaces }) =>
           spaces.length > 0 && (
