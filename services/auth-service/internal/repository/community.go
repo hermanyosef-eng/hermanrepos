@@ -263,3 +263,14 @@ func (r *Community) SeedSample(ctx context.Context, slug string, in models.Commu
 		return err
 	})
 }
+
+// Reference menjawab nama komunitas, apakah tayang, dan apakah userID anggotanya.
+func (r *Community) Reference(ctx context.Context, id, userID string) (out models.CommunityRef, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT c.id::text, c.name, c.slug, c.status = 'APPROVED',
+		EXISTS (SELECT 1 FROM community_members m WHERE m.community_id = c.id AND m.user_id::text = $2) FROM communities c WHERE c.id = $1`, id, userID).
+		Scan(&out.ID, &out.Name, &out.Slug, &out.Approved, &out.Member)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNotFound
+	}
+	return out, err
+}

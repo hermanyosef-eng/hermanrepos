@@ -14,6 +14,7 @@ import { Waitlist } from "./Waitlist";
 import { CancelModal } from "./CancelModal";
 import { CheckinModal } from "./CheckinModal";
 import { MyTickets } from "./MyTickets";
+import { MyExperiences } from "./MyExperiences";
 import { ComplaintModal } from "./ComplaintModal";
 import { RescheduleModal } from "./RescheduleModal";
 import { ReviewModal } from "./ReviewModal";
@@ -91,6 +92,7 @@ export function MyBookings() {
         </>
       )}
       {isCustomer && <MyTickets />}
+      {isCustomer && <MyExperiences />}
       {isCustomer && <Waitlist />}
       <ul className="grid gap-3">
         {isCustomer && bookings?.map((b) => (

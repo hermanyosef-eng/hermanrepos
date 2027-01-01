@@ -48,6 +48,8 @@ type Bookings struct {
 	pay     payment.PaymentProvider
 	balance payment.Balance
 	evidence storage.Provider
+	// experiences diisi NewExperiences.
+	experiences *Experiences
 }
 
 func NewBookings(cfg config.Config, repo Store, bus Publisher, pay payment.PaymentProvider) *Bookings {

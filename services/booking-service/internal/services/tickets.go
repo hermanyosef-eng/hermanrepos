@@ -96,6 +96,9 @@ func (s *Bookings) ticketMail(o models.TicketOrder) {
 // applyTickets menerima hasil pembayaran tiket.
 func (s *Bookings) applyTickets(ctx context.Context, e payment.Event, paid bool) error {
 	o, changed, err := s.repo.ApplyTicketPayment(ctx, e.BookingID, e.PaymentRef, e.Amount, e.Currency, paid)
+	if errors.Is(err, repository.ErrNotFound) && s.experiences != nil { // Bukan tiket: mungkin booking experience.
+		return s.experiences.apply(ctx, e, paid)
+	}
 	if err != nil || !changed {
 		return err
 	}
@@ -127,6 +130,9 @@ func (s *Bookings) creditTickets(ctx context.Context) {
 }
 
 func (s *Bookings) expireTickets(ctx context.Context) {
+	if s.experiences != nil {
+		s.experiences.sweep(ctx)
+	}
 	if err := s.repo.ExpireTicketOrders(ctx); err != nil {
 		slog.Error("pesanan tiket kedaluwarsa belum dilepas", "err", err)
 	}

@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 	"slices"
 	"time"
 
@@ -29,6 +30,7 @@ type simulation struct {
 	} `json:"vouchers"`
 	Bookings []simBooking `json:"bookings"`
 	Events   []simEvent   `json:"events"`
+	Experiences []simExperience `json:"experiences"`
 	Author   string       `json:"content_author"` // penyelenggara event contoh
 	Payout   struct {
 		Owner  string `json:"owner"`
@@ -98,6 +100,11 @@ func SeedSimulation(ctx context.Context, cfg config.Config, repo *repository.Boo
 	}
 
 	now, vouchers, bookings, payouts := time.Now(), 0, 0, 0
+	experiences, err := seedExperiences(ctx, cfg, repo, f.Experiences, ids, spaces, now)
+	if err != nil {
+		return err
+	}
+	slog.Info("seed experience selesai", "ditambahkan", experiences)
 	for _, v := range f.Vouchers {
 		role := models.VoucherByOwner
 		if admins[v.CreatedBy] {
@@ -281,4 +288,69 @@ func (in simEvent) build(now time.Time) (models.Event, error) {
 	}
 	e.Slug, e.Image = in.Slug, in.Image
 	return e, nil
+}
+
+// simExperience: experience contoh yang langsung tayang, dengan jadwal di hari-hari mendatang (dihitung dari hari seed).
+type simExperience struct {
+	Slug  string `json:"slug"`
+	Host  string `json:"host"`
+	Space string `json:"space"`
+	Start string `json:"start"`
+	Mode  string `json:"mode"`
+	Days  []int  `json:"days"`
+	models.ExperienceInput
+}
+
+// seedExperiences melewati yang slug-nya sudah ada, jadi aman diulang.
+func seedExperiences(ctx context.Context, cfg config.Config, repo *repository.Bookings, list []simExperience, ids, spaces map[string]string, now time.Time) (int, error) {
+	existing, err := repo.Experiences(ctx, "")
+	if err != nil {
+		return 0, err
+	}
+	have := map[string]bool{}
+	for _, e := range existing {
+		have[e.Slug] = true
+	}
+	added := 0
+	for _, in := range list {
+		if have[in.Slug] {
+			continue
+		}
+		input := in.ExperienceInput
+		images := input.CoverImageURL
+		if errs := input.Normalize(); len(errs) > 0 {
+			return added, fmt.Errorf("seed experience %s: %v", in.Slug, errs)
+		}
+		e := models.Experience{
+			Slug: in.Slug, Title: input.Title, Summary: input.Summary, Description: input.Description, City: input.City, Category: input.Category,
+			DurationMinutes: input.DurationMinutes, MeetingPointText: input.MeetingPointText, IncludedItems: input.IncludedItems,
+			ExcludedItems: input.ExcludedItems, CoverImageURL: images, GalleryURLs: input.GalleryURLs, OpenPricePerPerson: input.OpenPricePerPerson,
+			PrivatePricePerGroup: input.PrivatePricePerGroup, MaxGroupSize: input.MaxGroupSize, Itinerary: input.Itinerary,
+			HostID: ids[in.Host], HostRole: models.RoleSpaceowner, CommissionPct: cfg.ExperienceCommissionPct, Currency: "IDR", Timezone: "Asia/Jakarta",
+		}
+		if id := spaces[in.Space]; id != "" {
+			name, _, _ := strings.Cut(in.MeetingPointText, ",")
+			e.MeetingSpaceID, e.MeetingSpaceSlug, e.MeetingSpaceName = id, in.Space, name
+		}
+		id, err := repo.SaveExperience(ctx, e)
+		if err != nil {
+			return added, fmt.Errorf("seed experience %s: %w", in.Slug, err)
+		}
+		if _, _, err := repo.SetExperienceStatus(ctx, id, []string{models.ExperienceDraft}, models.ExperiencePublished, "", ""); err != nil {
+			return added, err
+		}
+		batch := models.SlotBatch{Mode: in.Mode, Start: in.Start}
+		for _, d := range in.Days {
+			batch.Dates = append(batch.Dates, now.AddDate(0, 0, d).Format(time.DateOnly))
+		}
+		dates, end, capacity, errs := batch.Build(e, now)
+		if len(errs) > 0 {
+			return added, fmt.Errorf("seed experience %s: %v", in.Slug, errs)
+		}
+		if _, err := repo.AddSlots(ctx, id, in.Mode, in.Start, end, capacity, dates); err != nil {
+			return added, err
+		}
+		added++
+	}
+	return added, nil
 }

@@ -21,6 +21,7 @@ import (
 type CommunityStore interface {
 	List(ctx context.Context, f models.CommunityFilter) (models.CommunityPage, error)
 	Published(ctx context.Context, slug string) (models.Community, error)
+	Reference(ctx context.Context, id, userID string) (models.CommunityRef, error)
 	Create(ctx context.Context, userID, slug string, in models.CommunityInput) (string, error)
 	Mine(ctx context.Context, userID string) ([]models.MyCommunity, error)
 	Member(ctx context.Context, id, userID string) (models.MyCommunity, error)
@@ -78,6 +79,10 @@ func (s *Community) Directory(ctx context.Context, f models.CommunityFilter) (mo
 
 func (s *Community) Public(ctx context.Context, slug string) (models.Community, error) {
 	return s.store.Published(ctx, slug)
+}
+
+func (s *Community) Reference(ctx context.Context, id, userID string) (models.CommunityRef, error) {
+	return s.store.Reference(ctx, id, userID)
 }
 
 // customer memastikan pelakunya akun customer aktif (space owner termasuk).
