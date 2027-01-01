@@ -15,7 +15,7 @@ export function SiteFooter() {
   const t = useTranslations();
   return (
     <footer className="px-3 pb-4 sm:px-6 xl:px-0">
-      <div className="glass-panel mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
+      <div className="glass-panel mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
         <p>{t("footer.tagline")}</p>
         <nav aria-label={t("footer.label")} className="-mx-3 flex flex-wrap gap-1">
           {LINKS.map((l) => (

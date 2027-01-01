@@ -11,7 +11,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     <>
       <ProfileGate />
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-3 pt-8 pb-16 sm:px-6 xl:px-0">{children}</main>
+      <main className="mx-auto w-full max-w-[88rem] flex-1 px-3 pt-8 pb-16 sm:px-6 xl:px-0">{children}</main>
       <InstallApp />
       <SiteFooter />
       <TabBar area="site" />

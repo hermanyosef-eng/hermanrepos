@@ -3,6 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { AdminShell } from "@/app/admin/AdminShell";
 import { MyBalance } from "@/app/(site)/my-balance/MyBalance";
 import { OwnerShell } from "@/app/owner/OwnerShell";
+import { HomePromos } from "@/components/HomePromos";
 import { MetroGrid } from "@/components/MetroGrid";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Providers } from "@/components/Providers";
@@ -79,6 +80,16 @@ test("highlight berisi space rating tertinggi dan tidak diulang di tile", () => 
   expect(within(top).getByText("Ruang Terbaik")).toBeInTheDocument();
   expect(screen.getAllByText("Ruang Terbaik")).toHaveLength(1);
   expect(within(top).queryByText("Ruang Lain")).not.toBeInTheDocument();
+});
+
+test("sorotan landing: terlaris, paling dilihat, lalu rating, tanpa pengulangan", () => {
+  setSession(null);
+  const named = (id: string, title: string) => ({ ...space, id, title });
+  render(<MetroGrid tiles={[]} highlights={[named("a", "Satu"), named("c", "Tiga")]} booked={[named("a", "Satu")]} visited={[named("a", "Satu"), named("b", "Dua")]} />);
+  expect(within(screen.getByRole("region", { name: "Paling banyak dibooking" })).getByText("Satu")).toBeInTheDocument();
+  expect(within(screen.getByRole("region", { name: "Paling banyak dilihat" })).getByText("Dua")).toBeInTheDocument();
+  expect(within(screen.getByRole("region", { name: "Rating tertinggi" })).getByText("Tiga")).toBeInTheDocument();
+  expect(screen.getAllByText("Satu")).toHaveLength(1);
 });
 
 test("CTA landing page mengikuti status login", async () => {
@@ -213,4 +224,18 @@ test("notifikasi refund diterjemahkan dan membuka saldo", async () => {
   const link = await screen.findByRole("link", { name: /Refund added to your balance/ });
   expect(link).toHaveAttribute("href", "/my-balance");
   await waitFor(() => expect(link).toHaveTextContent("Rp1,160,000 from Ruang Gema"));
+});
+
+test("ajakan event mengarah sesuai akun", async () => {
+  const target = async (session: Session | null) => {
+    setSession(session);
+    const { unmount } = render(<HomePromos />);
+    const out = (await screen.findByRole("link", { name: /Ajukan event/ })).getAttribute("href");
+    expect(screen.getByRole("link", { name: /Daftar jadi talent/ })).toHaveAttribute("href", "/talent/register");
+    unmount();
+    return out;
+  };
+  expect(await target(null)).toBe("/register?intent=spaceowner");
+  expect(await target(customer)).toBe("/become-spaceowner");
+  expect(await target({ ...customer, user: { ...customer.user, is_spaceowner: true } })).toBe("/owner/events");
 });

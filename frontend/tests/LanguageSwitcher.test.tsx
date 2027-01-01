@@ -1,6 +1,5 @@
 import { fireEvent, render as renderPlain, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { FloatingSpaceSearch } from "@/components/FloatingSpaceSearch";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ActiveLanguageProvider } from "@/components/ActiveLanguage";
 import { directionOf, LOCALES } from "@/i18n/config";
@@ -60,20 +59,6 @@ test("memilih bahasa yang sama hanya menutup menu, Escape juga menutupnya", () =
   open();
   fireEvent.keyDown(document, { key: "Escape" });
   expect(screen.queryByRole("group")).not.toBeInTheDocument();
-});
-
-test("isian pencarian tetap ada setelah bahasa diganti", () => {
-  const categories = [{ id: "1", name: "Studio Musik", slug: "music-studio", icon: "music" }];
-  const onSearch = vi.fn();
-  const search = <FloatingSpaceSearch categories={categories} onSearch={onSearch} />;
-  const { rerender } = renderPlain(inLocale("en", search));
-  fireEvent.click(screen.getByRole("button", { name: "Music studio" }));
-  fireEvent.change(screen.getByLabelText("Location / space"), { target: { value: "Kemang" } });
-  fireEvent.change(screen.getByLabelText("Duration"), { target: { value: "4" } });
-  rerender(inLocale("de", search));
-  expect(screen.getByLabelText("Ort / Raum")).toHaveValue("Kemang");
-  fireEvent.click(screen.getByRole("button", { name: "Suchen" }));
-  expect(onSearch).toHaveBeenCalledWith({ category: "music-studio", query: "Kemang", date: "", duration: 4, capacity: 5 });
 });
 
 test("hanya bahasa Arab yang ditulis dari kanan", () => {

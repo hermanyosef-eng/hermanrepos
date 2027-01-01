@@ -219,22 +219,7 @@
     "other": "その他"
   },
   "search": {
-    "label": "スペースを探す",
-    "heading": "気分に合う場所を、すぐ予約。",
-    "location": "エリア・スペース",
-    "locationPlaceholder": "都市・エリア・スペース名",
-    "date": "日付",
-    "duration": "利用時間",
-    "capacity": "人数",
-    "range": "{range}人",
-    "submit": "検索",
-    "results": "検索結果",
-    "loading": "スペースを探しています…",
-    "found": "{count, plural, other {#件見つかりました}}",
-    "none": "条件に合うスペースはまだありません",
-    "noneHint": "カテゴリ、利用時間、日付を変えてみてください。",
-    "failed": "検索できませんでした",
-    "clear": "検索をクリア"
+    "heading": "気分に合う場所を、すぐ予約。"
   },
   "region": {
     "label": "現在の地域:",
@@ -249,7 +234,20 @@
     "ownerTitle": "あなたのスペース",
     "ownerBody": "スペース、予約、売上を管理できます。",
     "ownerCta": "オーナーダッシュボードを開く",
-    "topRated": "評価の高いスペース"
+    "topRated": "評価の高いスペース",
+    "explore": "すべてのスペースを見る",
+    "booked": "予約が多いスペース",
+    "visited": "閲覧が多いスペース",
+    "talents": "タレントの作品",
+    "allTalents": "すべてのタレント",
+    "events": "近日開催のイベント",
+    "allEvents": "すべてのイベント",
+    "talentTitle": "才能を、ここで見せよう。",
+    "talentBody": "プロフィールと作品を登録して、仕事の依頼を受けましょう。",
+    "talentCta": "タレント登録",
+    "eventTitle": "イベントを開いて、チケットを販売。",
+    "eventBody": "スペースオーナー向け：申請、販売、入口でQR読み取り。",
+    "eventCta": "イベントを申請"
   },
   "explore": {
     "title": "スペースを探す",

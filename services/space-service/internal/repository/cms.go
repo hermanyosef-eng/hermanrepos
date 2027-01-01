@@ -60,3 +60,15 @@ func (r *Repo) TopRated(ctx context.Context, country string, limit int) ([]model
 	return r.spaces(ctx, `WHERE `+available+` AND s.country = $1 AND s.review_count > 0
 		ORDER BY s.avg_rating DESC, s.review_count DESC, s.created_at DESC, s.id LIMIT $2`, country, limit)
 }
+
+// MostViewed: space tayang di country yang paling banyak dilihat.
+func (r *Repo) MostViewed(ctx context.Context, country string, limit int) ([]models.Space, error) {
+	return r.spaces(ctx, `WHERE `+available+` AND s.country = $1 AND EXISTS (SELECT 1 FROM space_views v WHERE v.space_id = s.id)
+		ORDER BY (SELECT count(*) FROM space_views v WHERE v.space_id = s.id) DESC, s.created_at DESC, s.id LIMIT $2`, country, limit)
+}
+
+// InOrder: space tayang di country dari daftar ids, urutannya mengikuti ids.
+func (r *Repo) InOrder(ctx context.Context, country string, ids []string, limit int) ([]models.Space, error) {
+	return r.spaces(ctx, `WHERE `+available+` AND s.country = $1 AND s.id::text = ANY($2::text[])
+		ORDER BY array_position($2::text[], s.id::text) LIMIT $3`, country, ids, limit)
+}

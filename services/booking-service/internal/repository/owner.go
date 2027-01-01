@@ -87,3 +87,13 @@ func (r *Bookings) HasPaidBooking(ctx context.Context, renterID, ownerID string)
 		renterID, ownerID).Scan(&ok)
 	return ok, err
 }
+
+// PopularSpaces: space yang paling banyak dibooking dalam 90 hari terakhir.
+func (r *Bookings) PopularSpaces(ctx context.Context, limit int) ([]string, error) {
+	rows, err := r.pool.Query(ctx, `SELECT space_id::text FROM bookings WHERE `+isSold+` AND paid_at > now() - interval '90 days'
+		GROUP BY space_id ORDER BY count(*) DESC, space_id LIMIT $1`, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}

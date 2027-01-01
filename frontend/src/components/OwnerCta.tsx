@@ -16,7 +16,7 @@ export function OwnerCta() {
       ? ["/become-spaceowner", t("nav.becomeOwner")]
       : ["/register?intent=spaceowner", t("landing.hostCta")];
   return (
-    <section className="relative col-span-2 flex flex-col justify-between gap-6 rounded-[28px] bg-brand p-6 text-on-brand shadow-[0_12px_40px_rgba(0,0,0,0.06)] transition-all duration-300 hover:bg-brand-hover md:col-span-4">
+    <section className="relative flex flex-col justify-between gap-6 rounded-[28px] bg-brand p-6 text-on-brand shadow-[0_12px_40px_rgba(0,0,0,0.06)] transition-all duration-300 hover:bg-brand-hover">
       <div>
         <h2 className="text-lg">{t(owner ? "landing.ownerTitle" : "landing.hostTitle")}</h2>
         <p className="mt-2 max-w-prose">{t(owner ? "landing.ownerBody" : "landing.hostBody")}</p>

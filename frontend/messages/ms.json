@@ -226,22 +226,7 @@
     "other": "Lain-lain"
   },
   "search": {
-    "label": "Cari ruang",
-    "heading": "Lock your vibe. Book your space.",
-    "location": "Lokasi / ruang",
-    "locationPlaceholder": "Bandar, kawasan atau nama ruang",
-    "date": "Tarikh",
-    "duration": "Tempoh",
-    "capacity": "Kapasiti",
-    "range": "{range} orang",
-    "submit": "Cari",
-    "results": "Hasil carian",
-    "loading": "Mencari ruang…",
-    "found": "{count, plural, one {# ruang sepadan} other {# ruang sepadan}}",
-    "none": "Belum ada ruang yang sepadan",
-    "noneHint": "Cuba kategori, tempoh atau tarikh lain.",
-    "failed": "Carian gagal",
-    "clear": "Kosongkan carian"
+    "heading": "Lock your vibe. Book your space."
   },
   "region": {
     "label": "Wilayah anda:",
@@ -256,7 +241,20 @@
     "ownerTitle": "Ruang anda",
     "ownerBody": "Urus ruang anda, tempahan masuk dan pendapatan.",
     "ownerCta": "Buka papan pemuka Pemilik Ruang",
-    "topRated": "Penilaian tertinggi"
+    "topRated": "Penilaian tertinggi",
+    "explore": "Terokai semua ruang",
+    "booked": "Paling banyak ditempah",
+    "visited": "Paling banyak dilihat",
+    "talents": "Karya bakat",
+    "allTalents": "Semua bakat",
+    "events": "Acara akan datang",
+    "allEvents": "Semua acara",
+    "talentTitle": "Ada bakat? Tunjukkan di sini.",
+    "talentBody": "Cipta profil, muat naik portfolio dan terima tawaran kerja daripada pelanggan.",
+    "talentCta": "Daftar sebagai bakat",
+    "eventTitle": "Anjurkan acara, jual tiketnya.",
+    "eventBody": "Untuk pemilik ruang: hantar acara, jual tiket dan imbas QR di pintu.",
+    "eventCta": "Hantar acara"
   },
   "explore": {
     "title": "Cari ruang",

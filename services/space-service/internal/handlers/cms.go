@@ -25,7 +25,8 @@ func (h *Handler) saveTile(c *gin.Context) {
 	reply(c, http.StatusOK, "Tile disimpan", gin.H{"id": id}, err)
 }
 
-const topRated = 3 // jumlah highlight di halaman utama
+// Lebih dari tiga yang tampil, karena halaman utama melewati space yang sudah ada di sorotan lain.
+const topRated = 9
 
 // highlights berisi space dengan rating tertinggi di negara pengunjung.
 func (h *Handler) highlights(c *gin.Context) {

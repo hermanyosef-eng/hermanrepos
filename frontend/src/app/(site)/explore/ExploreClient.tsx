@@ -104,9 +104,9 @@ function Results({ region, categories, cities, initial }: Props) {
       <FormError error={error} />
       {!error && spaces?.length === 0 && <p className="glass-panel p-6">{t("empty")}</p>}
       {!error && spaces && spaces.length > 0 && (
-        <div aria-busy={loading} className="grid gap-4 transition-opacity duration-300 aria-busy:opacity-60 sm:grid-cols-2 lg:grid-cols-3">
+        <div aria-busy={loading} className="grid gap-4 transition-opacity duration-300 aria-busy:opacity-60 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {spaces.map((s) => (
-            <SpaceTile key={s.id} space={s} className="h-64" />
+            <SpaceTile key={s.id} space={s} className="aspect-[4/5]" />
           ))}
         </div>
       )}

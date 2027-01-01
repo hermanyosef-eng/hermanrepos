@@ -139,6 +139,14 @@ type TalentDetail struct {
 	Certificates []Certificate  `json:"certificates"`
 }
 
+// ShowcaseItem adalah satu foto portofolio untuk halaman depan.
+type ShowcaseItem struct {
+	Slug     string `json:"slug"`
+	Name     string `json:"name"`
+	MediaURL string `json:"media_url"`
+	Caption  string `json:"caption"`
+}
+
 // TalentCard adalah satu kartu di direktori.
 type TalentCard struct {
 	Slug         string   `json:"slug"`

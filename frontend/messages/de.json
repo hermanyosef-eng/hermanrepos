@@ -219,22 +219,7 @@
     "other": "Sonstiges"
   },
   "search": {
-    "label": "Raum suchen",
-    "heading": "Dein Vibe. Dein Raum.",
-    "location": "Ort / Raum",
-    "locationPlaceholder": "Stadt, Viertel oder Name",
-    "date": "Datum",
-    "duration": "Dauer",
-    "capacity": "Kapazität",
-    "range": "{range} Pers.",
-    "submit": "Suchen",
-    "results": "Suchergebnisse",
-    "loading": "Räume werden gesucht…",
-    "found": "{count, plural, one {# passender Raum} other {# passende Räume}}",
-    "none": "Noch keine passenden Räume",
-    "noneHint": "Probier eine andere Kategorie, Dauer oder ein anderes Datum.",
-    "failed": "Suche fehlgeschlagen",
-    "clear": "Suche zurücksetzen"
+    "heading": "Dein Vibe. Dein Raum."
   },
   "region": {
     "label": "Ihre Region:",
@@ -249,7 +234,20 @@
     "ownerTitle": "Deine Räume",
     "ownerBody": "Verwalte deine Räume, eingehende Buchungen und Einnahmen.",
     "ownerCta": "Anbieter-Dashboard öffnen",
-    "topRated": "Am besten bewertet"
+    "topRated": "Am besten bewertet",
+    "explore": "Alle Räume entdecken",
+    "booked": "Am häufigsten gebucht",
+    "visited": "Am häufigsten angesehen",
+    "talents": "Arbeiten der Talente",
+    "allTalents": "Alle Talente",
+    "events": "Kommende Events",
+    "allEvents": "Alle Events",
+    "talentTitle": "Talent? Zeig es hier.",
+    "talentBody": "Profil anlegen, Portfolio hochladen und Aufträge von Kunden erhalten.",
+    "talentCta": "Als Talent anmelden",
+    "eventTitle": "Event veranstalten, Tickets verkaufen.",
+    "eventBody": "Für Space-Anbieter: Event einreichen, Tickets verkaufen, QR scannen.",
+    "eventCta": "Event einreichen"
   },
   "explore": {
     "title": "Raum suchen",

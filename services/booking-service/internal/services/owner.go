@@ -64,3 +64,6 @@ func (s *Bookings) Finance(ctx context.Context, ownerID string) (models.Finance,
 	}
 	return f, nil
 }
+
+// PopularSpaces dipakai halaman depan lewat space-service.
+func (s *Bookings) PopularSpaces(ctx context.Context) ([]string, error) { return s.repo.PopularSpaces(ctx, 30) }

@@ -18,7 +18,7 @@ export function SiteHeader() {
   const link =
     "min-h-11 items-center justify-center rounded-full px-2.5 font-semibold whitespace-nowrap transition-all duration-300 hover:bg-zinc-900/[0.07] active:scale-[0.98] sm:px-4 dark:hover:bg-white/10";
   return (
-    <header className="glass-pill sticky top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto mt-[max(1rem,env(safe-area-inset-top))] flex w-[calc(100%-1.5rem)] max-w-6xl items-center justify-between px-2 py-2 min-[360px]:gap-2 min-[360px]:ps-3 sm:w-[calc(100%-3rem)]">
+    <header className="glass-pill sticky top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto mt-[max(1rem,env(safe-area-inset-top))] flex w-[calc(100%-1.5rem)] max-w-[88rem] items-center justify-between px-2 py-2 min-[360px]:gap-2 min-[360px]:ps-3 sm:w-[calc(100%-3rem)]">
       <Link href="/" aria-label={t("nav.home")}>
         <span className="hidden md:block">
           <LogoLockinSpace className="h-10" withWordmark />

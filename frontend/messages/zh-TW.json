@@ -219,22 +219,7 @@
     "other": "其他"
   },
   "search": {
-    "label": "查詢空間",
-    "heading": "鎖定心情，訂下空間。",
-    "location": "地點 / 空間",
-    "locationPlaceholder": "城市、區域或場地名稱",
-    "date": "日期",
-    "duration": "時長",
-    "capacity": "人數",
-    "range": "{range} 人",
-    "submit": "搜尋",
-    "results": "搜尋結果",
-    "loading": "正在查詢空間…",
-    "found": "{count, plural, other {找到 # 個空間}}",
-    "none": "暫無符合條件的空間",
-    "noneHint": "換個類別、時長或日期試試。",
-    "failed": "搜尋失敗",
-    "clear": "清除搜尋"
+    "heading": "鎖定心情，訂下空間。"
   },
   "region": {
     "label": "您所在的地區:",
@@ -249,7 +234,20 @@
     "ownerTitle": "你的空間",
     "ownerBody": "管理你的空間、收到的預訂和收入。",
     "ownerCta": "開啟場地主後臺",
-    "topRated": "評分最高"
+    "topRated": "評分最高",
+    "explore": "瀏覽全部空間",
+    "booked": "預訂最多",
+    "visited": "瀏覽最多",
+    "talents": "達人作品",
+    "allTalents": "全部達人",
+    "events": "近期活動",
+    "allEvents": "全部活動",
+    "talentTitle": "有才藝？在這裡展示。",
+    "talentBody": "建立檔案、上傳作品，接收客戶的工作邀約。",
+    "talentCta": "註冊為達人",
+    "eventTitle": "辦活動，賣門票。",
+    "eventBody": "場地主專屬：提交活動、售票、入場掃碼。",
+    "eventCta": "提交活動"
   },
   "explore": {
     "title": "查詢空間",

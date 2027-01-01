@@ -226,22 +226,7 @@
     "other": "Lainnya"
   },
   "search": {
-    "label": "Cari ruang",
-    "heading": "Lock your vibe. Book your space.",
-    "location": "Lokasi / Space",
-    "locationPlaceholder": "Kota, area, atau nama space",
-    "date": "Tanggal",
-    "duration": "Durasi",
-    "capacity": "Kapasitas",
-    "range": "{range} orang",
-    "submit": "Cari",
-    "results": "Hasil pencarian",
-    "loading": "Mencari ruang…",
-    "found": "{count, plural, other {# ruang cocok}}",
-    "none": "Belum ada ruang yang cocok",
-    "noneHint": "Coba kategori lain, durasi lain, atau tanggal yang berbeda.",
-    "failed": "Pencarian gagal",
-    "clear": "Hapus pencarian"
+    "heading": "Lock your vibe. Book your space."
   },
   "region": {
     "label": "Wilayah Anda:",
@@ -256,7 +241,20 @@
     "ownerTitle": "Space kamu",
     "ownerBody": "Kelola space, booking masuk, dan pendapatanmu.",
     "ownerCta": "Buka Dashboard Space Owner",
-    "topRated": "Rating tertinggi"
+    "topRated": "Rating tertinggi",
+    "explore": "Jelajahi semua space",
+    "booked": "Paling banyak dibooking",
+    "visited": "Paling banyak dilihat",
+    "talents": "Karya talent",
+    "allTalents": "Lihat semua talent",
+    "events": "Event terdekat",
+    "allEvents": "Semua event",
+    "talentTitle": "Punya bakat? Tampil di sini.",
+    "talentBody": "Buat profil, unggah portofolio, dan terima tawaran job dari customer LockinSpace.",
+    "talentCta": "Daftar jadi talent",
+    "eventTitle": "Bikin event, jual tiketnya.",
+    "eventBody": "Khusus space owner: ajukan acara, jual tiket, dan scan QR peserta di pintu masuk.",
+    "eventCta": "Ajukan event"
   },
   "explore": {
     "title": "Cari ruang",

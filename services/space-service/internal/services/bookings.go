@@ -49,3 +49,25 @@ func (b *Bookings) Get(ctx context.Context, id string) (models.BookingRef, error
 	err = json.NewDecoder(res.Body).Decode(&body)
 	return body.Data, err
 }
+
+// Popular mengembalikan ID space yang paling banyak dibooking, terbanyak dulu.
+func (b *Bookings) Popular(ctx context.Context) ([]string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, b.baseURL+"/internal/popular-spaces", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set(middleware.InternalHeader, b.token)
+	res, err := b.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("booking-service membalas %s", res.Status)
+	}
+	var body struct {
+		Data []string `json:"data"`
+	}
+	err = json.NewDecoder(res.Body).Decode(&body)
+	return body.Data, err
+}

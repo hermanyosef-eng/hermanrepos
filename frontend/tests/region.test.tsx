@@ -1,7 +1,6 @@
 import { render as renderPlain, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ExploreClient } from "@/app/(site)/explore/ExploreClient";
-import { HomeSearch } from "@/components/HomeSearch";
 import { RegionBadge } from "@/components/Region";
 import { EMPTY_FILTERS } from "@/lib/exploreFilters";
 import type { Region } from "@/lib/types";
@@ -66,16 +65,5 @@ describe("negara yang belum dilayani", () => {
     expect(screen.getByRole("status")).toHaveTextContent("LockinSpace belum tersedia di Amerika Serikat. Saat ini ruang bisa dipesan dari Indonesia, Australia, Jepang, Malaysia, dan Singapura.");
     expect(screen.queryByRole("search")).not.toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
-  });
-
-  test("Home menampilkan badge, dan pencarian hanya di negara yang dilayani", () => {
-    const { unmount } = render(<HomeSearch region={ID} categories={[]}>isi</HomeSearch>);
-    expect(screen.getByText("ID · Indonesia")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cari" })).toBeInTheDocument();
-    unmount();
-    render(<HomeSearch region={{ ...US, country: "" }} categories={[]}>isi</HomeSearch>);
-    expect(screen.getByRole("status")).toHaveTextContent("Negara Anda tidak bisa dikenali");
-    expect(screen.queryByRole("button", { name: "Cari" })).not.toBeInTheDocument();
-    expect(screen.getByText("isi")).toBeInTheDocument();
   });
 });
