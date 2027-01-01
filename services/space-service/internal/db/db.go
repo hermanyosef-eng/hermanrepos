@@ -28,6 +28,9 @@ var siteLocales string
 //go:embed talent_pages.sql
 var talentPages string
 
+//go:embed ktp_pages.sql
+var ktpPages string
+
 //go:embed complaint_pages.sql
 var complaintPages string
 
@@ -59,7 +62,7 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 		}
 		time.Sleep(2 * time.Second)
 	}
-	if _, err = pool.Exec(ctx, schema+sitePages+faqItems+siteLegal+siteLocales+talentPages+complaintPages+addonPages+pricingPages); err != nil {
+	if _, err = pool.Exec(ctx, schema+sitePages+faqItems+siteLegal+siteLocales+talentPages+complaintPages+addonPages+pricingPages+ktpPages); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("menerapkan skema: %w", err)
 	}

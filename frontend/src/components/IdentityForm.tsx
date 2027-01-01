@@ -46,7 +46,7 @@ type Field = keyof typeof EMPTY;
 // Batasnya sama dengan auth-service, yang tetap memeriksa isi filenya.
 function checkPhoto(file: File): ApiError | null {
   if (!TYPES.includes(file.type)) return new ApiError("", 415, [], "KYC_FILE_TYPE");
-  return file.size > 10 * MB ? new ApiError("", 413, [], "KYC_FILE_TOO_LARGE") : null;
+  return file.size > 5 * MB ? new ApiError("", 413, [], "KYC_FILE_TOO_LARGE") : null;
 }
 
 interface Props {

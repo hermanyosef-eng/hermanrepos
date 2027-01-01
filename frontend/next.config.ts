@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
     { source: "/info/career", destination: "/careers", permanent: true },
     { source: "/info/help", destination: "/info/faqs", permanent: true },
     { source: "/bookings", destination: "/my-bookings", permanent: true },
+    { source: "/admin/kyc", destination: "/admin/verifications", permanent: false },
     { source: "/admin-portal", destination: "/admin", permanent: true },
     { source: "/provider/dashboard", destination: "/owner/dashboard", permanent: true },
   ],

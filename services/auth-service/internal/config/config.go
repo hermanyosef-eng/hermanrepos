@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"lockinspace/auth-service/internal/security"
 	"lockinspace/auth-service/internal/storage"
 )
 
@@ -46,6 +47,8 @@ type Config struct {
 	Region                     Region
 	Media                      storage.Options
 	KYC                        storage.Options // privat, tidak pernah disajikan sebagai file publik
+	IdentityKeys               security.Keys
+	PurgeVerifiedKYC           bool // hapus foto identitas sesudah disetujui
 	Payment                    Payment
 	OTP                        OTP
 	Google, Apple              OAuthClient
@@ -84,6 +87,7 @@ func Load() (Config, error) {
 		},
 	}
 	access, refresh := l.must("JWT_EXPIRES_IN"), l.must("JWT_REFRESH_EXPIRES_IN")
+	ktpKey, pepper := l.must("KTP_ENCRYPTION_KEY"), l.must("NIK_HASH_PEPPER")
 	if err := l.err(); err != nil {
 		return c, err
 	}
@@ -105,9 +109,10 @@ func Load() (Config, error) {
 	if c.RefreshTTL, err = time.ParseDuration(refresh); err != nil {
 		return c, fmt.Errorf("JWT_REFRESH_EXPIRES_IN: %w", err)
 	}
-	if err := checkSecrets(c.Env, c.DatabaseURL, map[string]string{"JWT_SECRET": c.JWTSecret}); err != nil {
+	if c.IdentityKeys, err = identityKeys(c.Env, ktpKey, pepper); err != nil {
 		return c, err
 	}
+	c.PurgeVerifiedKYC = os.Getenv("KTP_DELETE_AFTER_APPROVAL") != "false"
 	if c.Env == "production" {
 		if len(c.AdminPassword) < 12 || strings.Contains(c.AdminPassword, "change_this") || strings.Contains(c.AdminPassword, "LockinTest") {
 			return c, fmt.Errorf("ADMIN_SEED_PASSWORD minimal 12 karakter dan bukan contoh dari .env.example saat APP_ENV=production")

@@ -760,6 +760,8 @@ export interface Kyc {
   status: KycStatus;
   rejection_reason: string | null;
   submitted_at: string;
+  /** Foto dan nomor lengkap sudah dihapus sesudah disetujui. */
+  file_deleted_at?: string | null;
 }
 
 export interface KycReview extends Kyc {

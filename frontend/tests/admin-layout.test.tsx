@@ -51,7 +51,7 @@ test("halaman admin memakai sidebar, tanpa navbar dan footer publik", async () =
   const operations = nav.querySelector("details")!;
   const links = [...nav.querySelectorAll("a")];
   const paths = (inside: boolean) => links.filter((a) => operations.contains(a) === inside).map((a) => a.getAttribute("href"));
-  expect(paths(false)).toEqual(["/admin", "/admin/users", "/admin/kyc", "/admin/invitations", "/admin/history", "/admin/logs", "/admin/metrics"]);
+  expect(paths(false)).toEqual(["/admin", "/admin/users", "/admin/verifications", "/admin/invitations", "/admin/history", "/admin/logs", "/admin/metrics"]);
   expect(paths(true)).toEqual([
     "/admin/analytics", "/admin/highlights", "/admin/events", "/admin/banners", "/admin/spaces", "/admin/categories", "/admin/talents", "/admin/experiences", "/admin/communities", "/admin/cancellations", "/admin/vouchers", "/admin/payouts", "/admin/reports", "/admin/tax", "/admin/tickets", "/admin/blog", "/admin/careers", "/admin/pages",
   ]);

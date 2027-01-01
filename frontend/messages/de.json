@@ -1049,7 +1049,7 @@
     "PASSWORD_CHANGE_REQUIRED": "Ändere dein Passwort, bevor du den Admin-Bereich nutzt",
     "KYC_ACTIVE": "Deine Identitätsdaten wurden bereits gesendet",
     "KYC_FILE_NOT_FOUND": "Ein Foto fehlt. Lade es erneut hoch.",
-    "KYC_FILE_TOO_LARGE": "Fotos dürfen höchstens 10 MB groß sein",
+    "KYC_FILE_TOO_LARGE": "Fotos dürfen höchstens 5 MB groß sein",
     "KYC_FILE_TYPE": "Fotos müssen JPG, PNG oder WebP sein",
     "KYC_NOT_ALLOWED": "Darüber muss ein anderer Superadmin entscheiden",
     "KYC_NOT_REQUIRED": "Superadmins brauchen keine Identitätsprüfung",
@@ -1153,7 +1153,9 @@
     "SLOT_FULL": "Der Termin ist voll oder geschlossen.",
     "PENDING_LIMIT": "Schließe zuerst offene Zahlungen ab.",
     "EXPERIENCE_CLOSED": "In diesem Status nicht änderbar.",
-    "OWN_EXPERIENCE": "Eigene Erlebnisse kannst du nicht buchen."
+    "OWN_EXPERIENCE": "Eigene Erlebnisse kannst du nicht buchen.",
+    "KYC_DUPLICATE": "Diese Ausweisnummer wird schon von einem anderen Konto verwendet",
+    "KYC_FILE_DELETED": "Das Foto wurde nach der Freigabe gelöscht"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1430,8 +1432,8 @@
     "front": "Von vorn",
     "left": "Linke Seite",
     "right": "Rechte Seite",
-    "photoRule": "JPG, PNG oder WebP, bis 10 MB",
-    "privacy": "Nur du und der prüfende Admin können diese Fotos öffnen.",
+    "photoRule": "JPG, PNG oder WebP, bis 5 MB",
+    "privacy": "Dein Ausweis wird verschlüsselt und nur zur Partnerprüfung bei LockinSpace verwendet. Fotos werden nach der Freigabe gelöscht.",
     "legalName": "Name laut Dokument",
     "address": "Adresse laut Dokument",
     "ocr": {
@@ -1487,7 +1489,10 @@
     "reason": "Grund",
     "reasonHint": "Die Person liest das. Schreib, was zu korrigieren ist.",
     "approved": "Identität genehmigt.",
-    "rejected": "Prüfung abgelehnt."
+    "rejected": "Prüfung abgelehnt.",
+    "viewDocuments": "Dokumente ansehen",
+    "documents": "Ausweisdokumente",
+    "fileDeleted": "Fotos und vollständige Nummer wurden nach der Freigabe gelöscht ({time})."
   },
   "banners": {
     "label": "Aktionen und Ankündigungen",

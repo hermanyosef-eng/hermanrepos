@@ -24,6 +24,7 @@ import (
 	"lockinspace/auth-service/internal/middleware"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
+	"lockinspace/auth-service/internal/security"
 	"lockinspace/auth-service/internal/services"
 	"lockinspace/auth-service/internal/storage"
 )
@@ -58,10 +59,12 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	kycFiles, err := storage.New(ctx, cfg.KYC)
+	identityFiles, err := storage.New(ctx, cfg.KYC)
 	if err != nil {
 		return err
 	}
+	// Semua file identitas dienkripsi sebelum ditulis, dan hanya dibuka di memori.
+	kycFiles := security.NewVault(identityFiles, cfg.IdentityKeys)
 	auth, err := services.NewAuth(cfg, users, mailer, media)
 	if err != nil {
 		return err
@@ -94,6 +97,9 @@ func run() error {
 		if err := auth.SeedSimulation(ctx, users); err != nil {
 			return err
 		}
+		if err := protectIdentities(ctx, kycFiles, services.NewIdentity(services.IdentityConfig{Keys: cfg.IdentityKeys}, users, nil, nil, nil)); err != nil {
+			return err
+		}
 		return services.SeedCommunities(ctx, repository.NewCommunity(pool))
 	}
 
@@ -123,8 +129,23 @@ func run() error {
 
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
 	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev, AutoVerify: kycAutoVerify(dev),
+		Keys: cfg.IdentityKeys, PurgeVerified: cfg.PurgeVerifiedKYC,
 		OCR: services.NewOCRProvider(os.Getenv("KYC_OCR_PROVIDER"), os.Getenv("KYC_OCR_URL"), os.Getenv("KYC_OCR_API_KEY"))},
 		users, bus, otp, services.NewPaymentProvider(cfg.Payment))
+	if err := protectIdentities(ctx, kycFiles, identity); err != nil {
+		return err
+	}
+	go func() {
+		for ticker := time.NewTicker(time.Hour); ; {
+			identity.PurgeVerifiedFiles(ctx)
+			select {
+			case <-ctx.Done():
+				ticker.Stop()
+				return
+			case <-ticker.C:
+			}
+		}
+	}()
 	slog.Info("konfigurasi deployment", "negara", cfg.Region.Country, "mode", cfg.Region.Mode,
 		"pembayaran", cfg.Payment.Provider, "otp", cfg.OTP.Provider, "storage", cfg.Media.Kind)
 	go bus.Consume(ctx, "auth-service.otp", services.OTPEvents, identity.HandleOTP)
@@ -162,4 +183,16 @@ func walletGateway(appURL string) services.Gateway {
 func kycAutoVerify(dev bool) bool {
 	v := os.Getenv("KYC_AUTO_VERIFY")
 	return v == "true" || v == "" && dev
+}
+
+// protectIdentities mengenkripsi file dan nomor identitas yang tersimpan sebelum enkripsi dipasang.
+func protectIdentities(ctx context.Context, files security.Vault, identity *services.Identity) error {
+	count, err := files.EncryptExisting(ctx)
+	if err != nil {
+		return fmt.Errorf("enkripsi file identitas: %w", err)
+	}
+	if count > 0 {
+		slog.Info("file identitas lama dienkripsi", "jumlah", count)
+	}
+	return identity.ProtectExisting(ctx)
 }

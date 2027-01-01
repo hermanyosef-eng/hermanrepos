@@ -1120,7 +1120,7 @@
     "PASSWORD_CHANGE_REQUIRED": "Ganti password dulu sebelum memakai halaman admin",
     "KYC_ACTIVE": "Data identitasmu sudah dikirim",
     "KYC_FILE_NOT_FOUND": "Foto tidak ditemukan. Upload lagi.",
-    "KYC_FILE_TOO_LARGE": "Ukuran foto maksimal 10 MB",
+    "KYC_FILE_TOO_LARGE": "Ukuran foto maksimal 5 MB",
     "KYC_FILE_TYPE": "Foto harus JPG, PNG, atau WebP",
     "KYC_NOT_ALLOWED": "Pengajuan ini harus diputuskan superadmin lain",
     "KYC_NOT_REQUIRED": "Superadmin tidak perlu verifikasi identitas",
@@ -1235,7 +1235,9 @@
     "SLOT_FULL": "Jadwal itu sudah penuh atau tidak dibuka lagi.",
     "PENDING_LIMIT": "Selesaikan dulu pembayaran yang tertunda.",
     "EXPERIENCE_CLOSED": "Tidak bisa diubah pada status ini.",
-    "OWN_EXPERIENCE": "Kamu tidak bisa membooking experience sendiri."
+    "OWN_EXPERIENCE": "Kamu tidak bisa membooking experience sendiri.",
+    "KYC_DUPLICATE": "Nomor identitas ini sudah dipakai akun lain",
+    "KYC_FILE_DELETED": "Foto sudah dihapus setelah disetujui"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1514,8 +1516,8 @@
     "front": "Menghadap depan",
     "left": "Sisi kiri",
     "right": "Sisi kanan",
-    "photoRule": "JPG, PNG, atau WebP, maksimal 10 MB",
-    "privacy": "Foto ini hanya bisa dibuka kamu dan admin yang memeriksa.",
+    "photoRule": "JPG, PNG, atau WebP, maksimal 5 MB",
+    "privacy": "KTP-mu dienkripsi dan hanya dipakai untuk verifikasi mitra LockinSpace. Foto dihapus setelah disetujui.",
     "legalName": "Nama sesuai dokumen",
     "address": "Alamat sesuai dokumen",
     "ocr": {
@@ -1575,7 +1577,10 @@
     "reason": "Alasan",
     "reasonHint": "Dibaca pengirimnya, jadi tulis apa yang perlu diperbaiki.",
     "approved": "Identitas disetujui.",
-    "rejected": "Pengajuan ditolak."
+    "rejected": "Pengajuan ditolak.",
+    "viewDocuments": "Lihat dokumen",
+    "documents": "Dokumen identitas",
+    "fileDeleted": "Foto dan nomor lengkap dihapus setelah disetujui ({time})."
   },
   "banners": {
     "label": "Promo dan pengumuman",

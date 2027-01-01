@@ -15,6 +15,7 @@ import (
 
 	"lockinspace/auth-service/internal/config"
 	"lockinspace/auth-service/internal/models"
+	"lockinspace/auth-service/internal/security"
 	"lockinspace/auth-service/internal/services"
 	"lockinspace/auth-service/internal/storage"
 	"golang.org/x/crypto/bcrypt"
@@ -134,7 +135,7 @@ func TestKYCSalahFormatDijawab400(t *testing.T) {
 	files, err := storage.NewLocal(t.TempDir())
 	require.NoError(t, err)
 	r := gin.New()
-	IdentityRoutes(r, services.NewIdentity(services.IdentityConfig{Files: files}, store, nil, nil, nil), secret, openGate)
+	IdentityRoutes(r, services.NewIdentity(services.IdentityConfig{Files: files, Keys: security.Keys{File: make([]byte, 32), Pepper: []byte("pepper-uji")}}, store, nil, nil, nil), secret, openGate)
 	phones := map[string]string{"ID": "0812 3456 7890", "AU": "0412 345 678", "JP": "090-1234-5678"}
 	submit := func(country, doc, number string) *httptest.ResponseRecorder {
 		body := fmt.Sprintf(`{"phone":%q,"country":%q,"document_type":%q,"id_number":%q,"id_document":"a.png","selfie_with_id":"b.png","photo_360":["c.png","d.png","e.png"]}`, phones[country], country, doc, number)

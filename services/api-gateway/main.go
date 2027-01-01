@@ -37,7 +37,7 @@ const (
 	uploadPath     = "/api/v1/provider/media"
 	maxEvidence    = 80 << 20 // bukti komplain: 5 foto dan 1 video
 	avatarPath     = "/api/v1/users/me/avatar"
-	maxKYCBytes    = 11 << 20  // Foto KYC 10 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
+	maxKYCBytes    = 6 << 20   // Foto KYC 5 MB ditambah pembungkus multipart; batas pasti ada di auth-service.
 	kycPath        = "/api/v1/kyc/files"
 	maxAdminImage  = 11 << 20 // Banner dan gambar panduan FAQ: gambar 10 MB ditambah pembungkus multipart; batas pasti ada di space-service.
 	bannersPath    = "/api/v1/admin/banners"
@@ -124,7 +124,7 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/admin/logs", "/talents", "/talent", "/talent-certificates", "/jobs", "/admin/talents", "/communities", "/my-communities", "/admin/communities", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
+			"/kyc", "/admin/kyc", "/admin/verifications", "/admin/logs", "/talents", "/talent", "/talent-certificates", "/jobs", "/admin/talents", "/communities", "/my-communities", "/admin/communities", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)

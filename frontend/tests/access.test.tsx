@@ -32,7 +32,7 @@ import TicketsPage from "@/app/(site)/help/tickets/page";
 import OwnerLayout from "@/app/owner/layout";
 import AdminLayout from "@/app/admin/layout";
 import UsersPage, { generateMetadata as usersTitle } from "@/app/admin/users/page";
-import KycPage from "@/app/admin/kyc/page";
+import KycPage from "@/app/admin/verifications/page";
 import ForcePasswordChangePage, { generateMetadata as forcePasswordTitle } from "@/app/(site)/admin/force-password-change/page";
 import VerifyIdentityPage from "@/app/(site)/admin/verify-identity/page";
 import SiteForbidden from "@/app/(site)/forbidden";
