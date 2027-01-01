@@ -470,3 +470,8 @@ func (m *storeMock) MarkBalanceVoided(context.Context, string) error    { return
 func (s *storeMock) AccessNotes(context.Context, []string) (map[string]string, error) { return nil, nil }
 
 func (s *storeMock) Billings(context.Context, []string) (map[string]models.Billing, error) { return nil, nil }
+
+// Test tarif memakai PPN menyala; bawaan sistemnya mati.
+func (m *storeMock) PPN(context.Context) (bool, error) { return true, nil }
+func (repeatStore) PPN(context.Context) (bool, error) { return true, nil }
+func (*roomStore) PPN(context.Context) (bool, error) { return true, nil }

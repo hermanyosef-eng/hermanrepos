@@ -2676,7 +2676,10 @@
     "save": "Enregistrer",
     "remittedOn": "Période {period} · réglé le {date}",
     "void": "Annuler",
-    "empty": "Aucune taxe perçue pour l’instant."
+    "empty": "Aucune taxe perçue pour l’instant.",
+    "ppn": "Percevoir la PPN (Indonésie)",
+    "ppnHint": "À activer seulement quand LockinSpace est assujetti (PKP). Vaut pour les nouvelles transactions.",
+    "ppnLocked": "Seul un superadmin peut le modifier."
   },
   "waitlist": {
     "hint": "Créneau pris ? Inscrivez-vous, nous vous prévenons s’il se libère.",

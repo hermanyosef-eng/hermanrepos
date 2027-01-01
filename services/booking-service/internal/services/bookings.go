@@ -115,6 +115,10 @@ func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) 
 	if !ok {
 		return out, fmt.Errorf("mata uang space %s tidak dikenal: %q", out.space.ID, out.space.Currency)
 	}
+	tax, err := s.taxRate(ctx, country)
+	if err != nil {
+		return out, err
+	}
 	lines, err := models.AddonLines(out.space.Addons, o.Addons, out.space.Currency, out.hours)
 	if err != nil {
 		return out, err
@@ -123,7 +127,7 @@ func (s *Bookings) check(ctx context.Context, o Order) (out checked, err error) 
 		Addons: lines, Offered: out.space.Addons,
 		OwnerID: out.space.OwnerID, SpaceID: out.space.ID, Currency: out.space.Currency,
 		Subtotal: out.room.Rent(o.Start, o.End, loc), LastMinute: out.room.LastMinute(o.Start, now, loc), VoucherCode: models.CleanCode(o.VoucherCode),
-		Fees: models.Fees{Admin: country.CustomerAdminFee, Tax: models.Fraction(country.TaxRate)},
+		Fees: models.Fees{Admin: country.CustomerAdminFee, Tax: tax},
 		Schedule: models.Schedule{RoomID: out.room.ID, Start: o.Start, End: o.End, Location: loc},
 	}
 	if out.price.Method, err = s.method(o.Method); err != nil {

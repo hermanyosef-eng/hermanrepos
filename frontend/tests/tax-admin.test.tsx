@@ -10,7 +10,7 @@ test("saldo pajak tampil dan setoran terkirim", async () => {
   const totals = { currency: "IDR", collected: 50_000, returned: 11_000, remitted: 0 };
   vi.stubGlobal("fetch", vi.fn(async (_: string, init?: RequestInit) => {
     if (init?.method === "POST") sent.push(JSON.parse(String(init.body)));
-    return Response.json({ success: true, message: "", data: { balances: [{ ...totals, outstanding: 39_000 }], periods: [{ ...totals, period: "2027-01" }], remittances: [] }, error: null });
+    return Response.json({ success: true, message: "", data: { ppn_enabled: false, balances: [{ ...totals, outstanding: 39_000 }], periods: [{ ...totals, period: "2027-01" }], remittances: [] }, error: null });
   }));
   render(<TaxAdmin />);
   expect(await screen.findByText(/39\.000/)).toBeInTheDocument();

@@ -20,6 +20,7 @@ import (
 // taxRoutes: saldo pajak titipan, setorannya ke pemerintah, dan unduhan per masa pajak.
 func (h *Handler) taxRoutes(admin *gin.RouterGroup) {
 	admin.GET("/tax", h.tax)
+	admin.PUT("/tax/ppn", superadminOnly, h.setPPN)
 	admin.GET("/tax/export", h.taxExport)
 	admin.POST("/tax/remittances", h.addRemittance)
 	admin.DELETE("/tax/remittances/:id", validID, superadminOnly, h.voidRemittance)
@@ -31,7 +32,26 @@ func (h *Handler) tax(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
+	if out.PPNEnabled, err = h.svc.PPN(c); err != nil {
+		response.Internal(c, err)
+		return
+	}
 	response.OK(c, http.StatusOK, "OK", out)
+}
+
+func (h *Handler) setPPN(c *gin.Context) {
+	var in struct {
+		Enabled *bool `json:"enabled" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Data setoran pajak tidak valid")
+		return
+	}
+	if err := h.svc.SetPPN(c, *in.Enabled, middleware.UserID(c)); err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "Setelan PPN disimpan", nil)
 }
 
 func (h *Handler) addRemittance(c *gin.Context) {

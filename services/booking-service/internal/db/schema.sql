@@ -664,3 +664,11 @@ CREATE TABLE IF NOT EXISTS room_calendars (
 ALTER TABLE room_blackouts
     ADD COLUMN IF NOT EXISTS source       text NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS external_uid text NOT NULL DEFAULT '';
+
+-- Pengaturan platform yang bisa diubah superadmin. Belum ada barisnya berarti mati (PPN: LockinSpace belum PKP).
+CREATE TABLE IF NOT EXISTS platform_settings (
+    key        text        PRIMARY KEY,
+    enabled    boolean     NOT NULL,
+    updated_by uuid        NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now()
+);

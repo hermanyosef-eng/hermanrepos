@@ -83,8 +83,10 @@ func Receipt(r models.Receipt, lang string) ([]byte, error) {
 	if r.CardFeeAmount > 0 {
 		rows = append(rows, [2]string{p.t("cardFee"), p.money(r.CardFeeAmount, r.Currency)})
 	}
-	rows = append(rows, [2]string{p.t("adminFee"), p.money(r.AdminFeeAmount, r.Currency)},
-		[2]string{fmt.Sprintf("%s %s", p.taxName(r.Currency), p.percent(r.TaxRate)), p.money(r.TaxAmount, r.Currency)})
+	rows = append(rows, [2]string{p.t("adminFee"), p.money(r.AdminFeeAmount, r.Currency)})
+	if r.TaxAmount > 0 {
+		rows = append(rows, [2]string{fmt.Sprintf("%s %s", p.taxName(r.Currency), p.percent(r.TaxRate)), p.money(r.TaxAmount, r.Currency)})
+	}
 	p.fill(p.margin, y-4, p.width-2*p.margin, float64(len(rows))*8+20, soft)
 	inner := p.margin + 6
 	y += 4

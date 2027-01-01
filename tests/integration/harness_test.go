@@ -3,6 +3,7 @@
 package integration
 
 import (
+	"encoding/json"
 	"bufio"
 	"bytes"
 	"context"
@@ -76,6 +77,10 @@ func run(m *testing.M) (int, error) {
 	stop, err := startServices(ctx, root, dbURL, mailPort)
 	defer stop()
 	if err != nil {
+		return 1, err
+	}
+	// Bawaannya PPN mati; dinyalakan supaya perhitungan pajak tetap ikut teruji.
+	if err := enablePPN(); err != nil {
 		return 1, err
 	}
 	code := m.Run()
@@ -473,4 +478,20 @@ func (s *smtpSink) wait(t *testing.T, to, text string) string {
 	}
 	t.Fatalf("email untuk %s yang memuat %q tidak datang", to, text)
 	return ""
+}
+
+func enablePPN() error {
+	_, e, err := send(http.MethodPost, gatewayURL+"/api/v1/auth/admin/login", "", map[string]string{"identifier": env["ADMIN_SEED_EMAIL"], "password": env["ADMIN_SEED_PASSWORD"]})
+	if err != nil {
+		return err
+	}
+	var admin account
+	if err := json.Unmarshal(e.Data, &admin); err != nil {
+		return err
+	}
+	status, _, err := send(http.MethodPut, gatewayURL+"/api/v1/admin/tax/ppn", admin.Token, map[string]bool{"enabled": true})
+	if err == nil && status != http.StatusOK {
+		err = fmt.Errorf("menyalakan PPN dijawab %d", status)
+	}
+	return err
 }

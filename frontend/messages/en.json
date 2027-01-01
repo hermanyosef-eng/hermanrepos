@@ -2831,7 +2831,10 @@
     "save": "Save remittance",
     "remittedOn": "Period {period} · paid {date}",
     "void": "Void",
-    "empty": "No tax collected yet."
+    "empty": "No tax collected yet.",
+    "ppn": "Charge PPN (Indonesia)",
+    "ppnHint": "Turn on only once LockinSpace is a registered taxable business (PKP). Applies to new transactions only.",
+    "ppnLocked": "Only a superadmin can change this."
   },
   "waitlist": {
     "hint": "Want a time that is taken? Join the waitlist and we will tell you if it frees up.",

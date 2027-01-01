@@ -87,3 +87,16 @@ func (r *Bookings) VoidRemittance(ctx context.Context, id string) error {
 	}
 	return err
 }
+
+// PPN: pungutan PPN Indonesia. Bawaannya mati sampai LockinSpace berstatus PKP.
+func (r *Bookings) PPN(ctx context.Context) (bool, error) {
+	var on bool
+	err := r.pool.QueryRow(ctx, `SELECT COALESCE((SELECT enabled FROM platform_settings WHERE key = 'ppn'), false)`).Scan(&on)
+	return on, err
+}
+
+func (r *Bookings) SetPPN(ctx context.Context, on bool, adminID string) error {
+	_, err := r.pool.Exec(ctx, `INSERT INTO platform_settings (key, enabled, updated_by) VALUES ('ppn', $1, $2)
+		ON CONFLICT (key) DO UPDATE SET enabled = $1, updated_by = $2, updated_at = now()`, on, adminID)
+	return err
+}

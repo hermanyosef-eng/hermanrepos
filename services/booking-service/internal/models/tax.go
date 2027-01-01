@@ -54,6 +54,7 @@ type Remittance struct {
 }
 
 type Tax struct {
+	PPNEnabled  bool         `json:"ppn_enabled"`
 	Balances    []TaxBalance `json:"balances"`
 	Periods     []TaxPeriod  `json:"periods"`
 	Remittances []Remittance `json:"remittances"`

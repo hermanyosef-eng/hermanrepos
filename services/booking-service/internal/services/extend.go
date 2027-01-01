@@ -59,6 +59,9 @@ func (s *Bookings) Extend(ctx context.Context, renterID, id string, hours int, p
 	if method, err = s.chargeMethod(b, method); err != nil {
 		return Extended{}, err
 	}
+	if err := s.retax(ctx, &b); err != nil {
+		return Extended{}, err
+	}
 	c := models.NewCharge(b, models.ChargeExtend, room.Rent(b.EndTime, end, loc), nil, method)
 	c.NewStart, c.NewEnd = &b.StartTime, &end
 	c.Key = fmt.Sprintf("extend-%d-%d", end.Unix(), now.Unix()/60)

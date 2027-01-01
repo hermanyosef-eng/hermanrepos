@@ -2676,7 +2676,10 @@
     "save": "儲存繳款",
     "remittedOn": "稅期 {period} · 繳於 {date}",
     "void": "作廢",
-    "empty": "尚未收取稅款。"
+    "empty": "尚未收取稅款。",
+    "ppn": "收取 PPN（印尼）",
+    "ppnHint": "僅在 LockinSpace 成為納稅企業（PKP）後開啟，只影響新交易。",
+    "ppnLocked": "僅超級管理員可修改。"
   },
   "waitlist": {
     "hint": "想要的時段已滿？加入候補，空出時通知你。",

@@ -2831,7 +2831,10 @@
     "save": "Simpan setoran",
     "remittedOn": "Masa {period} · disetor {date}",
     "void": "Batalkan",
-    "empty": "Belum ada pajak yang terkumpul."
+    "empty": "Belum ada pajak yang terkumpul.",
+    "ppn": "Pungut PPN (Indonesia)",
+    "ppnHint": "Nyalakan hanya setelah LockinSpace berstatus PKP. Berlaku untuk transaksi baru; yang sudah dibuat tidak berubah.",
+    "ppnLocked": "Hanya superadmin yang bisa mengubahnya."
   },
   "waitlist": {
     "hint": "Jam yang kamu mau sudah terisi? Antre, nanti kami kabari kalau kosong.",
