@@ -235,12 +235,6 @@
   },
   "landing": {
     "failed": "Ruang tidak dapat dimuatkan sekarang. Muat semula halaman sebentar lagi.",
-    "hostTitle": "Ada bilik yang terbiar kosong?",
-    "hostBody": "Sewakannya mengikut jam. Sediakan 1 video dan 5 foto bilik tersebut.",
-    "hostCta": "Senaraikan ruang anda",
-    "ownerTitle": "Ruang anda",
-    "ownerBody": "Urus ruang anda, tempahan masuk dan pendapatan.",
-    "ownerCta": "Buka papan pemuka Pemilik Ruang",
     "topRated": "Penilaian tertinggi",
     "explore": "Terokai semua ruang",
     "booked": "Paling banyak ditempah",
@@ -248,13 +242,7 @@
     "talents": "Karya bakat",
     "allTalents": "Semua bakat",
     "events": "Acara akan datang",
-    "allEvents": "Semua acara",
-    "talentTitle": "Ada bakat? Tunjukkan di sini.",
-    "talentBody": "Cipta profil, muat naik portfolio dan terima tawaran kerja daripada pelanggan.",
-    "talentCta": "Daftar sebagai bakat",
-    "eventTitle": "Anjurkan acara, jual tiketnya.",
-    "eventBody": "Untuk pemilik ruang: hantar acara, jual tiket dan imbas QR di pintu.",
-    "eventCta": "Hantar acara"
+    "allEvents": "Semua acara"
   },
   "explore": {
     "title": "Cari ruang",
@@ -2969,5 +2957,35 @@
     "check": "Semak",
     "ok": "Boleh masuk ({time})",
     "already": "Sudah masuk hari ini pukul {time}"
+  },
+  "ecosystem": {
+    "eyebrow": "Ekosistem",
+    "headline": "Jadikan ruang, kemahiran atau idea anda satu pengalaman.",
+    "howItWorks": "Lihat caranya",
+    "pageTitle": "Jadi rakan kongsi",
+    "space": {
+      "title": "Sewakan Ruang",
+      "body": "Jana pendapatan daripada studio, bilik bengkel atau venue kreatif dengan add-on terbina.",
+      "cta": "Jadi tuan rumah",
+      "step1": "Daftar sebagai pemilik ruang.",
+      "step2": "Tambah ruang dengan 1 video dan sekurang-kurangnya 5 foto.",
+      "step3": "Terima tempahan; pendapatan masuk baki 3 hari selepas sesi."
+    },
+    "event": {
+      "title": "Anjurkan Acara",
+      "body": "Anjurkan bengkel atau sesi komuniti, jual tiket dan daftar masuk dengan kod QR.",
+      "cta": "Hantar acara",
+      "step1": "Dapatkan akses pemilik ruang.",
+      "step2": "Hantar acara bersama dokumen sokongan dan tunggu kelulusan admin.",
+      "step3": "Jual tiket dan imbas QR; bayaran 3 hari selepas acara."
+    },
+    "talent": {
+      "title": "Sertai Sebagai Bakat",
+      "body": "Pamerkan portfolio sebagai jurugambar, pengajar atau jurutera dan terima tempahan.",
+      "cta": "Daftar profil",
+      "step1": "Cipta akaun dan isi profil bakat.",
+      "step2": "Tambah pakej harga dan foto portfolio, kemudian hantar untuk semakan.",
+      "step3": "Selepas diterbitkan, terima permintaan kerja pelanggan."
+    }
   }
 }

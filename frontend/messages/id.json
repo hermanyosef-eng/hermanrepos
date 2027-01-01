@@ -235,12 +235,6 @@
   },
   "landing": {
     "failed": "Daftar ruang belum bisa dimuat. Muat ulang halaman sebentar lagi.",
-    "hostTitle": "Punya ruang nganggur?",
-    "hostBody": "Sewakan per jam di sini. Siapkan 1 video dan 5 foto ruangannya.",
-    "hostCta": "Daftarkan Space Anda",
-    "ownerTitle": "Space kamu",
-    "ownerBody": "Kelola space, booking masuk, dan pendapatanmu.",
-    "ownerCta": "Buka Dashboard Space Owner",
     "topRated": "Rating tertinggi",
     "explore": "Jelajahi semua space",
     "booked": "Paling banyak dibooking",
@@ -248,13 +242,7 @@
     "talents": "Karya talent",
     "allTalents": "Lihat semua talent",
     "events": "Event terdekat",
-    "allEvents": "Semua event",
-    "talentTitle": "Punya bakat? Tampil di sini.",
-    "talentBody": "Buat profil, unggah portofolio, dan terima tawaran job dari customer LockinSpace.",
-    "talentCta": "Daftar jadi talent",
-    "eventTitle": "Bikin event, jual tiketnya.",
-    "eventBody": "Khusus space owner: ajukan acara, jual tiket, dan scan QR peserta di pintu masuk.",
-    "eventCta": "Ajukan event"
+    "allEvents": "Semua event"
   },
   "explore": {
     "title": "Cari ruang",
@@ -2969,5 +2957,35 @@
     "check": "Periksa",
     "ok": "Boleh masuk ({time})",
     "already": "Sudah masuk hari ini jam {time}"
+  },
+  "ecosystem": {
+    "eyebrow": "Ekosistem",
+    "headline": "Jadikan ruang, keahlian, atau idemu sebuah pengalaman.",
+    "howItWorks": "Lihat cara kerjanya",
+    "pageTitle": "Jadi mitra LockinSpace",
+    "space": {
+      "title": "Sewakan Space",
+      "body": "Hasilkan uang dari studio, ruang workshop, atau venue kreatifmu, lengkap dengan add-on.",
+      "cta": "Jadi host",
+      "step1": "Daftar sebagai space owner.",
+      "step2": "Tambahkan space dengan 1 video dan minimal 5 foto.",
+      "step3": "Terima booking; pendapatan masuk ke saldo 3 hari setelah sesi."
+    },
+    "event": {
+      "title": "Adakan Event",
+      "body": "Buat workshop atau sesi komunitas, jual tiket, dan check-in pakai kode QR.",
+      "cta": "Ajukan event",
+      "step1": "Punya akses space owner.",
+      "step2": "Ajukan event beserta dokumen pendukung, lalu tunggu persetujuan admin.",
+      "step3": "Jual tiket dan scan QR peserta; dana cair 3 hari setelah acara."
+    },
+    "talent": {
+      "title": "Gabung Jadi Talent",
+      "body": "Pamerkan portofoliomu sebagai fotografer, instruktur, atau engineer, dan dapatkan job.",
+      "cta": "Daftarkan profil",
+      "step1": "Daftar akun, lalu isi profil talent.",
+      "step2": "Tambahkan paket harga dan foto portofolio, lalu ajukan untuk ditinjau.",
+      "step3": "Setelah tayang, terima permintaan job dari customer."
+    }
   }
 }

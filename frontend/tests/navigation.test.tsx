@@ -3,7 +3,8 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { AdminShell } from "@/app/admin/AdminShell";
 import { MyBalance } from "@/app/(site)/my-balance/MyBalance";
 import { OwnerShell } from "@/app/owner/OwnerShell";
-import { HomePromos } from "@/components/HomePromos";
+import { Ecosystem } from "@/components/Ecosystem";
+import { PartnerGuide } from "@/components/PartnerGuide";
 import { MetroGrid } from "@/components/MetroGrid";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Providers } from "@/components/Providers";
@@ -90,23 +91,6 @@ test("sorotan landing: terlaris, paling dilihat, lalu rating, tanpa pengulangan"
   expect(within(screen.getByRole("region", { name: "Paling banyak dilihat" })).getByText("Dua")).toBeInTheDocument();
   expect(within(screen.getByRole("region", { name: "Rating tertinggi" })).getByText("Tiga")).toBeInTheDocument();
   expect(screen.getAllByText("Satu")).toHaveLength(1);
-});
-
-test("CTA landing page mengikuti status login", async () => {
-  const cta = async (session: Session | null) => {
-    setSession(session);
-    const { unmount } = render(<MetroGrid tiles={[]} highlights={[]} />);
-    const link = await screen.findByRole("link");
-    const out = [link.textContent, link.getAttribute("href")];
-    expect(link).not.toHaveClass("invisible");
-    unmount();
-    return out;
-  };
-  const as = (user: Partial<User>) => ({ ...customer, user: { ...customer.user, ...user } });
-  expect(await cta(null)).toEqual(["Daftarkan Space Anda", "/register?intent=spaceowner"]);
-  expect(await cta(customer)).toEqual(["Upgrade ke Space Owner", "/become-spaceowner"]);
-  expect(await cta(as({ is_spaceowner: true }))).toEqual(["Buka Dashboard Space Owner", "/owner/spaces"]);
-  expect(await cta(as({ role: "superadmin" }))).toEqual(["Buka Dashboard Space Owner", "/owner/spaces"]);
 });
 
 test("sidebar space owner dan admin sama-sama di sisi awal", async () => {
@@ -226,16 +210,22 @@ test("notifikasi refund diterjemahkan dan membuka saldo", async () => {
   await waitFor(() => expect(link).toHaveTextContent("Rp1,160,000 from Ruang Gema"));
 });
 
-test("ajakan event mengarah sesuai akun", async () => {
-  const target = async (session: Session | null) => {
+test("ekosistem: tiga kartu mengarah ke halaman mitra", () => {
+  render(<Ecosystem />);
+  expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/become-a-partner", "/become-a-partner?role=space", "/become-a-partner?role=event", "/become-a-partner?role=talent"]);
+});
+
+test("tombol halaman mitra mengikuti akun", async () => {
+  const targets = async (session: Session | null) => {
     setSession(session);
-    const { unmount } = render(<HomePromos />);
-    const out = (await screen.findByRole("link", { name: /Ajukan event/ })).getAttribute("href");
-    expect(screen.getByRole("link", { name: /Daftar jadi talent/ })).toHaveAttribute("href", "/talent/register");
+    const { unmount } = render(<PartnerGuide selected="event" />);
+    const links = await screen.findAllByRole("link");
+    const out = links.map((a) => a.getAttribute("href"));
     unmount();
     return out;
   };
-  expect(await target(null)).toBe("/register?intent=spaceowner");
-  expect(await target(customer)).toBe("/become-spaceowner");
-  expect(await target({ ...customer, user: { ...customer.user, is_spaceowner: true } })).toBe("/owner/events");
+  const guest = "/register?intent=spaceowner";
+  expect(await targets(null)).toEqual([guest, guest, "/talent/register"]);
+  expect(await targets(customer)).toEqual(["/become-spaceowner?next=/owner/spaces", "/become-spaceowner?next=/owner/events", "/talent/register"]);
+  expect(await targets({ ...customer, user: { ...customer.user, is_spaceowner: true } })).toEqual(["/owner/spaces", "/owner/events", "/talent/register"]);
 });
