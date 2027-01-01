@@ -1226,7 +1226,9 @@
     "TAX_AMOUNT": "Jumlah melebihi cukai yang belum disetor",
     "TAX_REFERENCE": "Nombor bukti ini sudah direkodkan",
     "EVENT_OVERLAP": "Bilik itu sudah penuh pada masa acara",
-    "EVENT_CLOSED": "Acara ini tidak boleh diubah lagi"
+    "EVENT_CLOSED": "Acara ini tidak boleh diubah lagi",
+    "SOLD_OUT": "Tiket habis atau tidak dijual",
+    "TICKET_LIMIT": "Maksimum 5 tiket setiap akaun bagi satu acara"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1411,7 +1413,12 @@
     "eventSchedule": "Jadual acara tidak sah",
     "eventVideo": "Pautan video mesti daripada YouTube",
     "eventImage": "Foto acara mesti dimuat naik",
-    "eventReason": "Sebab penolakan wajib diisi"
+    "eventReason": "Sebab penolakan wajib diisi",
+    "ticketData": "Butiran tiket tidak sah",
+    "ticketSales": "Tempoh jualan tiket tidak sah",
+    "ticketQuantity": "Kuantiti tiket tidak sah",
+    "eventDocuments": "Lampirkan 1 hingga 10 dokumen PDF, JPG atau PNG, maksimum 5 MB setiap satu",
+    "eventCommission": "Bahagian mestilah 0 hingga 100 peratus"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2458,7 +2465,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "Berlangsung {count} hari"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2899,6 +2907,46 @@
     "approve": "Luluskan",
     "reject": "Tolak",
     "reason": "Sebab penolakan",
-    "delete": "Padam"
+    "delete": "Padam",
+    "tickets": "Tiket (kosongkan jika tiada)",
+    "ticketNo": "Jenis tiket {n}",
+    "ticketName": "Nama tiket",
+    "ticketPrice": "Harga (0 = percuma)",
+    "ticketQuota": "Kuota",
+    "ticketDay": "Sah pada",
+    "allDays": "Semua hari",
+    "addTicket": "Tambah jenis tiket",
+    "removeTicket": "Buang jenis tiket {n}",
+    "salesStart": "Jualan dibuka (pilihan)",
+    "salesEnd": "Jualan ditutup (pilihan)",
+    "commissionTitle": "Perkongsian hasil tiket",
+    "commission": "Bahagian LockinSpace {percent}% daripada jualan tiket",
+    "percent": "Peratus (acara baharu)",
+    "save": "Simpan",
+    "documents": "Dokumen sokongan (wajib)",
+    "documentsOptional": "Dokumen sokongan (pilihan)",
+    "documentsHint": "Contohnya kertas kerja atau permit polis. PDF, JPG atau PNG, maksimum 10 fail 5 MB. Hanya anda dan admin boleh lihat."
+  },
+  "admissions": {
+    "title": "Tiket",
+    "mine": "Tiket acara saya",
+    "free": "Percuma",
+    "allDays": "Semua hari",
+    "closed": "Tidak dijual sekarang",
+    "soldOut": "Habis dijual",
+    "left": "Baki {count}",
+    "buy": "Beli",
+    "rsvp": "Daftar",
+    "getItem": "Dapatkan tiket {name}",
+    "noRefund": "Tiket tidak boleh dipulangkan. Maksimum 5 setiap akaun.",
+    "signIn": "Log masuk untuk dapatkan tiket",
+    "quantity": "Kuantiti",
+    "total": "Jumlah {amount}, tanpa caj admin",
+    "pay": "Bayar",
+    "showQr": "Lihat QR",
+    "qrAlt": "QR tiket {n}",
+    "ticketNo": "Tiket {n} daripada {total}",
+    "status-PENDING": "Menunggu bayaran",
+    "status-REFUNDED": "Dipulangkan ke baki"
   }
 }

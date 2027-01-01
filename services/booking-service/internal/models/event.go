@@ -31,6 +31,21 @@ type EventInput struct {
 	End      string `json:"end"`
 	Video    string `json:"youtube"`
 	Image    string `json:"image"`
+	// Periode penjualan tiket, jam setempat, keduanya opsional.
+	SalesStart string `json:"sales_start"`
+	SalesEnd   string `json:"sales_end"`
+	// Tickets boleh kosong: event tanpa tiket hanya pengumuman.
+	Tickets []TicketInput `json:"tickets"`
+}
+
+const (
+	MaxEventDocuments = 10
+	MaxEventDocument  = 5 << 20
+)
+
+type EventDocument struct {
+	File string `json:"file"`
+	Name string `json:"name"`
 }
 
 type Event struct {
@@ -57,6 +72,18 @@ type Event struct {
 	// Start dan End: jam setempat acara, diisi Localize.
 	Start string `json:"start"`
 	End   string `json:"end"`
+
+	Currency string `json:"currency"`
+
+	SalesStartTime *time.Time `json:"-"`
+	SalesEndTime   *time.Time `json:"-"`
+	SalesStart     string     `json:"sales_start"`
+	SalesEnd       string     `json:"sales_end"`
+
+	// CommissionPct disalin dari pengaturan saat event dibuat, supaya perubahan tarif tidak mengubah kesepakatan lama.
+	CommissionPct int             `json:"commission_pct"`
+	Tickets       []TicketType    `json:"tickets" db:"-"`
+	Documents     []EventDocument `json:"documents,omitempty" db:"-"`
 }
 
 func (e *Event) Localize() {
@@ -65,6 +92,13 @@ func (e *Event) Localize() {
 		loc = time.UTC
 	}
 	e.Start, e.End = e.StartTime.In(loc).Format(localMinute), e.EndTime.In(loc).Format(localMinute)
+	local := func(t *time.Time) string {
+		if t == nil {
+			return ""
+		}
+		return t.In(loc).Format(localMinute)
+	}
+	e.SalesStart, e.SalesEnd = local(e.SalesStartTime), local(e.SalesEndTime)
 }
 
 var youtubeID = regexp.MustCompile(`^(?:https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?v=|embed/|shorts/|live/)|youtu\.be/))?([\w-]{11})(?:[?&#].*)?$`)
@@ -103,7 +137,42 @@ func (in EventInput) Build(timezone string, now time.Time) (Event, []string) {
 			errs = append(errs, "Link video harus dari YouTube")
 		}
 	}
+	sales := func(value string) *time.Time {
+		if value == "" {
+			return nil
+		}
+		t, err := time.ParseInLocation(localMinute, value, loc)
+		if err != nil || t.After(end) {
+			errs = append(errs, "Periode penjualan tiket tidak valid")
+			return nil
+		}
+		return &t
+	}
+	e.SalesStartTime, e.SalesEndTime = sales(in.SalesStart), sales(in.SalesEnd)
+	if e.SalesStartTime != nil && e.SalesEndTime != nil && !e.SalesEndTime.After(*e.SalesStartTime) {
+		errs = append(errs, "Periode penjualan tiket tidak valid")
+	}
+	for _, t := range in.Tickets {
+		name := strings.TrimSpace(t.Name)
+		if name == "" || length(name) > 60 || t.Price < 0 || t.Price > 1_000_000_000 || t.Quota < 1 || t.Quota > 100_000 || !dayWithin(t.Day, start, end) {
+			errs = append(errs, "Data tiket tidak valid")
+			break
+		}
+		e.Tickets = append(e.Tickets, TicketType{Name: name, Price: t.Price, Quota: t.Quota, Day: t.Day})
+	}
+	if len(in.Tickets) > MaxTicketTypes {
+		errs = append(errs, "Data tiket tidak valid")
+	}
 	return e, errs
+}
+
+// dayWithin: tanggal tiket harus salah satu hari acara.
+func dayWithin(day string, start, end time.Time) bool {
+	if day == "" {
+		return true
+	}
+	_, err := time.Parse(time.DateOnly, day)
+	return err == nil && day >= start.Format(time.DateOnly) && day <= end.Format(time.DateOnly)
 }
 
 var notSlug = regexp.MustCompile(`[^a-z0-9]+`)

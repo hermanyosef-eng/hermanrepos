@@ -1144,7 +1144,9 @@
     "TAX_AMOUNT": "Le montant dépasse la taxe restant à reverser",
     "TAX_REFERENCE": "Ce numéro de reçu est déjà enregistré",
     "EVENT_OVERLAP": "La salle est occupée à cet horaire",
-    "EVENT_CLOSED": "Cet événement ne peut plus être modifié"
+    "EVENT_CLOSED": "Cet événement ne peut plus être modifié",
+    "SOLD_OUT": "Billets épuisés ou pas en vente",
+    "TICKET_LIMIT": "5 billets maximum par compte et par événement"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1327,7 +1329,12 @@
     "eventSchedule": "Horaire non valide",
     "eventVideo": "Le lien doit venir de YouTube",
     "eventImage": "La photo doit être téléversée",
-    "eventReason": "Un motif de refus est obligatoire"
+    "eventReason": "Un motif de refus est obligatoire",
+    "ticketData": "Billet non valide",
+    "ticketSales": "Période de vente non valide",
+    "ticketQuantity": "Nombre de billets non valide",
+    "eventDocuments": "Joignez 1 à 10 justificatifs (PDF, JPG ou PNG, 5 Mo max)",
+    "eventCommission": "La part doit être entre 0 et 100 %"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2303,7 +2310,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "Dure {count} jours"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2744,6 +2752,46 @@
     "approve": "Approuver",
     "reject": "Refuser",
     "reason": "Motif du refus",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "tickets": "Billets (facultatif)",
+    "ticketNo": "Type de billet {n}",
+    "ticketName": "Nom du billet",
+    "ticketPrice": "Prix (0 = gratuit)",
+    "ticketQuota": "Quota",
+    "ticketDay": "Valable le",
+    "allDays": "Tous les jours",
+    "addTicket": "Ajouter un type",
+    "removeTicket": "Retirer le type {n}",
+    "salesStart": "Début des ventes (facultatif)",
+    "salesEnd": "Fin des ventes (facultatif)",
+    "commissionTitle": "Partage des revenus",
+    "commission": "LockinSpace prélève {percent}% des ventes",
+    "percent": "Pourcentage (nouveaux)",
+    "save": "Enregistrer",
+    "documents": "Justificatifs (obligatoires)",
+    "documentsOptional": "Justificatifs (facultatifs)",
+    "documentsHint": "Par exemple un dossier ou une autorisation de police. PDF, JPG ou PNG, 10 fichiers de 5 Mo max. Visibles par vous et les admins."
+  },
+  "admissions": {
+    "title": "Billets",
+    "mine": "Mes billets",
+    "free": "Gratuit",
+    "allDays": "Tous les jours",
+    "closed": "Pas en vente actuellement",
+    "soldOut": "Complet",
+    "left": "{count} restants",
+    "buy": "Acheter",
+    "rsvp": "S’inscrire",
+    "getItem": "Obtenir le billet {name}",
+    "noRefund": "Billets non remboursables. 5 maximum par compte.",
+    "signIn": "Connectez-vous pour obtenir un billet",
+    "quantity": "Quantité",
+    "total": "Total {amount}, sans frais",
+    "pay": "Payer",
+    "showQr": "Voir le QR",
+    "qrAlt": "QR du billet {n}",
+    "ticketNo": "Billet {n} sur {total}",
+    "status-PENDING": "En attente de paiement",
+    "status-REFUNDED": "Remboursé sur le solde"
   }
 }

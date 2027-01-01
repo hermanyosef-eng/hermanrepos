@@ -142,6 +142,21 @@ type Store interface {
 	ReviewEvent(ctx context.Context, id, adminID, note string) (models.Event, error)
 	PinEvent(ctx context.Context, id string, pinned bool) error
 	DeleteEvent(ctx context.Context, id, organizerID string) error
+	TicketSale(ctx context.Context, typeID string) (models.TicketSale, error)
+	AddTicketOrder(ctx context.Context, o models.TicketOrder, key string) (models.TicketOrder, error)
+	TicketOrder(ctx context.Context, id string) (models.TicketOrder, error)
+	MyTickets(ctx context.Context, buyerID string) ([]models.TicketOrder, error)
+	SetTicketPayment(ctx context.Context, id, ref, url string) error
+	CancelTicketOrder(ctx context.Context, id string) error
+	ExpireTicketOrders(ctx context.Context) error
+	IssueFreeTickets(ctx context.Context, id string) error
+	ApplyTicketPayment(ctx context.Context, id, ref string, amount int64, currency string, paid bool) (models.TicketOrder, bool, error)
+	UncreditedTickets(ctx context.Context) ([]models.TicketOrder, error)
+	MarkTicketCredited(ctx context.Context, id string) error
+	EventDocument(ctx context.Context, eventID, file, userID string, admin bool) (string, error)
+	EventDocumentFiles(ctx context.Context, eventID string) ([]string, error)
+	TicketCommission(ctx context.Context) (int, error)
+	SetTicketCommission(ctx context.Context, pct int, adminID string) error
 	PPN(ctx context.Context) (bool, error)
 	SetPPN(ctx context.Context, on bool, adminID string) error
 	TaxEntries(ctx context.Context, zone string) ([]models.TaxEntry, error)

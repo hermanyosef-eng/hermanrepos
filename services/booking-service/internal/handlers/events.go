@@ -1,6 +1,11 @@
 package handlers
 
 import (
+	"lockinspace/booking-service/internal/storage"
+	"slices"
+	"mime/multipart"
+	"mime"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -24,11 +29,16 @@ func (h *Handler) eventRoutes(r *gin.Engine, secret string) {
 	owner := r.Group("/api/v1/owner", middleware.Owner(secret))
 	owner.GET("/events", h.listEvents(false))
 	owner.POST("/events", h.createEvent)
+	owner.GET("/events/terms", h.eventTerms)
+	owner.GET("/events/:id/documents/:name", validID, h.eventDocument)
 	owner.DELETE("/events/:id", validID, h.deleteEvent)
 
 	admin := r.Group("/api/v1/admin", middleware.HiddenAdmin(secret))
 	admin.GET("/events", h.listEvents(true))
 	admin.POST("/events", h.createEvent)
+	admin.GET("/events/terms", h.eventTerms)
+	admin.GET("/events/:id/documents/:name", validID, h.eventDocument)
+	admin.PUT("/events/commission", superadminOnly, h.setEventCommission)
 	admin.POST("/events/:id/approve", validID, h.approveEvent)
 	admin.POST("/events/:id/reject", validID, h.rejectEvent)
 	admin.PUT("/events/:id/pin", validID, h.pinEvent)
@@ -83,9 +93,9 @@ func (h *Handler) listEvents(all bool) gin.HandlerFunc {
 }
 
 func (h *Handler) createEvent(c *gin.Context) {
-	var in models.EventInput
-	if err := c.ShouldBindJSON(&in); err != nil {
-		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Jadwal event tidak valid")
+	in, docs, done, ok := readEvent(c)
+	defer done()
+	if !ok {
 		return
 	}
 	// Di rute owner, admin tidak lolos middleware; di rute admin, perannya pasti admin.
@@ -93,7 +103,7 @@ func (h *Handler) createEvent(c *gin.Context) {
 	if strings.HasPrefix(c.FullPath(), "/api/v1/owner/") {
 		role = models.RoleSpaceowner
 	}
-	out, errs, err := h.svc.CreateEvent(c, middleware.UserID(c), role, in)
+	out, errs, err := h.svc.CreateEvent(c, middleware.UserID(c), role, in, docs)
 	if len(errs) > 0 {
 		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", errs[0])
 		return
@@ -140,5 +150,96 @@ func (h *Handler) pinEvent(c *gin.Context) {
 func (h *Handler) deleteEvent(c *gin.Context) {
 	if !failEvent(c, h.svc.DeleteEvent(c, c.Param("id"), middleware.UserID(c))) {
 		response.OK(c, http.StatusOK, "Event dihapus", nil)
+	}
+}
+
+// EventUpload dan AdminEventUpload menerima dokumen, jadi batas body-nya sendiri.
+const (
+	EventUpload      = "/api/v1/owner/events"
+	AdminEventUpload = "/api/v1/admin/events"
+	maxEventBody     = models.MaxEventDocuments*models.MaxEventDocument + 1<<20
+)
+
+// readEvent menerima JSON biasa, atau multipart berisi field "event" (JSON) dan file "documents".
+func readEvent(c *gin.Context) (in models.EventInput, docs []services.EventFile, done func(), ok bool) {
+	done = func() {}
+	bad := func() {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Jadwal event tidak valid")
+	}
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxEventBody)
+	if !strings.HasPrefix(c.ContentType(), "multipart/") {
+		if err := c.ShouldBindJSON(&in); err != nil {
+			bad()
+			return
+		}
+		return in, nil, done, true
+	}
+	if err := c.Request.ParseMultipartForm(8 << 20); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			response.Fail(c, http.StatusRequestEntityTooLarge, "FILE_TOO_LARGE", "Ukuran dokumen terlalu besar")
+		} else {
+			bad()
+		}
+		return
+	}
+	form := c.Request.MultipartForm
+	var opened []multipart.File
+	done = func() {
+		for _, f := range opened {
+			f.Close()
+		}
+		_ = form.RemoveAll()
+	}
+	if err := json.Unmarshal([]byte(c.Request.PostFormValue("event")), &in); err != nil {
+		bad()
+		return
+	}
+	files := form.File["documents"]
+	// Jumlahnya diperiksa service; di sini cukup dibatasi supaya tidak membuka file tanpa batas.
+	for _, header := range files[:min(len(files), models.MaxEventDocuments+1)] {
+		f, err := header.Open()
+		if err != nil {
+			response.Internal(c, err)
+			return
+		}
+		opened = append(opened, f)
+		docs = append(docs, services.EventFile{Upload: services.Upload{File: f, Size: header.Size}, Name: header.Filename})
+	}
+	return in, docs, done, true
+}
+
+func (h *Handler) eventDocument(c *gin.Context) {
+	file, name, err := h.svc.EventDocumentFile(c, middleware.UserID(c), slices.Contains(models.Admins, middleware.Role(c)), c.Param("id"), c.Param("name"))
+	if errors.Is(err, storage.ErrNotFound) {
+		err = repository.ErrNotFound
+	}
+	if failEvent(c, err) {
+		return
+	}
+	defer file.Close()
+	c.Header("Cache-Control", "private, no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
+	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+	http.ServeContent(c.Writer, c.Request, c.Param("name"), file.Modified, file)
+}
+
+func (h *Handler) eventTerms(c *gin.Context) {
+	pct, err := h.svc.TicketCommission(c)
+	if !failEvent(c, err) {
+		response.OK(c, http.StatusOK, "OK", gin.H{"commission_pct": pct})
+	}
+}
+
+func (h *Handler) setEventCommission(c *gin.Context) {
+	var in struct {
+		Percent *int `json:"percent" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		badJSON(c)
+		return
+	}
+	if !failOrder(c, h.svc.SetTicketCommission(c, *in.Percent, middleware.UserID(c))) {
+		response.OK(c, http.StatusOK, "Bagi hasil disimpan", nil)
 	}
 }

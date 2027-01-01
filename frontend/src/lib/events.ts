@@ -1,5 +1,7 @@
 import { ApiError } from "./api";
 import { zoneLabel } from "./hours";
+import type { Currency } from "./money";
+import type { TicketType } from "./types";
 import { visitorApi } from "./visitor";
 
 // Khusus server. Event disimpan di booking-service: dibuat space owner (disetujui admin) atau admin.
@@ -20,6 +22,10 @@ export interface LockinEvent {
   youtube: string;
   image: string;
   pinned: boolean;
+  currency: Currency;
+  sales_start: string;
+  sales_end: string;
+  tickets: TicketType[];
 }
 
 export interface EventList {

@@ -1,3 +1,4 @@
+import { TicketBox } from "@/components/TicketBox";
 import { ArrowLeft, CalendarDays, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { Showcase } from "@/components/Showcase";
+import { eventDays } from "@/lib/eventDates";
 import { eventWhen, getEvent } from "@/lib/events";
 
 interface Props {
@@ -54,6 +56,8 @@ export default async function EventPage({ params }: Props) {
                 </span>
               </p>
             )}
+            {eventDays(event.start, event.end) > 1 && <p className="font-semibold">{t("days", { count: eventDays(event.start, event.end) })}</p>}
+            {event.tickets.length > 0 && <TicketBox tickets={event.tickets} currency={event.currency} />}
             {event.space_slug && (
               <Link href={`/spaces/${event.space_slug}`} className="btn w-fit">
                 {t("viewSpace")}

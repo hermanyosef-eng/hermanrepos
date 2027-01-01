@@ -55,9 +55,13 @@ export const EventBanners: CollectionConfig = {
 
 - Event dibuat oleh **space owner** (perlu disetujui) atau **admin** (langsung tayang).
 - Uang tiket cair ke penyelenggara **3 hari setelah acara selesai**.
+- Pengajuan space owner wajib melampirkan dokumen pendukung (PDF/JPG/PNG, 1 sampai 10 file, privat); admin opsional.
+- Bagian LockinSpace 20% secara default, bisa diubah superadmin; event lama tetap memakai tarif saat dibuat.
+- Event bisa beberapa hari (maks 14). Tiket bisa untuk satu tanggal atau semua hari, dengan periode penjualan opsional.
+- Paling banyak 10 jenis tiket per event dan 5 tiket per akun per event.
 
 ## 5. Rencana per Fase
 1. **Event (selesai 1 Jan 2027):** tabel event, penyelenggara membuat, admin menyetujui, `/events` membaca dari PostgreSQL. Event yang disetujui tidak bisa dibatalkan atau dipindah.
-2. **Tiket:** kuota atomik, bayar dengan QRIS, VA, atau saldo, RSVP gratis, QR di Booking saya.
+2. **Tiket (selesai 1 Jan 2027):** kuota atomik, bayar dengan QRIS, VA, atau saldo, RSVP gratis, QR di Booking saya.
 3. **Hari acara dan uang:** scan QR, komisi 20%, pencairan, refund penuh oleh admin kalau penyelenggara gagal.
 4. **Editorial:** banner dan recap di Payload, daftar event lama di Payload dilepas.

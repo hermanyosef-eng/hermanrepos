@@ -79,7 +79,7 @@ func run() error {
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
-	r.Use(middleware.Route, middleware.LimitBody(handlers.ComplaintUpload))
+	r.Use(middleware.Route, middleware.LimitBody(handlers.ComplaintUpload, handlers.EventUpload, handlers.AdminEventUpload))
 	handlers.Routes(r, bookings, cfg)
 	handlers.History(r, pool, middleware.Auth(cfg.JWTSecret))
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)

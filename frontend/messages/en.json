@@ -1226,7 +1226,9 @@
     "TAX_AMOUNT": "The amount is more than the tax still to be remitted",
     "TAX_REFERENCE": "This receipt number is already recorded",
     "EVENT_OVERLAP": "That room is already taken at the event time",
-    "EVENT_CLOSED": "This event can no longer be changed"
+    "EVENT_CLOSED": "This event can no longer be changed",
+    "SOLD_OUT": "Tickets are sold out or not on sale",
+    "TICKET_LIMIT": "Up to 5 tickets per account for one event"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1411,7 +1413,12 @@
     "eventSchedule": "Invalid event schedule",
     "eventVideo": "The video link must be from YouTube",
     "eventImage": "The event photo must be an upload",
-    "eventReason": "A rejection reason is required"
+    "eventReason": "A rejection reason is required",
+    "ticketData": "Invalid ticket details",
+    "ticketSales": "Invalid ticket sales period",
+    "ticketQuantity": "Invalid ticket quantity",
+    "eventDocuments": "Attach 1 to 10 supporting documents (PDF, JPG or PNG, 5 MB each at most)",
+    "eventCommission": "The share must be 0 to 100 percent"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2458,7 +2465,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "Runs for {count} days"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2899,6 +2907,46 @@
     "approve": "Approve",
     "reject": "Reject",
     "reason": "Reason for rejection",
-    "delete": "Delete"
+    "delete": "Delete",
+    "tickets": "Tickets (leave empty for none)",
+    "ticketNo": "Ticket type {n}",
+    "ticketName": "Ticket name",
+    "ticketPrice": "Price (0 = free)",
+    "ticketQuota": "Quota",
+    "ticketDay": "Valid on",
+    "allDays": "All days",
+    "addTicket": "Add ticket type",
+    "removeTicket": "Remove ticket type {n}",
+    "salesStart": "Sales open (optional)",
+    "salesEnd": "Sales close (optional)",
+    "commissionTitle": "Ticket revenue share",
+    "commission": "LockinSpace takes {percent}% of ticket sales",
+    "percent": "Percent (new events)",
+    "save": "Save",
+    "documents": "Supporting documents (required)",
+    "documentsOptional": "Supporting documents (optional)",
+    "documentsHint": "For example a proposal or a police crowd permit. PDF, JPG or PNG, up to 10 files of 5 MB. Visible only to you and admins."
+  },
+  "admissions": {
+    "title": "Tickets",
+    "mine": "My event tickets",
+    "free": "Free",
+    "allDays": "All days",
+    "closed": "Not on sale now",
+    "soldOut": "Sold out",
+    "left": "{count} left",
+    "buy": "Buy",
+    "rsvp": "RSVP",
+    "getItem": "Get {name} ticket",
+    "noRefund": "Tickets are non-refundable. Up to 5 per account.",
+    "signIn": "Sign in to get tickets",
+    "quantity": "Quantity",
+    "total": "Total {amount}, no admin fee",
+    "pay": "Pay",
+    "showQr": "Show QR",
+    "qrAlt": "QR for ticket {n}",
+    "ticketNo": "Ticket {n} of {total}",
+    "status-PENDING": "Waiting for payment",
+    "status-REFUNDED": "Refunded to balance"
   }
 }

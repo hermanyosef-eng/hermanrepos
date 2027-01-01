@@ -1144,7 +1144,9 @@
     "TAX_AMOUNT": "金额超过待缴税款",
     "TAX_REFERENCE": "该凭证号已记录",
     "EVENT_OVERLAP": "该房间在活动时段已被占用",
-    "EVENT_CLOSED": "该活动已无法更改"
+    "EVENT_CLOSED": "该活动已无法更改",
+    "SOLD_OUT": "门票已售罄或未开售",
+    "TICKET_LIMIT": "每个账户每场活动最多 5 张"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1327,7 +1329,12 @@
     "eventSchedule": "活动时间无效",
     "eventVideo": "视频链接须来自 YouTube",
     "eventImage": "活动图片须为上传的图片",
-    "eventReason": "请填写拒绝原因"
+    "eventReason": "请填写拒绝原因",
+    "ticketData": "门票信息无效",
+    "ticketSales": "售票时间无效",
+    "ticketQuantity": "门票数量无效",
+    "eventDocuments": "请附 1 到 10 个 PDF、JPG 或 PNG 文件（每个不超过 5 MB）",
+    "eventCommission": "分成须在 0 到 100% 之间"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2303,7 +2310,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "共 {count} 天"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2744,6 +2752,46 @@
     "approve": "通过",
     "reject": "拒绝",
     "reason": "拒绝原因",
-    "delete": "删除"
+    "delete": "删除",
+    "tickets": "门票（没有可留空）",
+    "ticketNo": "票种 {n}",
+    "ticketName": "票名",
+    "ticketPrice": "价格（0 为免费）",
+    "ticketQuota": "名额",
+    "ticketDay": "适用日期",
+    "allDays": "全部日期",
+    "addTicket": "添加票种",
+    "removeTicket": "删除票种 {n}",
+    "salesStart": "开售时间（可选）",
+    "salesEnd": "停售时间（可选）",
+    "commissionTitle": "门票分成",
+    "commission": "LockinSpace 收取门票销售额的 {percent}%",
+    "percent": "百分比（新活动）",
+    "save": "保存",
+    "documents": "证明文件（必填）",
+    "documentsOptional": "证明文件（可选）",
+    "documentsHint": "如策划书或公安许可。PDF、JPG 或 PNG，最多 10 个、每个 5 MB。仅你和管理员可见。"
+  },
+  "admissions": {
+    "title": "门票",
+    "mine": "我的门票",
+    "free": "免费",
+    "allDays": "全部日期",
+    "closed": "目前未开售",
+    "soldOut": "已售罄",
+    "left": "剩余 {count} 张",
+    "buy": "购买",
+    "rsvp": "报名",
+    "getItem": "领取 {name} 门票",
+    "noRefund": "门票不可退款，每个账户最多 5 张。",
+    "signIn": "登录后领取",
+    "quantity": "数量",
+    "total": "合计 {amount}，无手续费",
+    "pay": "支付",
+    "showQr": "查看二维码",
+    "qrAlt": "第 {n} 张门票二维码",
+    "ticketNo": "第 {n} 张，共 {total} 张",
+    "status-PENDING": "等待付款",
+    "status-REFUNDED": "已退回余额"
   }
 }

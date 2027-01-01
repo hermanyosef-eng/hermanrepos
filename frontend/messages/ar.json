@@ -1144,7 +1144,9 @@
     "TAX_AMOUNT": "المبلغ يتجاوز الضريبة غير المسددة",
     "TAX_REFERENCE": "رقم الإيصال مسجل مسبقاً",
     "EVENT_OVERLAP": "الغرفة مشغولة في وقت الفعالية",
-    "EVENT_CLOSED": "لم يعد بالإمكان تغيير هذه الفعالية"
+    "EVENT_CLOSED": "لم يعد بالإمكان تغيير هذه الفعالية",
+    "SOLD_OUT": "نفدت التذاكر أو البيع مغلق",
+    "TICKET_LIMIT": "5 تذاكر كحد أقصى لكل حساب في الفعالية"
   },
   "rules": {
     "phoneCountry": "يجب أن يبدأ رقم الهاتف بـ +{a} ليطابق بلد الحساب",
@@ -1327,7 +1329,12 @@
     "eventSchedule": "موعد الفعالية غير صالح",
     "eventVideo": "يجب أن يكون الرابط من يوتيوب",
     "eventImage": "يجب رفع صورة الفعالية",
-    "eventReason": "سبب الرفض مطلوب"
+    "eventReason": "سبب الرفض مطلوب",
+    "ticketData": "بيانات التذكرة غير صالحة",
+    "ticketSales": "فترة بيع التذاكر غير صالحة",
+    "ticketQuantity": "عدد التذاكر غير صالح",
+    "eventDocuments": "أرفق من 1 إلى 10 مستندات (PDF أو JPG أو PNG بحد 5 ميغابايت)",
+    "eventCommission": "يجب أن تكون النسبة من 0 إلى 100"
   },
   "onboarding": {
     "phone": "رقم الهاتف",
@@ -2303,7 +2310,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "تستمر {count} أيام"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2744,6 +2752,46 @@
     "approve": "موافقة",
     "reject": "رفض",
     "reason": "سبب الرفض",
-    "delete": "حذف"
+    "delete": "حذف",
+    "tickets": "التذاكر (اتركها فارغة إن لم توجد)",
+    "ticketNo": "نوع التذكرة {n}",
+    "ticketName": "اسم التذكرة",
+    "ticketPrice": "السعر (0 = مجاني)",
+    "ticketQuota": "العدد المتاح",
+    "ticketDay": "صالحة في",
+    "allDays": "كل الأيام",
+    "addTicket": "أضف نوع تذكرة",
+    "removeTicket": "احذف نوع التذكرة {n}",
+    "salesStart": "بدء البيع (اختياري)",
+    "salesEnd": "انتهاء البيع (اختياري)",
+    "commissionTitle": "حصة عائدات التذاكر",
+    "commission": "حصة LockinSpace {percent}% من مبيعات التذاكر",
+    "percent": "النسبة (للفعاليات الجديدة)",
+    "save": "حفظ",
+    "documents": "المستندات الداعمة (إلزامية)",
+    "documentsOptional": "المستندات الداعمة (اختيارية)",
+    "documentsHint": "مثل العرض أو تصريح الشرطة. PDF أو JPG أو PNG، حتى 10 ملفات بحجم 5 ميغابايت. تظهر لك وللمشرفين فقط."
+  },
+  "admissions": {
+    "title": "التذاكر",
+    "mine": "تذاكري",
+    "free": "مجاني",
+    "allDays": "كل الأيام",
+    "closed": "غير معروضة للبيع حالياً",
+    "soldOut": "نفدت",
+    "left": "المتبقي {count}",
+    "buy": "شراء",
+    "rsvp": "تسجيل",
+    "getItem": "احصل على تذكرة {name}",
+    "noRefund": "التذاكر غير قابلة للاسترداد. بحد أقصى 5 لكل حساب.",
+    "signIn": "سجّل الدخول للحصول على التذاكر",
+    "quantity": "العدد",
+    "total": "الإجمالي {amount} بدون رسوم",
+    "pay": "ادفع",
+    "showQr": "عرض QR",
+    "qrAlt": "رمز التذكرة {n}",
+    "ticketNo": "التذكرة {n} من {total}",
+    "status-PENDING": "بانتظار الدفع",
+    "status-REFUNDED": "أُعيد إلى الرصيد"
   }
 }
