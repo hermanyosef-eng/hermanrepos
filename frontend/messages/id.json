@@ -2735,7 +2735,8 @@
     "manageOf": "Kelola add-on {title}",
     "quantity": "Jumlah tersedia",
     "quantityHint": "Berlaku per space. Kosongkan kalau tidak dibatasi.",
-    "available": "Tersedia: {count}"
+    "available": "Tersedia: {count}",
+    "category-photo_gear": "Alat foto"
   },
   "orders": {
     "title": "Pesan tambahan",

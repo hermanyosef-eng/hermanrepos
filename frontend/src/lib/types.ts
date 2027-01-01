@@ -133,6 +133,7 @@ export interface Space extends BookingPolicy {
   is_paused: boolean;
   /** Hanya ada selama space diturunkan admin. */
   takedown_reason?: string;
+  addon_kinds?: AddonCategory[];
   media: Media[];
   timezone: string;
   operating_hours: OperatingHours[];
@@ -955,7 +956,7 @@ export type KtpDetails = Partial<
   Record<"birth_place" | "birth_date" | "gender" | "rt_rw" | "village" | "district" | "city" | "province" | "marital_status" | "occupation", string>
 >;
 
-export type AddonCategory = "music_gear" | "food_beverage" | "games_equipment" | "other";
+export type AddonCategory = "music_gear" | "photo_gear" | "food_beverage" | "games_equipment" | "other";
 export type AddonType = "rent" | "buy";
 export type AddonUnit = "per_item" | "per_hour" | "per_booking";
 

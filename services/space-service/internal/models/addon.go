@@ -13,7 +13,7 @@ const (
 )
 
 var (
-	addonCategories = []string{"music_gear", "food_beverage", "games_equipment", "other"}
+	addonCategories = []string{"music_gear", "photo_gear", "food_beverage", "games_equipment", "other"}
 	addonTypes      = []string{"rent", "buy"}
 	addonUnits      = []string{"per_item", "per_hour", "per_booking"}
 	addonCurrencies = []string{"IDR", "AUD", "JPY", "MYR", "SGD"}

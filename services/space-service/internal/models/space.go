@@ -61,6 +61,8 @@ type Space struct {
 	IsActive          bool      `json:"is_active"`
 	CreatedAt         time.Time `json:"created_at"`
 	Media             []Media   `json:"media"`
+	// AddonKinds: kategori add-on aktif yang tersedia di space ini, untuk ikon di kartu.
+	AddonKinds []string `json:"addon_kinds"`
 
 	Timezone       string           `json:"timezone"`
 	OperatingHours []OperatingHours `json:"operating_hours"`

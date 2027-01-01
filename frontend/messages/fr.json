@@ -2580,7 +2580,8 @@
     "manageOf": "Gérer les suppléments de {title}",
     "quantity": "Quantité disponible",
     "quantityHint": "S’applique à chaque espace. Laissez vide si illimité.",
-    "available": "Disponible : {count}"
+    "available": "Disponible : {count}",
+    "category-photo_gear": "Matériel photo"
   },
   "orders": {
     "title": "Commander des suppléments",

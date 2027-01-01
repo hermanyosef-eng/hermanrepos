@@ -2580,7 +2580,8 @@
     "manageOf": "管理{title}的附加项目",
     "quantity": "可用数量",
     "quantityHint": "按每个空间计算，不限量请留空。",
-    "available": "可用：{count}"
+    "available": "可用：{count}",
+    "category-photo_gear": "摄影器材"
   },
   "orders": {
     "title": "加点项目",

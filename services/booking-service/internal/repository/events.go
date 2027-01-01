@@ -219,3 +219,9 @@ func (r *Bookings) SetTicketCommission(ctx context.Context, pct int, adminID str
 		ON CONFLICT (key) DO UPDATE SET value = $1, updated_by = $2, updated_at = now()`, pct, adminID)
 	return err
 }
+
+// HasEventSlug dipakai seed supaya event contoh tidak dibuat dua kali.
+func (r *Bookings) HasEventSlug(ctx context.Context, slug string) (found bool, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM events WHERE slug = $1)`, slug).Scan(&found)
+	return found, err
+}

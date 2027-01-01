@@ -488,3 +488,7 @@ ALTER TABLE addons
 ALTER TABLE rooms
     ADD COLUMN IF NOT EXISTS price_rules         jsonb NOT NULL DEFAULT '[]',
     ADD COLUMN IF NOT EXISTS last_minute_percent int   NOT NULL DEFAULT 0 CHECK (last_minute_percent BETWEEN 0 AND 90);
+
+-- Kategori alat foto ditambahkan belakangan.
+ALTER TABLE addons DROP CONSTRAINT IF EXISTS addons_category_check;
+ALTER TABLE addons ADD CONSTRAINT addons_category_check CHECK (category IN ('music_gear', 'photo_gear', 'food_beverage', 'games_equipment', 'other'));

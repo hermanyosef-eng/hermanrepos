@@ -2735,7 +2735,8 @@
     "manageOf": "Manage add-ons of {title}",
     "quantity": "Quantity available",
     "quantityHint": "Applies to each space. Leave empty for no limit.",
-    "available": "Available: {count}"
+    "available": "Available: {count}",
+    "category-photo_gear": "Photo gear"
   },
   "orders": {
     "title": "Order extras",

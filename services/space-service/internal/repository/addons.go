@@ -98,3 +98,21 @@ func (r *Repo) SpaceAddons(ctx context.Context, spaceID string) ([]models.SpaceA
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.SpaceAddon])
 }
+
+// SeedAddon membuat item contoh sekali saja dan menautkannya ke space milik ownerID.
+func (r *Repo) SeedAddon(ctx context.Context, id, ownerID string, in models.AddonInput, spaces []string) (bool, error) {
+	created := false
+	err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO addons (id, owner_id, name, description, category, addon_type, pricing_unit, currency, base_price, image_url)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO NOTHING`,
+			id, ownerID, in.Name, in.Description, in.Category, in.Type, in.Unit, in.Currency, in.BasePrice, in.ImageURL)
+		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		created = true
+		_, err = tx.Exec(ctx, `INSERT INTO space_addons (space_id, addon_id) SELECT s.id, $1 FROM spaces s WHERE s.slug = ANY($2) AND s.provider_id = $3
+			ON CONFLICT DO NOTHING`, id, spaces, ownerID)
+		return err
+	})
+	return created, err
+}

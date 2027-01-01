@@ -28,6 +28,8 @@ type simulation struct {
 		ActivatedBy []string `json:"activated_by"`
 	} `json:"vouchers"`
 	Bookings []simBooking `json:"bookings"`
+	Events   []simEvent   `json:"events"`
+	Author   string       `json:"content_author"` // penyelenggara event contoh
 	Payout   struct {
 		Owner  string `json:"owner"`
 		Amount int64  `json:"amount"`
@@ -140,6 +142,23 @@ func SeedSimulation(ctx context.Context, cfg config.Config, repo *repository.Boo
 			bookings++
 		}
 	}
+	for _, in := range f.Events {
+		found, err := repo.HasEventSlug(ctx, in.Slug)
+		if err != nil {
+			return err
+		}
+		if found {
+			continue
+		}
+		e, err := in.build(now)
+		if err != nil {
+			return fmt.Errorf("seed event %s: %w", in.Slug, err)
+		}
+		e.OrganizerID, e.OrganizerRole, e.Status, e.Currency, e.CommissionPct = ids[f.Author], models.RoleSuperadmin, models.EventPublished, cfg.Region.Currency, 20
+		if _, err := repo.CreateEvent(ctx, e); err != nil {
+			return fmt.Errorf("seed event %s: %w", in.Slug, err)
+		}
+	}
 	// Owner yang sudah punya payout dianggap sudah pernah di-seed.
 	owner := ids[f.Payout.Owner]
 	existing, err := repo.Payouts(ctx, owner, "")
@@ -234,4 +253,32 @@ func (s *Bookings) userIDs(ctx context.Context, emails []string) (ids map[string
 		}
 	}
 	return ids, nil
+}
+
+// simEvent: Day dihitung dari hari ini, seperti booking simulasi.
+type simEvent struct {
+	Slug  string `json:"slug"`
+	Day   int    `json:"day"`
+	Hour  int    `json:"hour"`
+	Hours int    `json:"hours"`
+	models.EventInput
+}
+
+// build menyusun event tayang dengan aturan yang sama seperti formulirnya.
+func (in simEvent) build(now time.Time) (models.Event, error) {
+	loc, err := time.LoadLocation(in.Timezone)
+	if err != nil {
+		return models.Event{}, err
+	}
+	y, m, d := now.In(loc).AddDate(0, 0, in.Day).Date()
+	start := time.Date(y, m, d, in.Hour, 0, 0, 0, loc)
+	input := in.EventInput
+	input.Start, input.End = start.Format("2006-01-02T15:04"), start.Add(time.Duration(in.Hours)*time.Hour).Format("2006-01-02T15:04")
+	input.Image = "" // Foto contoh berupa link luar, dipasang sesudah diperiksa.
+	e, errs := input.Build(in.Timezone, now)
+	if len(errs) > 0 {
+		return e, fmt.Errorf("%v", errs)
+	}
+	e.Slug, e.Image = in.Slug, in.Image
+	return e, nil
 }

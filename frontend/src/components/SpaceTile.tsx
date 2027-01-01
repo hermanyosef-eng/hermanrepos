@@ -8,6 +8,7 @@ import { useFormat } from "@/lib/format";
 import { closureOf } from "@/lib/closure";
 import type { Space } from "@/lib/types";
 import { useCategoryName } from "@/lib/useCategoryName";
+import { AddonKinds } from "./AddonKinds";
 import { Rating } from "./Rating";
 
 interface Props {
@@ -67,7 +68,10 @@ export function SpaceTile({ space, title, small = false, className = "" }: Props
           className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:hidden"
         />
       )}
-      {closed && <span className="badge-shape absolute start-3 top-3 max-w-[60%] bg-amber-200 text-amber-950">{t(`roomStatus.${closed.status}`)}</span>}
+      <span className="absolute start-3 top-3 z-10 flex max-w-[60%] flex-wrap gap-1.5">
+        {closed && <span className="badge-shape bg-amber-200 text-amber-950">{t(`roomStatus.${closed.status}`)}</span>}
+        <AddonKinds kinds={space.addon_kinds} />
+      </span>
       {/* Lebih pekat dari glass-pill biasa, supaya terbaca di atas foto terang maupun gelap. */}
       <span className="glass-pill absolute end-3 top-3 inline-flex bg-white/85 px-3 py-1 text-sm font-semibold backdrop-blur-md dark:bg-black/60">
         {space.review_count > 0 ? (

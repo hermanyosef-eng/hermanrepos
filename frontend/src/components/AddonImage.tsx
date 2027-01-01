@@ -1,7 +1,7 @@
-import { Gamepad2, Guitar, Package, UtensilsCrossed } from "lucide-react";
+import { Camera, Gamepad2, Guitar, Package, UtensilsCrossed } from "lucide-react";
 import type { AddonCategory } from "@/lib/types";
 
-const ICONS = { music_gear: Guitar, food_beverage: UtensilsCrossed, games_equipment: Gamepad2, other: Package };
+export const ICONS = { music_gear: Guitar, photo_gear: Camera, food_beverage: UtensilsCrossed, games_equipment: Gamepad2, other: Package };
 
 /** Foto item, atau ikon kategorinya kalau pemiliknya tidak memasang foto. */
 export function AddonImage({ url, category, className }: { url: string; category: AddonCategory; className: string }) {
