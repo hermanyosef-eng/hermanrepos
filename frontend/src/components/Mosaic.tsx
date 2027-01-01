@@ -81,6 +81,7 @@ export function Mosaic({ spaces, talents, events }: Props) {
       subtitle: categoryName(space.category_slug, space.category_name),
       price: t("common.perHour", { price: f.money(space.price_per_hour, space.currency) }),
       rating: { value: space.avg_rating, count: space.review_count },
+      addons: space.addon_kinds,
       notice: closed && t(`roomStatus.${closed.status}`),
     };
   });

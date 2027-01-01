@@ -42,6 +42,12 @@ type simulation struct {
 		Comment  string `json:"comment"`
 		DaysAgo  int    `json:"days_ago"`
 	} `json:"reviews"`
+	Addons []struct {
+		ID     string   `json:"id"`
+		Owner  string   `json:"owner"`
+		Spaces []string `json:"spaces"` // slug space milik Owner
+		models.AddonInput
+	} `json:"addons"`
 	Author  string `json:"content_author"`
 	Banners []struct {
 		ID         string `json:"id"`
@@ -92,6 +98,9 @@ func readSimulation(path string, now time.Time) (f simulation, err error) {
 		}
 		check(s.Slug, s.Validate())
 	}
+	for i := range f.Addons {
+		check("add-on "+f.Addons[i].Name, f.Addons[i].Validate())
+	}
 	for i := range f.Reviews {
 		v := &f.Reviews[i]
 		in := models.ReviewInput{BookingID: v.ID, Rating: v.Rating, Comment: v.Comment}
@@ -135,6 +144,9 @@ func SeedSimulation(ctx context.Context, repo *repository.Repo, path, authURL, t
 	for _, v := range f.Reviews {
 		emails = append(emails, v.Customer)
 	}
+	for _, a := range f.Addons {
+		emails = append(emails, a.Owner)
+	}
 	ids, err := userIDs(ctx, authURL, token, emails)
 	if err != nil {
 		return err
@@ -176,6 +188,12 @@ func SeedSimulation(ctx context.Context, repo *repository.Repo, path, authURL, t
 		}
 		if created {
 			added["room"] += len(s.Rooms)
+		}
+	}
+	for _, a := range f.Addons {
+		created, err := repo.SeedAddon(ctx, a.ID, ids[a.Owner], a.AddonInput, a.Spaces)
+		if err := count("add-on", created, err); err != nil {
+			return err
 		}
 	}
 	for _, v := range f.Reviews {

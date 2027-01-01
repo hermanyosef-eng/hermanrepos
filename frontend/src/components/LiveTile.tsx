@@ -4,6 +4,8 @@ import { CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import type { AddonCategory } from "@/lib/types";
+import { AddonKinds } from "./AddonKinds";
 import { Rating } from "./Rating";
 
 export interface Tile {
@@ -15,6 +17,7 @@ export interface Tile {
   subtitle: string;
   price?: string;
   rating?: { value: number; count: number };
+  addons?: AddonCategory[];
   /** Poster untuk tile tanpa foto (event). */
   date?: { day: string; month: string };
   /** Label "tutup" untuk space. */
@@ -91,6 +94,7 @@ export function LiveTile({ tile, live, className = "" }: { tile: Tile; /** Uruta
       <span className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/80 via-black/40 to-transparent" />
       <span className="absolute start-3 top-3 flex max-w-[60%] flex-wrap gap-1.5">
         <span className={CHIP}>{tile.kind}</span>
+        <AddonKinds kinds={tile.addons} />
         {tile.notice && <span className="rounded-full bg-amber-200 px-2.5 py-1 text-xs font-semibold text-amber-950">{tile.notice}</span>}
       </span>
       {tile.rating && (

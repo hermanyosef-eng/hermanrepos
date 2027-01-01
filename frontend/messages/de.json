@@ -2580,7 +2580,8 @@
     "manageOf": "Extras von {title} verwalten",
     "quantity": "Verfügbare Menge",
     "quantityHint": "Gilt je Space. Leer lassen, wenn unbegrenzt.",
-    "available": "Verfügbar: {count}"
+    "available": "Verfügbar: {count}",
+    "category-photo_gear": "Fotoausrüstung"
   },
   "orders": {
     "title": "Extras bestellen",

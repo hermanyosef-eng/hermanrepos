@@ -2580,7 +2580,8 @@
     "manageOf": "إدارة إضافات {title}",
     "quantity": "الكمية المتاحة",
     "quantityHint": "تنطبق على كل مساحة. اتركها فارغة إن لم يكن هناك حد.",
-    "available": "المتاح: {count}"
+    "available": "المتاح: {count}",
+    "category-photo_gear": "معدات التصوير"
   },
   "orders": {
     "title": "طلب إضافات",

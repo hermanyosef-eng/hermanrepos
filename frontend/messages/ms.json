@@ -2735,7 +2735,8 @@
     "manageOf": "Urus tambahan {title}",
     "quantity": "Kuantiti tersedia",
     "quantityHint": "Terpakai bagi setiap space. Kosongkan jika tiada had.",
-    "available": "Tersedia: {count}"
+    "available": "Tersedia: {count}",
+    "category-photo_gear": "Peralatan foto"
   },
   "orders": {
     "title": "Pesan tambahan",

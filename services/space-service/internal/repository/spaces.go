@@ -74,7 +74,8 @@ const selectSpace = `
 	                 'closed_until', COALESCE(to_char(r.op_until, 'YYYY-MM-DD'), '')) ORDER BY r.created_at, r.id)
 	                 FROM rooms r JOIN space_categories rc ON rc.slug = r.category WHERE r.space_id = s.id AND r.is_active), '[]'),
 	       ` + rating + `::float8, s.review_count, COALESCE(s.host_display_name, ''), COALESCE(s.contact_phone, ''),
-	       s.paused_at IS NOT NULL, COALESCE(s.takedown_reason, ''), ` + serving + `
+	       s.paused_at IS NOT NULL, COALESCE(s.takedown_reason, ''), ` + serving + `,
+	       ARRAY(SELECT DISTINCT a.category::text FROM space_addons sa JOIN addons a ON a.id = sa.addon_id WHERE sa.space_id = s.id AND a.is_active ORDER BY 1)
 	FROM spaces s JOIN space_categories c ON c.id = s.category_id `
 
 func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
@@ -84,7 +85,7 @@ func scanSpace(row pgx.CollectableRow) (s models.Space, err error) {
 		&s.Latitude, &s.Longitude, &s.GoogleMapsURL, &s.ApprovedAt,
 		&s.Country, &s.ProvinceState, &s.RegencyDistrict, &s.Subdistrict, &s.PostalCode, &s.POBox,
 		&s.RescheduleDeadlineDays, &s.CancelFreeDaysBefore, &s.LateCancelPenaltyPercent, &s.Rooms, &s.AvgRating, &s.ReviewCount, &s.HostDisplayName, &s.ContactPhone,
-		&s.IsPaused, &s.TakedownReason, &s.IsServing)
+		&s.IsPaused, &s.TakedownReason, &s.IsServing, &s.AddonKinds)
 	s.Currency = models.Currency(s.Country)
 	return s, err
 }

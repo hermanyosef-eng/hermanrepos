@@ -2580,7 +2580,8 @@
     "manageOf": "管理{title}的附加項目",
     "quantity": "可用數量",
     "quantityHint": "按每個空間計算，不限量請留空。",
-    "available": "可用：{count}"
+    "available": "可用：{count}",
+    "category-photo_gear": "攝影器材"
   },
   "orders": {
     "title": "加點項目",

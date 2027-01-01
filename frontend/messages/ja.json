@@ -2580,7 +2580,8 @@
     "manageOf": "{title}の追加アイテム",
     "quantity": "在庫数",
     "quantityHint": "スペースごとに適用されます。無制限なら空欄にします。",
-    "available": "在庫：{count}"
+    "available": "在庫：{count}",
+    "category-photo_gear": "撮影機材"
   },
   "orders": {
     "title": "追加注文",

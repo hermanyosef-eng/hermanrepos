@@ -15,7 +15,7 @@ import { useUploads } from "@/lib/useUploads";
 import { checkMedia } from "@/lib/upload";
 
 const PATH = "/provider/addons";
-const CATEGORIES = ["music_gear", "food_beverage", "games_equipment", "other"] as const;
+const CATEGORIES = ["music_gear", "photo_gear", "food_beverage", "games_equipment", "other"] as const;
 const TYPES = ["rent", "buy"] as const;
 const UNITS = ["per_item", "per_hour", "per_booking"] as const;
 
