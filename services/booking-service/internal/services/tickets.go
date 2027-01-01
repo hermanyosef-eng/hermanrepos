@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"lockinspace/booking-service/internal/models"
 	"lockinspace/booking-service/internal/payment"
@@ -130,4 +131,40 @@ func (s *Bookings) expireTickets(ctx context.Context) {
 		slog.Error("pesanan tiket kedaluwarsa belum dilepas", "err", err)
 	}
 	s.creditTickets(ctx)
+}
+
+// ScanTicket: organizerID kosong berarti petugasnya admin.
+func (s *Bookings) ScanTicket(ctx context.Context, token, organizerID, actorID string) (models.ScanResult, error) {
+	return s.repo.ScanTicket(ctx, cleanToken(token), organizerID, actorID)
+}
+
+// StaffScan: staf space boleh memindai tiket event milik pemilik space itu, memakai sesi PIN yang sama.
+func (s *Bookings) StaffScan(ctx context.Context, code, authorization, token string) (models.ScanResult, error) {
+	space, err := s.staffSpace(ctx, code, authorization)
+	if err != nil {
+		return models.ScanResult{}, err
+	}
+	owner, err := s.ownerOf(ctx, space.ID)
+	if err != nil {
+		return models.ScanResult{}, err
+	}
+	if owner == "" {
+		return models.ScanResult{}, repository.ErrNotFound
+	}
+	return s.ScanTicket(ctx, token, owner, "")
+}
+
+// CancelEvent dipakai admin kalau penyelenggara gagal: semua tiket lunas kembali penuh ke saldo pembelinya.
+func (s *Bookings) CancelEvent(ctx context.Context, id, adminID, reason string) error {
+	e, buyers, err := s.repo.CancelEvent(ctx, id, adminID, reason)
+	if err != nil {
+		return err
+	}
+	slices.Sort(buyers)
+	for _, buyer := range slices.Compact(buyers) {
+		s.notify(buyer, "Event dibatalkan", fmt.Sprintf("%q dibatalkan: %s\n\nUang tiket yang kamu bayar dikembalikan penuh ke saldo LockinSpace.", e.Title, reason))
+	}
+	s.notify(e.OrganizerID, "Event kamu dibatalkan admin", fmt.Sprintf("%q dibatalkan: %s\n\nSemua tiket di-refund ke pembeli.", e.Title, reason))
+	s.creditTickets(context.WithoutCancel(ctx))
+	return nil
 }

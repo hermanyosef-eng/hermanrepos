@@ -39,6 +39,8 @@ type EventInput struct {
 }
 
 const (
+	EventCancelled    = "CANCELLED"
+
 	MaxEventDocuments = 10
 	MaxEventDocument  = 5 << 20
 )

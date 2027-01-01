@@ -163,7 +163,7 @@ func (r *Bookings) DeleteEvent(ctx context.Context, id, organizerID string) erro
 	if err != nil {
 		return err
 	}
-	tag, err := r.pool.Exec(ctx, `DELETE FROM events WHERE id = $1 AND status <> 'PUBLISHED'`, id)
+	tag, err := r.pool.Exec(ctx, `DELETE FROM events WHERE id = $1 AND status NOT IN ('PUBLISHED', 'CANCELLED')`, id)
 	if err == nil && tag.RowsAffected() == 0 {
 		return ErrState
 	}

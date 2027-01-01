@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
+import { TicketScanner } from "@/components/TicketScanner";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { dayLabel } from "@/lib/eventDates";
 import { download } from "@/lib/download";
 import { checkMedia } from "@/lib/upload";
 import { toWebp } from "@/lib/toWebp";
-import type { ManagedEvent, Media, Room, Space } from "@/lib/types";
+import type { ManagedEvent, Media, Room, ScanResult, Space } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { useUploads } from "@/lib/useUploads";
 
@@ -109,6 +110,9 @@ export function EventManager({ admin }: { admin: boolean }) {
           )}
         </section>
       )}
+      {list?.some((e) => e.status === "PUBLISHED" && !!e.tickets?.length) && (
+        <TicketScanner scan={(token) => api<ScanResult>(`${base}/scan`, { method: "POST", body: { token } })} />
+      )}
       <ul className="grid gap-3">
         {list?.map((e) => (
           <li key={e.id} className="glass-panel grid gap-2 p-5">
@@ -122,6 +126,12 @@ export function EventManager({ admin }: { admin: boolean }) {
               <span className="block text-sm font-semibold">{t(`status-${e.status}`)}</span>
               {e.reject_note && <span className="block text-sm">{e.reject_note}</span>}
               <span className="block text-sm">{t("commission", { percent: e.commission_pct })}</span>
+              {e.tickets?.map((x) => (
+                <span key={x.id} className="block text-sm">
+                  {t("sold", { name: x.name, sold: x.sold, quota: x.quota })}
+                </span>
+              ))}
+              {!admin && !!e.tickets?.length && e.status === "PUBLISHED" && <span className="block text-sm">{t("payoutNote")}</span>}
             </p>
             {!!e.documents?.length && (
               <div className="flex flex-wrap gap-2">
@@ -153,12 +163,34 @@ export function EventManager({ admin }: { admin: boolean }) {
                   {t("approve")}
                 </button>
               )}
-              {!admin && e.status !== "PUBLISHED" && (
+              {!admin && e.status !== "PUBLISHED" && e.status !== "CANCELLED" && (
                 <button type="button" className={quiet} disabled={busy} onClick={() => void run(() => api(`${base}/${e.id}`, { method: "DELETE" }))}>
                   {t("delete")}
                 </button>
               )}
             </div>
+            {admin && e.status === "PUBLISHED" && (
+              <details>
+                <summary className="cursor-pointer font-semibold">{t("cancel")}</summary>
+                <form
+                  className="mt-2 grid gap-2"
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    const reason = new FormData(ev.currentTarget).get("reason");
+                    void run(() => api(`${base}/${e.id}/cancel`, { method: "POST", body: { reason } }));
+                  }}
+                >
+                  <p className="text-sm">{t("cancelNote")}</p>
+                  <label className="field">
+                    {t("cancelReason")}
+                    <input name="reason" required maxLength={500} dir="auto" className="glass-input" />
+                  </label>
+                  <button className={`${quiet} justify-self-start`} disabled={busy}>
+                    {t("cancelConfirm")}
+                  </button>
+                </form>
+              </details>
+            )}
             {admin && e.status === "PENDING" && (
               <form
                 className="flex flex-wrap items-end gap-2"

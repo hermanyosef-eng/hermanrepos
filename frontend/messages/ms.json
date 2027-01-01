@@ -1228,7 +1228,9 @@
     "EVENT_OVERLAP": "Bilik itu sudah penuh pada masa acara",
     "EVENT_CLOSED": "Acara ini tidak boleh diubah lagi",
     "SOLD_OUT": "Tiket habis atau tidak dijual",
-    "TICKET_LIMIT": "Maksimum 5 tiket setiap akaun bagi satu acara"
+    "TICKET_LIMIT": "Maksimum 5 tiket setiap akaun bagi satu acara",
+    "TICKET_VOID": "Tiket ini tidak sah lagi",
+    "TICKET_DAY": "Tiket ini tidak sah hari ini"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1418,7 +1420,8 @@
     "ticketSales": "Tempoh jualan tiket tidak sah",
     "ticketQuantity": "Kuantiti tiket tidak sah",
     "eventDocuments": "Lampirkan 1 hingga 10 dokumen PDF, JPG atau PNG, maksimum 5 MB setiap satu",
-    "eventCommission": "Bahagian mestilah 0 hingga 100 peratus"
+    "eventCommission": "Bahagian mestilah 0 hingga 100 peratus",
+    "eventCancel": "Sebab pembatalan wajib diisi"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2925,7 +2928,14 @@
     "save": "Simpan",
     "documents": "Dokumen sokongan (wajib)",
     "documentsOptional": "Dokumen sokongan (pilihan)",
-    "documentsHint": "Contohnya kertas kerja atau permit polis. PDF, JPG atau PNG, maksimum 10 fail 5 MB. Hanya anda dan admin boleh lihat."
+    "documentsHint": "Contohnya kertas kerja atau permit polis. PDF, JPG atau PNG, maksimum 10 fail 5 MB. Hanya anda dan admin boleh lihat.",
+    "status-CANCELLED": "Dibatalkan",
+    "sold": "{name}: {sold} daripada {quota} diambil",
+    "payoutNote": "Bahagian anda masuk 3 hari selepas acara tamat.",
+    "cancel": "Batalkan acara (penganjur gagal)",
+    "cancelNote": "Semua tiket dipulangkan penuh ke baki pembeli. Tidak boleh dibuat asal.",
+    "cancelReason": "Sebab pembatalan",
+    "cancelConfirm": "Batalkan dan pulangkan semua"
   },
   "admissions": {
     "title": "Tiket",
@@ -2947,6 +2957,14 @@
     "qrAlt": "QR tiket {n}",
     "ticketNo": "Tiket {n} daripada {total}",
     "status-PENDING": "Menunggu bayaran",
-    "status-REFUNDED": "Dipulangkan ke baki"
+    "status-REFUNDED": "Dibatalkan, wang dipulangkan ke baki",
+    "cancelled": "Acara dibatalkan"
+  },
+  "ticketScan": {
+    "open": "Imbas tiket acara",
+    "code": "Atau taip kod tiket",
+    "check": "Semak",
+    "ok": "Boleh masuk ({time})",
+    "already": "Sudah masuk hari ini pukul {time}"
   }
 }

@@ -35,6 +35,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   ticketQuantity: "Jumlah tiket tidak valid",
   eventDocuments: "Lampirkan 1 sampai 10 dokumen pendukung PDF, JPG, atau PNG, maksimal 5 MB per file",
   eventCommission: "Bagi hasil harus 0 sampai 100 persen",
+  eventCancel: "Alasan pembatalan wajib diisi",
   calendarUrl: "Alamat kalender tidak valid",
   calendarFetch: "Kalender tidak bisa diambil atau bukan file iCal",
   waitlistOwn: "Jam ini sudah kamu booking",

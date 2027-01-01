@@ -1095,8 +1095,9 @@ export interface ManagedEvent {
   timezone: string;
   start: string;
   end: string;
-  status: "PENDING" | "PUBLISHED" | "REJECTED";
+  status: "PENDING" | "PUBLISHED" | "REJECTED" | "CANCELLED";
   pinned: boolean;
+  tickets?: TicketType[];
   reject_note: string;
   commission_pct: number;
   documents?: { file: string; name: string }[];
@@ -1131,4 +1132,12 @@ export interface TicketOrder {
   day: string;
   /** Isi QR, satu per tiket. */
   codes: string[];
+}
+
+export interface ScanResult {
+  event_title: string;
+  type_name: string;
+  timezone: string;
+  already_scanned: boolean;
+  scanned_at: string;
 }

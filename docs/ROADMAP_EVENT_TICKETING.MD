@@ -63,5 +63,5 @@ export const EventBanners: CollectionConfig = {
 ## 5. Rencana per Fase
 1. **Event (selesai 1 Jan 2027):** tabel event, penyelenggara membuat, admin menyetujui, `/events` membaca dari PostgreSQL. Event yang disetujui tidak bisa dibatalkan atau dipindah.
 2. **Tiket (selesai 1 Jan 2027):** kuota atomik, bayar dengan QRIS, VA, atau saldo, RSVP gratis, QR di Booking saya.
-3. **Hari acara dan uang:** scan QR, komisi 20%, pencairan, refund penuh oleh admin kalau penyelenggara gagal.
+3. **Hari acara dan uang (selesai):** scan QR, komisi 20%, pencairan, refund penuh oleh admin kalau penyelenggara gagal.
 4. **Editorial:** banner dan recap di Payload, daftar event lama di Payload dilepas.
