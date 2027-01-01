@@ -702,3 +702,64 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS events_public_idx ON events (status, end_time);
 CREATE INDEX IF NOT EXISTS events_organizer_idx ON events (organizer_id, created_at DESC);
+
+-- Tiket event. Harga dan kuota tidak diubah sesudah dibuat. sold termasuk yang masih menunggu pembayaran.
+ALTER TABLE events ADD COLUMN IF NOT EXISTS currency text NOT NULL DEFAULT 'IDR';
+CREATE TABLE IF NOT EXISTS ticket_types (
+    id       uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_id uuid        NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+    position int         NOT NULL,
+    name     varchar(60) NOT NULL,
+    price    bigint      NOT NULL CHECK (price >= 0),
+    quota    int         NOT NULL CHECK (quota > 0),
+    sold     int         NOT NULL DEFAULT 0 CHECK (sold >= 0 AND sold <= quota)
+);
+CREATE INDEX IF NOT EXISTS ticket_types_event_idx ON ticket_types (event_id, position);
+
+CREATE TABLE IF NOT EXISTS ticket_orders (
+    id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_id        uuid        NOT NULL REFERENCES events (id),
+    type_id         uuid        NOT NULL REFERENCES ticket_types (id),
+    buyer_id        uuid        NOT NULL,
+    quantity        int         NOT NULL CHECK (quantity > 0),
+    total           bigint      NOT NULL CHECK (total >= 0),
+    commission      bigint      NOT NULL, -- bagian LockinSpace
+    organizer_net   bigint      NOT NULL,
+    currency        text        NOT NULL,
+    payment_method  text        NOT NULL DEFAULT '',
+    payment_ref_id  text,
+    payment_url     text        NOT NULL DEFAULT '',
+    status          text        NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PAID', 'CANCELLED', 'REFUNDED')),
+    refund_credited_at timestamptz,
+    voided_at       timestamptz,
+    idempotency_key text,
+    paid_at         timestamptz,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (buyer_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS ticket_orders_buyer_idx ON ticket_orders (buyer_id, event_id);
+
+-- Satu baris per orang yang masuk; code adalah isi QR-nya.
+CREATE TABLE IF NOT EXISTS tickets (
+    code          text        PRIMARY KEY DEFAULT replace(gen_random_uuid()::text, '-', ''),
+    order_id      uuid        NOT NULL REFERENCES ticket_orders (id),
+    checked_in_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS tickets_order_idx ON tickets (order_id);
+
+-- Periode penjualan (kosong: sejak tayang sampai acara selesai) dan tiket untuk satu tanggal (kosong: semua hari).
+ALTER TABLE events
+    ADD COLUMN IF NOT EXISTS sales_start timestamptz,
+    ADD COLUMN IF NOT EXISTS sales_end   timestamptz;
+ALTER TABLE ticket_types ADD COLUMN IF NOT EXISTS day date;
+
+-- Dokumen pendukung pengajuan event (privat, di penyimpanan bukti) dan bagi hasil tiket yang bisa diatur superadmin.
+CREATE TABLE IF NOT EXISTS event_documents (
+    event_id uuid         NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+    position int          NOT NULL,
+    file     text         NOT NULL,
+    name     varchar(150) NOT NULL,
+    PRIMARY KEY (event_id, file)
+);
+ALTER TABLE events ADD COLUMN IF NOT EXISTS commission_pct int NOT NULL DEFAULT 20;
+ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS value int NOT NULL DEFAULT 0;

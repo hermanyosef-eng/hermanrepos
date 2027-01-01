@@ -93,6 +93,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 		}
 		s.creditComplaintRefunds(ctx)
 		s.creditCharges(ctx)
+		s.expireTickets(ctx)
 		s.closePackages(ctx)
 		s.creditPurchases(ctx)
 		s.ReverseBalances(ctx)

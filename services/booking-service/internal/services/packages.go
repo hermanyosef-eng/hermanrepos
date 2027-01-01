@@ -144,6 +144,9 @@ func (s *Bookings) BuyPackage(ctx context.Context, renterID, id, method, key str
 // applyPurchase menerima hasil pembayaran paket.
 func (s *Bookings) applyPurchase(ctx context.Context, e payment.Event, paid bool) error {
 	p, changed, err := s.repo.ApplyPurchase(ctx, e.BookingID, e.PaymentRef, e.Amount, e.Currency, paid)
+	if errors.Is(err, repository.ErrNotFound) { // Bukan paket jam: mungkin tiket event.
+		return s.applyTickets(ctx, e, paid)
+	}
 	if err != nil || !changed {
 		return err
 	}

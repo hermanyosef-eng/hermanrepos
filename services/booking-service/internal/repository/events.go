@@ -11,7 +11,8 @@ import (
 
 const eventColumns = `id::text, slug, organizer_id::text, organizer_role, title, description, city, venue,
 	COALESCE(space_id::text, ''), COALESCE(room_id::text, ''), space_name, space_slug, timezone, start_time, end_time,
-	youtube, image, status, pinned, reject_note, '', ''`
+	youtube, image, status, pinned, reject_note, '', '', currency,
+	sales_start, sales_end, '', '', commission_pct`
 
 func events(rows pgx.Rows, err error) ([]models.Event, error) {
 	if err != nil {
@@ -55,14 +56,27 @@ func (r *Bookings) lockEventRoom(ctx context.Context, tx pgx.Tx, e models.Event)
 func (r *Bookings) CreateEvent(ctx context.Context, e models.Event) (out models.Event, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		list, err := events(tx.Query(ctx, `INSERT INTO events (slug, organizer_id, organizer_role, title, description, city, venue, space_id, room_id,
-				space_name, space_slug, timezone, start_time, end_time, youtube, image, status)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::uuid, $10, $11, $12, $13, $14, $15, $16, $17)
+				space_name, space_slug, timezone, start_time, end_time, youtube, image, status, currency, sales_start, sales_end, commission_pct)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::uuid, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
 			RETURNING `+eventColumns, e.Slug, e.OrganizerID, e.OrganizerRole, e.Title, e.Description, e.City, e.Venue, e.SpaceID, e.RoomID,
-			e.SpaceName, e.SpaceSlug, e.Timezone, e.StartTime, e.EndTime, e.Youtube, e.Image, e.Status))
+			e.SpaceName, e.SpaceSlug, e.Timezone, e.StartTime, e.EndTime, e.Youtube, e.Image, e.Status, e.Currency, e.SalesStartTime, e.SalesEndTime, e.CommissionPct))
 		if err != nil {
 			return err
 		}
 		out = list[0]
+		for i, d := range e.Documents {
+			if _, err := tx.Exec(ctx, `INSERT INTO event_documents (event_id, position, file, name) VALUES ($1, $2, $3, $4)`, out.ID, i, d.File, d.Name); err != nil {
+				return err
+			}
+		}
+		out.Documents = e.Documents
+		for i, t := range e.Tickets {
+			if err := tx.QueryRow(ctx, `INSERT INTO ticket_types (event_id, position, name, price, quota, day) VALUES ($1, $2, $3, $4, $5, NULLIF($6, '')::date) RETURNING id::text`,
+				out.ID, i, t.Name, t.Price, t.Quota, t.Day).Scan(&t.ID); err != nil {
+				return err
+			}
+			out.Tickets = append(out.Tickets, t)
+		}
 		if out.Status == models.EventPublished {
 			return r.lockEventRoom(ctx, tx, out)
 		}
@@ -91,13 +105,20 @@ func (r *Bookings) PublicEvent(ctx context.Context, slug string) (models.Event, 
 	if err != nil {
 		return models.Event{}, err
 	}
-	return out[0], nil
+	return out[0], r.addTickets(ctx, out[:1])
 }
 
 // Events berisi event satu penyelenggara, atau semuanya untuk admin (organizerID kosong). Yang menunggu tampil dulu.
 func (r *Bookings) Events(ctx context.Context, organizerID string) ([]models.Event, error) {
-	return events(r.pool.Query(ctx, `SELECT `+eventColumns+` FROM events WHERE $1 = '' OR organizer_id::text = $1
+	out, err := events(r.pool.Query(ctx, `SELECT `+eventColumns+` FROM events WHERE $1 = '' OR organizer_id::text = $1
 		ORDER BY (status = 'PENDING') DESC, created_at DESC LIMIT 200`, organizerID))
+	if err != nil {
+		return nil, err
+	}
+	if err := r.addDocuments(ctx, out); err != nil {
+		return nil, err
+	}
+	return out, r.addTickets(ctx, out)
 }
 
 // ReviewEvent menyetujui (note kosong) atau menolak event yang masih menunggu.
@@ -146,5 +167,55 @@ func (r *Bookings) DeleteEvent(ctx context.Context, id, organizerID string) erro
 	if err == nil && tag.RowsAffected() == 0 {
 		return ErrState
 	}
+	return err
+}
+
+// addDocuments hanya dipakai di daftar kelola; halaman publik tidak pernah memuat dokumen.
+func (r *Bookings) addDocuments(ctx context.Context, list []models.Event) error {
+	at := map[string]int{}
+	ids := make([]string, len(list))
+	for i, e := range list {
+		at[e.ID], ids[i] = i, e.ID
+	}
+	rows, err := r.pool.Query(ctx, `SELECT event_id::text, file, name FROM event_documents WHERE event_id = ANY($1::uuid[]) ORDER BY position`, ids)
+	if err != nil {
+		return err
+	}
+	var event string
+	var d models.EventDocument
+	_, err = pgx.ForEachRow(rows, []any{&event, &d.File, &d.Name}, func() error {
+		list[at[event]].Documents = append(list[at[event]].Documents, d)
+		return nil
+	})
+	return err
+}
+
+// EventDocument mengembalikan nama asli dokumen, hanya untuk penyelenggaranya atau admin.
+func (r *Bookings) EventDocument(ctx context.Context, eventID, file, userID string, admin bool) (name string, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT d.name FROM event_documents d JOIN events e ON e.id = d.event_id
+		WHERE e.id = $1 AND d.file = $2 AND (e.organizer_id = $3 OR $4)`, eventID, file, userID, admin).Scan(&name)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNotFound
+	}
+	return name, err
+}
+
+func (r *Bookings) EventDocumentFiles(ctx context.Context, eventID string) ([]string, error) {
+	rows, err := r.pool.Query(ctx, `SELECT file FROM event_documents WHERE event_id = $1`, eventID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
+func (r *Bookings) TicketCommission(ctx context.Context) (int, error) {
+	var pct int
+	err := r.pool.QueryRow(ctx, `SELECT COALESCE((SELECT value FROM platform_settings WHERE key = 'ticket_commission'), $1)`, models.DefaultTicketCommission).Scan(&pct)
+	return pct, err
+}
+
+func (r *Bookings) SetTicketCommission(ctx context.Context, pct int, adminID string) error {
+	_, err := r.pool.Exec(ctx, `INSERT INTO platform_settings (key, enabled, value, updated_by) VALUES ('ticket_commission', true, $1, $2)
+		ON CONFLICT (key) DO UPDATE SET value = $1, updated_by = $2, updated_at = now()`, pct, adminID)
 	return err
 }

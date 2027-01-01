@@ -1144,7 +1144,9 @@
     "TAX_AMOUNT": "金額が未納付の税額を超えています",
     "TAX_REFERENCE": "この証明番号は記録済みです",
     "EVENT_OVERLAP": "その時間帯は部屋が埋まっています",
-    "EVENT_CLOSED": "このイベントは変更できません"
+    "EVENT_CLOSED": "このイベントは変更できません",
+    "SOLD_OUT": "売り切れか販売期間外です",
+    "TICKET_LIMIT": "1イベントにつき1アカウント5枚までです"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1327,7 +1329,12 @@
     "eventSchedule": "日程が正しくありません",
     "eventVideo": "動画はYouTubeのリンクにしてください",
     "eventImage": "写真はアップロードしたものにしてください",
-    "eventReason": "却下理由は必須です"
+    "eventReason": "却下理由は必須です",
+    "ticketData": "チケット情報が正しくありません",
+    "ticketSales": "販売期間が正しくありません",
+    "ticketQuantity": "枚数が正しくありません",
+    "eventDocuments": "PDF・JPG・PNG（各5MBまで）を1〜10件添付してください",
+    "eventCommission": "割合は0〜100％です"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2303,7 +2310,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "{count}日間開催"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2744,6 +2752,46 @@
     "approve": "承認",
     "reject": "却下",
     "reason": "却下理由",
-    "delete": "削除"
+    "delete": "削除",
+    "tickets": "チケット（不要なら空欄）",
+    "ticketNo": "券種{n}",
+    "ticketName": "券種名",
+    "ticketPrice": "価格（0は無料）",
+    "ticketQuota": "定員",
+    "ticketDay": "有効日",
+    "allDays": "全日程",
+    "addTicket": "券種を追加",
+    "removeTicket": "券種{n}を削除",
+    "salesStart": "販売開始（任意）",
+    "salesEnd": "販売終了（任意）",
+    "commissionTitle": "チケット収益の分配",
+    "commission": "LockinSpaceの取り分はチケット売上の{percent}%",
+    "percent": "割合（新規イベント）",
+    "save": "保存",
+    "documents": "添付書類（必須）",
+    "documentsOptional": "添付書類（任意）",
+    "documentsHint": "企画書や警察の許可書など。PDF・JPG・PNG、5MBまで10ファイル。本人と管理者のみ閲覧できます。"
+  },
+  "admissions": {
+    "title": "チケット",
+    "mine": "マイチケット",
+    "free": "無料",
+    "allDays": "全日程",
+    "closed": "現在販売していません",
+    "soldOut": "売り切れ",
+    "left": "残り{count}枚",
+    "buy": "購入",
+    "rsvp": "参加登録",
+    "getItem": "{name}を取得",
+    "noRefund": "払い戻し不可。1アカウント5枚まで。",
+    "signIn": "ログインして取得",
+    "quantity": "枚数",
+    "total": "合計{amount}（手数料なし）",
+    "pay": "支払う",
+    "showQr": "QRを表示",
+    "qrAlt": "チケット{n}のQR",
+    "ticketNo": "{total}枚中{n}枚目",
+    "status-PENDING": "支払い待ち",
+    "status-REFUNDED": "残高に返金済み"
   }
 }

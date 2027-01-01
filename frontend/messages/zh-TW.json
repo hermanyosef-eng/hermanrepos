@@ -1144,7 +1144,9 @@
     "TAX_AMOUNT": "金額超過待繳稅款",
     "TAX_REFERENCE": "此憑證號碼已記錄",
     "EVENT_OVERLAP": "該房間在活動時段已被佔用",
-    "EVENT_CLOSED": "此活動已無法變更"
+    "EVENT_CLOSED": "此活動已無法變更",
+    "SOLD_OUT": "門票已售罄或未開售",
+    "TICKET_LIMIT": "每個帳戶每場活動最多 5 張"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1327,7 +1329,12 @@
     "eventSchedule": "活動時間無效",
     "eventVideo": "影片連結須來自 YouTube",
     "eventImage": "活動圖片須為上傳的圖片",
-    "eventReason": "請填寫拒絕原因"
+    "eventReason": "請填寫拒絕原因",
+    "ticketData": "門票資料無效",
+    "ticketSales": "售票時間無效",
+    "ticketQuantity": "門票數量無效",
+    "eventDocuments": "請附 1 到 10 個 PDF、JPG 或 PNG 檔案（每個不超過 5 MB）",
+    "eventCommission": "分成須在 0 到 100% 之間"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2303,7 +2310,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "共 {count} 天"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2744,6 +2752,46 @@
     "approve": "通過",
     "reject": "拒絕",
     "reason": "拒絕原因",
-    "delete": "刪除"
+    "delete": "刪除",
+    "tickets": "門票（沒有可留空）",
+    "ticketNo": "票種 {n}",
+    "ticketName": "票名",
+    "ticketPrice": "價格（0 為免費）",
+    "ticketQuota": "名額",
+    "ticketDay": "適用日期",
+    "allDays": "全部日期",
+    "addTicket": "新增票種",
+    "removeTicket": "刪除票種 {n}",
+    "salesStart": "開售時間（選填）",
+    "salesEnd": "停售時間（選填）",
+    "commissionTitle": "門票分成",
+    "commission": "LockinSpace 收取門票銷售額的 {percent}%",
+    "percent": "百分比（新活動）",
+    "save": "儲存",
+    "documents": "證明文件（必填）",
+    "documentsOptional": "證明文件（選填）",
+    "documentsHint": "如企劃書或警方許可。PDF、JPG 或 PNG，最多 10 個、每個 5 MB。僅你與管理員可見。"
+  },
+  "admissions": {
+    "title": "門票",
+    "mine": "我的門票",
+    "free": "免費",
+    "allDays": "全部日期",
+    "closed": "目前未開售",
+    "soldOut": "已售罄",
+    "left": "剩餘 {count} 張",
+    "buy": "購買",
+    "rsvp": "報名",
+    "getItem": "領取 {name} 門票",
+    "noRefund": "門票不可退款，每個帳戶最多 5 張。",
+    "signIn": "登入後領取",
+    "quantity": "數量",
+    "total": "合計 {amount}，無手續費",
+    "pay": "支付",
+    "showQr": "查看 QR 碼",
+    "qrAlt": "第 {n} 張門票 QR 碼",
+    "ticketNo": "第 {n} 張，共 {total} 張",
+    "status-PENDING": "等待付款",
+    "status-REFUNDED": "已退回餘額"
   }
 }

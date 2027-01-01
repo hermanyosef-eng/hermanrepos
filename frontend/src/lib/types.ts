@@ -1098,4 +1098,37 @@ export interface ManagedEvent {
   status: "PENDING" | "PUBLISHED" | "REJECTED";
   pinned: boolean;
   reject_note: string;
+  commission_pct: number;
+  documents?: { file: string; name: string }[];
+}
+
+export interface TicketType {
+  id: string;
+  name: string;
+  price: number;
+  quota: number;
+  sold: number;
+  /** "2027-02-06"; kosong berarti berlaku semua hari. */
+  day: string;
+  open: boolean;
+}
+
+export interface TicketOrder {
+  id: string;
+  quantity: number;
+  total: number;
+  currency: import("./money").Currency;
+  status: "PENDING" | "PAID" | "REFUNDED";
+  payment_url?: string;
+  event_title: string;
+  type_name: string;
+  slug: string;
+  venue: string;
+  city: string;
+  timezone: string;
+  start_time: string;
+  end_time: string;
+  day: string;
+  /** Isi QR, satu per tiket. */
+  codes: string[];
 }

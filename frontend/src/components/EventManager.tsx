@@ -5,9 +5,12 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { api, toApiError, type ApiError } from "@/lib/api";
+import { dayLabel } from "@/lib/eventDates";
+import { download } from "@/lib/download";
 import { checkMedia } from "@/lib/upload";
 import { toWebp } from "@/lib/toWebp";
 import type { ManagedEvent, Media, Room, Space } from "@/lib/types";
+import { useSession } from "@/lib/useSession";
 import { useUploads } from "@/lib/useUploads";
 
 const ZONES = [
@@ -20,6 +23,21 @@ const ZONES = [
   ["Australia/Sydney", "AEDT"],
 ] as const;
 
+interface TicketDraft {
+  key: number;
+  name: string;
+  price: string;
+  quota: string;
+  day: string;
+}
+
+/** Tanggal-tanggal acara kalau lebih dari sehari. */
+function dayList(start: string, end: string): string[] {
+  const out: string[] = [];
+  for (let d = Date.parse(start.slice(0, 10)); d <= Date.parse(end.slice(0, 10)) && out.length < 15; d += 86_400_000) out.push(new Date(d).toISOString().slice(0, 10));
+  return out;
+}
+
 /** Buat dan pantau event. Admin juga menyetujui, menolak, dan menyematkan. */
 export function EventManager({ admin }: { admin: boolean }) {
   const t = useTranslations("eventAdmin");
@@ -28,6 +46,13 @@ export function EventManager({ admin }: { admin: boolean }) {
   const [list, setList] = useState<ManagedEvent[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const [commission, setCommission] = useState<number | null>(null);
+  const superadmin = useSession()?.user.role === "superadmin";
+  useEffect(() => {
+    api<{ commission_pct: number }>(`${base}/terms`)
+      .then((terms) => setCommission(typeof terms?.commission_pct === "number" ? terms.commission_pct : null))
+      .catch(() => undefined);
+  }, [base]);
   const load = useCallback(async () => {
     const data = await api<ManagedEvent[]>(base);
     setList(Array.isArray(data) ? data : []);
@@ -58,6 +83,32 @@ export function EventManager({ admin }: { admin: boolean }) {
     <div className="grid gap-4">
       <p>{t(admin ? "introAdmin" : "intro")}</p>
       <FormError error={error} />
+      {commission !== null && (
+        <section aria-label={t("commissionTitle")} className="glass-panel grid gap-2 p-5">
+          <p className="font-semibold">{t("commission", { percent: commission })}</p>
+          {admin && superadmin && (
+            <form
+              className="flex flex-wrap items-end gap-2"
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                const percent = Number(new FormData(ev.currentTarget).get("percent"));
+                void run(async () => {
+                  await api(`${base}/commission`, { method: "PUT", body: { percent } });
+                  setCommission(percent);
+                });
+              }}
+            >
+              <label className="field">
+                {t("percent")}
+                <input key={commission} name="percent" type="number" min={0} max={100} defaultValue={commission} required className="glass-input w-28" />
+              </label>
+              <button className={quiet} disabled={busy}>
+                {t("save")}
+              </button>
+            </form>
+          )}
+        </section>
+      )}
       <ul className="grid gap-3">
         {list?.map((e) => (
           <li key={e.id} className="glass-panel grid gap-2 p-5">
@@ -70,7 +121,17 @@ export function EventManager({ admin }: { admin: boolean }) {
               </span>
               <span className="block text-sm font-semibold">{t(`status-${e.status}`)}</span>
               {e.reject_note && <span className="block text-sm">{e.reject_note}</span>}
+              <span className="block text-sm">{t("commission", { percent: e.commission_pct })}</span>
             </p>
+            {!!e.documents?.length && (
+              <div className="flex flex-wrap gap-2">
+                {e.documents.map((d) => (
+                  <button key={d.file} type="button" dir="auto" className={`${quiet} max-w-full wrap-anywhere`} onClick={() => void download(`${base}/${e.id}/documents/${d.file}`, d.name).catch((err: unknown) => setError(toApiError(err)))}>
+                    {d.name}
+                  </button>
+                ))}
+              </div>
+            )}
             {admin && e.status === "PENDING" && (
               <p dir="auto" className="text-sm whitespace-pre-line wrap-anywhere">
                 {e.description}
@@ -120,19 +181,37 @@ export function EventManager({ admin }: { admin: boolean }) {
         ))}
       </ul>
       {list?.length === 0 && <p className="glass-panel p-6">{t("empty")}</p>}
-      <EventForm admin={admin} busy={busy} error={error} onSubmit={(body) => run(() => api(base, { method: "POST", body }))} />
+      <EventForm
+        admin={admin}
+        busy={busy}
+        error={error}
+        onSubmit={(event, files) =>
+          run(() => {
+            const body = new FormData();
+            body.set("event", JSON.stringify(event));
+            files.forEach((file) => body.append("documents", file));
+            return api(base, { method: "POST", body });
+          })
+        }
+      />
     </div>
   );
 }
 
-function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boolean; error: ApiError | null; onSubmit: (body: Record<string, unknown>) => Promise<boolean> }) {
+function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boolean; error: ApiError | null; onSubmit: (event: Record<string, unknown>, files: File[]) => Promise<boolean> }) {
   const t = useTranslations("eventAdmin");
   const uploads = useUploads<Media>("/provider/media", { check: (file) => checkMedia(file, "image"), prepare: toWebp });
   const image = uploads.results[0]?.url ?? "";
   const uploading = uploads.items.some((i) => i.status !== "done" && i.status !== "error");
   const [spaces, setSpaces] = useState<Space[]>([]);
+  const [documents, setDocuments] = useState<File[]>([]);
   const [spaceId, setSpaceId] = useState("");
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [dates, setDates] = useState({ start: "", end: "" });
+  const [tickets, setTickets] = useState<TicketDraft[]>([]);
+  const locale = useLocale();
+  const days = dayList(dates.start, dates.end);
+  const edit = (key: number, patch: Partial<TicketDraft>) => setTickets((list) => list.map((x) => (x.key === key ? { ...x, ...patch } : x)));
 
   // Hanya space owner yang bisa mengunci ruangannya sendiri.
   useEffect(() => {
@@ -152,11 +231,19 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const target = e.currentTarget;
-    const body = { ...Object.fromEntries(new FormData(target)), image };
-    if (await onSubmit(body)) {
+    const fields = Object.fromEntries([...new FormData(target)].filter(([, value]) => typeof value === "string"));
+    const body = {
+      ...fields,
+      image,
+      tickets: tickets.map((x) => ({ name: x.name, price: Number(x.price), quota: Number(x.quota), day: days.includes(x.day) ? x.day : "" })),
+    };
+    if (await onSubmit(body, documents)) {
+      setDocuments([]);
       target.reset();
       uploads.clear();
       setSpaceId("");
+      setDates({ start: "", end: "" });
+      setTickets([]);
     }
   }
 
@@ -217,12 +304,62 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
         )}
         <label className="field">
           {t("start")}
-          <input name="start" type="datetime-local" required className="glass-input min-w-0" />
+          <input name="start" type="datetime-local" required className="glass-input min-w-0" onChange={(e) => setDates((d) => ({ ...d, start: e.target.value }))} />
         </label>
         <label className="field">
           {t("end")}
-          <input name="end" type="datetime-local" required className="glass-input min-w-0" />
+          <input name="end" type="datetime-local" required className="glass-input min-w-0" onChange={(e) => setDates((d) => ({ ...d, end: e.target.value }))} />
         </label>
+        <fieldset className="grid gap-3 sm:col-span-2">
+          <legend className="field-label mb-1.5">{t("tickets")}</legend>
+          {tickets.map((x, i) => (
+            <div key={x.key} role="group" aria-label={t("ticketNo", { n: i + 1 })} className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-end">
+              <label className="field">
+                {t("ticketName")}
+                <input value={x.name} onChange={(e) => edit(x.key, { name: e.target.value })} required maxLength={60} dir="auto" className="glass-input min-w-0" />
+              </label>
+              <label className="field">
+                {t("ticketPrice")}
+                <input type="number" min={0} value={x.price} onChange={(e) => edit(x.key, { price: e.target.value })} required className="glass-input min-w-0" />
+              </label>
+              <label className="field">
+                {t("ticketQuota")}
+                <input type="number" min={1} value={x.quota} onChange={(e) => edit(x.key, { quota: e.target.value })} required className="glass-input min-w-0" />
+              </label>
+              <label className="field">
+                {t("ticketDay")}
+                <select value={days.includes(x.day) ? x.day : ""} onChange={(e) => edit(x.key, { day: e.target.value })} className="glass-input min-w-0">
+                  <option value="">{t("allDays")}</option>
+                  {days.map((day) => (
+                    <option key={day} value={day}>
+                      {dayLabel(day, locale)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className="btn-quiet min-h-11 px-5" aria-label={t("removeTicket", { n: i + 1 })} onClick={() => setTickets((list) => list.filter((y) => y.key !== x.key))}>
+                {t("delete")}
+              </button>
+            </div>
+          ))}
+          {tickets.length < 10 && (
+            <button type="button" className="btn-quiet min-h-11 px-5 justify-self-start" onClick={() => setTickets((list) => [...list, { key: Date.now(), name: "", price: "", quota: "", day: "" }])}>
+              {t("addTicket")}
+            </button>
+          )}
+        </fieldset>
+        {tickets.length > 0 && (
+          <>
+            <label className="field">
+              {t("salesStart")}
+              <input name="sales_start" type="datetime-local" className="glass-input min-w-0" />
+            </label>
+            <label className="field">
+              {t("salesEnd")}
+              <input name="sales_end" type="datetime-local" max={dates.end || undefined} className="glass-input min-w-0" />
+            </label>
+          </>
+        )}
         <label className="field sm:col-span-2">
           {t("description")}
           <textarea name="description" required minLength={20} maxLength={5000} rows={6} dir="auto" className="glass-input" />
@@ -244,6 +381,18 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" className="h-40 w-full rounded-2xl object-cover sm:col-span-2" />
         )}
+        <label className="field sm:col-span-2">
+          {t(admin ? "documentsOptional" : "documents")}
+          <input
+            type="file"
+            multiple
+            required={!admin}
+            accept="application/pdf,image/jpeg,image/png"
+            className="glass-input min-w-0"
+            onChange={(e) => setDocuments(Array.from(e.target.files ?? []))}
+          />
+        </label>
+        <p className="text-sm sm:col-span-2">{t("documentsHint")}</p>
         <p className="text-sm font-semibold sm:col-span-2">{t("final")}</p>
         <div className="sm:col-span-2">
           <FormError error={uploads.items[0]?.error ?? error} />

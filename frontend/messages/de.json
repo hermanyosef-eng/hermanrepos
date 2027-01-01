@@ -1144,7 +1144,9 @@
     "TAX_AMOUNT": "Der Betrag übersteigt die noch abzuführende Steuer",
     "TAX_REFERENCE": "Diese Belegnummer ist bereits erfasst",
     "EVENT_OVERLAP": "Der Raum ist zur Eventzeit belegt",
-    "EVENT_CLOSED": "Dieses Event kann nicht mehr geändert werden"
+    "EVENT_CLOSED": "Dieses Event kann nicht mehr geändert werden",
+    "SOLD_OUT": "Ausverkauft oder nicht im Verkauf",
+    "TICKET_LIMIT": "Höchstens 5 Tickets pro Konto und Event"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1327,7 +1329,12 @@
     "eventSchedule": "Ungültiger Zeitplan",
     "eventVideo": "Videolink muss von YouTube sein",
     "eventImage": "Das Foto muss hochgeladen sein",
-    "eventReason": "Ablehnungsgrund erforderlich"
+    "eventReason": "Ablehnungsgrund erforderlich",
+    "ticketData": "Ungültige Ticketangaben",
+    "ticketSales": "Ungültiger Verkaufszeitraum",
+    "ticketQuantity": "Ungültige Ticketanzahl",
+    "eventDocuments": "1 bis 10 Nachweise anhängen (PDF, JPG, PNG, je max. 5 MB)",
+    "eventCommission": "Anteil muss 0 bis 100 Prozent sein"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2303,7 +2310,8 @@
     "pinned": "Pinned",
     "all": "All events",
     "viewSpace": "View space",
-    "register": "Register or get tickets"
+    "register": "Register or get tickets",
+    "days": "Dauert {count} Tage"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2744,6 +2752,46 @@
     "approve": "Freigeben",
     "reject": "Ablehnen",
     "reason": "Ablehnungsgrund",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "tickets": "Tickets (leer lassen, falls keine)",
+    "ticketNo": "Ticketart {n}",
+    "ticketName": "Ticketname",
+    "ticketPrice": "Preis (0 = gratis)",
+    "ticketQuota": "Kontingent",
+    "ticketDay": "Gültig am",
+    "allDays": "Alle Tage",
+    "addTicket": "Ticketart hinzufügen",
+    "removeTicket": "Ticketart {n} entfernen",
+    "salesStart": "Verkaufsbeginn (optional)",
+    "salesEnd": "Verkaufsende (optional)",
+    "commissionTitle": "Umsatzanteil",
+    "commission": "LockinSpace erhält {percent}% der Ticketverkäufe",
+    "percent": "Prozent (neue Events)",
+    "save": "Speichern",
+    "documents": "Nachweise (Pflicht)",
+    "documentsOptional": "Nachweise (optional)",
+    "documentsHint": "Z. B. Konzept oder Genehmigung der Polizei. PDF, JPG oder PNG, max. 10 Dateien à 5 MB. Nur für dich und Admins sichtbar."
+  },
+  "admissions": {
+    "title": "Tickets",
+    "mine": "Meine Tickets",
+    "free": "Kostenlos",
+    "allDays": "Alle Tage",
+    "closed": "Derzeit nicht im Verkauf",
+    "soldOut": "Ausverkauft",
+    "left": "Noch {count}",
+    "buy": "Kaufen",
+    "rsvp": "Anmelden",
+    "getItem": "Ticket {name} holen",
+    "noRefund": "Keine Rückerstattung. Höchstens 5 pro Konto.",
+    "signIn": "Anmelden für Tickets",
+    "quantity": "Anzahl",
+    "total": "Gesamt {amount}, ohne Gebühr",
+    "pay": "Bezahlen",
+    "showQr": "QR anzeigen",
+    "qrAlt": "QR für Ticket {n}",
+    "ticketNo": "Ticket {n} von {total}",
+    "status-PENDING": "Zahlung ausstehend",
+    "status-REFUNDED": "Ins Guthaben erstattet"
   }
 }

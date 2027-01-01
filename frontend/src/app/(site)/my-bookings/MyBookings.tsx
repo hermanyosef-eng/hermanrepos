@@ -13,6 +13,7 @@ import { BookingCard } from "./BookingCard";
 import { Waitlist } from "./Waitlist";
 import { CancelModal } from "./CancelModal";
 import { CheckinModal } from "./CheckinModal";
+import { MyTickets } from "./MyTickets";
 import { ComplaintModal } from "./ComplaintModal";
 import { RescheduleModal } from "./RescheduleModal";
 import { ReviewModal } from "./ReviewModal";
@@ -89,6 +90,7 @@ export function MyBookings() {
           </Link>
         </>
       )}
+      {isCustomer && <MyTickets />}
       {isCustomer && <Waitlist />}
       <ul className="grid gap-3">
         {isCustomer && bookings?.map((b) => (
