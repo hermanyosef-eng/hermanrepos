@@ -1155,7 +1155,8 @@
     "EXPERIENCE_CLOSED": "Modification impossible dans cet état.",
     "OWN_EXPERIENCE": "Impossible de réserver votre propre expérience.",
     "KYC_DUPLICATE": "Ce numéro est déjà utilisé par un autre compte",
-    "KYC_FILE_DELETED": "La photo a été supprimée après approbation"
+    "KYC_FILE_DELETED": "La photo a été supprimée après approbation",
+    "SESSION_REQUIRED": "Choisissez d'abord une séance"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1376,7 +1377,8 @@
     "xpPhoto": "Les photos doivent être téléversées",
     "xpCommunity": "Choisissez une communauté approuvée dont vous êtes membre",
     "xpCover": "Ajoutez une photo de couverture avant de soumettre",
-    "xpReason": "Motif de 3 à 500 caractères"
+    "xpReason": "Motif de 3 à 500 caractères",
+    "sessionData": "Les informations de séance ne sont pas valides"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2829,7 +2831,17 @@
     "cancel": "Annuler (organisateur défaillant)",
     "cancelNote": "Tous les billets sont remboursés sur le solde. Irréversible.",
     "cancelReason": "Motif d’annulation",
-    "cancelConfirm": "Annuler et tout rembourser"
+    "cancelConfirm": "Annuler et tout rembourser",
+    "sessions": "Séances",
+    "sessionHint": "Facultatif. Divisez l'événement en séances, chacune avec sa limite de participants. Elles ne peuvent plus être modifiées après la création.",
+    "sessionNo": "Séance {n}",
+    "sessionName": "Nom de la séance",
+    "sessionDay": "Date",
+    "sessionStart": "Début",
+    "sessionEnd": "Fin",
+    "capacity": "Limite de participants",
+    "addSession": "Ajouter une séance",
+    "removeSession": "Supprimer la séance {n}"
   },
   "admissions": {
     "title": "Billets",
@@ -2852,7 +2864,11 @@
     "ticketNo": "Billet {n} sur {total}",
     "status-PENDING": "En attente de paiement",
     "status-REFUNDED": "Annulé, remboursé sur le solde",
-    "cancelled": "Événement annulé"
+    "cancelled": "Événement annulé",
+    "sessions": "Séances",
+    "session": "Séance",
+    "seats": "{count, plural, one {# place restante} other {# places restantes}}",
+    "full": "Complet"
   },
   "ticketScan": {
     "open": "Scanner les billets",

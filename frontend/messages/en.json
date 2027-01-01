@@ -1237,7 +1237,8 @@
     "EXPERIENCE_CLOSED": "This cannot be changed in its current status.",
     "OWN_EXPERIENCE": "You cannot book your own experience.",
     "KYC_DUPLICATE": "This ID number is already used by another account",
-    "KYC_FILE_DELETED": "The photo was deleted after approval"
+    "KYC_FILE_DELETED": "The photo was deleted after approval",
+    "SESSION_REQUIRED": "Choose a session first"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1460,7 +1461,8 @@
     "xpPhoto": "Photos must be uploaded here",
     "xpCommunity": "Choose an approved community you belong to",
     "xpCover": "Upload a cover photo before submitting",
-    "xpReason": "Reason must be 3 to 500 characters"
+    "xpReason": "Reason must be 3 to 500 characters",
+    "sessionData": "The session details are not valid"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2984,7 +2986,17 @@
     "cancel": "Cancel event (organizer failed)",
     "cancelNote": "All tickets are fully refunded to buyers’ balance. This cannot be undone.",
     "cancelReason": "Cancellation reason",
-    "cancelConfirm": "Cancel and refund all"
+    "cancelConfirm": "Cancel and refund all",
+    "sessions": "Sessions",
+    "sessionHint": "Optional. Split the event into sessions, each with its own participant limit. Sessions can't be changed after the event is created.",
+    "sessionNo": "Session {n}",
+    "sessionName": "Session name",
+    "sessionDay": "Date",
+    "sessionStart": "Starts",
+    "sessionEnd": "Ends",
+    "capacity": "Participant limit",
+    "addSession": "Add session",
+    "removeSession": "Remove session {n}"
   },
   "admissions": {
     "title": "Tickets",
@@ -3007,7 +3019,11 @@
     "ticketNo": "Ticket {n} of {total}",
     "status-PENDING": "Waiting for payment",
     "status-REFUNDED": "Cancelled, refunded to balance",
-    "cancelled": "Event cancelled"
+    "cancelled": "Event cancelled",
+    "sessions": "Sessions",
+    "session": "Session",
+    "seats": "{count, plural, one {# seat left} other {# seats left}}",
+    "full": "Full"
   },
   "ticketScan": {
     "open": "Scan event tickets",

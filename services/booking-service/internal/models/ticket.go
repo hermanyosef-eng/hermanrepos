@@ -67,6 +67,11 @@ type TicketOrder struct {
 	// Codes adalah isi QR, satu per tiket; baru ada sesudah lunas.
 	Codes []string `json:"codes"`
 	Day   string   `json:"day"`
+	// Sesi yang dipilih; kosong untuk event tanpa sesi.
+	SessionID    string `json:"-"`
+	SessionName  string `json:"session_name"`
+	SessionStart string `json:"session_start"`
+	SessionEnd   string `json:"session_end"`
 }
 
 // NewTicketOrder menghitung tagihan. Event buatan admin seluruhnya milik LockinSpace.

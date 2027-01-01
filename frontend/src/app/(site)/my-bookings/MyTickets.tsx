@@ -39,6 +39,7 @@ export function MyTickets() {
               </Link>
               <span className="block text-sm">
                 {o.quantity} × <span dir="auto">{o.type_name}</span> · {o.day ? dayLabel(o.day, locale) : t("allDays")}
+                {o.session_name ? ` · ${o.session_name}, ${o.session_start}–${o.session_end}` : ""}
               </span>
               <span className="block text-sm">{when(o)}</span>
               <span className="block text-sm">{[o.venue, o.city].join(", ")}</span>

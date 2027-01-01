@@ -57,7 +57,7 @@ export default async function EventPage({ params }: Props) {
               </p>
             )}
             {eventDays(event.start, event.end) > 1 && <p className="font-semibold">{t("days", { count: eventDays(event.start, event.end) })}</p>}
-            {event.tickets.length > 0 && <TicketBox tickets={event.tickets} currency={event.currency} />}
+            {event.tickets.length > 0 && <TicketBox tickets={event.tickets} sessions={event.sessions} currency={event.currency} />}
             {event.space_slug && (
               <Link href={`/spaces/${event.space_slug}`} className="btn w-fit">
                 {t("viewSpace")}

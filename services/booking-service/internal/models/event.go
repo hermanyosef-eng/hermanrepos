@@ -36,6 +36,8 @@ type EventInput struct {
 	SalesEnd   string `json:"sales_end"`
 	// Tickets boleh kosong: event tanpa tiket hanya pengumuman.
 	Tickets []TicketInput `json:"tickets"`
+	// Sessions opsional: kuota peserta per sesi.
+	Sessions []SessionInput `json:"sessions"`
 }
 
 const (
@@ -85,6 +87,7 @@ type Event struct {
 	// CommissionPct disalin dari pengaturan saat event dibuat, supaya perubahan tarif tidak mengubah kesepakatan lama.
 	CommissionPct int             `json:"commission_pct"`
 	Tickets       []TicketType    `json:"tickets" db:"-"`
+	Sessions      []EventSession  `json:"sessions" db:"-"`
 	Documents     []EventDocument `json:"documents,omitempty" db:"-"`
 }
 
@@ -164,6 +167,10 @@ func (in EventInput) Build(timezone string, now time.Time) (Event, []string) {
 	}
 	if len(in.Tickets) > MaxTicketTypes {
 		errs = append(errs, "Data tiket tidak valid")
+	}
+	if errStart == nil && errEnd == nil {
+		sessions, bad := buildSessions(in.Sessions, e.Tickets, start, end)
+		e.Sessions, errs = sessions, append(errs, bad...)
 	}
 	return e, errs
 }

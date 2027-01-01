@@ -1103,6 +1103,7 @@ export interface ManagedEvent {
   status: "PENDING" | "PUBLISHED" | "REJECTED" | "CANCELLED";
   pinned: boolean;
   tickets?: TicketType[];
+  sessions?: EventSession[];
   reject_note: string;
   commission_pct: number;
   documents?: { file: string; name: string }[];
@@ -1119,6 +1120,20 @@ export interface TicketType {
   open: boolean;
 }
 
+export interface EventSession {
+  id: string;
+  name: string;
+  /** "2027-02-01" */
+  day: string;
+  /** Jam setempat acara, "09:00". */
+  start: string;
+  end: string;
+  capacity: number;
+  sold: number;
+  /** Sesinya belum selesai. */
+  open: boolean;
+}
+
 export interface TicketOrder {
   id: string;
   quantity: number;
@@ -1128,6 +1143,10 @@ export interface TicketOrder {
   payment_url?: string;
   event_title: string;
   type_name: string;
+  /** Kosong untuk event tanpa sesi. */
+  session_name?: string;
+  session_start?: string;
+  session_end?: string;
   slug: string;
   venue: string;
   city: string;

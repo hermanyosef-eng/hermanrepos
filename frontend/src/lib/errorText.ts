@@ -63,6 +63,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   eventImage: "Foto event harus hasil upload",
   eventReason: "Alasan penolakan wajib diisi",
   ticketData: "Data tiket tidak valid",
+  sessionData: "Data sesi tidak valid",
   ticketSales: "Periode penjualan tiket tidak valid",
   ticketQuantity: "Jumlah tiket tidak valid",
   eventDocuments: "Lampirkan 1 sampai 10 dokumen pendukung PDF, JPG, atau PNG, maksimal 5 MB per file",

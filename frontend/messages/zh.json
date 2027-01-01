@@ -1155,7 +1155,8 @@
     "EXPERIENCE_CLOSED": "当前状态下无法修改。",
     "OWN_EXPERIENCE": "不能预订自己的体验。",
     "KYC_DUPLICATE": "该证件号码已被其他账号使用",
-    "KYC_FILE_DELETED": "照片已在审核通过后删除"
+    "KYC_FILE_DELETED": "照片已在审核通过后删除",
+    "SESSION_REQUIRED": "请先选择场次"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1376,7 +1377,8 @@
     "xpPhoto": "照片须在此上传",
     "xpCommunity": "请选择你加入的已通过社群",
     "xpCover": "提交前请上传封面图",
-    "xpReason": "原因 3 到 500 个字符"
+    "xpReason": "原因 3 到 500 个字符",
+    "sessionData": "场次信息无效"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2829,7 +2831,17 @@
     "cancel": "取消活动（主办方无法举办）",
     "cancelNote": "所有门票全额退回买家余额，无法撤销。",
     "cancelReason": "取消原因",
-    "cancelConfirm": "取消并全部退款"
+    "cancelConfirm": "取消并全部退款",
+    "sessions": "场次",
+    "sessionHint": "可选。将活动分为多个场次，每场单独设置人数上限。创建后无法修改。",
+    "sessionNo": "场次 {n}",
+    "sessionName": "场次名称",
+    "sessionDay": "日期",
+    "sessionStart": "开始时间",
+    "sessionEnd": "结束时间",
+    "capacity": "人数上限",
+    "addSession": "添加场次",
+    "removeSession": "删除场次 {n}"
   },
   "admissions": {
     "title": "门票",
@@ -2852,7 +2864,11 @@
     "ticketNo": "第 {n} 张，共 {total} 张",
     "status-PENDING": "等待付款",
     "status-REFUNDED": "已取消，退回余额",
-    "cancelled": "活动已取消"
+    "cancelled": "活动已取消",
+    "sessions": "场次安排",
+    "session": "场次",
+    "seats": "剩余 {count} 个名额",
+    "full": "已满"
   },
   "ticketScan": {
     "open": "扫描活动门票",

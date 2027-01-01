@@ -13,6 +13,7 @@ import (
 var (
 	ErrSoldOut     = errors.New("tiket habis atau sedang tidak dijual")
 	ErrTicketLimit = errors.New("melewati batas tiket per akun")
+	ErrSessionRequired = errors.New("sesi belum dipilih")
 	ErrTicketVoid  = errors.New("tiket tidak berlaku")
 	ErrTicketDay   = errors.New("tiket tidak berlaku hari ini")
 )
@@ -21,7 +22,10 @@ var (
 const onSale = `now() >= COALESCE(e.sales_start, '-infinity') AND now() < COALESCE(e.sales_end, e.end_time) AND e.end_time > now()
 			AND (t.day IS NULL OR t.day >= (now() AT TIME ZONE e.timezone)::date)`
 
-// addTickets mengisi jenis tiket pada daftar event.
+// sessionOpen: sesinya belum selesai menurut jam setempat acara.
+const sessionOpen = `(s.day + s.end_time) AT TIME ZONE e.timezone > now()`
+
+// addTickets mengisi jenis tiket dan sesi pada daftar event.
 func (r *Bookings) addTickets(ctx context.Context, list []models.Event) error {
 	at := map[string]int{}
 	ids := make([]string, len(list))
@@ -37,6 +41,23 @@ func (r *Bookings) addTickets(ctx context.Context, list []models.Event) error {
 	var t models.TicketType
 	_, err = pgx.ForEachRow(rows, []any{&event, &t.ID, &t.Name, &t.Price, &t.Quota, &t.Sold, &t.Day, &t.Open}, func() error {
 		list[at[event]].Tickets = append(list[at[event]].Tickets, t)
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for i := range list {
+		list[i].Sessions = []models.EventSession{}
+	}
+	rows, err = r.pool.Query(ctx, `SELECT s.event_id::text, s.id::text, s.name, to_char(s.day, 'YYYY-MM-DD'), to_char(s.start_time, 'HH24:MI'),
+			to_char(s.end_time, 'HH24:MI'), s.capacity, s.sold, `+sessionOpen+`
+		FROM event_sessions s JOIN events e ON e.id = s.event_id WHERE s.event_id = ANY($1::uuid[]) ORDER BY s.position`, ids)
+	if err != nil {
+		return err
+	}
+	var s models.EventSession
+	_, err = pgx.ForEachRow(rows, []any{&event, &s.ID, &s.Name, &s.Day, &s.Start, &s.End, &s.Capacity, &s.Sold, &s.Open}, func() error {
+		list[at[event]].Sessions = append(list[at[event]].Sessions, s)
 		return nil
 	})
 	return err
@@ -95,9 +116,30 @@ func (r *Bookings) AddTicketOrder(ctx context.Context, o models.TicketOrder, key
 		if tag.RowsAffected() == 0 {
 			return ErrSoldOut
 		}
-		return tx.QueryRow(ctx, `INSERT INTO ticket_orders (event_id, type_id, buyer_id, quantity, total, commission, organizer_net, currency, payment_method, idempotency_key)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULLIF($10, '')) RETURNING id::text`,
-			o.EventID, o.TypeID, o.BuyerID, o.Quantity, o.Total, o.Commission, o.Net, o.Currency, o.Method, key).Scan(&o.ID)
+		var hasSessions bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM event_sessions WHERE event_id = $1)`, o.EventID).Scan(&hasSessions); err != nil {
+			return err
+		}
+		switch {
+		case hasSessions && o.SessionID == "":
+			return ErrSessionRequired
+		case !hasSessions && o.SessionID != "":
+			return ErrNotFound
+		case hasSessions:
+			// Kursi diambil di baris sesi, jadi dua pembeli tidak bisa sama-sama mendapat kursi terakhir.
+			tag, err := tx.Exec(ctx, `UPDATE event_sessions s SET sold = s.sold + $4 FROM events e, ticket_types t
+				WHERE s.id = $1 AND s.event_id = $2 AND e.id = s.event_id AND t.id = $3 AND (t.day IS NULL OR t.day = s.day)
+				  AND s.sold + $4 <= s.capacity AND `+sessionOpen, o.SessionID, o.EventID, o.TypeID, o.Quantity)
+			if err != nil {
+				return err
+			}
+			if tag.RowsAffected() == 0 {
+				return ErrSoldOut
+			}
+		}
+		return tx.QueryRow(ctx, `INSERT INTO ticket_orders (event_id, type_id, buyer_id, quantity, total, commission, organizer_net, currency, payment_method, idempotency_key, session_id)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULLIF($10, ''), NULLIF($11, '')::uuid) RETURNING id::text`,
+			o.EventID, o.TypeID, o.BuyerID, o.Quantity, o.Total, o.Commission, o.Net, o.Currency, o.Method, key, o.SessionID).Scan(&o.ID)
 	})
 	if err != nil {
 		return o, err
@@ -110,8 +152,9 @@ func (r *Bookings) AddTicketOrder(ctx context.Context, o models.TicketOrder, key
 
 const ticketOrders = `SELECT o.id::text, o.event_id::text, o.type_id::text, o.buyer_id::text, o.quantity, o.total, o.commission, o.organizer_net,
 	o.currency, o.payment_method, COALESCE(o.payment_ref_id, ''), o.payment_url, o.status, e.title, t.name, e.slug, e.venue, e.city,
-	e.timezone, e.start_time, e.end_time, ARRAY(SELECT code FROM tickets k WHERE k.order_id = o.id ORDER BY code), COALESCE(to_char(t.day, 'YYYY-MM-DD'), '')
-	FROM ticket_orders o JOIN events e ON e.id = o.event_id JOIN ticket_types t ON t.id = o.type_id `
+	e.timezone, e.start_time, e.end_time, ARRAY(SELECT code FROM tickets k WHERE k.order_id = o.id ORDER BY code), COALESCE(to_char(COALESCE(s.day, t.day), 'YYYY-MM-DD'), ''),
+	COALESCE(s.id::text, ''), COALESCE(s.name, ''), COALESCE(to_char(s.start_time, 'HH24:MI'), ''), COALESCE(to_char(s.end_time, 'HH24:MI'), '')
+	FROM ticket_orders o JOIN events e ON e.id = o.event_id JOIN ticket_types t ON t.id = o.type_id LEFT JOIN event_sessions s ON s.id = o.session_id `
 
 func (r *Bookings) ticketRows(ctx context.Context, where string, args ...any) ([]models.TicketOrder, error) {
 	rows, err := r.pool.Query(ctx, ticketOrders+where, args...)
@@ -145,7 +188,9 @@ func (r *Bookings) SetTicketPayment(ctx context.Context, id, ref, url string) er
 // releaseTickets membatalkan pesanan yang menunggu dan mengembalikan kuotanya. where disambung ke syarat status.
 func releaseTickets(where string) string {
 	return `WITH gone AS (UPDATE ticket_orders SET status = 'CANCELLED', idempotency_key = NULL WHERE status = 'PENDING' AND ` + where + `
-		RETURNING type_id, quantity)
+		RETURNING type_id, session_id, quantity),
+		seats AS (UPDATE event_sessions s SET sold = s.sold - g.q
+			FROM (SELECT session_id, sum(quantity) AS q FROM gone WHERE session_id IS NOT NULL GROUP BY session_id) g WHERE s.id = g.session_id)
 		UPDATE ticket_types t SET sold = t.sold - g.q FROM (SELECT type_id, sum(quantity) AS q FROM gone GROUP BY type_id) g WHERE t.id = g.type_id`
 }
 
@@ -233,9 +278,12 @@ func (r *Bookings) ScanTicket(ctx context.Context, code, organizerID, actorID st
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		var owner, role, event, order, day string
 		var start, end time.Time
-		err := tx.QueryRow(ctx, `SELECT e.organizer_id::text, e.organizer_role, e.status, o.status, e.title, t.name, e.timezone, e.start_time, e.end_time,
-				COALESCE(to_char(t.day, 'YYYY-MM-DD'), '')
+		// Tiket bersesi hanya berlaku pada hari sesinya, dan nama sesinya tampil ke petugas pintu.
+		err := tx.QueryRow(ctx, `SELECT e.organizer_id::text, e.organizer_role, e.status, o.status, e.title,
+				t.name || COALESCE(' · ' || s.name || ' ' || to_char(s.start_time, 'HH24:MI') || '–' || to_char(s.end_time, 'HH24:MI'), ''),
+				e.timezone, e.start_time, e.end_time, COALESCE(to_char(COALESCE(s.day, t.day), 'YYYY-MM-DD'), '')
 			FROM tickets k JOIN ticket_orders o ON o.id = k.order_id JOIN ticket_types t ON t.id = o.type_id JOIN events e ON e.id = o.event_id
+			LEFT JOIN event_sessions s ON s.id = o.session_id
 			WHERE k.code = $1`, code).Scan(&owner, &role, &event, &order, &out.EventTitle, &out.TypeName, &out.Timezone, &start, &end, &day)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotFound

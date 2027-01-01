@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"strconv"
 	"slices"
 	"time"
 
@@ -281,6 +282,12 @@ func (in simEvent) build(now time.Time) (models.Event, error) {
 	start := time.Date(y, m, d, in.Hour, 0, 0, 0, loc)
 	input := in.EventInput
 	input.Start, input.End = start.Format("2006-01-02T15:04"), start.Add(time.Duration(in.Hours)*time.Hour).Format("2006-01-02T15:04")
+	input.Sessions = slices.Clone(input.Sessions)
+	for i, s := range input.Sessions {
+		if offset, err := strconv.Atoi(s.Day); err == nil {
+			input.Sessions[i].Day = start.AddDate(0, 0, offset).Format(time.DateOnly)
+		}
+	}
 	input.Image = "" // Foto contoh berupa link luar, dipasang sesudah diperiksa.
 	e, errs := input.Build(in.Timezone, now)
 	if len(errs) > 0 {
