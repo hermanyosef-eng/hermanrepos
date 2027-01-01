@@ -235,12 +235,9 @@
   },
   "landing": {
     "failed": "Spaces can’t be loaded right now. Reload the page shortly.",
-    "allTalents": "All talents",
-    "allEvents": "All events",
     "previous": "Previous",
     "next": "Next",
     "showcase": "Discover LockinSpace",
-    "allSpaces": "All spaces",
     "typeSpace": "Space",
     "typeTalent": "Talent",
     "typeEvent": "Event"

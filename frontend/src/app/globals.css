@@ -372,3 +372,10 @@ body {
     transform: scale(1.09);
   }
 }
+
+/* Tile yang baru masuk mozaik muncul pelan. */
+@keyframes tilein {
+  from {
+    opacity: 0;
+  }
+}

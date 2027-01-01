@@ -235,12 +235,9 @@
   },
   "landing": {
     "failed": "Ruang tidak dapat dimuatkan sekarang. Muat semula halaman sebentar lagi.",
-    "allTalents": "Semua bakat",
-    "allEvents": "Semua acara",
     "previous": "Sebelumnya",
     "next": "Seterusnya",
     "showcase": "Terokai LockinSpace",
-    "allSpaces": "Semua ruang",
     "typeSpace": "Ruang",
     "typeTalent": "Bakat",
     "typeEvent": "Acara"

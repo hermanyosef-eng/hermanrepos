@@ -228,12 +228,9 @@
   },
   "landing": {
     "failed": "Räume können gerade nicht geladen werden. Lade die Seite gleich neu.",
-    "allTalents": "Alle Talente",
-    "allEvents": "Alle Events",
     "previous": "Zurück",
     "next": "Weiter",
     "showcase": "LockinSpace entdecken",
-    "allSpaces": "Alle Räume",
     "typeSpace": "Raum",
     "typeTalent": "Talent",
     "typeEvent": "Event"

@@ -228,12 +228,9 @@
   },
   "landing": {
     "failed": "Impossible de charger les espaces. Recharge la page dans un instant.",
-    "allTalents": "Tous les talents",
-    "allEvents": "Tous les événements",
     "previous": "Précédent",
     "next": "Suivant",
     "showcase": "Découvrir LockinSpace",
-    "allSpaces": "Tous les espaces",
     "typeSpace": "Espace",
     "typeTalent": "Talent",
     "typeEvent": "Événement"

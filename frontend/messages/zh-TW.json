@@ -228,12 +228,9 @@
   },
   "landing": {
     "failed": "暫時無法載入空間列表，請稍後重新整理頁面。",
-    "allTalents": "全部達人",
-    "allEvents": "全部活動",
     "previous": "上一個",
     "next": "下一個",
     "showcase": "探索 LockinSpace",
-    "allSpaces": "全部空間",
     "typeSpace": "空間",
     "typeTalent": "達人",
     "typeEvent": "活動"
