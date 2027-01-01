@@ -135,6 +135,8 @@ type Store interface {
 	OwnerTiers(ctx context.Context, ownerID, fallback string) ([]models.TierStatus, error)
 	ReportTotals(ctx context.Context, ownerID string, month time.Time) ([]models.ReportTotals, error)
 	ReportRows(ctx context.Context, ownerID string, month time.Time, limit int) ([]models.ReportRow, error)
+	PPN(ctx context.Context) (bool, error)
+	SetPPN(ctx context.Context, on bool, adminID string) error
 	TaxEntries(ctx context.Context, zone string) ([]models.TaxEntry, error)
 	Remittances(ctx context.Context) ([]models.Remittance, error)
 	AddRemittance(ctx context.Context, m models.Remittance, adminID, zone string) error

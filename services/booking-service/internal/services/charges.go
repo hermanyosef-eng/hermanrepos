@@ -64,6 +64,9 @@ func (s *Bookings) quoteOrder(ctx context.Context, renterID, bookingID string, c
 	if method, err = s.chargeMethod(b, method); err != nil {
 		return b, none, err
 	}
+	if err := s.retax(ctx, &b); err != nil {
+		return b, none, err
+	}
 	return b, models.NewCharge(b, models.ChargeAddon, 0, lines, method), nil
 }
 
@@ -231,6 +234,9 @@ func (s *Bookings) chargeReschedule(ctx context.Context, b models.Booking, room 
 	}
 	if len(s.methods()) == 0 { // Gateway sungguhan memilih metode di halamannya.
 		method = ""
+	}
+	if err := s.retax(ctx, &b); err != nil {
+		return b, err
 	}
 	c := models.NewCharge(b, models.ChargeReschedule, diff, nil, method)
 	c.NewStart, c.NewEnd = &start, &end

@@ -45,11 +45,22 @@ export const EventBanners: CollectionConfig = {
 - Harga tiket yang sudah terjual **tetap** dan tidak bisa diubah.
 - Kalau **penyelenggara gagal** mengadakan acara, uang semua pembeli dikembalikan penuh. Pembatalan ini dilakukan admin.
 
+### Keputusan lanjutan (1 Jan 2027)
+- Event **boleh diadakan di luar** space yang terdaftar. Kalau di ruangan LockinSpace, slotnya ikut terkunci.
+- Pembeli tiket **wajib punya akun**; tiket masuk ke **Booking saya** dalam bentuk QR.
+- Bagian LockinSpace **20% dari harga tiket** (tiket Rp50.000 → Rp10.000). Pembeli **tidak dikenai biaya admin**.
+- Daftar event dipindah dari Payload ke PostgreSQL; Payload hanya untuk banner dan recap.
+- `/community` dibiarkan kosong dulu.
+- LockinSpace **belum PKP**, jadi PPN dimatikan lewat saklar di **Saldo pajak** (hanya superadmin).
+
 ### Masih terbuka
 | # | Pertanyaan | Usulan |
 | :-- | :-- | :-- |
-| 1 | Event boleh di luar space LockinSpace? | Tidak; di ruangan milik owner, dan slotnya ikut terkunci |
-| 2 | Beli tiket wajib punya akun? | Berbayar wajib akun, RSVP gratis cukup email terverifikasi |
-| 3 | Komisi platform dan waktu pencairan? | Dipotong komisi, cair 3 hari setelah event (persennya belum ditentukan) |
-| 4 | Daftar event di Payload sekarang? | Pindah ke PostgreSQL; Payload hanya banner dan recap |
-| 5 | Isi halaman `/community`? | Belum dijelaskan |
+| 1 | Siapa yang boleh membuat event? | Space owner saja, seperti rancangan awal |
+| 2 | Kapan uang tiket cair ke penyelenggara? | 3 hari setelah acara selesai, sama seperti booking |
+
+## 5. Rencana per Fase
+1. **Event:** tabel event, penyelenggara membuat, admin menyetujui, `/events` membaca dari PostgreSQL. Event yang disetujui tidak bisa dibatalkan atau dipindah.
+2. **Tiket:** kuota atomik, bayar dengan QRIS, VA, atau saldo, RSVP gratis, QR di Booking saya.
+3. **Hari acara dan uang:** scan QR, komisi 20%, pencairan, refund penuh oleh admin kalau penyelenggara gagal.
+4. **Editorial:** banner dan recap di Payload, daftar event lama di Payload dilepas.

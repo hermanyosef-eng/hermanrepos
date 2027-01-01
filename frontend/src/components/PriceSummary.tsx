@@ -102,7 +102,7 @@ export function PriceSummary({ booking, currency }: { booking: ReturnType<typeof
         {price.discount_amount > 0 && row(t(price.last_minute ? "lastMinute" : "discount"), price.discount_amount, true)}
         {row(t("adminFee"), price.admin_fee_amount)}
         {!!price.card_fee_amount && row(t("cardFee"), price.card_fee_amount)}
-        {row(t(`tax-${currency}`, { rate: f.percent(price.tax_rate) }), price.tax_amount)}
+        {price.tax_amount > 0 && row(t(`tax-${currency}`, { rate: f.percent(price.tax_rate) }), price.tax_amount)}
         <div className="flex justify-between gap-4 border-t border-zinc-900/10 pt-3 text-lg font-semibold dark:border-white/10">
           <dt>{t("total")}</dt>
           <dd className="tabular-nums" dir="ltr">

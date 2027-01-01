@@ -1065,6 +1065,7 @@ export interface TaxTotals {
 }
 
 export interface TaxLedger {
+  ppn_enabled: boolean;
   balances: (TaxTotals & { outstanding: number })[];
   periods: (TaxTotals & { period: string })[];
   remittances: { id: string; currency: Currency; period: string; amount: number; paid_on: string; reference: string }[];

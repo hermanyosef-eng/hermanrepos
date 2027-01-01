@@ -76,7 +76,11 @@ func (s *Bookings) QuotePackage(ctx context.Context, renterID, id, method string
 	if err != nil {
 		return models.Purchase{}, err
 	}
-	price := models.Calculate(p.Price, 0, models.Fees{Admin: country.CustomerAdminFee, Tax: models.Fraction(country.TaxRate)}, commission, nil)
+	tax, err := s.taxRate(ctx, country)
+	if err != nil {
+		return models.Purchase{}, err
+	}
+	price := models.Calculate(p.Price, 0, models.Fees{Admin: country.CustomerAdminFee, Tax: tax}, commission, nil)
 	out := models.Purchase{
 		PackageID: p.ID, RenterID: renterID, OwnerID: p.OwnerID, SpaceID: p.SpaceID, RoomID: p.RoomID, Title: p.Title, Name: p.Name,
 		HoursTotal: p.Hours, Price: p.Price, AdminFee: price.AdminFeeAmount, TaxRate: price.TaxRate, TaxAmount: price.TaxAmount,

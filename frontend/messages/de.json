@@ -2676,7 +2676,10 @@
     "save": "Abführung speichern",
     "remittedOn": "Zeitraum {period} · bezahlt {date}",
     "void": "Stornieren",
-    "empty": "Noch keine Steuern eingezogen."
+    "empty": "Noch keine Steuern eingezogen.",
+    "ppn": "PPN erheben (Indonesien)",
+    "ppnHint": "Erst einschalten, wenn LockinSpace als PKP registriert ist. Gilt nur für neue Transaktionen.",
+    "ppnLocked": "Nur Superadmins können das ändern."
   },
   "waitlist": {
     "hint": "Wunschzeit belegt? Auf die Warteliste setzen, wir melden uns.",

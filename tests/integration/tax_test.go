@@ -71,3 +71,16 @@ func TestSaldoPajak(t *testing.T) {
 	assert.Equal(t, outstanding-10_000, left)
 	call(t, http.StatusNotFound, http.MethodGet, "/admin/tax", owner.Token, nil)
 }
+
+func TestPPNMati(t *testing.T) {
+	admin := superadmin(t)
+	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	s := newSpace(t, owner, 0, map[string]any{})
+	set := func(on bool) {
+		call(t, http.StatusOK, http.MethodPut, "/admin/tax/ppn", admin.Token, map[string]bool{"enabled": on})
+	}
+	set(false)
+	defer set(true)
+	b := decode[created](t, call(t, http.StatusCreated, http.MethodPost, "/bookings", customer.Token, bookingBody(s, 9, 11)))
+	assert.Equal(t, int64(200_000+5_000), b.Booking.TotalPrice, "tanpa PPN")
+}

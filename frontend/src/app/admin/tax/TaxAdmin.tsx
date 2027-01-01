@@ -12,10 +12,10 @@ import { useAdminSession } from "@/lib/useAdminSession";
 
 export function TaxAdmin() {
   const session = useAdminSession();
-  return session && <Ledger canVoid={isSuperadmin(session.user.role)} />;
+  return session && <Ledger superadmin={isSuperadmin(session.user.role)} />;
 }
 
-function Ledger({ canVoid }: { canVoid: boolean }) {
+function Ledger({ superadmin }: { superadmin: boolean }) {
   const t = useTranslations("tax");
   const locale = useLocale();
   const f = useFormat();
@@ -62,6 +62,20 @@ function Ledger({ canVoid }: { canVoid: boolean }) {
     <div className="grid gap-4">
       <p>{t("intro")}</p>
       <FormError error={error} />
+      <label className="glass-panel flex items-start gap-3 p-6">
+        <input
+          type="checkbox"
+          role="switch"
+          className="mt-0.5 size-5"
+          checked={data.ppn_enabled}
+          disabled={!superadmin || busy}
+          onChange={(e) => void run(() => api("/admin/tax/ppn", { method: "PUT", body: { enabled: e.target.checked } }))}
+        />
+        <span className="min-w-0">
+          <span className="block font-semibold">{t("ppn")}</span>
+          <span className="block text-sm">{t(superadmin ? "ppnHint" : "ppnLocked")}</span>
+        </span>
+      </label>
       {data.balances.length === 0 && <p className="glass-panel p-6">{t("empty")}</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {data.balances.map((b) => (
@@ -156,7 +170,7 @@ function Ledger({ canVoid }: { canVoid: boolean }) {
                 </span>
                 <span className="block text-sm">{t("remittedOn", { period: r.period, date: f.mediumDate(r.paid_on) })}</span>
               </p>
-              {canVoid && (
+              {superadmin && (
                 <button type="button" className="btn-quiet min-h-11 px-5" disabled={busy} onClick={() => void run(() => api(`/admin/tax/remittances/${r.id}`, { method: "DELETE" }))}>
                   {t("void")}
                 </button>
