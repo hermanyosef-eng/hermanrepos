@@ -1755,7 +1755,12 @@
     "penaltyIncluded": "تشمل غرامات بقيمة {amount}",
     "cancelled": "ملغى",
     "refundNote": "الحجوزات الملغاة: {count}، وأُعيد {amount}. لا يُحسب أعلاه إلا المبلغ الذي لم يُعَد.",
-    "addons": "الإضافات"
+    "addons": "الإضافات",
+    "ticketSales": "مبيعات تذاكر الفعاليات",
+    "event": "الفعالية",
+    "ticketCount": "التذاكر",
+    "ticketGross": "المبيعات",
+    "organizerShare": "حصة المنظم"
   },
   "reschedule": {
     "open": "إعادة الجدولة",

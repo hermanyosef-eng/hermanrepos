@@ -293,3 +293,16 @@ func (r *Bookings) CancelEvent(ctx context.Context, id, adminID, reason string) 
 	})
 	return e, buyers, err
 }
+
+// TicketRevenue memakai bulan setempat di kota acara, sama dengan laporan booking.
+func (r *Bookings) TicketRevenue(ctx context.Context, month time.Time) ([]models.TicketRevenue, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT e.title, o.currency, sum(o.quantity)::bigint, sum(o.total)::bigint, sum(o.commission)::bigint, sum(o.organizer_net)::bigint
+		FROM ticket_orders o JOIN events e ON e.id = o.event_id
+		WHERE o.status = 'PAID' AND o.total > 0 AND to_char(o.paid_at AT TIME ZONE e.timezone, 'YYYY-MM') = $1
+		GROUP BY e.id, o.currency ORDER BY o.currency, e.title`, month.Format("2006-01"))
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.TicketRevenue])
+}

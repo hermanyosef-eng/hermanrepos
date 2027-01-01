@@ -1844,7 +1844,12 @@
     "penaltyIncluded": "Includes {amount} in penalties",
     "cancelled": "Cancelled",
     "refundNote": "{count, plural, one {# cancelled booking} other {# cancelled bookings}}, {amount} refunded. Only the money kept is counted above.",
-    "addons": "Add-ons"
+    "addons": "Add-ons",
+    "ticketSales": "Event ticket sales",
+    "event": "Event",
+    "ticketCount": "Tickets",
+    "ticketGross": "Sales",
+    "organizerShare": "Organizer share"
   },
   "reschedule": {
     "open": "Reschedule",

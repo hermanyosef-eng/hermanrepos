@@ -100,6 +100,15 @@ func CSV(r models.Report, admin bool, lang string) ([]byte, error) {
 			}
 			_ = c.Write(append(line, t.Currency, "", ""))
 		}
+		if admin && len(r.Tickets) > 0 {
+			_ = c.Write(nil)
+			_ = c.Write([]string{w.t("ticketSales")})
+			_ = c.Write([]string{w.t("event"), w.t("ticketCount"), w.t("gross"), w.t("commission"), w.t("organizerShare"), w.t("currency")})
+			for _, t := range r.Tickets {
+				_ = c.Write([]string{safeCell(t.EventTitle), strconv.FormatInt(t.Tickets, 10), strconv.FormatInt(t.Gross, 10),
+					strconv.FormatInt(t.Commission, 10), strconv.FormatInt(t.OrganizerNet, 10), t.Currency})
+			}
+		}
 		c.Flush()
 		return c.Error()
 	})
@@ -187,6 +196,32 @@ func PDF(r models.Report, admin bool, lang string, now time.Time) ([]byte, error
 		})
 		p.rule(y + 2)
 		y += 6
+	}
+	if admin && len(r.Tickets) > 0 {
+		widths := []float64{0.4, 0.1, 0.17, 0.17, 0.16}
+		line := func(s style, cells []string) {
+			if y > p.height-20 {
+				open()
+				y = 44
+			}
+			at := p.margin
+			for i, value := range cells {
+				w := widths[i] * table
+				if value = p.fit(value, s, w-2); i == 0 {
+					p.start(at+1, y, value, s)
+				} else { // Angka rata ke sisi akhir kolomnya.
+					p.end(p.width-at-w+1, y, value, s)
+				}
+				at += w
+			}
+			y += 6
+		}
+		y += 6
+		line(style{10, true, ink}, []string{p.t("ticketSales")})
+		line(style{7, true, ink}, []string{p.t("event"), p.t("ticketCount"), p.t("gross"), p.t("commission"), p.t("organizerShare")})
+		for _, t := range r.Tickets {
+			line(cell, []string{t.EventTitle, strconv.FormatInt(t.Tickets, 10), p.money(t.Gross, t.Currency), p.money(t.Commission, t.Currency), p.money(t.OrganizerNet, t.Currency)})
+		}
 	}
 	p.start(p.margin, p.height-8, p.t("reportNote"), style{8, false, muted})
 	return p.output(now)

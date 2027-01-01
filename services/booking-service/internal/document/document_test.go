@@ -129,3 +129,17 @@ func TestFormatAngka(t *testing.T) {
 	assert.Equal(t, "¥12,000", words{"ja"}.money(12_000, "JPY"))
 	assert.Equal(t, "12,5%", words{"de"}.percent(1250))
 }
+
+func TestTiketDiLaporanAdmin(t *testing.T) {
+	r := report(1)
+	r.Tickets = []models.TicketRevenue{{EventTitle: "=Konser", Currency: "IDR", Tickets: 2, Gross: 100_000, Commission: 20_000, OrganizerNet: 80_000}}
+	body, err := CSV(r, true, "id")
+	require.NoError(t, err)
+	assert.Contains(t, string(body), "Penjualan tiket event")
+	assert.Contains(t, string(body), "'=Konser,2,100000,20000,80000,IDR")
+	owner, err := CSV(r, false, "id")
+	require.NoError(t, err)
+	assert.NotContains(t, string(owner), "Konser")
+	_, err = PDF(r, true, "ar", paidAt)
+	assert.NoError(t, err)
+}

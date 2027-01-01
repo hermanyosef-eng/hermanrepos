@@ -446,6 +446,8 @@ export interface FinanceReport {
     /** Kosong di tier terakhir. */
     next: CommissionTier | null;
   }[];
+  /** Hanya di laporan admin. */
+  tickets?: TicketRevenue[];
 }
 
 /** Pembagian uang kalau booking dibatalkan sekarang. */
@@ -1140,4 +1142,13 @@ export interface ScanResult {
   timezone: string;
   already_scanned: boolean;
   scanned_at: string;
+}
+
+export interface TicketRevenue {
+  event_title: string;
+  currency: import("./money").Currency;
+  tickets: number;
+  gross_amount: number;
+  commission_amount: number;
+  organizer_net_amount: number;
 }

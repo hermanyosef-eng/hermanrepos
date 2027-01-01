@@ -1755,7 +1755,12 @@
     "penaltyIncluded": "キャンセル料{amount}を含む",
     "cancelled": "キャンセル済み",
     "refundNote": "キャンセル{count}件、返金額{amount}。上の集計には返金しなかった金額だけが含まれます。",
-    "addons": "追加アイテム"
+    "addons": "追加アイテム",
+    "ticketSales": "イベントチケット売上",
+    "event": "イベント",
+    "ticketCount": "枚数",
+    "ticketGross": "売上",
+    "organizerShare": "主催者分"
   },
   "reschedule": {
     "open": "日程を変更",
