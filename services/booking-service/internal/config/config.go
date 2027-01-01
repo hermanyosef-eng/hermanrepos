@@ -17,6 +17,7 @@ type Config struct {
 	ArchiveAfterYears int // 0 berarti 3 tahun
 	PaymentURL, PublicPaymentURL string
 	WebhookSecret, PublicAppURL  string
+	PublicAPIURL                 string // awalan URL media hasil upload
 	RabbitURL                    string
 	Region                       Region
 	Payment                      Payment
@@ -36,7 +37,7 @@ func Load() (Config, error) {
 		SpaceServiceURL: trim("SPACE_SERVICE_URL"), AuthServiceURL: trim("AUTH_SERVICE_URL"),
 		// Hanya untuk PAYMENT_PROVIDER=dummy, jadi diperiksa di loadPayment.
 		PaymentURL: strings.TrimRight(getenv("PAYMENT_GATEWAY_URL"), "/"), PublicPaymentURL: strings.TrimRight(getenv("PUBLIC_PAYMENT_URL"), "/"),
-		WebhookSecret: getenv("PAYMENT_WEBHOOK_SECRET"), PublicAppURL: trim("PUBLIC_APP_URL"),
+		WebhookSecret: getenv("PAYMENT_WEBHOOK_SECRET"), PublicAppURL: trim("PUBLIC_APP_URL"), PublicAPIURL: strings.TrimRight(getenv("PUBLIC_API_URL"), "/"),
 		RabbitURL: l.must("RABBITMQ_URL"),
 	}
 	hold, env := l.must("BOOKING_HOLD_MINUTES"), l.must("APP_ENV")

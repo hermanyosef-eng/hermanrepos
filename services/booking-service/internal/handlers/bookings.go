@@ -96,6 +96,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	h.webCheckinRoutes(r, cfg)
 	h.complaintRoutes(r, cfg.JWTSecret)
 	h.financeRoutes(r, cfg.JWTSecret)
+	h.eventRoutes(r, cfg.JWTSecret)
 	r.GET("/api/v1/admin/notifications", middleware.Auth(cfg.JWTSecret, models.Admins...), h.adminNotifications)
 	// Keaslian webhook diperiksa di dalam handler. Simulasi mengirim dari network internal; gateway sungguhan lewat api-gateway.
 	if cfg.Payment.Provider == "dummy" {

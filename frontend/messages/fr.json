@@ -89,7 +89,9 @@
     "complaints": "Réclamations",
     "ownerAddons": "Catalogue des suppléments",
     "ownerSpaceAddons": "Suppléments de l’espace",
-    "adminTax": "Solde de taxes"
+    "adminTax": "Solde de taxes",
+    "adminEvents": "Événements",
+    "ownerEvents": "Mes événements"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -778,7 +780,8 @@
     "tab-analytics": "Statistiques",
     "tab-checkin": "Scanner les arrivées",
     "tab-reviews": "Avis",
-    "tab-addons": "Suppléments"
+    "tab-addons": "Suppléments",
+    "tab-events": "Événements"
   },
   "admin": {
     "login": "Connexion admin",
@@ -1139,7 +1142,9 @@
     "ORDER_CLOSED": "Cette commande ne peut plus être modifiée.",
     "PACKAGE_HOURS": "Heures insuffisantes ou forfait non valable à cet horaire",
     "TAX_AMOUNT": "Le montant dépasse la taxe restant à reverser",
-    "TAX_REFERENCE": "Ce numéro de reçu est déjà enregistré"
+    "TAX_REFERENCE": "Ce numéro de reçu est déjà enregistré",
+    "EVENT_OVERLAP": "La salle est occupée à cet horaire",
+    "EVENT_CLOSED": "Cet événement ne peut plus être modifié"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1315,7 +1320,14 @@
     "waitlistLimit": "10 inscriptions au maximum",
     "waitlistOwn": "Vous avez déjà réservé ce créneau",
     "calendarUrl": "Adresse d’agenda non valide",
-    "calendarFetch": "Agenda inaccessible ou pas au format iCal"
+    "calendarFetch": "Agenda inaccessible ou pas au format iCal",
+    "eventTitle": "Titre : 5 à 120 caractères",
+    "eventDescription": "Description : 20 à 5000 caractères",
+    "eventPlace": "Ville et adresse obligatoires",
+    "eventSchedule": "Horaire non valide",
+    "eventVideo": "Le lien doit venir de YouTube",
+    "eventImage": "La photo doit être téléversée",
+    "eventReason": "Un motif de refus est obligatoire"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2701,5 +2713,37 @@
     "remove": "Déconnecter",
     "synced": "Dernière mise à jour {time}",
     "failed": "Échec de mise à jour. Les anciennes plages restent ; vérifiez l’adresse."
+  },
+  "eventAdmin": {
+    "intro": "Proposez un événement dans votre salle ou ailleurs. Publié après validation.",
+    "introAdmin": "Validez les propositions ou créez un événement publié immédiatement.",
+    "final": "Un événement publié ne peut être ni annulé ni reporté.",
+    "create": "Nouvel événement",
+    "title": "Titre",
+    "city": "Ville",
+    "space": "Lieu",
+    "outside": "Hors LockinSpace",
+    "room": "Salle (créneau bloqué)",
+    "venue": "Adresse",
+    "venueRoom": "Précision sur le lieu (facultatif)",
+    "timezone": "Fuseau horaire",
+    "start": "Début",
+    "end": "Fin",
+    "description": "Description",
+    "video": "Lien YouTube (facultatif)",
+    "image": "Photo (facultative)",
+    "submit": "Proposer",
+    "publish": "Publier",
+    "empty": "Aucun événement.",
+    "status-PENDING": "En attente de validation",
+    "status-PUBLISHED": "Publié",
+    "status-REJECTED": "Refusé",
+    "view": "Voir",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "reason": "Motif du refus",
+    "delete": "Supprimer"
   }
 }

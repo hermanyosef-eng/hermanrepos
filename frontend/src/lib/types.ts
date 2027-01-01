@@ -1082,3 +1082,20 @@ export interface Waiting {
   hours: number;
   offered_at: string | null;
 }
+
+export interface ManagedEvent {
+  id: string;
+  slug: string;
+  organizer_role: string;
+  title: string;
+  description: string;
+  city: string;
+  venue: string;
+  space_name: string;
+  timezone: string;
+  start: string;
+  end: string;
+  status: "PENDING" | "PUBLISHED" | "REJECTED";
+  pinned: boolean;
+  reject_note: string;
+}

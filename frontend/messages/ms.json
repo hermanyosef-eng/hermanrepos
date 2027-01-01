@@ -93,7 +93,9 @@
     "complaints": "Aduan",
     "ownerAddons": "Katalog tambahan",
     "ownerSpaceAddons": "Tambahan ruang",
-    "adminTax": "Baki cukai"
+    "adminTax": "Baki cukai",
+    "adminEvents": "Acara",
+    "ownerEvents": "Acara saya"
   },
   "common": {
     "hours": "{count, plural, one {# jam} other {# jam}}",
@@ -823,7 +825,8 @@
     "tab-analytics": "Analitik",
     "tab-checkin": "Imbas daftar masuk",
     "tab-reviews": "Ulasan",
-    "tab-addons": "Tambahan"
+    "tab-addons": "Tambahan",
+    "tab-events": "Acara"
   },
   "admin": {
     "login": "Log masuk admin",
@@ -1221,7 +1224,9 @@
     "ORDER_CLOSED": "Pesanan ini tidak boleh diubah lagi.",
     "PACKAGE_HOURS": "Jam pakej tidak cukup atau pakej tidak sah untuk masa ini",
     "TAX_AMOUNT": "Jumlah melebihi cukai yang belum disetor",
-    "TAX_REFERENCE": "Nombor bukti ini sudah direkodkan"
+    "TAX_REFERENCE": "Nombor bukti ini sudah direkodkan",
+    "EVENT_OVERLAP": "Bilik itu sudah penuh pada masa acara",
+    "EVENT_CLOSED": "Acara ini tidak boleh diubah lagi"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1399,7 +1404,14 @@
     "waitlistLimit": "Paling banyak 10 senarai tunggu",
     "waitlistOwn": "Anda sudah menempah masa ini",
     "calendarUrl": "Alamat kalendar tidak sah",
-    "calendarFetch": "Kalendar tidak dapat diambil atau bukan fail iCal"
+    "calendarFetch": "Kalendar tidak dapat diambil atau bukan fail iCal",
+    "eventTitle": "Tajuk acara 5 hingga 120 aksara",
+    "eventDescription": "Penerangan 20 hingga 5000 aksara",
+    "eventPlace": "Bandar dan alamat wajib diisi",
+    "eventSchedule": "Jadual acara tidak sah",
+    "eventVideo": "Pautan video mesti daripada YouTube",
+    "eventImage": "Foto acara mesti dimuat naik",
+    "eventReason": "Sebab penolakan wajib diisi"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2856,5 +2868,37 @@
     "remove": "Putuskan",
     "synced": "Kemas kini terakhir {time}",
     "failed": "Gagal dikemas kini. Jadual lama masih digunakan; semak alamat."
+  },
+  "eventAdmin": {
+    "intro": "Hantar acara di bilik anda atau di luar. Disiarkan selepas diluluskan admin.",
+    "introAdmin": "Luluskan permohonan pemilik, atau cipta acara yang terus disiarkan.",
+    "final": "Acara yang disiarkan tidak boleh dibatalkan atau dijadualkan semula.",
+    "create": "Acara baharu",
+    "title": "Tajuk acara",
+    "city": "Bandar",
+    "space": "Tempat",
+    "outside": "Di luar LockinSpace",
+    "room": "Bilik (masanya dikunci)",
+    "venue": "Alamat acara",
+    "venueRoom": "Nota tempat (pilihan)",
+    "timezone": "Zon waktu",
+    "start": "Mula",
+    "end": "Tamat",
+    "description": "Penerangan",
+    "video": "Pautan YouTube (pilihan)",
+    "image": "Foto acara (pilihan)",
+    "submit": "Hantar acara",
+    "publish": "Siarkan",
+    "empty": "Belum ada acara.",
+    "status-PENDING": "Menunggu kelulusan",
+    "status-PUBLISHED": "Disiarkan",
+    "status-REJECTED": "Ditolak",
+    "view": "Lihat",
+    "pin": "Semat",
+    "unpin": "Nyahsemat",
+    "approve": "Luluskan",
+    "reject": "Tolak",
+    "reason": "Sebab penolakan",
+    "delete": "Padam"
   }
 }

@@ -1,5 +1,7 @@
 # Fase 2: Event (`/events`) dan Contact Us lewat WordPress
 
+> Sejak 1 Jan 2027 daftar event dibaca dari `booking-service`, bukan Payload. Lihat [ROADMAP_EVENT_TICKETING.MD](../ROADMAP_EVENT_TICKETING.MD).
+
 **Status: selesai** (31 Des 2026), memakai **Payload CMS**, bukan WordPress.
 
 ## Yang berjalan sekarang

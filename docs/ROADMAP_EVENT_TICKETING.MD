@@ -53,14 +53,11 @@ export const EventBanners: CollectionConfig = {
 - `/community` dibiarkan kosong dulu.
 - LockinSpace **belum PKP**, jadi PPN dimatikan lewat saklar di **Saldo pajak** (hanya superadmin).
 
-### Masih terbuka
-| # | Pertanyaan | Usulan |
-| :-- | :-- | :-- |
-| 1 | Siapa yang boleh membuat event? | Space owner saja, seperti rancangan awal |
-| 2 | Kapan uang tiket cair ke penyelenggara? | 3 hari setelah acara selesai, sama seperti booking |
+- Event dibuat oleh **space owner** (perlu disetujui) atau **admin** (langsung tayang).
+- Uang tiket cair ke penyelenggara **3 hari setelah acara selesai**.
 
 ## 5. Rencana per Fase
-1. **Event:** tabel event, penyelenggara membuat, admin menyetujui, `/events` membaca dari PostgreSQL. Event yang disetujui tidak bisa dibatalkan atau dipindah.
+1. **Event (selesai 1 Jan 2027):** tabel event, penyelenggara membuat, admin menyetujui, `/events` membaca dari PostgreSQL. Event yang disetujui tidak bisa dibatalkan atau dipindah.
 2. **Tiket:** kuota atomik, bayar dengan QRIS, VA, atau saldo, RSVP gratis, QR di Booking saya.
 3. **Hari acara dan uang:** scan QR, komisi 20%, pencairan, refund penuh oleh admin kalau penyelenggara gagal.
 4. **Editorial:** banner dan recap di Payload, daftar event lama di Payload dilepas.

@@ -135,6 +135,13 @@ type Store interface {
 	OwnerTiers(ctx context.Context, ownerID, fallback string) ([]models.TierStatus, error)
 	ReportTotals(ctx context.Context, ownerID string, month time.Time) ([]models.ReportTotals, error)
 	ReportRows(ctx context.Context, ownerID string, month time.Time, limit int) ([]models.ReportRow, error)
+	CreateEvent(ctx context.Context, e models.Event) (models.Event, error)
+	PublicEvents(ctx context.Context, date string, limit, offset int) ([]models.Event, int, error)
+	PublicEvent(ctx context.Context, slug string) (models.Event, error)
+	Events(ctx context.Context, organizerID string) ([]models.Event, error)
+	ReviewEvent(ctx context.Context, id, adminID, note string) (models.Event, error)
+	PinEvent(ctx context.Context, id string, pinned bool) error
+	DeleteEvent(ctx context.Context, id, organizerID string) error
 	PPN(ctx context.Context) (bool, error)
 	SetPPN(ctx context.Context, on bool, adminID string) error
 	TaxEntries(ctx context.Context, zone string) ([]models.TaxEntry, error)

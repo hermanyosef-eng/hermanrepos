@@ -131,7 +131,7 @@ func main() {
 		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /owner/*, begitu juga kode dan PIN check-in. Upload fotonya dipasang di limited.
 		mount(r, space, "/owner/reviews", "/owner/spaces")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
-		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/complaints", "/admin/complaints", "/owner", "/vouchers", "/promos", "/packages", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/tax", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics", "/admin/archive", "/history/booking")
+		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/complaints", "/admin/complaints", "/owner", "/vouchers", "/promos", "/packages", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/tax", "/events", "/admin/events", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics", "/admin/archive", "/history/booking")
 		mount(r, space, "/history/space")
 		r.Handle("/admin/metrics", metricsHandler(monitor, secret))
 		r.Handle("/admin/metrics/prometheus", metricsHandler(monitor, secret))
@@ -278,7 +278,7 @@ func limitBody(next http.Handler) http.Handler {
 
 // isHidden: area admin yang menjawab 404 kepada tamu, supaya keberadaannya tidak terlihat.
 func isHidden(path string) bool {
-	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/careers", "/api/v1/admin/categories", "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/tax", "/api/v1/admin/commission-tiers",
+	return slices.ContainsFunc([]string{bannersPath, faqsPath, "/api/v1/admin/careers", "/api/v1/admin/categories", "/api/v1/admin/vouchers", "/api/v1/admin/reports", "/api/v1/admin/tax", "/api/v1/admin/events", "/api/v1/admin/commission-tiers",
 		"/api/v1/admin/payouts", "/api/v1/admin/analytics", "/api/v1/admin/logs", metricsPath}, func(p string) bool { return path == p || strings.HasPrefix(path, p+"/") })
 }
 

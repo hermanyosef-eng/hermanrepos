@@ -89,7 +89,9 @@
     "complaints": "Beschwerden",
     "ownerAddons": "Extras-Katalog",
     "ownerSpaceAddons": "Extras im Space",
-    "adminTax": "Steuersaldo"
+    "adminTax": "Steuersaldo",
+    "adminEvents": "Events",
+    "ownerEvents": "Meine Events"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -778,7 +780,8 @@
     "tab-analytics": "Analysen",
     "tab-checkin": "Check-in scannen",
     "tab-reviews": "Bewertungen",
-    "tab-addons": "Extras"
+    "tab-addons": "Extras",
+    "tab-events": "Events"
   },
   "admin": {
     "login": "Admin-Anmeldung",
@@ -1139,7 +1142,9 @@
     "ORDER_CLOSED": "Diese Bestellung kann nicht mehr geändert werden.",
     "PACKAGE_HOURS": "Nicht genug Paketstunden oder das Paket gilt nicht für diese Zeit",
     "TAX_AMOUNT": "Der Betrag übersteigt die noch abzuführende Steuer",
-    "TAX_REFERENCE": "Diese Belegnummer ist bereits erfasst"
+    "TAX_REFERENCE": "Diese Belegnummer ist bereits erfasst",
+    "EVENT_OVERLAP": "Der Raum ist zur Eventzeit belegt",
+    "EVENT_CLOSED": "Dieses Event kann nicht mehr geändert werden"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1315,7 +1320,14 @@
     "waitlistLimit": "Höchstens 10 Wartelisten-Einträge",
     "waitlistOwn": "Diese Zeit hast du bereits gebucht",
     "calendarUrl": "Ungültige Kalenderadresse",
-    "calendarFetch": "Kalender nicht abrufbar oder keine iCal-Datei"
+    "calendarFetch": "Kalender nicht abrufbar oder keine iCal-Datei",
+    "eventTitle": "Titel: 5 bis 120 Zeichen",
+    "eventDescription": "Beschreibung: 20 bis 5000 Zeichen",
+    "eventPlace": "Stadt und Adresse sind erforderlich",
+    "eventSchedule": "Ungültiger Zeitplan",
+    "eventVideo": "Videolink muss von YouTube sein",
+    "eventImage": "Das Foto muss hochgeladen sein",
+    "eventReason": "Ablehnungsgrund erforderlich"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2701,5 +2713,37 @@
     "remove": "Trennen",
     "synced": "Zuletzt aktualisiert {time}",
     "failed": "Aktualisierung fehlgeschlagen. Alte Zeiten gelten weiter; Adresse prüfen."
+  },
+  "eventAdmin": {
+    "intro": "Event in deinem Raum oder anderswo einreichen. Online nach Admin-Freigabe.",
+    "introAdmin": "Einreichungen freigeben oder ein sofort sichtbares Event anlegen.",
+    "final": "Veröffentlichte Events können nicht abgesagt oder verschoben werden.",
+    "create": "Neues Event",
+    "title": "Titel",
+    "city": "Stadt",
+    "space": "Ort",
+    "outside": "Außerhalb von LockinSpace",
+    "room": "Raum (Zeiten werden gesperrt)",
+    "venue": "Adresse",
+    "venueRoom": "Ortshinweis (optional)",
+    "timezone": "Zeitzone",
+    "start": "Beginn",
+    "end": "Ende",
+    "description": "Beschreibung",
+    "video": "YouTube-Link (optional)",
+    "image": "Foto (optional)",
+    "submit": "Event einreichen",
+    "publish": "Veröffentlichen",
+    "empty": "Noch keine Events.",
+    "status-PENDING": "Wartet auf Freigabe",
+    "status-PUBLISHED": "Veröffentlicht",
+    "status-REJECTED": "Abgelehnt",
+    "view": "Ansehen",
+    "pin": "Anheften",
+    "unpin": "Lösen",
+    "approve": "Freigeben",
+    "reject": "Ablehnen",
+    "reason": "Ablehnungsgrund",
+    "delete": "Löschen"
   }
 }

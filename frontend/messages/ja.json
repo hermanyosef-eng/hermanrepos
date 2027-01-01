@@ -89,7 +89,9 @@
     "complaints": "苦情",
     "ownerAddons": "追加アイテム一覧",
     "ownerSpaceAddons": "スペースの追加アイテム",
-    "adminTax": "税金残高"
+    "adminTax": "税金残高",
+    "adminEvents": "イベント",
+    "ownerEvents": "マイイベント"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -778,7 +780,8 @@
     "tab-analytics": "分析",
     "tab-checkin": "チェックイン受付",
     "tab-reviews": "レビュー",
-    "tab-addons": "追加アイテム"
+    "tab-addons": "追加アイテム",
+    "tab-events": "イベント"
   },
   "admin": {
     "login": "管理者ログイン",
@@ -1139,7 +1142,9 @@
     "ORDER_CLOSED": "この注文は変更できません。",
     "PACKAGE_HOURS": "パックの時間が足りないか、この日時には使えません",
     "TAX_AMOUNT": "金額が未納付の税額を超えています",
-    "TAX_REFERENCE": "この証明番号は記録済みです"
+    "TAX_REFERENCE": "この証明番号は記録済みです",
+    "EVENT_OVERLAP": "その時間帯は部屋が埋まっています",
+    "EVENT_CLOSED": "このイベントは変更できません"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1315,7 +1320,14 @@
     "waitlistLimit": "順番待ちは最大10件です",
     "waitlistOwn": "この時間はすでに予約済みです",
     "calendarUrl": "カレンダーのアドレスが正しくありません",
-    "calendarFetch": "カレンダーを取得できないか、iCal形式ではありません"
+    "calendarFetch": "カレンダーを取得できないか、iCal形式ではありません",
+    "eventTitle": "イベント名は5〜120文字です",
+    "eventDescription": "説明は20〜5000文字です",
+    "eventPlace": "都市と住所は必須です",
+    "eventSchedule": "日程が正しくありません",
+    "eventVideo": "動画はYouTubeのリンクにしてください",
+    "eventImage": "写真はアップロードしたものにしてください",
+    "eventReason": "却下理由は必須です"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2701,5 +2713,37 @@
     "remove": "解除",
     "synced": "最終更新 {time}",
     "failed": "更新に失敗しました。以前の予定が適用されます。アドレスを確認してください。"
+  },
+  "eventAdmin": {
+    "intro": "自分の部屋や外部でのイベントを申請できます。管理者の承認後に公開されます。",
+    "introAdmin": "申請を承認するか、すぐ公開されるイベントを作成します。",
+    "final": "公開したイベントは中止も日程変更もできません。",
+    "create": "新しいイベント",
+    "title": "イベント名",
+    "city": "都市",
+    "space": "会場",
+    "outside": "LockinSpace以外",
+    "room": "部屋（時間帯がロックされます）",
+    "venue": "開催住所",
+    "venueRoom": "場所の補足（任意）",
+    "timezone": "タイムゾーン",
+    "start": "開始",
+    "end": "終了",
+    "description": "説明",
+    "video": "YouTubeリンク（任意）",
+    "image": "写真（任意）",
+    "submit": "申請する",
+    "publish": "公開する",
+    "empty": "イベントはまだありません。",
+    "status-PENDING": "承認待ち",
+    "status-PUBLISHED": "公開中",
+    "status-REJECTED": "却下",
+    "view": "表示",
+    "pin": "固定する",
+    "unpin": "固定解除",
+    "approve": "承認",
+    "reject": "却下",
+    "reason": "却下理由",
+    "delete": "削除"
   }
 }

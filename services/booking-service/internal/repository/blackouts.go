@@ -82,7 +82,7 @@ func (r *Bookings) Blackout(ctx context.Context, id string) (models.Blackout, er
 }
 
 func (r *Bookings) DeleteBlackout(ctx context.Context, id string) error {
-	_, err := r.pool.Exec(ctx, `DELETE FROM room_blackouts WHERE id = $1`, id)
+	_, err := r.pool.Exec(ctx, `DELETE FROM room_blackouts WHERE id = $1 AND source = ''`, id)
 	return err
 }
 

@@ -672,3 +672,33 @@ CREATE TABLE IF NOT EXISTS platform_settings (
     updated_by uuid        NOT NULL,
     updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Event dari space owner (perlu disetujui) atau admin (langsung tayang). Yang sudah tayang tidak bisa dibatalkan atau dipindah.
+-- start_time dan end_time disimpan sebagai saat absolut; timezone untuk menampilkannya.
+CREATE TABLE IF NOT EXISTS events (
+    id             uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug           text         NOT NULL UNIQUE,
+    organizer_id   uuid         NOT NULL,
+    organizer_role text         NOT NULL,
+    title          varchar(120) NOT NULL,
+    description    text         NOT NULL,
+    city           varchar(80)  NOT NULL,
+    venue          varchar(200) NOT NULL,
+    space_id       uuid,
+    room_id        uuid,
+    space_name     text         NOT NULL DEFAULT '',
+    space_slug     text         NOT NULL DEFAULT '',
+    timezone       text         NOT NULL,
+    start_time     timestamptz  NOT NULL,
+    end_time       timestamptz  NOT NULL,
+    youtube        text         NOT NULL DEFAULT '',
+    image          text         NOT NULL DEFAULT '',
+    status         text         NOT NULL CHECK (status IN ('PENDING', 'PUBLISHED', 'REJECTED')),
+    pinned         boolean      NOT NULL DEFAULT false,
+    reject_note    text         NOT NULL DEFAULT '',
+    reviewed_by    uuid,
+    created_at     timestamptz  NOT NULL DEFAULT now(),
+    CHECK (end_time > start_time)
+);
+CREATE INDEX IF NOT EXISTS events_public_idx ON events (status, end_time);
+CREATE INDEX IF NOT EXISTS events_organizer_idx ON events (organizer_id, created_at DESC);
