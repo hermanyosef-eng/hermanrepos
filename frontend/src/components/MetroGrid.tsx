@@ -11,26 +11,29 @@ interface Props {
   tiles: LandingTile[];
   /** Space dengan rating tertinggi, diurutkan backend. */
   highlights: Space[];
+  booked?: Space[];
+  visited?: Space[];
 }
 
-/** Grid 6 kolom (desktop), 4 (tablet), 2 (mobile). `dense` mengisi celah antar tile. */
-export function MetroGrid({ tiles, highlights }: Props) {
+/** Sematan admin, lalu tiga sorotan berfoto besar. Satu space hanya muncul di satu sorotan. */
+export function MetroGrid({ tiles, highlights, booked = [], visited = [] }: Props) {
   const t = useTranslations("landing");
-  const top = new Set(highlights.map((s) => s.id));
+  const shown = new Set<string>();
+  const take = (list: Space[]) => {
+    const out = list.filter((s) => !shown.has(s.id)).slice(0, 3);
+    out.forEach((s) => shown.add(s.id));
+    return out;
+  };
+  const sections = [
+    { id: "most-booked", title: t("booked"), spaces: take(booked) },
+    { id: "most-visited", title: t("visited"), spaces: take(visited) },
+    { id: "top-rated", title: t("topRated"), spaces: take(highlights) },
+  ];
+  // Yang disematkan admin selalu tampil; tile yang sudah ada di sorotan tidak diulang.
   return (
     <>
-      {highlights.length > 0 && (
-        <section aria-labelledby="top-rated" className="mb-6 grid gap-3 sm:mb-8 sm:gap-4">
-          <h2 id="top-rated">{t("topRated")}</h2>
-          <div className="grid gap-3 sm:auto-rows-[15rem] sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {highlights.map((s) => (
-              <SpaceTile key={s.id} space={s} />
-            ))}
-          </div>
-        </section>
-      )}
-      <div className="grid auto-rows-[minmax(11rem,auto)] grid-flow-dense grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
-        {tiles.filter((tile) => !top.has(tile.space.id)).map((tile) => (
+      <div className="grid auto-rows-[minmax(13rem,auto)] grid-flow-dense grid-cols-2 gap-3 sm:auto-rows-[minmax(17rem,auto)] sm:gap-4 md:grid-cols-4">
+        {tiles.filter((tile) => !shown.has(tile.space.id)).map((tile) => (
           <SpaceTile
             key={tile.id}
             space={tile.space}
@@ -39,9 +42,21 @@ export function MetroGrid({ tiles, highlights }: Props) {
             className={`${COL[tile.col_span] ?? COL[1]} ${ROW[tile.row_span] ?? ROW[1]}`}
           />
         ))}
-
-        <OwnerCta />
       </div>
+      <OwnerCta />
+      {sections.map(
+        ({ id, title, spaces }) =>
+          spaces.length > 0 && (
+            <section key={id} aria-labelledby={id} className="grid gap-4">
+              <h2 id={id}>{title}</h2>
+              <div className="grid gap-3 sm:auto-rows-[17rem] sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                {spaces.map((s, i) => (
+                  <SpaceTile key={s.id} space={s} className={i === 0 ? "min-h-80 sm:col-span-2 sm:row-span-2" : "min-h-64 lg:row-span-2"} />
+                ))}
+              </div>
+            </section>
+          ),
+      )}
     </>
   );
 }

@@ -28,6 +28,7 @@ type TalentStore interface {
 	Published(ctx context.Context, slug string) (models.TalentProfile, error)
 	Detail(ctx context.Context, p models.TalentProfile) (models.TalentDetail, error)
 	List(ctx context.Context, f models.TalentFilter) (models.TalentPage, error)
+	Showcase(ctx context.Context) ([]models.ShowcaseItem, error)
 	Save(ctx context.Context, userID, slug string, in models.TalentInput) (models.TalentProfile, error)
 	SetPhoto(ctx context.Context, userID, url string) (string, error)
 	SetAvailability(ctx context.Context, userID, value string) error
@@ -119,6 +120,10 @@ func (s *Talent) currency(u models.User) string {
 
 func (s *Talent) Directory(ctx context.Context, f models.TalentFilter) (models.TalentPage, error) {
 	return s.store.List(ctx, f)
+}
+
+func (s *Talent) Showcase(ctx context.Context) ([]models.ShowcaseItem, error) {
+	return s.store.Showcase(ctx)
 }
 
 func (s *Talent) Public(ctx context.Context, slug string) (models.TalentDetail, error) {

@@ -226,22 +226,7 @@
     "other": "Other"
   },
   "search": {
-    "label": "Find a space",
-    "heading": "Lock your vibe. Book your space.",
-    "location": "Location / space",
-    "locationPlaceholder": "City, area or space name",
-    "date": "Date",
-    "duration": "Duration",
-    "capacity": "Capacity",
-    "range": "{range} people",
-    "submit": "Search",
-    "results": "Search results",
-    "loading": "Finding spaces…",
-    "found": "{count, plural, one {# space matches} other {# spaces match}}",
-    "none": "No matching spaces yet",
-    "noneHint": "Try another category, duration or date.",
-    "failed": "Search failed",
-    "clear": "Clear search"
+    "heading": "Lock your vibe. Book your space."
   },
   "region": {
     "label": "Your region:",
@@ -256,7 +241,20 @@
     "ownerTitle": "Your spaces",
     "ownerBody": "Manage your spaces, incoming bookings and earnings.",
     "ownerCta": "Open Space Owner dashboard",
-    "topRated": "Top rated"
+    "topRated": "Top rated",
+    "explore": "Explore all spaces",
+    "booked": "Most booked",
+    "visited": "Most viewed",
+    "talents": "Talent portfolios",
+    "allTalents": "All talents",
+    "events": "Upcoming events",
+    "allEvents": "All events",
+    "talentTitle": "Got talent? Show it here.",
+    "talentBody": "Create a profile, upload your portfolio and receive job requests from LockinSpace customers.",
+    "talentCta": "Register as talent",
+    "eventTitle": "Host an event, sell the tickets.",
+    "eventBody": "For space owners: submit your event, sell tickets and scan QR codes at the door.",
+    "eventCta": "Submit an event"
   },
   "explore": {
     "title": "Find a space",

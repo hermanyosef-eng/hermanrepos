@@ -92,16 +92,19 @@ Berikan identitas warna tegas pada masing-masing kategori agar halaman **Home / 
 ## 5. Komponen Utama & Perilaku Interaktif
 
 1. **Floating Navbar (`glass-pill`):**
-   * Melayang di atas (`sticky top-4 mx-auto max-w-6xl z-50`).
+   * Melayang di atas (`sticky top-4 mx-auto max-w-[88rem] z-50`; lebar ini juga dipakai isi dan footer situs publik).
    * Logo menggunakan `lockinspace-logo-light.svg` / `lockinspace-logo-dark.svg` tanpa bingkai tambahan.
    * Notification bell dengan badge angka berwarna `#E11D48` (Rose) saat ada notifikasi baru.
    * Theme toggle berbentuk lingkaran penuh (`rounded-full`) tanpa border kasar.
 
-2. **Floating Space Search:**
-   * Bar pencarian melayang dengan *pill* kategori horizontal di atasnya—setiap *pill* aktif menampilkan warna kategorinya atau `Brand Primary`.
-   * Kolom: **Lokasi/Space → Tanggal → Durasi (Jam) → Kapasitas**.
+2. **Pill Kategori:**
+   * Baris *pill* kategori horizontal—*pill* aktif menampilkan warna kategorinya atau `Brand Primary`.
+   * Halaman utama tidak memakai kolom pencarian (pencarian ada di Explore); pill kategorinya membuka Explore yang sudah tersaring.
 
 3. **Metro Bento Grid (Landing Page):**
+   * Urutan: banner, judul, ajakan daftar talent dan ajukan event, tile sematan admin, space paling banyak dibooking / dilihat / rating tertinggi, karya talent, event terdekat.
+   * Foto sorotan dibuat besar; di layar lebar kartu pertama tiap bagian memakai dua kolom.
+   * Kartu talent berfoto potret, 2 kolom di ponsel sampai 5 kolom di layar lebar; kartu space di Explore sampai 4 kolom.
    * Tile besar berisi foto/video *space* dengan *overlay gradient* tipis di bawah.
    * Tile kecil menonjolkan **warna tint kategori** agar ritme visual halaman terasa dinamis dan colorful.
 

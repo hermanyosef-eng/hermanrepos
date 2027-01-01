@@ -24,6 +24,7 @@ func TalentRoutes(r *gin.Engine, talent *services.Talent, jwtSecret string, gate
 	v1 := r.Group("/api/v1")
 
 	v1.GET("/talents", h.list)
+	v1.GET("/talents/showcase", h.showcase)
 	v1.GET("/talents/:slug", h.public)
 	v1.POST("/talents/:slug/jobs", customer, h.requestJob)
 	v1.POST("/talents/:slug/conversations", customer, h.contact)
@@ -115,6 +116,11 @@ func (h *talentHandler) list(c *gin.Context) {
 	}
 	out, err := h.talent.Directory(c, models.TalentFilter{Category: c.Query("category"), City: c.Query("city"),
 		MinPrice: number("min_price"), MaxPrice: number("max_price"), Page: int(min(number("page"), 1000))})
+	replyTalent(c, http.StatusOK, "OK", out, err)
+}
+
+func (h *talentHandler) showcase(c *gin.Context) {
+	out, err := h.talent.Showcase(c)
 	replyTalent(c, http.StatusOK, "OK", out, err)
 }
 

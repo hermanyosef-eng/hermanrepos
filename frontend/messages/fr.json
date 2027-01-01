@@ -219,22 +219,7 @@
     "other": "Autre"
   },
   "search": {
-    "label": "Trouver un espace",
-    "heading": "Trouve ton ambiance. Réserve ton espace.",
-    "location": "Lieu / espace",
-    "locationPlaceholder": "Ville, quartier ou nom",
-    "date": "Date",
-    "duration": "Durée",
-    "capacity": "Capacité",
-    "range": "{range} pers.",
-    "submit": "Rechercher",
-    "results": "Résultats de recherche",
-    "loading": "Recherche d’espaces…",
-    "found": "{count, plural, one {# espace trouvé} other {# espaces trouvés}}",
-    "none": "Aucun espace ne correspond",
-    "noneHint": "Essaie une autre catégorie, durée ou date.",
-    "failed": "La recherche a échoué",
-    "clear": "Effacer la recherche"
+    "heading": "Trouve ton ambiance. Réserve ton espace."
   },
   "region": {
     "label": "Votre région :",
@@ -249,7 +234,20 @@
     "ownerTitle": "Tes espaces",
     "ownerBody": "Gère tes espaces, les réservations reçues et tes revenus.",
     "ownerCta": "Ouvrir le tableau de bord",
-    "topRated": "Les mieux notés"
+    "topRated": "Les mieux notés",
+    "explore": "Explorer tous les espaces",
+    "booked": "Les plus réservés",
+    "visited": "Les plus consultés",
+    "talents": "Portfolios de talents",
+    "allTalents": "Tous les talents",
+    "events": "Événements à venir",
+    "allEvents": "Tous les événements",
+    "talentTitle": "Du talent ? Montrez-le ici.",
+    "talentBody": "Créez un profil, ajoutez votre portfolio et recevez des demandes.",
+    "talentCta": "Devenir talent",
+    "eventTitle": "Organisez, vendez vos billets.",
+    "eventBody": "Pour les propriétaires : proposez, vendez et scannez à l’entrée.",
+    "eventCta": "Proposer un événement"
   },
   "explore": {
     "title": "Trouver un espace",

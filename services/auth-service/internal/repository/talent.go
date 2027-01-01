@@ -420,3 +420,15 @@ func (r *Talent) DueReminders(ctx context.Context) ([]models.Reminder, error) {
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Reminder])
 }
+
+// Showcase: satu foto portofolio terbaru dari tiap talent yang tayang, poin tertinggi dulu.
+func (r *Talent) Showcase(ctx context.Context) ([]models.ShowcaseItem, error) {
+	rows, err := r.pool.Query(ctx, `SELECT p.slug, p.name, f.media_url, f.caption
+		FROM talent_profiles p JOIN users u ON u.id = p.user_id AND u.is_active JOIN talent_scores s ON s.profile_id = p.id
+		JOIN LATERAL (SELECT media_url, caption FROM talent_portfolio WHERE profile_id = p.id AND media_type = 'IMAGE' ORDER BY created_at DESC, id LIMIT 1) f ON true
+		WHERE p.status = 'PUBLISHED' ORDER BY s.points DESC, p.created_at DESC, p.id LIMIT 8`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.ShowcaseItem])
+}

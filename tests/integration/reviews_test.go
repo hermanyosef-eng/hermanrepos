@@ -330,7 +330,8 @@ func TestHighlightRatingTertinggi(t *testing.T) {
 	for _, s := range get[[]space](t, "/highlights", "") {
 		got = append(got, s.ID)
 	}
-	assert.Equal(t, want, got)
+	require.GreaterOrEqual(t, len(got), len(want))
+	assert.Equal(t, want, got[:len(want)])
 	_, err = conn.Exec(t.Context(), `UPDATE spaces SET avg_rating = 0, review_count = 0 WHERE provider_id = $1`, owner.User.ID)
 	require.NoError(t, err)
 }

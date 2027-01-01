@@ -72,12 +72,12 @@ export default async function TalentDirectoryPage({ searchParams }: { searchPara
           <p role="status">{t(list ? "none" : "unavailable")}</p>
         </section>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {talents.map((card) => (
             <li key={card.slug}>
-              <Link href={`/talent/${card.slug}`} className="glass-panel flex h-full gap-4 p-4 transition-transform duration-300 hover:-translate-y-0.5">
-                <img src={card.photo_url} alt="" loading="lazy" className="size-24 shrink-0 rounded-2xl object-cover sm:size-28" />
-                <span className="grid min-w-0 content-start gap-1">
+              <Link href={`/talent/${card.slug}`} className="glass-panel group flex h-full flex-col overflow-hidden rounded-[24px] transition-transform duration-300 hover:-translate-y-0.5">
+                <img src={card.photo_url} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover" />
+                <span className="grid min-w-0 content-start gap-1 p-3 sm:p-4">
                   <span className="flex min-w-0 items-center gap-1">
                     <span dir="auto" className="truncate text-lg font-bold">{card.name}</span>
                     {card.verified && <TalentBadge />}

@@ -107,6 +107,7 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	}
 	internal := r.Group("/internal", middleware.Internal(cfg.JWTSecret))
 	internal.POST("/available-spaces", h.availableSpaces)
+	internal.GET("/popular-spaces", h.popularSpaces)
 	internal.GET("/bookings/:id", validID, h.bookingRef)
 	internal.PUT("/users/:id/status", validID, h.userStatus)
 	internal.GET("/users/:id/obligations", validID, h.obligations)
@@ -340,4 +341,13 @@ func (h *Handler) webhook(c *gin.Context) {
 	default:
 		response.Internal(c, err)
 	}
+}
+
+func (h *Handler) popularSpaces(c *gin.Context) {
+	ids, err := h.svc.PopularSpaces(c)
+	if err != nil {
+		response.Internal(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", ids)
 }
