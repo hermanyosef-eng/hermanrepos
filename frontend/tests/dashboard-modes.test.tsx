@@ -30,7 +30,7 @@ test.each([
   ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Space Owner", "Space Owner", null, ["/owner/spaces", "/explore"], "/owner/spaces"],
   // Badge mengikuti mode yang dibuka, bukan role akunnya.
   ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", null, ["/admin", "/owner/spaces", "/explore"], "/owner/spaces"],
-] as const)("top bar %s: bahasa, tema, dan menu akun", async (mode, ui, path, user, sidebarBadge, badge, exit, modes, current) => {
+] as const)("top bar %s: bahasa dan menu akun", async (mode, ui, path, user, sidebarBadge, badge, exit, modes, current) => {
   const label = mode === "owner" ? "Profil toko" : "Ringkasan";
   goTo(path);
   login(user);
@@ -45,7 +45,6 @@ test.each([
 
   const bar = within(screen.getByRole("banner"));
   expect(bar.getByRole("heading", { level: 1, name: label })).toBeInTheDocument();
-  expect(bar.getByRole("button", { name: "Ganti mode terang atau gelap" })).toBeInTheDocument();
   fireEvent.click(bar.getByRole("button", { name: "Bahasa, Bahasa Indonesia" }));
   expect(within(bar.getByRole("group", { name: "Bahasa" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Bahasa Indonesia", "English"]);
 
@@ -74,7 +73,7 @@ test("keluar dari menu akun admin menuju / tanpa lewat login admin", async () =>
   window.dispatchEvent(new Event("pageshow"));
 });
 
-test("di ponsel bahasa dan tema ada di drawer", async () => {
+test("di ponsel bahasa ada di drawer", async () => {
   goTo("/owner/profile");
   login({ is_spaceowner: true });
   stubApi(SHELL_API);
@@ -82,7 +81,6 @@ test("di ponsel bahasa dan tema ada di drawer", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Buka menu" }));
   const drawer = within(screen.getByRole("dialog"));
   expect(drawer.getByRole("button", { name: /^Bahasa,/ })).toBeInTheDocument();
-  expect(drawer.getByRole("button", { name: "Ganti mode terang atau gelap" })).toBeInTheDocument();
 });
 
 const base: Profile = {

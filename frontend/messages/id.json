@@ -134,7 +134,6 @@
   "nav": {
     "home": "LockinSpace, ke halaman utama",
     "main": "Utama",
-    "theme": "Ganti mode terang atau gelap",
     "language": "Bahasa",
     "languageCurrent": "Bahasa, {name}",
     "accountMenu": "Menu akun {name}",

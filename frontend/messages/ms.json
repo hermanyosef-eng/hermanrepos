@@ -134,7 +134,6 @@
   "nav": {
     "home": "LockinSpace, pergi ke halaman utama",
     "main": "Utama",
-    "theme": "Tukar antara mod cerah dan gelap",
     "language": "Bahasa",
     "languageCurrent": "Bahasa, {name}",
     "accountMenu": "Menu akaun {name}",

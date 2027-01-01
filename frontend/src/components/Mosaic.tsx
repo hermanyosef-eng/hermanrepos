@@ -99,8 +99,11 @@ export function Mosaic({ spaces, talents, events }: Props) {
     }, SLIDE_MS);
     return () => window.clearInterval(timer);
   }, [total, offset]);
-  const pause = (value: boolean) => () => {
-    paused.current = value;
+  const hold = () => {
+    paused.current = true;
+  };
+  const release = () => {
+    paused.current = false;
   };
 
   if (total === 0) return null;
@@ -132,12 +135,12 @@ export function Mosaic({ spaces, talents, events }: Props) {
           )}
       </div>
       <div
-        onPointerEnter={pause(true)}
-        onPointerLeave={pause(false)}
-        onTouchStart={pause(true)}
-        onTouchEnd={pause(false)}
-        onFocus={pause(true)}
-        onBlur={pause(false)}
+        onPointerEnter={hold}
+        onPointerLeave={release}
+        onTouchStart={hold}
+        onTouchEnd={release}
+        onFocus={hold}
+        onBlur={release}
         className="grid grid-flow-dense auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4 md:gap-4">
         {shown.map((tile, i) => (
           <LiveTile key={tile.href} tile={tile} live={live.includes(i) ? live.indexOf(i) : undefined} className={classes[i]} />

@@ -11,7 +11,6 @@ import { ProfileDropdown } from "./ProfileDropdown";
 import { Sidebar, type SidebarProps } from "./Sidebar";
 import { SidebarDrawer } from "./SidebarDrawer";
 import { TabBar } from "./TabBar";
-import { ThemeToggle } from "./ThemeToggle";
 
 interface Props {
   /** Menentukan warna aksi seluruh area; nilainya di globals.css. */
@@ -60,7 +59,6 @@ export function DashboardShell({ mode, title, back, sidebar, children }: Props) 
           {/* Di ponsel tidak muat; keduanya pindah ke drawer. */}
           <div className="flex items-center gap-1 max-sm:hidden">
             <LanguageSwitcher />
-            <ThemeToggle />
           </div>
           <ProfileDropdown />
         </header>

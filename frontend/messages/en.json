@@ -134,7 +134,6 @@
   "nav": {
     "home": "LockinSpace, go to the homepage",
     "main": "Main",
-    "theme": "Switch between light and dark mode",
     "language": "Language",
     "languageCurrent": "Language, {name}",
     "accountMenu": "Account menu for {name}",

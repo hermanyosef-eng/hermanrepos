@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useLogout } from "@/lib/logout";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LogoLockinSpace } from "./LogoLockinSpace";
-import { ThemeToggle } from "./ThemeToggle";
 
 export interface SidebarItem {
   href: string;
@@ -76,7 +75,6 @@ export function Sidebar({ label, home, badge, items, more, back, onNavigate }: S
         {onNavigate && (
           <div className="mt-2 flex items-center gap-2 px-2 sm:hidden">
             <LanguageSwitcher up />
-            <ThemeToggle />
           </div>
         )}
       </div>
