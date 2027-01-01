@@ -10,6 +10,13 @@ type ErrorKey = keyof typeof en.errors;
  * tests/i18n.test.tsx mencocokkannya dengan teks di services/, jadi kalimat yang berubah di Go ketahuan di sana.
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
+  communityName: "Nama komunitas 3 sampai 80 karakter, tanpa link",
+  communityDescription: "Deskripsi komunitas 20 sampai 2000 karakter",
+  communityCity: "Kota komunitas wajib diisi",
+  communityCategory: "Kategori komunitas tidak dikenal",
+  communityPlatform: "Platform grup tidak dikenal",
+  communityLink: "Link grup harus https dan sesuai platformnya",
+  communityReason: "Alasan penolakan 3 sampai 500 karakter",
   orderClosed: "Pesanan hanya bisa dibuat untuk booking lunas, paling lambat 30 menit sebelum sesi berakhir",
   chargeMethod: "Booking yang dibayar dengan kartu hanya bisa ditambah dengan kartu, dan sebaliknya",
   addonName: "Nama item harus 2 sampai 120 karakter",
