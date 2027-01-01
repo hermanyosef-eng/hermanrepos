@@ -1,7 +1,7 @@
 import { ApiError } from "./api";
 import { zoneLabel } from "./hours";
 import type { Currency } from "./money";
-import type { TicketType } from "./types";
+import type { EventSession, TicketType } from "./types";
 import { visitorApi } from "./visitor";
 
 // Khusus server. Event disimpan di booking-service: dibuat space owner (disetujui admin) atau admin.
@@ -26,6 +26,7 @@ export interface LockinEvent {
   sales_start: string;
   sales_end: string;
   tickets: TicketType[];
+  sessions?: EventSession[];
 }
 
 export interface EventList {

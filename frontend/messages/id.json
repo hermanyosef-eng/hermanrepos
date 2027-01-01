@@ -1237,7 +1237,8 @@
     "EXPERIENCE_CLOSED": "Tidak bisa diubah pada status ini.",
     "OWN_EXPERIENCE": "Kamu tidak bisa membooking experience sendiri.",
     "KYC_DUPLICATE": "Nomor identitas ini sudah dipakai akun lain",
-    "KYC_FILE_DELETED": "Foto sudah dihapus setelah disetujui"
+    "KYC_FILE_DELETED": "Foto sudah dihapus setelah disetujui",
+    "SESSION_REQUIRED": "Pilih sesi dulu"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1460,7 +1461,8 @@
     "xpPhoto": "Foto experience harus hasil upload",
     "xpCommunity": "Pilih komunitas yang sudah disetujui dan kamu ikuti",
     "xpCover": "Unggah foto sampul sebelum diajukan",
-    "xpReason": "Alasan 3 sampai 500 karakter"
+    "xpReason": "Alasan 3 sampai 500 karakter",
+    "sessionData": "Data sesi tidak valid"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2984,7 +2986,17 @@
     "cancel": "Batalkan event (penyelenggara gagal)",
     "cancelNote": "Semua tiket dikembalikan penuh ke saldo pembeli. Tidak bisa diurungkan.",
     "cancelReason": "Alasan pembatalan",
-    "cancelConfirm": "Batalkan dan refund semua"
+    "cancelConfirm": "Batalkan dan refund semua",
+    "sessions": "Sesi",
+    "sessionHint": "Opsional. Bagi event menjadi beberapa sesi dengan kuota peserta masing-masing. Tidak bisa diubah sesudah dibuat.",
+    "sessionNo": "Sesi {n}",
+    "sessionName": "Nama sesi",
+    "sessionDay": "Tanggal",
+    "sessionStart": "Jam mulai",
+    "sessionEnd": "Jam selesai",
+    "capacity": "Kuota peserta",
+    "addSession": "Tambah sesi",
+    "removeSession": "Hapus sesi {n}"
   },
   "admissions": {
     "title": "Tiket",
@@ -3007,7 +3019,11 @@
     "ticketNo": "Tiket {n} dari {total}",
     "status-PENDING": "Menunggu pembayaran",
     "status-REFUNDED": "Dibatalkan, uang kembali ke saldo",
-    "cancelled": "Event dibatalkan"
+    "cancelled": "Event dibatalkan",
+    "sessions": "Jadwal sesi",
+    "session": "Sesi",
+    "seats": "Sisa {count} kursi",
+    "full": "Penuh"
   },
   "ticketScan": {
     "open": "Scan tiket event",

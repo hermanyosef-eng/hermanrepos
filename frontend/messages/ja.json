@@ -1155,7 +1155,8 @@
     "EXPERIENCE_CLOSED": "現在の状態では変更できません。",
     "OWN_EXPERIENCE": "自分の体験は予約できません。",
     "KYC_DUPLICATE": "この番号は別のアカウントで使われています",
-    "KYC_FILE_DELETED": "写真は承認後に削除されました"
+    "KYC_FILE_DELETED": "写真は承認後に削除されました",
+    "SESSION_REQUIRED": "先にセッションを選んでください"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1376,7 +1377,8 @@
     "xpPhoto": "写真はアップロードしてください",
     "xpCommunity": "参加中の承認済みコミュニティを選んでください",
     "xpCover": "申請前にカバー写真を追加してください",
-    "xpReason": "理由は3〜500文字"
+    "xpReason": "理由は3〜500文字",
+    "sessionData": "セッションの内容が正しくありません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2829,7 +2831,17 @@
     "cancel": "中止（主催者が開催不能）",
     "cancelNote": "全チケットを購入者の残高へ全額返金します。元に戻せません。",
     "cancelReason": "中止理由",
-    "cancelConfirm": "中止して全額返金"
+    "cancelConfirm": "中止して全額返金",
+    "sessions": "セッション",
+    "sessionHint": "任意。イベントをセッションに分け、それぞれ定員を設定できます。作成後は変更できません。",
+    "sessionNo": "セッション{n}",
+    "sessionName": "セッション名",
+    "sessionDay": "日付",
+    "sessionStart": "開始",
+    "sessionEnd": "終了",
+    "capacity": "定員",
+    "addSession": "セッションを追加",
+    "removeSession": "セッション{n}を削除"
   },
   "admissions": {
     "title": "チケット",
@@ -2852,7 +2864,11 @@
     "ticketNo": "{total}枚中{n}枚目",
     "status-PENDING": "支払い待ち",
     "status-REFUNDED": "中止、残高へ返金",
-    "cancelled": "イベントは中止されました"
+    "cancelled": "イベントは中止されました",
+    "sessions": "セッション一覧",
+    "session": "セッション",
+    "seats": "残り{count}席",
+    "full": "満席"
   },
   "ticketScan": {
     "open": "チケットを読み取る",

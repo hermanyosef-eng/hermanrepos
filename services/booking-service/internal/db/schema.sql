@@ -775,6 +775,23 @@ ALTER TABLE tickets DROP COLUMN IF EXISTS checked_in_at;
 ALTER TABLE events DROP CONSTRAINT IF EXISTS events_status_check;
 ALTER TABLE events ADD CONSTRAINT events_status_check CHECK (status IN ('PENDING', 'PUBLISHED', 'REJECTED', 'CANCELLED'));
 
+-- Sesi event: satu event bisa dibagi beberapa sesi, masing-masing dengan kuota peserta yang berlaku untuk semua jenis tiket.
+-- Seperti harga dan kuota tiket, sesi tidak diubah sesudah dibuat. Jamnya jam setempat acara.
+CREATE TABLE IF NOT EXISTS event_sessions (
+    id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_id   uuid        NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+    position   int         NOT NULL,
+    name       varchar(60) NOT NULL,
+    day        date        NOT NULL,
+    start_time time        NOT NULL,
+    end_time   time        NOT NULL,
+    capacity   int         NOT NULL CHECK (capacity > 0),
+    sold       int         NOT NULL DEFAULT 0 CHECK (sold >= 0 AND sold <= capacity),
+    CHECK (end_time > start_time)
+);
+CREATE INDEX IF NOT EXISTS event_sessions_event_idx ON event_sessions (event_id, position);
+ALTER TABLE ticket_orders ADD COLUMN IF NOT EXISTS session_id uuid REFERENCES event_sessions (id);
+
 -- Experience / tour guide: kegiatan berulang yang dipandu host, dibooking per tanggal dan jam. Terpisah dari event bertiket.
 -- host_id dan community_id milik auth_db, meeting_space_id milik space_db, jadi tanpa foreign key.
 CREATE TABLE IF NOT EXISTS experiences (

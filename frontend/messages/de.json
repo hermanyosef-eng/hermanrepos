@@ -1155,7 +1155,8 @@
     "EXPERIENCE_CLOSED": "In diesem Status nicht änderbar.",
     "OWN_EXPERIENCE": "Eigene Erlebnisse kannst du nicht buchen.",
     "KYC_DUPLICATE": "Diese Ausweisnummer wird schon von einem anderen Konto verwendet",
-    "KYC_FILE_DELETED": "Das Foto wurde nach der Freigabe gelöscht"
+    "KYC_FILE_DELETED": "Das Foto wurde nach der Freigabe gelöscht",
+    "SESSION_REQUIRED": "Wähle zuerst eine Session"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1376,7 +1377,8 @@
     "xpPhoto": "Fotos müssen hochgeladen sein",
     "xpCommunity": "Wähle eine freigegebene Community, der du angehörst",
     "xpCover": "Lade vor dem Einreichen ein Titelbild hoch",
-    "xpReason": "Grund 3 bis 500 Zeichen"
+    "xpReason": "Grund 3 bis 500 Zeichen",
+    "sessionData": "Die Angaben zur Session sind ungültig"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2829,7 +2831,17 @@
     "cancel": "Event absagen (Veranstalter ausgefallen)",
     "cancelNote": "Alle Tickets werden voll ins Guthaben erstattet. Nicht umkehrbar.",
     "cancelReason": "Absagegrund",
-    "cancelConfirm": "Absagen und alles erstatten"
+    "cancelConfirm": "Absagen und alles erstatten",
+    "sessions": "Sessions",
+    "sessionHint": "Optional. Teile das Event in Sessions mit jeweils eigener Teilnehmerzahl. Nach dem Erstellen nicht mehr änderbar.",
+    "sessionNo": "Session {n}",
+    "sessionName": "Name der Session",
+    "sessionDay": "Datum",
+    "sessionStart": "Beginn",
+    "sessionEnd": "Ende",
+    "capacity": "Max. Teilnehmer",
+    "addSession": "Session hinzufügen",
+    "removeSession": "Session {n} entfernen"
   },
   "admissions": {
     "title": "Tickets",
@@ -2852,7 +2864,11 @@
     "ticketNo": "Ticket {n} von {total}",
     "status-PENDING": "Zahlung ausstehend",
     "status-REFUNDED": "Storniert, ins Guthaben erstattet",
-    "cancelled": "Event abgesagt"
+    "cancelled": "Event abgesagt",
+    "sessions": "Sessions",
+    "session": "Session",
+    "seats": "{count, plural, one {# Platz frei} other {# Plätze frei}}",
+    "full": "Ausgebucht"
   },
   "ticketScan": {
     "open": "Tickets scannen",

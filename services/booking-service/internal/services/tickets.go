@@ -20,7 +20,7 @@ func (s *Bookings) TicketPrice(ctx context.Context, typeID string) (int64, error
 
 // BuyTickets mengambil kuota lalu memotong saldo atau membuat tagihan. Yang gratis langsung terbit. Tanpa biaya admin, dan
 // tanpa kartu supaya tidak ada biaya kartu di atas harga tiket.
-func (s *Bookings) BuyTickets(ctx context.Context, buyerID, typeID string, quantity int, method, key string) (models.TicketOrder, error) {
+func (s *Bookings) BuyTickets(ctx context.Context, buyerID, typeID, sessionID string, quantity int, method, key string) (models.TicketOrder, error) {
 	var none models.TicketOrder
 	if quantity < 1 || quantity > models.TicketLimit {
 		return none, RuleError{"Jumlah tiket tidak valid"}
@@ -40,7 +40,9 @@ func (s *Bookings) BuyTickets(ctx context.Context, buyerID, typeID string, quant
 			return none, err
 		}
 	}
-	o, err := s.repo.AddTicketOrder(ctx, models.NewTicketOrder(sale, buyerID, quantity, method), key)
+	order := models.NewTicketOrder(sale, buyerID, quantity, method)
+	order.SessionID = sessionID
+	o, err := s.repo.AddTicketOrder(ctx, order, key)
 	if errors.Is(err, repository.ErrRepeated) {
 		return o, nil
 	}

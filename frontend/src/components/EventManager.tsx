@@ -32,6 +32,15 @@ interface TicketDraft {
   day: string;
 }
 
+interface SessionDraft {
+  key: number;
+  name: string;
+  day: string;
+  start: string;
+  end: string;
+  capacity: string;
+}
+
 /** Tanggal-tanggal acara kalau lebih dari sehari. */
 function dayList(start: string, end: string): string[] {
   const out: string[] = [];
@@ -129,6 +138,11 @@ export function EventManager({ admin }: { admin: boolean }) {
               {e.tickets?.map((x) => (
                 <span key={x.id} className="block text-sm">
                   {t("sold", { name: x.name, sold: x.sold, quota: x.quota })}
+                </span>
+              ))}
+              {e.sessions?.map((x) => (
+                <span key={x.id} className="block text-sm">
+                  {t("sold", { name: `${x.name} (${dayLabel(x.day, locale)}, ${x.start}–${x.end})`, sold: x.sold, quota: x.capacity })}
                 </span>
               ))}
               {!admin && !!e.tickets?.length && e.status === "PUBLISHED" && <span className="block text-sm">{t("payoutNote")}</span>}
@@ -241,9 +255,14 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
   const [rooms, setRooms] = useState<Room[]>([]);
   const [dates, setDates] = useState({ start: "", end: "" });
   const [tickets, setTickets] = useState<TicketDraft[]>([]);
+  const [sessions, setSessions] = useState<SessionDraft[]>([]);
   const locale = useLocale();
   const days = dayList(dates.start, dates.end);
   const edit = (key: number, patch: Partial<TicketDraft>) => setTickets((list) => list.map((x) => (x.key === key ? { ...x, ...patch } : x)));
+
+  // Acara sehari: dayList hanya berisi satu tanggal, dipakai langsung sebagai pilihan.
+  const sessionDays = days.length > 0 ? days : dates.start ? [dates.start.slice(0, 10)] : [];
+  const editSession = (key: number, patch: Partial<SessionDraft>) => setSessions((list) => list.map((x) => (x.key === key ? { ...x, ...patch } : x)));
 
   // Hanya space owner yang bisa mengunci ruangannya sendiri.
   useEffect(() => {
@@ -268,6 +287,10 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
       ...fields,
       image,
       tickets: tickets.map((x) => ({ name: x.name, price: Number(x.price), quota: Number(x.quota), day: days.includes(x.day) ? x.day : "" })),
+      sessions:
+        tickets.length > 0
+          ? sessions.map((x) => ({ name: x.name, day: sessionDays.includes(x.day) ? x.day : (sessionDays[0] ?? ""), start: x.start, end: x.end, capacity: Number(x.capacity) }))
+          : [],
     };
     if (await onSubmit(body, documents)) {
       setDocuments([]);
@@ -276,6 +299,7 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
       setSpaceId("");
       setDates({ start: "", end: "" });
       setTickets([]);
+      setSessions([]);
     }
   }
 
@@ -380,6 +404,55 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
             </button>
           )}
         </fieldset>
+        {tickets.length > 0 && (
+          <fieldset className="grid gap-3 sm:col-span-2">
+            <legend className="field-label mb-1.5">{t("sessions")}</legend>
+            <p className="field-hint">{t("sessionHint")}</p>
+            {sessions.map((x, i) => (
+              <div key={x.key} role="group" aria-label={t("sessionNo", { n: i + 1 })} className="grid gap-2 sm:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_auto] sm:items-end">
+                <label className="field">
+                  {t("sessionName")}
+                  <input value={x.name} onChange={(e) => editSession(x.key, { name: e.target.value })} maxLength={60} placeholder={t("sessionNo", { n: i + 1 })} dir="auto" className="glass-input min-w-0" />
+                </label>
+                <label className="field">
+                  {t("sessionDay")}
+                  <select value={sessionDays.includes(x.day) ? x.day : (sessionDays[0] ?? "")} onChange={(e) => editSession(x.key, { day: e.target.value })} required className="glass-input min-w-0">
+                    {sessionDays.map((day) => (
+                      <option key={day} value={day}>
+                        {dayLabel(day, locale)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  {t("sessionStart")}
+                  <input type="time" value={x.start} onChange={(e) => editSession(x.key, { start: e.target.value })} required className="glass-input min-w-0" />
+                </label>
+                <label className="field">
+                  {t("sessionEnd")}
+                  <input type="time" value={x.end} onChange={(e) => editSession(x.key, { end: e.target.value })} required className="glass-input min-w-0" />
+                </label>
+                <label className="field">
+                  {t("capacity")}
+                  <input type="number" min={1} max={100000} value={x.capacity} onChange={(e) => editSession(x.key, { capacity: e.target.value })} required className="glass-input min-w-0" />
+                </label>
+                <button type="button" className="btn-quiet min-h-11 px-5" aria-label={t("removeSession", { n: i + 1 })} onClick={() => setSessions((list) => list.filter((y) => y.key !== x.key))}>
+                  {t("delete")}
+                </button>
+              </div>
+            ))}
+            {sessions.length < 50 && (
+              <button
+                type="button"
+                className="btn-quiet min-h-11 px-5 justify-self-start"
+                // Sesi berikutnya menyalin tanggal dan kuota sesi sebelumnya.
+                onClick={() => setSessions((list) => [...list, { key: Date.now(), name: "", day: list.at(-1)?.day ?? "", start: "", end: "", capacity: list.at(-1)?.capacity ?? "" }])}
+              >
+                {t("addSession")}
+              </button>
+            )}
+          </fieldset>
+        )}
         {tickets.length > 0 && (
           <>
             <label className="field">

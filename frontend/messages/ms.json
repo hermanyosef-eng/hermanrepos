@@ -1237,7 +1237,8 @@
     "EXPERIENCE_CLOSED": "Tidak boleh diubah pada status ini.",
     "OWN_EXPERIENCE": "Anda tidak boleh menempah pengalaman sendiri.",
     "KYC_DUPLICATE": "Nombor pengenalan ini sudah digunakan oleh akaun lain",
-    "KYC_FILE_DELETED": "Foto sudah dipadam selepas diluluskan"
+    "KYC_FILE_DELETED": "Foto sudah dipadam selepas diluluskan",
+    "SESSION_REQUIRED": "Pilih sesi dahulu"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1460,7 +1461,8 @@
     "xpPhoto": "Foto mesti dimuat naik di sini",
     "xpCommunity": "Pilih komuniti diluluskan yang anda sertai",
     "xpCover": "Muat naik foto muka depan dahulu",
-    "xpReason": "Sebab 3 hingga 500 aksara"
+    "xpReason": "Sebab 3 hingga 500 aksara",
+    "sessionData": "Maklumat sesi tidak sah"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -2984,7 +2986,17 @@
     "cancel": "Batalkan acara (penganjur gagal)",
     "cancelNote": "Semua tiket dipulangkan penuh ke baki pembeli. Tidak boleh dibuat asal.",
     "cancelReason": "Sebab pembatalan",
-    "cancelConfirm": "Batalkan dan pulangkan semua"
+    "cancelConfirm": "Batalkan dan pulangkan semua",
+    "sessions": "Sesi",
+    "sessionHint": "Pilihan. Bahagikan acara kepada beberapa sesi dengan had peserta masing-masing. Tidak boleh diubah selepas dibuat.",
+    "sessionNo": "Sesi {n}",
+    "sessionName": "Nama sesi",
+    "sessionDay": "Tarikh",
+    "sessionStart": "Masa mula",
+    "sessionEnd": "Masa tamat",
+    "capacity": "Had peserta",
+    "addSession": "Tambah sesi",
+    "removeSession": "Buang sesi {n}"
   },
   "admissions": {
     "title": "Tiket",
@@ -3007,7 +3019,11 @@
     "ticketNo": "Tiket {n} daripada {total}",
     "status-PENDING": "Menunggu bayaran",
     "status-REFUNDED": "Dibatalkan, wang dipulangkan ke baki",
-    "cancelled": "Acara dibatalkan"
+    "cancelled": "Acara dibatalkan",
+    "sessions": "Jadual sesi",
+    "session": "Sesi",
+    "seats": "Baki {count} tempat",
+    "full": "Penuh"
   },
   "ticketScan": {
     "open": "Imbas tiket acara",

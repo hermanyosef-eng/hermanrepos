@@ -22,6 +22,8 @@ func failTicket(c *gin.Context, err error) bool {
 	switch {
 	case errors.Is(err, repository.ErrSoldOut):
 		response.Fail(c, http.StatusConflict, "SOLD_OUT", "Tiket habis atau sedang tidak dijual")
+	case errors.Is(err, repository.ErrSessionRequired):
+		response.Fail(c, http.StatusUnprocessableEntity, "SESSION_REQUIRED", "Pilih sesi dulu")
 	case errors.Is(err, repository.ErrTicketLimit):
 		response.Fail(c, http.StatusUnprocessableEntity, "TICKET_LIMIT", "Paling banyak 5 tiket per akun untuk satu event")
 	case errors.Is(err, repository.ErrNotFound):
@@ -45,6 +47,7 @@ func (h *Handler) buyTickets(pin gin.HandlerFunc) gin.HandlerFunc {
 		var in struct {
 			Quantity int    `json:"quantity"`
 			Method   string `json:"payment_method" binding:"max=16"`
+			Session  string `json:"session_id" binding:"omitempty,uuid"`
 		}
 		if err := c.ShouldBindJSON(&in); err != nil {
 			badJSON(c)
@@ -64,7 +67,7 @@ func (h *Handler) buyTickets(pin gin.HandlerFunc) gin.HandlerFunc {
 				return
 			}
 		}
-		out, err := h.svc.BuyTickets(c, middleware.UserID(c), c.Param("id"), in.Quantity, in.Method, key)
+		out, err := h.svc.BuyTickets(c, middleware.UserID(c), c.Param("id"), in.Session, in.Quantity, in.Method, key)
 		if !failTicket(c, err) {
 			response.OK(c, http.StatusCreated, "Tiket dipesan", out)
 		}

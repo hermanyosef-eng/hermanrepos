@@ -77,6 +77,13 @@ func (r *Bookings) CreateEvent(ctx context.Context, e models.Event) (out models.
 			}
 			out.Tickets = append(out.Tickets, t)
 		}
+		for i, s := range e.Sessions {
+			if err := tx.QueryRow(ctx, `INSERT INTO event_sessions (event_id, position, name, day, start_time, end_time, capacity)
+				VALUES ($1, $2, $3, $4::date, $5::time, $6::time, $7) RETURNING id::text`, out.ID, i, s.Name, s.Day, s.Start, s.End, s.Capacity).Scan(&s.ID); err != nil {
+				return err
+			}
+			out.Sessions = append(out.Sessions, s)
+		}
 		if out.Status == models.EventPublished {
 			return r.lockEventRoom(ctx, tx, out)
 		}
