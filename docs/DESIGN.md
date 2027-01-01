@@ -101,9 +101,11 @@ Berikan identitas warna tegas pada masing-masing kategori agar halaman **Home / 
    * Baris *pill* kategori horizontal (hanya di Explore)—*pill* aktif menampilkan warna kategorinya atau `Brand Primary`.
 
 3. **Metro Bento Grid (Landing Page):**
-   * Urutan: banner, judul tanpa tombol (Explore ada di navbar), satu mozaik "Live Tile", lalu bagian Ecosystem. Semua dalam satu wadah `max-w-7xl`.
+   * Urutan: judul satu baris (tanpa tombol), banner (4:1 di layar lebar), satu mozaik "Live Tile", lalu bagian Ecosystem. Semua dalam satu wadah `max-w-7xl`.
    * Mozaik mencampur space (sematan admin, terlaris, paling dilihat, rating tertinggi), talent, dan event; tiap tile berlabel jenisnya. 2 kolom di ponsel, 4 di layar lebar, barisnya selalu penuh; lebih dari sepuluh bergeser sendiri tiap ±9 detik (berhenti saat disorot/disentuh) atau dengan panah. Tanpa link "lihat semua"; navigasi ada di navbar.
    * Foto tile berganti pelan (crossfade tiap ±4–6 detik, tidak serentak) dengan zoom Ken Burns; berhenti saat disentuh, disorot, atau difokus, dan diam bila `prefers-reduced-motion`.
+   * Paling banyak tiga tile yang bergerak sekaligus. Event tanpa foto memakai poster tanggal besar.
+   * Explore: pencarian dan pill kategori selalu terlihat; durasi, kapasitas, dan harga ada di balik tombol Filter (berangka jumlah filter aktif).
    * Di atas foto hanya scrim tipis di bawah berisi nama, keterangan (teks biasa), dan harga, serta chip gelap untuk jenis dan rating.
    * Ecosystem: tiga kartu setara berlatar putih, border `zinc-200`, `rounded-2xl`, terangkat dan berborder brand saat hover; tanpa latar warna pekat.
    * Kartu talent berfoto potret, 2 kolom di ponsel sampai 5 kolom di layar lebar; kartu space di Explore sampai 4 kolom.

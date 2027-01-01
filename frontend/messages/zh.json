@@ -256,7 +256,8 @@
     "maxPrice": "最高价（{currency}/小时）",
     "priceOrder": "最高价低于最低价。",
     "showing": "{count, plural, other {显示 # 个空间}}",
-    "reset": "重置筛选"
+    "reset": "重置筛选",
+    "filters": "筛选"
   },
   "notFound": {
     "title": "页面不存在",

@@ -15,6 +15,8 @@ export interface Tile {
   subtitle: string;
   price?: string;
   rating?: { value: number; count: number };
+  /** Poster untuk tile tanpa foto (event). */
+  date?: { day: string; month: string };
   /** Label "tutup" untuk space. */
   notice?: string;
 }
@@ -28,9 +30,9 @@ function useRotation(count: number, order: number) {
     let timer = 0;
     const tick = () => {
       if (!paused.current && !document.hidden) setIndex((i) => (i + 1) % count);
-      timer = window.setTimeout(tick, 4000 + (order % 3) * 900);
+      timer = window.setTimeout(tick, 5000 + order * 900);
     };
-    timer = window.setTimeout(tick, 4000 + (order % 5) * 700);
+    timer = window.setTimeout(tick, 4000 + order * 1300);
     return () => window.clearTimeout(timer);
   }, [count, order]);
   return { index, paused };
@@ -38,10 +40,11 @@ function useRotation(count: number, order: number) {
 
 const CHIP = "rounded-full bg-black/40 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md";
 
-/** Tile bergaya Live Tile: fotonya berganti dan membesar pelan, berhenti saat disentuh atau disorot. */
-export function LiveTile({ tile, order, className = "" }: { tile: Tile; order: number; className?: string }) {
+/** Tile mozaik. Hanya yang "live" yang fotonya berganti dan membesar pelan; berhenti saat disentuh atau disorot. */
+export function LiveTile({ tile, live, className = "" }: { tile: Tile; /** Urutan di antara tile yang bergerak; undefined berarti diam. */ live?: number; className?: string }) {
   const t = useTranslations("reviews");
-  const { index, paused } = useRotation(tile.images.length, order);
+  const moving = live !== undefined;
+  const { index, paused } = useRotation(moving ? tile.images.length : 1, live ?? 0);
   // Foto berikutnya baru diunduh menjelang gilirannya.
   const [reached, setReached] = useState(1);
   if (index + 1 > reached) setReached(index + 1);
@@ -61,7 +64,18 @@ export function LiveTile({ tile, order, className = "" }: { tile: Tile; order: n
       className={`group @container relative block motion-safe:animate-[tilein_0.7s_ease-out] overflow-hidden rounded-2xl bg-zinc-800 ring-brand transition duration-300 hover:z-10 hover:scale-[1.01] hover:shadow-[0_12px_32px_rgb(0_0_0/0.18)] hover:ring-2 motion-reduce:transform-none ${className}`}
     >
       <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none">
-        {tile.images.length === 0 && <CalendarDays className="absolute start-1/2 top-1/3 size-10 -translate-x-1/2 text-white/70 rtl:translate-x-1/2" strokeWidth={1.5} aria-hidden />}
+        {tile.images.length === 0 && (
+          <span className="absolute inset-0 grid content-center justify-items-center bg-linear-to-br from-purple-700 to-zinc-900 pb-12 text-white">
+            {tile.date ? (
+              <>
+                <span className="text-6xl leading-none font-extrabold tracking-tight">{tile.date.day}</span>
+                <span className="text-lg font-semibold tracking-widest uppercase">{tile.date.month}</span>
+              </>
+            ) : (
+              <CalendarDays className="size-10" strokeWidth={1.5} aria-hidden />
+            )}
+          </span>
+        )}
         {tile.images.slice(0, reached + 1).map((src, i) => (
           // URL media berasal dari pengguna (domain bebas), jadi tidak lewat optimizer next/image.
           // eslint-disable-next-line @next/next/no-img-element
@@ -70,7 +84,7 @@ export function LiveTile({ tile, order, className = "" }: { tile: Tile; order: n
             src={src}
             alt=""
             loading="lazy"
-            className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${i === index ? "opacity-100 motion-safe:animate-[kenburns_9s_ease-in-out_infinite_alternate] group-hover:[animation-play-state:paused]" : "opacity-0"}`}
+            className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${i === index ? "opacity-100" : "opacity-0"} ${moving && i === index ? "motion-safe:animate-[kenburns_9s_ease-in-out_infinite_alternate] group-hover:[animation-play-state:paused]" : ""}`}
           />
         ))}
       </span>

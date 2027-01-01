@@ -18,6 +18,13 @@ interface Work {
   caption: string;
 }
 
+/** Tanggal besar untuk tile event tanpa foto. */
+function dateParts(start: string, locale: string) {
+  const at = new Date(`${start}:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(at);
+  return { day: part({ day: "numeric" }), month: part({ month: "short" }) };
+}
+
 export default async function LandingPage() {
   const [region, banners, tiles, highlights, popular, works, events, t, search, locale] = await Promise.all([
     getRegion(),
@@ -38,16 +45,17 @@ export default async function LandingPage() {
     if (!spaces.has(space.id)) spaces.set(space.id, { space });
   }
   const talents = (Array.isArray(works) ? works : []).map((w) => ({ href: `/talent/${w.slug}`, images: [w.media_url], title: w.name, subtitle: w.caption }));
-  const upcoming = (events?.events ?? []).map((e) => ({ href: `/events/${e.slug}`, images: e.image ? [e.image] : [], title: e.title, subtitle: [eventWhen(e, locale), e.city].filter(Boolean).join(" · ") }));
+  const upcoming = (events?.events ?? []).map((e) => ({ href: `/events/${e.slug}`, images: e.image ? [e.image] : [], title: e.title, subtitle: [eventWhen(e, locale), e.city].filter(Boolean).join(" · "), date: dateParts(e.start, locale) }));
   return (
     // Satu wadah untuk seluruh halaman, supaya tepi kiri dan kanan semua bagian sejajar.
     <div className="mx-auto w-full max-w-7xl xl:px-6">
-      <HomeBannerCarousel banners={banners} />
-      <header className="grid min-w-0 grid-cols-1 justify-items-center gap-3 pt-4 pb-6 text-center sm:pt-8">
-        <h1>{search("heading")}</h1>
+      {/* Satu baris ringkas, supaya mozaik sudah terlihat tanpa menggulir. */}
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-4">
+        <h1 className="text-2xl sm:text-3xl">{search("heading")}</h1>
         <RegionBadge region={region} />
-        {region?.supported === false && <RegionNotice region={region} className="mx-auto" />}
       </header>
+      {region?.supported === false && <RegionNotice region={region} className="mb-4" />}
+      <HomeBannerCarousel banners={banners} />
       <div className="grid grid-cols-1 gap-10">
         <Mosaic spaces={[...spaces.values()]} talents={talents} events={upcoming} />
         {tiles === null && (

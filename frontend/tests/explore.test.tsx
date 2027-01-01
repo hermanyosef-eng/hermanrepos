@@ -14,9 +14,13 @@ const region: Region = { country: "ID", supported: true, currency: "IDR" };
 type Request = ReturnType<typeof stubApi>;
 const queries = (request: Request) => request.mock.calls.map(([url]) => new URL(url).search);
 
+/** Durasi, kapasitas, dan harga ada di balik tombol Filter. */
+const openFilters = () => fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+
 function show(initial: Partial<Filters> = {}, spaces: unknown[] = [space]) {
   const request = stubApi({ "GET /spaces": spaces });
   render(<ExploreClient region={region} categories={categories} cities={cities} initial={{ ...EMPTY_FILTERS, ...initial }} />);
+  openFilters();
   return request;
 }
 
@@ -50,6 +54,7 @@ describe("lokasi", () => {
 test("pengunjung dari Australia melihat kota Australia dan harga dolar", async () => {
   const request = stubApi({ "GET /spaces": [{ ...space, country: "AU", currency: "AUD", price_per_hour: 90 }] });
   render(<ExploreClient region={{ country: "AU", supported: true, currency: "AUD" }} categories={categories} cities={[{ name: "Sydney", country: "AU" }]} initial={EMPTY_FILTERS} />);
+  openFilters();
   await settle();
   expect(screen.getByText("AU · Australia")).toBeInTheDocument();
   expect(screen.getByText(/A\$90/)).toBeInTheDocument();
@@ -222,6 +227,7 @@ test("durasi minimum dipilih lewat pill", async () => {
 test("label durasi dalam bahasa Inggris", async () => {
   stubApi({ "GET /spaces": [] });
   renderPlain(inLocale("en", <ExploreClient region={region} categories={categories} cities={cities} initial={EMPTY_FILTERS} />));
+  openFilters();
   await settle();
   expect(within(screen.getByRole("group", { name: "Minimum duration" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Any", "1h", "2h", "3h", "4h+", "8h+"]);
 });
@@ -370,4 +376,13 @@ test("Muat lagi menambah halaman berikutnya tanpa kembar, lalu hilang", async ()
   expect(request.mock.calls.at(-1)![0]).toMatch(/\/spaces\?q=studio&page=2$/);
   expect(screen.getByRole("status")).toHaveTextContent("Menampilkan 3 ruang");
   expect(screen.queryByRole("button", { name: "Muat lagi" })).not.toBeInTheDocument();
+});
+
+test("tombol Filter menunjukkan jumlah filter yang tersembunyi", async () => {
+  show({ min_capacity: 5, max_price: 100000 });
+  await settle();
+  const button = screen.getByRole("button", { name: /^Filter/ });
+  expect(button).toHaveTextContent("Filter2");
+  fireEvent.click(button);
+  expect(screen.queryByRole("slider", { name: "Kapasitas minimum" })).not.toBeInTheDocument();
 });

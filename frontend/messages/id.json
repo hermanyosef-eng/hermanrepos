@@ -266,7 +266,8 @@
     "showing": "{count, plural, other {Menampilkan # ruang}}",
     "showingOf": "Menampilkan {count} dari {total} ruang",
     "more": "Muat lagi",
-    "reset": "Reset Filter"
+    "reset": "Reset Filter",
+    "filters": "Filter"
   },
   "notFound": {
     "title": "Halaman ini tidak ada",

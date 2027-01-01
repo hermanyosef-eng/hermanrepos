@@ -256,7 +256,8 @@
     "maxPrice": "最高價（{currency}/小時）",
     "priceOrder": "最高價低於最低價。",
     "showing": "{count, plural, other {顯示 # 個空間}}",
-    "reset": "重置篩選"
+    "reset": "重置篩選",
+    "filters": "篩選"
   },
   "notFound": {
     "title": "頁面不存在",

@@ -266,7 +266,8 @@
     "showing": "{count, plural, one {Showing # space} other {Showing # spaces}}",
     "showingOf": "Showing {count} of {total} spaces",
     "more": "Load more",
-    "reset": "Reset filters"
+    "reset": "Reset filters",
+    "filters": "Filters"
   },
   "notFound": {
     "title": "This page doesn’t exist",
