@@ -101,7 +101,7 @@ Berikan identitas warna tegas pada masing-masing kategori agar halaman **Home / 
    * Baris *pill* kategori horizontal (hanya di Explore)—*pill* aktif menampilkan warna kategorinya atau `Brand Primary`.
 
 3. **Metro Bento Grid (Landing Page):**
-   * Urutan: banner, judul dengan satu tombol ke Explore, tile sematan admin, space terlaris / paling dilihat / rating tertinggi, bagian Ecosystem, karya talent, event terdekat.
+   * Urutan: banner, judul tanpa tombol (Explore ada di navbar), tile sematan admin, space terlaris / paling dilihat / rating tertinggi, bagian Ecosystem, karya talent, event terdekat.
    * Ecosystem: tiga kartu setara berlatar putih, border `zinc-200`, `rounded-2xl`, terangkat dan berborder brand saat hover; tanpa latar warna pekat.
    * Foto sorotan dibuat besar; di layar lebar kartu pertama tiap bagian memakai dua kolom.
    * Kartu talent berfoto potret, 2 kolom di ponsel sampai 5 kolom di layar lebar; kartu space di Explore sampai 4 kolom.
