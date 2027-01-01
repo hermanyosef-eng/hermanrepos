@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Ecosystem } from "@/components/Ecosystem";
 import { HomeBannerCarousel } from "@/components/HomeBannerCarousel";
@@ -32,13 +31,7 @@ export default async function LandingPage() {
       <header className="grid min-w-0 grid-cols-1 justify-items-center gap-3 pt-4 pb-6 text-center sm:pt-8">
         <h1>{search("heading")}</h1>
         <RegionBadge region={region} />
-        {region?.supported === false ? (
-          <RegionNotice region={region} className="mx-auto" />
-        ) : (
-          <Link href="/explore" className="btn min-h-11 px-6">
-            {t("explore")}
-          </Link>
-        )}
+        {region?.supported === false && <RegionNotice region={region} className="mx-auto" />}
       </header>
       <div className="grid gap-10">
         <MetroGrid tiles={tiles ?? []} highlights={highlights ?? []} booked={popular?.booked ?? []} visited={popular?.visited ?? []} />
