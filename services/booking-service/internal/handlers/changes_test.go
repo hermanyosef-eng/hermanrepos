@@ -143,6 +143,10 @@ func TestReschedule(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			c, s := newClient(t)
 			old := confirmed(otherID, inDays(t, tc.days, 23))
+			if tc.days == 0 {
+				// Harus belum mulai pada jam berapa pun test ini jalan.
+				old = confirmed(otherID, time.Now().Add(time.Minute))
+			}
 			s.bookings = map[string]models.Booking{otherID: old, paidID: confirmed(paidID, inDays(t, 5, 10))}
 			w := c.do(tc.who, "POST", "/bookings/"+otherID+"/reschedule", fmt.Sprintf(`{"start_time":%q}`, tc.to.Format(time.RFC3339)))
 			require.Equal(t, tc.want, w.Code, w.Body.String())
