@@ -124,7 +124,7 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/notifications", "/conversations", "/tickets", "/admin/tickets",
-			"/kyc", "/admin/kyc", "/admin/logs", "/talents", "/talent", "/talent-certificates", "/jobs", "/admin/talents", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
+			"/kyc", "/admin/kyc", "/admin/logs", "/talents", "/talent", "/talent-certificates", "/jobs", "/admin/talents", "/communities", "/my-communities", "/admin/communities", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
@@ -183,6 +183,8 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	photos.Post("/talent/photo", auth.ServeHTTP)
 	photos.Post("/talent/portfolio/photo", auth.ServeHTTP)
 	photos.Post("/talent/certificates", auth.ServeHTTP)
+	photos.Post("/communities/{id}/cover", auth.ServeHTTP)
+	photos.Post("/communities/{id}/invite-member", auth.ServeHTTP)
 	photos.Post("/owner/events", booking.ServeHTTP)
 	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
 	// Keduanya menjawab apakah sebuah kode voucher berlaku, jadi dibatasi supaya kodenya tidak bisa ditebak satu per satu.
@@ -267,6 +269,9 @@ func limitBody(next http.Handler) http.Handler {
 		case bannersPath + "/image", faqsPath + "/image":
 			limit = maxAdminImage
 		default:
+			if strings.HasPrefix(r.URL.Path, "/api/v1/communities/") && strings.HasSuffix(r.URL.Path, "/cover") {
+				limit = maxAvatarBytes
+			}
 			if strings.HasPrefix(r.URL.Path, "/api/v1/bookings/") && strings.HasSuffix(r.URL.Path, "/complaint") {
 				limit = maxEvidence
 			}

@@ -753,3 +753,40 @@ FROM score;
 -- Kategori tiket bantuan untuk Jasa & Talent.
 ALTER TABLE support_tickets DROP CONSTRAINT IF EXISTS support_tickets_category_check;
 ALTER TABLE support_tickets ADD CONSTRAINT support_tickets_category_check CHECK (category IN ('booking', 'payment', 'refund', 'account', 'talent', 'other'));
+
+-- Community Hub: customer berkelompok, diajukan ke admin, lalu tampil di /community.
+CREATE TABLE IF NOT EXISTS communities (
+    id               uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    name             varchar(80)  NOT NULL,
+    slug             text         NOT NULL UNIQUE,
+    description      text         NOT NULL,
+    city             varchar(80)  NOT NULL,
+    category         varchar(20)  NOT NULL CHECK (category IN ('photography', 'music', 'craft', 'dance', 'podcast', 'other')),
+    cover_image_url  text         NOT NULL DEFAULT '',
+    invite_url       text         NOT NULL DEFAULT '',
+    platform         varchar(10)  NOT NULL DEFAULT 'other' CHECK (platform IN ('whatsapp', 'discord', 'telegram', 'other')),
+    created_by       uuid         NOT NULL REFERENCES users (id),
+    status           varchar(20)  NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED')),
+    rejection_reason text,
+    approved_at      timestamptz,
+    reviewed_by      uuid REFERENCES users (id),
+    -- Kode di link undangan; siapa pun yang memegangnya bisa bergabung.
+    invite_code      text         NOT NULL UNIQUE DEFAULT replace(gen_random_uuid()::text, '-', ''),
+    -- Jatah email undangan per hari.
+    invites_day      date,
+    invites_sent     int          NOT NULL DEFAULT 0,
+    created_at       timestamptz  NOT NULL DEFAULT now(),
+    updated_at       timestamptz  NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS communities_name_idx ON communities (lower(name));
+CREATE INDEX IF NOT EXISTS communities_status_idx ON communities (status, approved_at DESC);
+
+CREATE TABLE IF NOT EXISTS community_members (
+    id           uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    community_id uuid        NOT NULL REFERENCES communities (id) ON DELETE CASCADE,
+    user_id      uuid        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    role         varchar(6)  NOT NULL CHECK (role IN ('LEADER', 'MEMBER')),
+    joined_at    timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (community_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS community_members_user_idx ON community_members (user_id);

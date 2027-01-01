@@ -91,7 +91,10 @@ func run() error {
 		}
 	}
 	if seedOnly {
-		return auth.SeedSimulation(ctx, users)
+		if err := auth.SeedSimulation(ctx, users); err != nil {
+			return err
+		}
+		return services.SeedCommunities(ctx, repository.NewCommunity(pool))
 	}
 
 	bus, err := events.New(cfg.RabbitURL)
@@ -137,6 +140,7 @@ func run() error {
 	talentService.UseBus(bus)
 	go talentService.RunReminders(ctx, time.Hour)
 	handlers.TalentRoutes(r, talentService, cfg.JWTSecret, auth.AdminGate)
+	handlers.CommunityRoutes(r, services.NewCommunity(repository.NewCommunity(pool), users, repository.NewInbox(pool), media, mailer, cfg.PublicAPIURL, cfg.PublicAppURL), cfg.JWTSecret, auth.AdminGate)
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)

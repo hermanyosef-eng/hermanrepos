@@ -36,6 +36,9 @@ export function SiteHeader() {
         <Link href="/talent" className={`hidden lg:inline-flex ${link}`}>
           {t("meta.talent")}
         </Link>
+        <Link href="/community" className={`hidden lg:inline-flex ${link}`}>
+          {t("meta.community")}
+        </Link>
         <Link href="/events" className={`hidden md:inline-flex ${link}`}>
           {t("meta.events")}
         </Link>
