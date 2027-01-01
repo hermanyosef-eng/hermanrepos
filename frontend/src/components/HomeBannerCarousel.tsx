@@ -80,7 +80,7 @@ export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
                 loading={i === current || i === (current + 1) % count ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : "auto"}
                 draggable={false}
-                className="aspect-[3/1] w-full object-cover"
+                className="aspect-[3/1] w-full object-cover lg:aspect-[4/1]"
               />
               {/* Di ponsel tulisan di dalam gambar terlalu kecil, jadi judulnya ditulis lagi di bawahnya. */}
               <p aria-hidden dir="auto" className="line-clamp-2 px-5 pt-3 font-semibold text-balance sm:hidden">

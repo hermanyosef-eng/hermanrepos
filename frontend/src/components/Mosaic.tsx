@@ -108,6 +108,9 @@ export function Mosaic({ spaces, talents, events }: Props) {
   // Jendela geser yang memutar, jadi grid tetap penuh di posisi mana pun.
   const shown = Array.from({ length: size }, (_, i) => items[(offset + i) % items.length]!);
   const classes = spans(size);
+  // Supaya tenang, hanya tiga tile berfoto banyak yang bergerak: yang pertama, tengah, dan terakhir.
+  const many = shown.flatMap((tile, i) => (tile.images.length > 1 ? [i] : []));
+  const live = [...new Set([many[0], many[Math.floor(many.length / 2)], many.at(-1)])];
   const move = (step: 1 | -1) => setOffset((o) => (o + step * 5 + items.length) % items.length);
 
   return (
@@ -136,7 +139,7 @@ export function Mosaic({ spaces, talents, events }: Props) {
         onBlur={pause(false)}
         className="grid grid-flow-dense auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4 md:gap-4">
         {shown.map((tile, i) => (
-          <LiveTile key={tile.href} tile={tile} order={i} className={classes[i]} />
+          <LiveTile key={tile.href} tile={tile} live={live.includes(i) ? live.indexOf(i) : undefined} className={classes[i]} />
         ))}
       </div>
     </section>

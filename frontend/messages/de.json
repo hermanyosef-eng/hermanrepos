@@ -256,7 +256,8 @@
     "maxPrice": "Höchstpreis ({currency}/Std.)",
     "priceOrder": "Der Höchstpreis liegt unter dem Mindestpreis.",
     "showing": "{count, plural, one {# Raum angezeigt} other {# Räume angezeigt}}",
-    "reset": "Filter zurücksetzen"
+    "reset": "Filter zurücksetzen",
+    "filters": "Filter"
   },
   "notFound": {
     "title": "Diese Seite gibt es nicht",

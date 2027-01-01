@@ -256,7 +256,8 @@
     "maxPrice": "Prix maximum ({currency}/heure)",
     "priceOrder": "Le prix maximum est inférieur au prix minimum.",
     "showing": "{count, plural, one {# espace affiché} other {# espaces affichés}}",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "filters": "Filtres"
   },
   "notFound": {
     "title": "Cette page n’existe pas",

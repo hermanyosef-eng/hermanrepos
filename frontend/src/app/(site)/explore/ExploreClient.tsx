@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CategoryPills } from "@/components/CategoryPills";
@@ -52,6 +52,9 @@ function Results({ region, categories, cities, initial }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
   const delay = useRef(0);
+  const [panel, setPanel] = useState(false);
+  // Jumlah filter yang tersembunyi di panel, supaya tetap kelihatan saat panel ditutup.
+  const hidden = [filters.min_duration, filters.min_capacity, filters.min_price || filters.max_price].filter(Boolean).length;
 
   function set(patch: Partial<Filters>, wait = 0) {
     delay.current = wait;
@@ -88,10 +91,19 @@ function Results({ region, categories, cities, initial }: Props) {
   return (
     <>
       <SearchBar filters={filters} cities={cities} onType={setSlowly} onPick={set} />
-      <CategoryPills categories={categories} value={filters.category} onChange={(category) => set({ category })} className="-mx-3 mt-4 px-3 sm:mx-0 sm:px-1" />
-      <FilterPanel filters={filters} currency={region?.currency || home} onChange={setSlowly} />
+      <div className="mt-3 flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <CategoryPills categories={categories} value={filters.category} onChange={(category) => set({ category })} className="px-1" />
+        </div>
+        <button type="button" aria-expanded={panel} onClick={() => setPanel(!panel)} className="glass-pill mt-1 flex min-h-9 shrink-0 items-center gap-2 px-4 py-2 text-sm font-semibold transition-all duration-300 hover:bg-white/90 aria-expanded:bg-brand aria-expanded:text-on-brand dark:hover:bg-white/15">
+          <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
+          {t("filters")}
+          {hidden > 0 && <span className="grid size-5 place-items-center rounded-full bg-brand text-xs text-on-brand">{hidden}</span>}
+        </button>
+      </div>
+      {panel && <FilterPanel filters={filters} currency={region?.currency || home} onChange={setSlowly} />}
 
-      <div className="mt-6 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3">
+      <div className="mt-3 mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3">
         <p role="status" className="font-semibold">
           {!error && (spaces ? (found.total > spaces.length ? t("showingOf", { count: spaces.length, total: found.total }) : t("showing", { count: spaces.length })) : t("loading"))}
         </p>

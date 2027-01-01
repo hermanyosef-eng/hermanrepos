@@ -266,7 +266,8 @@
     "showing": "{count, plural, one {Memaparkan # ruang} other {Memaparkan # ruang}}",
     "showingOf": "Memaparkan {count} daripada {total} ruang",
     "more": "Muatkan lagi",
-    "reset": "Set semula penapis"
+    "reset": "Set semula penapis",
+    "filters": "Penapis"
   },
   "notFound": {
     "title": "Halaman ini tidak wujud",
