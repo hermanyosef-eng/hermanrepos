@@ -42,7 +42,7 @@ export function MyTickets() {
               </span>
               <span className="block text-sm">{when(o)}</span>
               <span className="block text-sm">{[o.venue, o.city].join(", ")}</span>
-              {o.status !== "PAID" && <span className="block text-sm font-semibold">{t(`status-${o.status}`)}</span>}
+              {o.status !== "PAID" && <span className="block text-sm font-semibold">{t(o.status === "REFUNDED" && o.total === 0 ? "cancelled" : `status-${o.status}`)}</span>}
             </p>
             {o.status === "PAID" && (
               <button type="button" className="btn min-h-11 px-5" onClick={() => setOpen(o)}>

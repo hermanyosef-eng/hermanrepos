@@ -1146,7 +1146,9 @@
     "EVENT_OVERLAP": "La salle est occupée à cet horaire",
     "EVENT_CLOSED": "Cet événement ne peut plus être modifié",
     "SOLD_OUT": "Billets épuisés ou pas en vente",
-    "TICKET_LIMIT": "5 billets maximum par compte et par événement"
+    "TICKET_LIMIT": "5 billets maximum par compte et par événement",
+    "TICKET_VOID": "Ce billet n’est plus valable",
+    "TICKET_DAY": "Ce billet n’est pas valable aujourd’hui"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1334,7 +1336,8 @@
     "ticketSales": "Période de vente non valide",
     "ticketQuantity": "Nombre de billets non valide",
     "eventDocuments": "Joignez 1 à 10 justificatifs (PDF, JPG ou PNG, 5 Mo max)",
-    "eventCommission": "La part doit être entre 0 et 100 %"
+    "eventCommission": "La part doit être entre 0 et 100 %",
+    "eventCancel": "Un motif d’annulation est obligatoire"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -2770,7 +2773,14 @@
     "save": "Enregistrer",
     "documents": "Justificatifs (obligatoires)",
     "documentsOptional": "Justificatifs (facultatifs)",
-    "documentsHint": "Par exemple un dossier ou une autorisation de police. PDF, JPG ou PNG, 10 fichiers de 5 Mo max. Visibles par vous et les admins."
+    "documentsHint": "Par exemple un dossier ou une autorisation de police. PDF, JPG ou PNG, 10 fichiers de 5 Mo max. Visibles par vous et les admins.",
+    "status-CANCELLED": "Annulé",
+    "sold": "{name} : {sold} sur {quota} pris",
+    "payoutNote": "Votre part est créditée 3 jours après la fin.",
+    "cancel": "Annuler (organisateur défaillant)",
+    "cancelNote": "Tous les billets sont remboursés sur le solde. Irréversible.",
+    "cancelReason": "Motif d’annulation",
+    "cancelConfirm": "Annuler et tout rembourser"
   },
   "admissions": {
     "title": "Billets",
@@ -2792,6 +2802,14 @@
     "qrAlt": "QR du billet {n}",
     "ticketNo": "Billet {n} sur {total}",
     "status-PENDING": "En attente de paiement",
-    "status-REFUNDED": "Remboursé sur le solde"
+    "status-REFUNDED": "Annulé, remboursé sur le solde",
+    "cancelled": "Événement annulé"
+  },
+  "ticketScan": {
+    "open": "Scanner les billets",
+    "code": "Ou saisissez le code",
+    "check": "Vérifier",
+    "ok": "Entrée autorisée ({time})",
+    "already": "Déjà entré aujourd’hui à {time}"
   }
 }

@@ -104,3 +104,25 @@ test("space owner melampirkan beberapa dokumen dan melihat bagi hasil", async ()
     expect(sent.getAll("documents")).toHaveLength(2);
   });
 });
+
+test("pemindai tiket menandai yang sudah masuk, dan admin membatalkan event", async () => {
+  setSession({ ...customer, user: { ...customer.user, role: "superadmin" } });
+  const published = { ...event, status: "PUBLISHED", organizer_role: "spaceowner", reject_note: "", commission_pct: 20, tickets: [{ id: "t1", name: "Reguler", price: 1, quota: 10, sold: 4, day: "", open: true }] };
+  const mock = vi.fn(async (input: string, init?: RequestInit) => {
+    const url = String(input);
+    const data = url.endsWith("/scan")
+      ? { event_title: "Open Mic", type_name: "Reguler", timezone: "Asia/Jakarta", already_scanned: true, scanned_at: "2027-01-09T12:00:00Z" }
+      : url.endsWith("/terms") ? { commission_pct: 20 } : init?.method === "POST" ? null : [published];
+    return Response.json({ success: true, message: "", data, error: null });
+  });
+  vi.stubGlobal("fetch", mock);
+  render(<EventManager admin />);
+  expect(await screen.findByText("Reguler: 4 dari 10 terambil")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Scan tiket event" }));
+  fireEvent.change(screen.getByLabelText("Atau ketik kode tiket"), { target: { value: "abc" } });
+  fireEvent.click(screen.getByRole("button", { name: "Periksa" }));
+  expect(await screen.findByText(/Sudah masuk hari ini jam 19/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Alasan pembatalan"), { target: { value: "Batal" } });
+  fireEvent.click(screen.getByRole("button", { name: "Batalkan dan refund semua", hidden: true }));
+  await waitFor(() => expect(mock.mock.calls.some(([url]) => String(url).endsWith("/admin/events/e1/cancel"))).toBe(true));
+});

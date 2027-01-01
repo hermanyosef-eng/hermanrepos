@@ -52,6 +52,8 @@ func (r *Bookings) Finance(ctx context.Context, ownerID string) (f models.Financ
 			       COALESCE(sum(refund_amount), 0) AS refunded FROM paid GROUP BY currency
 			UNION ALL
 			SELECT currency, sum(owner_net_forfeit), 0, 0 FROM package_purchases WHERE owner_id = $1::uuid AND status = 'CLOSED' GROUP BY currency
+			UNION ALL
+			SELECT o.currency, sum(o.organizer_net), COALESCE(sum(o.organizer_net) FILTER (WHERE NOT (`+matured+`)), 0), 0`+ticketSales+`GROUP BY o.currency
 		) x GROUP BY currency ORDER BY currency <> 'IDR', currency`, ownerID)
 	if err != nil {
 		return f, err

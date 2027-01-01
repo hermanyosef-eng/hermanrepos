@@ -32,6 +32,7 @@ func (h *Handler) webCheckinRoutes(r *gin.Engine, cfg config.Config) {
 	staff.POST("/verify", h.staffLogin)
 	staff.GET("/bookings", h.staffBookings)
 	staff.POST("/bookings/:id", validID, h.staffCheckin)
+	staff.POST("/tickets", h.staffScan)
 }
 
 func failWebCheckin(c *gin.Context, err error) {
@@ -91,4 +92,13 @@ func (h *Handler) staffBookings(c *gin.Context) {
 func (h *Handler) staffCheckin(c *gin.Context) {
 	out, err := h.svc.StaffCheckin(c, c.Param("code"), c.GetHeader("Authorization"), c.Param("id"))
 	send(c, "Check-in berhasil", out, err)
+}
+
+func (h *Handler) staffScan(c *gin.Context) {
+	token, ok := readScan(c)
+	if !ok {
+		return
+	}
+	out, err := h.svc.StaffScan(c, c.Param("code"), c.GetHeader("Authorization"), token)
+	scanned(c, out, err)
 }

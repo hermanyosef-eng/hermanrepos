@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { PinInput } from "@/components/PinInput";
+import { TicketScanner } from "@/components/TicketScanner";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { BOOKING_BADGE } from "@/lib/status";
-import type { StaffBooking, StaffDay, StaffSession } from "@/lib/types";
+import type { ScanResult, StaffBooking, StaffDay, StaffSession } from "@/lib/types";
 import { usePoll } from "@/lib/usePoll";
 
 const REFRESH_MS = 30_000;
@@ -130,6 +131,14 @@ function Today({ code, token, onClose }: { code: string; token: string; onClose:
         </button>
       </div>
       <FormError error={error} />
+      <TicketScanner
+        scan={(ticket) =>
+          api<ScanResult>(`/staff/checkin/${encodeURIComponent(code)}/tickets`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: { token: ticket } }).catch((err: unknown) => {
+            if (toApiError(err).status === 401) onClose(toApiError(err));
+            throw err;
+          })
+        }
+      />
       {!day && !error && <p role="status">{t("loading")}</p>}
       {day?.bookings.length === 0 && <p className="glass-panel p-6 sm:p-8">{t("todayEmpty")}</p>}
       <ul className="grid grid-cols-1 gap-4">

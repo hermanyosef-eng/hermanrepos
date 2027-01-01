@@ -13,6 +13,8 @@ import (
 var (
 	ErrSoldOut     = errors.New("tiket habis atau sedang tidak dijual")
 	ErrTicketLimit = errors.New("melewati batas tiket per akun")
+	ErrTicketVoid  = errors.New("tiket tidak berlaku")
+	ErrTicketDay   = errors.New("tiket tidak berlaku hari ini")
 )
 
 // onSale dipakai di daftar dan saat membeli, supaya keduanya sepakat.
@@ -59,6 +61,14 @@ func (r *Bookings) AddTicketOrder(ctx context.Context, o models.TicketOrder, key
 		// Dua pembelian bersamaan dari satu akun tidak boleh sama-sama lolos batasnya.
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('ticket:' || $1 || ':' || $2))`, o.EventID, o.BuyerID); err != nil {
 			return err
+		}
+		// Event yang dibatalkan admin tidak boleh menerima pesanan baru yang berpapasan dengan pembatalannya.
+		var published bool
+		if err := tx.QueryRow(ctx, `SELECT status = 'PUBLISHED' FROM events WHERE id = $1 FOR SHARE`, o.EventID).Scan(&published); err != nil {
+			return err
+		}
+		if !published {
+			return ErrSoldOut
 		}
 		if key != "" {
 			err := tx.QueryRow(ctx, `SELECT id::text FROM ticket_orders WHERE buyer_id = $1 AND idempotency_key = $2`, o.BuyerID, key).Scan(&o.ID)
@@ -124,7 +134,7 @@ func (r *Bookings) TicketOrder(ctx context.Context, id string) (models.TicketOrd
 
 // MyTickets: pesanan yang masih berarti bagi pembelinya, jadwal terdekat dulu.
 func (r *Bookings) MyTickets(ctx context.Context, buyerID string) ([]models.TicketOrder, error) {
-	return r.ticketRows(ctx, `WHERE o.buyer_id = $1 AND o.status <> 'CANCELLED' ORDER BY (e.end_time < now()), e.start_time, o.created_at LIMIT 100`, buyerID)
+	return r.ticketRows(ctx, `WHERE o.buyer_id = $1 AND o.status <> 'CANCELLED' AND NOT (o.status = 'PENDING' AND e.status = 'CANCELLED') ORDER BY (e.end_time < now()), e.start_time, o.created_at LIMIT 100`, buyerID)
 }
 
 func (r *Bookings) SetTicketPayment(ctx context.Context, id, ref, url string) error {
@@ -169,8 +179,9 @@ func (r *Bookings) ApplyTicketPayment(ctx context.Context, id, ref string, amoun
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		var status, wantRef, wantCurrency string
 		var total int64
-		err := tx.QueryRow(ctx, `SELECT status, COALESCE(payment_ref_id, ''), currency, total FROM ticket_orders WHERE id::text = $1 FOR UPDATE`, id).
-			Scan(&status, &wantRef, &wantCurrency, &total)
+		var open bool
+		err := tx.QueryRow(ctx, `SELECT o.status, COALESCE(o.payment_ref_id, ''), o.currency, o.total, e.status = 'PUBLISHED' FROM ticket_orders o
+			JOIN events e ON e.id = o.event_id WHERE o.id::text = $1 FOR UPDATE OF o`, id).Scan(&status, &wantRef, &wantCurrency, &total, &open)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotFound
 		}
@@ -181,13 +192,13 @@ func (r *Bookings) ApplyTicketPayment(ctx context.Context, id, ref string, amoun
 			return ErrState
 		}
 		switch {
-		case status == models.TicketPending && paid:
+		case status == models.TicketPending && paid && open:
 			changed = true
 			return issue(ctx, tx, id)
-		case status == models.TicketPending:
+		case status == models.TicketPending && !paid:
 			changed = true
 			_, err = tx.Exec(ctx, releaseTickets(`id = $1`), id)
-		case status == models.TicketCancelled && paid:
+		case (status == models.TicketCancelled || status == models.TicketPending) && paid:
 			changed = true
 			_, err = tx.Exec(ctx, `UPDATE ticket_orders SET status = 'REFUNDED', paid_at = now() WHERE id = $1`, id)
 		}
@@ -207,4 +218,78 @@ func (r *Bookings) UncreditedTickets(ctx context.Context) ([]models.TicketOrder,
 func (r *Bookings) MarkTicketCredited(ctx context.Context, id string) error {
 	_, err := r.pool.Exec(ctx, `UPDATE ticket_orders SET refund_credited_at = now() WHERE id = $1`, id)
 	return err
+}
+
+// ticketEarnings: bagian penyelenggara (space owner) dari tiket yang sudah lunas di event yang tidak dibatalkan.
+// matured: acaranya sudah selesai 3 hari, jadi boleh ditarik.
+const (
+	ticketSales = ` FROM ticket_orders o JOIN events e ON e.id = o.event_id
+		WHERE e.organizer_id = $1::uuid AND e.organizer_role = 'spaceowner' AND e.status = 'PUBLISHED' AND o.status = 'PAID' `
+	matured = `e.end_time + interval '3 days' <= now()`
+)
+
+// ScanTicket mencatat masuknya satu tiket. organizerID kosong berarti petugasnya admin, untuk event buatan admin.
+func (r *Bookings) ScanTicket(ctx context.Context, code, organizerID, actorID string) (out models.ScanResult, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		var owner, role, event, order, day string
+		var start, end time.Time
+		err := tx.QueryRow(ctx, `SELECT e.organizer_id::text, e.organizer_role, e.status, o.status, e.title, t.name, e.timezone, e.start_time, e.end_time,
+				COALESCE(to_char(t.day, 'YYYY-MM-DD'), '')
+			FROM tickets k JOIN ticket_orders o ON o.id = k.order_id JOIN ticket_types t ON t.id = o.type_id JOIN events e ON e.id = o.event_id
+			WHERE k.code = $1`, code).Scan(&owner, &role, &event, &order, &out.EventTitle, &out.TypeName, &out.Timezone, &start, &end, &day)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		// Tiket milik penyelenggara lain dijawab sama dengan tiket yang tidak ada.
+		if (organizerID == "") == (role == models.RoleSpaceowner) || (organizerID != "" && organizerID != owner) {
+			return ErrNotFound
+		}
+		if event != models.EventPublished || order != models.TicketPaid {
+			return ErrTicketVoid
+		}
+		today, ok := models.TicketDay(time.Now(), start, end, out.Timezone, day)
+		if !ok {
+			return ErrTicketDay
+		}
+		tag, err := tx.Exec(ctx, `INSERT INTO ticket_checkins (code, day, scanned_by) VALUES ($1, $2, NULLIF($3, '')::uuid) ON CONFLICT DO NOTHING`, code, today, actorID)
+		if err != nil {
+			return err
+		}
+		out.Already = tag.RowsAffected() == 0
+		return tx.QueryRow(ctx, `SELECT at FROM ticket_checkins WHERE code = $1 AND day = $2`, code, today).Scan(&out.ScannedAt)
+	})
+	return out, err
+}
+
+// CancelEvent membatalkan event yang gagal diselenggarakan dan menandai semua tiket lunas untuk di-refund. Hanya sebelum
+// uangnya cair ke penyelenggara. buyers berisi pembeli yang perlu diberi tahu.
+func (r *Bookings) CancelEvent(ctx context.Context, id, adminID, reason string) (e models.Event, buyers []string, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		err := tx.QueryRow(ctx, `SELECT organizer_id::text, title FROM events e WHERE id = $1 AND status = 'PUBLISHED' AND NOT (`+matured+`) FOR UPDATE`, id).
+			Scan(&e.OrganizerID, &e.Title)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrState
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE events SET status = 'CANCELLED', pinned = false, reject_note = $2, reviewed_by = $3 WHERE id = $1`, id, reason, adminID); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM room_blackouts WHERE source = 'event' AND external_uid = $1`, id); err != nil {
+			return err
+		}
+		// Tiket gratis tidak punya uang yang dikembalikan, jadi langsung dianggap sudah.
+		rows, err := tx.Query(ctx, `UPDATE ticket_orders SET status = 'REFUNDED', refund_credited_at = CASE WHEN total = 0 THEN now() END
+			WHERE event_id = $1 AND status = 'PAID' RETURNING buyer_id::text`, id)
+		if err != nil {
+			return err
+		}
+		buyers, err = pgx.CollectRows(rows, pgx.RowTo[string])
+		return err
+	})
+	return e, buyers, err
 }

@@ -1228,7 +1228,9 @@
     "EVENT_OVERLAP": "That room is already taken at the event time",
     "EVENT_CLOSED": "This event can no longer be changed",
     "SOLD_OUT": "Tickets are sold out or not on sale",
-    "TICKET_LIMIT": "Up to 5 tickets per account for one event"
+    "TICKET_LIMIT": "Up to 5 tickets per account for one event",
+    "TICKET_VOID": "This ticket is no longer valid",
+    "TICKET_DAY": "This ticket is not valid today"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1418,7 +1420,8 @@
     "ticketSales": "Invalid ticket sales period",
     "ticketQuantity": "Invalid ticket quantity",
     "eventDocuments": "Attach 1 to 10 supporting documents (PDF, JPG or PNG, 5 MB each at most)",
-    "eventCommission": "The share must be 0 to 100 percent"
+    "eventCommission": "The share must be 0 to 100 percent",
+    "eventCancel": "A cancellation reason is required"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -2925,7 +2928,14 @@
     "save": "Save",
     "documents": "Supporting documents (required)",
     "documentsOptional": "Supporting documents (optional)",
-    "documentsHint": "For example a proposal or a police crowd permit. PDF, JPG or PNG, up to 10 files of 5 MB. Visible only to you and admins."
+    "documentsHint": "For example a proposal or a police crowd permit. PDF, JPG or PNG, up to 10 files of 5 MB. Visible only to you and admins.",
+    "status-CANCELLED": "Cancelled",
+    "sold": "{name}: {sold} of {quota} taken",
+    "payoutNote": "Your share reaches your earnings 3 days after the event ends.",
+    "cancel": "Cancel event (organizer failed)",
+    "cancelNote": "All tickets are fully refunded to buyers’ balance. This cannot be undone.",
+    "cancelReason": "Cancellation reason",
+    "cancelConfirm": "Cancel and refund all"
   },
   "admissions": {
     "title": "Tickets",
@@ -2947,6 +2957,14 @@
     "qrAlt": "QR for ticket {n}",
     "ticketNo": "Ticket {n} of {total}",
     "status-PENDING": "Waiting for payment",
-    "status-REFUNDED": "Refunded to balance"
+    "status-REFUNDED": "Cancelled, refunded to balance",
+    "cancelled": "Event cancelled"
+  },
+  "ticketScan": {
+    "open": "Scan event tickets",
+    "code": "Or type the ticket code",
+    "check": "Check",
+    "ok": "Admit ({time})",
+    "already": "Already entered today at {time}"
   }
 }

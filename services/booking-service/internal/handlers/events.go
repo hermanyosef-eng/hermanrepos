@@ -38,6 +38,9 @@ func (h *Handler) eventRoutes(r *gin.Engine, secret string) {
 	admin.POST("/events", h.createEvent)
 	admin.GET("/events/terms", h.eventTerms)
 	admin.GET("/events/:id/documents/:name", validID, h.eventDocument)
+	admin.POST("/events/:id/cancel", validID, h.cancelEvent)
+	admin.POST("/events/scan", h.scanTicket(true))
+	owner.POST("/events/scan", h.scanTicket(false))
 	admin.PUT("/events/commission", superadminOnly, h.setEventCommission)
 	admin.POST("/events/:id/approve", validID, h.approveEvent)
 	admin.POST("/events/:id/reject", validID, h.rejectEvent)
@@ -241,5 +244,64 @@ func (h *Handler) setEventCommission(c *gin.Context) {
 	}
 	if !failOrder(c, h.svc.SetTicketCommission(c, *in.Percent, middleware.UserID(c))) {
 		response.OK(c, http.StatusOK, "Bagi hasil disimpan", nil)
+	}
+}
+
+func readScan(c *gin.Context) (string, bool) {
+	var in struct {
+		Token string `json:"token" binding:"required,max=100"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "token wajib diisi")
+		return "", false
+	}
+	return in.Token, true
+}
+
+func scanned(c *gin.Context, out models.ScanResult, err error) {
+	switch {
+	case errors.Is(err, repository.ErrNotFound):
+		response.Fail(c, http.StatusNotFound, "TICKET_NOT_FOUND", "Tiket tidak ditemukan")
+	case errors.Is(err, repository.ErrTicketVoid):
+		response.Fail(c, http.StatusConflict, "TICKET_VOID", "Tiket ini sudah tidak berlaku")
+	case errors.Is(err, repository.ErrTicketDay):
+		response.Fail(c, http.StatusConflict, "TICKET_DAY", "Tiket ini tidak berlaku hari ini")
+	case err != nil:
+		failWebCheckin(c, err)
+	default:
+		response.OK(c, http.StatusOK, "OK", out)
+	}
+}
+
+func (h *Handler) scanTicket(admin bool) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		token, ok := readScan(c)
+		if !ok {
+			return
+		}
+		organizer := middleware.UserID(c)
+		if admin {
+			organizer = ""
+		}
+		out, err := h.svc.ScanTicket(c, token, organizer, middleware.UserID(c))
+		scanned(c, out, err)
+	}
+}
+
+func (h *Handler) cancelEvent(c *gin.Context) {
+	var in struct {
+		Reason string `json:"reason"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		badJSON(c)
+		return
+	}
+	reason := strings.TrimSpace(in.Reason)
+	if reason == "" || len([]rune(reason)) > 500 {
+		response.Fail(c, http.StatusBadRequest, "INVALID_BODY", "Alasan pembatalan wajib diisi")
+		return
+	}
+	if !failEvent(c, h.svc.CancelEvent(c, c.Param("id"), middleware.UserID(c), reason)) {
+		response.OK(c, http.StatusOK, "Event dibatalkan dan tiket di-refund", nil)
 	}
 }

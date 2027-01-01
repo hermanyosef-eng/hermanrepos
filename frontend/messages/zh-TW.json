@@ -1146,7 +1146,9 @@
     "EVENT_OVERLAP": "該房間在活動時段已被佔用",
     "EVENT_CLOSED": "此活動已無法變更",
     "SOLD_OUT": "門票已售罄或未開售",
-    "TICKET_LIMIT": "每個帳戶每場活動最多 5 張"
+    "TICKET_LIMIT": "每個帳戶每場活動最多 5 張",
+    "TICKET_VOID": "此門票已失效",
+    "TICKET_DAY": "此門票今天無效"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1334,7 +1336,8 @@
     "ticketSales": "售票時間無效",
     "ticketQuantity": "門票數量無效",
     "eventDocuments": "請附 1 到 10 個 PDF、JPG 或 PNG 檔案（每個不超過 5 MB）",
-    "eventCommission": "分成須在 0 到 100% 之間"
+    "eventCommission": "分成須在 0 到 100% 之間",
+    "eventCancel": "請填寫取消原因"
   },
   "onboarding": {
     "phone": "手機號",
@@ -2770,7 +2773,14 @@
     "save": "儲存",
     "documents": "證明文件（必填）",
     "documentsOptional": "證明文件（選填）",
-    "documentsHint": "如企劃書或警方許可。PDF、JPG 或 PNG，最多 10 個、每個 5 MB。僅你與管理員可見。"
+    "documentsHint": "如企劃書或警方許可。PDF、JPG 或 PNG，最多 10 個、每個 5 MB。僅你與管理員可見。",
+    "status-CANCELLED": "已取消",
+    "sold": "{name}：已領 {sold}/{quota}",
+    "payoutNote": "活動結束 3 天後款項計入收益。",
+    "cancel": "取消活動（主辦方無法舉辦）",
+    "cancelNote": "所有門票全額退回買家餘額，無法復原。",
+    "cancelReason": "取消原因",
+    "cancelConfirm": "取消並全部退款"
   },
   "admissions": {
     "title": "門票",
@@ -2792,6 +2802,14 @@
     "qrAlt": "第 {n} 張門票 QR 碼",
     "ticketNo": "第 {n} 張，共 {total} 張",
     "status-PENDING": "等待付款",
-    "status-REFUNDED": "已退回餘額"
+    "status-REFUNDED": "已取消，退回餘額",
+    "cancelled": "活動已取消"
+  },
+  "ticketScan": {
+    "open": "掃描活動門票",
+    "code": "或輸入票碼",
+    "check": "核驗",
+    "ok": "可以入場（{time}）",
+    "already": "今天 {time} 已入場"
   }
 }

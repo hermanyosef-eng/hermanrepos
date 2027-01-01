@@ -83,3 +83,24 @@ func NewTicketOrder(s TicketSale, buyerID string, quantity int, method string) T
 	}
 	return o
 }
+
+// ScanResult adalah jawaban untuk petugas di pintu. Sengaja tanpa data pembeli.
+type ScanResult struct {
+	EventTitle string    `json:"event_title"`
+	TypeName   string    `json:"type_name"`
+	Timezone   string    `json:"timezone"`
+	Already    bool      `json:"already_scanned"` // sudah masuk hari ini; ScannedAt jam scan pertamanya
+	ScannedAt  time.Time `json:"scanned_at"`
+}
+
+// TicketDay mengembalikan tanggal acara yang berlaku sekarang. ok false: tiket ini tidak berlaku hari ini. day kosong berarti
+// tiket terusan, berlaku sekali tiap hari acara.
+func TicketDay(now, start, end time.Time, timezone, day string) (today string, ok bool) {
+	loc, err := time.LoadLocation(timezone)
+	if err != nil {
+		return "", false
+	}
+	today = now.In(loc).Format(time.DateOnly)
+	ok = today >= start.In(loc).Format(time.DateOnly) && today <= end.In(loc).Format(time.DateOnly) && (day == "" || day == today)
+	return today, ok
+}

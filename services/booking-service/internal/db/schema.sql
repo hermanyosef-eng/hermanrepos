@@ -742,8 +742,7 @@ CREATE INDEX IF NOT EXISTS ticket_orders_buyer_idx ON ticket_orders (buyer_id, e
 -- Satu baris per orang yang masuk; code adalah isi QR-nya.
 CREATE TABLE IF NOT EXISTS tickets (
     code          text        PRIMARY KEY DEFAULT replace(gen_random_uuid()::text, '-', ''),
-    order_id      uuid        NOT NULL REFERENCES ticket_orders (id),
-    checked_in_at timestamptz
+    order_id      uuid        NOT NULL REFERENCES ticket_orders (id)
 );
 CREATE INDEX IF NOT EXISTS tickets_order_idx ON tickets (order_id);
 
@@ -763,3 +762,15 @@ CREATE TABLE IF NOT EXISTS event_documents (
 );
 ALTER TABLE events ADD COLUMN IF NOT EXISTS commission_pct int NOT NULL DEFAULT 20;
 ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS value int NOT NULL DEFAULT 0;
+
+-- Hari acara: satu tiket masuk sekali per hari. Event yang gagal diselenggarakan dibatalkan admin (CANCELLED).
+CREATE TABLE IF NOT EXISTS ticket_checkins (
+    code       text        NOT NULL REFERENCES tickets (code),
+    day        date        NOT NULL,
+    scanned_by uuid,
+    at         timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (code, day)
+);
+ALTER TABLE tickets DROP COLUMN IF EXISTS checked_in_at;
+ALTER TABLE events DROP CONSTRAINT IF EXISTS events_status_check;
+ALTER TABLE events ADD CONSTRAINT events_status_check CHECK (status IN ('PENDING', 'PUBLISHED', 'REJECTED', 'CANCELLED'));

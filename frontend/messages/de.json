@@ -1146,7 +1146,9 @@
     "EVENT_OVERLAP": "Der Raum ist zur Eventzeit belegt",
     "EVENT_CLOSED": "Dieses Event kann nicht mehr geändert werden",
     "SOLD_OUT": "Ausverkauft oder nicht im Verkauf",
-    "TICKET_LIMIT": "Höchstens 5 Tickets pro Konto und Event"
+    "TICKET_LIMIT": "Höchstens 5 Tickets pro Konto und Event",
+    "TICKET_VOID": "Dieses Ticket ist ungültig",
+    "TICKET_DAY": "Dieses Ticket gilt heute nicht"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1334,7 +1336,8 @@
     "ticketSales": "Ungültiger Verkaufszeitraum",
     "ticketQuantity": "Ungültige Ticketanzahl",
     "eventDocuments": "1 bis 10 Nachweise anhängen (PDF, JPG, PNG, je max. 5 MB)",
-    "eventCommission": "Anteil muss 0 bis 100 Prozent sein"
+    "eventCommission": "Anteil muss 0 bis 100 Prozent sein",
+    "eventCancel": "Absagegrund erforderlich"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -2770,7 +2773,14 @@
     "save": "Speichern",
     "documents": "Nachweise (Pflicht)",
     "documentsOptional": "Nachweise (optional)",
-    "documentsHint": "Z. B. Konzept oder Genehmigung der Polizei. PDF, JPG oder PNG, max. 10 Dateien à 5 MB. Nur für dich und Admins sichtbar."
+    "documentsHint": "Z. B. Konzept oder Genehmigung der Polizei. PDF, JPG oder PNG, max. 10 Dateien à 5 MB. Nur für dich und Admins sichtbar.",
+    "status-CANCELLED": "Abgesagt",
+    "sold": "{name}: {sold} von {quota} vergeben",
+    "payoutNote": "Dein Anteil wird 3 Tage nach Eventende gutgeschrieben.",
+    "cancel": "Event absagen (Veranstalter ausgefallen)",
+    "cancelNote": "Alle Tickets werden voll ins Guthaben erstattet. Nicht umkehrbar.",
+    "cancelReason": "Absagegrund",
+    "cancelConfirm": "Absagen und alles erstatten"
   },
   "admissions": {
     "title": "Tickets",
@@ -2792,6 +2802,14 @@
     "qrAlt": "QR für Ticket {n}",
     "ticketNo": "Ticket {n} von {total}",
     "status-PENDING": "Zahlung ausstehend",
-    "status-REFUNDED": "Ins Guthaben erstattet"
+    "status-REFUNDED": "Storniert, ins Guthaben erstattet",
+    "cancelled": "Event abgesagt"
+  },
+  "ticketScan": {
+    "open": "Tickets scannen",
+    "code": "Oder Ticketcode eingeben",
+    "check": "Prüfen",
+    "ok": "Einlass ({time})",
+    "already": "Heute schon um {time} eingelassen"
   }
 }

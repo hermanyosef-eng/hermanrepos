@@ -1228,7 +1228,9 @@
     "EVENT_OVERLAP": "Ruangan itu sudah terisi di jam acara",
     "EVENT_CLOSED": "Event ini tidak bisa diubah lagi",
     "SOLD_OUT": "Tiket habis atau sedang tidak dijual",
-    "TICKET_LIMIT": "Paling banyak 5 tiket per akun untuk satu event"
+    "TICKET_LIMIT": "Paling banyak 5 tiket per akun untuk satu event",
+    "TICKET_VOID": "Tiket ini sudah tidak berlaku",
+    "TICKET_DAY": "Tiket ini tidak berlaku hari ini"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1418,7 +1420,8 @@
     "ticketSales": "Periode penjualan tiket tidak valid",
     "ticketQuantity": "Jumlah tiket tidak valid",
     "eventDocuments": "Lampirkan 1 sampai 10 dokumen pendukung PDF, JPG, atau PNG, maksimal 5 MB per file",
-    "eventCommission": "Bagi hasil harus 0 sampai 100 persen"
+    "eventCommission": "Bagi hasil harus 0 sampai 100 persen",
+    "eventCancel": "Alasan pembatalan wajib diisi"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -2925,7 +2928,14 @@
     "save": "Simpan",
     "documents": "Dokumen pendukung (wajib)",
     "documentsOptional": "Dokumen pendukung (opsional)",
-    "documentsHint": "Misalnya proposal atau surat izin keramaian dari kepolisian. PDF, JPG, atau PNG, paling banyak 10 file @ 5 MB. Hanya dilihat kamu dan admin."
+    "documentsHint": "Misalnya proposal atau surat izin keramaian dari kepolisian. PDF, JPG, atau PNG, paling banyak 10 file @ 5 MB. Hanya dilihat kamu dan admin.",
+    "status-CANCELLED": "Dibatalkan",
+    "sold": "{name}: {sold} dari {quota} terambil",
+    "payoutNote": "Bagianmu masuk ke pendapatan 3 hari setelah acara selesai.",
+    "cancel": "Batalkan event (penyelenggara gagal)",
+    "cancelNote": "Semua tiket dikembalikan penuh ke saldo pembeli. Tidak bisa diurungkan.",
+    "cancelReason": "Alasan pembatalan",
+    "cancelConfirm": "Batalkan dan refund semua"
   },
   "admissions": {
     "title": "Tiket",
@@ -2947,6 +2957,14 @@
     "qrAlt": "QR tiket {n}",
     "ticketNo": "Tiket {n} dari {total}",
     "status-PENDING": "Menunggu pembayaran",
-    "status-REFUNDED": "Dikembalikan ke saldo"
+    "status-REFUNDED": "Dibatalkan, uang kembali ke saldo",
+    "cancelled": "Event dibatalkan"
+  },
+  "ticketScan": {
+    "open": "Scan tiket event",
+    "code": "Atau ketik kode tiket",
+    "check": "Periksa",
+    "ok": "Boleh masuk ({time})",
+    "already": "Sudah masuk hari ini jam {time}"
   }
 }

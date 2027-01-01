@@ -1146,7 +1146,9 @@
     "EVENT_OVERLAP": "その時間帯は部屋が埋まっています",
     "EVENT_CLOSED": "このイベントは変更できません",
     "SOLD_OUT": "売り切れか販売期間外です",
-    "TICKET_LIMIT": "1イベントにつき1アカウント5枚までです"
+    "TICKET_LIMIT": "1イベントにつき1アカウント5枚までです",
+    "TICKET_VOID": "このチケットは無効です",
+    "TICKET_DAY": "本日は使えないチケットです"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1334,7 +1336,8 @@
     "ticketSales": "販売期間が正しくありません",
     "ticketQuantity": "枚数が正しくありません",
     "eventDocuments": "PDF・JPG・PNG（各5MBまで）を1〜10件添付してください",
-    "eventCommission": "割合は0〜100％です"
+    "eventCommission": "割合は0〜100％です",
+    "eventCancel": "中止理由は必須です"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -2770,7 +2773,14 @@
     "save": "保存",
     "documents": "添付書類（必須）",
     "documentsOptional": "添付書類（任意）",
-    "documentsHint": "企画書や警察の許可書など。PDF・JPG・PNG、5MBまで10ファイル。本人と管理者のみ閲覧できます。"
+    "documentsHint": "企画書や警察の許可書など。PDF・JPG・PNG、5MBまで10ファイル。本人と管理者のみ閲覧できます。",
+    "status-CANCELLED": "中止",
+    "sold": "{name}：{quota}枚中{sold}枚",
+    "payoutNote": "取り分は終了の3日後に収益へ入ります。",
+    "cancel": "中止（主催者が開催不能）",
+    "cancelNote": "全チケットを購入者の残高へ全額返金します。元に戻せません。",
+    "cancelReason": "中止理由",
+    "cancelConfirm": "中止して全額返金"
   },
   "admissions": {
     "title": "チケット",
@@ -2792,6 +2802,14 @@
     "qrAlt": "チケット{n}のQR",
     "ticketNo": "{total}枚中{n}枚目",
     "status-PENDING": "支払い待ち",
-    "status-REFUNDED": "残高に返金済み"
+    "status-REFUNDED": "中止、残高へ返金",
+    "cancelled": "イベントは中止されました"
+  },
+  "ticketScan": {
+    "open": "チケットを読み取る",
+    "code": "またはコードを入力",
+    "check": "確認",
+    "ok": "入場可（{time}）",
+    "already": "本日{time}に入場済み"
   }
 }

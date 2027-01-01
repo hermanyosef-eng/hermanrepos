@@ -1146,7 +1146,9 @@
     "EVENT_OVERLAP": "该房间在活动时段已被占用",
     "EVENT_CLOSED": "该活动已无法更改",
     "SOLD_OUT": "门票已售罄或未开售",
-    "TICKET_LIMIT": "每个账户每场活动最多 5 张"
+    "TICKET_LIMIT": "每个账户每场活动最多 5 张",
+    "TICKET_VOID": "此门票已失效",
+    "TICKET_DAY": "此门票今天无效"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1334,7 +1336,8 @@
     "ticketSales": "售票时间无效",
     "ticketQuantity": "门票数量无效",
     "eventDocuments": "请附 1 到 10 个 PDF、JPG 或 PNG 文件（每个不超过 5 MB）",
-    "eventCommission": "分成须在 0 到 100% 之间"
+    "eventCommission": "分成须在 0 到 100% 之间",
+    "eventCancel": "请填写取消原因"
   },
   "onboarding": {
     "phone": "手机号",
@@ -2770,7 +2773,14 @@
     "save": "保存",
     "documents": "证明文件（必填）",
     "documentsOptional": "证明文件（可选）",
-    "documentsHint": "如策划书或公安许可。PDF、JPG 或 PNG，最多 10 个、每个 5 MB。仅你和管理员可见。"
+    "documentsHint": "如策划书或公安许可。PDF、JPG 或 PNG，最多 10 个、每个 5 MB。仅你和管理员可见。",
+    "status-CANCELLED": "已取消",
+    "sold": "{name}：已领 {sold}/{quota}",
+    "payoutNote": "活动结束 3 天后款项计入收益。",
+    "cancel": "取消活动（主办方无法举办）",
+    "cancelNote": "所有门票全额退回买家余额，无法撤销。",
+    "cancelReason": "取消原因",
+    "cancelConfirm": "取消并全部退款"
   },
   "admissions": {
     "title": "门票",
@@ -2792,6 +2802,14 @@
     "qrAlt": "第 {n} 张门票二维码",
     "ticketNo": "第 {n} 张，共 {total} 张",
     "status-PENDING": "等待付款",
-    "status-REFUNDED": "已退回余额"
+    "status-REFUNDED": "已取消，退回余额",
+    "cancelled": "活动已取消"
+  },
+  "ticketScan": {
+    "open": "扫描活动门票",
+    "code": "或输入票码",
+    "check": "核验",
+    "ok": "可以入场（{time}）",
+    "already": "今天 {time} 已入场"
   }
 }
