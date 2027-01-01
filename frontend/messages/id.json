@@ -235,13 +235,15 @@
   },
   "landing": {
     "failed": "Daftar ruang belum bisa dimuat. Muat ulang halaman sebentar lagi.",
-    "topRated": "Rating tertinggi",
-    "booked": "Paling banyak dibooking",
-    "visited": "Paling banyak dilihat",
-    "talents": "Karya talent",
     "allTalents": "Lihat semua talent",
-    "events": "Event terdekat",
-    "allEvents": "Semua event"
+    "allEvents": "Semua event",
+    "previous": "Geser ke sebelumnya",
+    "next": "Geser ke berikutnya",
+    "showcase": "Jelajahi LockinSpace",
+    "allSpaces": "Semua space",
+    "typeSpace": "Space",
+    "typeTalent": "Talent",
+    "typeEvent": "Event"
   },
   "explore": {
     "title": "Cari ruang",

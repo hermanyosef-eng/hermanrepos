@@ -228,13 +228,15 @@
   },
   "landing": {
     "failed": "暂时无法加载空间列表，请稍后刷新页面。",
-    "topRated": "评分最高",
-    "booked": "预订最多",
-    "visited": "浏览最多",
-    "talents": "达人作品",
     "allTalents": "全部达人",
-    "events": "近期活动",
-    "allEvents": "全部活动"
+    "allEvents": "全部活动",
+    "previous": "上一个",
+    "next": "下一个",
+    "showcase": "探索 LockinSpace",
+    "allSpaces": "全部空间",
+    "typeSpace": "空间",
+    "typeTalent": "达人",
+    "typeEvent": "活动"
   },
   "explore": {
     "title": "查找空间",

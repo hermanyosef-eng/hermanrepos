@@ -1,0 +1,138 @@
+"use client";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { closureOf } from "@/lib/closure";
+import { useFormat } from "@/lib/format";
+import type { Space } from "@/lib/types";
+import { useCategoryName } from "@/lib/useCategoryName";
+import { LiveTile, type Tile } from "./LiveTile";
+
+const PHOTOS = 4;
+const PAGE = 10;
+
+export interface MosaicSpace {
+  space: Space;
+  /** Judul pengganti dari sematan admin. */
+  title?: string;
+}
+
+interface Props {
+  spaces: MosaicSpace[];
+  talents: Omit<Tile, "kind">[];
+  events: Omit<Tile, "kind">[];
+}
+
+const BIG = "col-span-2 row-span-2";
+// Bentuk tile tiap kelompok berisi 1-5, supaya setiap baris grid (2 kolom di ponsel, 4 di layar lebar) selalu penuh.
+const LAYOUTS = [
+  [BIG + " md:col-span-4"],
+  [BIG, BIG],
+  [BIG, "col-span-1 md:col-span-2", "col-span-1 md:col-span-2"],
+  [BIG, "col-span-2", "col-span-1", "col-span-1"],
+  [BIG, "col-span-1", "col-span-1", "col-span-1", "col-span-1"],
+];
+
+/** Kelas tiap tile; di layar lebar tile besar kelompok genap pindah ke kanan. */
+function spans(count: number): string[] {
+  const out: string[] = [];
+  for (let block = 0; out.length < count; block++) {
+    const layout = LAYOUTS[Math.min(count - out.length, LAYOUTS.length) - 1]!;
+    out.push(...layout.map((c, i) => (i === 0 && block % 2 === 1 && layout.length === 5 ? `${c} md:col-start-3` : c)));
+  }
+  return out;
+}
+
+/** Mencampur ketiga jenis: space paling sering, diselingi talent dan event. */
+function mix<T>(spaces: T[], talents: T[], events: T[]): T[] {
+  const queues = [[...spaces], [...talents], [...events]];
+  const out: T[] = [];
+  while (queues.some((q) => q.length)) {
+    for (const kind of [0, 1, 0, 2, 0, 1]) {
+      const next = queues[kind]!.shift();
+      if (next) out.push(next);
+    }
+  }
+  return out;
+}
+
+const ARROW = "grid size-9 place-items-center rounded-full border border-zinc-200 bg-white text-zinc-900 transition hover:border-brand active:scale-95 dark:border-white/10 dark:bg-zinc-900 dark:text-white";
+const MORE = "inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline";
+
+/** Satu mozaik Live Tile berisi space, talent, dan event. */
+export function Mosaic({ spaces, talents, events }: Props) {
+  const t = useTranslations();
+  const f = useFormat();
+  const categoryName = useCategoryName();
+  const [offset, setOffset] = useState(0);
+
+  const spaceTiles: Tile[] = spaces.map(({ space, title }) => {
+    // Label hanya kalau semua ruangannya sedang ditutup.
+    const closures = (space.rooms ?? []).map((r) => closureOf(r, space.timezone));
+    const closed = closures.length > 0 && closures.every((c) => c?.now) ? closures[0] : undefined;
+    return {
+      href: `/spaces/${space.slug}`,
+      kind: t("landing.typeSpace"),
+      images: space.media.filter((m) => m.media_type === "IMAGE").slice(0, PHOTOS).map((m) => m.url),
+      title: title || space.title,
+      subtitle: categoryName(space.category_slug, space.category_name),
+      price: t("common.perHour", { price: f.money(space.price_per_hour, space.currency) }),
+      rating: { value: space.avg_rating, count: space.review_count },
+      notice: closed && t(`roomStatus.${closed.status}`),
+    };
+  });
+  const items = mix(
+    spaceTiles,
+    talents.map((x) => ({ ...x, kind: t("landing.typeTalent") })),
+    events.map((x) => ({ ...x, kind: t("landing.typeEvent") })),
+  );
+  if (items.length === 0) return null;
+
+  const size = Math.min(items.length, PAGE);
+  // Jendela geser yang memutar, jadi grid tetap penuh di posisi mana pun.
+  const shown = Array.from({ length: size }, (_, i) => items[(offset + i) % items.length]!);
+  const classes = spans(size);
+  const move = (step: 1 | -1) => setOffset((o) => (o + step * 5 + items.length) % items.length);
+  const links = [
+    ["/explore", t("landing.allSpaces")],
+    ["/talent", t("landing.allTalents")],
+    ["/events", t("landing.allEvents")],
+  ] as const;
+
+  return (
+    <section aria-labelledby="showcase" className="grid min-w-0 grid-cols-1 gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 id="showcase" className="text-2xl">
+          {t("landing.showcase")}
+        </h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} className={MORE}>
+              {label}
+              <span aria-hidden className="rtl:rotate-180">
+                →
+              </span>
+            </Link>
+          ))}
+          {items.length > size && (
+            <span className="flex gap-2">
+              <button type="button" aria-label={t("landing.previous")} onClick={() => move(-1)} className={ARROW}>
+                <ChevronLeft className="size-4 rtl:rotate-180" strokeWidth={1.75} aria-hidden />
+              </button>
+              <button type="button" aria-label={t("landing.next")} onClick={() => move(1)} className={ARROW}>
+                <ChevronRight className="size-4 rtl:rotate-180" strokeWidth={1.75} aria-hidden />
+              </button>
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="grid grid-flow-dense auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4 md:gap-4">
+        {shown.map((tile, i) => (
+          <LiveTile key={tile.href} tile={tile} order={i} className={classes[i]} />
+        ))}
+      </div>
+    </section>
+  );
+}

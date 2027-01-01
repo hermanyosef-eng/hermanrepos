@@ -228,13 +228,15 @@
   },
   "landing": {
     "failed": "スペース一覧を読み込めません。しばらくしてからページを再読み込みしてください。",
-    "topRated": "評価の高いスペース",
-    "booked": "予約が多いスペース",
-    "visited": "閲覧が多いスペース",
-    "talents": "タレントの作品",
     "allTalents": "すべてのタレント",
-    "events": "近日開催のイベント",
-    "allEvents": "すべてのイベント"
+    "allEvents": "すべてのイベント",
+    "previous": "前へ",
+    "next": "次へ",
+    "showcase": "LockinSpaceを探索",
+    "allSpaces": "すべてのスペース",
+    "typeSpace": "スペース",
+    "typeTalent": "タレント",
+    "typeEvent": "イベント"
   },
   "explore": {
     "title": "スペースを探す",

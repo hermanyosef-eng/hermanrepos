@@ -235,13 +235,15 @@
   },
   "landing": {
     "failed": "Spaces can’t be loaded right now. Reload the page shortly.",
-    "topRated": "Top rated",
-    "booked": "Most booked",
-    "visited": "Most viewed",
-    "talents": "Talent portfolios",
     "allTalents": "All talents",
-    "events": "Upcoming events",
-    "allEvents": "All events"
+    "allEvents": "All events",
+    "previous": "Previous",
+    "next": "Next",
+    "showcase": "Discover LockinSpace",
+    "allSpaces": "All spaces",
+    "typeSpace": "Space",
+    "typeTalent": "Talent",
+    "typeEvent": "Event"
   },
   "explore": {
     "title": "Find a space",
