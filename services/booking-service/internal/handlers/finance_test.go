@@ -85,6 +85,10 @@ func (s *store) DeleteVoucher(_ context.Context, role, user, id string) error {
 	return err
 }
 
+func (s *store) TicketRevenue(context.Context, time.Time) ([]models.TicketRevenue, error) {
+	return nil, nil
+}
+
 func (s *store) ReportTotals(_ context.Context, owner string, _ time.Time) ([]models.ReportTotals, error) {
 	s.reports = append(s.reports, owner)
 	return []models.ReportTotals{{Currency: "IDR", Transactions: 1, Subtotal: 100_000}}, nil

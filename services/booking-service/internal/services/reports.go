@@ -64,7 +64,8 @@ func (s *Bookings) Report(ctx context.Context, ownerID string, month time.Time, 
 		return out, err
 	}
 	if ownerID == "" {
-		return out, nil
+		out.Tickets, err = s.repo.TicketRevenue(ctx, month)
+		return out, err
 	}
 	if out.Tiers, err = s.repo.OwnerTiers(ctx, ownerID, s.cfg.Region.Currency); err != nil {
 		return out, err

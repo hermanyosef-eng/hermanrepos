@@ -1,4 +1,8 @@
 {
+  "ticketSales": {"id": "Penjualan tiket event", "en": "Event ticket sales", "ja": "イベントチケット売上", "zh": "活动门票销售", "fr": "Ventes de billets", "de": "Ticketverkäufe", "ar": "مبيعات تذاكر الفعاليات"},
+  "event": {"id": "Event", "en": "Event", "ja": "イベント", "zh": "活动", "fr": "Événement", "de": "Event", "ar": "الفعالية"},
+  "ticketCount": {"id": "Tiket", "en": "Tickets", "ja": "枚数", "zh": "票数", "fr": "Billets", "de": "Tickets", "ar": "التذاكر"},
+  "organizerShare": {"id": "Bagian penyelenggara", "en": "Organizer share", "ja": "主催者分", "zh": "主办方所得", "fr": "Part organisateur", "de": "Veranstalteranteil", "ar": "حصة المنظم"},
   "receipt": {"id": "Invoice", "en": "Invoice", "ja": "電子領収書", "zh": "电子收据", "fr": "Reçu électronique", "de": "E-Quittung", "ar": "إيصال إلكتروني"},
   "taxReport": {"id": "Laporan keuangan & pajak", "en": "Financial & tax report", "ja": "収支・税務レポート", "zh": "财务与税务报告", "fr": "Rapport financier et fiscal", "de": "Finanz- und Steuerbericht", "ar": "التقرير المالي والضريبي"},
   "customer": {"id": "Customer", "en": "Customer", "ja": "お客様", "zh": "客户", "fr": "Client", "de": "Kunde", "ar": "العميل"},

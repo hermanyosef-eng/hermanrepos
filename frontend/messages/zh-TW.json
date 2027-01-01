@@ -1755,7 +1755,12 @@
     "penaltyIncluded": "含違約金 {amount}",
     "cancelled": "已取消",
     "refundNote": "{count} 筆已取消，退款 {amount}。上方僅計入未退還的金額。",
-    "addons": "附加項目"
+    "addons": "附加項目",
+    "ticketSales": "活動門票銷售",
+    "event": "活動",
+    "ticketCount": "票數",
+    "ticketGross": "銷售額",
+    "organizerShare": "主辦方所得"
   },
   "reschedule": {
     "open": "改期",

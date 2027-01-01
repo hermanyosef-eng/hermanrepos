@@ -1755,7 +1755,12 @@
     "penaltyIncluded": "Inklusive {amount} Stornogebühren",
     "cancelled": "Storniert",
     "refundNote": "{count, plural, one {# stornierte Buchung} other {# stornierte Buchungen}}, {amount} erstattet. Oben zählt nur der einbehaltene Betrag.",
-    "addons": "Extras"
+    "addons": "Extras",
+    "ticketSales": "Ticketverkäufe",
+    "event": "Event",
+    "ticketCount": "Tickets",
+    "ticketGross": "Umsatz",
+    "organizerShare": "Veranstalteranteil"
   },
   "reschedule": {
     "open": "Verschieben",

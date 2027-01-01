@@ -1844,7 +1844,12 @@
     "penaltyIncluded": "Termasuk denda {amount}",
     "cancelled": "Dibatalkan",
     "refundNote": "{count} booking dibatalkan, {amount} dikembalikan. Di atas hanya dihitung uang yang tidak dikembalikan.",
-    "addons": "Add-on"
+    "addons": "Add-on",
+    "ticketSales": "Penjualan tiket event",
+    "event": "Event",
+    "ticketCount": "Tiket",
+    "ticketGross": "Penjualan",
+    "organizerShare": "Bagian penyelenggara"
   },
   "reschedule": {
     "open": "Reschedule",

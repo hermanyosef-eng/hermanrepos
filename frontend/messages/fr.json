@@ -1755,7 +1755,12 @@
     "penaltyIncluded": "Dont {amount} de pénalités",
     "cancelled": "Annulée",
     "refundNote": "{count, plural, one {# réservation annulée} other {# réservations annulées}}, {amount} remboursés. Seul le montant conservé est compté ci-dessus.",
-    "addons": "Suppléments"
+    "addons": "Suppléments",
+    "ticketSales": "Ventes de billets",
+    "event": "Événement",
+    "ticketCount": "Billets",
+    "ticketGross": "Ventes",
+    "organizerShare": "Part organisateur"
   },
   "reschedule": {
     "open": "Reporter",

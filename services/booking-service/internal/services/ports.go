@@ -159,6 +159,7 @@ type Store interface {
 	SetTicketCommission(ctx context.Context, pct int, adminID string) error
 	ScanTicket(ctx context.Context, code, organizerID, actorID string) (models.ScanResult, error)
 	CancelEvent(ctx context.Context, id, adminID, reason string) (models.Event, []string, error)
+	TicketRevenue(ctx context.Context, month time.Time) ([]models.TicketRevenue, error)
 	PPN(ctx context.Context) (bool, error)
 	SetPPN(ctx context.Context, on bool, adminID string) error
 	TaxEntries(ctx context.Context, zone string) ([]models.TaxEntry, error)

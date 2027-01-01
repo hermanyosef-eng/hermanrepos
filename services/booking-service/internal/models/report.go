@@ -54,6 +54,8 @@ type Report struct {
 	Rows   []ReportRow    `json:"transactions"`
 	// Tiers hanya diisi untuk owner: tier komisi yang berlaku sekarang.
 	Tiers []TierStatus `json:"tiers,omitempty"`
+	// Tickets hanya diisi untuk admin: penjualan tiket event yang dibayar di bulan itu.
+	Tickets []TicketRevenue `json:"tickets,omitempty"`
 }
 
 const ReportPreview = 200
@@ -65,4 +67,14 @@ type Receipt struct {
 	HostContact  *HostContact // nil kalau tidak boleh dilihat atau tidak diisi
 	AccessNote   string       // hanya untuk penyewanya sendiri
 	Billing      Billing
+}
+
+// TicketRevenue adalah penjualan tiket satu event dalam sebulan. Yang sudah di-refund tidak ikut.
+type TicketRevenue struct {
+	EventTitle   string `json:"event_title"`
+	Currency     string `json:"currency"`
+	Tickets      int64  `json:"tickets"`
+	Gross        int64  `json:"gross_amount"`
+	Commission   int64  `json:"commission_amount"` // pendapatan platform; event buatan admin seluruhnya
+	OrganizerNet int64  `json:"organizer_net_amount"`
 }

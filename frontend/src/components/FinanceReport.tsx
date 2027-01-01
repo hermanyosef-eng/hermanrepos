@@ -117,10 +117,46 @@ export function FinanceReport({ role }: { role: "admin" | "owner" }) {
             <Rows rows={report.transactions} admin={admin} />
           )}
           {count > report.transactions.length && <p>{t("partial", { shown: report.transactions.length, total: count })}</p>}
+          {!!report.tickets?.length && <TicketSales rows={report.tickets} />}
           <p className="text-sm text-zinc-600 dark:text-zinc-300">{t("note")}</p>
         </>
       )}
     </div>
+  );
+}
+
+/** Pendapatan platform dari tiket event, terpisah dari booking karena tidak memakai invoice. */
+function TicketSales({ rows }: { rows: NonNullable<Report["tickets"]> }) {
+  const t = useTranslations("reports");
+  const f = useFormat();
+  return (
+    <section aria-label={t("ticketSales")} className="grid gap-2">
+      <h2 className="text-lg font-semibold">{t("ticketSales")}</h2>
+      <div className="glass-panel overflow-x-auto p-3" tabIndex={0}>
+        <table className={TABLE}>
+          <thead>
+            <tr>
+              {[t("event"), t("ticketCount"), t("ticketGross"), t("commissionIncome"), t("organizerShare")].map((c) => (
+                <th key={c} scope="col">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                <td dir="auto">{r.event_title}</td>
+                <td>{f.number(r.tickets)}</td>
+                <td>{f.money(r.gross_amount, r.currency)}</td>
+                <td>{f.money(r.commission_amount, r.currency)}</td>
+                <td>{f.money(r.organizer_net_amount, r.currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 

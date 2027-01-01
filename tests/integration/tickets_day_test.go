@@ -17,7 +17,16 @@ import (
 func TestHariEvent(t *testing.T) {
 	admin := superadmin(t)
 	owner, buyer := verifiedOwner(t), register(t, "RENTER")
-	newSpace(t, owner, 0, map[string]any{})
+	space := newSpace(t, owner, 0, map[string]any{})
+	other := register(t, "PROVIDER")
+	foreign := newSpace(t, other, 0)
+	staffOf := func(who account, spaceID string) (string, string) {
+		base := "/owner/spaces/" + spaceID
+		call(t, http.StatusOK, http.MethodPost, base+"/staff-pin", who.Token, map[string]any{"pin": "482913"})
+		portal := strings.TrimPrefix(get[checkinSettings](t, base+"/checkin-settings", who.Token).StaffURL, "http://app.test")
+		token := decode[struct{ Token string }](t, call(t, http.StatusOK, http.MethodPost, portal+"/verify", "", map[string]string{"pin": "482913"})).Token
+		return portal + "/tickets", token
+	}
 	jakarta, err := time.LoadLocation("Asia/Jakarta")
 	require.NoError(t, err)
 	start := time.Now().In(jakarta).Add(2 * time.Minute)
@@ -48,6 +57,33 @@ func TestHariEvent(t *testing.T) {
 	}](t, scan(http.StatusOK, "/owner/events/scan", owner.Token)).Already)
 	scan(http.StatusNotFound, "/owner/events/scan", register(t, "PROVIDER").Token)
 	scan(http.StatusNotFound, "/admin/events/scan", admin.Token)
+
+	// Staf memakai sesi PIN portal check-in.
+	desk, staff := staffOf(owner, space.ID)
+	assert.True(t, decode[struct {
+		Already bool `json:"already_scanned"`
+	}](t, scan(http.StatusOK, desk, staff)).Already)
+	foreignDesk, foreignStaff := staffOf(other, foreign.ID)
+	scan(http.StatusNotFound, foreignDesk, foreignStaff)
+	scan(http.StatusUnauthorized, desk, foreignStaff)
+	scan(http.StatusUnauthorized, desk, owner.Token)
+
+	// Laporan admin memuat komisi tiket.
+	report := get[struct {
+		Tickets []struct {
+			Title      string `json:"event_title"`
+			Gross      int64  `json:"gross_amount"`
+			Commission int64  `json:"commission_amount"`
+		}
+	}](t, "/admin/reports/finance", admin.Token)
+	found := false
+	for _, row := range report.Tickets {
+		if row.Title == "Acara Hari Ini" {
+			found = true
+			assert.Equal(t, []int64{100_000, 20_000}, []int64{row.Gross, row.Commission})
+		}
+	}
+	assert.True(t, found)
 
 	type finance struct {
 		Totals []struct {

@@ -1844,7 +1844,12 @@
     "penaltyIncluded": "Termasuk penalti sebanyak {amount}",
     "cancelled": "Dibatalkan",
     "refundNote": "{count, plural, one {# tempahan dibatalkan} other {# tempahan dibatalkan}}, {amount} dibayar balik. Hanya wang yang disimpan dikira di atas.",
-    "addons": "Tambahan"
+    "addons": "Tambahan",
+    "ticketSales": "Jualan tiket acara",
+    "event": "Acara",
+    "ticketCount": "Tiket",
+    "ticketGross": "Jualan",
+    "organizerShare": "Bahagian penganjur"
   },
   "reschedule": {
     "open": "Jadualkan semula",
