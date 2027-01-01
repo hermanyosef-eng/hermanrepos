@@ -130,7 +130,6 @@
   "nav": {
     "home": "LockinSpace, zur Startseite",
     "main": "Hauptnavigation",
-    "theme": "Zwischen hellem und dunklem Modus wechseln",
     "language": "Sprache",
     "languageCurrent": "Sprache, {name}",
     "accountMenu": "Kontomenü von {name}",

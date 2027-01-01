@@ -130,7 +130,6 @@
   "nav": {
     "home": "LockinSpace，前往首頁",
     "main": "主導航",
-    "theme": "切換淺色或深色模式",
     "language": "語言",
     "languageCurrent": "語言，{name}",
     "accountMenu": "{name} 的賬號選單",

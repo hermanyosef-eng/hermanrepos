@@ -9,7 +9,6 @@ import { LogoLockinSpace } from "./LogoLockinSpace";
 import { MessageBox } from "./MessageBox";
 import { NotificationBell } from "./NotificationBell";
 import { ProfileDropdown } from "./ProfileDropdown";
-import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
   const session = useSession();
@@ -53,7 +52,6 @@ export function SiteHeader() {
         {session && <NotificationBell key={session.user.id} />}
         <div className="flex items-center gap-1">
           <LanguageSwitcher />
-          <ThemeToggle />
         </div>
         {/* Di ujung, sama dengan top bar admin dan space owner. */}
         <ProfileDropdown />

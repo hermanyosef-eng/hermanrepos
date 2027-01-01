@@ -40,7 +40,7 @@ Seluruh halaman (Home, Explore, Detail Space, My Bookings, Auth, Owner Dashboard
 
   * Input, Dropdown, Slot Jam: `rounded-2xl`
 
-  * Navbar, Floating Search Bar, Category Tabs, Tombol CTA, Theme Toggle: `rounded-full`
+  * Navbar, Floating Search Bar, Category Tabs, Tombol CTA: `rounded-full`
 
 ## 3. Palet Warna (Vibrant, Terkurasi & Konsisten)
 
@@ -95,7 +95,7 @@ Berikan identitas warna tegas pada masing-masing kategori agar halaman **Home / 
    * Melayang di atas (`sticky top-4 mx-auto max-w-[88rem] z-50`; lebar ini juga dipakai isi dan footer situs publik).
    * Logo menggunakan `lockinspace-logo-light.svg` / `lockinspace-logo-dark.svg` tanpa bingkai tambahan.
    * Notification bell dengan badge angka berwarna `#E11D48` (Rose) saat ada notifikasi baru.
-   * Theme toggle berbentuk lingkaran penuh (`rounded-full`) tanpa border kasar.
+   * Tidak ada tombol ganti tema: Light/Dark mengikuti pengaturan browser.
 
 2. **Pill Kategori:**
    * Baris *pill* kategori horizontal (hanya di Explore)—*pill* aktif menampilkan warna kategorinya atau `Brand Primary`.

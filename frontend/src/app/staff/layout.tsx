@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LogoLockinSpace } from "@/components/LogoLockinSpace";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 /** Portal staf berdiri sendiri: tanpa menu akun, karena stafnya tidak login. */
 export default function StaffLayout({ children }: { children: ReactNode }) {
@@ -11,7 +10,6 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
         <LogoLockinSpace className="h-10" withWordmark />
         <div className="flex items-center gap-1">
           <LanguageSwitcher />
-          <ThemeToggle />
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-3 pt-8 pb-16">{children}</main>

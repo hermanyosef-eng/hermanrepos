@@ -130,7 +130,6 @@
   "nav": {
     "home": "LockinSpace、トップページへ",
     "main": "メイン",
-    "theme": "ライトモードとダークモードを切り替え",
     "language": "言語",
     "languageCurrent": "言語、{name}",
     "accountMenu": "{name}さんのアカウントメニュー",
