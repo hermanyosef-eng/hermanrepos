@@ -35,6 +35,13 @@ const taxEntries = `
 		SELECT closed_at AT TIME ZONE $1, 'hour_package_refund', id::text, currency,
 		       -round(refund_amount * tax_amount::numeric / (price + tax_amount))::bigint
 		FROM package_purchases WHERE status = 'CLOSED' AND refund_amount > 0
+		UNION ALL
+		SELECT b.paid_at AT TIME ZONE e.timezone, 'experience', b.id::text, b.currency, b.tax_amount
+		FROM experience_bookings b JOIN experience_slots s ON s.id = b.slot_id JOIN experiences e ON e.id = s.experience_id WHERE b.paid_at IS NOT NULL
+		UNION ALL
+		SELECT b.cancelled_at AT TIME ZONE e.timezone, 'experience_refund', b.id::text, b.currency, -b.tax_amount
+		FROM experience_bookings b JOIN experience_slots s ON s.id = b.slot_id JOIN experiences e ON e.id = s.experience_id
+		WHERE b.paid_at IS NOT NULL AND b.status = 'CANCELLED'
 	)
 	SELECT at, source, ref, currency, amount FROM entries WHERE amount <> 0`
 

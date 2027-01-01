@@ -7,6 +7,8 @@ const LINKS = [
   { href: "/info/contact", label: "footer.contact" },
   { href: "/info/faqs", label: "footer.faqs" },
   { href: "/careers", label: "footer.career" },
+  { href: "/experiences", label: "meta.experiences" },
+  { href: "/talent", label: "meta.talent" },
   { href: "/community", label: "meta.community" },
   { href: "/info/privacy", label: "footer.privacy" },
   { href: "/blog", label: "meta.blog" },

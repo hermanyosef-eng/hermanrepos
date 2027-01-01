@@ -128,3 +128,11 @@ type CommunityPage struct {
 	Cities     []string `json:"cities"`
 	TotalPages int      `json:"total_pages"`
 }
+
+type CommunityRef struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Slug     string `json:"slug"`
+	Approved bool   `json:"approved"`
+	Member   bool   `json:"member"`
+}

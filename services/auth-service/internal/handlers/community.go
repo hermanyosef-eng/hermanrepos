@@ -35,6 +35,8 @@ func CommunityRoutes(r *gin.Engine, community *services.Community, jwtSecret str
 	v1.GET("/my-communities", customer, h.mine)
 	v1.GET("/my-communities/:id", customer, pathID, h.manage)
 
+	r.GET("/internal/communities/:id", middleware.Internal(jwtSecret), pathID, h.reference)
+
 	v1.GET("/admin/communities", admin, h.adminList)
 	v1.POST("/admin/communities/:id/approve", admin, pathID, h.approve)
 	v1.POST("/admin/communities/:id/reject", admin, pathID, h.reject)
@@ -181,4 +183,10 @@ func (h *communityHandler) reject(c *gin.Context) {
 	if bindInbox(c, &in) {
 		replyCommunity(c, http.StatusOK, "Komunitas ditolak", nil, h.community.Reject(c, middleware.UserID(c), c.Param("id"), in.Reason))
 	}
+}
+
+// reference dipakai booking-service untuk menautkan experience ke komunitas.
+func (h *communityHandler) reference(c *gin.Context) {
+	out, err := h.community.Reference(c, c.Param("id"), c.Query("user_id"))
+	replyCommunity(c, http.StatusOK, "OK", out, err)
 }

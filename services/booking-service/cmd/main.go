@@ -81,6 +81,7 @@ func run() error {
 	r := gin.New()
 	r.Use(middleware.Route, middleware.LimitBody(handlers.ComplaintUpload, handlers.EventUpload, handlers.AdminEventUpload))
 	handlers.Routes(r, bookings, cfg)
+	handlers.ExperienceRoutes(r, services.NewExperiences(bookings, repo), cfg.JWTSecret)
 	handlers.History(r, pool, middleware.Auth(cfg.JWTSecret))
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)

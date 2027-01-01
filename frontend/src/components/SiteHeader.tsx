@@ -33,14 +33,17 @@ export function SiteHeader() {
           <span className="max-sm:hidden">{t("meta.explore")}</span>
         </Link>
         {/* Di layar sempit talent dicapai lewat sub-tab Jelajah. */}
-        <Link href="/talent" className={`hidden lg:inline-flex ${link}`}>
+        <Link href="/talent" className={`hidden xl:inline-flex ${link}`}>
           {t("meta.talent")}
         </Link>
-        <Link href="/community" className={`hidden lg:inline-flex ${link}`}>
-          {t("meta.community")}
+        <Link href="/experiences" className={`hidden md:inline-flex ${link}`}>
+          {t("meta.experiences")}
         </Link>
         <Link href="/events" className={`hidden md:inline-flex ${link}`}>
           {t("meta.events")}
+        </Link>
+        <Link href="/community" className={`hidden xl:inline-flex ${link}`}>
+          {t("meta.community")}
         </Link>
         <Link href="/promo" className={`hidden md:inline-flex ${link}`}>
           {t("meta.promo")}

@@ -131,7 +131,7 @@ func main() {
 		// Ulasan disimpan space-service bersama rating space, jadi rutenya dipisahkan dari /owner/*, begitu juga kode dan PIN check-in. Upload fotonya dipasang di limited.
 		mount(r, space, "/owner/reviews", "/owner/spaces")
 		mount(r, space, "/geo", "/categories", "/cities", "/spaces", "/rooms", "/landing", "/highlights", "/media", "/provider", "/blog", "/pages", "/banners", "/faqs", "/careers", "/admin")
-		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/complaints", "/admin/complaints", "/owner", "/vouchers", "/promos", "/packages", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/tax", "/events", "/admissions", "/admin/events", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics", "/admin/archive", "/history/booking")
+		mount(r, booking, "/bookings", "/checkin", "/staff", "/cancellations", "/complaints", "/admin/complaints", "/owner", "/vouchers", "/promos", "/packages", "/admin/notifications", "/admin/vouchers", "/admin/reports", "/admin/tax", "/events", "/admissions", "/admin/events", "/experiences", "/experience-slots", "/my-experiences", "/host", "/admin/experiences", "/admin/commission-tiers", "/admin/payouts", "/admin/analytics", "/admin/archive", "/history/booking")
 		mount(r, space, "/history/space")
 		r.Handle("/admin/metrics", metricsHandler(monitor, secret))
 		r.Handle("/admin/metrics/prometheus", metricsHandler(monitor, secret))
@@ -406,7 +406,7 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/complaints", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet", "/talent/", "/talent-certificates/", "/jobs"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet", "/talent/", "/talent-certificates/", "/jobs", "/host", "/my-experiences", "/experiences/bookings"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}

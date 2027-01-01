@@ -774,3 +774,93 @@ CREATE TABLE IF NOT EXISTS ticket_checkins (
 ALTER TABLE tickets DROP COLUMN IF EXISTS checked_in_at;
 ALTER TABLE events DROP CONSTRAINT IF EXISTS events_status_check;
 ALTER TABLE events ADD CONSTRAINT events_status_check CHECK (status IN ('PENDING', 'PUBLISHED', 'REJECTED', 'CANCELLED'));
+
+-- Experience / tour guide: kegiatan berulang yang dipandu host, dibooking per tanggal dan jam. Terpisah dari event bertiket.
+-- host_id dan community_id milik auth_db, meeting_space_id milik space_db, jadi tanpa foreign key.
+CREATE TABLE IF NOT EXISTS experiences (
+    id                      uuid          PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug                    text          NOT NULL UNIQUE,
+    title                   varchar(120)  NOT NULL,
+    summary                 text          NOT NULL,
+    description             text          NOT NULL,
+    city                    varchar(80)   NOT NULL,
+    category                varchar(20)   NOT NULL CHECK (category IN ('walking-tour', 'photo-walk', 'culinary', 'craft', 'culture', 'other')),
+    duration_minutes        int           NOT NULL CHECK (duration_minutes BETWEEN 30 AND 720),
+    meeting_point_text      text          NOT NULL,
+    meeting_space_id        uuid,
+    meeting_space_name      text          NOT NULL DEFAULT '',
+    meeting_space_slug      text          NOT NULL DEFAULT '',
+    host_id                 uuid          NOT NULL,
+    host_role               text          NOT NULL,
+    community_id            uuid,
+    included_items          text[]        NOT NULL DEFAULT '{}',
+    excluded_items          text[]        NOT NULL DEFAULT '{}',
+    cover_image_url         text          NOT NULL DEFAULT '',
+    gallery_urls            text[]        NOT NULL DEFAULT '{}',
+    open_price_per_person   bigint        CHECK (open_price_per_person > 0),
+    private_price_per_group bigint        CHECK (private_price_per_group > 0),
+    max_group_size          int           NOT NULL CHECK (max_group_size BETWEEN 1 AND 50),
+    currency                text          NOT NULL DEFAULT 'IDR',
+    timezone                text          NOT NULL DEFAULT 'Asia/Jakarta',
+    -- Disalin saat dibuat, supaya perubahan tarif tidak mengubah kesepakatan lama.
+    commission_pct          int           NOT NULL DEFAULT 20 CHECK (commission_pct BETWEEN 0 AND 100),
+    status                  varchar(20)   NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'PENDING_APPROVAL', 'PUBLISHED', 'PAUSED')),
+    review_note             text          NOT NULL DEFAULT '',
+    reviewed_by             uuid,
+    created_at              timestamptz   NOT NULL DEFAULT now(),
+    updated_at              timestamptz   NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS experiences_host_idx ON experiences (host_id);
+
+CREATE TABLE IF NOT EXISTS experience_itineraries (
+    id            uuid          PRIMARY KEY DEFAULT gen_random_uuid(),
+    experience_id uuid          NOT NULL REFERENCES experiences (id) ON DELETE CASCADE,
+    step_order    int           NOT NULL,
+    time_label    varchar(10)   NOT NULL,
+    title         varchar(120)  NOT NULL,
+    description   text          NOT NULL DEFAULT '',
+    UNIQUE (experience_id, step_order)
+);
+
+CREATE TABLE IF NOT EXISTS experience_slots (
+    id            uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    experience_id uuid        NOT NULL REFERENCES experiences (id) ON DELETE CASCADE,
+    slot_date     date        NOT NULL,
+    start_time    time        NOT NULL,
+    end_time      time        NOT NULL,
+    booking_mode  varchar(7)  NOT NULL CHECK (booking_mode IN ('OPEN', 'PRIVATE')),
+    capacity      int         NOT NULL CHECK (capacity > 0),
+    booked_count  int         NOT NULL DEFAULT 0 CHECK (booked_count >= 0 AND booked_count <= capacity),
+    status        varchar(10) NOT NULL DEFAULT 'AVAILABLE' CHECK (status IN ('AVAILABLE', 'FULL', 'CANCELLED')),
+    CHECK (end_time > start_time)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS experience_slots_time_idx ON experience_slots (experience_id, slot_date, start_time) WHERE status <> 'CANCELLED';
+
+CREATE TABLE IF NOT EXISTS experience_bookings (
+    id                 uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    slot_id            uuid        NOT NULL REFERENCES experience_slots (id),
+    user_id            uuid        NOT NULL,
+    guests_count       int         NOT NULL CHECK (guests_count > 0),
+    booking_mode       varchar(7)  NOT NULL CHECK (booking_mode IN ('OPEN', 'PRIVATE')),
+    base_amount        bigint      NOT NULL CHECK (base_amount >= 0),
+    addons_amount      bigint      NOT NULL DEFAULT 0 CHECK (addons_amount >= 0),
+    platform_fee       bigint      NOT NULL CHECK (platform_fee >= 0),
+    tax_amount         bigint      NOT NULL CHECK (tax_amount >= 0),
+    owner_net_amount   bigint      NOT NULL CHECK (owner_net_amount >= 0),
+    total_amount       bigint      NOT NULL CHECK (total_amount >= 0),
+    currency           text        NOT NULL,
+    payment_method     text        NOT NULL DEFAULT '',
+    payment_ref_id     text,
+    payment_url        text        NOT NULL DEFAULT '',
+    status             varchar(15) NOT NULL DEFAULT 'PENDING_PAYMENT' CHECK (status IN ('PENDING_PAYMENT', 'PAID', 'CANCELLED', 'COMPLETED')),
+    idempotency_key    text,
+    paid_at            timestamptz,
+    cancelled_at       timestamptz,
+    refund_credited_at timestamptz,
+    voided_at          timestamptz,
+    created_at         timestamptz NOT NULL DEFAULT now(),
+    updated_at         timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (user_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS experience_bookings_slot_idx ON experience_bookings (slot_id);
+CREATE INDEX IF NOT EXISTS experience_bookings_user_idx ON experience_bookings (user_id);

@@ -30,6 +30,8 @@ const earned = `WITH paid AS (` + paidRows + `AND b.owner_id = $1::uuid)
 		SELECT currency, sum(owner_net_forfeit) FROM package_purchases WHERE owner_id = $1::uuid AND status = 'CLOSED' GROUP BY currency
 		UNION ALL
 		SELECT o.currency, sum(o.organizer_net)` + ticketSales + `AND ` + matured + ` GROUP BY o.currency
+		UNION ALL
+		SELECT b.currency, sum(b.owner_net_amount)` + experienceSales + `AND ` + experienceMatured + ` GROUP BY b.currency
 	) x GROUP BY currency`
 
 func (r *Bookings) PayoutBalances(ctx context.Context, ownerID string) ([]models.PayoutBalance, error) {

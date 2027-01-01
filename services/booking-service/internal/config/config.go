@@ -2,6 +2,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -22,6 +23,9 @@ type Config struct {
 	Region                       Region
 	Payment                      Payment
 	HoldDuration                 time.Duration
+	// Komisi platform untuk experience (persen) dan label biaya platformnya; label kosong memakai terjemahan frontend.
+	ExperienceCommissionPct int
+	ExperienceFeeLabel      string
 	Production                   bool
 	// PayoutAutoTransfer menganggap penarikan ke bank langsung terkirim. Hanya simulasi: bawaannya mati di production.
 	PayoutAutoTransfer bool
@@ -50,6 +54,15 @@ func Load() (Config, error) {
 	}
 	c.Production, c.SeedFile = env == "production", getenv("SEED_FILE")
 	c.HoldDuration = time.Duration(minutes) * time.Minute
+
+	c.ExperienceFeeLabel, c.ExperienceCommissionPct = getenv("EXPERIENCE_FEE_LABEL"), 20
+	if v := getenv("EXPERIENCE_COMMISSION_PCT"); v != "" {
+		pct, err := strconv.Atoi(v)
+		if err != nil || pct < 0 || pct > 50 {
+			return c, errors.New("EXPERIENCE_COMMISSION_PCT harus 0 sampai 50")
+		}
+		c.ExperienceCommissionPct = pct
+	}
 	c.PayoutAutoTransfer = !c.Production
 	if raw := getenv("PAYOUT_AUTO_TRANSFER"); raw != "" {
 		if c.PayoutAutoTransfer, err = strconv.ParseBool(raw); err != nil {
