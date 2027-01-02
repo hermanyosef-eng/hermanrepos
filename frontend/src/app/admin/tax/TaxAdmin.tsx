@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/lib/useConfirm";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
@@ -22,6 +23,7 @@ function Ledger({ superadmin }: { superadmin: boolean }) {
   const [data, setData] = useState<TaxLedger | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const { ask, dialog } = useConfirm();
 
   const load = useCallback(async () => setData(await api<TaxLedger>("/admin/tax")), []);
   useEffect(() => {
@@ -61,6 +63,7 @@ function Ledger({ superadmin }: { superadmin: boolean }) {
   return (
     <div className="grid gap-4">
       <p>{t("intro")}</p>
+      {dialog}
       <FormError error={error} />
       <label className="glass-panel flex items-start gap-3 p-6">
         <input
@@ -171,7 +174,7 @@ function Ledger({ superadmin }: { superadmin: boolean }) {
                 <span className="block text-sm">{t("remittedOn", { period: r.period, date: f.mediumDate(r.paid_on) })}</span>
               </p>
               {superadmin && (
-                <button type="button" className="btn-quiet min-h-11 px-5" disabled={busy} onClick={() => void run(() => api(`/admin/tax/remittances/${r.id}`, { method: "DELETE" }))}>
+                <button type="button" className="btn-quiet min-h-11 px-5" disabled={busy} onClick={() => ask(t("void"), () => run(() => api(`/admin/tax/remittances/${r.id}`, { method: "DELETE" })))}>
                   {t("void")}
                 </button>
               )}

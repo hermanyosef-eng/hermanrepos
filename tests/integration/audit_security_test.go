@@ -96,3 +96,35 @@ func TestRefundKeduaUntukBookingYangSama(t *testing.T) {
 	assert.False(t, credit("", 20_000))
 	assert.Equal(t, []money{{"IDR", 30_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
 }
+
+// Kode lama tidak berlaku bagi yang dikeluarkan, link yang sudah dimoderasi terkunci, dan pendiri yang pergi punya penerus.
+func TestPengelolaanKomunitas(t *testing.T) {
+	founder, friend, c := publicCommunity(t)
+	link := func(status int, url string) {
+		call(t, status, http.MethodPut, "/communities/"+c.ID+"/integrations", founder.Token, map[string]any{"webhook_platform": "NONE", "channel_url": url})
+	}
+	link(http.StatusOK, "https://discord.gg/pertama")
+	link(http.StatusOK, "https://discord.gg/pertama")
+	link(http.StatusConflict, "https://discord.gg/lain")
+
+	leaver := register(t, "RENTER")
+	code := get[community](t, "/my-communities/"+c.ID, founder.Token).InviteCode
+	call(t, http.StatusOK, http.MethodPost, "/communities/join", leaver.Token, map[string]any{"code": code})
+	var member string
+	for _, m := range get[struct {
+		Members []struct {
+			ID     string
+			UserID string `json:"user_id"`
+		}
+	}](t, "/my-communities/"+c.ID, founder.Token).Members {
+		if m.UserID == leaver.User.ID {
+			member = m.ID
+		}
+	}
+	call(t, http.StatusOK, http.MethodDelete, "/communities/"+c.ID+"/members/"+member, founder.Token, nil)
+	call(t, http.StatusNotFound, http.MethodPost, "/communities/join", leaver.Token, map[string]any{"code": code})
+
+	call(t, http.StatusOK, http.MethodPost, "/profile/delete-account", founder.Token, map[string]string{"current_password": password, "confirm": "HAPUS"})
+	assert.Equal(t, "FOUNDER", get[community](t, "/my-communities/"+c.ID, friend.Token).Role)
+	assert.Equal(t, "APPROVED", get[community](t, "/my-communities/"+c.ID, friend.Token).Status)
+}

@@ -136,7 +136,8 @@
     "title": "Title",
     "close": "Close",
     "whatsapp": "WhatsApp number",
-    "rememberMe": "Remember me"
+    "rememberMe": "Remember me",
+    "sure": "Are you sure? This cannot be undone."
   },
   "nav": {
     "home": "LockinSpace, go to the homepage",

@@ -132,7 +132,8 @@
     "title": "タイトル",
     "close": "閉じる",
     "whatsapp": "WhatsApp番号",
-    "rememberMe": "ログイン状態を保持"
+    "rememberMe": "ログイン状態を保持",
+    "sure": "よろしいですか？この操作は取り消せません。"
   },
   "nav": {
     "home": "LockinSpace、トップページへ",

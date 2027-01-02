@@ -1,5 +1,7 @@
 "use client";
 
+import { submitKeeping } from "@/lib/submitKeeping";
+import { useConfirm } from "@/lib/useConfirm";
 import { CalendarDays, Route } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
@@ -42,6 +44,7 @@ export function CommunityPanel({ slug }: { slug: string }) {
     setData({ community, requests: requests ?? [], listings: listings ?? [], integrations });
   }, [slug]);
   const { error, run } = useAdminActions(load);
+  const { ask, dialog } = useConfirm();
 
   if (denied) return <p className="glass-panel mx-auto w-full max-w-md p-6">{t("leadersOnly")}</p>;
   const c = data?.community;
@@ -55,6 +58,7 @@ export function CommunityPanel({ slug }: { slug: string }) {
           {t("openPage")}
         </Link>
       </header>
+      {dialog}
       <FormError error={error} />
       {!data && !error && <p role="status">{t("loading")}</p>}
       {data && (
@@ -87,7 +91,7 @@ export function CommunityPanel({ slug }: { slug: string }) {
                   <button type="button" className="btn min-h-11" onClick={() => void run(() => api(`${path}/requests/${r.user_id}/approve`, { method: "POST" }))}>
                     {t("approve")}
                   </button>
-                  <button type="button" className="btn-quiet min-h-11" onClick={() => void run(() => api(`${path}/requests/${r.user_id}/reject`, { method: "POST" }))}>
+                  <button type="button" className="btn-quiet min-h-11" onClick={() => ask(t("reject"), () => run(() => api(`${path}/requests/${r.user_id}/reject`, { method: "POST" })))}>
                     {t("reject")}
                   </button>
                 </div>
@@ -108,12 +112,12 @@ export function CommunityPanel({ slug }: { slug: string }) {
                   <span dir="auto">{m.name}</span> {m.role !== "MEMBER" && <span className="badge-info">{t(m.role === "FOUNDER" ? "founder" : "leader")}</span>}
                 </span>
                 {m.role === "MEMBER" && (
-                  <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => void run(() => api(`${path}/leaders`, { method: "POST", body: { user_id: m.user_id } }))}>
+                  <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => ask(t("makeLeader"), () => run(() => api(`${path}/leaders`, { method: "POST", body: { user_id: m.user_id } })))}>
                     {t("makeLeader")}
                   </button>
                 )}
                 {(m.role === "MEMBER" || (m.role === "LEADER" && c.role === "FOUNDER")) && (
-                  <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => void run(() => api(`${path}/members/${m.id}`, { method: "DELETE" }))}>
+                  <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => ask(t("remove"), () => run(() => api(`${path}/members/${m.id}`, { method: "DELETE" })))}>
                     {t("remove")}
                   </button>
                 )}
@@ -188,7 +192,7 @@ function IntegrationForm({ value, save }: { value: Integrations; save: (body: Re
   const channel = value.platform === "discord" || value.platform === "slack" ? value.channel_url : "";
   return (
     <form
-      action={async (form) => {
+      onSubmit={submitKeeping(async (form) => {
         const link = String(form.get("channel") ?? "").trim();
         setSaved(
           await save({
@@ -198,7 +202,8 @@ function IntegrationForm({ value, save }: { value: Integrations; save: (body: Re
             ...((link || channel) && { channel_url: link }),
           }),
         );
-      }}
+        return false;
+      })}
       className="glass-panel grid grid-cols-1 gap-4 p-5"
     >
       <label className="field">

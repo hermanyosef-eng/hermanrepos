@@ -33,7 +33,16 @@ func (r *Users) DeleteAccount(ctx context.Context, id, hash string, sync func() 
 			`DELETE FROM kyc_verifications WHERE user_id = $1`,
 			`DELETE FROM otp_verifications WHERE user_id = $1`,
 			`DELETE FROM partner_capabilities WHERE user_id = $1`,
-		// Keanggotaan komunitas dan pesan perkenalannya ikut dihapus; pendiri tetap tercatat supaya komunitasnya punya pemilik.
+		// Komunitas yang didirikannya pindah ke leader atau anggota paling lama. Tanpa penerus, komunitasnya turun.
+		`UPDATE community_members m SET role = 'FOUNDER' WHERE m.id IN (SELECT DISTINCT ON (n.community_id) n.id FROM community_members n
+		   JOIN users u ON u.id = n.user_id AND u.is_active
+		   JOIN community_members f ON f.community_id = n.community_id AND f.user_id = $1 AND f.role = 'FOUNDER'
+		   WHERE n.user_id <> $1 AND n.status = 'APPROVED' ORDER BY n.community_id, n.role <> 'LEADER', n.joined_at, n.id)`,
+		`UPDATE community_members f SET role = 'MEMBER' WHERE f.user_id = $1 AND f.role = 'FOUNDER'
+		   AND EXISTS (SELECT 1 FROM community_members n WHERE n.community_id = f.community_id AND n.user_id <> $1 AND n.role = 'FOUNDER')`,
+		`UPDATE communities c SET status = 'REJECTED', rejection_reason = 'Pengelola komunitas menghapus akunnya' WHERE c.status IN ('APPROVED', 'PENDING_APPROVAL')
+		   AND EXISTS (SELECT 1 FROM community_members f WHERE f.community_id = c.id AND f.user_id = $1 AND f.role = 'FOUNDER')`,
+		// Keanggotaan dan pesan perkenalannya ikut dihapus.
 		`UPDATE community_members SET join_message = NULL WHERE user_id = $1`,
 		`DELETE FROM community_members WHERE user_id = $1 AND role <> 'FOUNDER'`,
 			// Profil talent turun dan dikosongkan; job yang masih berjalan dibatalkan, riwayatnya tetap ada.
@@ -53,4 +62,14 @@ func (r *Users) DeleteAccount(ctx context.Context, id, hash string, sync func() 
 		return sync()
 	})
 	return avatar, err
+}
+
+// PublicFiles mengembalikan URL foto profil talent dan portofolio milik akun, untuk dihapus dari penyimpanan.
+func (r *Users) PublicFiles(ctx context.Context, id string) ([]string, error) {
+	rows, err := r.pool.Query(ctx, `SELECT photo_url FROM talent_profiles WHERE user_id = $1 AND photo_url <> ''
+		UNION ALL SELECT o.media_url FROM talent_portfolio o JOIN talent_profiles p ON p.id = o.profile_id WHERE p.user_id = $1 AND o.media_type = 'IMAGE'`, id)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
 }

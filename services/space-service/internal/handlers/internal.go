@@ -71,3 +71,8 @@ func (h *Handler) promoSpaces(c *gin.Context) {
 	list, err := h.repo.PromoSpaces(c, ids)
 	reply(c, http.StatusOK, "OK", list, err)
 }
+
+// erasePersonal mengosongkan nama dan nomor khusus di space milik akun yang dihapus.
+func (h *Handler) erasePersonal(c *gin.Context) {
+	reply(c, http.StatusOK, "OK", nil, h.repo.ErasePersonal(c, c.Param("id")))
+}

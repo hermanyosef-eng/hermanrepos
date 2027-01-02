@@ -2,6 +2,7 @@
 /** Komunitas yang dibawa dari panel leader lewat ?community=. */
 const asked = () => new URLSearchParams(window.location.search).get("community") ?? "";
 
+import { useConfirm } from "@/lib/useConfirm";
 import { leads, type MyCommunity } from "@/lib/community";
 import { parsePoint, POINT_PATTERN } from "@/lib/point";
 import Link from "next/link";
@@ -92,10 +93,12 @@ export function EventManager({ admin }: { admin: boolean }) {
   const when = (e: ManagedEvent) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).formatRange(new Date(`${e.start}:00Z`), new Date(`${e.end}:00Z`));
   const quiet = "btn-quiet min-h-11 px-5";
+  const { ask, dialog } = useConfirm();
 
   return (
     <div className="grid gap-4">
       <p>{t(admin ? "introAdmin" : "intro")}</p>
+      {dialog}
       <FormError error={error} />
       {commission !== null && (
         <section aria-label={t("commissionTitle")} className="glass-panel grid gap-2 p-5">
@@ -182,7 +185,7 @@ export function EventManager({ admin }: { admin: boolean }) {
                 </button>
               )}
               {!admin && e.status !== "PUBLISHED" && e.status !== "CANCELLED" && (
-                <button type="button" className={quiet} disabled={busy} onClick={() => void run(() => api(`${base}/${e.id}`, { method: "DELETE" }))}>
+                <button type="button" className={quiet} disabled={busy} onClick={() => ask(t("delete"), () => run(() => api(`${base}/${e.id}`, { method: "DELETE" })))}>
                   {t("delete")}
                 </button>
               )}

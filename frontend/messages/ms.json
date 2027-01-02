@@ -136,7 +136,8 @@
     "title": "Tajuk",
     "close": "Tutup",
     "whatsapp": "Nombor WhatsApp",
-    "rememberMe": "Ingat saya"
+    "rememberMe": "Ingat saya",
+    "sure": "Anda pasti? Tindakan ini tidak boleh dibatalkan."
   },
   "nav": {
     "home": "LockinSpace, pergi ke halaman utama",

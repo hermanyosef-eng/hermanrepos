@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"path"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -55,9 +56,18 @@ func (a *Auth) DeleteAccount(ctx context.Context, id, token, password string) er
 	if err != nil {
 		return err
 	}
+	// Dibaca sebelum barisnya dihapus; filenya menyusul sesudah akunnya benar-benar terhapus.
+	files, err := a.users.PublicFiles(ctx, id)
+	if err != nil {
+		return err
+	}
 	// Space miliknya ikut disembunyikan, sama seperti saat akun dinonaktifkan admin.
 	avatar, err := a.users.DeleteAccount(ctx, id, string(hash), func() error {
 		if err := a.syncStatus(ctx, id, false); err != nil {
+			return err
+		}
+		// Nama dan nomor khusus di space-nya dikosongkan.
+		if err := internalCall(ctx, middleware.InternalToken(a.cfg.JWTSecret), http.MethodDelete, a.cfg.SpaceServiceURL+"/internal/users/"+id+"/personal", nil, nil); err != nil {
 			return err
 		}
 		// Notifikasi di inbox-service ikut dihapus.
@@ -67,6 +77,13 @@ func (a *Auth) DeleteAccount(ctx context.Context, id, token, password string) er
 		return err
 	}
 	a.deleteAvatarFile(ctx, avatar)
+	for _, url := range files {
+		if name := path.Base(url); talentImageRe.MatchString(name) {
+			if err := a.files.Delete(context.WithoutCancel(ctx), name); err != nil && !errors.Is(err, storage.ErrNotFound) {
+				slog.Warn("foto talent akun yang dihapus tidak terhapus", "err", err)
+			}
+		}
+	}
 	a.deleteKYCFiles(ctx, id)
 	return nil
 }

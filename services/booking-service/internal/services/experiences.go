@@ -23,6 +23,7 @@ type ExperienceStore interface {
 	Experience(ctx context.Context, id, slug string) (models.Experience, error)
 	SaveExperience(ctx context.Context, e models.Experience) (string, error)
 	SetExperienceStatus(ctx context.Context, id string, from []string, to, note, adminID string) (string, string, error)
+	DetachExperienceCommunity(ctx context.Context, id string) error
 	AddSlots(ctx context.Context, experienceID, mode, start, end string, capacity int, dates []string) (int, error)
 	Slots(ctx context.Context, experienceID, month string, open bool) ([]models.ExperienceSlot, error)
 	CancelSlot(ctx context.Context, slotID, hostID string) (string, string, []string, error)
@@ -384,6 +385,17 @@ func (s *Experiences) Approve(ctx context.Context, adminID, id string) error {
 	if e.HostRole == models.RoleSpaceowner { // experience buatan admin tidak memakai verifikasi pribadi
 		if err := s.b.requireVerifiedHost(ctx, e.HostID); err != nil {
 			return err
+		}
+	}
+	if e.CommunityID != "" {
+		leads, err := s.b.stillLeads(ctx, e.CommunityID, e.HostID)
+		if err != nil {
+			return err
+		}
+		if !leads {
+			if err := s.store.DetachExperienceCommunity(ctx, id); err != nil {
+				return err
+			}
 		}
 	}
 	host, title, err := s.store.SetExperienceStatus(ctx, id, []string{models.ExperiencePending}, models.ExperiencePublished, "", adminID)

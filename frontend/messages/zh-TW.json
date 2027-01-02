@@ -132,7 +132,8 @@
     "title": "標題",
     "close": "關閉",
     "whatsapp": "WhatsApp 號碼",
-    "rememberMe": "記住我"
+    "rememberMe": "記住我",
+    "sure": "確定嗎？此操作無法復原。"
   },
   "nav": {
     "home": "LockinSpace，前往首頁",
