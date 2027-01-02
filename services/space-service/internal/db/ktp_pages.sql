@@ -9,7 +9,13 @@ FROM (VALUES
     ('zh-TW', '審核通過後，照片與完整號碼會刪除；我們只保留審核狀態、號碼末四碼及號碼的雜湊值，以防同一身分用於多個帳號。', '由於印尼身分證（KTP）終身有效，證件照片與號碼會加密保存，即使帳號停用或刪除也會保留。審核結束後文件即封存：除警方調查外無法開啟，且每次開啟都會記錄。'),
     ('fr', 'Après approbation, les photos et le numéro complet sont supprimés ; nous conservons le statut, les quatre derniers caractères et une empreinte du numéro pour empêcher qu’une identité serve à plusieurs comptes. ', 'La KTP indonésienne étant valable à vie, les photos et le numéro sont conservés chiffrés, même après la désactivation ou la suppression de ton compte. Après décision, les documents sont archivés : ils ne peuvent être ouverts que pour une enquête de police, et chaque ouverture est enregistrée. '),
     ('de', 'Nach der Freigabe werden Fotos und vollständige Nummer gelöscht; wir behalten den Status, die letzten vier Zeichen und einen Hash der Nummer, damit ein Ausweis nicht für mehrere Konten genutzt wird. ', 'Da die indonesische KTP lebenslang gültig ist, bleiben Fotos und Nummer verschlüsselt gespeichert, auch nach Deaktivierung oder Löschung deines Kontos. Nach der Entscheidung werden die Dokumente archiviert: Sie lassen sich nur für polizeiliche Ermittlungen öffnen, und jeder Zugriff wird protokolliert. '),
-    ('ar', 'بعد الموافقة تُحذف الصور والرقم الكامل، ونحتفظ بالحالة وآخر أربع خانات وقيمة تجزئة للرقم لمنع استخدام الهوية نفسها في عدة حسابات. ', 'لأن بطاقة الهوية الإندونيسية (KTP) صالحة مدى الحياة، تُحفظ الصور والرقم مشفَّرة، حتى بعد تعطيل حسابك أو حذفه. بعد البتّ تُؤرشف الوثائق: لا تُفتح إلا لتحقيق الشرطة، ويُسجَّل كل فتح. '),
+    ('ar', 'بعد الموافقة تُحذف الصور والرقم الكامل، ونحتفظ بالحالة وآخر أربع خانات وقيمة تجزئة للرقم لمنع استخدام الهوية نفسها في عدة حسابات. ', 'لأن بطاقة الهوية الإندونيسية (KTP) صالحة مدى الحياة، تُحفظ الصور والرقم مشفَّرة، حتى بعد تعطيل حسابك أو حذفه. بعد البتّ تُؤرشف الوثائق: لا تُفتح إلا لتحقيق الشرطة، ويُسجَّل كل فتح. ')
+) AS v (locale, old, new)
+WHERE p.slug = 'privacy' AND p.locale = v.locale AND p.updated_by IS NULL AND strpos(p.content, v.old) > 0;
+
+-- Terpisah: satu UPDATE hanya menerapkan satu penggantian per halaman.
+UPDATE site_pages p SET content = replace(p.content, v.old, v.new)
+FROM (VALUES
     ('id', 'tetap disimpan sampai akunmu dihapus.', 'ikut diarsipkan.'),
     ('en', 'are kept until your account is deleted.', 'are archived with them.'),
     ('ms', 'disimpan sehingga akaun anda dipadam.', 'turut diarkibkan.'),
