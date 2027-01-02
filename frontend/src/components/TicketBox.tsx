@@ -7,12 +7,12 @@ import { Modal } from "@/components/Modal";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { dayLabel } from "@/lib/eventDates";
 import { useFormat } from "@/lib/format";
+import { usePayMethods } from "@/lib/usePayMethods";
 import type { Currency } from "@/lib/money";
 import { newKey } from "@/lib/newKey";
 import type { EventSession, TicketOrder, TicketType } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 
-const METHODS = ["qris", "va", "balance"] as const;
 
 /** Daftar jenis tiket sebuah event beserta pembeliannya. */
 export function TicketBox({ tickets, sessions = [], currency }: { tickets: TicketType[]; sessions?: EventSession[]; currency: Currency }) {
@@ -70,7 +70,9 @@ function BuyModal({ ticket, sessions, currency, onClose }: { ticket: TicketType;
   const f = useFormat();
   const session = useSession();
   const [quantity, setQuantity] = useState(1);
-  const [method, setMethod] = useState<(typeof METHODS)[number]>("qris");
+  const [choice, setChoice] = useState("qris");
+  const methods = usePayMethods().filter((m) => m !== "card");
+  const method = methods.find((m) => m === choice) ?? methods[0] ?? "";
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const request = useRef({ form: "", id: "" });
@@ -138,11 +140,11 @@ function BuyModal({ ticket, sessions, currency, onClose }: { ticket: TicketType;
           </label>
           {ticket.price > 0 && (
             <>
-              <fieldset className="grid gap-2">
+              <fieldset className="grid gap-2 empty:hidden" hidden={methods.length === 0}>
                 <legend className="field-label mb-1.5">{price("method")}</legend>
-                {METHODS.map((m) => (
+                {methods.map((m) => (
                   <label key={m} className="glass-input flex cursor-pointer items-center gap-3 has-checked:ring-2 has-checked:ring-brand">
-                    <input type="radio" name="ticket-method" checked={method === m} onChange={() => setMethod(m)} />
+                    <input type="radio" name="ticket-method" checked={method === m} onChange={() => setChoice(m)} />
                     <span className="font-semibold">{price(`method-${m}`)}</span>
                   </label>
                 ))}

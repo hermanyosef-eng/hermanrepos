@@ -7,10 +7,10 @@ import { Modal } from "@/components/Modal";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { newKey } from "@/lib/newKey";
+import { usePayMethods } from "@/lib/usePayMethods";
 import type { HourPackage, Purchase } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 
-const METHODS = ["qris", "va", "card", "balance"] as const;
 
 /** Paket jam ruangan ini: memakai yang sudah dimiliki, atau membeli yang baru. */
 export function PackageBox({ spaceId, roomId, hours, selected, onSelect }: { spaceId: string; roomId: string; hours: number; selected: string; onSelect: (id: string) => void }) {
@@ -70,7 +70,9 @@ function BuyModal({ offer, signedIn, onClose }: { offer: HourPackage; signedIn: 
   const t = useTranslations("packages");
   const price = useTranslations("price");
   const f = useFormat();
-  const [method, setMethod] = useState<(typeof METHODS)[number]>("qris");
+  const [choice, setChoice] = useState("qris");
+  const methods = usePayMethods();
+  const method = methods.find((m) => m === choice) ?? methods[0] ?? "";
   const [quote, setQuote] = useState<Purchase | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -108,11 +110,11 @@ function BuyModal({ offer, signedIn, onClose }: { offer: HourPackage; signedIn: 
         </a>
       ) : (
         <>
-          <fieldset className="grid gap-2">
+          <fieldset className="grid gap-2 empty:hidden" hidden={methods.length === 0}>
             <legend className="field-label mb-1.5">{price("method")}</legend>
-            {METHODS.map((m) => (
+            {methods.map((m) => (
               <label key={m} className="glass-input flex cursor-pointer items-center gap-3 has-checked:ring-2 has-checked:ring-brand">
-                <input type="radio" name="package-method" checked={method === m} onChange={() => setMethod(m)} />
+                <input type="radio" name="package-method" checked={method === m} onChange={() => setChoice(m)} />
                 <span className="font-semibold">{price(`method-${m}`)}</span>
               </label>
             ))}

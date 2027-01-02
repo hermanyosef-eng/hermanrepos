@@ -235,6 +235,17 @@ func (r *Bookings) move(ctx context.Context, tx pgx.Tx, b models.Booking, start,
 	}
 	_, err := tx.Exec(ctx, `UPDATE bookings SET start_time = $2, end_time = $3, reschedule_requested_start = $2, reschedule_requested_end = $3,
 		reschedule_count = reschedule_count + 1 WHERE id = $1`, b.ID, start, end)
+	if err != nil {
+		return err
+	}
+	return dropScheduleCharges(ctx, tx, b.ID)
+}
+
+// dropScheduleCharges membatalkan tagihan tambah jam dan reschedule yang belum dibayar, karena dihitung dari jadwal lama.
+// Kalau tetap dibayar, ApplyCharge mengembalikan uangnya.
+func dropScheduleCharges(ctx context.Context, tx pgx.Tx, bookingID string) error {
+	_, err := tx.Exec(ctx, `UPDATE booking_charges SET status = 'CANCELLED', idempotency_key = NULL
+		WHERE booking_id = $1 AND status = 'PENDING' AND kind IN ('EXTEND', 'RESCHEDULE')`, bookingID)
 	return err
 }
 
