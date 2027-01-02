@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getViewer, guardedTitle, requireAccess } from "@/lib/guard";
-import { canOwnSpaces, isAdmin } from "@/lib/roles";
+import { isAdmin, isPartner } from "@/lib/roles";
 import { Onboarding } from "./Onboarding";
 
 export const generateMetadata = guardedTitle("ownerVerification", "member");
@@ -10,6 +10,6 @@ export default async function OnboardingPage() {
   await requireAccess("member");
   const viewer = await getViewer();
   if (isAdmin(viewer?.role)) redirect("/admin/verify-identity");
-  if (!canOwnSpaces(viewer ?? undefined)) redirect("/become-spaceowner");
+  if (!isPartner(viewer ?? undefined)) redirect("/become-spaceowner");
   return <Onboarding />;
 }

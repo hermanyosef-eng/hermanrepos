@@ -3,6 +3,9 @@ import type { Currency } from "./money";
 
 export type Role = "superadmin" | "co_admin" | "spaceowner" | "customer";
 
+/** Jenis hosting mitra, terpisah dari role. */
+export type Capability = "spaces" | "events" | "experiences";
+
 export interface User {
   id: string;
   full_name: string;
@@ -12,6 +15,8 @@ export interface User {
   is_verified: boolean;
   /** Boleh menyewakan space. Customer yang mengaktifkannya tetap ber-role customer. */
   is_spaceowner: boolean;
+  /** Jenis hosting yang aktif. Sesi lama belum memilikinya; baca lewat capabilities() di lib/roles. */
+  partner_capabilities?: Capability[];
   /** Nama publik sebagai customer. null: nama asli yang disingkat. */
   display_name: string | null;
   /** Nama publik sebagai space owner. null: Host LockinSpace. */
@@ -696,6 +701,7 @@ export interface UserView {
   is_active: boolean;
   created_at: string;
   is_spaceowner: boolean;
+  partner_capabilities?: Capability[];
   /** Nama publik sebagai customer. null: nama asli yang disingkat. */
   display_name: string | null;
   /** Nama publik sebagai space owner. null: Host LockinSpace. */

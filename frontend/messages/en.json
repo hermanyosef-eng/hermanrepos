@@ -61,7 +61,7 @@
     "blogNew": "New article",
     "blogEdit": "Edit article",
     "completeProfile": "Complete your profile",
-    "ownerOnboarding": "Upgrade to Space Owner",
+    "ownerOnboarding": "Become a host",
     "ownerVerification": "ID check & bank account",
     "adminKyc": "Identity checks",
     "forcePassword": "Change your password",
@@ -146,7 +146,7 @@
     "accountMenu": "Account menu for {name}",
     "accountMenuPending": "Account menu for {name}, {count, plural, one {# refund} other {# refunds}} awaiting a decision",
     "adminPortal": "Admin Panel",
-    "ownerDashboard": "Space Owner Dashboard",
+    "ownerDashboard": "Partner Dashboard",
     "myBookings": "My bookings",
     "signOut": "Sign out",
     "messages": "Messages",
@@ -157,12 +157,12 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "viewSite": "View website",
-    "becomeOwner": "Upgrade to Space Owner",
+    "becomeOwner": "Become a partner",
     "signingOut": "Signing out…",
     "switchMode": "Switch mode",
     "customerView": "Customer View",
     "groupCustomer": "Customer",
-    "groupOwner": "Space Owner",
+    "groupOwner": "Partner",
     "groupAdmin": "Admin",
     "groupAccount": "Account"
   },
@@ -284,8 +284,8 @@
     "meta": "Access denied",
     "guestTitle": "Sign in to open this page",
     "guestBody": "This page belongs to an account. After you sign in, you come straight back here.",
-    "ownerTitle": "This page is for space owners",
-    "ownerBody": "Turn on space owner mode to list and manage your own spaces. You can still book as a customer.",
+    "ownerTitle": "This page is for partners",
+    "ownerBody": "Turn on the matching hosting tool. You can still book as a customer.",
     "login": "Sign in",
     "home": "Back to home"
   },
@@ -490,7 +490,7 @@
     "ownerInvite": "Have a studio or an empty room?",
     "ownerInviteText": "Upgrade your account to Space Owner to start renting it out.",
     "ownerUpgrade": "Upgrade now",
-    "ownerActivate": "Activate space owner",
+    "ownerActivate": "Turn on hosting",
     "legalName": "Legal name (as on your ID)",
     "legalHint": "Only used for identity checks, invoices, tax and payouts.",
     "legalLocked": "Locked because your identity is verified. Contact an admin to change it.",
@@ -818,7 +818,8 @@
     "tab-reviews": "Reviews",
     "tab-addons": "Add-ons",
     "tab-events": "Events",
-    "tab-experiences": "Experiences"
+    "tab-experiences": "Experiences",
+    "moreHosting": "Enable more hosting tools"
   },
   "admin": {
     "login": "Admin sign-in",
@@ -1238,7 +1239,8 @@
     "OWN_EXPERIENCE": "You cannot book your own experience.",
     "KYC_DUPLICATE": "This ID number is already used by another account",
     "KYC_FILE_DELETED": "The photo was deleted after approval",
-    "SESSION_REQUIRED": "Choose a session first"
+    "SESSION_REQUIRED": "Choose a session first",
+    "HOST_KYC": "The host’s identity isn’t verified yet. Approve the verification first."
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1462,12 +1464,14 @@
     "xpCommunity": "Choose an approved community you belong to",
     "xpCover": "Upload a cover photo before submitting",
     "xpReason": "Reason must be 3 to 500 characters",
-    "sessionData": "The session details are not valid"
+    "sessionData": "The session details are not valid",
+    "partnerGoal": "Pick at least one hosting type",
+    "pointInvalid": "Invalid meeting point coordinates"
   },
   "onboarding": {
     "phone": "Phone number",
     "countryLocked": "Follows your account country.",
-    "intro": "Four steps before you can rent out your space. You can leave and come back; finished steps stay saved.",
+    "intro": "Four steps before you can host. Leave any time; finished steps are saved.",
     "introOwner": "Finish these steps to receive payouts from your bookings.",
     "loading": "Loading your progress…",
     "steps": "Steps",
@@ -1561,9 +1565,13 @@
     "unlinkConfirm": "Disconnect",
     "unlinkNote": "New payouts can no longer be sent here. You can connect it again later.",
     "unlinkLast": "This is your only account. You can't withdraw your balance until you connect another one.",
-    "activated": "Your space owner account is ready.",
+    "activated": "Your partner account is ready.",
     "accountHintMY": "Account number, {min} to {max} digits",
-    "accountHintSG": "Account number, {min} to {max} digits"
+    "accountHintSG": "Account number, {min} to {max} digits",
+    "goals": "What will be enabled",
+    "goal-spaces": "List spaces",
+    "goal-events": "Host events",
+    "goal-experiences": "Host experiences"
   },
   "kyc": {
     "filter": "Filter by status",
@@ -2470,7 +2478,8 @@
     "offlineBody": "Check your connection and try again. Booking and balance data are not stored on this device, so you need to be online.",
     "retry": "Try again",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "Experiences"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2518,7 +2527,8 @@
     "all": "All events",
     "viewSpace": "View space",
     "register": "Register or get tickets",
-    "days": "Runs for {count} days"
+    "days": "Runs for {count} days",
+    "openMap": "Open in Maps"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2996,7 +3006,10 @@
     "sessionEnd": "Ends",
     "capacity": "Participant limit",
     "addSession": "Add session",
-    "removeSession": "Remove session {n}"
+    "removeSession": "Remove session {n}",
+    "point": "Meeting point coordinates (optional)",
+    "community": "On behalf of a community (optional)",
+    "noCommunity": "None"
   },
   "admissions": {
     "title": "Tickets",
@@ -3049,7 +3062,7 @@
       "title": "Host an Event",
       "body": "Launch workshops or community sessions, sell tickets, and check in with QR codes.",
       "cta": "Submit an event",
-      "step1": "Get space owner access.",
+      "step1": "Turn on event hosting; no space needed.",
       "step2": "Submit the event with supporting documents and wait for admin approval.",
       "step3": "Sell tickets and scan QR codes; payout 3 days after the event."
     },
@@ -3060,6 +3073,16 @@
       "step1": "Create an account and fill in your talent profile.",
       "step2": "Add price packages and portfolio photos, then submit for review.",
       "step3": "Once published, receive job requests from customers."
+    },
+    "pick": "Pick one or more. You can add the rest later on the same account.",
+    "continue": "Continue",
+    "active": "Active",
+    "experience": {
+      "title": "Host an Experience / Tour",
+      "body": "Lead walking tours, classes, or local activities. Meet anywhere public.",
+      "step1": "Turn on experience hosting; no space needed.",
+      "step2": "Write the itinerary and meeting point, then submit it for review.",
+      "step3": "Open dates; earnings arrive 3 days after each session."
     }
   },
   "community": {
@@ -3197,7 +3220,8 @@
     "booking-CANCELLED": "Cancelled",
     "booking-COMPLETED": "Completed",
     "refunded": "Cancelled, refunded to balance",
-    "payNow": "Pay"
+    "payNow": "Pay",
+    "openMap": "Open in Maps"
   },
   "experienceAdmin": {
     "introHost": "Create an activity you guide, submit it for approval, then open dates.",
@@ -3251,6 +3275,7 @@
     "excludedField": "Not included (one per line)",
     "cover": "Cover photo",
     "galleryField": "Gallery (max 8)",
-    "save": "Save"
+    "save": "Save",
+    "point": "Meeting point coordinates (optional)"
   }
 }

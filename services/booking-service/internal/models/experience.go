@@ -44,6 +44,8 @@ type ExperienceInput struct {
 	DurationMinutes      int             `json:"duration_minutes"`
 	MeetingPointText     string          `json:"meeting_point_text"`
 	MeetingSpaceID       string          `json:"meeting_space_id"`
+	Latitude             *float64        `json:"latitude"`
+	Longitude            *float64        `json:"longitude"`
 	CommunityID          string          `json:"community_id"`
 	IncludedItems        []string        `json:"included_items"`
 	ExcludedItems        []string        `json:"excluded_items"`
@@ -170,6 +172,8 @@ type Experience struct {
 	CommissionPct        int      `json:"-"`
 	Status               string   `json:"status"`
 	ReviewNote           string   `json:"review_note"`
+	Latitude             *float64 `json:"latitude"`
+	Longitude            *float64 `json:"longitude"`
 
 	Itinerary    []ItineraryStep  `json:"itinerary" db:"-"`
 	HostName     string           `json:"host_name" db:"-"`

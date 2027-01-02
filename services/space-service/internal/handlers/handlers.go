@@ -47,7 +47,7 @@ func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, own
 	provider.PUT("/spaces/:id/pause", validID, h.setPaused)
 	provider.PUT("/spaces/:id/location", validID, h.updateLocation(false))
 	provider.PUT("/spaces/:id/media", validID, h.updateMedia(false))
-	provider.POST("/media", h.uploadMedia)
+	v1.POST("/provider/media", middleware.Partner(jwtSecret), h.uploadMedia)
 
 	admin := v1.Group("/admin", middleware.Auth(jwtSecret, middleware.Admins...))
 	admin.GET("/spaces", h.adminSpaces)

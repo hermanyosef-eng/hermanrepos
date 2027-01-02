@@ -38,6 +38,8 @@ type Claims struct {
 	Type string `json:"typ"`
 	// Memberi akses ke fitur pemilik space, terpisah dari role.
 	IsSpaceowner bool `json:"is_spaceowner,omitempty"`
+	// Kemampuan mitra, untuk penjaga rute di service lain.
+	Capabilities []string `json:"partner_capabilities,omitempty"`
 	// Hanya diisi di token verifikasi, supaya link untuk email lama tidak mengesahkan email baru.
 	Email string `json:"email,omitempty"`
 	// Hanya diisi di token OAuth. Challenge adalah hash rahasia milik browser yang memulai login.
@@ -302,6 +304,7 @@ func (a *Auth) tokens(u models.User, sid string, login time.Time, remember bool)
 		return Session{}, err
 	}
 	refresh, err := a.signSession(u, typeRefresh, refreshTTL, sid, remember, login)
+	u.Capabilities = u.PartnerCapabilities()
 	return Session{AccessToken: access, RefreshToken: refresh, ExpiresIn: int(accessTTL.Seconds()), User: u}, err
 }
 
@@ -319,7 +322,7 @@ func (a *Auth) signSession(u models.User, typ string, ttl time.Duration, sid str
 	if !login.IsZero() {
 		authTime = login.Unix()
 	}
-	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{AuthTime: authTime, Remember: remember, Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Email: email, SessionID: sid,
+	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, Claims{AuthTime: authTime, Remember: remember, Role: u.Role, Type: typ, IsSpaceowner: u.IsSpaceowner, Capabilities: u.PartnerCapabilities(), Email: email, SessionID: sid,
 		RegisteredClaims: jwt.RegisteredClaims{
 			// ID membuat dua token yang terbit di detik yang sama tetap berbeda, jadi mencabut satu tidak mencabut yang lain.
 			ID: rand.Text(), Subject: u.ID, IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),

@@ -22,7 +22,7 @@ type Store interface {
 	Update(ctx context.Context, id string, in models.AdminUserInput) (models.User, error)
 	UpdateBrand(ctx context.Context, id string, in models.BrandInput) (models.User, error)
 	MarkVerified(ctx context.Context, id, email string) error
-	BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (models.User, error)
+	AddCapabilities(ctx context.Context, id string, caps []string, in models.SpaceownerInput) (models.User, error)
 	SetAvatar(ctx context.Context, id string, url *string) (old *string, err error)
 	SetPassword(ctx context.Context, id, hash string) error
 	SetActive(ctx context.Context, id string, active bool, sync func() error) (models.User, error)

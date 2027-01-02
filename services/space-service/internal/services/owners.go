@@ -37,6 +37,7 @@ type userInfo struct {
 	HostName   string  `json:"host_name"`
 	AvatarURL  *string `json:"public_avatar_url"`
 	Country    string  `json:"registered_country"`
+	KYC        bool    `json:"kyc_verified"`
 }
 
 // Get mengisi nama host dengan urutan: nama khusus space itu, nama host di akun pemiliknya, lalu nama bawaan dari auth-service.
@@ -66,6 +67,15 @@ func (o *Owners) Country(ctx context.Context, id string) (string, error) {
 }
 
 // Names memetakan ID user ke nama aslinya. Hanya untuk halaman admin.
+// KYCVerified menjawab apakah identitas pemilik sudah disetujui admin.
+func (o *Owners) KYCVerified(ctx context.Context, id string) (bool, error) {
+	users, err := o.fetch(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	return len(users) > 0 && users[0].KYC, nil
+}
+
 func (o *Owners) Names(ctx context.Context, ids []string) map[string]string {
 	return o.names(ctx, ids, func(u userInfo) string { return u.Name })
 }

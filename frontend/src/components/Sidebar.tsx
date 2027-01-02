@@ -22,6 +22,8 @@ export interface SidebarProps {
   /** Role atau area yang sedang dipakai. */
   badge: string;
   items: SidebarItem[];
+  /** Ajakan di bawah menu, lebih tenang daripada item menunya. */
+  extra?: { href: string; label: string };
   /** Menu yang jarang dipakai role ini, dilipat di bawah menu utamanya. */
   more?: { label: string; items: SidebarItem[] };
   /** Tautan ke website dan tombol keluar di kaki sidebar. Tanpa ini sidebar hanya berisi menu; keluar lewat menu akun. */
@@ -32,7 +34,7 @@ export interface SidebarProps {
 const ITEM =
   "flex min-h-11 w-full items-center gap-3 rounded-full px-4 py-2 text-start font-semibold transition-all duration-300 active:scale-[0.98] not-aria-[current=page]:hover:bg-zinc-900/[0.07] aria-[current=page]:bg-brand aria-[current=page]:text-on-brand dark:not-aria-[current=page]:hover:bg-white/10";
 
-export function Sidebar({ label, home, badge, items, more, back, onNavigate }: SidebarProps) {
+export function Sidebar({ label, home, badge, items, more, extra, back, onNavigate }: SidebarProps) {
   const t = useTranslations("nav");
   const { busy, logout } = useLogout();
   return (
@@ -57,6 +59,12 @@ export function Sidebar({ label, home, badge, items, more, back, onNavigate }: S
           </details>
         )}
       </nav>
+
+      {extra && (
+        <Link href={extra.href} onClick={onNavigate} className="px-4 text-sm font-semibold text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
+          {extra.label}
+        </Link>
+      )}
 
       <div className={`relative grid gap-1 border-t border-zinc-900/10 pt-3 dark:border-white/10 ${back ? "" : onNavigate ? "sm:hidden" : "hidden"}`}>
         {back && (

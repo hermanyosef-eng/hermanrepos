@@ -12,7 +12,7 @@ import (
 const eventColumns = `id::text, slug, organizer_id::text, organizer_role, title, description, city, venue,
 	COALESCE(space_id::text, ''), COALESCE(room_id::text, ''), space_name, space_slug, timezone, start_time, end_time,
 	youtube, image, status, pinned, reject_note, '', '', currency,
-	sales_start, sales_end, '', '', commission_pct`
+	sales_start, sales_end, '', '', commission_pct, COALESCE(community_id::text, ''), latitude, longitude`
 
 func events(rows pgx.Rows, err error) ([]models.Event, error) {
 	if err != nil {
@@ -56,10 +56,11 @@ func (r *Bookings) lockEventRoom(ctx context.Context, tx pgx.Tx, e models.Event)
 func (r *Bookings) CreateEvent(ctx context.Context, e models.Event) (out models.Event, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		list, err := events(tx.Query(ctx, `INSERT INTO events (slug, organizer_id, organizer_role, title, description, city, venue, space_id, room_id,
-				space_name, space_slug, timezone, start_time, end_time, youtube, image, status, currency, sales_start, sales_end, commission_pct)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::uuid, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+				space_name, space_slug, timezone, start_time, end_time, youtube, image, status, currency, sales_start, sales_end, commission_pct, community_id, latitude, longitude)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::uuid, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, NULLIF($22, '')::uuid, $23, $24)
 			RETURNING `+eventColumns, e.Slug, e.OrganizerID, e.OrganizerRole, e.Title, e.Description, e.City, e.Venue, e.SpaceID, e.RoomID,
-			e.SpaceName, e.SpaceSlug, e.Timezone, e.StartTime, e.EndTime, e.Youtube, e.Image, e.Status, e.Currency, e.SalesStartTime, e.SalesEndTime, e.CommissionPct))
+			e.SpaceName, e.SpaceSlug, e.Timezone, e.StartTime, e.EndTime, e.Youtube, e.Image, e.Status, e.Currency, e.SalesStartTime, e.SalesEndTime, e.CommissionPct,
+			e.CommunityID, e.Latitude, e.Longitude))
 		if err != nil {
 			return err
 		}
@@ -129,6 +130,15 @@ func (r *Bookings) Events(ctx context.Context, organizerID string) ([]models.Eve
 }
 
 // ReviewEvent menyetujui (note kosong) atau menolak event yang masih menunggu.
+// EventOrganizer mengembalikan pembuat event dan perannya saat membuatnya.
+func (r *Bookings) EventOrganizer(ctx context.Context, id string) (organizerID, role string, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT organizer_id::text, organizer_role FROM events WHERE id = $1`, id).Scan(&organizerID, &role)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNotFound
+	}
+	return organizerID, role, err
+}
+
 func (r *Bookings) ReviewEvent(ctx context.Context, id, adminID, note string) (out models.Event, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		status := models.EventPublished

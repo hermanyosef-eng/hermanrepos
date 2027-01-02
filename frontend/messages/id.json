@@ -61,7 +61,7 @@
     "blogNew": "Artikel baru",
     "blogEdit": "Edit artikel",
     "completeProfile": "Lengkapi profil",
-    "ownerOnboarding": "Upgrade ke Space Owner",
+    "ownerOnboarding": "Jadi mitra hosting",
     "ownerVerification": "Verifikasi & rekening",
     "adminKyc": "Verifikasi identitas",
     "forcePassword": "Ganti password",
@@ -146,7 +146,7 @@
     "accountMenu": "Menu akun {name}",
     "accountMenuPending": "Menu akun {name}, {count} refund menunggu keputusan",
     "adminPortal": "Admin Panel",
-    "ownerDashboard": "Space Owner Dashboard",
+    "ownerDashboard": "Dashboard Mitra",
     "myBookings": "Booking saya",
     "signOut": "Keluar",
     "messages": "Pesan",
@@ -157,12 +157,12 @@
     "openMenu": "Buka menu",
     "closeMenu": "Tutup menu",
     "viewSite": "Lihat website",
-    "becomeOwner": "Upgrade ke Space Owner",
+    "becomeOwner": "Jadi mitra",
     "signingOut": "Keluar…",
     "switchMode": "Switch Mode",
     "customerView": "Customer View",
     "groupCustomer": "Customer",
-    "groupOwner": "Space Owner",
+    "groupOwner": "Mitra",
     "groupAdmin": "Admin",
     "groupAccount": "Akun"
   },
@@ -284,8 +284,8 @@
     "meta": "Akses ditolak",
     "guestTitle": "Masuk dulu untuk membuka halaman ini",
     "guestBody": "Halaman ini milik akun pribadi. Setelah masuk, kamu langsung kembali ke sini.",
-    "ownerTitle": "Halaman ini khusus Space Owner",
-    "ownerBody": "Aktifkan mode space owner untuk mendaftarkan dan mengelola space sendiri. Kamu tetap bisa booking sebagai customer.",
+    "ownerTitle": "Halaman ini khusus mitra",
+    "ownerBody": "Aktifkan jenis hosting yang sesuai. Kamu tetap bisa booking sebagai customer.",
     "login": "Masuk",
     "home": "Kembali ke Beranda"
   },
@@ -490,7 +490,7 @@
     "ownerInvite": "Punya studio atau ruang kosong?",
     "ownerInviteText": "Upgrade akunmu menjadi Space Owner untuk mulai menyewakan.",
     "ownerUpgrade": "Upgrade Sekarang",
-    "ownerActivate": "Aktifkan Space Owner",
+    "ownerActivate": "Aktifkan fitur hosting",
     "legalName": "Nama asli (legal, sesuai KTP/ID)",
     "legalHint": "Hanya dipakai untuk verifikasi identitas, invoice, pajak, dan payout.",
     "legalLocked": "Terkunci karena identitasmu sudah terverifikasi. Hubungi admin untuk mengubahnya.",
@@ -818,7 +818,8 @@
     "tab-reviews": "Ulasan",
     "tab-addons": "Add-on",
     "tab-events": "Event",
-    "tab-experiences": "Experience"
+    "tab-experiences": "Experience",
+    "moreHosting": "Aktifkan fitur hosting lain"
   },
   "admin": {
     "login": "Login admin",
@@ -1238,7 +1239,8 @@
     "OWN_EXPERIENCE": "Kamu tidak bisa membooking experience sendiri.",
     "KYC_DUPLICATE": "Nomor identitas ini sudah dipakai akun lain",
     "KYC_FILE_DELETED": "Foto sudah dihapus setelah disetujui",
-    "SESSION_REQUIRED": "Pilih sesi dulu"
+    "SESSION_REQUIRED": "Pilih sesi dulu",
+    "HOST_KYC": "Identitas penyelenggara belum terverifikasi. Setujui verifikasinya dulu."
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1462,12 +1464,14 @@
     "xpCommunity": "Pilih komunitas yang sudah disetujui dan kamu ikuti",
     "xpCover": "Unggah foto sampul sebelum diajukan",
     "xpReason": "Alasan 3 sampai 500 karakter",
-    "sessionData": "Data sesi tidak valid"
+    "sessionData": "Data sesi tidak valid",
+    "partnerGoal": "Pilih minimal satu jenis hosting",
+    "pointInvalid": "Koordinat titik kumpul tidak valid"
   },
   "onboarding": {
     "phone": "Nomor telepon",
     "countryLocked": "Mengikuti negara akunmu.",
-    "intro": "Empat langkah sebelum kamu bisa menyewakan space. Boleh ditinggal dulu, langkah yang selesai tetap tersimpan.",
+    "intro": "Empat langkah sebelum jadi mitra hosting. Boleh ditinggal dulu, langkah yang selesai tetap tersimpan.",
     "introOwner": "Selesaikan langkah ini supaya payout dari booking bisa kamu terima.",
     "loading": "Memuat progresmu…",
     "steps": "Langkah",
@@ -1561,9 +1565,13 @@
     "unlinkConfirm": "Putuskan rekening",
     "unlinkNote": "Payout baru tidak bisa dikirim ke sini lagi. Kamu bisa menghubungkannya lagi nanti.",
     "unlinkLast": "Ini satu-satunya rekeningmu. Saldo tidak bisa ditarik sampai kamu menghubungkan rekening lagi.",
-    "activated": "Akun space owner kamu siap.",
+    "activated": "Akun mitra kamu siap.",
     "accountHintMY": "Nomor rekening {min} sampai {max} digit",
-    "accountHintSG": "Nomor rekening {min} sampai {max} digit"
+    "accountHintSG": "Nomor rekening {min} sampai {max} digit",
+    "goals": "Yang akan diaktifkan",
+    "goal-spaces": "Sewakan space",
+    "goal-events": "Adakan event",
+    "goal-experiences": "Pandu experience"
   },
   "kyc": {
     "filter": "Filter status",
@@ -2470,7 +2478,8 @@
     "offlineBody": "Cek koneksi internetmu, lalu coba lagi. Data booking dan saldo tidak disimpan di perangkat, jadi perlu koneksi.",
     "retry": "Coba lagi",
     "promo": "Promo",
-    "event": "Event"
+    "event": "Event",
+    "experience": "Experience"
   },
   "promo": {
     "title": "Promo & diskon",
@@ -2518,7 +2527,8 @@
     "all": "Semua event",
     "viewSpace": "Lihat space",
     "register": "Daftar atau beli tiket",
-    "days": "Berlangsung {count} hari"
+    "days": "Berlangsung {count} hari",
+    "openMap": "Buka di peta"
   },
   "talent": {
     "tabsLabel": "Pilih jelajah",
@@ -2996,7 +3006,10 @@
     "sessionEnd": "Jam selesai",
     "capacity": "Kuota peserta",
     "addSession": "Tambah sesi",
-    "removeSession": "Hapus sesi {n}"
+    "removeSession": "Hapus sesi {n}",
+    "point": "Koordinat titik kumpul (opsional)",
+    "community": "Atas nama komunitas (opsional)",
+    "noCommunity": "Tidak ada"
   },
   "admissions": {
     "title": "Tiket",
@@ -3049,7 +3062,7 @@
       "title": "Adakan Event",
       "body": "Buat workshop atau sesi komunitas, jual tiket, dan check-in pakai kode QR.",
       "cta": "Ajukan event",
-      "step1": "Punya akses space owner.",
+      "step1": "Aktifkan hosting event; tidak perlu punya space.",
       "step2": "Ajukan event beserta dokumen pendukung, lalu tunggu persetujuan admin.",
       "step3": "Jual tiket dan scan QR peserta; dana cair 3 hari setelah acara."
     },
@@ -3060,6 +3073,16 @@
       "step1": "Daftar akun, lalu isi profil talent.",
       "step2": "Tambahkan paket harga dan foto portofolio, lalu ajukan untuk ditinjau.",
       "step3": "Setelah tayang, terima permintaan job dari customer."
+    },
+    "pick": "Pilih satu atau beberapa. Bisa ditambah kapan saja dengan akun yang sama.",
+    "continue": "Lanjutkan",
+    "active": "Sudah aktif",
+    "experience": {
+      "title": "Pandu Experience / Tur",
+      "body": "Ajak tamu tur jalan kaki, kelas, atau aktivitas lokal. Titik kumpulnya boleh di tempat umum.",
+      "step1": "Aktifkan hosting experience; tidak perlu punya space.",
+      "step2": "Susun itinerary dan titik kumpul, lalu ajukan ke admin.",
+      "step3": "Buka jadwal; dana cair 3 hari setelah sesi."
     }
   },
   "community": {
@@ -3197,7 +3220,8 @@
     "booking-CANCELLED": "Dibatalkan",
     "booking-COMPLETED": "Selesai",
     "refunded": "Dibatalkan, uang kembali ke saldo",
-    "payNow": "Bayar"
+    "payNow": "Bayar",
+    "openMap": "Buka di peta"
   },
   "experienceAdmin": {
     "introHost": "Buat kegiatan yang kamu pandu, ajukan ke admin, lalu buka jadwalnya.",
@@ -3251,6 +3275,7 @@
     "excludedField": "Tidak termasuk (satu per baris)",
     "cover": "Foto sampul",
     "galleryField": "Galeri (maks. 8)",
-    "save": "Simpan"
+    "save": "Simpan",
+    "point": "Koordinat titik kumpul (opsional)"
   }
 }

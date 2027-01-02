@@ -68,6 +68,22 @@ func (h *Handler) moderate(c *gin.Context) {
 		invalid(c, []string{"Alasan harus 5 sampai 500 karakter"})
 		return
 	}
+	// Identitas pemilik diperiksa sekali, saat space pertama kali ditayangkan. Space yang sudah pernah tayang tidak terdampak.
+	if *in.IsActive {
+		pending, err := h.repo.FirstApproval(c, c.Param("id"))
+		verified := true
+		if err == nil && pending != "" {
+			verified, err = h.owners.KYCVerified(c, pending)
+		}
+		if err != nil {
+			reply(c, http.StatusOK, "", nil, err)
+			return
+		}
+		if !verified {
+			response.Fail(c, http.StatusConflict, "HOST_KYC", "Identitas penyelenggara belum terverifikasi. Setujui verifikasinya dulu.")
+			return
+		}
+	}
 	owner, title, err := h.repo.SetActive(c, c.Param("id"), middleware.UserID(c), *in.IsActive, in.Reason)
 	if err == nil && !*in.IsActive {
 		h.owners.TakenDown(c, owner, title, in.Reason)

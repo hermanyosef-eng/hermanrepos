@@ -1,3 +1,4 @@
+import { mapUrl } from "@/lib/point";
 import { TicketBox } from "@/components/TicketBox";
 import { ArrowLeft, CalendarDays, MapPin } from "lucide-react";
 import type { Metadata } from "next";
@@ -53,6 +54,11 @@ export default async function EventPage({ params }: Props) {
                 <span>
                   <span className="block font-semibold">{[event.space_name, event.city].filter(Boolean).join(", ")}</span>
                   {event.venue}
+                  {mapUrl(event) && (
+                    <a href={mapUrl(event) ?? undefined} target="_blank" rel="noopener noreferrer" className="block font-semibold underline underline-offset-4">
+                      {t("openMap")}
+                    </a>
+                  )}
                 </span>
               </p>
             )}

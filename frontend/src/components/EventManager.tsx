@@ -1,5 +1,7 @@
 "use client";
 
+import type { MyCommunity } from "@/lib/community";
+import { parsePoint, POINT_PATTERN } from "@/lib/point";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -253,6 +255,7 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
   const [documents, setDocuments] = useState<File[]>([]);
   const [spaceId, setSpaceId] = useState("");
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [communities, setCommunities] = useState<MyCommunity[]>([]);
   const [dates, setDates] = useState({ start: "", end: "" });
   const [tickets, setTickets] = useState<TicketDraft[]>([]);
   const [sessions, setSessions] = useState<SessionDraft[]>([]);
@@ -272,6 +275,12 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
       .catch(() => undefined);
   }, [admin]);
   useEffect(() => {
+    if (admin) return;
+    api<MyCommunity[]>("/my-communities")
+      .then((data) => setCommunities((Array.isArray(data) ? data : []).filter((c) => c.status === "APPROVED")))
+      .catch(() => undefined);
+  }, [admin]);
+  useEffect(() => {
     setRooms([]);
     if (!spaceId) return;
     api<Room[]>(`/provider/spaces/${spaceId}/rooms`)
@@ -285,6 +294,8 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
     const fields = Object.fromEntries([...new FormData(target)].filter(([, value]) => typeof value === "string"));
     const body = {
       ...fields,
+      ...parsePoint(String(fields.point ?? "")),
+      point: undefined,
       image,
       tickets: tickets.map((x) => ({ name: x.name, price: Number(x.price), quota: Number(x.quota), day: days.includes(x.day) ? x.day : "" })),
       sessions:
@@ -346,6 +357,23 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
           </>
         )}
         {text("venue", t(spaceId ? "venueRoom" : "venue"), 5, 200, !spaceId)}
+        <label className="field">
+          {t("point")}
+          <input name="point" pattern={POINT_PATTERN} placeholder="-6.9147, 107.6024" dir="ltr" className="glass-input min-w-0" />
+        </label>
+        {communities.length > 0 && (
+          <label className="field">
+            {t("community")}
+            <select name="community_id" className="glass-input">
+              <option value="">{t("noCommunity")}</option>
+              {communities.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {!spaceId && (
           <label className="field">
             {t("timezone")}

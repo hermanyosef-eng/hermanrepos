@@ -1,3 +1,4 @@
+import { mapUrl } from "@/lib/point";
 import { Check, MapPin, UsersRound, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -87,6 +88,11 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
               <MapPin className="mt-0.5 size-5 shrink-0" strokeWidth={1.5} aria-hidden />
               <span dir="auto">{x.meeting_point_text}</span>
             </p>
+            {mapUrl(x) && (
+              <a href={mapUrl(x) ?? undefined} target="_blank" rel="noopener noreferrer" className="w-fit font-semibold underline underline-offset-4">
+                {t("openMap")}
+              </a>
+            )}
             {x.meeting_space && (
               <Link href={`/spaces/${x.meeting_space.slug}`} className="glass-panel flex items-center justify-between gap-3 p-4 font-semibold transition-transform hover:-translate-y-0.5">
                 <span dir="auto">{x.meeting_space.name}</span>

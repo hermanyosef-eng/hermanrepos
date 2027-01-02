@@ -13,6 +13,8 @@ export interface LockinEvent {
   description: string;
   city: string;
   venue: string;
+  latitude?: number | null;
+  longitude?: number | null;
   space_name: string;
   space_slug: string;
   /** Jam setempat acara, "2027-01-10T19:00". */

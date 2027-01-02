@@ -20,7 +20,7 @@ import (
 	"lockinspace/auth-service/internal/storage"
 )
 
-func (s accounts) BecomeSpaceowner(_ context.Context, id string, in models.SpaceownerInput) (models.User, error) {
+func (s accounts) AddCapabilities(_ context.Context, id string, _ []string, in models.SpaceownerInput) (models.User, error) {
 	u := s.byID[id]
 	u.IsSpaceowner, u.OwnerDisplayName = true, &in.OwnerDisplayName
 	s.byID[id] = u

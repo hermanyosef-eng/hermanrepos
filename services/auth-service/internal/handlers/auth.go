@@ -83,6 +83,7 @@ func Routes(r *gin.Engine, auth *services.Auth, jwtSecret, appURL string) {
 	}
 	r.PATCH("/api/v1/owner/profile", middleware.Member(jwtSecret, auth.AdminGate), h.updateBrand)
 	r.POST("/api/v1/users/me/become-spaceowner", middleware.Auth(jwtSecret, models.RoleCustomer), h.becomeSpaceowner)
+	r.POST("/api/v1/users/me/partner-capabilities", middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner), h.enableCapabilities)
 	r.POST("/api/v1/users/me/avatar", middleware.Auth(jwtSecret), h.uploadAvatar)
 	r.DELETE("/api/v1/users/me/avatar", middleware.Auth(jwtSecret), h.deleteAvatar)
 	// Terbuka untuk semua role: co_admin yang password-nya kedaluwarsa menggantinya di sini.
@@ -260,5 +261,6 @@ func (h *Handler) me(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
+	u.Capabilities = u.PartnerCapabilities()
 	response.OK(c, http.StatusOK, "OK", u)
 }

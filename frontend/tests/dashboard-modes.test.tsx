@@ -27,9 +27,9 @@ beforeEach(() => {
 
 test.each([
   ["admin", admin, "/admin", { role: "co_admin" }, "Co-Admin", "Admin", "Lihat website", ["/admin", "/owner/spaces", "/explore"], "/admin"],
-  ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Space Owner", "Space Owner", null, ["/owner/spaces", "/explore"], "/owner/spaces"],
+  ["owner", owner, "/owner/profile", { is_spaceowner: true }, "Mitra", "Mitra", null, ["/owner/spaces", "/explore"], "/owner/spaces"],
   // Badge mengikuti mode yang dibuka, bukan role akunnya.
-  ["owner", owner, "/owner/profile", { role: "superadmin" }, "Space Owner", "Space Owner", null, ["/admin", "/owner/spaces", "/explore"], "/owner/spaces"],
+  ["owner", owner, "/owner/profile", { role: "superadmin" }, "Mitra", "Mitra", null, ["/admin", "/owner/spaces", "/explore"], "/owner/spaces"],
 ] as const)("top bar %s: bahasa dan menu akun", async (mode, ui, path, user, sidebarBadge, badge, exit, modes, current) => {
   const label = mode === "owner" ? "Profil toko" : "Ringkasan";
   goTo(path);
@@ -119,7 +119,7 @@ test("profil space owner: brand, status KYC, dan rekening utama", async () => {
     { "GET /bank-accounts/me": [account, { ...account, id: "b2", account_number: "••••2222", is_primary: true }] }, "Studio Raka");
   await waitFor(() => expect(card).toHaveTextContent("Bank Uji ••••2222"));
   expect(card).not.toHaveTextContent("Raka Putra");
-  expect(within(card).getByText("Space Owner")).toHaveClass("badge-brand");
+  expect(within(card).getByText("Mitra")).toHaveClass("badge-brand");
   expect(within(card).getByText("Sedang diperiksa")).toHaveClass("badge-warning");
   expect(within(card).getByRole("link")).toHaveAttribute("href", "/owner/onboarding");
   expect(screen.getByLabelText(/^Nama Toko/)).toHaveValue("Studio Raka");

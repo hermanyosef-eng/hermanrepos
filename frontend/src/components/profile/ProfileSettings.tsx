@@ -11,7 +11,7 @@ import { PhoneInput } from "@/components/PhoneInput";
 import { useCountry } from "@/components/RegionConfig";
 import { Success } from "@/components/Success";
 import { api, getSession, patchSessionUser, setSession, toApiError, type ApiError } from "@/lib/api";
-import { isAdmin, OFFICIAL_HOST } from "@/lib/roles";
+import { isAdmin, OFFICIAL_HOST, isPartner } from "@/lib/roles";
 import type { Kyc, Profile } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
@@ -75,7 +75,7 @@ export function ProfileSettings({ mode }: { mode: ProfileMode }) {
             <ModeSummary mode={mode} profile={profile} />
           </AvatarEditor>
           {mode === "customer" && !isAdmin(profile.role) && profile.kyc_status !== "VERIFIED" && <CustomerIdentity profile={profile} onChanged={load} />}
-          {mode === "customer" && !profile.is_spaceowner && <OwnerInvite />}
+          {mode === "customer" && !isPartner(profile) && <OwnerInvite />}
           {mode === "owner" ? (
             <BrandForm profile={profile} uploading={uploading} onSaved={setProfile} />
           ) : (

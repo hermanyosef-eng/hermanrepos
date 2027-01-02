@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PARTNER_ROLES } from "@/components/Ecosystem";
 import { PartnerGuide } from "@/components/PartnerGuide";
+import { isPartnerGoal } from "@/lib/partnerGoals";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ecosystem");
@@ -16,7 +16,7 @@ export default async function BecomeAPartnerPage({ searchParams }: { searchParam
         <h1>{t("pageTitle")}</h1>
         <p className="max-w-2xl text-zinc-600 dark:text-zinc-300">{t("headline")}</p>
       </header>
-      <PartnerGuide selected={PARTNER_ROLES.find((r) => r.role === role)?.role} />
+      <PartnerGuide selected={isPartnerGoal(role) ? role : undefined} />
     </div>
   );
 }

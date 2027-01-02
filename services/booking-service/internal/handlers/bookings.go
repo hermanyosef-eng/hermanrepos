@@ -90,7 +90,9 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	owner.PUT("/bookings/:id/access-note", validID, h.setBookingAccessNote)
 	owner.POST("/blackouts", h.addBlackout)
 	owner.DELETE("/blackouts/:id", validID, h.deleteBlackout)
-	owner.GET("/finance", h.ownerFinance)
+	// Pendapatan dan payout juga untuk penyelenggara event dan pemandu yang tidak punya space.
+	partner := r.Group("/api/v1/owner", middleware.Capability(cfg.JWTSecret, "spaces", "events", "experiences"))
+	partner.GET("/finance", h.ownerFinance)
 	owner.GET("/cancellations", h.ownerCancellations)
 	owner.POST("/checkin/verify", h.verifyCheckin)
 	h.webCheckinRoutes(r, cfg)

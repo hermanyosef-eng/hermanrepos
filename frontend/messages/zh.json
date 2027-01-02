@@ -60,7 +60,7 @@
     "blogNew": "新文章",
     "blogEdit": "编辑文章",
     "completeProfile": "完善个人资料",
-    "ownerOnboarding": "升级为场地主",
+    "ownerOnboarding": "成为合作方",
     "ownerVerification": "身份验证与银行账户",
     "adminKyc": "身份审核",
     "forcePassword": "更改密码",
@@ -142,7 +142,7 @@
     "accountMenu": "{name} 的账号菜单",
     "accountMenuPending": "{name} 的账号菜单，{count} 笔退款待处理",
     "adminPortal": "管理面板",
-    "ownerDashboard": "场地主后台",
+    "ownerDashboard": "合作方后台",
     "myBookings": "我的预订",
     "signOut": "退出登录",
     "messages": "消息",
@@ -151,12 +151,12 @@
     "openMenu": "打开菜单",
     "closeMenu": "关闭菜单",
     "viewSite": "查看网站",
-    "becomeOwner": "升级为场地主",
+    "becomeOwner": "成为合作方",
     "signingOut": "正在退出…",
     "switchMode": "切换模式",
     "customerView": "租客模式",
     "groupCustomer": "租客",
-    "groupOwner": "场地主",
+    "groupOwner": "合作方",
     "groupAdmin": "管理员",
     "groupAccount": "账户"
   },
@@ -274,8 +274,8 @@
     "meta": "无法访问",
     "guestTitle": "登录后即可打开此页面",
     "guestBody": "此页面属于个人账户。登录后会直接回到这里。",
-    "ownerTitle": "此页面仅限场地主",
-    "ownerBody": "开启场地主模式即可登记和管理自己的空间。你仍可以租客身份预订。",
+    "ownerTitle": "此页面仅限合作方",
+    "ownerBody": "请开启对应的主理功能。你仍可作为顾客预订。",
     "login": "登录",
     "home": "返回首页"
   },
@@ -461,7 +461,7 @@
     "ownerInvite": "有工作室或闲置的房间吗？",
     "ownerInviteText": "将账号升级为场地主，即可开始出租。",
     "ownerUpgrade": "立即升级",
-    "ownerActivate": "启用场地主功能",
+    "ownerActivate": "开启主理功能",
     "legalName": "真实姓名（与证件一致）",
     "legalHint": "仅用于身份验证、发票、税务和提现。",
     "legalLocked": "身份已验证，姓名已锁定。如需修改，请联系管理员。",
@@ -773,7 +773,8 @@
     "tab-reviews": "评价",
     "tab-addons": "附加项目",
     "tab-events": "活动",
-    "tab-experiences": "体验"
+    "tab-experiences": "体验",
+    "moreHosting": "开启更多主理功能"
   },
   "admin": {
     "login": "管理员登录",
@@ -1156,7 +1157,8 @@
     "OWN_EXPERIENCE": "不能预订自己的体验。",
     "KYC_DUPLICATE": "该证件号码已被其他账号使用",
     "KYC_FILE_DELETED": "照片已在审核通过后删除",
-    "SESSION_REQUIRED": "请先选择场次"
+    "SESSION_REQUIRED": "请先选择场次",
+    "HOST_KYC": "主理人身份尚未验证，请先批准其验证。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1378,12 +1380,14 @@
     "xpCommunity": "请选择你加入的已通过社群",
     "xpCover": "提交前请上传封面图",
     "xpReason": "原因 3 到 500 个字符",
-    "sessionData": "场次信息无效"
+    "sessionData": "场次信息无效",
+    "partnerGoal": "请至少选择一种主理类型",
+    "pointInvalid": "集合点坐标无效"
   },
   "onboarding": {
     "phone": "手机号",
     "countryLocked": "与账号所属国家一致。",
-    "intro": "出租场地前需要完成四步。可以随时离开，已完成的步骤会保留。",
+    "intro": "成为合作方前需完成四步，可随时离开，已完成的步骤会保存。",
     "introOwner": "完成以下步骤即可接收预订收入。",
     "loading": "正在加载进度…",
     "steps": "步骤",
@@ -1473,9 +1477,13 @@
     "accountHintAU": "BSB 与账号连写，共 {min} 至 {max} 位",
     "accountHintJP": "3 位支行号加 7 位账号",
     "unlink": "解绑 {account}",
-    "activated": "你的场地主账号已就绪。",
+    "activated": "你的合作方账号已就绪。",
     "accountHintMY": "账号 {min} 至 {max} 位",
-    "accountHintSG": "账号 {min} 至 {max} 位"
+    "accountHintSG": "账号 {min} 至 {max} 位",
+    "goals": "将开启的功能",
+    "goal-spaces": "出租场地",
+    "goal-events": "举办活动",
+    "goal-experiences": "带领体验"
   },
   "kyc": {
     "filter": "按状态筛选",
@@ -2315,7 +2323,8 @@
     "offlineBody": "请检查网络后重试。预订和余额数据不会保存在本设备上，需要联网查看。",
     "retry": "重试",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "体验"
   },
   "promo": {
     "title": "Promos & deals",
@@ -2363,7 +2372,8 @@
     "all": "All events",
     "viewSpace": "View space",
     "register": "Register or get tickets",
-    "days": "共 {count} 天"
+    "days": "共 {count} 天",
+    "openMap": "在地图中打开"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2841,7 +2851,10 @@
     "sessionEnd": "结束时间",
     "capacity": "人数上限",
     "addSession": "添加场次",
-    "removeSession": "删除场次 {n}"
+    "removeSession": "删除场次 {n}",
+    "point": "集合点坐标（可选）",
+    "community": "代表社群（可选）",
+    "noCommunity": "无"
   },
   "admissions": {
     "title": "门票",
@@ -2894,7 +2907,7 @@
       "title": "举办活动",
       "body": "发起工作坊或社群活动，售票并用二维码签到。",
       "cta": "提交活动",
-      "step1": "开通场地主权限。",
+      "step1": "开启活动主办功能，无需场地。",
       "step2": "提交活动和证明文件，等待管理员审核。",
       "step3": "售票并扫码；活动结束 3 天后结算。"
     },
@@ -2905,6 +2918,16 @@
       "step1": "注册账号并填写达人资料。",
       "step2": "添加价格套餐和作品照片，提交审核。",
       "step3": "上线后接收客户的工作邀约。"
+    },
+    "pick": "可选一项或多项，之后可用同一账号添加其他项目。",
+    "continue": "继续",
+    "active": "已启用",
+    "experience": {
+      "title": "带领体验 / 导览",
+      "body": "带客人步行游览、上课或体验本地活动，集合点可以是公共场所。",
+      "step1": "开启体验主理功能，无需场地。",
+      "step2": "填写行程和集合点后提交审核。",
+      "step3": "开放日期，收入在场次结束 3 天后到账。"
     }
   },
   "community": {
@@ -3042,7 +3065,8 @@
     "booking-CANCELLED": "已取消",
     "booking-COMPLETED": "已完成",
     "refunded": "已取消，已退回余额",
-    "payNow": "付款"
+    "payNow": "付款",
+    "openMap": "在地图中打开"
   },
   "experienceAdmin": {
     "introHost": "创建你带领的活动，提交审核后开放场次。",
@@ -3096,6 +3120,7 @@
     "excludedField": "不含项目（每行一项）",
     "cover": "封面图",
     "galleryField": "图库（最多 8 张）",
-    "save": "保存"
+    "save": "保存",
+    "point": "集合点坐标（可选）"
   }
 }

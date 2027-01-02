@@ -10,7 +10,8 @@ import { ContactVerification } from "@/components/ContactVerification";
 import { FormError } from "@/components/FormError";
 import { IdentityForm } from "@/components/IdentityForm";
 import { api, setSession, toApiError, type ApiError } from "@/lib/api";
-import type { BankAccount, Kyc, Profile, Session } from "@/lib/types";
+import { capabilities, HOSTING_HOME } from "@/lib/roles";
+import type { BankAccount, Capability, Kyc, Profile, Session } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 import { useSubmit } from "@/lib/useSubmit";
 
@@ -20,14 +21,14 @@ interface Progress {
   accounts: BankAccount[];
 }
 
-/** next = tujuan setelah upgrade selesai. Tanpa next, yang membukanya sudah menjadi space owner. */
-export function Onboarding({ next }: { next?: string }) {
+/** goals = jenis hosting yang mau diaktifkan, next = tujuan setelahnya. Tanpa keduanya, yang membukanya sudah menjadi mitra. */
+export function Onboarding({ next, goals = [] }: { next?: string; goals?: Capability[] }) {
   const session = useSession();
-  return session ? <Wizard next={next} /> : null;
+  return session ? <Wizard next={next} goals={goals} /> : null;
 }
 
-/** Empat langkah menjadi space owner. Progresnya dibaca dari backend, jadi bisa dilanjutkan kapan saja. */
-function Wizard({ next }: { next?: string }) {
+/** Empat langkah menjadi mitra. Progresnya dibaca dari backend, jadi bisa dilanjutkan kapan saja. */
+function Wizard({ next, goals }: { next?: string; goals: Capability[] }) {
   const t = useTranslations();
   const router = useRouter();
   const [data, setData] = useState<Progress | null>(null);
@@ -59,6 +60,10 @@ function Wizard({ next }: { next?: string }) {
     );
   }
   const { profile, kyc, accounts } = data;
+  const enabled = capabilities(profile);
+  // Tanpa pilihan, yang belum menjadi mitra diaktifkan untuk menyewakan space.
+  const wanted: Capability[] = goals.length > 0 || enabled.length > 0 ? goals : ["spaces"];
+  const active = enabled.length > 0 && wanted.every((g) => enabled.includes(g));
   const steps: { key: "contact" | "identity" | "bank" | "business"; done: boolean; body: ReactNode }[] = [
     {
       key: "contact",
@@ -73,16 +78,16 @@ function Wizard({ next }: { next?: string }) {
     { key: "bank", done: accounts.length > 0, body: <BankAccounts country={profile.registered_country} accounts={accounts} onChanged={load} /> },
     {
       key: "business",
-      done: profile.is_spaceowner,
-      body: profile.is_spaceowner ? (
+      done: active,
+      body: active ? (
         <div className="grid justify-items-start gap-4">
           <p>{t("onboarding.activated")}</p>
-          <Link href="/owner/dashboard" className="btn">
+          <Link href={enabled.includes("spaces") ? "/owner/dashboard" : HOSTING_HOME[enabled[0]]} className="btn">
             {t("nav.ownerDashboard")}
           </Link>
         </div>
       ) : (
-        <BusinessForm profile={profile} onActivated={() => router.push(next ?? "/owner/spaces")} />
+        <BusinessForm profile={profile} goals={wanted} onActivated={() => router.push(next ?? "/owner/spaces")} />
       ),
     },
   ];
@@ -92,7 +97,7 @@ function Wizard({ next }: { next?: string }) {
     <div className="mx-auto grid max-w-3xl gap-5">
       <div>
         <h1>{t(next ? "meta.ownerOnboarding" : "meta.ownerVerification")}</h1>
-        <p className="mt-2 text-pretty">{t(profile.is_spaceowner ? "onboarding.introOwner" : "onboarding.intro")}</p>
+        <p className="mt-2 text-pretty">{t(active ? "onboarding.introOwner" : "onboarding.intro")}</p>
       </div>
       <FormError error={error} />
       <ol aria-label={t("onboarding.steps")} className="glass-panel px-5 sm:px-8">
@@ -120,20 +125,27 @@ function Wizard({ next }: { next?: string }) {
   );
 }
 
-/** Mengaktifkan mode space owner. Token barunya membawa hak akses itu. */
-function BusinessForm({ profile, onActivated }: { profile: Profile; onActivated: () => void }) {
+/** Mengaktifkan jenis hosting yang dipilih. Token barunya membawa hak akses itu. */
+function BusinessForm({ profile, goals, onActivated }: { profile: Profile; goals: Capability[]; onActivated: () => void }) {
   const t = useTranslations();
   const { error, busy, run } = useSubmit(onActivated);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     void run(async () => {
-      setSession(await api<Session>("/users/me/become-spaceowner", { method: "POST", body }));
+      setSession(await api<Session>("/users/me/partner-capabilities", { method: "POST", body: { ...body, capabilities: goals } }));
       return "";
     });
   }
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <ul aria-label={t("onboarding.goals")} className="flex flex-wrap gap-2 sm:col-span-2">
+        {goals.map((g) => (
+          <li key={g} className="badge-info">
+            {t(`onboarding.goal-${g}`)}
+          </li>
+        ))}
+      </ul>
       <label className="field">
         {t("profile.ownerAlias")}
         <input name="owner_display_name" defaultValue={profile.owner_display_name ?? ""} required minLength={2} maxLength={100} autoComplete="organization" className="glass-input" />

@@ -6,7 +6,7 @@ import { usePath } from "@/lib/usePath";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLogout } from "@/lib/logout";
-import { canOwnSpaces, isAdmin } from "@/lib/roles";
+import { capabilities, HOSTING_HOME, isAdmin, isPartner } from "@/lib/roles";
 import type { User } from "@/lib/types";
 import { useDismiss } from "@/lib/useDismiss";
 import { usePendingRefunds } from "@/lib/usePendingRefunds";
@@ -24,7 +24,7 @@ const MODE_BADGE = { admin: "nav.groupAdmin", owner: "nav.groupOwner", customer:
 function modeOf(user: User, pathname: string): Mode {
   const area = /^\/(owner|admin)(\/|$)/.exec(pathname)?.[1];
   if (area === "admin" && isAdmin(user.role)) return "admin";
-  return area === "owner" && canOwnSpaces(user) ? "owner" : "customer";
+  return area === "owner" && isPartner(user) ? "owner" : "customer";
 }
 
 /** Satu-satunya dropdown profil, dipakai navbar publik serta top bar admin dan space owner. Isinya hanya bergantung pada akun dan halaman. */
@@ -95,9 +95,9 @@ function Dropdown({ user }: { user: User }) {
           <div role="group" aria-labelledby="menu-mode" className={DIVIDER}>
             <p id="menu-mode" className="px-3 pb-1 text-sm text-zinc-500 dark:text-zinc-400">{t("nav.switchMode")}</p>
             {admin && item("/admin", ShieldCheck, t("nav.adminPortal"), { target: "admin" })}
-            {canOwnSpaces(user)
-              ? item("/owner/spaces", Building2, t("nav.groupOwner"), { target: "owner" })
-              : item("/become-spaceowner", Building2, t("nav.becomeOwner"))}
+            {isPartner(user)
+              ? item(HOSTING_HOME[capabilities(user)[0]], Building2, t("nav.groupOwner"), { target: "owner" })
+              : item("/become-a-partner", Building2, t("nav.becomeOwner"))}
             {item("/explore", Compass, t("nav.customerView"), { target: "customer" })}
           </div>
 

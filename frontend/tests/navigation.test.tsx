@@ -1,3 +1,4 @@
+import { ownerNavFor } from "@/lib/ownerNav";
 import { act, fireEvent, render as renderPlain, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { AdminShell } from "@/app/admin/AdminShell";
@@ -12,7 +13,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { setSession } from "@/lib/api";
 import type { Balance, Session, User } from "@/lib/types";
-import { customer, inLocale, MESSAGES, render, stubApi, space } from "./helpers";
+import { customer, inLocale, MESSAGES, render, stubApi, space , router } from "./helpers";
 
 const INBOX = { "GET /notifications": { unread_count: 0, notifications: [] }, "GET /conversations": [] };
 const OWNER_API = {
@@ -36,7 +37,7 @@ async function publicMenu(user: Partial<User>) {
   stubApi({ ...INBOX, "GET /admin/notifications": { count: 0, cancellations: [] } });
   render(<Providers><SiteHeader /></Providers>);
   await screen.findByRole("link", { name: "Pesan" });
-  expect(screen.queryByRole("link", { name: /Space Owner|Customer View|Admin Panel/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Mitra|Customer View|Admin Panel/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Menu akun Raka" }));
   return menuGroups();
 }
@@ -55,10 +56,10 @@ function menuGroups() {
 const ACCOUNT = ["Booking saya /my-bookings", "Saldo saya /my-balance", "Dashboard talent /talent/dashboard", "Job saya /talent/jobs", "Profil & akun /profile", "Riwayat /history"];
 
 test.each<[string, Partial<User>, string[]]>([
-  ["customer", { is_spaceowner: false }, ["Upgrade ke Space Owner /become-spaceowner", "Customer View /explore"]],
-  ["customer yang juga space owner", { is_spaceowner: true }, ["Space Owner /owner/spaces", "Customer View /explore"]],
-  ["superadmin", { role: "superadmin" }, ["Admin Panel /admin", "Space Owner /owner/spaces", "Customer View /explore"]],
-  ["co-admin", { role: "co_admin" }, ["Admin Panel /admin", "Space Owner /owner/spaces", "Customer View /explore"]],
+  ["customer", { is_spaceowner: false }, ["Jadi mitra /become-a-partner", "Customer View /explore"]],
+  ["customer yang juga space owner", { is_spaceowner: true }, ["Mitra /owner/spaces", "Customer View /explore"]],
+  ["superadmin", { role: "superadmin" }, ["Admin Panel /admin", "Mitra /owner/spaces", "Customer View /explore"]],
+  ["co-admin", { role: "co_admin" }, ["Admin Panel /admin", "Mitra /owner/spaces", "Customer View /explore"]],
 ])("navbar publik: pindah mode hanya di dropdown profil untuk %s", async (_name, user, modes) => {
   goTo("/explore");
   const account = user.role === "superadmin" || user.role === "co_admin" ? ACCOUNT.filter((a) => !a.includes("/talent/")) : ACCOUNT;
@@ -162,7 +163,7 @@ test("Blog hanya ditautkan dari footer", async () => {
 
 test("navbar publik: tamu tidak melihat menu pindah mode", () => {
   render(<Providers><SiteHeader /></Providers>);
-  expect(screen.queryByRole("link", { name: /Space Owner/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /^Mitra/ })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /^Menu akun/ })).not.toBeInTheDocument();
 });
 
@@ -174,8 +175,8 @@ test.each(["/owner/dashboard", "/owner/spaces/new", "/owner/profile"])("top bar 
   const trigger = await screen.findByRole("button", { name: "Menu akun Raka" });
   expect(screen.queryByRole("link", { name: /Customer View/ })).not.toBeInTheDocument();
   fireEvent.click(trigger);
-  expect(menuGroups()).toEqual([["Space Owner /owner/spaces", "Customer View /explore"], ACCOUNT, ["Keluar"]]);
-  expect(screen.getByRole("link", { name: "Space Owner" })).toHaveAttribute("aria-current", "true");
+  expect(menuGroups()).toEqual([["Mitra /owner/spaces", "Customer View /explore"], ACCOUNT, ["Keluar"]]);
+  expect(screen.getByRole("link", { name: "Mitra" })).toHaveAttribute("aria-current", "true");
 });
 
 const wallet: Balance = {
@@ -233,17 +234,25 @@ test("ekosistem: tiga kartu mengarah ke halaman mitra", () => {
   expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/become-a-partner", "/become-a-partner?role=space", "/become-a-partner?role=event", "/become-a-partner?role=talent"]);
 });
 
-test("tombol halaman mitra mengikuti akun", async () => {
-  const targets = async (session: Session | null) => {
+test("pilihan mitra membawa ke pendaftaran, verifikasi, atau halamannya sesuai akun", async () => {
+  const target = async (session: Session | null, ...extra: string[]) => {
     setSession(session);
+    router.push.mockClear();
     const { unmount } = render(<PartnerGuide selected="event" />);
-    const links = await screen.findAllByRole("link");
-    const out = links.map((a) => a.getAttribute("href"));
+    for (const name of extra) fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(name) }));
+    fireEvent.click(screen.getByRole("button", { name: "Lanjutkan" }));
     unmount();
-    return out;
+    return decodeURIComponent(String(router.push.mock.calls[0]?.[0]));
   };
-  const guest = "/register?intent=spaceowner";
-  expect(await targets(null)).toEqual([guest, guest, "/talent/register"]);
-  expect(await targets(customer)).toEqual(["/become-spaceowner?next=/owner/spaces", "/become-spaceowner?next=/owner/events", "/talent/register"]);
-  expect(await targets({ ...customer, user: { ...customer.user, is_spaceowner: true } })).toEqual(["/owner/spaces", "/owner/events", "/talent/register"]);
+  expect(await target(null)).toBe("/register?next=/become-spaceowner?goals=events");
+  expect(await target(customer)).toBe("/become-spaceowner?goals=events");
+  expect(await target(customer, "Pandu Experience", "Gabung Jadi Talent")).toBe("/become-spaceowner?goals=events,experiences&next=/talent/register");
+  expect(await target({ ...customer, user: { ...customer.user, is_spaceowner: true } })).toBe("/owner/events");
+  expect(await target({ ...customer, user: { ...customer.user, partner_capabilities: ["experiences"] } })).toBe("/become-spaceowner?goals=events");
+});
+
+test("menu mitra mengikuti jenis hosting", () => {
+  expect(ownerNavFor(["experiences"]).map((item) => item.id)).toEqual(["experiences", "finance", "profile"]);
+  expect(ownerNavFor(["spaces"]).map((item) => item.id)).not.toContain("events");
+  expect(ownerNavFor(["spaces", "events", "experiences"])).toHaveLength(12);
 });

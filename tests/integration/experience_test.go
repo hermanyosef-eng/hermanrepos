@@ -37,7 +37,7 @@ type experienceBooking struct {
 }
 
 func TestAlurExperienceDariDrafSampaiPenuh(t *testing.T) {
-	admin, host, guest, other := superadmin(t), register(t, "PROVIDER"), register(t, "RENTER"), register(t, "RENTER")
+	admin, host, guest, other := superadmin(t), verifiedOwner(t), register(t, "RENTER"), register(t, "RENTER")
 	input := map[string]any{
 		"title": "Jalan Pagi Kota Tua " + host.User.ID[:6], "summary": "Menyusuri kota tua bersama pemandu lokal.",
 		"description": "Dua jam berjalan kaki melewati gedung-gedung lama sambil bercerita.", "city": "Jakarta", "category": "walking-tour",
