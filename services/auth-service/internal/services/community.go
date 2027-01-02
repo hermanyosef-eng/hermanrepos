@@ -197,6 +197,16 @@ func (s *Community) SaveIntegrations(ctx context.Context, userID, id, platform, 
 	if channel != nil {
 		link := strings.TrimSpace(*channel)
 		channel = &link
+		// Menambah channel pertama boleh; mengganti link yang sudah ada (dan mungkin sudah ditinjau admin) tidak.
+		if current.ChannelURL != "" && link != current.ChannelURL {
+			c, err := s.leader(ctx, userID, id)
+			if err == nil && c.Status != models.CommunityDraft && c.Status != models.CommunityRejected {
+				err = ErrCommunityLocked
+			}
+			if err != nil {
+				return none, err
+			}
+		}
 		if link != "" {
 			name := "discord"
 			if strings.Contains(link, "slack.com/") {

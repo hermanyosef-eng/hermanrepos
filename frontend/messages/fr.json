@@ -132,7 +132,8 @@
     "title": "Titre",
     "close": "Fermer",
     "whatsapp": "Numéro WhatsApp",
-    "rememberMe": "Se souvenir de moi"
+    "rememberMe": "Se souvenir de moi",
+    "sure": "Confirmer ? Cette action est irréversible."
   },
   "nav": {
     "home": "LockinSpace, aller à l’accueil",

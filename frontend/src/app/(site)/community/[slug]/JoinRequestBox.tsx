@@ -1,5 +1,6 @@
 "use client";
 
+import { submitKeeping } from "@/lib/submitKeeping";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -33,8 +34,12 @@ export function JoinRequestBox({ slug }: { slug: string }) {
         setMembership(m);
         setOpen(false);
         setError(null);
+        return false; // modalnya sudah tertutup
       })
-      .catch((err: unknown) => setError(toApiError(err)));
+      .catch((err: unknown) => {
+        setError(toApiError(err));
+        return false;
+      });
 
   if (session === undefined) return <div className="min-h-11" />;
   if (!session)
@@ -76,7 +81,7 @@ export function JoinRequestBox({ slug }: { slug: string }) {
       </button>
       {open && (
         <Modal title={t("requestJoin")} onClose={() => setOpen(false)}>
-          <form action={send} className="grid gap-4">
+          <form onSubmit={submitKeeping(send)} className="grid gap-4">
             <label className="field">
               {t("requestMessage")}
               <textarea name="message" rows={4} maxLength={500} className="glass-input" placeholder={t("requestHint")} />

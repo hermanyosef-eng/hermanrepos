@@ -121,6 +121,27 @@ func (s *Bookings) ReviewEvent(ctx context.Context, id, adminID, note string) er
 			}
 		}
 	}
+	if note == "" {
+		organizerID, _, err := s.repo.EventOrganizer(ctx, id)
+		if err != nil {
+			return err
+		}
+		community, err := s.repo.EventCommunity(ctx, id)
+		if err != nil {
+			return err
+		}
+		if community != "" {
+			leads, err := s.stillLeads(ctx, community, organizerID)
+			if err != nil {
+				return err
+			}
+			if !leads {
+				if err := s.repo.DetachEventCommunity(ctx, id); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	e, err := s.repo.ReviewEvent(ctx, id, adminID, note)
 	if err != nil {
 		s.removeDocuments(ctx, e.Documents)

@@ -396,7 +396,7 @@ CREATE OR REPLACE TRIGGER change_history_immutable BEFORE UPDATE OR DELETE OR TR
     FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
 CREATE OR REPLACE TRIGGER spaces_history AFTER INSERT OR UPDATE OR DELETE ON spaces
     FOR EACH ROW EXECUTE FUNCTION record_change('provider_id',
-    'title,price_per_hour,max_capacity,area_sqm,min_duration_hours,address,location_city,is_active,paused_at,takedown_reason,staff_pin_hash', 'staff_pin_hash');
+    'title,price_per_hour,max_capacity,area_sqm,min_duration_hours,address,location_city,is_active,paused_at,takedown_reason,staff_pin_hash,host_display_name,contact_phone', 'staff_pin_hash,host_display_name,contact_phone');
 CREATE OR REPLACE TRIGGER rooms_history AFTER INSERT OR UPDATE OR DELETE ON rooms
     FOR EACH ROW EXECUTE FUNCTION record_change('space_id',
     'name,price_per_hour,capacity,min_duration_hours,is_active,op_status,op_note,op_from,op_until', '');

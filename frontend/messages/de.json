@@ -132,7 +132,8 @@
     "title": "Titel",
     "close": "Schließen",
     "whatsapp": "WhatsApp-Nummer",
-    "rememberMe": "Angemeldet bleiben"
+    "rememberMe": "Angemeldet bleiben",
+    "sure": "Wirklich? Das lässt sich nicht rückgängig machen."
   },
   "nav": {
     "home": "LockinSpace, zur Startseite",

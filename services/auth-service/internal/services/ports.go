@@ -27,6 +27,7 @@ type Store interface {
 	SetPassword(ctx context.Context, id, hash string) error
 	SetActive(ctx context.Context, id string, active bool, sync func() error) (models.User, error)
 
+	PublicFiles(ctx context.Context, id string) ([]string, error)
 	DeleteAccount(ctx context.Context, id, hash string, sync func() error) (avatar *string, err error)
 
 	CompleteProfile(ctx context.Context, id string, in models.ProfileCompletion) (models.User, error)

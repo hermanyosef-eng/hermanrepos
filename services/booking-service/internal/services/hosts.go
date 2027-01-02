@@ -27,6 +27,12 @@ func (s *Bookings) community(ctx context.Context, id, userID string) (out models
 	return out, err
 }
 
+// stillLeads: nama komunitas hanya dipakai kalau penyelenggaranya masih memimpin komunitas yang tayang saat disetujui.
+func (s *Bookings) stillLeads(ctx context.Context, communityID, userID string) (bool, error) {
+	c, err := s.community(ctx, communityID, userID)
+	return err == nil && c.Approved && c.Leader, err
+}
+
 // ErrNotCommunityLeader: daftar ini hanya untuk pendiri dan leader komunitasnya.
 var ErrNotCommunityLeader = errors.New("bukan leader komunitas")
 

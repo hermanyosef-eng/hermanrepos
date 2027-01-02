@@ -142,6 +142,8 @@ type Store interface {
 	EventOrganizer(ctx context.Context, id string) (string, string, error)
 	CanExtend(ctx context.Context, id string, end time.Time, buffer time.Duration) error
 	SetHostActive(ctx context.Context, userID string, active bool) error
+	EventCommunity(ctx context.Context, id string) (string, error)
+	DetachEventCommunity(ctx context.Context, id string) error
 	CommunityListings(ctx context.Context, communityID string) ([]models.CommunityListing, error)
 	ReviewEvent(ctx context.Context, id, adminID, note string) (models.Event, error)
 	PinEvent(ctx context.Context, id string, pinned bool) error

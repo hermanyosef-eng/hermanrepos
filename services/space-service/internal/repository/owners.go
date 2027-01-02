@@ -77,3 +77,8 @@ func (r *Repo) PromoSpaces(ctx context.Context, ownerIDs []string) ([]models.Pro
 	}
 	return list, err
 }
+
+func (r *Repo) ErasePersonal(ctx context.Context, userID string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE spaces SET host_display_name = NULL, contact_phone = NULL WHERE provider_id = $1`, userID)
+	return err
+}

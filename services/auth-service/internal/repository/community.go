@@ -198,12 +198,20 @@ func (r *Community) Join(ctx context.Context, code, userID string) (id string, j
 // RemoveMember tidak pernah mengeluarkan pendiri. onlyUser terisi berarti hanya boleh mengeluarkan dirinya sendiri;
 // leader lain hanya bisa dikeluarkan pendiri atau keluar sendiri.
 func (r *Community) RemoveMember(ctx context.Context, id, memberID, onlyUser, actorID string, founder bool) error {
-	tag, err := r.pool.Exec(ctx, `DELETE FROM community_members WHERE community_id = $1 AND id = $2 AND role <> 'FOUNDER' AND ($3 = '' OR user_id::text = $3)
-		AND (role <> 'LEADER' OR $5 OR user_id::text = $4)`, id, memberID, onlyUser, actorID, founder)
-	if err == nil && tag.RowsAffected() == 0 {
-		return ErrNotFound
-	}
-	return err
+	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		var removed string
+		err := tx.QueryRow(ctx, `DELETE FROM community_members WHERE community_id = $1 AND id = $2 AND role <> 'FOUNDER' AND ($3 = '' OR user_id::text = $3)
+			AND (role <> 'LEADER' OR $5 OR user_id::text = $4) RETURNING user_id::text`, id, memberID, onlyUser, actorID, founder).Scan(&removed)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil || removed == actorID {
+			return err
+		}
+		// Yang dikeluarkan masih memegang kode lamanya.
+		_, err = tx.Exec(ctx, `UPDATE communities SET invite_code = replace(gen_random_uuid()::text, '-', '') WHERE id = $1`, id)
+		return err
+	})
 }
 
 // CountInvite memakai satu jatah email undangan hari ini; false berarti sudah habis.

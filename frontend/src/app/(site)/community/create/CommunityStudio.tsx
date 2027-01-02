@@ -1,5 +1,7 @@
 "use client";
 
+import { submitKeeping } from "@/lib/submitKeeping";
+import { useConfirm } from "@/lib/useConfirm";
 import { Check, Circle, Copy } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
@@ -64,7 +66,10 @@ function Details({ community, save }: { community?: MyCommunity; save: (body: Re
   const t = useTranslations("community");
   return (
     <form
-      action={(form) => save(Object.fromEntries([...form].map(([k, v]) => [k, String(v)])))}
+      onSubmit={submitKeeping(async (form) => {
+        await save(Object.fromEntries([...form].map(([k, v]) => [k, String(v)])));
+        return false;
+      })}
       className="glass-panel grid gap-4 p-5 sm:grid-cols-2"
     >
       <label className="field sm:col-span-2">
@@ -110,6 +115,7 @@ function Details({ community, save }: { community?: MyCommunity; save: (body: Re
 
 function Manage({ community: c, run }: { community: MyCommunity; run: Run }) {
   const t = useTranslations("community");
+  const { ask, dialog } = useConfirm();
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
   const leader = leads(c.role);
@@ -161,6 +167,7 @@ function Manage({ community: c, run }: { community: MyCommunity; run: Run }) {
         )}
       </section>
 
+      {dialog}
       <section className="glass-panel grid gap-3 p-5">
         <h2 className="text-lg">{t("membersTitle", { count: c.member_count })}</h2>
         {leader && (
@@ -172,7 +179,7 @@ function Manage({ community: c, run }: { community: MyCommunity; run: Run }) {
                     {m.name} {leads(m.role) && <span className="badge-info">{t(m.role === "FOUNDER" ? "founder" : "leader")}</span>}
                   </span>
                   {m.role === "MEMBER" && (
-                    <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => void run(() => api(`${path}/members/${m.id}`, { method: "DELETE" }))}>
+                    <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => ask(t("remove"), () => run(() => api(`${path}/members/${m.id}`, { method: "DELETE" })))}>
                       {t("remove")}
                     </button>
                   )}
@@ -190,7 +197,11 @@ function Manage({ community: c, run }: { community: MyCommunity; run: Run }) {
               </div>
             </div>
             <form
-              action={async (form) => setSent(await run(() => api(`${path}/invite-member`, { method: "POST", body: { email: String(form.get("email")) } })))}
+              onSubmit={submitKeeping(async (form) => {
+                const ok = await run(() => api(`${path}/invite-member`, { method: "POST", body: { email: String(form.get("email")) } }));
+                setSent(ok);
+                return ok;
+              })}
               className="flex flex-wrap items-end gap-2"
             >
               <label className="field min-w-0 flex-1">

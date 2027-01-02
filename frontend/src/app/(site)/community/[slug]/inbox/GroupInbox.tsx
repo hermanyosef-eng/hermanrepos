@@ -1,5 +1,6 @@
 "use client";
 
+import { submitKeeping } from "@/lib/submitKeeping";
 import { ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -53,8 +54,10 @@ export function GroupInbox({ slug }: { slug: string }) {
       await api(`/inbox/threads/${selected}/messages`, { method: "POST", body: { body: String(form.get("body")) } });
       setError(null);
       await load();
+      return true;
     } catch (err) {
       fail(err);
+      return false;
     }
   };
 
@@ -93,7 +96,7 @@ export function GroupInbox({ slug }: { slug: string }) {
             ))}
           </ul>
           {thread.can_post ? (
-            <form action={send} className="flex items-end gap-2">
+            <form onSubmit={submitKeeping(send)} className="flex items-end gap-2">
               <textarea name="body" required rows={2} maxLength={2000} aria-label={t("message")} placeholder={t("message")} className="glass-input min-w-0 flex-1" />
               <button className="btn min-h-11">{t("sendMessage")}</button>
             </form>

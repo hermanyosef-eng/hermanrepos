@@ -254,3 +254,22 @@ func (r *Bookings) CommunityListings(ctx context.Context, communityID string) ([
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.CommunityListing])
 }
+
+// EventCommunity kosong berarti eventnya tidak membawa nama komunitas.
+func (r *Bookings) EventCommunity(ctx context.Context, id string) (community string, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT COALESCE(community_id::text, '') FROM events WHERE id = $1`, id).Scan(&community)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNotFound
+	}
+	return community, err
+}
+
+func (r *Bookings) DetachEventCommunity(ctx context.Context, id string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE events SET community_id = NULL WHERE id = $1`, id)
+	return err
+}
+
+func (r *Bookings) DetachExperienceCommunity(ctx context.Context, id string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE experiences SET community_id = NULL WHERE id = $1`, id)
+	return err
+}

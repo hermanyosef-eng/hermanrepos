@@ -34,6 +34,7 @@ func Routes(r *gin.Engine, repo *repository.Repo, uploads *services.Uploads, own
 	internal.GET("/promo-spaces", h.promoSpaces)
 	internal.GET("/users/:id/room-schedules", validID, h.roomSchedules)
 	internal.PUT("/users/:id/status", validID, h.setUserStatus)
+	internal.DELETE("/users/:id/personal", validID, h.erasePersonal)
 
 	v1 := r.Group("/api/v1")
 	v1.POST("/spaces/:slug/views", middleware.OptionalAuth(jwtSecret), h.addView)

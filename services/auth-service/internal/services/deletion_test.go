@@ -37,6 +37,8 @@ func (s *deletedStore) DeleteAccount(_ context.Context, id, hash string, sync fu
 	return s.avatar, nil
 }
 
+func (s *deletedStore) PublicFiles(context.Context, string) ([]string, error) { return nil, nil }
+
 func TestDeleteAccount(t *testing.T) {
 	obligations, down, synced := `{"active_bookings":0,"open_payouts":0}`, false, 0
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

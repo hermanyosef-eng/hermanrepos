@@ -132,7 +132,8 @@
     "title": "标题",
     "close": "关闭",
     "whatsapp": "WhatsApp 号码",
-    "rememberMe": "记住我"
+    "rememberMe": "记住我",
+    "sure": "确定吗？此操作无法撤销。"
   },
   "nav": {
     "home": "LockinSpace，前往首页",

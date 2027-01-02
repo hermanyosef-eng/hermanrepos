@@ -77,6 +77,9 @@ func (r *Inbox) DeleteNotifications(ctx context.Context, userID string) error {
 	if _, err := r.pool.Exec(ctx, `DELETE FROM inbox_messages WHERE sender_id = $1`, userID); err != nil {
 		return err
 	}
+	if _, err := r.pool.Exec(ctx, `UPDATE conversations SET host_display_name = '' WHERE owner_id = $1`, userID); err != nil {
+		return err
+	}
 	_, err := r.pool.Exec(ctx, `DELETE FROM notifications WHERE user_id = $1`, userID)
 	return err
 }
