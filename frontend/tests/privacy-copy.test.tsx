@@ -5,7 +5,8 @@ vi.mock("@/lib/pageStore", () => ({
   keep: async (key: string, value: unknown) => void store.set(key, value),
   kept: async (key: string) => store.get(key) ?? null,
 }));
-vi.mock("next-intl/server", () => ({ getLocale: async () => "id", getMessages: async () => ({ blog: {} }) }));
+const locale = vi.hoisted(() => ({ value: "id" }));
+vi.mock("next-intl/server", () => ({ getLocale: async () => locale.value, getMessages: async () => ({ blog: {} }) }));
 
 const ok = (data: unknown) => new Response(JSON.stringify({ success: true, data }), { headers: { "Content-Type": "application/json" } });
 
@@ -26,6 +27,17 @@ describe("salinan halaman Privacy", () => {
     expect((await getPageBySlug("privacy"))?.html).toContain("Isi terbaru");
     up = false;
     expect((await getPageBySlug("privacy"))?.html).toContain("Isi terbaru");
+  });
+
+  it("memakai salinan Indonesia untuk bahasa yang belum punya", async () => {
+    store.set("privacy:id", { slug: "privacy", title: "Privasi", excerpt: "", html: "<p>Salinan</p>", locale: "id" });
+    locale.value = "ja";
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("fetch failed");
+    });
+    const { getPageBySlug } = await import("@/lib/content");
+    expect((await getPageBySlug("privacy"))?.locale).toBe("id");
+    locale.value = "id";
   });
 
   it("melempar error kalau belum pernah ada salinan", async () => {

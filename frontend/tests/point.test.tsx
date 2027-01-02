@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapUrl, parsePoint, POINT_PATTERN, pointText } from "./point";
+import { mapUrl, parsePoint, POINT_PATTERN, pointText } from "@/lib/point";
 
 describe("koordinat titik kumpul", () => {
   it("membaca teks salinan peta", () => {
