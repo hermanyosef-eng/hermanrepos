@@ -1485,7 +1485,13 @@
     "lastMinuteMove": "Buchungen mit Last-Minute-Rabatt können nicht verschoben werden",
     "xpPace": "Unbekannte Fortbewegung oder Aktivitätsstufe",
     "staffPin": "Die PIN muss aus 6 Ziffern bestehen",
-    "staffPinWeak": "Diese PIN ist leicht zu erraten. Nutze nicht lauter gleiche Ziffern oder eine Zahlenfolge"
+    "staffPinWeak": "Diese PIN ist leicht zu erraten. Nutze nicht lauter gleiche Ziffern oder eine Zahlenfolge",
+    "zoneCountry": "Zeitzone passt nicht zum Land des Raums",
+    "sortRange": "Reihenfolge muss 0 bis 9999 sein",
+    "openDays": "Öffnungstage müssen 0 (Sonntag) bis 6 (Samstag) sein, ohne Doppelungen",
+    "emailInvalid": "Ungültige E-Mail-Adresse",
+    "reasonRequired": "Begründung erforderlich, höchstens 500 Zeichen",
+    "reasonNoContact": "Begründung höchstens 500 Zeichen und ohne Kontaktdaten"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -3158,7 +3164,8 @@
     "sendMessage": "Senden",
     "readOnly": "Dieser Thread ist schreibgeschützt.",
     "platform-slack": "Slack",
-    "join-slack": "Auf Slack beitreten"
+    "join-slack": "Auf Slack beitreten",
+    "demote": "Zum Mitglied zurückstufen"
   },
   "experience": {
     "title": "Erlebnisse & Touren",
@@ -3227,7 +3234,8 @@
     "activity-light": "Leicht",
     "activity-moderate": "Mittel",
     "activity-high": "Anstrengend",
-    "stay": "{count} Min. Aufenthalt"
+    "stay": "{count} Min. Aufenthalt",
+    "retry": "Erneut versuchen"
   },
   "experienceAdmin": {
     "introHost": "Lege eine Aktivität an, reiche sie ein und öffne dann Termine.",
@@ -3285,7 +3293,8 @@
     "point": "Koordinaten des Treffpunkts (optional)",
     "stepStay": "Minuten",
     "stepStayN": "Aufenthalt bei Schritt {n} (Minuten)",
-    "repeatHalf": "Enddatum und Wiederholungstage gemeinsam angeben oder beide leer lassen."
+    "repeatHalf": "Enddatum und Wiederholungstage gemeinsam angeben oder beide leer lassen.",
+    "saved": "Änderungen gespeichert."
   },
   "cmsNotice": {
     "body": "Über uns, Datenschutz, FAQ und Karriere werden jetzt im Payload-Admin bearbeitet (eigenes Konto). Änderungen hier sind nur Reserve, außer Kontakt.",

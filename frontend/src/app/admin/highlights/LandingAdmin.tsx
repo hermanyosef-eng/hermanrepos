@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import type { LandingTile } from "@/lib/types";
 import { useAdminActions } from "@/lib/useAdminActions";
 import { useAdminSession } from "@/lib/useAdminSession";
+import { useConfirm } from "@/lib/useConfirm";
 import { ROW } from "../row";
 
 export function LandingAdmin() {
@@ -20,6 +21,7 @@ function Content() {
   const [tiles, setTiles] = useState<LandingTile[] | null>(null);
   const load = useCallback(async () => setTiles(await api<LandingTile[]>("/admin/landing-tiles")), []);
   const { error, send } = useAdminActions(load);
+  const { ask, dialog } = useConfirm();
 
   function resize(resized: LandingTile, size: string) {
     const [col_span, row_span] = size.split("x").map(Number);
@@ -29,6 +31,7 @@ function Content() {
 
   return (
     <div className="grid gap-5">
+      {dialog}
       <FormError error={error} />
       {!tiles && !error && <p role="status">{t("admin.loading")}</p>}
       {tiles && (
@@ -66,7 +69,7 @@ function Content() {
                         </option>
                       ))}
                     </select>
-                    <button type="button" className="btn-quiet" onClick={() => void send("DELETE", `/admin/landing-tiles/${tile.id}`)}>
+                    <button type="button" className="btn-quiet" onClick={() => ask(t("admin.removeTile"), () => send("DELETE", `/admin/landing-tiles/${tile.id}`))}>
                       {t("admin.removeTile")}
                     </button>
                   </div>

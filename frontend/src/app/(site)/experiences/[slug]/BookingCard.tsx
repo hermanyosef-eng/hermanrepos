@@ -182,7 +182,12 @@ export function BookingCard({ experience: x }: { experience: Experience }) {
             );
           })}
         </div>
-        {slots === null && <p role="status">{t("loading")}</p>}
+        {slots === null && !error && <p role="status">{t("loading")}</p>}
+        {slots === null && error && (
+          <button type="button" className="btn-quiet min-h-11" onClick={() => (setError(null), setReload((n) => n + 1))}>
+            {t("retry")}
+          </button>
+        )}
         {slots !== null && inMode.length === 0 && <p role="status" className="text-sm">{t("noSlots")}</p>}
       </div>
 

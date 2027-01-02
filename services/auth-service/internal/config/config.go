@@ -119,6 +119,9 @@ func Load() (Config, error) {
 		if len(c.AdminPassword) < 12 || strings.Contains(c.AdminPassword, "change_this") || strings.Contains(c.AdminPassword, "LockinTest") {
 			return c, fmt.Errorf("ADMIN_SEED_PASSWORD minimal 12 karakter dan bukan contoh dari .env.example saat APP_ENV=production")
 		}
+		if os.Getenv("KYC_AUTO_VERIFY") == "true" {
+			return c, fmt.Errorf("KYC_AUTO_VERIFY tidak boleh true saat APP_ENV=production, karena semua pengajuan identitas langsung lolos")
+		}
 		if c.SeedDemo {
 			return c, fmt.Errorf("SEED_DEMO_DATA harus false saat APP_ENV=production, karena password akun demo tertulis di repositori")
 		}

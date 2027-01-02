@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api, toApiError, type ApiError } from "@/lib/api";
@@ -65,6 +66,7 @@ export function TicketBox({ tickets, sessions = [], currency }: { tickets: Ticke
 }
 
 function BuyModal({ ticket, sessions, currency, onClose }: { ticket: TicketType; sessions: EventSession[]; currency: Currency; onClose: () => void }) {
+  const path = usePathname();
   const t = useTranslations("admissions");
   const price = useTranslations("price");
   const f = useFormat();
@@ -104,7 +106,7 @@ function BuyModal({ ticket, sessions, currency, onClose }: { ticket: TicketType;
     <Modal title={t("getItem", { name: ticket.name })} onClose={onClose}>
       <p className="font-semibold">{t("noRefund")}</p>
       {!session ? (
-        <a href="/auth" className="btn justify-center">
+        <a href={`/auth?next=${encodeURIComponent(path)}`} className="btn justify-center">
           {t("signIn")}
         </a>
       ) : (

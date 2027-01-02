@@ -37,6 +37,7 @@ type CommunityStore interface {
 	Review(ctx context.Context, id, userID, reviewerID, status string) error
 	Promote(ctx context.Context, id, userID string) error
 	Webhook(ctx context.Context, id string) (models.Webhook, string, string, error)
+	Demote(ctx context.Context, id, founderID, memberID string) error
 	SetIntegrations(ctx context.Context, id, platform string, url, channelPlatform, channel *string) error
 	CountInvite(ctx context.Context, id string) (bool, error)
 	ByEmail(ctx context.Context, email string) (string, string, error)
@@ -123,6 +124,16 @@ func (s *Community) RequestJoin(ctx context.Context, userID, slug, message strin
 		err = s.inbox.JoinRequested(ctx, events.CommunityJoin{CommunityID: id, CommunityName: name, UserID: userID, UserName: u.FullName, Message: message,
 			Leaders: leaders, LinkURL: communityManageLink(slug)})
 	}
+	// Antrean pesan mati: notifikasinya disimpan langsung, supaya leader tetap tahu.
+	if err != nil {
+		list := make([]models.Notification, 0, len(leaders))
+		for _, leader := range leaders {
+			list = append(list, models.Notification{UserID: leader, Type: "community", Title: u.FullName + " ingin bergabung di " + name, LinkURL: communityManageLink(slug)})
+		}
+		if len(list) > 0 {
+			err = s.inbox.SaveNotifications(ctx, uuid.NewV4().String(), list)
+		}
+	}
 	// Permintaannya sudah tersimpan dan terlihat di panel leader, jadi kegagalan kabarnya tidak membatalkan.
 	if err != nil {
 		slog.Error("kabar permintaan bergabung gagal dikirim", "community", id, "err", err)
@@ -166,6 +177,11 @@ func (s *Community) Promote(ctx context.Context, userID, id, memberUserID string
 		return err
 	}
 	return s.store.Promote(ctx, id, memberUserID)
+}
+
+// Demote: hanya pendiri, dan repository yang memastikannya.
+func (s *Community) Demote(ctx context.Context, userID, id, memberID string) error {
+	return s.store.Demote(ctx, id, userID, memberID)
 }
 
 func (s *Community) Integrations(ctx context.Context, userID, id string) (models.Integrations, error) {

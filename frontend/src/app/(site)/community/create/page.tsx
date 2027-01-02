@@ -1,9 +1,13 @@
-import { guardedTitle, requireAccess } from "@/lib/guard";
+import { requireLogin } from "@/lib/guard";
+import { PRIVATE, titled } from "@/lib/meta";
 import { CommunityStudio } from "./CommunityStudio";
 
-export const generateMetadata = guardedTitle("communityCreate", "member");
+export const generateMetadata = async () => {
+  await requireLogin("/community/create");
+  return titled("communityCreate", PRIVATE)();
+};
 
 export default async function Page() {
-  await requireAccess("member");
+  await requireLogin("/community/create");
   return <CommunityStudio />;
 }

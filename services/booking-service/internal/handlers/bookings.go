@@ -63,8 +63,8 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g.GET("/:id/calendar.ics", member, validID, h.calendar)
 	g.GET("/:id/checkin-qr", customer, validID, h.checkinQR)
 	g.POST("/:id/reschedule/calculate", customer, validID, h.quoteReschedule)
-	g.POST("/:id/reschedule", customer, validID, h.reschedule)
-	g.POST("/:id/cancel", customer, validID, h.cancel)
+	g.POST("/:id/reschedule", customer, validID, middleware.PIN(cfg.JWTSecret), h.reschedule)
+	g.POST("/:id/cancel", customer, validID, middleware.PIN(cfg.JWTSecret), h.cancel)
 	g.POST("/:id/cancel-request", member, validID, h.requestCancel)
 	// Dibuka Google dan Apple Calendar tanpa login; pengamannya token di URL.
 	r.GET("/api/v1/rooms/:id/calendar.ics", validID, h.roomFeed)

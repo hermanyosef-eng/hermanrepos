@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
+import { Success } from "@/components/Success";
 import { api, type ApiError } from "@/lib/api";
 import { leads, type MyCommunity } from "@/lib/community";
 import { dayLabel } from "@/lib/eventDates";
@@ -269,6 +270,7 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
   const [steps, setSteps] = useState<ItineraryStep[]>(e?.itinerary ?? [{ time_label: "00:00", title: "", description: "" }, { time_label: "", title: "", description: "" }]);
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [communities, setCommunities] = useState<MyCommunity[]>([]);
+  const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const coverUrl = cover.results[0]?.url ?? e?.cover_image_url ?? "";
   const galleryUrls = [...keepGallery, ...gallery.results.map((m) => m.url)];
@@ -292,7 +294,8 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
     const text = (key: string) => String(form.get(key) ?? "");
     const amount = (key: string) => (text(key) ? Number(text(key)) : null);
     setBusy(true);
-    await onSave({
+    setSaved(false);
+    const ok = await onSave({
       title: text("title"),
       summary: text("summary"),
       description: text("description"),
@@ -315,6 +318,7 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
       transport: String(form.get("transport")),
       activity_level: String(form.get("activity")),
     });
+    setSaved(ok === true);
     setBusy(false);
   }
 
@@ -450,6 +454,9 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
       )}
       <div className="sm:col-span-2">
         <FormError error={uploadError} />
+      </div>
+      <div className="sm:col-span-2">
+        <Success>{saved ? t("saved") : null}</Success>
       </div>
       <button className="btn sm:col-span-2 sm:justify-self-start" disabled={busy || uploading}>
         {t("save")}

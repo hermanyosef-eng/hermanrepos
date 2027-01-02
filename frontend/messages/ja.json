@@ -1485,7 +1485,13 @@
     "lastMinuteMove": "直前割引の予約は日時を変更できません",
     "xpPace": "移動手段または活動レベルが不明です",
     "staffPin": "PINは6桁の数字にしてください",
-    "staffPinWeak": "このPINは推測されやすいです。同じ数字の繰り返しや連番は使わないでください"
+    "staffPinWeak": "このPINは推測されやすいです。同じ数字の繰り返しや連番は使わないでください",
+    "zoneCountry": "タイムゾーンがスペースの国と一致しません",
+    "sortRange": "並び順は0～9999で指定してください",
+    "openDays": "営業日は0（日）～6（土）で重複なく指定してください",
+    "emailInvalid": "メールアドレスが無効です",
+    "reasonRequired": "理由は必須です（500文字以内）",
+    "reasonNoContact": "理由は500文字以内で、連絡先は含められません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -3158,7 +3164,8 @@
     "sendMessage": "送信",
     "readOnly": "このスレッドは閲覧のみです。",
     "platform-slack": "Slack",
-    "join-slack": "Slack で参加"
+    "join-slack": "Slack で参加",
+    "demote": "一般メンバーに戻す"
   },
   "experience": {
     "title": "体験・ツアー",
@@ -3227,7 +3234,8 @@
     "activity-light": "軽め",
     "activity-moderate": "普通",
     "activity-high": "ハード",
-    "stay": "滞在{count}分"
+    "stay": "滞在{count}分",
+    "retry": "再試行"
   },
   "experienceAdmin": {
     "introHost": "ガイドする体験を作成し、承認後に日程を公開します。",
@@ -3285,7 +3293,8 @@
     "point": "集合場所の座標（任意）",
     "stepStay": "分",
     "stepStayN": "ステップ{n}の滞在時間（分）",
-    "repeatHalf": "終了日と繰り返す曜日は両方指定するか、両方空にしてください。"
+    "repeatHalf": "終了日と繰り返す曜日は両方指定するか、両方空にしてください。",
+    "saved": "変更を保存しました。"
   },
   "cmsNotice": {
     "body": "About Us、プライバシー、FAQ、採用情報は Payload 管理画面（別アカウント）で編集します。ここの内容は予備です（お問い合わせを除く）。",

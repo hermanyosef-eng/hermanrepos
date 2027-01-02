@@ -32,6 +32,7 @@ func CommunityRoutes(r *gin.Engine, community *services.Community, jwtSecret str
 	v1.POST("/communities/:id/requests/:member/approve", customer, pathID, h.review(true))
 	v1.POST("/communities/:id/requests/:member/reject", customer, pathID, h.review(false))
 	v1.POST("/communities/:id/leaders", customer, pathID, h.promote)
+	v1.DELETE("/communities/:id/leaders/:member", customer, pathID, h.demote)
 	v1.GET("/communities/:id/integrations", customer, pathID, h.integrations)
 	v1.PUT("/communities/:id/integrations", customer, pathID, h.saveIntegrations)
 	v1.POST("/communities", customer, h.create)
@@ -165,6 +166,16 @@ func (h *communityHandler) removeMember(c *gin.Context) {
 		return
 	}
 	err := h.community.RemoveMember(c, middleware.UserID(c), c.Param("id"), member)
+	replyCommunity(c, http.StatusOK, "Anggota dikeluarkan", nil, err)
+}
+
+func (h *communityHandler) demote(c *gin.Context) {
+	member := c.Param("member")
+	if !uuidRe.MatchString(member) {
+		replyCommunity(c, 0, "", nil, repository.ErrNotFound)
+		return
+	}
+	err := h.community.Demote(c, middleware.UserID(c), c.Param("id"), member)
 	replyCommunity(c, http.StatusOK, "Anggota dikeluarkan", nil, err)
 }
 

@@ -38,7 +38,8 @@ export function CommunityPanel({ slug }: { slug: string }) {
     const [community, requests, listings, integrations] = await Promise.all([
       api<MyCommunity>(`/my-communities/${m.community_id}`),
       api<JoinRequest[]>(`${path}/requests`),
-      api<CommunityListing[]>(`/host${path}/listings`),
+      // Daftar acara ada di booking-service; panel tetap jalan walau ia mati.
+      api<CommunityListing[]>(`/host${path}/listings`).catch(() => []),
       api<Integrations>(`${path}/integrations`),
     ]);
     setData({ community, requests: requests ?? [], listings: listings ?? [], integrations });
@@ -112,12 +113,17 @@ export function CommunityPanel({ slug }: { slug: string }) {
                   <span dir="auto">{m.name}</span> {m.role !== "MEMBER" && <span className="badge-info">{t(m.role === "FOUNDER" ? "founder" : "leader")}</span>}
                 </span>
                 {m.role === "MEMBER" && (
-                  <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => ask(t("makeLeader"), () => run(() => api(`${path}/leaders`, { method: "POST", body: { user_id: m.user_id } })))}>
+                  <button type="button" className="btn-quiet min-h-11 text-sm" onClick={() => ask(t("makeLeader"), () => run(() => api(`${path}/leaders`, { method: "POST", body: { user_id: m.user_id } })))}>
                     {t("makeLeader")}
                   </button>
                 )}
+                {m.role === "LEADER" && c.role === "FOUNDER" && (
+                  <button type="button" className="btn-quiet min-h-11 text-sm" onClick={() => ask(t("demote"), () => run(() => api(`${path}/leaders/${m.id}`, { method: "DELETE" })))}>
+                    {t("demote")}
+                  </button>
+                )}
                 {(m.role === "MEMBER" || (m.role === "LEADER" && c.role === "FOUNDER")) && (
-                  <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => ask(t("remove"), () => run(() => api(`${path}/members/${m.id}`, { method: "DELETE" })))}>
+                  <button type="button" className="btn-quiet min-h-11 text-sm" onClick={() => ask(t("remove"), () => run(() => api(`${path}/members/${m.id}`, { method: "DELETE" })))}>
                     {t("remove")}
                   </button>
                 )}

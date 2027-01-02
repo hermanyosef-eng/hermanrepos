@@ -65,6 +65,11 @@ export async function requireAccess(access: Access): Promise<void> {
   forbidden();
 }
 
+/** Untuk halaman yang cukup login: tamu diarahkan ke halaman masuk lalu kembali, bukan ditolak. */
+export async function requireLogin(next: string): Promise<void> {
+  if (!(await getViewer())) redirect(`/auth?next=${encodeURIComponent(next)}`);
+}
+
 /** Untuk halaman yang menyelesaikan kewajiban co_admin: 404 untuk selain admin, tanpa pengalihan. */
 export async function requireAdminStep(): Promise<Viewer> {
   const viewer = await getViewer();
