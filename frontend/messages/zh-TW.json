@@ -2323,7 +2323,8 @@
     "offlineBody": "請檢查網路後再試一次。預訂與餘額資料不會儲存在本裝置，需要連線查看。",
     "retry": "再試一次",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "體驗"
   },
   "promo": {
     "title": "Promos & deals",

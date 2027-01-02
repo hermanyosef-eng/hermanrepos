@@ -2478,7 +2478,8 @@
     "offlineBody": "Cek koneksi internetmu, lalu coba lagi. Data booking dan saldo tidak disimpan di perangkat, jadi perlu koneksi.",
     "retry": "Coba lagi",
     "promo": "Promo",
-    "event": "Event"
+    "event": "Event",
+    "experience": "Experience"
   },
   "promo": {
     "title": "Promo & diskon",

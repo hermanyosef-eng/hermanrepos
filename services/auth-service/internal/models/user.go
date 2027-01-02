@@ -74,6 +74,8 @@ type User struct {
 	KYCStatus          *string    `json:"-"` // status pengajuan terakhir
 	// Baris partner_capabilities; nil berarti belum punya baris. Baca lewat PartnerCapabilities.
 	GrantedCapabilities []string `json:"-"`
+	// Diisi saat sesi dibuat, supaya browser tahu menu mitra mana yang ditampilkan.
+	Capabilities []string `json:"partner_capabilities,omitempty"`
 	KYCCountry         *string    `json:"-"` // negara dokumen di pengajuan terakhir
 }
 

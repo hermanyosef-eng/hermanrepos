@@ -2323,7 +2323,8 @@
     "offlineBody": "请检查网络后重试。预订和余额数据不会保存在本设备上，需要联网查看。",
     "retry": "重试",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "体验"
   },
   "promo": {
     "title": "Promos & deals",

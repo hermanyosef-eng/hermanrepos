@@ -2478,7 +2478,8 @@
     "offlineBody": "Check your connection and try again. Booking and balance data are not stored on this device, so you need to be online.",
     "retry": "Try again",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "Experiences"
   },
   "promo": {
     "title": "Promos & deals",

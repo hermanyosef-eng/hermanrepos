@@ -2323,7 +2323,8 @@
     "offlineBody": "Vérifiez votre connexion et réessayez. Les réservations et le solde ne sont pas enregistrés sur cet appareil.",
     "retry": "Réessayer",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "Expériences"
   },
   "promo": {
     "title": "Promos & deals",

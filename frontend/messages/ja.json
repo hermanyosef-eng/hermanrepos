@@ -2323,7 +2323,8 @@
     "offlineBody": "接続を確認してもう一度お試しください。予約と残高のデータはこの端末に保存されないため、接続が必要です。",
     "retry": "再試行",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "体験"
   },
   "promo": {
     "title": "Promos & deals",

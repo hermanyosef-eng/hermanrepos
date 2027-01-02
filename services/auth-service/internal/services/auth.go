@@ -304,6 +304,7 @@ func (a *Auth) tokens(u models.User, sid string, login time.Time, remember bool)
 		return Session{}, err
 	}
 	refresh, err := a.signSession(u, typeRefresh, refreshTTL, sid, remember, login)
+	u.Capabilities = u.PartnerCapabilities()
 	return Session{AccessToken: access, RefreshToken: refresh, ExpiresIn: int(accessTTL.Seconds()), User: u}, err
 }
 

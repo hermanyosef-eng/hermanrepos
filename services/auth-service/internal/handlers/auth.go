@@ -261,5 +261,6 @@ func (h *Handler) me(c *gin.Context) {
 		response.Internal(c, err)
 		return
 	}
+	u.Capabilities = u.PartnerCapabilities()
 	response.OK(c, http.StatusOK, "OK", u)
 }

@@ -11,6 +11,7 @@ import {
   Menu,
   QrCode,
   ReceiptText,
+  Route,
   Search,
   Ticket,
   TicketPercent,
@@ -20,12 +21,13 @@ import {
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toMobile } from "@/lib/mobile";
+import { capabilities } from "@/lib/roles";
 import { usePath } from "@/lib/usePath";
 import { usePhone } from "@/lib/usePhone";
 import { useSession } from "@/lib/useSession";
 
 export type TabArea = "site" | "owner" | "admin";
-type Tab = [href: string, label: "home" | "explore" | "bookings" | "event" | "promo" | "signIn" | "spaces" | "checkin" | "finance" | "dashboard" | "users" | "tickets", Icon: LucideIcon];
+type Tab = [href: string, label: "home" | "explore" | "bookings" | "event" | "promo" | "signIn" | "spaces" | "checkin" | "finance" | "dashboard" | "users" | "tickets" | "experience", Icon: LucideIcon];
 
 const GUEST: Tab[] = [["/", "home", House], ["/explore", "explore", Search], ["/events", "event", CalendarDays], ["/promo", "promo", TicketPercent], ["/auth", "signIn", LogIn]];
 const TABS: Record<TabArea, Tab[]> = {
@@ -42,7 +44,16 @@ export function TabBar({ area, onMenu }: { area: TabArea; onMenu?: () => void })
   const path = usePath();
   const phone = usePhone();
   const session = useSession();
-  const tabs = area === "site" && !session ? GUEST : TABS[area];
+  let tabs = area === "site" && !session ? GUEST : TABS[area];
+  // Mitra tanpa space tidak diberi tab space; isinya mengikuti jenis hostingnya.
+  const caps = capabilities(session?.user);
+  if (area === "owner" && caps.length > 0 && !caps.includes("spaces")) {
+    tabs = [
+      ...(caps.includes("events") ? ([["/owner/events", "event", CalendarDays]] as Tab[]) : []),
+      ...(caps.includes("experiences") ? ([["/owner/experiences", "experience", Route]] as Tab[]) : []),
+      ["/owner/finance", "finance", ReceiptText],
+    ];
+  }
   // Beranda dan ringkasan admin hanya aktif di alamatnya sendiri, bukan di semua halaman di bawahnya.
   const active = (href: string) => path === href || (href !== "/" && href !== "/admin" && path.startsWith(`${href}/`));
   return (

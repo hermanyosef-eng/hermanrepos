@@ -52,7 +52,14 @@ func TestMitraTanpaSpace(t *testing.T) {
 	}
 	enable(guide.Token, http.StatusUnprocessableEntity)
 	enable(guide.Token, http.StatusUnprocessableEntity, "admin")
-	host := decode[account](t, enable(guide.Token, http.StatusOK, "experiences"))
+	reply := enable(guide.Token, http.StatusOK, "experiences")
+	host := decode[account](t, reply)
+	// Browser memilih menu dari user di jawaban sesi, bukan dari token.
+	assert.Equal(t, []string{"experiences"}, decode[struct {
+		User struct {
+			Capabilities []string `json:"partner_capabilities"`
+		} `json:"user"`
+	}](t, reply).User.Capabilities)
 
 	// Hanya experience: tanpa event, tanpa space, tetapi pendapatannya bisa dilihat.
 	call(t, http.StatusOK, http.MethodGet, "/host/experiences", host.Token, nil)

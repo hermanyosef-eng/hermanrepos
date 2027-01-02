@@ -2323,7 +2323,8 @@
     "offlineBody": "Prüfe deine Verbindung und versuche es erneut. Buchungen und Guthaben werden nicht auf diesem Gerät gespeichert.",
     "retry": "Erneut versuchen",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "Erlebnisse"
   },
   "promo": {
     "title": "Promos & deals",

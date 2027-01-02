@@ -33,6 +33,7 @@ func TestEvent(t *testing.T) {
 	body := map[string]any{
 		"title": "Malam Akustik " + s.ID[:8], "description": strings.Repeat("Acara musik akustik. ", 3), "city": "Bandung",
 		"space_id": slot["space_id"], "room_id": slot["room_id"], "start": day + "T09:00", "end": day + "T11:00",
+		"latitude": -6.2607, "longitude": 106.8137,
 	}
 	call(t, http.StatusForbidden, http.MethodPost, "/owner/events", customer.Token, body)
 	call(t, http.StatusBadRequest, http.MethodPost, "/owner/events", owner.Token, body) // tanpa dokumen
@@ -46,6 +47,7 @@ func TestEvent(t *testing.T) {
 	call(t, http.StatusOK, http.MethodPost, "/admin/events/"+made.ID+"/approve", admin.Token, nil)
 	assert.Equal(t, "EVENT_CLOSED", call(t, http.StatusConflict, http.MethodPost, "/admin/events/"+made.ID+"/approve", admin.Token, nil).code())
 	assert.Equal(t, made.Title, get[eventView](t, "/events/"+made.Slug, "").Title)
+	assert.Equal(t, -6.2607, get[struct{ Latitude float64 }](t, "/events/"+made.Slug, "").Latitude)
 	// Ruangannya terkunci, dan yang sudah tayang tidak bisa dihapus.
 	call(t, http.StatusConflict, http.MethodPost, "/bookings", customer.Token, slot)
 	assert.Equal(t, "EVENT_CLOSED", call(t, http.StatusConflict, http.MethodDelete, "/owner/events/"+made.ID, owner.Token, nil).code())

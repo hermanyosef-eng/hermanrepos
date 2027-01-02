@@ -2323,7 +2323,8 @@
     "offlineBody": "تحقق من اتصالك وحاول مرة أخرى. لا تُحفظ بيانات الحجز والرصيد على هذا الجهاز.",
     "retry": "أعد المحاولة",
     "promo": "Promos",
-    "event": "Event"
+    "event": "Event",
+    "experience": "التجارب"
   },
   "promo": {
     "title": "Promos & deals",
