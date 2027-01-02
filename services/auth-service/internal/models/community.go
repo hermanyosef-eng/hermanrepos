@@ -146,6 +146,8 @@ type Membership struct {
 	CommunityID string `json:"community_id"`
 	Status      string `json:"status"`
 	Role        string `json:"role"`
+	InviteURL   string `json:"invite_url,omitempty"` // hanya terisi untuk anggota yang disetujui
+	Platform    string `json:"platform,omitempty"`
 }
 
 // Integrations hanya dikirim ke leader. WebhookURL sudah disamarkan.

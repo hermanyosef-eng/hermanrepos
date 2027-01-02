@@ -148,6 +148,9 @@ func TestRouteRoomButuhLogin(t *testing.T) {
 		"GET /rooms/r1/calendar.ics": false, "POST /rooms/r1/calendar-token": true, "POST /rooms/r1/calendar.ics": true, "GET /bookings/b1/calendar.ics": true,
 		"GET /rooms/r1/x/calendar.ics": true, "POST /bookings/b1/cancel": true,
 		"POST /profile/delete-account": true, "GET /owner/payouts": true, "GET /admin/analytics": true,
+		"GET /communities": false, "GET /communities/lensa": false, "GET /communities/lensa/membership": true,
+		"POST /communities": true, "POST /communities/lensa/join": true, "PUT /communities/c1": true,
+		"GET /my-communities": true, "GET /inbox/threads/t1/messages": true,
 	} {
 		method, path, _ := strings.Cut(route, " ")
 		if got := isPrivate(httptest.NewRequest(method, "/api/v1"+path, nil)); got != want {

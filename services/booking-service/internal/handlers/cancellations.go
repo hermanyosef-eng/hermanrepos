@@ -146,6 +146,10 @@ func (h *Handler) userStatus(c *gin.Context) {
 		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "is_active wajib diisi")
 		return
 	}
+	if err := h.svc.SetHostActive(c, c.Param("id"), *in.IsActive); err != nil {
+		response.Internal(c, err)
+		return
+	}
 	if !*in.IsActive {
 		if err := h.svc.UserDeactivated(c, c.Param("id")); err != nil {
 			logger.Note(c.Writer, "pengalihan pembatalan ke admin gagal: "+err.Error())

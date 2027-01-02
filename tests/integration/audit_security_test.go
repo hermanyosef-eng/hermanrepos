@@ -1,0 +1,64 @@
+//go:build integration
+
+package integration
+
+import (
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// Link grup hanya untuk anggota, dan token yang sudah logout tidak berlaku di rute komunitas.
+func TestLinkGrupDanSesiKomunitas(t *testing.T) {
+	admin, founder, friend := superadmin(t), register(t, "RENTER"), register(t, "RENTER")
+	const link = "https://chat.whatsapp.com/rahasia"
+	c := decode[community](t, call(t, http.StatusCreated, http.MethodPost, "/communities", founder.Token, map[string]any{
+		"name": "Klub Tertutup " + founder.User.ID[:8], "description": "Kumpul rutin merajut dan berbagi pola.", "city": "Bandung", "category": "craft",
+		"platform": "whatsapp", "invite_url": link}))
+	call(t, http.StatusOK, http.MethodPost, "/communities/join", friend.Token, map[string]any{"code": c.InviteCode})
+	call(t, http.StatusOK, http.MethodPost, "/communities/"+c.ID+"/submit", founder.Token, nil)
+	call(t, http.StatusOK, http.MethodPost, "/admin/communities/"+c.ID+"/approve", admin.Token, nil)
+
+	type shown struct {
+		InviteURL string `json:"invite_url"`
+	}
+	assert.Empty(t, get[shown](t, "/communities/"+c.Slug, "").InviteURL)
+	for _, x := range get[struct{ Communities []shown }](t, "/communities?q=klub+tertutup", "").Communities {
+		assert.Empty(t, x.InviteURL)
+	}
+	assert.Equal(t, link, get[shown](t, "/communities/"+c.Slug+"/membership", friend.Token).InviteURL)
+	assert.Empty(t, get[shown](t, "/communities/"+c.Slug+"/membership", register(t, "RENTER").Token).InviteURL)
+
+	call(t, http.StatusOK, http.MethodPost, "/auth/logout", friend.Token, map[string]string{"refresh_token": friend.Refresh})
+	call(t, http.StatusUnauthorized, http.MethodGet, "/my-communities", friend.Token, nil)
+	call(t, http.StatusUnauthorized, http.MethodGet, "/inbox/communities/"+c.ID+"/threads", friend.Token, nil)
+	call(t, http.StatusUnauthorized, http.MethodGet, "/communities/"+c.Slug+"/membership", friend.Token, nil)
+}
+
+// Penyelenggara yang tiketnya sudah dibeli tidak bisa menghapus akun, dan akun nonaktif berhenti berjualan.
+func TestAkunPenyelenggaraDenganTiket(t *testing.T) {
+	admin, owner, buyer, other := superadmin(t), verifiedOwner(t), register(t, "RENTER"), register(t, "RENTER")
+	day := time.Now().AddDate(0, 1, 5).Format("2006-01-02")
+	status, sent := sendEvent(t, owner.Token, map[string]any{
+		"title": "Acara Berbayar " + owner.User.ID[:8], "description": strings.Repeat("Acara musik akustik. ", 3), "city": "Bandung", "venue": "Gedung Serbaguna",
+		"start": day + "T19:00", "end": day + "T21:00", "latitude": -6.9, "longitude": 107.6,
+		"tickets": []map[string]any{{"name": "Reguler", "price": 50_000, "quota": 5}},
+	}, "%PDF-1.4 proposal")
+	require.Equal(t, http.StatusCreated, status, sent.Message)
+	made := decode[withTickets](t, sent)
+	call(t, http.StatusOK, http.MethodPost, "/admin/events/"+decode[eventView](t, sent).ID+"/approve", admin.Token, nil)
+	buy := "/admissions/" + made.Tickets[0].ID + "/buy"
+	order := map[string]any{"quantity": 1, "payment_method": "qris"}
+	pay(t, decode[ticketOrder](t, call(t, http.StatusCreated, http.MethodPost, buy, buyer.Token, order)).URL, "success")
+
+	assert.Equal(t, "ACTIVE_BOOKINGS", call(t, http.StatusConflict, http.MethodPost, "/profile/delete-account", owner.Token,
+		map[string]string{"current_password": password, "confirm": "DELETE"}).code())
+	setActive(t, owner.User.ID, false)
+	assert.Equal(t, "SOLD_OUT", call(t, http.StatusConflict, http.MethodPost, buy, other.Token, order).code())
+	setActive(t, owner.User.ID, true)
+	call(t, http.StatusCreated, http.MethodPost, buy, other.Token, order)
+}

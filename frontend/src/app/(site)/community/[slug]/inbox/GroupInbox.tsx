@@ -7,13 +7,13 @@ import { Avatar } from "@/components/Avatar";
 import { FormError } from "@/components/FormError";
 import { Pills } from "@/components/Pills";
 import { api, toApiError, type ApiError } from "@/lib/api";
-import type { Community, GroupMessage, GroupThread, Membership } from "@/lib/community";
+import type { GroupMessage, GroupThread, Membership } from "@/lib/community";
 
 /** Grup inbox komunitas: pengumuman, obrolan, dan (untuk leader) permintaan bergabung. */
 export function GroupInbox({ slug }: { slug: string }) {
   const t = useTranslations("community");
   const locale = useLocale();
-  const [community, setCommunity] = useState<Community | null>(null);
+  const [membership, setMembership] = useState<Membership | null>(null);
   const [threads, setThreads] = useState<GroupThread[] | null>(null);
   const [selected, setSelected] = useState("");
   const [messages, setMessages] = useState<GroupMessage[]>([]);
@@ -22,10 +22,11 @@ export function GroupInbox({ slug }: { slug: string }) {
 
   useEffect(() => {
     const path = `/communities/${encodeURIComponent(slug)}`;
-    Promise.all([api<Community>(path), api<Membership>(`${path}/membership`)])
-      .then(async ([c, m]) => {
+    api<Membership>(`${path}/membership`)
+      .then(async (m) => {
+        // Dipasang dulu: link Discord/Slack tetap ada walau inbox sedang mati.
+        setMembership(m);
         const list = await api<GroupThread[]>(`/inbox/communities/${m.community_id}/threads`);
-        setCommunity(c);
         setThreads(list);
         setSelected((list.find((x) => x.type === "GROUP_CHAT") ?? list[0])?.id ?? "");
       })
@@ -45,7 +46,7 @@ export function GroupInbox({ slug }: { slug: string }) {
   }, [load]);
 
   const thread = threads?.find((x) => x.id === selected);
-  const channel = community && (community.platform === "discord" || community.platform === "slack") ? community.invite_url : "";
+  const channel = membership && (membership.platform === "discord" || membership.platform === "slack") ? membership.invite_url : "";
 
   const send = async (form: FormData) => {
     try {
@@ -61,7 +62,7 @@ export function GroupInbox({ slug }: { slug: string }) {
     <div className="grid grid-cols-1 gap-4">
       {channel && (
         <a href={channel} target="_blank" rel="noopener noreferrer nofollow" className="btn min-h-12 justify-center gap-2">
-          {t(`join-${community!.platform}`)}
+          {t(`join-${membership!.platform!}`)}
           <ExternalLink className="size-4 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
         </a>
       )}

@@ -538,13 +538,28 @@ CREATE OR REPLACE TRIGGER change_history_immutable BEFORE UPDATE OR DELETE OR TR
     FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
 CREATE OR REPLACE TRIGGER users_history AFTER INSERT OR UPDATE OR DELETE ON users
     FOR EACH ROW EXECUTE FUNCTION record_change('id',
-    'full_name,username,email,phone,location,role,is_active,is_verified,is_spaceowner,display_name,owner_display_name,owner_contact_phone,owner_contact_email,deleted_at,password_hash,pin_hash', 'password_hash,pin_hash');
+    'full_name,username,email,phone,location,role,is_active,is_verified,is_spaceowner,display_name,owner_display_name,owner_contact_phone,owner_contact_email,deleted_at,password_hash,pin_hash',
+    'password_hash,pin_hash,full_name,username,email,phone,location,display_name,owner_display_name,owner_contact_phone,owner_contact_email');
 CREATE OR REPLACE TRIGGER kyc_verifications_history AFTER INSERT OR UPDATE OR DELETE ON kyc_verifications
     FOR EACH ROW EXECUTE FUNCTION record_change('user_id',
     'status,rejection_reason,document_type,country', '');
 CREATE OR REPLACE TRIGGER user_bank_accounts_history AFTER INSERT OR UPDATE OR DELETE ON user_bank_accounts
     FOR EACH ROW EXECUTE FUNCTION record_change('user_id',
-    'bank_code,account_number,account_holder_name,is_primary,is_verified', '');
+    'bank_code,account_number,account_holder_name,is_primary,is_verified', 'account_holder_name');
+
+-- Nilai data pribadi yang terlanjur tercatat dihapus, supaya akun yang dihapus tidak tertinggal di riwayat. Aman diulang.
+DO $$
+DECLARE
+    keys constant text[] := ARRAY['full_name', 'username', 'email', 'phone', 'location', 'display_name', 'owner_display_name',
+        'owner_contact_phone', 'owner_contact_email', 'account_holder_name'];
+BEGIN
+    IF EXISTS (SELECT 1 FROM change_history h, jsonb_each(h.changes) c WHERE h.entity IN ('users', 'user_bank_accounts') AND c.key = ANY (keys) AND c.value <> 'null') THEN
+        ALTER TABLE change_history DISABLE TRIGGER change_history_immutable;
+        UPDATE change_history h SET changes = (SELECT jsonb_object_agg(c.key, CASE WHEN c.key = ANY (keys) THEN 'null'::jsonb ELSE c.value END) FROM jsonb_each(h.changes) c)
+            WHERE h.entity IN ('users', 'user_bank_accounts') AND h.changes ?| keys;
+        ALTER TABLE change_history ENABLE TRIGGER change_history_immutable;
+    END IF;
+END $$;
 
 -- Dompet (PAY-02, PAY-04). Semua perubahan saldo tercatat di balance_transactions.
 ALTER TABLE balance_transactions DROP CONSTRAINT IF EXISTS balance_transactions_type_check;

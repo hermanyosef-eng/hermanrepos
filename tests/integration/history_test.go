@@ -40,7 +40,7 @@ func TestRiwayatPerubahan(t *testing.T) {
 	row, ok := find(history(t, "account", customer.Token), "users", "full_name")
 	require.True(t, ok)
 	assert.Equal(t, customer.User.ID, row.ActorID)
-	assert.Contains(t, string(row.Changes["full_name"]), "Nama Sesudah")
+	assert.Equal(t, "null", string(row.Changes["full_name"]), "nilai data pribadi tidak disimpan")
 
 	// Rahasia hanya dicatat bahwa ia berubah.
 	row, ok = find(history(t, "account", customer.Token), "users", "password_hash")

@@ -298,8 +298,9 @@ func (r *Community) RequestJoin(ctx context.Context, slug, userID, message strin
 }
 
 func (r *Community) Membership(ctx context.Context, slug, userID string) (out models.Membership, err error) {
-	err = r.pool.QueryRow(ctx, `SELECT c.id::text, COALESCE(m.status, ''), COALESCE(m.role, '') FROM communities c
-		LEFT JOIN community_members m ON m.community_id = c.id AND m.user_id = $2 WHERE c.slug = $1`, slug, userID).Scan(&out.CommunityID, &out.Status, &out.Role)
+	err = r.pool.QueryRow(ctx, `SELECT c.id::text, COALESCE(m.status, ''), COALESCE(m.role, ''),
+		CASE WHEN m.status = 'APPROVED' THEN c.invite_url ELSE '' END, c.platform FROM communities c
+		LEFT JOIN community_members m ON m.community_id = c.id AND m.user_id = $2 WHERE c.slug = $1`, slug, userID).Scan(&out.CommunityID, &out.Status, &out.Role, &out.InviteURL, &out.Platform)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
 	}

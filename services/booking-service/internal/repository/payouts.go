@@ -149,5 +149,25 @@ func (r *Bookings) Obligations(ctx context.Context, userID string) (o models.Obl
 		               OR EXISTS (SELECT 1 FROM booking_complaints k WHERE k.booking_id = bookings.id AND k.status IN `+openComplaint+`))),
 		       (SELECT count(*) FROM payout_requests WHERE owner_id = $1 AND status IN ('PENDING', 'PROCESSING'))`,
 		userID, time.Now().Add(-r.hold)).Scan(&o.ActiveBookings, &o.OpenPayouts)
+	if err != nil {
+		return o, err
+	}
+	// Tiket dan tur yang sudah dibayar orang lain juga menahan penyelenggaranya.
+	var hosted int64
+	err = r.pool.QueryRow(ctx, `
+		SELECT (SELECT count(*) FROM ticket_orders t JOIN events e ON e.id = t.event_id
+		          WHERE e.organizer_id = $1 AND t.status = 'PAID' AND e.status = 'PUBLISHED' AND e.end_time > now())
+		     + (SELECT count(*) FROM experience_bookings b JOIN experience_slots s ON s.id = b.slot_id JOIN experiences x ON x.id = s.experience_id
+		          WHERE x.host_id = $1 AND b.status = 'PAID' AND s.slot_date >= current_date)`, userID).Scan(&hosted)
+	o.ActiveBookings += hosted
 	return o, err
+}
+
+// SetHostActive menghentikan penjualan tiket dan tur milik akun nonaktif. Event dijual lagi saat akunnya aktif; experience
+// diterbitkan ulang oleh host sendiri.
+func (r *Bookings) SetHostActive(ctx context.Context, userID string, active bool) error {
+	_, err := r.pool.Exec(ctx, `
+		WITH paused AS (UPDATE experiences SET status = 'PAUSED' WHERE host_id = $1 AND status = 'PUBLISHED' AND NOT $2)
+		UPDATE events SET sales_paused = NOT $2 WHERE organizer_id = $1`, userID, active)
+	return err
 }

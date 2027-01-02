@@ -412,10 +412,14 @@ func isPrivate(r *http.Request) bool {
 		return false
 	}
 	for _, prefix := range []string{"/bookings", "/checkin", "/cancellations", "/complaints", "/users", "/profile", "/provider", "/owner", "/vouchers", "/admin",
-		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet", "/talent/", "/talent-certificates/", "/jobs", "/host", "/my-experiences", "/experiences/bookings"} {
+		"/notifications", "/conversations", "/tickets", "/kyc", "/bank-accounts", "/pin", "/history", "/auth/otp", "/wallet", "/talent/", "/talent-certificates/", "/jobs", "/host", "/my-experiences", "/experiences/bookings", "/inbox", "/my-communities"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}
+	}
+	// Direktori komunitas dan halamannya terbuka; bergabung dan mengelolanya butuh login.
+	if p == "/communities" || strings.HasPrefix(p, "/communities/") {
+		return r.Method != http.MethodGet || strings.Count(strings.TrimSuffix(p, "/"), "/") > 2
 	}
 	// Menulis ulasan serta membuat dan mengubah space atau room butuh login; membaca space dan mencatat kunjungan tidak.
 	p = strings.TrimSuffix(p, "/")
