@@ -3,9 +3,9 @@ package services
 import (
 	"context"
 
-	"lockinspace/auth-service/internal/events"
-	"lockinspace/auth-service/internal/models"
-	"lockinspace/auth-service/internal/repository"
+	"lockinspace/inbox-service/internal/events"
+	"lockinspace/inbox-service/internal/models"
+	"lockinspace/inbox-service/internal/repository"
 )
 
 // CreateTicket menyimpan tiket dan mengabari admin. userID kosong berarti tamu.

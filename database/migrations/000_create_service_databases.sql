@@ -5,3 +5,4 @@
 CREATE DATABASE auth_db;
 CREATE DATABASE space_db;
 CREATE DATABASE booking_db;
+CREATE DATABASE inbox_db;

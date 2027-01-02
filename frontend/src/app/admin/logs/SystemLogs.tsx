@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, ChevronDown, CircleAlert, House, Info, LayoutGrid, LockKeyhole, RefreshCw, Router, TriangleAlert, UserLock } from "lucide-react";
+import { CalendarCheck, ChevronDown, CircleAlert, House, Info, LayoutGrid, LockKeyhole, RefreshCw, Router, TriangleAlert, UserLock, MessagesSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FormError } from "@/components/FormError";
@@ -42,12 +42,14 @@ const SERVICES = [
   { value: "auth-service", icon: UserLock },
   { value: "space-service", icon: House },
   { value: "booking-service", icon: CalendarCheck },
+  { value: "inbox-service", icon: MessagesSquare },
 ] as const;
 // Sengaja bukan merah, amber, atau biru, yang sudah berarti level.
 const SERVICE_BADGE: Record<string, string> = {
   "auth-service": "badge-shape bg-violet-500/15 text-violet-800 dark:text-violet-300",
   "space-service": "badge-shape bg-teal-500/15 text-teal-800 dark:text-teal-300",
   "booking-service": "badge-shape bg-fuchsia-500/15 text-fuchsia-800 dark:text-fuchsia-300",
+  "inbox-service": "badge-shape bg-indigo-500/15 text-indigo-800 dark:text-indigo-300",
 };
 const BADGE: Record<string, string> = { ERROR: "badge-danger", WARN: "badge-warning", INFO: "badge-info" };
 

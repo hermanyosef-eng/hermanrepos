@@ -131,6 +131,7 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 | **`auth-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8001` | Register (Renter/Provider), Login, JWT Access & Refresh Token, RBAC Admin, **Email Verification / Notifikasi** (SMTP). |
 | **`space-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8002` | CRUD Space, validasi min. 1 video & 5 foto, manajemen kategori, pencarian/filter interaktif, serta CMS untuk Admin (Landing Page Metro Tiles & Highlight). |
 | **`booking-service`** | Golang (Fiber/Gin) + PostgreSQL | `:8003` | Logika ketersediaan slot jam, *locking* jadwal agar tidak *double-booking*, kalkulasi harga berdasarkan durasi jam yang dipilih customer, dan status pesanan. |
+| **`inbox-service`** | Golang (Gin) + PostgreSQL (`inbox_db`) | `:8005` | Notifikasi di aplikasi, chat, dan tiket bantuan. Data akun diambil dari `auth-service` lewat `/internal/*` (token internal); `inbox_db` tidak punya tabel user. |
 | **`payment-mock-service`** | Golang + HTML/Tailwind (Standalone) | `:8004` | **Simulasi Website Pembayaran Pihak Ke-3 (Dummy Gateway)**. Menyediakan UI halaman bayar eksternal (simulasi QRIS / Virtual Account / E-Wallet) dan mengirim **Webhook callback** ke `booking-service` saat user klik "Bayar Sekarang". |
 | **`frontend`** | Next.js (App Router) + Tailwind CSS | `:3000` | Aplikasi web utama (Landing Metro UI, Explore, Space Detail, Auth, Dashboard Provider, Admin Portal). |
 | **`cms`** | Payload CMS (Next.js), database `cms_db` | `:8086` | Blog dan event, opsional (`CMS_PROVIDER=payload`). Website hanya membaca `/api/public/*`; admin pertama dari env. |
@@ -140,20 +141,21 @@ Backend menggunakan **Golang** (dipilih karena performa tinggi, konkurensi ringa
 
 | Event | Pengirim | Penerima |
 | :--- | :--- | :--- |
-| `booking.created` | `booking-service` | `auth-service`, menyimpan notifikasi untuk customer dan pemilik space |
+| `booking.created` | `booking-service` | `inbox-service`, menyimpan notifikasi untuk customer dan pemilik space |
 | `payment.succeeded` | `booking-service`, setelah webhook pembayaran tervalidasi | Belum ada |
 | `notification.send` | `booking-service` | `auth-service`, mengirim email ke user |
 | `otp.email.send` | `auth-service` | `auth-service`, mengirim kode OTP lewat email |
 | `otp.whatsapp.send` | `auth-service` | `auth-service`, mengirim kode ke nomor telepon lewat `OTP_PROVIDER` |
-| `kyc.submitted` | `auth-service` | `auth-service`, menyimpan notifikasi untuk admin yang boleh memeriksa |
-| `space.taken_down` | `auth-service`, setelah `space-service` memanggil `POST /internal/space-takedowns` | `auth-service`, menyimpan notifikasi untuk pemilik space |
-| `kyc.reviewed` | `auth-service` | `auth-service`, menyimpan notifikasi untuk pengirim KYC |
-| `cancellation.requires_admin` | `booking-service` | `auth-service`, mengirim email dan menyimpan notifikasi untuk semua admin aktif |
-| `message.received` | `auth-service` | `auth-service`, menyimpan notifikasi untuk penerima pesan |
-| `ticket.created` | `auth-service`, saat tiket baru masuk | `auth-service`, menyimpan notifikasi untuk semua admin aktif |
-| `ticket.replied` | `auth-service`, saat admin membalas | `auth-service`, menyimpan notifikasi untuk pembuat tiket |
+| `kyc.submitted` | `auth-service` | `inbox-service`, menyimpan notifikasi untuk admin yang boleh memeriksa |
+| `space.taken_down` | `inbox-service`, setelah `space-service` memanggil `POST /internal/space-takedowns` | `inbox-service`, menyimpan notifikasi untuk pemilik space |
+| `kyc.reviewed` | `auth-service` | `inbox-service`, menyimpan notifikasi untuk pengirim KYC |
+| `cancellation.requires_admin` | `booking-service` | `auth-service` mengirim email, `inbox-service` menyimpan notifikasi untuk semua admin aktif |
+| `message.received` | `inbox-service` | `inbox-service`, menyimpan notifikasi untuk penerima pesan |
+| `ticket.created` | `inbox-service`, saat tiket baru masuk | `inbox-service`, menyimpan notifikasi untuk semua admin aktif |
+| `ticket.replied` | `inbox-service`, saat admin membalas | `inbox-service`, menyimpan notifikasi untuk pembuat tiket |
+| `notification.inapp` | `auth-service` (talent dan komunitas) | `inbox-service`, menyimpan notifikasi yang teksnya sudah jadi |
 
-Email memakai queue `auth-service.notifications`, notifikasi navbar memakai `auth-service.inbox`. Event yang terkirim dua kali hanya menghasilkan satu notifikasi.
+Email memakai queue `auth-service.notifications`, notifikasi navbar memakai `inbox-service.events`. Event yang terkirim dua kali hanya menghasilkan satu notifikasi.
 
 Pesan yang dua kali gagal diproses pindah ke queue `<nama-queue>.failed`. Jika RabbitMQ mati, booking dan chat tetap berjalan tetapi event selama itu hilang.
 
@@ -293,7 +295,7 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 | `POST /cancellations/:id/respond` `{action, reason}`. `action`: `approve` atau `reject`; `reason` (5 sampai 500 karakter) wajib saat menolak, tersimpan di `response_note` dan dikirim ke pihak lain | Pihak yang gilirannya menjawab: penyewa, pemilik saat booking dibuat, atau admin |
 | `GET /admin/payouts?status=`, `PATCH /admin/payouts/:id` `{status, admin_note}` | Admin, selain itu `404`. `REJECTED` wajib bercatatan; status akhir dijawab `409 PAYOUT_FINAL` |
 | `GET /owner/analytics`, `GET /admin/analytics` | Space owner (miliknya sendiri); admin, selain itu `404` |
-| `GET /admin/logs?service=&level=&q=&date=&limit=` | Admin, selain itu `404`. `service`: `all` (bawaan), `api-gateway`, `auth-service`, `space-service`, `booking-service`; `level`: `ERROR` (bawaan), `WARN`, `INFO`, `ALL`; `limit` bawaan 100, maksimal 500. Method lain dijawab `405` |
+| `GET /admin/logs?service=&level=&q=&date=&limit=` | Admin, selain itu `404`. `service`: `all` (bawaan), `api-gateway`, `auth-service`, `space-service`, `booking-service`, `inbox-service`; `level`: `ERROR` (bawaan), `WARN`, `INFO`, `ALL`; `limit` bawaan 100, maksimal 500. Method lain dijawab `405` |
 | `GET /admin/metrics` | Admin, selain itu `404`. Dijawab gateway: ringkasan HTTP, runtime, pool database, endpoint teratas, dan 60 titik grafik |
 | `GET /admin/metrics/prometheus` | Format teks Prometheus. Admin, atau `Authorization: Bearer <METRICS_TOKEN>` |
 | `POST /profile/delete-account` `{current_password, confirm}` | Pemilik akun. `confirm`: `DELETE` atau `HAPUS`. `422 WRONG_PASSWORD`, `409 ACTIVE_BOOKINGS`, `409 OPEN_PAYOUT`, `403 REAUTH_REQUIRED` |
@@ -303,17 +305,17 @@ Kalau negaranya tidak diketahui atau bukan `ID`, `AU`, `JP`, daftar space kosong
 * **Mata uang:** mengikuti negara space (`ID` IDR, `AU` AUD, `JP` JPY) dan tidak pernah dikonversi. Tagihan, webhook, refund, saldo customer, dan finance owner dipisah per mata uang. Nilainya satuan utuh, tanpa sen. Di `GET /spaces`, `min_price`/`max_price` dibaca dalam mata uang negara pengunjung.
 * **Payout:** `/owner/finance` menahan semua payout sampai KYC berstatus `VERIFIED`, termasuk untuk akun yang mendaftar langsung sebagai space owner. Saldo yang bisa ditarik adalah pendapatan bersih dari booking yang sudah selesai dikurangi `owner_wallets.withdrawn`. Baris `owner_wallets` dikunci `FOR UPDATE` selama penarikan, jadi dua permintaan bersamaan tidak bisa memakai saldo yang sama. Alur status: `PENDING` → `PROCESSING` → `PAID`, atau `REJECTED` dari keduanya (saldo kembali dalam transaksi yang sama). Rekening disalin saat pengajuan. Transfernya dilakukan admin di luar aplikasi.
 * **Titik lokasi space:** owner memilihnya di peta (`components/LocationMapPicker.tsx`), dan alamatnya diisi dari hasil geocoding (`lib/geocode.ts`) dalam bahasa negara space. Dengan `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` dipakai Google Maps; tanpa key, atau kalau key-nya ditolak, dipakai Leaflet dan Nominatim. Aturan Nominatim: maksimal satu request per detik dan tanpa saran sambil mengetik, jadi pencariannya jalan saat Enter atau tombol cari ditekan. Untuk produksi dengan banyak owner, pakai key Google. Backend hanya menerima `https://www.google.com/maps...` dan `https://maps.app.goo.gl/...` di `google_maps_url`.
-* **Hapus akun:** `auth-service` bertanya ke `booking-service` (`GET /internal/users/:id/obligations`) dan menolak selama ada booking aktif, termasuk di space miliknya, atau payout `PENDING`/`PROCESSING`. Barisnya di `users` tetap ada tanpa data pribadi (`Deleted User`, `deleted_<uuid>@invalid.local`, `deleted_at`); rekening, KYC beserta fotonya, OTP, dan notifikasi dihapus; space-nya disembunyikan; semua token ditolak. Akun tanpa password (Google, Apple) harus login dalam 10 menit terakhir. Admin tidak bisa menghapus akunnya sendiri.
+* **Hapus akun:** `auth-service` bertanya ke `booking-service` (`GET /internal/users/:id/obligations`) dan menolak selama ada booking aktif, termasuk di space miliknya, atau payout `PENDING`/`PROCESSING`. Barisnya di `users` tetap ada tanpa data pribadi (`Deleted User`, `deleted_<uuid>@invalid.local`, `deleted_at`); rekening, KYC beserta fotonya, OTP, dan notifikasi (di `inbox-service`) dihapus; space-nya disembunyikan; semua token ditolak. Akun tanpa password (Google, Apple) harus login dalam 10 menit terakhir. Admin tidak bisa menghapus akunnya sendiri.
 * **Data simulasi:** `server seed` di auth, space, lalu booking-service (`make seed`) membaca `docs/seed/simulation.json`. Username dan password akunnya sama dengan `ADMIN_*`, `SPACEOWNER_*`, dan `CUSTOMER_*` di `.env.example`; daftarnya di README. Data antar service ditautkan lewat email dan slug: `POST /internal/user-ids` (token internal) mengubah email menjadi ID akun. Booking disimpan lewat jalur yang sama dengan transaksi biasa tanpa mengirim event, dan dikenali dari `payment_ref_id` berawalan `sim_`.
 * **Analitik:** per mata uang, tidak pernah dijumlahkan. Okupansi dan jam terbooking dihitung untuk bulan berjalan di zona waktu space, termasuk booking mendatang. GMV adalah `total_paid_amount` tanpa booking yang batal. Konversi voucher adalah booking bervoucher yang dibayar dan tidak batal dibagi semua checkout bervoucher yang sudah tidak menunggu pembayaran.
 * **Log sistem:** setiap service menulis JSON ke stdout dan ke `LOG_DIR/<service>.log` (volume `logs`; tanpa `LOG_DIR`, folder `logs/` di tempat service dijalankan). Filenya dipisah karena dua proses tidak bisa merotasi file yang sama. Rotasi 10 MB, 7 arsip terakhir, dikompres. Package `internal/logger` sama persis di semua service.
   * Satu request dicatat sekali: yang gagal oleh service yang menolaknya, yang berhasil (`INFO`) atau ditolak sebelum diteruskan oleh gateway. `request_id` dibuat gateway, diteruskan ke service, dan dikirim ke klien di header `X-Request-Id`.
   * Path dicatat tanpa query. Password, token, cookie, header `Authorization`, email, dan nomor telepon disensor sebelum ditulis, di stdout maupun di file. Kode OTP development hanya dicetak ke stdout.
-  * `auth-service` membaca file `api-gateway`, `auth-service`, `space-service`, dan `booking-service` untuk `/admin/logs`; log `payment-mock-service` hanya ada di volume dan stdout. `date` memakai `APP_TIMEZONE`. Tanpa `date`, yang dibaca hanya file aktif dan satu arsip terakhir per service. Tidak ada endpoint untuk mengubah atau menghapus log.
+  * `auth-service` membaca file `api-gateway`, `auth-service`, `space-service`, `booking-service`, dan `inbox-service` untuk `/admin/logs`; log `payment-mock-service` hanya ada di volume dan stdout. `date` memakai `APP_TIMEZONE`. Tanpa `date`, yang dibaca hanya file aktif dan satu arsip terakhir per service. Tidak ada endpoint untuk mengubah atau menghapus log.
 * **Metrik sistem:** disimpan di memori `api-gateway` (`internal/metrics`), jadi mulai dari nol saat gateway di-restart dan hanya benar untuk satu instance gateway.
   * Metrik HTTP dihitung di gateway, yang dilewati semua traffic. RPS, persentase error, dan persentil memakai 5 menit terakhir, maksimal 8.192 request; health check, `OPTIONS`, dan `/admin/metrics` tidak dihitung.
   * Endpoint dikelompokkan menurut pola rute, yang dikirim service lewat header `X-Route` dan dibuang gateway. Request yang ditolak gateway tercatat dengan pola rute gateway, misalnya `/api/v1/*`.
-  * Setiap 15 detik, dan setiap halaman dibuka, gateway menanyai `GET /internal/metrics` di `auth-service`, `space-service`, dan `booking-service` (token internal) untuk memori, goroutine, dan pool database. `payment-mock-service` tidak ikut karena hanya simulasi.
+  * Setiap 15 detik, dan setiap halaman dibuka, gateway menanyai `GET /internal/metrics` di `auth-service`, `space-service`, `booking-service`, dan `inbox-service` (token internal) untuk memori, goroutine, dan pool database. `payment-mock-service` tidak ikut karena hanya simulasi.
 * **Cookie:** pilihan di banner disimpan di `localStorage` (`lockinspace_cookie_consent`: `all` atau `essential`). Saat ini hanya ada cookie esensial. Skrip opsional yang ditambahkan nanti harus memeriksa `readConsent()` di `frontend/src/lib/cookieConsent.ts`.
 * **`co_admin`:** wajib ganti password saat pertama masuk dan setiap 30 hari (`PASSWORD_CHANGE_REQUIRED`), lalu mengirim KYC (`KYC_REQUIRED`). Sebelum itu semua `/api/v1/admin/*` dijawab `403`, dan `/admin` mengalihkan ke `/admin/force-password-change` atau `/admin/verify-identity`. `superadmin` dikecualikan.
 * **Dokumen KYC per negara:** `ID` menerima KTP (16 digit) dan paspor; `AU` SIM, Photo ID (6–12 huruf atau angka), dan paspor; `JP` My Number Card dan SIM (12 digit), kartu residen (12 huruf atau angka), dan paspor. Nomor paspor 6–9 huruf atau angka. Aturannya di `models/identity.go` dan `lib/identityDocs.ts`.
@@ -350,6 +352,7 @@ lockinspace/
 │   │   ├── cmd/main.go
 │   │   └── internal/ (handlers, models, db)
 │   ├── booking-service/
+│   ├── inbox-service/
 │   │   ├── Dockerfile
 │   │   ├── go.mod
 │   │   ├── cmd/main.go

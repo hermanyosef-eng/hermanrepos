@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -509,38 +508,6 @@ func TestNomorWhatsApp(t *testing.T) {
 	for in, want := range map[string]string{"0812 3456 7890": "6281234567890", "+62 812-3456-7890": "6281234567890", "+81 90 1234 5678": "819012345678"} {
 		assert.Equal(t, want, phoneDigits(in))
 	}
-}
-
-type adminsMem struct{ users map[string]models.User }
-
-func (a adminsMem) ByID(_ context.Context, id string) (models.User, error) { return a.users[id], nil }
-func (a adminsMem) ActiveAdmins(context.Context) (list []models.User, _ error) {
-	for u := range maps.Values(a.users) {
-		if models.IsAdmin(u.Role) {
-			list = append(list, u)
-		}
-	}
-	return list, nil
-}
-
-func TestNotifikasiKYC(t *testing.T) {
-	_, store, _ := newIdentity(t)
-	inbox := NewInbox(nil, adminsMem{store.users}, nil, nil, nil)
-	notify := func(eventType string, k events.KYC) []models.Notification {
-		raw, err := json.Marshal(k)
-		require.NoError(t, err)
-		list, err := inbox.notificationsFor(t.Context(), events.Event{Type: eventType, Data: raw})
-		require.NoError(t, err)
-		return list
-	}
-	assert.Len(t, notify(events.KYCSubmitted, events.KYC{UserID: ownerID, UserRole: models.RoleCustomer}), 2, "semua admin")
-	list := notify(events.KYCSubmitted, events.KYC{UserID: coID, UserRole: models.RoleCoAdmin})
-	require.Len(t, list, 1, "pengajuan co_admin hanya untuk superadmin")
-	assert.Equal(t, superID, list[0].UserID)
-
-	list = notify(events.KYCReviewed, events.KYC{UserID: ownerID, UserRole: models.RoleCustomer, Status: models.KYCRejected, Reason: "Foto buram"})
-	assert.Equal(t, "Foto buram", list[0].Body)
-	assert.Equal(t, "/owner/onboarding", list[0].LinkURL)
 }
 
 func TestKYCOtomatisLolos(t *testing.T) {

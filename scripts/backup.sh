@@ -10,6 +10,7 @@ backup() {
 	stamp=$(date -u +%Y%m%d-%H%M%S)
 	failed=0
 	dbs="auth_db space_db booking_db"
+	[ "$(psql -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'inbox_db'")" = 1 ] && dbs="$dbs inbox_db"
 	[ "$(psql -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'cms_db'")" = 1 ] && dbs="$dbs cms_db"
 	for db in $dbs; do
 		# Ditulis ke .part dulu, supaya dump yang terputus tidak pernah terlihat seperti backup yang utuh.

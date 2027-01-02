@@ -15,7 +15,7 @@ func TestRuteRawanDibatasi(t *testing.T) {
 	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	r := chi.NewRouter()
 	mount(r, ok, "/auth", "/users", "/tickets", "/kyc", "/provider", "/admin")
-	limited(r, ok, ok, ok)
+	limited(r, ok, ok, ok, ok)
 	for _, tc := range []struct {
 		method, path string
 		limit        int

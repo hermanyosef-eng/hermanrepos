@@ -77,8 +77,11 @@ func main() {
 	spaceURL, bookingURL := mustEnv("SPACE_SERVICE_URL"), mustEnv("BOOKING_SERVICE_URL")
 	space := newProxy(spaceURL, trustProxy)
 	booking := newProxy(bookingURL, trustProxy)
+	inboxURL := mustEnv("INBOX_SERVICE_URL")
+	inbox := newProxy(inboxURL, trustProxy)
 	monitor := metrics.NewMonitor(internalToken(secret), metrics.Target{Name: "auth-service", URL: authURL},
-		metrics.Target{Name: "space-service", URL: spaceURL}, metrics.Target{Name: "booking-service", URL: bookingURL})
+		metrics.Target{Name: "space-service", URL: spaceURL}, metrics.Target{Name: "booking-service", URL: bookingURL},
+		metrics.Target{Name: "inbox-service", URL: inboxURL})
 	metricsToken := os.Getenv("METRICS_TOKEN")
 	if metricsToken != "" && len(metricsToken) < minTokenLength {
 		fatal("METRICS_TOKEN harus kosong atau nilai acak minimal 32 karakter")
@@ -123,8 +126,8 @@ func main() {
 
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
-			"/notifications", "/conversations", "/tickets", "/admin/tickets",
 			"/kyc", "/admin/kyc", "/admin/verifications", "/admin/logs", "/talents", "/talent", "/talent-certificates", "/jobs", "/admin/talents", "/communities", "/my-communities", "/admin/communities", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
+		mount(r, inbox, "/notifications", "/conversations", "/tickets", "/admin/tickets")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
@@ -137,7 +140,7 @@ func main() {
 		r.Handle("/admin/metrics/prometheus", metricsHandler(monitor, secret))
 		// Dipanggil payment gateway sungguhan. Keasliannya diperiksa booking-service; saat PAYMENT_PROVIDER=dummy rutenya tidak ada.
 		r.Post("/payments/webhook", booking.ServeHTTP)
-		limited(r, auth, space, booking)
+		limited(r, auth, space, booking, inbox)
 	})
 	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
@@ -159,7 +162,7 @@ func main() {
 
 // limited membatasi rute yang rawan disalahgunakan. Harus dipasang setelah mount, karena Handle untuk path yang sama
 // menimpa handler per method yang sudah ada.
-func limited(r chi.Router, auth, space, booking http.Handler) {
+func limited(r chi.Router, auth, space, booking, inbox http.Handler) {
 	// Login, register, OTP, dan ganti password dibatasi untuk menahan brute force. auth-service juga membatasi per akun.
 	login := r.With(limiter(loginPerMinute))
 	login.Post("/auth/login", auth.ServeHTTP)
@@ -176,7 +179,7 @@ func limited(r chi.Router, auth, space, booking http.Handler) {
 	r.With(limiter(authPerMinute)).Post("/auth/*", auth.ServeHTTP)
 	r.With(limiter(authPerMinute)).Patch("/users/me/password", auth.ServeHTTP)
 	// Tiket bisa dikirim tanpa login, jadi dibatasi supaya tidak dipakai mengirim spam.
-	r.With(limiter(ticketsPerMinute)).Post("/tickets", auth.ServeHTTP)
+	r.With(limiter(ticketsPerMinute)).Post("/tickets", inbox.ServeHTTP)
 	photos := r.With(limiter(photosPerMinute))
 	photos.Post("/users/me/avatar", auth.ServeHTTP)
 	photos.Post("/kyc/files", auth.ServeHTTP)

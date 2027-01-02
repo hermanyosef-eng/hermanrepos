@@ -38,7 +38,7 @@ func TestMetrikSistem(t *testing.T) {
 	}](t, path, admin.Token)
 	assert.Positive(t, got.HTTP.Total)
 	assert.Equal(t, "OK", got.DB.Status)
-	require.Len(t, got.Services, 4)
+	require.Len(t, got.Services, 5)
 	for _, s := range got.Services {
 		assert.Equal(t, "OK", s.Status, s.Name)
 		if s.Name != "api-gateway" {

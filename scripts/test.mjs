@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const services = ["auth-service", "space-service", "booking-service", "api-gateway", "payment-mock-service"];
+const services = ["auth-service", "space-service", "booking-service", "inbox-service", "api-gateway", "payment-mock-service"];
 
 function run(name, dir, command) {
   return new Promise((resolve) => {

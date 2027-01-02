@@ -19,12 +19,16 @@ import (
 // Owners mengambil nama dan foto user dari auth-service.
 type Owners struct {
 	baseURL, token string
+	inboxURL       string // tujuan kabar space diturunkan
 	client         *http.Client
 }
 
 func NewOwners(baseURL, token string) *Owners {
-	return &Owners{baseURL, token, &http.Client{Timeout: 2 * time.Second}}
+	return &Owners{baseURL: baseURL, token: token, inboxURL: baseURL, client: &http.Client{Timeout: 2 * time.Second}}
 }
+
+// UseInbox memasang alamat inbox-service.
+func (o *Owners) UseInbox(url string) { o.inboxURL = url }
 
 type userInfo struct {
 	ID         string  `json:"id"`
@@ -108,7 +112,7 @@ func (o *Owners) fetch(ctx context.Context, ids ...string) ([]userInfo, error) {
 	return body.Data, err
 }
 
-// TakenDown mengabari pemilik lewat auth-service. Kalau gagal, alasannya tetap terbaca di halaman Spaces saya.
+// TakenDown mengabari pemilik lewat inbox-service. Kalau gagal, alasannya tetap terbaca di halaman Spaces saya.
 func (o *Owners) TakenDown(ctx context.Context, ownerID, title, reason string) {
 	body, err := json.Marshal(map[string]string{"owner_id": ownerID, "space_title": title, "reason": reason})
 	if err != nil {
@@ -117,7 +121,7 @@ func (o *Owners) TakenDown(ctx context.Context, ownerID, title, reason string) {
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, o.baseURL+"/internal/space-takedowns", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, o.inboxURL+"/internal/space-takedowns", bytes.NewReader(body))
 	if err == nil {
 		req.Header.Set(middleware.InternalHeader, o.token)
 		req.Header.Set("Content-Type", "application/json")
@@ -125,7 +129,7 @@ func (o *Owners) TakenDown(ctx context.Context, ownerID, title, reason string) {
 		if res, err = o.client.Do(req); err == nil {
 			_ = res.Body.Close()
 			if res.StatusCode != http.StatusOK {
-				err = fmt.Errorf("auth-service membalas %s", res.Status)
+				err = fmt.Errorf("inbox-service membalas %s", res.Status)
 			}
 		}
 	}

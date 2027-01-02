@@ -56,7 +56,13 @@ func (a *Auth) DeleteAccount(ctx context.Context, id, token, password string) er
 		return err
 	}
 	// Space miliknya ikut disembunyikan, sama seperti saat akun dinonaktifkan admin.
-	avatar, err := a.users.DeleteAccount(ctx, id, string(hash), func() error { return a.syncStatus(ctx, id, false) })
+	avatar, err := a.users.DeleteAccount(ctx, id, string(hash), func() error {
+		if err := a.syncStatus(ctx, id, false); err != nil {
+			return err
+		}
+		// Notifikasi di inbox-service ikut dihapus.
+		return internalCall(ctx, middleware.InternalToken(a.cfg.JWTSecret), http.MethodDelete, a.cfg.InboxServiceURL+"/internal/users/"+id+"/notifications", nil, nil)
+	})
 	if err != nil {
 		return err
 	}

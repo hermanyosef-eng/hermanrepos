@@ -7,13 +7,15 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"lockinspace/auth-service/internal/models"
-	"lockinspace/auth-service/internal/services"
+	"lockinspace/inbox-service/internal/models"
+	"lockinspace/inbox-service/internal/services"
 )
 
 // Store sengaja nil: request yang lolos penjaga role akan panic (500), yang ditahan mendapat 401, 403, atau 422.
@@ -140,4 +142,22 @@ func TestBuatTiket(t *testing.T) {
 			}
 		})
 	}
+}
+
+const (
+	secret  = "secret-khusus-unit-test-32-karakter"
+	superID = "00000000-0000-4000-8000-0000000000a1"
+	coID    = "00000000-0000-4000-8000-0000000000a2"
+	custID  = "00000000-0000-4000-8000-0000000000a3"
+)
+
+func openGate(context.Context, string) (string, error) { return "", nil }
+
+func bearer(t *testing.T, id, role string) string {
+	t.Helper()
+	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"sub": id, "role": role, "typ": "access", "exp": time.Now().Add(time.Hour).Unix(),
+	}).SignedString([]byte(secret))
+	require.NoError(t, err)
+	return "Bearer " + s
 }
