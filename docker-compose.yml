@@ -372,6 +372,8 @@ services:
       PAYLOAD_ADMIN_EMAIL: ${PAYLOAD_ADMIN_EMAIL:-}
       PAYLOAD_ADMIN_PASSWORD: ${PAYLOAD_ADMIN_PASSWORD:-}
       PAYLOAD_SEED: ${PAYLOAD_SEED:-false}
+      # Halaman, FAQ, dan lowongan yang sudah ada diimpor dari sini saat koleksinya masih kosong.
+      SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
       NODE_OPTIONS: --max-old-space-size=384
     volumes:
       - cmsmedia:/data/media
@@ -379,6 +381,7 @@ services:
       - "127.0.0.1:8086:8086"
     depends_on:
       postgres: { condition: service_healthy }
+      space-service: { condition: service_healthy }
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8086/api/health"]
@@ -442,6 +445,8 @@ services:
       # Halaman private memeriksa sesi langsung ke sini sebelum dirender.
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       PAYLOAD_INTERNAL_URL: ${PAYLOAD_INTERNAL_URL:-http://cms:8086}
+      # Salinan halaman Privacy, dipakai kalau cms atau space-service mati.
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:3000:3000"

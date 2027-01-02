@@ -3122,5 +3122,9 @@
     "galleryField": "ギャラリー（最大8）",
     "save": "保存",
     "point": "集合場所の座標（任意）"
+  },
+  "cmsNotice": {
+    "body": "About Us、プライバシー、FAQ、採用情報は Payload 管理画面（別アカウント）で編集します。ここの内容は予備です（お問い合わせを除く）。",
+    "open": "Payload 管理画面を開く"
   }
 }

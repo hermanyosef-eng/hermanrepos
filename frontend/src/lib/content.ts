@@ -7,10 +7,11 @@ import { api, ApiError } from "./api";
 import { INFO_CATEGORIES } from "./blog";
 import { FAQ_DEFAULT_CATEGORY, type FaqEntry } from "./faqs";
 import { SITE_PAGES } from "./infoPages";
-import type { BlogCategory, PublicFaq, PublicSitePage } from "./types";
+import { keep, kept } from "./pageStore";
+import type { BlogCategory, Career, PublicFaq, PublicSitePage } from "./types";
 
-// Khusus server. Halaman /info dan artikel /admin/blog dibaca dari API; CMS_PROVIDER=payload menambahkan
-// artikel dan event dari service cms/. Di dalam Docker, cms dijangkau lewat nama service.
+// Khusus server. Halaman /info dan artikel /admin/blog dibaca dari API. CMS_PROVIDER=payload membaca About Us, Privacy,
+// FAQ, dan karier dari service cms/ (API jadi cadangan), serta menambahkan artikel dan event dari sana. Di dalam Docker, cms dijangkau lewat nama service.
 /** CMS_PROVIDER=payload: blog dan event dibaca dari service cms/. */
 export const payloadURL = process.env.CMS_PROVIDER === "payload" ? `${process.env.PAYLOAD_INTERNAL_URL || "http://localhost:8086"}/api/public` : undefined;
 const PER_PAGE = 12;
@@ -106,12 +107,31 @@ async function payloadPosts(slug = ""): Promise<Post[]> {
   }
 }
 
-const basePage = async (slug: string): Promise<ContentPage | null> => {
-  if (!SITE_PAGES.some((s) => s === slug)) return null;
-  const page = await api<PublicSitePage>(`/pages/${slug}?locale=${await getLocale()}`);
+/** Jawaban cms, atau null kalau CMS_PROVIDER bukan payload, isinya belum ada, atau cms tidak bisa dihubungi. */
+async function fromPayload<T>(path: string): Promise<T | null> {
+  if (!payloadURL) return null;
+  try {
+    const res = await fetch(`${payloadURL}${path}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    return res.ok ? ((await res.json()) as T) : null;
+  } catch (err) {
+    console.warn("Payload tidak bisa dihubungi:", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+const contentPage = (slug: string, page: { title: string; html: string; locale: string }): ContentPage => {
   const html = cleanHtml(page.html);
   return { slug, title: page.title, excerpt: summary(html), html, locale: page.locale };
 };
+
+const apiPage = async (slug: string) => contentPage(slug, await api<PublicSitePage>(`/pages/${slug}?locale=${await getLocale()}`));
+
+/** Halaman yang dipindah ke Payload. Contact tetap dari API. */
+async function payloadPage(slug: string): Promise<ContentPage | null> {
+  if (slug !== "about-us" && slug !== "privacy") return null;
+  const page = await fromPayload<{ title: string; html: string; locale: string }>(`/pages/${slug}?locale=${await getLocale()}`);
+  return page?.title && page.html ? contentPage(slug, page) : null;
+}
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -120,18 +140,58 @@ const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
  * yang terlama. Melempar error kalau API mati. cache(): generateMetadata dan halamannya berbagi satu request.
  */
 export const getPageBySlug = cache(async (slug: string): Promise<ContentPage | null> => {
+  if (!SITE_PAGES.some((s) => s === slug)) return null;
+  if (slug === "privacy") return privacyPage();
   const categories = INFO_CATEGORIES[slug];
-  const [base, posts] = await Promise.all([basePage(slug), categories ? localPosts(categories.join()) : []]);
-  if (!base) return null;
-  const extra = posts.toReversed().map((p) => `<h2>${escapeHtml(p.title)}</h2>${cleanHtml(p.html)}`);
-  return { ...base, html: [base.html, ...extra].join("") };
+  const [base, posts] = await Promise.all([payloadPage(slug).then((p) => p ?? apiPage(slug)), categories ? localPosts(categories.join()) : []]);
+  return withPosts(base, posts);
 });
 
-/** Pertanyaan dari /admin/pages, lalu artikel /admin/blog berkategori FAQ atau Help mulai dari yang terlama. Melempar error kalau API mati. */
+const withPosts = (base: ContentPage, posts: LocalPost[]): ContentPage => ({
+  ...base,
+  html: [base.html, ...posts.toReversed().map((p) => `<h2>${escapeHtml(p.title)}</h2>${cleanHtml(p.html)}`)].join(""),
+});
+
+/**
+ * Privacy harus selalu bisa dibaca. Selama sumbernya sehat, hasil lengkapnya disimpan di Redis; kalau tidak, salinan
+ * itu yang dipakai, baru kemudian isi lama di API.
+ */
+async function privacyPage(): Promise<ContentPage> {
+  const key = `privacy:${await getLocale()}`;
+  const categories = (INFO_CATEGORIES.privacy ?? []).join();
+  try {
+    const base = payloadURL ? await payloadPage("privacy") : await apiPage("privacy");
+    if (!base) throw new Error("Privacy tidak tersedia dari cms");
+    const page = withPosts(base, categories ? await publishedPosts(categories) : []);
+    await keep(key, page);
+    return page;
+  } catch (err) {
+    const copy = await kept<ContentPage>(key);
+    if (copy) return copy;
+    console.warn("Privacy memakai cadangan API:", err instanceof Error ? err.message : err);
+    return withPosts((await payloadPage("privacy")) ?? (await apiPage("privacy")), categories ? await localPosts(categories) : []);
+  }
+}
+
+/** Lowongan yang sedang dibuka. Melempar error kalau API mati. */
+export async function getCareers(): Promise<Career[]> {
+  const external = await fromPayload<{ careers: Career[] }>("/careers");
+  return external?.careers ?? api<Career[]>("/careers");
+}
+
+async function faqItems(): Promise<FaqEntry[]> {
+  const locale = await getLocale();
+  const external = await fromPayload<{ faqs: Omit<FaqEntry, "text">[] }>(`/faqs?locale=${locale}`);
+  if (external?.faqs?.length) return external.faqs.map((f) => ({ ...f, html: cleanHtml(f.html), text: plain(f.html) }));
+  const items = await api<PublicFaq[]>(`/faqs?locale=${locale}`);
+  return items.map(({ id, category, question, answer, html, image_url, locale }) => ({ id, category, question, html: cleanHtml(html), text: answer, image_url, locale }));
+}
+
+/** Pertanyaan dari Payload atau /admin/pages, lalu artikel /admin/blog berkategori FAQ atau Help mulai dari yang terlama. Melempar error kalau API mati. */
 export async function getFaqs(): Promise<FaqEntry[]> {
-  const [items, posts] = await Promise.all([api<PublicFaq[]>(`/faqs?locale=${await getLocale()}`), localPosts((INFO_CATEGORIES.faqs ?? []).join())]);
+  const [items, posts] = await Promise.all([faqItems(), localPosts((INFO_CATEGORIES.faqs ?? []).join())]);
   return [
-    ...items.map(({ id, category, question, answer, html, image_url, locale }) => ({ id, category, question, html: cleanHtml(html), text: answer, image_url, locale })),
+    ...items,
     ...posts.toReversed().map((p) => ({ id: p.slug, category: FAQ_DEFAULT_CATEGORY, question: p.title, html: cleanHtml(p.html), text: plain(p.html), image_url: null })),
   ];
 }

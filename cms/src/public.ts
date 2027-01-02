@@ -15,6 +15,17 @@ const image = (media: Doc | number | null | undefined) => {
 };
 const PUBLISHED: Where = { _status: { equals: "published" } };
 
+/** Bahasa yang diminta, lalu Inggris, lalu Indonesia; sama dengan space-service. */
+const fallbacks = (locale: string) => [...new Set([locale, "en", "id"])];
+
+async function localized(req: PayloadRequest, collection: string, where: Where[]): Promise<Doc[]> {
+  for (const locale of fallbacks(param(req, "locale") || "id")) {
+    const found = await req.payload.find({ collection: collection as never, where: { and: [PUBLISHED, { locale: { equals: locale } }, ...where] }, sort: collection === "faqs" ? "sortOrder" : "slug", limit: 300, depth: 1 });
+    if (found.docs.length) return found.docs as Doc[];
+  }
+  return [];
+}
+
 const detailData = (d: Doc) => ({
   space_name: d.spaceName ?? "",
   city: d.city ?? "",
@@ -54,6 +65,38 @@ const findEvents = (req: PayloadRequest, where: Where[], page: number, limit: nu
 
 export const publicEndpoints: Endpoint[] = [
   { path: "/health", method: "get", handler: () => Response.json({ status: "ok", service: "cms" }) },
+  {
+    path: "/public/pages/:slug",
+    method: "get",
+    handler: async (req) => {
+      const [page] = await localized(req, "pages", [{ slug: { equals: String(req.routeParams?.slug) } }]);
+      return page ? Response.json({ slug: page.slug, locale: page.locale, title: page.title, html: html(page.content) }) : missing();
+    },
+  },
+  {
+    path: "/public/faqs",
+    method: "get",
+    handler: async (req) =>
+      Response.json({
+        faqs: (await localized(req, "faqs", [])).map((f) => ({ id: `payload-${f.id}`, locale: f.locale, category: f.category, question: f.question, html: html(f.answer), image_url: image(f.image) || f.imageUrl || null })),
+      }),
+  },
+  {
+    path: "/public/careers",
+    method: "get",
+    handler: async (req) => {
+      const found = await req.payload.find({
+        collection: "careers" as never,
+        where: { and: [{ isActive: { equals: true } }, { or: [{ expiresAt: { exists: false } }, { expiresAt: { greater_than: new Date().toISOString() } }] }] },
+        sort: "-createdAt",
+        limit: 100,
+      });
+      return Response.json({
+        careers: (found.docs as Doc[]).map((j) => ({ id: `payload-${j.id}`, title: j.title, department: j.department ?? null, location: j.location ?? null, employment_type: j.employmentType,
+          description: j.description ?? null, requirements: j.requirements, apply_url: j.applyUrl ?? null, expires_at: j.expiresAt ?? null })),
+      });
+    },
+  },
   {
     path: "/public/events",
     method: "get",

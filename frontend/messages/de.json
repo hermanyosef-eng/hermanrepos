@@ -3122,5 +3122,9 @@
     "galleryField": "Galerie (max. 8)",
     "save": "Speichern",
     "point": "Koordinaten des Treffpunkts (optional)"
+  },
+  "cmsNotice": {
+    "body": "Über uns, Datenschutz, FAQ und Karriere werden jetzt im Payload-Admin bearbeitet (eigenes Konto). Änderungen hier sind nur Reserve, außer Kontakt.",
+    "open": "Payload-Admin öffnen"
   }
 }
