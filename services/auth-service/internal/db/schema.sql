@@ -823,3 +823,19 @@ CREATE TABLE IF NOT EXISTS partner_capabilities (
 INSERT INTO partner_capabilities (user_id, can_list_spaces, can_host_events, can_host_experiences)
 SELECT id, true, true, true FROM users WHERE (is_spaceowner OR role = 'spaceowner') AND deleted_at IS NULL
 ON CONFLICT (user_id) DO NOTHING;
+
+-- Tata kelola komunitas: pendiri dan leader, permintaan bergabung, serta webhook Discord atau Slack.
+ALTER TABLE community_members ALTER COLUMN role TYPE varchar(10);
+ALTER TABLE community_members DROP CONSTRAINT IF EXISTS community_members_role_check;
+ALTER TABLE community_members ADD CONSTRAINT community_members_role_check CHECK (role IN ('FOUNDER', 'LEADER', 'MEMBER'));
+UPDATE community_members m SET role = 'FOUNDER' FROM communities c WHERE c.id = m.community_id AND m.user_id = c.created_by AND m.role = 'LEADER';
+-- Anggota yang sudah ada dianggap disetujui; baris baru menunggu persetujuan kecuali diisi lain.
+ALTER TABLE community_members ADD COLUMN IF NOT EXISTS status varchar(10) NOT NULL DEFAULT 'APPROVED' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED'));
+ALTER TABLE community_members ALTER COLUMN status SET DEFAULT 'PENDING';
+ALTER TABLE community_members ADD COLUMN IF NOT EXISTS join_message text;
+ALTER TABLE community_members ADD COLUMN IF NOT EXISTS reviewed_by uuid REFERENCES users (id) ON DELETE SET NULL;
+ALTER TABLE community_members ADD COLUMN IF NOT EXISTS reviewed_at timestamptz;
+ALTER TABLE communities ADD COLUMN IF NOT EXISTS external_webhook_url text;
+ALTER TABLE communities ADD COLUMN IF NOT EXISTS webhook_platform varchar(8) NOT NULL DEFAULT 'NONE' CHECK (webhook_platform IN ('NONE', 'DISCORD', 'SLACK'));
+ALTER TABLE communities DROP CONSTRAINT IF EXISTS communities_platform_check;
+ALTER TABLE communities ADD CONSTRAINT communities_platform_check CHECK (platform IN ('whatsapp', 'discord', 'slack', 'telegram', 'other'));

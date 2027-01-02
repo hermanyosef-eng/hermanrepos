@@ -28,6 +28,14 @@ func ExperienceRoutes(r *gin.Engine, svc *services.Experiences, secret string) {
 	customer := middleware.Auth(secret, models.RoleCustomer)
 	v1.POST("/experiences/bookings", customer, h.book(middleware.PIN(secret)))
 	v1.GET("/my-experiences", customer, h.mine)
+	v1.GET("/host/communities/:id/listings", customer, validID, func(c *gin.Context) {
+		out, err := svc.CommunityListings(c, c.Param("id"), middleware.UserID(c))
+		if errors.Is(err, services.ErrNotCommunityLeader) {
+			response.Fail(c, http.StatusForbidden, "NOT_LEADER", "Hanya leader yang bisa melakukan ini")
+			return
+		}
+		replyExperience(c, http.StatusOK, "OK", out, err)
+	})
 
 	admin := v1.Group("/admin", middleware.HiddenAdmin(secret))
 	for _, g := range []struct {

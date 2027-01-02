@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { CommunityCover } from "@/components/CommunityCover";
 import { FormError } from "@/components/FormError";
 import { api } from "@/lib/api";
-import { COMMUNITY_CATEGORIES, COMMUNITY_PLATFORMS, MIN_MEMBERS, type MyCommunity } from "@/lib/community";
+import { COMMUNITY_CATEGORIES, COMMUNITY_PLATFORMS, MIN_MEMBERS, leads, type MyCommunity } from "@/lib/community";
 import { useAdminActions } from "@/lib/useAdminActions";
 
 /** Buat komunitas, ajak anggota, lalu ajukan. Daftar di atas memuat semua komunitas yang dibuat atau diikuti. */
@@ -112,7 +112,7 @@ function Manage({ community: c, run }: { community: MyCommunity; run: Run }) {
   const t = useTranslations("community");
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
-  const leader = c.role === "LEADER";
+  const leader = leads(c.role);
   const editable = leader && (c.status === "DRAFT" || c.status === "REJECTED");
   const enough = c.member_count >= MIN_MEMBERS;
   const link = c.invite_code ? `${typeof window === "undefined" ? "" : window.location.origin}/community/join?code=${c.invite_code}` : "";
@@ -143,9 +143,16 @@ function Manage({ community: c, run }: { community: MyCommunity; run: Run }) {
         )}
         {c.status === "PENDING_APPROVAL" && <p role="status">{t("waiting")}</p>}
         {c.status === "APPROVED" && (
-          <Link href={`/community/${c.slug}`} className="btn-quiet min-h-11 w-fit">
-            {t("openPage")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/community/${c.slug}`} className="btn-quiet min-h-11 w-fit">
+              {t("openPage")}
+            </Link>
+            {leader && (
+              <Link href={`/community/${c.slug}/manage`} className="btn min-h-11 w-fit">
+                {t("managePanel")}
+              </Link>
+            )}
+          </div>
         )}
         {editable && (
           <button type="button" disabled={!enough} onClick={() => void run(() => api(`${path}/submit`, { method: "POST" }))} className="btn min-h-11">
@@ -162,9 +169,9 @@ function Manage({ community: c, run }: { community: MyCommunity; run: Run }) {
               {c.members?.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3">
                   <span dir="auto">
-                    {m.name} {m.role === "LEADER" && <span className="badge-info">{t("leader")}</span>}
+                    {m.name} {leads(m.role) && <span className="badge-info">{t(m.role === "FOUNDER" ? "founder" : "leader")}</span>}
                   </span>
-                  {m.role !== "LEADER" && (
+                  {m.role === "MEMBER" && (
                     <button type="button" className="btn-quiet min-h-9 text-sm" onClick={() => void run(() => api(`${path}/members/${m.id}`, { method: "DELETE" }))}>
                       {t("remove")}
                     </button>

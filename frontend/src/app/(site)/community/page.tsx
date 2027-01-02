@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CommunityCover } from "@/components/CommunityCover";
+import { MemberFaces } from "@/components/MemberFaces";
 import { api } from "@/lib/api";
 import { COMMUNITY_CATEGORIES, type CommunityList } from "@/lib/community";
 
@@ -85,9 +86,12 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                     {c.city} · {t(`category-${c.category}`)}
                   </span>
                 </span>
-                <span className="badge-info flex w-fit items-center gap-1">
-                  <UsersRound className="size-3.5" strokeWidth={1.75} aria-hidden />
-                  {t("members", { count: c.member_count })}
+                <span className="flex flex-wrap items-center gap-2">
+                  <MemberFaces community={c} />
+                  <span className="badge-info flex w-fit items-center gap-1">
+                    <UsersRound className="size-3.5" strokeWidth={1.75} aria-hidden />
+                    {t("members", { count: c.member_count })}
+                  </span>
                 </span>
                 <span className="mt-1 text-sm font-semibold group-hover:underline">
                   {t("view")}{" "}

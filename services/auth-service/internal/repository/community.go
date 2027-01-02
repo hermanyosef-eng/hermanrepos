@@ -16,16 +16,23 @@ var (
 	ErrCommunityName  = errors.New("nama komunitas sudah dipakai")
 	ErrCommunityLimit = errors.New("terlalu banyak komunitas")
 	ErrCommunityFull  = errors.New("komunitas sudah penuh")
+	ErrAlreadyMember  = errors.New("sudah menjadi anggota")
+	ErrRequestPending = errors.New("permintaan masih menunggu")
+	ErrRequestTooSoon = errors.New("baru saja ditolak")
 )
 
 const (
 	maxCommunitiesPerUser = 5
 	maxCommunityMembers   = 500
 	maxInvitesPerDay      = 20
+	maxPendingRequests    = 200
 	communityPageSize     = 12
 
 	communityColumns = `c.id::text, c.slug, c.name, c.description, c.city, c.category, c.cover_image_url, c.invite_url, c.platform,
-		(SELECT count(*) FROM community_members n JOIN users u ON u.id = n.user_id AND u.is_active WHERE n.community_id = c.id)::int`
+		(SELECT count(*) FROM community_members n JOIN users u ON u.id = n.user_id AND u.is_active WHERE n.community_id = c.id AND n.status = 'APPROVED')::int,
+		(SELECT COALESCE(jsonb_agg(jsonb_build_object('initials', left(f.full_name, 1) || COALESCE(' ' || left(NULLIF(split_part(f.full_name, ' ', 2), ''), 1), ''), 'avatar_url', f.avatar_url)), '[]')
+			FROM (SELECT u.full_name, u.avatar_url FROM community_members n JOIN users u ON u.id = n.user_id AND u.is_active AND u.role = 'customer'
+				WHERE n.community_id = c.id AND n.status = 'APPROVED' ORDER BY u.avatar_url IS NULL, n.joined_at, n.id LIMIT 5) f)`
 )
 
 type Community struct{ pool *pgxpool.Pool }
@@ -98,17 +105,17 @@ func (r *Community) Create(ctx context.Context, userID, slug string, in models.C
 		if err != nil {
 			return communityErr(err)
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO community_members (community_id, user_id, role) VALUES ($1, $2, 'LEADER')`, id, userID)
+		_, err = tx.Exec(ctx, `INSERT INTO community_members (community_id, user_id, role, status) VALUES ($1, $2, 'FOUNDER', 'APPROVED')`, id, userID)
 		return err
 	})
 	return id, err
 }
 
-const myColumns = communityColumns + `, c.status, COALESCE(c.rejection_reason, ''), m.role, CASE WHEN m.role = 'LEADER' THEN c.invite_code ELSE '' END`
+const myColumns = communityColumns + `, c.status, COALESCE(c.rejection_reason, ''), m.role, CASE WHEN m.role IN ('FOUNDER', 'LEADER') THEN c.invite_code ELSE '' END`
 
 // Mine: komunitas yang dibuat atau diikuti user.
 func (r *Community) Mine(ctx context.Context, userID string) ([]models.MyCommunity, error) {
-	rows, err := r.pool.Query(ctx, `SELECT `+myColumns+` FROM communities c JOIN community_members m ON m.community_id = c.id AND m.user_id = $1
+	rows, err := r.pool.Query(ctx, `SELECT `+myColumns+` FROM communities c JOIN community_members m ON m.community_id = c.id AND m.user_id = $1 AND m.status = 'APPROVED'
 		ORDER BY c.created_at DESC, c.id`, userID)
 	if err != nil {
 		return nil, err
@@ -118,7 +125,7 @@ func (r *Community) Mine(ctx context.Context, userID string) ([]models.MyCommuni
 
 // Member mengembalikan komunitas dari sudut pandang salah satu anggotanya; bukan anggota berarti ErrNotFound.
 func (r *Community) Member(ctx context.Context, id, userID string) (models.MyCommunity, error) {
-	rows, err := r.pool.Query(ctx, `SELECT `+myColumns+` FROM communities c JOIN community_members m ON m.community_id = c.id AND m.user_id = $2
+	rows, err := r.pool.Query(ctx, `SELECT `+myColumns+` FROM communities c JOIN community_members m ON m.community_id = c.id AND m.user_id = $2 AND m.status = 'APPROVED'
 		WHERE c.id = $1`, id, userID)
 	if err != nil {
 		return models.MyCommunity{}, err
@@ -131,8 +138,8 @@ func (r *Community) Member(ctx context.Context, id, userID string) (models.MyCom
 }
 
 func (r *Community) Members(ctx context.Context, id string) ([]models.CommunityMember, error) {
-	rows, err := r.pool.Query(ctx, `SELECT m.id::text, u.full_name, m.role, m.joined_at FROM community_members m JOIN users u ON u.id = m.user_id
-		WHERE m.community_id = $1 AND u.is_active ORDER BY m.role, m.joined_at, m.id`, id)
+	rows, err := r.pool.Query(ctx, `SELECT m.id::text, u.id::text, u.full_name, u.avatar_url, m.role, m.joined_at FROM community_members m JOIN users u ON u.id = m.user_id
+		WHERE m.community_id = $1 AND m.status = 'APPROVED' AND u.is_active ORDER BY array_position(ARRAY['FOUNDER', 'LEADER', 'MEMBER']::varchar[], m.role), m.joined_at, m.id`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -170,7 +177,7 @@ func (r *Community) Join(ctx context.Context, code, userID string) (id string, j
 		}
 		var count int
 		var member bool
-		if err := tx.QueryRow(ctx, `SELECT count(*), COALESCE(bool_or(user_id = $2), false) FROM community_members WHERE community_id = $1`, id, userID).Scan(&count, &member); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT count(*), COALESCE(bool_or(user_id = $2), false) FROM community_members WHERE community_id = $1 AND status = 'APPROVED'`, id, userID).Scan(&count, &member); err != nil {
 			return err
 		}
 		if member {
@@ -180,15 +187,19 @@ func (r *Community) Join(ctx context.Context, code, userID string) (id string, j
 			return ErrCommunityFull
 		}
 		joined = true
-		_, err := tx.Exec(ctx, `INSERT INTO community_members (community_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, id, userID)
+		// Undangan dari leader: permintaan yang masih menunggu atau pernah ditolak langsung disetujui.
+		_, err := tx.Exec(ctx, `INSERT INTO community_members (community_id, user_id, role, status) VALUES ($1, $2, 'MEMBER', 'APPROVED')
+			ON CONFLICT (community_id, user_id) DO UPDATE SET status = 'APPROVED', role = 'MEMBER', joined_at = now()`, id, userID)
 		return err
 	})
 	return id, joined, err
 }
 
-// RemoveMember tidak pernah mengeluarkan leader. onlyUser terisi berarti hanya boleh mengeluarkan dirinya sendiri.
-func (r *Community) RemoveMember(ctx context.Context, id, memberID, onlyUser string) error {
-	tag, err := r.pool.Exec(ctx, `DELETE FROM community_members WHERE community_id = $1 AND id = $2 AND role <> 'LEADER' AND ($3 = '' OR user_id::text = $3)`, id, memberID, onlyUser)
+// RemoveMember tidak pernah mengeluarkan pendiri. onlyUser terisi berarti hanya boleh mengeluarkan dirinya sendiri;
+// leader lain hanya bisa dikeluarkan pendiri atau keluar sendiri.
+func (r *Community) RemoveMember(ctx context.Context, id, memberID, onlyUser, actorID string, founder bool) error {
+	tag, err := r.pool.Exec(ctx, `DELETE FROM community_members WHERE community_id = $1 AND id = $2 AND role <> 'FOUNDER' AND ($3 = '' OR user_id::text = $3)
+		AND (role <> 'LEADER' OR $5 OR user_id::text = $4)`, id, memberID, onlyUser, actorID, founder)
 	if err == nil && tag.RowsAffected() == 0 {
 		return ErrNotFound
 	}
@@ -215,7 +226,7 @@ func (r *Community) ByEmail(ctx context.Context, email string) (name, address st
 func (r *Community) Submit(ctx context.Context, id string, from []string, min int) (bool, error) {
 	tag, err := r.pool.Exec(ctx, `UPDATE communities c SET status = 'PENDING_APPROVAL', rejection_reason = NULL, updated_at = now()
 		WHERE c.id = $1 AND c.status = ANY($2)
-		AND (SELECT count(*) FROM community_members n JOIN users u ON u.id = n.user_id AND u.is_active WHERE n.community_id = c.id) >= $3`, id, from, min)
+		AND (SELECT count(*) FROM community_members n JOIN users u ON u.id = n.user_id AND u.is_active WHERE n.community_id = c.id AND n.status = 'APPROVED') >= $3`, id, from, min)
 	return tag.RowsAffected() == 1, err
 }
 
@@ -239,9 +250,120 @@ func (r *Community) Decide(ctx context.Context, id, adminID string, from []strin
 	return leader, name, err
 }
 
-func (r *Community) LeaderID(ctx context.Context, id string) (leader string, err error) {
-	err = r.pool.QueryRow(ctx, `SELECT created_by::text FROM communities WHERE id = $1`, id).Scan(&leader)
-	return leader, err
+func (r *Community) Leaders(ctx context.Context, id string) ([]string, error) {
+	rows, err := r.pool.Query(ctx, `SELECT m.user_id::text FROM community_members m JOIN users u ON u.id = m.user_id AND u.is_active
+		WHERE m.community_id = $1 AND m.status = 'APPROVED' AND m.role IN ('FOUNDER', 'LEADER')`, id)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
+}
+
+// RequestJoin mencatat permintaan bergabung ke komunitas yang sudah tayang.
+func (r *Community) RequestJoin(ctx context.Context, slug, userID, message string) (id, name string, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		err := tx.QueryRow(ctx, `SELECT id::text, name FROM communities WHERE slug = $1 AND status = 'APPROVED' FOR UPDATE`, slug).Scan(&id, &name)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		var status string
+		var recent bool
+		err = tx.QueryRow(ctx, `SELECT status, COALESCE(reviewed_at > now() - interval '24 hours', false) FROM community_members WHERE community_id = $1 AND user_id = $2`, id, userID).Scan(&status, &recent)
+		switch {
+		case errors.Is(err, pgx.ErrNoRows):
+		case err != nil:
+			return err
+		case status == models.MemberApproved:
+			return ErrAlreadyMember
+		case status == models.MemberPending:
+			return ErrRequestPending
+		case recent:
+			return ErrRequestTooSoon
+		}
+		var pending int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM community_members WHERE community_id = $1 AND status = 'PENDING'`, id).Scan(&pending); err != nil {
+			return err
+		}
+		if pending >= maxPendingRequests {
+			return ErrCommunityFull
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO community_members (community_id, user_id, role, status, join_message) VALUES ($1, $2, 'MEMBER', 'PENDING', NULLIF($3, ''))
+			ON CONFLICT (community_id, user_id) DO UPDATE SET status = 'PENDING', join_message = EXCLUDED.join_message, reviewed_by = NULL, reviewed_at = NULL, joined_at = now()`, id, userID, message)
+		return err
+	})
+	return id, name, err
+}
+
+func (r *Community) Membership(ctx context.Context, slug, userID string) (out models.Membership, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT c.id::text, COALESCE(m.status, ''), COALESCE(m.role, '') FROM communities c
+		LEFT JOIN community_members m ON m.community_id = c.id AND m.user_id = $2 WHERE c.slug = $1`, slug, userID).Scan(&out.CommunityID, &out.Status, &out.Role)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNotFound
+	}
+	return out, err
+}
+
+func (r *Community) Requests(ctx context.Context, id string) ([]models.JoinRequest, error) {
+	rows, err := r.pool.Query(ctx, `SELECT u.id::text, u.full_name, u.avatar_url, COALESCE(m.join_message, ''), m.joined_at FROM community_members m
+		JOIN users u ON u.id = m.user_id AND u.is_active WHERE m.community_id = $1 AND m.status = 'PENDING' ORDER BY m.joined_at, m.id`, id)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.JoinRequest])
+}
+
+// Review memutuskan satu permintaan yang masih menunggu.
+func (r *Community) Review(ctx context.Context, id, userID, reviewerID, status string) error {
+	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `SELECT 1 FROM communities WHERE id = $1 FOR UPDATE`, id); err != nil {
+			return err
+		}
+		if status == models.MemberApproved {
+			var count int
+			if err := tx.QueryRow(ctx, `SELECT count(*) FROM community_members WHERE community_id = $1 AND status = 'APPROVED'`, id).Scan(&count); err != nil {
+				return err
+			}
+			if count >= maxCommunityMembers {
+				return ErrCommunityFull
+			}
+		}
+		tag, err := tx.Exec(ctx, `UPDATE community_members SET status = $4::varchar, reviewed_by = $3, reviewed_at = now(), joined_at = now()
+			WHERE community_id = $1 AND user_id = $2 AND status = 'PENDING'`, id, userID, reviewerID, status)
+		if err == nil && tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return err
+	})
+}
+
+// Promote menjadikan anggota yang sudah disetujui sebagai leader.
+func (r *Community) Promote(ctx context.Context, id, userID string) error {
+	tag, err := r.pool.Exec(ctx, `UPDATE community_members SET role = 'LEADER' WHERE community_id = $1 AND user_id = $2 AND status = 'APPROVED' AND role = 'MEMBER'`, id, userID)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return err
+}
+
+// Webhook mengembalikan alamat webhook lengkap beserta pengaturan grupnya.
+func (r *Community) Webhook(ctx context.Context, id string) (hook models.Webhook, platform, channel string, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT webhook_platform, COALESCE(external_webhook_url, ''), platform, invite_url FROM communities WHERE id = $1`, id).
+		Scan(&hook.Platform, &hook.URL, &platform, &channel)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNotFound
+	}
+	return hook, platform, channel, err
+}
+
+// SetIntegrations: url nil berarti webhook tidak diubah, channel nil berarti link grup tidak diubah.
+func (r *Community) SetIntegrations(ctx context.Context, id, platform string, url, channelPlatform, channel *string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE communities SET webhook_platform = $2::varchar,
+		external_webhook_url = CASE WHEN $2::varchar = 'NONE' THEN NULL ELSE COALESCE($3, external_webhook_url) END,
+		platform = COALESCE($4, platform), invite_url = COALESCE($5, invite_url), updated_at = now() WHERE id = $1`, id, platform, url, channelPlatform, channel)
+	return err
 }
 
 // SeedSample membuat satu komunitas contoh dari akun yang emailnya terdaftar; email pertama menjadi leader.
@@ -258,8 +380,8 @@ func (r *Community) SeedSample(ctx context.Context, slug string, in models.Commu
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO community_members (community_id, user_id, role)
-			SELECT $1, id, CASE WHEN email = $2 THEN 'LEADER' ELSE 'MEMBER' END FROM users WHERE email = ANY($3)`, id, emails[0], emails)
+		_, err = tx.Exec(ctx, `INSERT INTO community_members (community_id, user_id, role, status)
+			SELECT $1, id, CASE WHEN email = $2 THEN 'FOUNDER' ELSE 'MEMBER' END, 'APPROVED' FROM users WHERE email = ANY($3)`, id, emails[0], emails)
 		return err
 	})
 }
@@ -267,8 +389,10 @@ func (r *Community) SeedSample(ctx context.Context, slug string, in models.Commu
 // Reference menjawab nama komunitas, apakah tayang, dan apakah userID anggotanya.
 func (r *Community) Reference(ctx context.Context, id, userID string) (out models.CommunityRef, err error) {
 	err = r.pool.QueryRow(ctx, `SELECT c.id::text, c.name, c.slug, c.status = 'APPROVED',
-		EXISTS (SELECT 1 FROM community_members m WHERE m.community_id = c.id AND m.user_id::text = $2) FROM communities c WHERE c.id = $1`, id, userID).
-		Scan(&out.ID, &out.Name, &out.Slug, &out.Approved, &out.Member)
+		EXISTS (SELECT 1 FROM community_members m WHERE m.community_id = c.id AND m.user_id::text = $2 AND m.status = 'APPROVED'),
+		EXISTS (SELECT 1 FROM community_members m WHERE m.community_id = c.id AND m.user_id::text = $2 AND m.status = 'APPROVED' AND m.role IN ('FOUNDER', 'LEADER'))
+		FROM communities c WHERE c.id = $1`, id, userID).
+		Scan(&out.ID, &out.Name, &out.Slug, &out.Approved, &out.Member, &out.Leader)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
 	}

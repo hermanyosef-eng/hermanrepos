@@ -67,6 +67,10 @@ func (a ExperienceActor) host() string {
 	return a.UserID
 }
 
+func (s *Experiences) CommunityListings(ctx context.Context, communityID, userID string) ([]models.CommunityListing, error) {
+	return s.b.CommunityListings(ctx, communityID, userID)
+}
+
 func (s *Experiences) Directory(ctx context.Context, f models.ExperienceFilter) (models.ExperienceList, error) {
 	f.Query = strings.TrimSpace(f.Query)
 	if utf8.RuneCountInString(f.Query) > 80 {
@@ -329,8 +333,8 @@ func (s *Experiences) Save(ctx context.Context, a ExperienceActor, id string, in
 	}
 	if in.CommunityID != "" {
 		c, err := s.b.community(ctx, in.CommunityID, e.HostID)
-		if err != nil || !c.Approved || !c.Member {
-			errs = append(errs, "Pilih komunitas yang sudah disetujui dan kamu ikuti")
+		if err != nil || !c.Approved || !c.Leader {
+			errs = append(errs, "Pilih komunitas tayang yang kamu pimpin")
 		}
 		e.CommunityID = in.CommunityID
 	}

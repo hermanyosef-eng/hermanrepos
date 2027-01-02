@@ -26,3 +26,17 @@ func (s *Bookings) community(ctx context.Context, id, userID string) (out models
 	_, err = s.get(ctx, s.cfg.AuthServiceURL+"/internal/communities/"+id+"?user_id="+userID, &out)
 	return out, err
 }
+
+// ErrNotCommunityLeader: daftar ini hanya untuk pendiri dan leader komunitasnya.
+var ErrNotCommunityLeader = errors.New("bukan leader komunitas")
+
+func (s *Bookings) CommunityListings(ctx context.Context, communityID, userID string) ([]models.CommunityListing, error) {
+	c, err := s.community(ctx, communityID, userID)
+	if err != nil {
+		return nil, err
+	}
+	if !c.Leader {
+		return nil, ErrNotCommunityLeader
+	}
+	return s.repo.CommunityListings(ctx, communityID)
+}

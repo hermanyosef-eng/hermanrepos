@@ -24,7 +24,16 @@ func CommunityRoutes(r *gin.Engine, community *services.Community, jwtSecret str
 	v1 := r.Group("/api/v1")
 
 	v1.GET("/communities", h.list)
-	v1.GET("/communities/:slug", h.public)
+	// gin mewajibkan satu nama parameter per posisi; di rute publik isinya slug.
+	v1.GET("/communities/:id", h.public)
+	v1.POST("/communities/:id/join", customer, h.requestJoin)
+	v1.GET("/communities/:id/membership", customer, h.membership)
+	v1.GET("/communities/:id/requests", customer, pathID, h.requests)
+	v1.POST("/communities/:id/requests/:member/approve", customer, pathID, h.review(true))
+	v1.POST("/communities/:id/requests/:member/reject", customer, pathID, h.review(false))
+	v1.POST("/communities/:id/leaders", customer, pathID, h.promote)
+	v1.GET("/communities/:id/integrations", customer, pathID, h.integrations)
+	v1.PUT("/communities/:id/integrations", customer, pathID, h.saveIntegrations)
 	v1.POST("/communities", customer, h.create)
 	v1.POST("/communities/join", customer, h.join)
 	v1.PUT("/communities/:id", customer, pathID, h.update)
@@ -35,7 +44,9 @@ func CommunityRoutes(r *gin.Engine, community *services.Community, jwtSecret str
 	v1.GET("/my-communities", customer, h.mine)
 	v1.GET("/my-communities/:id", customer, pathID, h.manage)
 
-	r.GET("/internal/communities/:id", middleware.Internal(jwtSecret), pathID, h.reference)
+	internal := middleware.Internal(jwtSecret)
+	r.GET("/internal/communities/:id", internal, pathID, h.reference)
+	r.GET("/internal/communities/:id/webhook", internal, pathID, h.webhook)
 
 	v1.GET("/admin/communities", admin, h.adminList)
 	v1.POST("/admin/communities/:id/approve", admin, pathID, h.approve)
@@ -52,6 +63,9 @@ var communityErrors = []struct {
 	{repository.ErrCommunityName, http.StatusConflict, "COMMUNITY_NAME_TAKEN", "Nama komunitas sudah dipakai"},
 	{repository.ErrCommunityLimit, http.StatusConflict, "COMMUNITY_LIMIT", "Satu akun paling banyak membuat 5 komunitas"},
 	{repository.ErrCommunityFull, http.StatusConflict, "COMMUNITY_FULL", "Komunitas sudah penuh"},
+	{repository.ErrAlreadyMember, http.StatusConflict, "ALREADY_MEMBER", "Kamu sudah menjadi anggota komunitas ini"},
+	{repository.ErrRequestPending, http.StatusConflict, "REQUEST_PENDING", "Permintaanmu masih menunggu persetujuan"},
+	{repository.ErrRequestTooSoon, http.StatusTooManyRequests, "REQUEST_TOO_SOON", "Permintaanmu baru saja ditolak. Coba lagi besok."},
 	{services.ErrNotCustomer, http.StatusForbidden, "NOT_CUSTOMER", "Hanya akun customer yang bisa ikut komunitas"},
 	{services.ErrNotLeader, http.StatusForbidden, "NOT_LEADER", "Hanya leader yang bisa melakukan ini"},
 	{services.ErrCommunityLocked, http.StatusConflict, "COMMUNITY_LOCKED", "Komunitas sedang ditinjau atau sudah tayang"},
@@ -90,7 +104,7 @@ func (h *communityHandler) list(c *gin.Context) {
 }
 
 func (h *communityHandler) public(c *gin.Context) {
-	out, err := h.community.Public(c, c.Param("slug"))
+	out, err := h.community.Public(c, c.Param("id"))
 	replyCommunity(c, http.StatusOK, "OK", out, err)
 }
 
@@ -188,5 +202,72 @@ func (h *communityHandler) reject(c *gin.Context) {
 // reference dipakai booking-service untuk menautkan experience ke komunitas.
 func (h *communityHandler) reference(c *gin.Context) {
 	out, err := h.community.Reference(c, c.Param("id"), c.Query("user_id"))
+	replyCommunity(c, http.StatusOK, "OK", out, err)
+}
+
+func (h *communityHandler) requestJoin(c *gin.Context) {
+	var in struct {
+		Message string `json:"message"`
+	}
+	if bindInbox(c, &in) {
+		out, err := h.community.RequestJoin(c, middleware.UserID(c), c.Param("id"), in.Message)
+		replyCommunity(c, http.StatusCreated, "Permintaan terkirim", out, err)
+	}
+}
+
+func (h *communityHandler) membership(c *gin.Context) {
+	out, err := h.community.Membership(c, middleware.UserID(c), c.Param("id"))
+	replyCommunity(c, http.StatusOK, "OK", out, err)
+}
+
+func (h *communityHandler) requests(c *gin.Context) {
+	out, err := h.community.Requests(c, middleware.UserID(c), c.Param("id"))
+	replyCommunity(c, http.StatusOK, "OK", out, err)
+}
+
+// review: parameter :member di rute ini adalah ID user yang meminta.
+func (h *communityHandler) review(approve bool) gin.HandlerFunc {
+	msg := "Permintaan ditolak"
+	if approve {
+		msg = "Anggota disetujui"
+	}
+	return func(c *gin.Context) {
+		applicant := c.Param("member")
+		if !uuidRe.MatchString(applicant) {
+			replyCommunity(c, 0, "", nil, repository.ErrNotFound)
+			return
+		}
+		replyCommunity(c, http.StatusOK, msg, nil, h.community.Review(c, middleware.UserID(c), c.Param("id"), applicant, approve))
+	}
+}
+
+func (h *communityHandler) promote(c *gin.Context) {
+	var in struct {
+		UserID string `json:"user_id" binding:"required,uuid"`
+	}
+	if bindInbox(c, &in) {
+		h.done(c, "Leader ditambahkan", h.community.Promote(c, middleware.UserID(c), c.Param("id"), in.UserID))
+	}
+}
+
+func (h *communityHandler) integrations(c *gin.Context) {
+	out, err := h.community.Integrations(c, middleware.UserID(c), c.Param("id"))
+	replyCommunity(c, http.StatusOK, "OK", out, err)
+}
+
+func (h *communityHandler) saveIntegrations(c *gin.Context) {
+	var in struct {
+		Platform string  `json:"webhook_platform"`
+		URL      string  `json:"external_webhook_url"`
+		Channel  *string `json:"channel_url"`
+	}
+	if bindInbox(c, &in) {
+		out, err := h.community.SaveIntegrations(c, middleware.UserID(c), c.Param("id"), in.Platform, in.URL, in.Channel)
+		replyCommunity(c, http.StatusOK, "Integrasi disimpan", out, err)
+	}
+}
+
+func (h *communityHandler) webhook(c *gin.Context) {
+	out, err := h.community.Webhook(c, c.Param("id"))
 	replyCommunity(c, http.StatusOK, "OK", out, err)
 }

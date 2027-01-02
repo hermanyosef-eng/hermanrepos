@@ -41,7 +41,20 @@ const (
 	SpaceTakenDown = "space.taken_down"
 	// Notifikasi di aplikasi yang teksnya sudah disusun pengirimnya.
 	NotificationInApp = "notification.inapp"
+	// Seseorang meminta bergabung ke komunitas.
+	CommunityJoinRequested = "community.join_requested"
 )
+
+// CommunityJoin adalah isi event community.join_requested.
+type CommunityJoin struct {
+	CommunityID   string   `json:"community_id"`
+	CommunityName string   `json:"community_name"`
+	UserID        string   `json:"user_id"`
+	UserName      string   `json:"user_name"`
+	Message       string   `json:"message"`
+	Leaders       []string `json:"leaders"`
+	LinkURL       string   `json:"link_url"`
+}
 
 // InApp adalah isi event notification.inapp.
 type InApp struct {

@@ -186,6 +186,8 @@ type Experience struct {
 
 // CommunityRef adalah jawaban auth-service tentang satu komunitas.
 type CommunityRef struct {
+	// Leader: penanya adalah FOUNDER atau LEADER komunitas ini.
+	Leader   bool   `json:"leader"`
 	ID       string `json:"id"`
 	Name     string `json:"name"`
 	Slug     string `json:"slug"`
@@ -332,4 +334,12 @@ type ExperienceBooking struct {
 	PaymentURL  string `json:"payment_url"`
 	Status      string `json:"status"`
 	Refunded    bool   `json:"refunded"`
+}
+
+// CommunityListing adalah satu baris di panel leader komunitas.
+type CommunityListing struct {
+	Kind   string `json:"kind"`
+	Title  string `json:"title"`
+	Slug   string `json:"slug"`
+	Status string `json:"status"`
 }

@@ -12,6 +12,7 @@ type Config struct {
 	AuthServiceURL                    string
 	SpaceServiceURL                   string
 	BookingServiceURL                 string
+	PublicAppURL                      string
 }
 
 func Load() (Config, error) {
@@ -20,7 +21,7 @@ func Load() (Config, error) {
 	c := Config{
 		Port: l.must("PORT"), Env: os.Getenv("APP_ENV"), DatabaseURL: l.must("DATABASE_URL"), JWTSecret: l.must("JWT_SECRET"),
 		RabbitURL: l.must("RABBITMQ_URL"), AuthServiceURL: url("AUTH_SERVICE_URL"), SpaceServiceURL: url("SPACE_SERVICE_URL"),
-		BookingServiceURL: url("BOOKING_SERVICE_URL"),
+		BookingServiceURL: url("BOOKING_SERVICE_URL"), PublicAppURL: url("PUBLIC_APP_URL"),
 	}
 	if err := l.err(); err != nil {
 		return c, err

@@ -238,6 +238,7 @@ services:
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL}
       SPACE_SERVICE_URL: ${SPACE_SERVICE_URL}
       BOOKING_SERVICE_URL: ${BOOKING_SERVICE_URL}
+      PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL}
     volumes:
       - logs:/data/logs
     ports:

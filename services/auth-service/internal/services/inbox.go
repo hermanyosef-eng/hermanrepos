@@ -88,3 +88,8 @@ func internalCall(ctx context.Context, token, method, url string, body io.Reader
 	}
 	return json.NewDecoder(res.Body).Decode(out)
 }
+
+// JoinRequested lewat RabbitMQ, jadi grup inbox dan webhook menyusul kalau inbox-service sedang mati.
+func (c *InboxClient) JoinRequested(ctx context.Context, in events.CommunityJoin) error {
+	return c.bus.Publish(ctx, events.CommunityJoinRequested, in)
+}

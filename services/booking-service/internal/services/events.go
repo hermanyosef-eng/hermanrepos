@@ -68,8 +68,8 @@ func (s *Bookings) CreateEvent(ctx context.Context, userID, role string, in mode
 	}
 	if id := strings.TrimSpace(in.CommunityID); id != "" {
 		c, err := s.community(ctx, id, userID)
-		if err != nil || !c.Approved || !c.Member {
-			return none, []string{"Pilih komunitas yang sudah disetujui dan kamu ikuti"}, nil
+		if err != nil || !c.Approved || !c.Leader {
+			return none, []string{"Pilih komunitas tayang yang kamu pimpin"}, nil
 		}
 		e.CommunityID = id
 	}

@@ -242,3 +242,15 @@ func (r *Bookings) HasEventSlug(ctx context.Context, slug string) (found bool, e
 	err = r.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM events WHERE slug = $1)`, slug).Scan(&found)
 	return found, err
 }
+
+// CommunityListings: event dan experience atas nama satu komunitas, terbaru lebih dulu.
+func (r *Bookings) CommunityListings(ctx context.Context, communityID string) ([]models.CommunityListing, error) {
+	rows, err := r.pool.Query(ctx, `SELECT kind, title, slug, status FROM (
+		SELECT 'event' AS kind, title, slug, status::text AS status, created_at FROM events WHERE community_id = $1
+		UNION ALL SELECT 'experience', title, slug, status::text, created_at FROM experiences WHERE community_id = $1) l
+		ORDER BY created_at DESC LIMIT 100`, communityID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.CommunityListing])
+}

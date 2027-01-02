@@ -73,6 +73,10 @@ func (r *Inbox) ReadNotificationsFor(ctx context.Context, userID, link string) e
 
 // DeleteNotifications dipakai saat pemilik akun menghapus akunnya.
 func (r *Inbox) DeleteNotifications(ctx context.Context, userID string) error {
+	// Tulisannya di grup komunitas juga dihapus.
+	if _, err := r.pool.Exec(ctx, `DELETE FROM inbox_messages WHERE sender_id = $1`, userID); err != nil {
+		return err
+	}
 	_, err := r.pool.Exec(ctx, `DELETE FROM notifications WHERE user_id = $1`, userID)
 	return err
 }

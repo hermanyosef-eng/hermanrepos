@@ -6,9 +6,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 import { CommunityCover } from "@/components/CommunityCover";
 import { EventCard } from "@/components/EventCard";
+import { MemberFaces } from "@/components/MemberFaces";
 import { api, toApiError } from "@/lib/api";
 import type { Community } from "@/lib/community";
 import { getEvents } from "@/lib/events";
+import { JoinRequestBox } from "./JoinRequestBox";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,8 @@ export default async function CommunityDetailPage({ params }: { params: Promise<
   const [c, t, events, locale] = await Promise.all([getCommunity((await params).slug), getTranslations("community"), getEvents({ perPage: 24 }), getLocale()]);
   // Event mendatang di kota yang sama; "Jakarta" cocok dengan "Jakarta Selatan".
   const city = c.city.toLowerCase();
-  const nearby = (events?.events ?? []).filter((e) => e.city.toLowerCase().includes(city) || city.includes(e.city.toLowerCase() || "\u0000")).slice(0, 4);
+  const hosted = (events?.events ?? []).filter((e) => e.community_id === c.id);
+  const nearby = (events?.events ?? []).filter((e) => e.community_id !== c.id && (e.city.toLowerCase().includes(city) || city.includes(e.city.toLowerCase() || "\u0000"))).slice(0, 4);
 
   return (
     <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-6">
@@ -46,7 +49,9 @@ export default async function CommunityDetailPage({ params }: { params: Promise<
             <UsersRound className="size-3.5" strokeWidth={1.75} aria-hidden />
             {t("members", { count: c.member_count })}
           </span>
+          <MemberFaces community={c} size="sm" />
         </p>
+        <JoinRequestBox slug={c.slug} />
         {c.invite_url && (
           <a href={c.invite_url} target="_blank" rel="noopener noreferrer nofollow" className="btn min-h-11 w-fit gap-2">
             {t(`join-${c.platform}`)}
@@ -59,6 +64,18 @@ export default async function CommunityDetailPage({ params }: { params: Promise<
           {c.description}
         </p>
       </section>
+      {hosted.length > 0 && (
+        <section aria-labelledby="community-hosted" className="grid gap-3">
+          <h2 id="community-hosted">{t("hosted")}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {hosted.map((e) => (
+              <li key={e.id}>
+                <EventCard event={e} locale={locale} pinnedLabel={t("pinned")} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {nearby.length > 0 && (
         <section aria-labelledby="community-events" className="grid gap-3">
           <h2 id="community-events">{t("events", { city: c.city })}</h2>
