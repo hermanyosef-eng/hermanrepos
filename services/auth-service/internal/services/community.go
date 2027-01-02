@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 	"uuid"
 
+	"lockinspace/auth-service/internal/events"
 	"lockinspace/auth-service/internal/models"
 	"lockinspace/auth-service/internal/repository"
 	"lockinspace/auth-service/internal/storage"
@@ -29,13 +30,26 @@ type CommunityStore interface {
 	Update(ctx context.Context, id string, from []string, in models.CommunityInput) error
 	SetCover(ctx context.Context, id string, from []string, url string) (string, error)
 	Join(ctx context.Context, code, userID string) (string, bool, error)
-	RemoveMember(ctx context.Context, id, memberID, onlyUser string) error
+	RemoveMember(ctx context.Context, id, memberID, onlyUser, actorID string, founder bool) error
+	RequestJoin(ctx context.Context, slug, userID, message string) (string, string, error)
+	Membership(ctx context.Context, slug, userID string) (models.Membership, error)
+	Requests(ctx context.Context, id string) ([]models.JoinRequest, error)
+	Review(ctx context.Context, id, userID, reviewerID, status string) error
+	Promote(ctx context.Context, id, userID string) error
+	Webhook(ctx context.Context, id string) (models.Webhook, string, string, error)
+	SetIntegrations(ctx context.Context, id, platform string, url, channelPlatform, channel *string) error
 	CountInvite(ctx context.Context, id string) (bool, error)
 	ByEmail(ctx context.Context, email string) (string, string, error)
-	LeaderID(ctx context.Context, id string) (string, error)
+	Leaders(ctx context.Context, id string) ([]string, error)
 	Submit(ctx context.Context, id string, from []string, min int) (bool, error)
 	AdminList(ctx context.Context, status string) ([]models.AdminCommunity, error)
 	Decide(ctx context.Context, id, adminID string, from []string, to, reason string) (string, string, error)
+}
+
+// CommunityInbox mengirim notifikasi dan permintaan bergabung ke inbox-service.
+type CommunityInbox interface {
+	SaveNotifications(ctx context.Context, eventID string, list []models.Notification) error
+	JoinRequested(ctx context.Context, in events.CommunityJoin) error
 }
 
 type CommunityMailer interface {
@@ -58,14 +72,14 @@ const communityLink = "/community/create"
 type Community struct {
 	store    CommunityStore
 	users    UserReader
-	inbox    TalentInbox
+	inbox    CommunityInbox
 	files    storage.Provider
 	mail     CommunityMailer
 	mediaURL string
 	appURL   string
 }
 
-func NewCommunity(store CommunityStore, users UserReader, inbox TalentInbox, files storage.Provider, mailer CommunityMailer, publicAPIURL, publicAppURL string) *Community {
+func NewCommunity(store CommunityStore, users UserReader, inbox CommunityInbox, files storage.Provider, mailer CommunityMailer, publicAPIURL, publicAppURL string) *Community {
 	return &Community{store, users, inbox, files, mailer, strings.TrimRight(publicAPIURL, "/") + "/media/", strings.TrimRight(publicAppURL, "/")}
 }
 
@@ -79,6 +93,126 @@ func (s *Community) Directory(ctx context.Context, f models.CommunityFilter) (mo
 
 func (s *Community) Public(ctx context.Context, slug string) (models.Community, error) {
 	return s.store.Published(ctx, slug)
+}
+
+func communityManageLink(slug string) string { return "/community/" + slug + "/manage" }
+
+// RequestJoin: orang luar meminta bergabung dengan pesan perkenalan. Leader yang memutuskan.
+func (s *Community) RequestJoin(ctx context.Context, userID, slug, message string) (models.Membership, error) {
+	var none models.Membership
+	u, err := s.customer(ctx, userID)
+	if err != nil {
+		return none, err
+	}
+	message = strings.TrimSpace(message)
+	if utf8.RuneCountInString(message) > models.MaxJoinMessage {
+		return none, InvalidError{"Pesan perkenalan maksimal 500 karakter"}
+	}
+	id, name, err := s.store.RequestJoin(ctx, slug, userID, message)
+	if err != nil {
+		return none, err
+	}
+	leaders, err := s.store.Leaders(ctx, id)
+	if err == nil {
+		err = s.inbox.JoinRequested(ctx, events.CommunityJoin{CommunityID: id, CommunityName: name, UserID: userID, UserName: u.FullName, Message: message,
+			Leaders: leaders, LinkURL: communityManageLink(slug)})
+	}
+	// Permintaannya sudah tersimpan dan terlihat di panel leader, jadi kegagalan kabarnya tidak membatalkan.
+	if err != nil {
+		slog.Error("kabar permintaan bergabung gagal dikirim", "community", id, "err", err)
+	}
+	return s.store.Membership(ctx, slug, userID)
+}
+
+func (s *Community) Membership(ctx context.Context, userID, slug string) (models.Membership, error) {
+	return s.store.Membership(ctx, slug, userID)
+}
+
+func (s *Community) Requests(ctx context.Context, userID, id string) ([]models.JoinRequest, error) {
+	if _, err := s.leader(ctx, userID, id); err != nil {
+		return nil, err
+	}
+	return s.store.Requests(ctx, id)
+}
+
+// Review menyetujui atau menolak satu permintaan bergabung.
+func (s *Community) Review(ctx context.Context, userID, id, applicantID string, approve bool) error {
+	c, err := s.leader(ctx, userID, id)
+	if err != nil {
+		return err
+	}
+	status, title := models.MemberRejected, "Permintaan bergabung ke "+c.Name+" ditolak"
+	if approve {
+		status, title = models.MemberApproved, "Kamu sudah bergabung di "+c.Name
+	}
+	if err := s.store.Review(ctx, id, applicantID, userID, status); err != nil {
+		return err
+	}
+	err = s.inbox.SaveNotifications(ctx, uuid.NewV4().String(), []models.Notification{{UserID: applicantID, Type: "community", Title: title, LinkURL: "/community/" + c.Slug}})
+	if err != nil {
+		slog.Error("notifikasi komunitas gagal disimpan", "err", err)
+	}
+	return nil
+}
+
+func (s *Community) Promote(ctx context.Context, userID, id, memberUserID string) error {
+	if _, err := s.leader(ctx, userID, id); err != nil {
+		return err
+	}
+	return s.store.Promote(ctx, id, memberUserID)
+}
+
+func (s *Community) Integrations(ctx context.Context, userID, id string) (models.Integrations, error) {
+	if _, err := s.leader(ctx, userID, id); err != nil {
+		return models.Integrations{}, err
+	}
+	hook, platform, channel, err := s.store.Webhook(ctx, id)
+	return models.Integrations{WebhookPlatform: hook.Platform, WebhookURL: models.MaskWebhook(hook.URL), Platform: platform, ChannelURL: channel}, err
+}
+
+// SaveIntegrations menyimpan webhook dan, kalau diisi, link grup Discord atau Slack. url kosong mempertahankan webhook
+// lama selama platformnya sama.
+func (s *Community) SaveIntegrations(ctx context.Context, userID, id, platform, url string, channel *string) (models.Integrations, error) {
+	var none models.Integrations
+	current, err := s.Integrations(ctx, userID, id)
+	if err != nil {
+		return none, err
+	}
+	platform, url = strings.ToUpper(strings.TrimSpace(platform)), strings.TrimSpace(url)
+	var hook, channelPlatform *string
+	switch {
+	case platform == models.WebhookNone:
+	case url == "" && platform == current.WebhookPlatform:
+	case models.ValidWebhook(platform, url):
+		hook = &url
+	default:
+		return none, InvalidError{"Alamat webhook harus webhook resmi Discord atau Slack"}
+	}
+	if channel != nil {
+		link := strings.TrimSpace(*channel)
+		channel = &link
+		if link != "" {
+			name := "discord"
+			if strings.Contains(link, "slack.com/") {
+				name = "slack"
+			}
+			probe := models.CommunityInput{Name: "link", Description: strings.Repeat("x", 20), City: "xx", Category: "other", Platform: name, InviteURL: link}
+			if len(probe.Normalize()) > 0 {
+				return none, InvalidError{"Link channel harus link Discord atau Slack"}
+			}
+			channelPlatform = &name
+		}
+	}
+	if err := s.store.SetIntegrations(ctx, id, platform, hook, channelPlatform, channel); err != nil {
+		return none, err
+	}
+	return s.Integrations(ctx, userID, id)
+}
+
+// Webhook dipakai inbox-service untuk meneruskan kabar.
+func (s *Community) Webhook(ctx context.Context, id string) (models.Webhook, error) {
+	hook, _, _, err := s.store.Webhook(ctx, id)
+	return hook, err
 }
 
 func (s *Community) Reference(ctx context.Context, id, userID string) (models.CommunityRef, error) {
@@ -118,7 +252,7 @@ func (s *Community) Mine(ctx context.Context, userID string) ([]models.MyCommuni
 // Manage mengembalikan satu komunitas untuk anggotanya; daftar nama anggota hanya untuk leader.
 func (s *Community) Manage(ctx context.Context, userID, id string) (models.MyCommunity, error) {
 	c, err := s.store.Member(ctx, id, userID)
-	if err != nil || c.Role != models.CommunityLeader {
+	if err != nil || !models.Leads(c.Role) {
 		return c, err
 	}
 	c.Members, err = s.store.Members(ctx, id)
@@ -127,7 +261,7 @@ func (s *Community) Manage(ctx context.Context, userID, id string) (models.MyCom
 
 func (s *Community) leader(ctx context.Context, userID, id string) (models.MyCommunity, error) {
 	c, err := s.store.Member(ctx, id, userID)
-	if err == nil && c.Role != models.CommunityLeader {
+	if err == nil && !models.Leads(c.Role) {
 		err = ErrNotLeader
 	}
 	return c, err
@@ -230,9 +364,13 @@ func (s *Community) Join(ctx context.Context, userID, code string) (models.MyCom
 		return c, err
 	}
 	if joined {
-		leader, err := s.store.LeaderID(ctx, id)
-		if err == nil {
-			err = s.inbox.SaveNotifications(ctx, uuid.NewV4().String(), []models.Notification{{UserID: leader, Type: "community", Title: "Anggota baru di " + c.Name, Body: u.FullName, LinkURL: communityLink}})
+		leaders, err := s.store.Leaders(ctx, id)
+		if err == nil && len(leaders) > 0 {
+			var list []models.Notification
+			for _, leader := range leaders {
+				list = append(list, models.Notification{UserID: leader, Type: "community", Title: "Anggota baru di " + c.Name, Body: u.FullName, LinkURL: communityManageLink(c.Slug)})
+			}
+			err = s.inbox.SaveNotifications(ctx, uuid.NewV4().String(), list)
 		}
 		if err != nil {
 			slog.Error("notifikasi komunitas gagal disimpan", "err", err)
@@ -248,10 +386,10 @@ func (s *Community) RemoveMember(ctx context.Context, userID, id, memberID strin
 		return err
 	}
 	only := userID
-	if c.Role == models.CommunityLeader {
+	if models.Leads(c.Role) {
 		only = ""
 	}
-	return s.store.RemoveMember(ctx, id, memberID, only)
+	return s.store.RemoveMember(ctx, id, memberID, only, userID, c.Role == models.CommunityFounder)
 }
 
 func (s *Community) Submit(ctx context.Context, userID, id string) error {

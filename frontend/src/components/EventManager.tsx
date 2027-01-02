@@ -1,6 +1,8 @@
 "use client";
+/** Komunitas yang dibawa dari panel leader lewat ?community=. */
+const asked = () => new URLSearchParams(window.location.search).get("community") ?? "";
 
-import type { MyCommunity } from "@/lib/community";
+import { leads, type MyCommunity } from "@/lib/community";
 import { parsePoint, POINT_PATTERN } from "@/lib/point";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -277,7 +279,7 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
   useEffect(() => {
     if (admin) return;
     api<MyCommunity[]>("/my-communities")
-      .then((data) => setCommunities((Array.isArray(data) ? data : []).filter((c) => c.status === "APPROVED")))
+      .then((data) => setCommunities((Array.isArray(data) ? data : []).filter((c) => c.status === "APPROVED" && leads(c.role))))
       .catch(() => undefined);
   }, [admin]);
   useEffect(() => {
@@ -364,7 +366,7 @@ function EventForm({ admin, busy, error, onSubmit }: { admin: boolean; busy: boo
         {communities.length > 0 && (
           <label className="field">
             {t("community")}
-            <select name="community_id" className="glass-input">
+            <select name="community_id" key={communities.length} defaultValue={asked()} className="glass-input">
               <option value="">{t("noCommunity")}</option>
               {communities.map((c) => (
                 <option key={c.id} value={c.id}>

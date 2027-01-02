@@ -7,6 +7,7 @@ import { visitorApi } from "./visitor";
 // Khusus server. Event disimpan di booking-service: dibuat space owner (disetujui admin) atau admin.
 
 export interface LockinEvent {
+  community_id?: string;
   id: string;
   slug: string;
   title: string;

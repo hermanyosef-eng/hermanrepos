@@ -15,7 +15,18 @@ const (
 	CommunityApproved = "APPROVED"
 	CommunityRejected = "REJECTED"
 
-	CommunityLeader = "LEADER"
+	CommunityFounder = "FOUNDER"
+	CommunityLeader  = "LEADER"
+
+	MemberPending  = "PENDING"
+	MemberApproved = "APPROVED"
+	MemberRejected = "REJECTED"
+
+	MaxJoinMessage = 500
+
+	WebhookNone    = "NONE"
+	WebhookDiscord = "DISCORD"
+	WebhookSlack   = "SLACK"
 
 	// MinCommunityMembers: sebuah komunitas harus lebih dari satu orang sebelum diajukan.
 	MinCommunityMembers = 2
@@ -27,6 +38,7 @@ var (
 	communityHosts = map[string][]string{
 		"whatsapp": {"chat.whatsapp.com", "wa.me", "whatsapp.com"},
 		"discord":  {"discord.gg", "discord.com"},
+		"slack":    {"slack.com", "join.slack.com"},
 		"telegram": {"t.me", "telegram.me"},
 		"other":    nil,
 	}
@@ -88,13 +100,23 @@ type Community struct {
 	InviteURL   string `json:"invite_url"`
 	Platform    string `json:"platform"`
 	MemberCount int    `json:"member_count"`
+	// Faces adalah foto beberapa anggota untuk deretan avatar. Hanya foto dan huruf awal, tanpa nama.
+	Faces []MemberFace `json:"faces"`
 }
+
+type MemberFace struct {
+	Initials  string  `json:"initials"`
+	AvatarURL *string `json:"avatar_url"`
+}
+
+// Leads: pendiri dan leader mengelola komunitas.
+func Leads(role string) bool { return role == CommunityFounder || role == CommunityLeader }
 
 type MyCommunity struct {
 	Community
 	Status          string `json:"status"`
 	RejectionReason string `json:"rejection_reason"`
-	// Role adalah peran penanya: LEADER atau MEMBER.
+	// Role adalah peran penanya: FOUNDER, LEADER, atau MEMBER.
 	Role string `json:"role"`
 	// InviteCode dan Members hanya diisi untuk leader.
 	InviteCode string            `json:"invite_code,omitempty"`
@@ -102,10 +124,67 @@ type MyCommunity struct {
 }
 
 type CommunityMember struct {
-	ID       string    `json:"id"`
-	Name     string    `json:"name"`
-	Role     string    `json:"role"`
-	JoinedAt time.Time `json:"joined_at"`
+	ID        string    `json:"id"`
+	UserID    string    `json:"user_id"`
+	Name      string    `json:"name"`
+	AvatarURL *string   `json:"avatar_url"`
+	Role      string    `json:"role"`
+	JoinedAt  time.Time `json:"joined_at"`
+}
+
+// JoinRequest adalah permintaan bergabung yang menunggu keputusan leader.
+type JoinRequest struct {
+	UserID      string    `json:"user_id"`
+	Name        string    `json:"name"`
+	AvatarURL   *string   `json:"avatar_url"`
+	Message     string    `json:"join_message"`
+	RequestedAt time.Time `json:"requested_at"`
+}
+
+// Membership adalah hubungan penanya dengan satu komunitas. Status kosong berarti belum pernah meminta bergabung.
+type Membership struct {
+	CommunityID string `json:"community_id"`
+	Status      string `json:"status"`
+	Role        string `json:"role"`
+}
+
+// Integrations hanya dikirim ke leader. WebhookURL sudah disamarkan.
+type Integrations struct {
+	WebhookPlatform string `json:"webhook_platform"`
+	WebhookURL      string `json:"external_webhook_url"`
+	Platform        string `json:"platform"`
+	ChannelURL      string `json:"channel_url"`
+}
+
+// Webhook adalah alamat lengkap yang hanya diberikan ke inbox-service.
+type Webhook struct {
+	Platform string `json:"platform"`
+	URL      string `json:"url"`
+}
+
+// ValidWebhook hanya menerima alamat webhook resmi Discord dan Slack, supaya server tidak bisa disuruh
+// mengirim request ke alamat lain, termasuk jaringan internal.
+func ValidWebhook(platform, raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || len(raw) > 300 || u.Scheme != "https" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.Contains(u.Path, "..") {
+		return false
+	}
+	switch platform {
+	case WebhookDiscord:
+		return (u.Host == "discord.com" || u.Host == "discordapp.com") && strings.HasPrefix(u.Path, "/api/webhooks/")
+	case WebhookSlack:
+		return u.Host == "hooks.slack.com" && strings.HasPrefix(u.Path, "/services/")
+	}
+	return false
+}
+
+// MaskWebhook menyisakan cukup untuk dikenali, tanpa membocorkan tokennya.
+func MaskWebhook(raw string) string {
+	u, err := url.Parse(raw)
+	if raw == "" || err != nil {
+		return ""
+	}
+	return "https://" + u.Host + "/…" + raw[max(0, len(raw)-4):]
 }
 
 type AdminCommunity struct {
@@ -135,4 +214,6 @@ type CommunityRef struct {
 	Slug     string `json:"slug"`
 	Approved bool   `json:"approved"`
 	Member   bool   `json:"member"`
+	// Leader: anggota yang disetujui dengan peran FOUNDER atau LEADER.
+	Leader bool `json:"leader"`
 }

@@ -96,6 +96,9 @@ func (c *AuthClient) call(ctx context.Context, method, path string, in, out any)
 		return err
 	}
 	defer res.Body.Close()
+	if res.StatusCode == http.StatusNotFound {
+		return repository.ErrNotFound
+	}
 	if res.StatusCode != http.StatusOK {
 		return fmt.Errorf("auth-service membalas %s", res.Status)
 	}
@@ -118,6 +121,15 @@ func (c *AuthClient) Lookup(ctx context.Context, ids []string) (map[string]model
 		out[u.ID] = u
 	}
 	return out, nil
+}
+
+// Community menanyakan keanggotaan satu user di satu komunitas.
+func (c *AuthClient) Community(ctx context.Context, id, userID string) (out models.CommunityRef, err error) {
+	return out, c.call(ctx, http.MethodGet, "/internal/communities/"+id+"?user_id="+userID, nil, &out)
+}
+
+func (c *AuthClient) Webhook(ctx context.Context, communityID string) (out models.Webhook, err error) {
+	return out, c.call(ctx, http.MethodGet, "/internal/communities/"+communityID+"/webhook", nil, &out)
 }
 
 func (c *AuthClient) ByID(ctx context.Context, id string) (models.User, error) {

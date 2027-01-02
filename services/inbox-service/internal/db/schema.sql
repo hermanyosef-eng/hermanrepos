@@ -78,3 +78,25 @@ CREATE TABLE IF NOT EXISTS ticket_messages (
     created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ticket_messages_ticket_idx ON ticket_messages (ticket_id, created_at);
+
+-- Grup inbox komunitas. Komunitas dan anggotanya ada di auth_db, jadi tanpa foreign key.
+CREATE TABLE IF NOT EXISTS inbox_threads (
+    id           uuid         PRIMARY KEY DEFAULT gen_random_uuid(),
+    community_id uuid,
+    title        varchar(120) NOT NULL,
+    type         varchar(20)  NOT NULL CHECK (type IN ('GROUP_CHAT', 'JOIN_REQUEST', 'ANNOUNCEMENT')),
+    created_at   timestamptz  NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS inbox_threads_community_idx ON inbox_threads (community_id, type);
+
+-- event_id membuat permintaan bergabung yang terkirim ulang tidak tercatat dua kali.
+CREATE TABLE IF NOT EXISTS inbox_messages (
+    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    thread_id  uuid        NOT NULL REFERENCES inbox_threads (id) ON DELETE CASCADE,
+    sender_id  uuid        NOT NULL,
+    body       text        NOT NULL,
+    event_id   text UNIQUE,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS inbox_messages_thread_idx ON inbox_messages (thread_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS inbox_messages_sender_idx ON inbox_messages (sender_id);

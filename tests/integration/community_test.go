@@ -5,6 +5,7 @@ package integration
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -27,7 +28,7 @@ func TestAlurKomunitasDariDraftSampaiTayang(t *testing.T) {
 	call(t, http.StatusUnprocessableEntity, http.MethodPost, "/communities", leader.Token, bad)
 	c := decode[community](t, call(t, http.StatusCreated, http.MethodPost, "/communities", leader.Token, input))
 	assert.Equal(t, "DRAFT", c.Status)
-	assert.Equal(t, "LEADER", c.Role)
+	assert.Equal(t, "FOUNDER", c.Role)
 	assert.Equal(t, 1, c.MemberCount)
 	require.NotEmpty(t, c.InviteCode)
 	call(t, http.StatusConflict, http.MethodPost, "/communities", friend.Token, input) // nama sudah dipakai
@@ -91,4 +92,88 @@ func TestAlurKomunitasDariDraftSampaiTayang(t *testing.T) {
 	public := get[community](t, "/communities/"+c.Slug, "")
 	assert.Equal(t, 2, public.MemberCount)
 	assert.Empty(t, public.InviteCode)
+}
+
+// publicCommunity membuat komunitas yang sudah tayang dengan satu anggota lewat undangan.
+func publicCommunity(t *testing.T) (founder, friend account, c community) {
+	t.Helper()
+	admin := superadmin(t)
+	founder, friend = register(t, "RENTER"), register(t, "RENTER")
+	c = decode[community](t, call(t, http.StatusCreated, http.MethodPost, "/communities", founder.Token, map[string]any{
+		"name": "Klub Rajut " + founder.User.ID[:8], "description": "Kumpul rutin merajut dan berbagi pola.", "city": "Bandung", "category": "craft"}))
+	call(t, http.StatusOK, http.MethodPost, "/communities/join", friend.Token, map[string]any{"code": c.InviteCode})
+	call(t, http.StatusOK, http.MethodPost, "/communities/"+c.ID+"/submit", founder.Token, nil)
+	call(t, http.StatusOK, http.MethodPost, "/admin/communities/"+c.ID+"/approve", admin.Token, nil)
+	return founder, friend, c
+}
+
+type groupThread struct {
+	ID, Type string
+	CanPost  bool `json:"can_post"`
+}
+
+func TestPermintaanBergabungDanGrupInbox(t *testing.T) {
+	founder, friend, c := publicCommunity(t)
+	applicant := register(t, "RENTER")
+
+	call(t, http.StatusUnauthorized, http.MethodPost, "/communities/"+c.Slug+"/join", "", map[string]any{"message": "halo"})
+	call(t, http.StatusCreated, http.MethodPost, "/communities/"+c.Slug+"/join", applicant.Token, map[string]any{"message": "Saya baru belajar merajut."})
+	e := call(t, http.StatusConflict, http.MethodPost, "/communities/"+c.Slug+"/join", applicant.Token, map[string]any{})
+	assert.Equal(t, "REQUEST_PENDING", e.Error.Code)
+	membership := get[struct{ Status string }](t, "/communities/"+c.Slug+"/membership", applicant.Token)
+	assert.Equal(t, "PENDING", membership.Status)
+	call(t, http.StatusNotFound, http.MethodGet, "/inbox/communities/"+c.ID+"/threads", applicant.Token, nil)
+
+	// Hanya pendiri dan leader yang melihat dan memutuskan.
+	call(t, http.StatusForbidden, http.MethodGet, "/communities/"+c.ID+"/requests", friend.Token, nil)
+	call(t, http.StatusNotFound, http.MethodGet, "/communities/"+c.ID+"/requests", applicant.Token, nil)
+	requests := get[[]struct {
+		UserID  string `json:"user_id"`
+		Message string `json:"join_message"`
+	}](t, "/communities/"+c.ID+"/requests", founder.Token)
+	require.Len(t, requests, 1)
+	assert.Equal(t, applicant.User.ID, requests[0].UserID)
+	assert.Equal(t, "Saya baru belajar merajut.", requests[0].Message)
+	call(t, http.StatusOK, http.MethodPost, "/communities/"+c.ID+"/requests/"+applicant.User.ID+"/approve", founder.Token, nil)
+	call(t, http.StatusNotFound, http.MethodPost, "/communities/"+c.ID+"/requests/"+applicant.User.ID+"/reject", founder.Token, nil)
+	assert.Equal(t, 3, get[community](t, "/communities/"+c.Slug, "").MemberCount)
+
+	// Permintaan sampai ke thread khusus leader lewat antrean.
+	var threads []groupThread
+	require.Eventually(t, func() bool {
+		threads = get[[]groupThread](t, "/inbox/communities/"+c.ID+"/threads", founder.Token)
+		return len(threads) == 3
+	}, 15*time.Second, 300*time.Millisecond)
+	member := get[[]groupThread](t, "/inbox/communities/"+c.ID+"/threads", applicant.Token)
+	require.Len(t, member, 2)
+	for _, th := range member {
+		status := http.StatusCreated
+		if th.Type == "ANNOUNCEMENT" {
+			status = http.StatusForbidden
+		}
+		assert.Equal(t, status == http.StatusCreated, th.CanPost)
+		call(t, status, http.MethodPost, "/inbox/threads/"+th.ID+"/messages", applicant.Token, map[string]any{"body": "Halo semua"})
+	}
+	for _, th := range threads {
+		if th.Type == "JOIN_REQUEST" {
+			call(t, http.StatusNotFound, http.MethodGet, "/inbox/threads/"+th.ID+"/messages", applicant.Token, nil)
+		}
+	}
+	call(t, http.StatusNotFound, http.MethodGet, "/inbox/threads/"+member[0].ID+"/messages", register(t, "RENTER").Token, nil)
+
+	// Leader baru boleh memutuskan; webhook hanya menerima alamat resmi dan tidak pernah dikirim balik utuh.
+	call(t, http.StatusForbidden, http.MethodPost, "/communities/"+c.ID+"/leaders", friend.Token, map[string]any{"user_id": applicant.User.ID})
+	call(t, http.StatusOK, http.MethodPost, "/communities/"+c.ID+"/leaders", founder.Token, map[string]any{"user_id": friend.User.ID})
+	call(t, http.StatusOK, http.MethodGet, "/communities/"+c.ID+"/requests", friend.Token, nil)
+	call(t, http.StatusUnprocessableEntity, http.MethodPut, "/communities/"+c.ID+"/integrations", friend.Token,
+		map[string]any{"webhook_platform": "DISCORD", "external_webhook_url": "https://127.0.0.1/api/webhooks/1/x"})
+	saved := get[struct {
+		URL string `json:"external_webhook_url"`
+	}](t, "/communities/"+c.ID+"/integrations", friend.Token)
+	assert.Empty(t, saved.URL)
+	body := call(t, http.StatusOK, http.MethodPut, "/communities/"+c.ID+"/integrations", friend.Token,
+		map[string]any{"webhook_platform": "SLACK", "external_webhook_url": "https://hooks.slack.com/services/T000/B000/rahasiaSekali", "channel_url": "https://join.slack.com/t/contoh"})
+	assert.NotContains(t, string(body.Data), "rahasiaSekali")
+	public := call(t, http.StatusOK, http.MethodGet, "/communities/"+c.Slug, "", nil)
+	assert.NotContains(t, string(public.Data), "hooks.slack.com")
 }

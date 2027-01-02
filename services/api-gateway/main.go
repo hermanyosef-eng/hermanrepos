@@ -127,7 +127,7 @@ func main() {
 		// /admin/users, /admin/invitations, /admin/tickets, /admin/kyc, /admin/logs, dan /admin/notifications lebih spesifik dari /admin/*, jadi diutamakan router.
 		mount(r, auth, "/auth", "/users", "/profile", "/owner/profile", "/admin/users", "/admin/invitations",
 			"/kyc", "/admin/kyc", "/admin/verifications", "/admin/logs", "/talents", "/talent", "/talent-certificates", "/jobs", "/admin/talents", "/communities", "/my-communities", "/admin/communities", "/banks", "/bank-accounts", "/pin", "/config", "/history/account", "/wallet", "/admin/withdrawals")
-		mount(r, inbox, "/notifications", "/conversations", "/tickets", "/admin/tickets")
+		mount(r, inbox, "/notifications", "/conversations", "/tickets", "/admin/tickets", "/inbox")
 		// Lebih spesifik dari /spaces/*, jadi diutamakan router. Jadwal booking ada di booking-service.
 		r.Handle("/spaces/{id}/availability", booking)
 		r.Get("/rooms/{id}/calendar.ics", booking.ServeHTTP)
@@ -188,6 +188,9 @@ func limited(r chi.Router, auth, space, booking, inbox http.Handler) {
 	photos.Post("/talent/certificates", auth.ServeHTTP)
 	photos.Post("/communities/{id}/cover", auth.ServeHTTP)
 	photos.Post("/communities/{id}/invite-member", auth.ServeHTTP)
+	// Permintaan bergabung memberi tahu leader lewat notifikasi dan webhook, jadi dibatasi.
+	r.With(limiter(authPerMinute)).Post("/communities/{id}/join", auth.ServeHTTP)
+	r.With(limiter(mediaPerMinute)).Post("/inbox/threads/{id}/messages", inbox.ServeHTTP)
 	photos.Post("/owner/events", booking.ServeHTTP)
 	r.With(limiter(mediaPerMinute)).Post("/provider/media", space.ServeHTTP)
 	// Keduanya menjawab apakah sebuah kode voucher berlaku, jadi dibatasi supaya kodenya tidak bisa ditebak satu per satu.

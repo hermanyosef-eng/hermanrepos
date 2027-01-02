@@ -82,6 +82,7 @@ var (
 
 // Inbox berisi notifikasi di aplikasi, chat customer dengan pemilik space, dan tiket bantuan.
 type Inbox struct {
+	communities *Communities
 	store  InboxStore
 	users  UserReader
 	bus    Publisher
@@ -110,7 +111,7 @@ func (s *Inbox) publish(eventType string, data any) {
 
 // InboxEvents adalah event yang menghasilkan notifikasi di aplikasi.
 var InboxEvents = []string{events.BookingCreated, events.CancellationRequiresAdmin, events.MessageReceived, events.TicketCreated, events.TicketReplied, events.RefundCredited,
-	events.KYCSubmitted, events.KYCReviewed, events.SpaceTakenDown, events.BookingReminder, events.NotificationInApp}
+	events.KYCSubmitted, events.KYCReviewed, events.SpaceTakenDown, events.BookingReminder, events.NotificationInApp, events.CommunityJoinRequested}
 
 func conversationLink(id string) string { return "/messages?c=" + id }
 func ticketLink(id string) string       { return "/help/tickets?t=" + id }
@@ -118,6 +119,12 @@ func adminTicketLink(id string) string  { return "/admin/tickets?t=" + id }
 
 // HandleEvent menyimpan notifikasi untuk satu event. Aman diulang karena baris ganda ditolak lewat event ID.
 func (s *Inbox) HandleEvent(ctx context.Context, e events.Event) error {
+	if e.Type == events.CommunityJoinRequested {
+		if s.communities == nil {
+			return nil
+		}
+		return s.communities.HandleJoinRequest(ctx, e, s.store.SaveNotifications)
+	}
 	list, err := s.notificationsFor(ctx, e)
 	if err != nil {
 		return err
@@ -422,3 +429,6 @@ func money(n int64, currency string) string {
 	}
 	return models.Symbols[cmp.Or(currency, "IDR")] + s
 }
+
+// UseCommunities menyambungkan permintaan bergabung komunitas ke antrean event.
+func (s *Inbox) UseCommunities(c *Communities) { s.communities = c }

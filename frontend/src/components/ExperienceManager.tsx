@@ -7,7 +7,7 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api, type ApiError } from "@/lib/api";
-import type { MyCommunity } from "@/lib/community";
+import { leads, type MyCommunity } from "@/lib/community";
 import { dayLabel } from "@/lib/eventDates";
 import { EXPERIENCE_CATEGORIES, type Experience, type ItineraryStep } from "@/lib/experience";
 import { useFormat } from "@/lib/format";
@@ -276,7 +276,7 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
       .then((data) => setSpaces(Array.isArray(data) ? data : []))
       .catch(() => undefined);
     api<MyCommunity[]>("/my-communities")
-      .then((data) => setCommunities((Array.isArray(data) ? data : []).filter((c) => c.status === "APPROVED")))
+      .then((data) => setCommunities((Array.isArray(data) ? data : []).filter((c) => c.status === "APPROVED" && leads(c.role))))
       .catch(() => undefined);
   }, [admin]);
 
@@ -362,7 +362,7 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
       {communities.length > 0 && (
         <label className="field">
           {t("community")}
-          <select name="community" defaultValue={e?.community_id ?? ""} className="glass-input">
+          <select name="community" key={communities.length} defaultValue={e?.community_id ?? new URLSearchParams(window.location.search).get("community") ?? ""} className="glass-input">
             <option value="">{t("none")}</option>
             {communities.map((c) => (
               <option key={c.id} value={c.id}>

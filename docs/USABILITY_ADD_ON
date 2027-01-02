@@ -1,0 +1,53 @@
+# LockinSpace Usability Audit Skill (`USABILITY_AUDIT_SKILLS.md`)
+
+Use this checklist when auditing the LockinSpace web app (Next.js/Tailwind frontend + Golang/PostgreSQL backend). Focus on finding broken UX flows, inconsistent layouts, missing edge states, and architectural/security gaps.
+
+## 1. Visual Hierarchy & Landing Page ("Live Metro")
+- [ ] **Container Alignment:** Verify all landing sections (`Most booked`, `Most viewed`, `Top rated`, `Ecosystem`, `Experiences`) share the exact same container width (`max-w-7xl mx-auto px-6`) with zero dead whitespace on the right side.
+- [ ] **Live Metro Tiles:** Check that tiles lock together tightly without gaps, even when a section has fewer items (e.g., 2 items in `Top rated`).
+- [ ] **Motion & Controls:** Confirm auto-slide/crossfade is staggered, pauses on hover/touch, respects `prefers-reduced-motion`, and still provides manual navigation arrows or `"View all →"`.
+- [ ] **Clean Visuals:** No dark muddy overlays or neon pill clutter covering photos. Text inside tiles remains readable (bottom scrim only) and rating badges stay clean.
+- [ ] **Routing:** Clicking any venue tile routes cleanly to its detail page or `/explore`.
+
+## 2. Spaces vs. Events vs. Experiences (Mental Model Test)
+- [ ] **Clear Distinction:** Can a first-time user tell the difference within 5 seconds?
+  - **Space** = Hourly physical room rental (`/explore`)
+  - **Event** = One-time ticketed happening on a fixed date (`/events`)
+  - **Experience** = Multi-stop guided route (`A → B → C`) with recurring schedules (`/experiences`)
+- [ ] **Experience Detail Page (`/experiences/[slug]`):**
+  - Displays visual timeline itinerary (`A → B → C`), stay duration, transport mode, activity level, meeting point, and included/excluded items.
+  - Booking card supports switching between `Open Session` (per person) and `Private Group` (per group) with live calendar slots.
+- [ ] **4-Step Creation Wizard (`/host/experiences/create`):**
+  - Validates minimum **2 stops** (`START` and `END`/`STOP`) before allowing submission.
+  - Allows saving as `DRAFT` between steps without losing route stops.
+  - `linked_space_id` is **optional** (must work smoothly for independent tour guides using public meeting points).
+
+## 3. Partner Capabilities & Roles (Business Logic Audit)
+- [ ] **No Space-Owner Lock-in:** Confirm an independent Tour Guide, EO, or Community Leader can host an Event or Experience **without** owning a physical space (`can_list_spaces == false`).
+- [ ] **Sidebar Visibility:** Partner dashboard menus adapt strictly to enabled capabilities (`Spaces`, `Events`, `Experiences`).
+- [ ] **KYC Gate:** Unverified partners can save drafts, but publishing requires `is_kyc_verified == true`.
+
+## 4. Community Hub & Governance (`/community`)
+- [ ] **Creation Rule:** Submitting a new community for admin approval is blocked if `member_count < 2` (clear error feedback shown in UI and enforced in backend).
+- [ ] **Join with Message:** Clicking `"Request to Join"` opens a message modal, saves `status = PENDING`, and changes the button to `"Request Pending"`.
+- [ ] **Leader Management (`/community/[slug]/manage`):**
+  - Only `FOUNDER` / `LEADER` of that community can see and access the panel.
+  - Approve/Reject actions immediately update the member list and show/hide the applicant's `join_message`.
+  - Promoting a member to `LEADER` works and unlocks community Event/Experience creation.
+- [ ] **Inbox & External Webhooks:** Non-approved members cannot access `inbox-service` threads. Discord/Slack webhook URL validation prevents invalid URLs and fails gracefully without blocking the join request.
+
+## 5. Security & Data Privacy (KTP Verification)
+- [ ] **No Public URLs:** KTP files must **never** be exposed via static folders, S3 public URLs, or unauthenticated endpoints.
+- [ ] **Encryption at Rest:** Verify uploads pass through `auth-service/internal/security/crypto.go` (AES-256-GCM) before storage, using env keys (`KTP_ENCRYPTION_KEY`, `NIK_HASH_PEPPER`).
+- [ ] **Audit Logging & Watermark:** Every admin KTP view writes to `ktp_access_logs`, streams with `Cache-Control: no-store`, and displays a non-selectable watermark with admin email + date.
+
+## 6. Forms, Edge States & Responsiveness
+- [ ] **Empty States:** What happens when a search returns 0 results, a host has no slots open, or a community has 0 pending requests? Ensure helpful empty states and clear CTAs exist.
+- [ ] **Mobile Usability (375px width):** No horizontal overflow, clipped cards, overlapping sticky booking bars, or untappable buttons (`min-h-[44px]`).
+- [ ] **Transparency in Pricing:** Checkout clearly separates `Base Price`, `Add-ons`, `Platform Fee`, and `Tax` (only shown when enabled).
+
+## Audit Output Format
+When running this audit, report findings in a prioritized table:
+| Severity | Area / Route | Problem Found | User Impact | Recommended Fix |
+|---|---|---|---|---|
+| `CRITICAL` / `HIGH` / `MEDIUM` / `LOW` | e.g., `/experiences/create` | Specific issue | Why it breaks UX/security | Concrete code or UX fix |

@@ -53,12 +53,15 @@ func run() error {
 	inbox := services.NewInbox(repository.NewInbox(pool, auth), auth, bus,
 		services.NewSpaceClient(cfg.SpaceServiceURL, token), services.NewBookingClient(cfg.BookingServiceURL, token))
 	inbox.UseTalentGate(services.TalentGate{Auth: auth})
+	communities := services.NewCommunities(repository.NewInbox(pool, auth), auth, services.NewWebhooks(), cfg.PublicAppURL)
+	inbox.UseCommunities(communities)
 	go bus.Consume(ctx, "inbox-service.events", services.InboxEvents, inbox.HandleEvent)
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(middleware.Route, middleware.LimitBody())
 	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
+	handlers.CommunityRoutes(r, communities, cfg.JWTSecret)
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)
 	return serve(ctx, cfg.Port, r)
 }
