@@ -48,6 +48,8 @@ export interface Experience extends Omit<ExperienceCardData, "next_date" | "next
   description: string;
   meeting_point_text: string;
   meeting_space_id: string;
+  latitude?: number | null;
+  longitude?: number | null;
   community_id: string;
   included_items: string[];
   excluded_items: string[];

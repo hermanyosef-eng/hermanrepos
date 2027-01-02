@@ -60,7 +60,7 @@
     "blogNew": "Nouvel article",
     "blogEdit": "Modifier l’article",
     "completeProfile": "Complète ton profil",
-    "ownerOnboarding": "Devenir propriétaire",
+    "ownerOnboarding": "Devenir hôte",
     "ownerVerification": "Vérification et compte bancaire",
     "adminKyc": "Vérifications d’identité",
     "forcePassword": "Change ton mot de passe",
@@ -142,7 +142,7 @@
     "accountMenu": "Menu du compte de {name}",
     "accountMenuPending": "Menu du compte de {name}, {count, plural, one {# remboursement} other {# remboursements}} en attente de décision",
     "adminPortal": "Panneau d’administration",
-    "ownerDashboard": "Tableau de bord",
+    "ownerDashboard": "Espace partenaire",
     "myBookings": "Mes réservations",
     "signOut": "Se déconnecter",
     "messages": "Messages",
@@ -151,12 +151,12 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "viewSite": "Voir le site",
-    "becomeOwner": "Devenir propriétaire",
+    "becomeOwner": "Devenir partenaire",
     "signingOut": "Déconnexion…",
     "switchMode": "Changer de mode",
     "customerView": "Mode client",
     "groupCustomer": "Client",
-    "groupOwner": "Propriétaire",
+    "groupOwner": "Partenaire",
     "groupAdmin": "Admin",
     "groupAccount": "Compte"
   },
@@ -274,8 +274,8 @@
     "meta": "Accès refusé",
     "guestTitle": "Connecte-toi pour ouvrir cette page",
     "guestBody": "Cette page est liée à un compte. Une fois connecté, tu reviens directement ici.",
-    "ownerTitle": "Cette page est réservée aux propriétaires",
-    "ownerBody": "Active le mode propriétaire pour ajouter et gérer tes espaces. Tu peux toujours réserver en tant que client.",
+    "ownerTitle": "Cette page est réservée aux partenaires",
+    "ownerBody": "Activez l’outil d’accueil correspondant. Vous pouvez toujours réserver comme client.",
     "login": "Se connecter",
     "home": "Retour à l’accueil"
   },
@@ -461,7 +461,7 @@
     "ownerInvite": "Tu as un studio ou une salle libre ?",
     "ownerInviteText": "Passe ton compte en mode propriétaire pour commencer à la louer.",
     "ownerUpgrade": "Passer en propriétaire",
-    "ownerActivate": "Activer le mode propriétaire",
+    "ownerActivate": "Activer l’accueil",
     "legalName": "Nom légal (comme sur ta pièce d’identité)",
     "legalHint": "Sert uniquement à la vérification d’identité, aux factures, aux taxes et aux virements.",
     "legalLocked": "Verrouillé car ton identité est vérifiée. Contacte un admin pour le modifier.",
@@ -773,7 +773,8 @@
     "tab-reviews": "Avis",
     "tab-addons": "Suppléments",
     "tab-events": "Événements",
-    "tab-experiences": "Expériences"
+    "tab-experiences": "Expériences",
+    "moreHosting": "Activer d’autres outils d’accueil"
   },
   "admin": {
     "login": "Connexion admin",
@@ -1156,7 +1157,8 @@
     "OWN_EXPERIENCE": "Impossible de réserver votre propre expérience.",
     "KYC_DUPLICATE": "Ce numéro est déjà utilisé par un autre compte",
     "KYC_FILE_DELETED": "La photo a été supprimée après approbation",
-    "SESSION_REQUIRED": "Choisissez d'abord une séance"
+    "SESSION_REQUIRED": "Choisissez d'abord une séance",
+    "HOST_KYC": "L’identité de l’hôte n’est pas encore vérifiée. Approuvez d’abord la vérification."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1378,12 +1380,14 @@
     "xpCommunity": "Choisissez une communauté approuvée dont vous êtes membre",
     "xpCover": "Ajoutez une photo de couverture avant de soumettre",
     "xpReason": "Motif de 3 à 500 caractères",
-    "sessionData": "Les informations de séance ne sont pas valides"
+    "sessionData": "Les informations de séance ne sont pas valides",
+    "partnerGoal": "Choisissez au moins un type d’accueil",
+    "pointInvalid": "Coordonnées du rendez-vous non valides"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
     "countryLocked": "Identique au pays de ton compte.",
-    "intro": "Quatre étapes avant de louer ton espace. Tu peux partir et revenir : les étapes terminées restent enregistrées.",
+    "intro": "Quatre étapes avant de pouvoir accueillir. Les étapes terminées sont enregistrées.",
     "introOwner": "Termine ces étapes pour recevoir les versements de tes réservations.",
     "loading": "Chargement de ta progression…",
     "steps": "Étapes",
@@ -1473,9 +1477,13 @@
     "accountHintAU": "BSB et numéro de compte réunis, {min} à {max} chiffres",
     "accountHintJP": "Code d’agence à 3 chiffres et numéro de compte à 7 chiffres",
     "unlink": "Dissocier {account}",
-    "activated": "Ton compte propriétaire est prêt.",
+    "activated": "Votre compte partenaire est prêt.",
     "accountHintMY": "Numéro de compte, {min} à {max} chiffres",
-    "accountHintSG": "Numéro de compte, {min} à {max} chiffres"
+    "accountHintSG": "Numéro de compte, {min} à {max} chiffres",
+    "goals": "Ce qui sera activé",
+    "goal-spaces": "Louer des espaces",
+    "goal-events": "Organiser des événements",
+    "goal-experiences": "Proposer des expériences"
   },
   "kyc": {
     "filter": "Filtrer par statut",
@@ -2363,7 +2371,8 @@
     "all": "All events",
     "viewSpace": "View space",
     "register": "Register or get tickets",
-    "days": "Dure {count} jours"
+    "days": "Dure {count} jours",
+    "openMap": "Ouvrir dans Maps"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2841,7 +2850,10 @@
     "sessionEnd": "Fin",
     "capacity": "Limite de participants",
     "addSession": "Ajouter une séance",
-    "removeSession": "Supprimer la séance {n}"
+    "removeSession": "Supprimer la séance {n}",
+    "point": "Coordonnées du rendez-vous (facultatif)",
+    "community": "Au nom d’une communauté (facultatif)",
+    "noCommunity": "Aucune"
   },
   "admissions": {
     "title": "Billets",
@@ -2894,7 +2906,7 @@
       "title": "Organiser un événement",
       "body": "Lancez ateliers ou rencontres, vendez des billets et validez par QR code.",
       "cta": "Proposer un événement",
-      "step1": "Obtenez l’accès propriétaire.",
+      "step1": "Activez l’organisation d’événements, sans avoir d’espace.",
       "step2": "Envoyez l’événement avec les justificatifs et attendez la validation.",
       "step3": "Vendez et scannez ; versement 3 jours après l’événement."
     },
@@ -2905,6 +2917,16 @@
       "step1": "Créez un compte et remplissez votre profil.",
       "step2": "Ajoutez tarifs et photos, puis soumettez à validation.",
       "step3": "Une fois publié, recevez des demandes."
+    },
+    "pick": "Choisissez-en un ou plusieurs. Vous pourrez en ajouter plus tard avec le même compte.",
+    "continue": "Continuer",
+    "active": "Activé",
+    "experience": {
+      "title": "Proposer une expérience ou visite",
+      "body": "Animez des visites à pied, des cours ou des activités locales, avec un rendez-vous dans un lieu public.",
+      "step1": "Activez l’accueil d’expériences, sans avoir d’espace.",
+      "step2": "Rédigez l’itinéraire et le point de rendez-vous, puis soumettez-le.",
+      "step3": "Ouvrez des dates ; les gains arrivent 3 jours après chaque séance."
     }
   },
   "community": {
@@ -3042,7 +3064,8 @@
     "booking-CANCELLED": "Annulé",
     "booking-COMPLETED": "Terminé",
     "refunded": "Annulé, remboursé sur le solde",
-    "payNow": "Payer"
+    "payNow": "Payer",
+    "openMap": "Ouvrir dans Maps"
   },
   "experienceAdmin": {
     "introHost": "Créez une activité, soumettez-la, puis ouvrez des dates.",
@@ -3096,6 +3119,7 @@
     "excludedField": "Non inclus (un par ligne)",
     "cover": "Photo de couverture",
     "galleryField": "Galerie (8 max)",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "point": "Coordonnées du rendez-vous (facultatif)"
   }
 }

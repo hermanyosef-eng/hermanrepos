@@ -60,7 +60,7 @@
     "blogNew": "新しい記事",
     "blogEdit": "記事を編集",
     "completeProfile": "プロフィールを完成させる",
-    "ownerOnboarding": "スペースオーナーにアップグレード",
+    "ownerOnboarding": "ホストになる",
     "ownerVerification": "本人確認と口座",
     "adminKyc": "本人確認",
     "forcePassword": "パスワードの変更",
@@ -142,7 +142,7 @@
     "accountMenu": "{name}さんのアカウントメニュー",
     "accountMenuPending": "{name}さんのアカウントメニュー、判断待ちの返金{count}件",
     "adminPortal": "管理パネル",
-    "ownerDashboard": "オーナーダッシュボード",
+    "ownerDashboard": "パートナー管理画面",
     "myBookings": "予約一覧",
     "signOut": "ログアウト",
     "messages": "メッセージ",
@@ -151,12 +151,12 @@
     "openMenu": "メニューを開く",
     "closeMenu": "メニューを閉じる",
     "viewSite": "サイトを見る",
-    "becomeOwner": "スペースオーナーにアップグレード",
+    "becomeOwner": "パートナーになる",
     "signingOut": "ログアウト中…",
     "switchMode": "モード切り替え",
     "customerView": "利用者モード",
     "groupCustomer": "利用者",
-    "groupOwner": "オーナー",
+    "groupOwner": "パートナー",
     "groupAdmin": "管理者",
     "groupAccount": "アカウント"
   },
@@ -274,8 +274,8 @@
     "meta": "アクセスできません",
     "guestTitle": "ログインするとこのページを開けます",
     "guestBody": "このページはアカウント専用です。ログイン後、ここに戻ります。",
-    "ownerTitle": "このページはスペースオーナー専用です",
-    "ownerBody": "オーナーモードを有効にすると、自分のスペースを登録・管理できます。利用者としての予約も引き続き可能です。",
+    "ownerTitle": "このページはパートナー専用です",
+    "ownerBody": "対応する開催機能を有効にしてください。お客様としての予約も引き続き可能です。",
     "login": "ログイン",
     "home": "ホームに戻る"
   },
@@ -461,7 +461,7 @@
     "ownerInvite": "スタジオや空き部屋をお持ちですか？",
     "ownerInviteText": "アカウントをスペースオーナーにアップグレードして、貸し出しを始めましょう。",
     "ownerUpgrade": "今すぐアップグレード",
-    "ownerActivate": "オーナー機能を有効にする",
+    "ownerActivate": "開催機能を有効にする",
     "legalName": "本名（身分証どおり）",
     "legalHint": "本人確認、請求書、税務、出金にのみ使います。",
     "legalLocked": "本人確認が済んでいるため変更できません。変更するには管理者に連絡してください。",
@@ -773,7 +773,8 @@
     "tab-reviews": "レビュー",
     "tab-addons": "追加アイテム",
     "tab-events": "イベント",
-    "tab-experiences": "体験"
+    "tab-experiences": "体験",
+    "moreHosting": "他の開催機能を有効にする"
   },
   "admin": {
     "login": "管理者ログイン",
@@ -1156,7 +1157,8 @@
     "OWN_EXPERIENCE": "自分の体験は予約できません。",
     "KYC_DUPLICATE": "この番号は別のアカウントで使われています",
     "KYC_FILE_DELETED": "写真は承認後に削除されました",
-    "SESSION_REQUIRED": "先にセッションを選んでください"
+    "SESSION_REQUIRED": "先にセッションを選んでください",
+    "HOST_KYC": "主催者の本人確認が完了していません。先に承認してください。"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1378,12 +1380,14 @@
     "xpCommunity": "参加中の承認済みコミュニティを選んでください",
     "xpCover": "申請前にカバー写真を追加してください",
     "xpReason": "理由は3〜500文字",
-    "sessionData": "セッションの内容が正しくありません"
+    "sessionData": "セッションの内容が正しくありません",
+    "partnerGoal": "開催タイプを1つ以上選んでください",
+    "pointInvalid": "集合場所の座標が正しくありません"
   },
   "onboarding": {
     "phone": "電話番号",
     "countryLocked": "アカウントの国に固定されています。",
-    "intro": "スペースを貸し出すまでの4ステップです。途中で離れても、完了したステップは保存されます。",
+    "intro": "ホストになる前に4つのステップがあります。中断しても完了分は保存されます。",
     "introOwner": "予約の売上を受け取るには、次のステップを完了してください。",
     "loading": "進み具合を読み込んでいます…",
     "steps": "ステップ",
@@ -1473,9 +1477,13 @@
     "accountHintAU": "BSBと口座番号を続けて{min}〜{max}桁",
     "accountHintJP": "支店番号3桁と口座番号7桁",
     "unlink": "{account}の登録を解除",
-    "activated": "スペースオーナーの準備ができました。",
+    "activated": "パートナーアカウントの準備ができました。",
     "accountHintMY": "口座番号（{min}〜{max}桁）",
-    "accountHintSG": "口座番号（{min}〜{max}桁）"
+    "accountHintSG": "口座番号（{min}〜{max}桁）",
+    "goals": "有効になる機能",
+    "goal-spaces": "スペース掲載",
+    "goal-events": "イベント開催",
+    "goal-experiences": "体験の開催"
   },
   "kyc": {
     "filter": "ステータスで絞り込む",
@@ -2363,7 +2371,8 @@
     "all": "All events",
     "viewSpace": "View space",
     "register": "Register or get tickets",
-    "days": "{count}日間開催"
+    "days": "{count}日間開催",
+    "openMap": "地図で開く"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2841,7 +2850,10 @@
     "sessionEnd": "終了",
     "capacity": "定員",
     "addSession": "セッションを追加",
-    "removeSession": "セッション{n}を削除"
+    "removeSession": "セッション{n}を削除",
+    "point": "集合場所の座標（任意）",
+    "community": "コミュニティ名義（任意）",
+    "noCommunity": "なし"
   },
   "admissions": {
     "title": "チケット",
@@ -2894,7 +2906,7 @@
       "title": "イベントを開催",
       "body": "ワークショップや交流会を開き、チケット販売とQR受付。",
       "cta": "イベントを申請",
-      "step1": "スペースオーナー権限を取得。",
+      "step1": "イベント開催を有効にします。スペースは不要です。",
       "step2": "必要書類を添えて申請し、承認を待つ。",
       "step3": "販売してQRを読み取り。終了3日後に入金。"
     },
@@ -2905,6 +2917,16 @@
       "step1": "アカウントを作り、プロフィールを入力。",
       "step2": "料金プランと作品写真を追加して審査に提出。",
       "step3": "公開後、お客様から依頼が届く。"
+    },
+    "pick": "1つ以上選んでください。後から同じアカウントで追加できます。",
+    "continue": "続ける",
+    "active": "有効",
+    "experience": {
+      "title": "体験・ツアーを開催",
+      "body": "街歩きツアーや教室、地域の体験を案内できます。集合場所は公共の場でも構いません。",
+      "step1": "体験の開催を有効にします。スペースは不要です。",
+      "step2": "行程と集合場所を入力して審査に出します。",
+      "step3": "日程を公開します。収益は開催の3日後に入ります。"
     }
   },
   "community": {
@@ -3042,7 +3064,8 @@
     "booking-CANCELLED": "キャンセル済み",
     "booking-COMPLETED": "終了",
     "refunded": "中止、残高へ返金",
-    "payNow": "支払う"
+    "payNow": "支払う",
+    "openMap": "地図で開く"
   },
   "experienceAdmin": {
     "introHost": "ガイドする体験を作成し、承認後に日程を公開します。",
@@ -3096,6 +3119,7 @@
     "excludedField": "含まれないもの（1行に1つ）",
     "cover": "カバー写真",
     "galleryField": "ギャラリー（最大8）",
-    "save": "保存"
+    "save": "保存",
+    "point": "集合場所の座標（任意）"
   }
 }

@@ -15,15 +15,31 @@ import (
 
 func (h *Handler) becomeSpaceowner(c *gin.Context) {
 	var in models.SpaceownerInput
-	if err := c.ShouldBindJSON(&in); err != nil {
-		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "Format JSON tidak valid")
+	if !bindInbox(c, &in) {
 		return
 	}
 	s, err := h.auth.BecomeSpaceowner(c, middleware.UserID(c), in)
+	h.partnerReply(c, "Mode space owner aktif", s, err)
+}
+
+// enableCapabilities mengaktifkan satu atau beberapa jenis hosting.
+func (h *Handler) enableCapabilities(c *gin.Context) {
+	var in struct {
+		models.SpaceownerInput
+		Capabilities []string `json:"capabilities" binding:"max=10"`
+	}
+	if !bindInbox(c, &in) {
+		return
+	}
+	s, err := h.auth.BecomePartner(c, middleware.UserID(c), in.Capabilities, in.SpaceownerInput)
+	h.partnerReply(c, "Fitur hosting aktif", s, err)
+}
+
+func (h *Handler) partnerReply(c *gin.Context, ok string, s services.Session, err error) {
 	var invalid services.InvalidError
 	switch {
 	case err == nil:
-		h.session(c, http.StatusOK, "Mode space owner aktif", s)
+		h.session(c, http.StatusOK, ok, s)
 	case errors.As(err, &invalid):
 		response.Fail(c, http.StatusUnprocessableEntity, "VALIDATION", "Data space owner belum lengkap", invalid...)
 	case errors.Is(err, services.ErrInactive):

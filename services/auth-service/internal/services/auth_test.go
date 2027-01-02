@@ -70,8 +70,8 @@ func (m *storeMock) SetActive(_ context.Context, id string, active bool, sync fu
 	return a.Get(0).(models.User), sync()
 }
 
-func (m *storeMock) BecomeSpaceowner(_ context.Context, id string, in models.SpaceownerInput) (models.User, error) {
-	a := m.Called(id, in)
+func (m *storeMock) AddCapabilities(_ context.Context, id string, _ []string, in models.SpaceownerInput) (models.User, error) {
+	a := m.MethodCalled("BecomeSpaceowner", id, in)
 	return a.Get(0).(models.User), a.Error(1)
 }
 

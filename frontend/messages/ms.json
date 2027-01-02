@@ -61,7 +61,7 @@
     "blogNew": "Artikel baharu",
     "blogEdit": "Edit artikel",
     "completeProfile": "Lengkapkan profil anda",
-    "ownerOnboarding": "Naik taraf kepada Pemilik Ruang",
+    "ownerOnboarding": "Jadi hos",
     "ownerVerification": "Semakan identiti & akaun bank",
     "adminKyc": "Semakan identiti",
     "forcePassword": "Tukar kata laluan anda",
@@ -146,7 +146,7 @@
     "accountMenu": "Menu akaun {name}",
     "accountMenuPending": "Menu akaun {name}, {count, plural, one {# bayaran balik} other {# bayaran balik}} menunggu keputusan",
     "adminPortal": "Panel Admin",
-    "ownerDashboard": "Papan Pemuka Pemilik Ruang",
+    "ownerDashboard": "Papan Pemuka Rakan Kongsi",
     "myBookings": "Tempahan saya",
     "signOut": "Log keluar",
     "messages": "Mesej",
@@ -157,12 +157,12 @@
     "openMenu": "Buka menu",
     "closeMenu": "Tutup menu",
     "viewSite": "Lihat laman web",
-    "becomeOwner": "Naik taraf kepada Pemilik Ruang",
+    "becomeOwner": "Jadi rakan kongsi",
     "signingOut": "Sedang log keluar…",
     "switchMode": "Tukar mod",
     "customerView": "Paparan Pelanggan",
     "groupCustomer": "Pelanggan",
-    "groupOwner": "Pemilik Ruang",
+    "groupOwner": "Rakan kongsi",
     "groupAdmin": "Admin",
     "groupAccount": "Akaun"
   },
@@ -284,8 +284,8 @@
     "meta": "Akses ditolak",
     "guestTitle": "Log masuk untuk membuka halaman ini",
     "guestBody": "Halaman ini milik sesebuah akaun. Selepas log masuk, anda akan terus kembali ke sini.",
-    "ownerTitle": "Halaman ini untuk pemilik ruang",
-    "ownerBody": "Hidupkan mod pemilik ruang untuk menyenaraikan dan mengurus ruang anda sendiri. Anda masih boleh menempah sebagai pelanggan.",
+    "ownerTitle": "Halaman ini khas untuk rakan kongsi",
+    "ownerBody": "Aktifkan jenis pengehosan yang berkenaan. Anda masih boleh menempah sebagai pelanggan.",
     "login": "Log masuk",
     "home": "Kembali ke halaman utama"
   },
@@ -490,7 +490,7 @@
     "ownerInvite": "Ada studio atau bilik kosong?",
     "ownerInviteText": "Naik taraf akaun anda kepada Pemilik Ruang untuk mula menyewakannya.",
     "ownerUpgrade": "Naik taraf sekarang",
-    "ownerActivate": "Aktifkan pemilik ruang",
+    "ownerActivate": "Aktifkan pengehosan",
     "legalName": "Nama sah (seperti dalam kad pengenalan)",
     "legalHint": "Hanya digunakan untuk semakan identiti, invois, cukai dan bayaran keluar.",
     "legalLocked": "Dikunci kerana identiti anda telah disahkan. Hubungi admin untuk mengubahnya.",
@@ -818,7 +818,8 @@
     "tab-reviews": "Ulasan",
     "tab-addons": "Tambahan",
     "tab-events": "Acara",
-    "tab-experiences": "Pengalaman"
+    "tab-experiences": "Pengalaman",
+    "moreHosting": "Aktifkan alat pengehosan lain"
   },
   "admin": {
     "login": "Log masuk admin",
@@ -1238,7 +1239,8 @@
     "OWN_EXPERIENCE": "Anda tidak boleh menempah pengalaman sendiri.",
     "KYC_DUPLICATE": "Nombor pengenalan ini sudah digunakan oleh akaun lain",
     "KYC_FILE_DELETED": "Foto sudah dipadam selepas diluluskan",
-    "SESSION_REQUIRED": "Pilih sesi dahulu"
+    "SESSION_REQUIRED": "Pilih sesi dahulu",
+    "HOST_KYC": "Identiti hos belum disahkan. Luluskan pengesahan dahulu."
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1462,12 +1464,14 @@
     "xpCommunity": "Pilih komuniti diluluskan yang anda sertai",
     "xpCover": "Muat naik foto muka depan dahulu",
     "xpReason": "Sebab 3 hingga 500 aksara",
-    "sessionData": "Maklumat sesi tidak sah"
+    "sessionData": "Maklumat sesi tidak sah",
+    "partnerGoal": "Pilih sekurang-kurangnya satu jenis pengehosan",
+    "pointInvalid": "Koordinat titik kumpul tidak sah"
   },
   "onboarding": {
     "phone": "Nombor telefon",
     "countryLocked": "Mengikut negara akaun anda.",
-    "intro": "Empat langkah sebelum anda boleh menyewakan ruang anda. Anda boleh keluar dan kembali semula; langkah yang selesai kekal disimpan.",
+    "intro": "Empat langkah sebelum anda boleh menjadi hos. Boleh berhenti dahulu; langkah yang siap disimpan.",
     "introOwner": "Selesaikan langkah ini untuk menerima bayaran keluar daripada tempahan anda.",
     "loading": "Memuatkan kemajuan anda…",
     "steps": "Langkah",
@@ -1561,9 +1565,13 @@
     "unlinkConfirm": "Putuskan sambungan",
     "unlinkNote": "Bayaran keluar baharu tidak lagi boleh dihantar ke sini. Anda boleh menyambungkannya semula nanti.",
     "unlinkLast": "Ini satu-satunya akaun anda. Anda tidak boleh mengeluarkan baki sehingga anda menyambungkan akaun lain.",
-    "activated": "Akaun pemilik ruang anda sudah sedia.",
+    "activated": "Akaun rakan kongsi anda sedia.",
     "accountHintMY": "Nombor akaun, {min} hingga {max} digit",
-    "accountHintSG": "Nombor akaun, {min} hingga {max} digit"
+    "accountHintSG": "Nombor akaun, {min} hingga {max} digit",
+    "goals": "Yang akan diaktifkan",
+    "goal-spaces": "Sewakan space",
+    "goal-events": "Anjurkan acara",
+    "goal-experiences": "Anjurkan pengalaman"
   },
   "kyc": {
     "filter": "Tapis mengikut status",
@@ -2518,7 +2526,8 @@
     "all": "All events",
     "viewSpace": "View space",
     "register": "Register or get tickets",
-    "days": "Berlangsung {count} hari"
+    "days": "Berlangsung {count} hari",
+    "openMap": "Buka di peta"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2996,7 +3005,10 @@
     "sessionEnd": "Masa tamat",
     "capacity": "Had peserta",
     "addSession": "Tambah sesi",
-    "removeSession": "Buang sesi {n}"
+    "removeSession": "Buang sesi {n}",
+    "point": "Koordinat titik kumpul (pilihan)",
+    "community": "Bagi pihak komuniti (pilihan)",
+    "noCommunity": "Tiada"
   },
   "admissions": {
     "title": "Tiket",
@@ -3049,7 +3061,7 @@
       "title": "Anjurkan Acara",
       "body": "Anjurkan bengkel atau sesi komuniti, jual tiket dan daftar masuk dengan kod QR.",
       "cta": "Hantar acara",
-      "step1": "Dapatkan akses pemilik ruang.",
+      "step1": "Aktifkan pengehosan acara; tidak perlu ada space.",
       "step2": "Hantar acara bersama dokumen sokongan dan tunggu kelulusan admin.",
       "step3": "Jual tiket dan imbas QR; bayaran 3 hari selepas acara."
     },
@@ -3060,6 +3072,16 @@
       "step1": "Cipta akaun dan isi profil bakat.",
       "step2": "Tambah pakej harga dan foto portfolio, kemudian hantar untuk semakan.",
       "step3": "Selepas diterbitkan, terima permintaan kerja pelanggan."
+    },
+    "pick": "Pilih satu atau lebih. Selebihnya boleh ditambah kemudian dengan akaun yang sama.",
+    "continue": "Teruskan",
+    "active": "Sudah aktif",
+    "experience": {
+      "title": "Anjurkan Pengalaman / Lawatan",
+      "body": "Bawa tetamu dalam lawatan berjalan, kelas atau aktiviti tempatan. Titik kumpul boleh di tempat awam.",
+      "step1": "Aktifkan pengehosan pengalaman; tidak perlu ada space.",
+      "step2": "Susun jadual perjalanan dan titik kumpul, kemudian hantar untuk semakan.",
+      "step3": "Buka tarikh; hasil masuk 3 hari selepas setiap sesi."
     }
   },
   "community": {
@@ -3197,7 +3219,8 @@
     "booking-CANCELLED": "Dibatalkan",
     "booking-COMPLETED": "Selesai",
     "refunded": "Dibatalkan, dipulangkan ke baki",
-    "payNow": "Bayar"
+    "payNow": "Bayar",
+    "openMap": "Buka di peta"
   },
   "experienceAdmin": {
     "introHost": "Cipta aktiviti yang anda pandu, hantar kepada admin, kemudian buka jadual.",
@@ -3251,6 +3274,7 @@
     "excludedField": "Tidak termasuk (satu sebaris)",
     "cover": "Foto muka depan",
     "galleryField": "Galeri (maks. 8)",
-    "save": "Simpan"
+    "save": "Simpan",
+    "point": "Koordinat titik kumpul (pilihan)"
   }
 }

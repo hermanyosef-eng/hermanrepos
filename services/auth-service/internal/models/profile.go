@@ -28,6 +28,7 @@ type UserView struct {
 	AvatarURL           *string `json:"avatar_url"`
 
 	RegisteredCountry *string `json:"registered_country"`
+	PartnerCapabilities []string `json:"partner_capabilities"`
 }
 
 // UserSummary dikirim ke service lain lewat endpoint internal. Name adalah nama asli: hanya untuk admin, pemilik booking,
@@ -69,7 +70,7 @@ type Profile struct {
 
 func (u User) View() UserView {
 	return UserView{u.ID, u.FullName, u.Username, u.Email, u.Location, u.Phone, u.Role, u.IsActive, u.CreatedAt,
-		u.IsSpaceowner, u.DisplayName, u.OwnerDisplayName, u.OwnerContactPhone, u.OwnerContactEmail, u.AvatarURL, u.RegisteredCountry}
+		u.IsSpaceowner, u.DisplayName, u.OwnerDisplayName, u.OwnerContactPhone, u.OwnerContactEmail, u.AvatarURL, u.RegisteredCountry, u.PartnerCapabilities()}
 }
 
 func (u User) Profile() Profile {

@@ -20,10 +20,18 @@ type InvalidError []string
 
 func (e InvalidError) Error() string { return strings.Join(e, "; ") }
 
-// BecomeSpaceowner mengaktifkan mode space owner tanpa mengganti role, lalu mengembalikan sesi dengan claim barunya.
+// BecomeSpaceowner adalah jalur lama. Akun yang memakainya mendapat semua kemampuan mitra, sama seperti sebelum kemampuan dipisah.
+func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (Session, error) {
+	return a.BecomePartner(ctx, id, models.Capabilities, in)
+}
+
+// BecomePartner mengaktifkan kemampuan mitra tanpa mengganti role, lalu mengembalikan sesi dengan claim barunya.
 // Email dan telepon harus sudah terverifikasi, dan KYC sudah diajukan walaupun belum diputuskan admin.
 // Aman diulang: user yang sudah aktif hanya memperbarui datanya, misalnya karena jawaban sebelumnya tidak sampai.
-func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (Session, error) {
+func (a *Auth) BecomePartner(ctx context.Context, id string, caps []string, in models.SpaceownerInput) (Session, error) {
+	if !models.ValidCapabilities(caps) {
+		return Session{}, InvalidError{"Pilih minimal satu jenis hosting"}
+	}
 	u, err := a.users.ByID(ctx, id)
 	if err != nil {
 		return Session{}, err
@@ -49,7 +57,7 @@ func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.Spaceo
 			return Session{}, err
 		}
 	}
-	if !u.IsSpaceowner {
+	if len(u.PartnerCapabilities()) == 0 {
 		switch {
 		case !u.IsVerified:
 			return Session{}, ErrEmailUnverified
@@ -59,7 +67,8 @@ func (a *Auth) BecomeSpaceowner(ctx context.Context, id string, in models.Spaceo
 			return Session{}, ErrKYCMissing
 		}
 	}
-	if u, err = a.users.BecomeSpaceowner(ctx, id, in); err != nil {
+	// Kemampuan yang sudah dipunyai ikut ditulis, supaya akun lama tanpa baris tidak kehilangan apa pun.
+	if u, err = a.users.AddCapabilities(ctx, id, append(u.PartnerCapabilities(), caps...), in); err != nil {
 		return Session{}, err
 	}
 	return a.session(ctx, u)
@@ -71,7 +80,7 @@ func (a *Auth) UpdateBrand(ctx context.Context, id string, in models.BrandInput)
 	if err != nil {
 		return u, err
 	}
-	if !u.IsSpaceowner && u.Role != models.RoleSpaceowner && !models.IsAdmin(u.Role) {
+	if len(u.PartnerCapabilities()) == 0 && !models.IsAdmin(u.Role) {
 		return u, ErrNotSpaceowner
 	}
 	if errs := in.Normalize(u); len(errs) > 0 {

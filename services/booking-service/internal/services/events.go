@@ -62,6 +62,17 @@ func (s *Bookings) CreateEvent(ctx context.Context, userID, role string, in mode
 	if e.CommissionPct, err = s.repo.TicketCommission(ctx); err != nil {
 		return none, nil, err
 	}
+	e.Latitude, e.Longitude = in.Latitude, in.Longitude
+	if !models.ValidPoint(in.Latitude, in.Longitude) {
+		return none, []string{"Koordinat titik kumpul tidak valid"}, nil
+	}
+	if id := strings.TrimSpace(in.CommunityID); id != "" {
+		c, err := s.community(ctx, id, userID)
+		if err != nil || !c.Approved || !c.Member {
+			return none, []string{"Pilih komunitas yang sudah disetujui dan kamu ikuti"}, nil
+		}
+		e.CommunityID = id
+	}
 	e.OrganizerID, e.OrganizerRole, e.Slug, e.Currency = userID, role, models.EventSlug(e.Title, randomName()[:8]), "IDR"
 	if roomID != "" {
 		e.SpaceID, e.RoomID, e.SpaceName, e.SpaceSlug, e.Currency = space.ID, roomID, space.Title, space.Slug, space.Currency
@@ -99,6 +110,17 @@ func (s *Bookings) Events(ctx context.Context, organizerID string) ([]models.Eve
 }
 
 func (s *Bookings) ReviewEvent(ctx context.Context, id, adminID, note string) error {
+	if note == "" { // menyetujui; menolak tidak perlu identitas
+		organizerID, role, err := s.repo.EventOrganizer(ctx, id)
+		if err != nil {
+			return err
+		}
+		if role == models.RoleSpaceowner {
+			if err := s.requireVerifiedHost(ctx, organizerID); err != nil {
+				return err
+			}
+		}
+	}
 	e, err := s.repo.ReviewEvent(ctx, id, adminID, note)
 	if err != nil {
 		s.removeDocuments(ctx, e.Documents)

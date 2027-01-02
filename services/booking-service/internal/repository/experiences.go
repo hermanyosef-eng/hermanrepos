@@ -32,7 +32,7 @@ const (
 	experienceColumns = `id::text, slug, title, summary, description, city, category, duration_minutes, meeting_point_text,
 		COALESCE(meeting_space_id::text, ''), meeting_space_name, meeting_space_slug, host_id::text, host_role, COALESCE(community_id::text, ''),
 		included_items, excluded_items, cover_image_url, gallery_urls, open_price_per_person, private_price_per_group, max_group_size,
-		currency, timezone, commission_pct, status, review_note`
+		currency, timezone, commission_pct, status, review_note, latitude, longitude`
 )
 
 // ExperienceList hanya berisi yang tayang.
@@ -105,20 +105,20 @@ func (r *Bookings) SaveExperience(ctx context.Context, e models.Experience) (id 
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		args := []any{e.Title, e.Summary, e.Description, e.City, e.Category, e.DurationMinutes, e.MeetingPointText, e.MeetingSpaceID, e.MeetingSpaceName,
 			e.MeetingSpaceSlug, e.CommunityID, e.IncludedItems, e.ExcludedItems, e.CoverImageURL, e.GalleryURLs, e.OpenPricePerPerson, e.PrivatePricePerGroup,
-			e.MaxGroupSize, e.Currency, e.Timezone}
+			e.MaxGroupSize, e.Currency, e.Timezone, e.Latitude, e.Longitude}
 		const cols = `title, summary, description, city, category, duration_minutes, meeting_point_text, meeting_space_id, meeting_space_name,
 			meeting_space_slug, community_id, included_items, excluded_items, cover_image_url, gallery_urls, open_price_per_person, private_price_per_group,
-			max_group_size, currency, timezone`
-		const vals = `$1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10, NULLIF($11, '')::uuid, $12, $13, $14, $15, $16, $17, $18, $19, $20`
+			max_group_size, currency, timezone, latitude, longitude`
+		const vals = `$1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10, NULLIF($11, '')::uuid, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22`
 		if e.ID == "" {
-			err := tx.QueryRow(ctx, `INSERT INTO experiences (`+cols+`, slug, host_id, host_role, commission_pct) VALUES (`+vals+`, $21, $22, $23, $24) RETURNING id::text`,
+			err := tx.QueryRow(ctx, `INSERT INTO experiences (`+cols+`, slug, host_id, host_role, commission_pct) VALUES (`+vals+`, $23, $24, $25, $26) RETURNING id::text`,
 				append(args, e.Slug, e.HostID, e.HostRole, e.CommissionPct)...).Scan(&id)
 			if err != nil {
 				return err
 			}
 		} else {
 			tag, err := tx.Exec(ctx, `UPDATE experiences SET (`+cols+`) = (`+vals+`), status = 'DRAFT', updated_at = now()
-				WHERE id = $21 AND status IN ('DRAFT', 'PAUSED')`, append(args, e.ID)...)
+				WHERE id = $23 AND status IN ('DRAFT', 'PAUSED')`, append(args, e.ID)...)
 			if err != nil {
 				return err
 			}

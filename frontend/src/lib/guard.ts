@@ -4,16 +4,17 @@ import { forbidden, notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { GATE_PAGES, isGate, type AdminGate } from "./adminGate";
 import { PRIVATE, titled } from "./meta";
-import { canOwnSpaces, isAdmin, isSuperadmin } from "./roles";
+import { canOwnSpaces, capabilities, isAdmin, isPartner, isSuperadmin } from "./roles";
 import type { User } from "./types";
 
 /** Cookie HttpOnly buatan auth-service. Namanya sama dengan di handlers/auth.go dan api-gateway/security.go. */
 export const TOKEN_COOKIE = "lockinspace.token";
 
-// Khusus server. member = sudah login, owner = boleh menyewakan space (admin termasuk), admin = superadmin dan co_admin.
-export type Access = "member" | "owner" | "admin" | "superadmin";
+// Khusus server. member = sudah login, owner = boleh menyewakan space, events dan experiences = boleh hosting jenis itu,
+// partner = salah satu jenis hosting (admin termasuk semuanya), admin = superadmin dan co_admin.
+export type Access = "member" | "owner" | "events" | "experiences" | "partner" | "admin" | "superadmin";
 
-type Viewer = Pick<User, "role" | "is_spaceowner"> & {
+type Viewer = Pick<User, "role" | "is_spaceowner" | "partner_capabilities"> & {
   /** Alasan co_admin belum boleh memakai area admin. */
   gate: AdminGate | null;
 };
@@ -21,6 +22,9 @@ type Viewer = Pick<User, "role" | "is_spaceowner"> & {
 const ALLOWED: Record<Access, (viewer: Viewer) => boolean> = {
   member: () => true,
   owner: canOwnSpaces,
+  events: (viewer) => capabilities(viewer).includes("events"),
+  experiences: (viewer) => capabilities(viewer).includes("experiences"),
+  partner: isPartner,
   admin: (viewer) => isAdmin(viewer.role),
   superadmin: (viewer) => isSuperadmin(viewer.role),
 };
@@ -43,7 +47,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const gate = res.headers.get("X-Admin-Gate");
   // Aman dibaca langsung: isinya baru saja dicocokkan auth-service dengan database.
   const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()) as Partial<Viewer>;
-  return { role: claims.role ?? "customer", is_spaceowner: claims.is_spaceowner ?? false, gate: isGate(gate) ? gate : null };
+  return { role: claims.role ?? "customer", is_spaceowner: claims.is_spaceowner ?? false, partner_capabilities: claims.partner_capabilities, gate: isGate(gate) ? gate : null };
 });
 
 /**

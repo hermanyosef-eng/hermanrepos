@@ -378,6 +378,15 @@ func (r *Repo) SetActive(ctx context.Context, id, adminID string, active bool, r
 	return ownerID, title, translate(err)
 }
 
+// FirstApproval mengembalikan pemilik space yang belum pernah disetujui. Kosong berarti sudah pernah, atau space-nya tidak ada.
+func (r *Repo) FirstApproval(ctx context.Context, id string) (ownerID string, err error) {
+	err = r.pool.QueryRow(ctx, `SELECT provider_id::text FROM spaces WHERE id = $1 AND approved_at IS NULL`, id).Scan(&ownerID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return ownerID, translate(err)
+}
+
 // SetPaused dipakai pemilik space untuk berhenti menerima booking baru sementara waktu. Booking yang sudah ada tetap berjalan.
 func (r *Repo) SetPaused(ctx context.Context, id, providerID string, paused bool) error {
 	return r.exec(ctx, `UPDATE spaces SET paused_at = CASE WHEN $3 THEN COALESCE(paused_at, now()) END WHERE id = $1 AND provider_id = $2`, id, providerID, paused)

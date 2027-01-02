@@ -36,10 +36,11 @@ func (h *Handler) financeRoutes(r *gin.Engine, secret string) {
 	owner.PUT("/vouchers/platform/:id", validID, h.activateVoucher(true))
 	owner.DELETE("/vouchers/platform/:id", validID, h.activateVoucher(false))
 	h.voucherRoutes(owner, models.VoucherByOwner)
-	owner.GET("/reports/finance", h.report(false))
+	partner := r.Group("/api/v1/owner", middleware.Capability(secret, "spaces", "events", "experiences"))
+	partner.GET("/reports/finance", h.report(false))
 	admin.GET("/analytics", h.adminAnalytics)
 	admin.GET("/archive", h.archive)
-	h.payoutRoutes(admin, owner, middleware.PIN(secret))
+	h.payoutRoutes(admin, partner, middleware.PIN(secret))
 }
 
 // superadminOnly dipasang setelah pemeriksaan admin, untuk pengaturan yang berlaku ke seluruh platform.

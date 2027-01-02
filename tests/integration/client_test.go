@@ -200,7 +200,9 @@ func newSpace(t *testing.T, owner account, bufferMinutes int, override ...map[st
 		maps.Copy(body, fields)
 	}
 	s := decode[space](t, call(t, http.StatusCreated, http.MethodPost, "/spaces", owner.Token, body))
-	call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+s.ID, superadmin(t).Token, map[string]bool{"is_active": true})
+	asVerified(t, owner.User.ID, func() {
+		call(t, http.StatusOK, http.MethodPatch, "/admin/spaces/"+s.ID, superadmin(t).Token, map[string]bool{"is_active": true})
+	})
 	return s
 }
 

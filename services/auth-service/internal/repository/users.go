@@ -26,17 +26,19 @@ func NewUsers(pool *pgxpool.Pool) *Users { return &Users{pool} }
 const (
 	latestKYC        = `(SELECT k.status FROM kyc_verifications k WHERE k.user_id = users.id ORDER BY k.submitted_at DESC LIMIT 1)`
 	latestKYCCountry = `(SELECT k.country FROM kyc_verifications k WHERE k.user_id = users.id ORDER BY k.submitted_at DESC LIMIT 1)`
+	capabilities     = `(SELECT array_remove(ARRAY[CASE WHEN p.can_list_spaces THEN 'spaces' END, CASE WHEN p.can_host_events THEN 'events' END,
+		CASE WHEN p.can_host_experiences THEN 'experiences' END], NULL) FROM partner_capabilities p WHERE p.user_id = users.id)`
 )
 
 const columns = `id::text, full_name, username, email, password_hash, role, is_verified, created_at,
 	phone, location, password_changed_at, is_active, is_spaceowner, display_name, owner_display_name, owner_contact_phone, owner_contact_email, avatar_url,
-	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, coalesce(active_session, ''), session_seen_at, registered_country, ` + latestKYC + `, ` + latestKYCCountry
+	phone_verified_at IS NOT NULL, profile_completed, must_change_password, password_expires_at, coalesce(active_session, ''), session_seen_at, registered_country, ` + latestKYC + `, ` + latestKYCCountry + `, ` + capabilities
 
 func scan(row pgx.Row) (models.User, error) {
 	var u models.User
 	err := row.Scan(&u.ID, &u.FullName, &u.Username, &u.Email, &u.PasswordHash, &u.Role, &u.IsVerified, &u.CreatedAt,
 		&u.Phone, &u.Location, &u.PasswordChangedAt, &u.IsActive, &u.IsSpaceowner, &u.DisplayName, &u.OwnerDisplayName, &u.OwnerContactPhone, &u.OwnerContactEmail, &u.AvatarURL,
-		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.ActiveSession, &u.SessionSeenAt, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry)
+		&u.PhoneVerified, &u.ProfileCompleted, &u.MustChangePassword, &u.PasswordExpiresAt, &u.ActiveSession, &u.SessionSeenAt, &u.RegisteredCountry, &u.KYCStatus, &u.KYCCountry, &u.GrantedCapabilities)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
@@ -155,13 +157,26 @@ func (r *Users) UpdateBrand(ctx context.Context, id string, in models.BrandInput
 }
 
 // BecomeSpaceowner mengaktifkan mode space owner. Location dan phone kosong berarti tetap memakai isi profil.
-func (r *Users) BecomeSpaceowner(ctx context.Context, id string, in models.SpaceownerInput) (models.User, error) {
-	return scan(r.pool.QueryRow(ctx,
-		`UPDATE users SET is_spaceowner = true, owner_display_name = $2,
-		   phone_verified_at = CASE WHEN $5 THEN phone_verified_at END,
-		   registered_country = COALESCE(registered_country, `+latestKYCCountry+`),
-		   location = COALESCE(NULLIF($3, ''), location), phone = COALESCE(NULLIF($4, ''), phone)
-		 WHERE id = $1 AND is_active RETURNING `+columns, id, in.OwnerDisplayName, in.Location, in.Phone, in.PhoneUnchanged))
+// AddCapabilities menambah kemampuan mitra dan menyimpan data mitranya. Yang sudah aktif tidak pernah dimatikan di sini.
+// Mode space owner hanya menyala kalau "spaces" diminta.
+func (r *Users) AddCapabilities(ctx context.Context, id string, caps []string, in models.SpaceownerInput) (out models.User, err error) {
+	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `INSERT INTO partner_capabilities AS p (user_id, can_list_spaces, can_host_events, can_host_experiences)
+			VALUES ($1, 'spaces' = ANY($2), 'events' = ANY($2), 'experiences' = ANY($2))
+			ON CONFLICT (user_id) DO UPDATE SET can_list_spaces = p.can_list_spaces OR EXCLUDED.can_list_spaces,
+			  can_host_events = p.can_host_events OR EXCLUDED.can_host_events,
+			  can_host_experiences = p.can_host_experiences OR EXCLUDED.can_host_experiences, updated_at = now()`, id, caps); err != nil {
+			return err
+		}
+		out, err = scan(tx.QueryRow(ctx,
+			`UPDATE users SET is_spaceowner = is_spaceowner OR 'spaces' = ANY($6), owner_display_name = $2,
+			   phone_verified_at = CASE WHEN $5 THEN phone_verified_at END,
+			   registered_country = COALESCE(registered_country, `+latestKYCCountry+`),
+			   location = COALESCE(NULLIF($3, ''), location), phone = COALESCE(NULLIF($4, ''), phone)
+			 WHERE id = $1 AND is_active RETURNING `+columns, id, in.OwnerDisplayName, in.Location, in.Phone, in.PhoneUnchanged, caps))
+		return err
+	})
+	return out, err
 }
 
 // SetAvatar mengganti foto profil (nil berarti dihapus) dan mengembalikan URL yang lama.

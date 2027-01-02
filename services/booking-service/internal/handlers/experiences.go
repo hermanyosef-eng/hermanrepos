@@ -33,7 +33,7 @@ func ExperienceRoutes(r *gin.Engine, svc *services.Experiences, secret string) {
 	for _, g := range []struct {
 		group *gin.RouterGroup
 		admin bool
-	}{{v1.Group("/host", middleware.Owner(secret)), false}, {admin, true}} {
+	}{{v1.Group("/host", middleware.Capability(secret, "experiences")), false}, {admin, true}} {
 		actor := func(c *gin.Context) services.ExperienceActor {
 			return services.ExperienceActor{UserID: middleware.UserID(c), Admin: g.admin}
 		}
@@ -93,6 +93,8 @@ func replyExperience(c *gin.Context, status int, msg string, data any, err error
 		response.OK(c, status, msg, data)
 	case errors.Is(err, repository.ErrNotFound):
 		response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Experience tidak ditemukan")
+	case errors.Is(err, services.ErrHostKYC):
+		response.Fail(c, http.StatusConflict, "HOST_KYC", "Identitas penyelenggara belum terverifikasi. Setujui verifikasinya dulu.")
 	case errors.Is(err, repository.ErrSlotFull):
 		response.Fail(c, http.StatusConflict, "SLOT_FULL", "Jadwal itu sudah penuh atau tidak dibuka lagi")
 	case errors.Is(err, repository.ErrPendingHold):

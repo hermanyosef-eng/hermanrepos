@@ -26,7 +26,7 @@ type eventList struct {
 
 func TestEvent(t *testing.T) {
 	admin := superadmin(t)
-	owner, customer := register(t, "PROVIDER"), register(t, "RENTER")
+	owner, customer := verifiedOwner(t), register(t, "RENTER")
 	s := newSpace(t, owner, 0, map[string]any{})
 	slot := bookingBody(s, 9, 11)
 	day := slot["start_time"][:10]

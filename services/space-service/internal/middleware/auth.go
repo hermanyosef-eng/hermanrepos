@@ -29,6 +29,8 @@ type claims struct {
 	Type string `json:"typ"`
 	// Diisi auth-service untuk akun yang boleh menyewakan space, apa pun role-nya.
 	IsSpaceowner bool `json:"is_spaceowner"`
+	// Kemampuan mitra. Token yang terbit sebelum klaim ini ada tidak memuatnya.
+	Capabilities []string `json:"partner_capabilities"`
 	jwt.RegisteredClaims
 }
 
@@ -37,9 +39,25 @@ func Auth(secret string, roles ...string) gin.HandlerFunc {
 	return guard(secret, func(cl claims) bool { return len(roles) == 0 || slices.Contains(roles, cl.Role) })
 }
 
-// Owner menjaga fitur pemilik space, termasuk untuk customer yang mengaktifkan mode space owner.
-func Owner(secret string) gin.HandlerFunc {
-	return guard(secret, func(cl claims) bool { return cl.IsSpaceowner || slices.Contains(owners, cl.Role) })
+// Owner menjaga fitur menyewakan space: butuh kemampuan "spaces". Admin selalu boleh.
+func Owner(secret string) gin.HandlerFunc { return Capability(secret, "spaces") }
+
+// Partner untuk hal yang dipakai semua jenis mitra, misalnya unggah foto event atau experience.
+func Partner(secret string) gin.HandlerFunc {
+	return Capability(secret, "spaces", "events", "experiences")
+}
+
+// Capability meloloskan akun yang punya salah satu kemampuan yang disebut.
+func Capability(secret string, any ...string) gin.HandlerFunc {
+	return guard(secret, func(cl claims) bool {
+		if slices.Contains(owners, cl.Role) {
+			return true
+		}
+		if cl.Capabilities == nil { // token lama: space owner boleh semuanya, sama seperti sebelumnya
+			return cl.IsSpaceowner
+		}
+		return slices.ContainsFunc(any, func(c string) bool { return slices.Contains(cl.Capabilities, c) })
+	})
 }
 
 // HiddenAdmin menjawab 404 untuk siapa pun selain superadmin dan co_admin, supaya fiturnya tidak ketahuan ada.

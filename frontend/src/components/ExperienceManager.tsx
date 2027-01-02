@@ -1,5 +1,6 @@
 "use client";
 
+import { parsePoint, POINT_PATTERN, pointText } from "@/lib/point";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ConfirmModal } from "@/components/ConfirmModal";
@@ -293,6 +294,7 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
       category: text("category"),
       duration_minutes: Number(text("duration")),
       meeting_point_text: text("meeting"),
+      ...parsePoint(text("point")),
       // Daftarnya mungkin belum termuat; pilihan lama jangan ikut hilang.
       meeting_space_id: form.has("space") ? text("space") : (e?.meeting_space_id ?? ""),
       community_id: form.has("community") ? text("community") : (e?.community_id ?? ""),
@@ -343,6 +345,7 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
       {input("group", t("groupPrice"), e?.private_price_per_group, { type: "number", min: 1 })}
       {input("max", t("maxGroup"), e?.max_group_size ?? 8, { type: "number", required: true, min: 1, max: 50 })}
       {input("meeting", x("meeting"), e?.meeting_point_text, { required: true, minLength: 5, maxLength: 300 })}
+      {input("point", t("point"), pointText(e), { pattern: POINT_PATTERN, placeholder: "-6.9147, 107.6024" })}
       {spaces.length > 0 && (
         <label className="field">
           {t("venue")}

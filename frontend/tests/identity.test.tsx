@@ -247,7 +247,7 @@ describe("wizard space owner", () => {
 
   test("langkah 3 dan 4: rekening dihubungkan, lalu mode owner aktif", async () => {
     const accounts: BankAccount[] = [];
-    const mock = start({ kyc, accounts, more: { "POST /bank-accounts/link": account, "POST /users/me/become-spaceowner": { ...customer, user: { ...customer.user, is_spaceowner: true } } } });
+    const mock = start({ kyc, accounts, more: { "POST /bank-accounts/link": account, "POST /users/me/partner-capabilities": { ...customer, user: { ...customer.user, is_spaceowner: true } } } });
     await screen.findByRole("option", { name: "Bank Central Asia (BCA)" });
     fireEvent.change(screen.getByRole("combobox", { name: "Bank" }), { target: { value: "BCA" } });
     type("Nomor rekening", "1234567890");
@@ -257,9 +257,9 @@ describe("wizard space owner", () => {
     expect(bodyOf(mock, "/link")).toEqual({ bank_code: "BCA", account_number: "1234567890" });
 
     type(/^Nama Toko/, "Studio Raka");
-    fireEvent.click(screen.getByRole("button", { name: "Aktifkan Space Owner" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aktifkan fitur hosting" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/owner/dashboard"));
-    expect(bodyOf(mock, "/become-spaceowner")).toEqual({ owner_display_name: "Studio Raka", location: "Bandung" });
+    expect(bodyOf(mock, "/partner-capabilities")).toEqual({ owner_display_name: "Studio Raka", location: "Bandung", capabilities: ["spaces"] });
     expect(getSession()?.user.is_spaceowner).toBe(true);
   });
 

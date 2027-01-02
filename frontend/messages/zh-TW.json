@@ -60,7 +60,7 @@
     "blogNew": "新文章",
     "blogEdit": "編輯文章",
     "completeProfile": "完善個人資料",
-    "ownerOnboarding": "升級為場地主",
+    "ownerOnboarding": "成為合作夥伴",
     "ownerVerification": "身份驗證與銀行賬戶",
     "adminKyc": "身份稽核",
     "forcePassword": "更改密碼",
@@ -142,7 +142,7 @@
     "accountMenu": "{name} 的賬號選單",
     "accountMenuPending": "{name} 的賬號選單，{count} 筆退款待處理",
     "adminPortal": "管理面板",
-    "ownerDashboard": "場地主後臺",
+    "ownerDashboard": "合作夥伴後台",
     "myBookings": "我的預訂",
     "signOut": "退出登入",
     "messages": "訊息",
@@ -151,12 +151,12 @@
     "openMenu": "開啟選單",
     "closeMenu": "關閉選單",
     "viewSite": "檢視網站",
-    "becomeOwner": "升級為場地主",
+    "becomeOwner": "成為合作夥伴",
     "signingOut": "正在退出…",
     "switchMode": "切換模式",
     "customerView": "租客模式",
     "groupCustomer": "租客",
-    "groupOwner": "場地主",
+    "groupOwner": "合作夥伴",
     "groupAdmin": "管理員",
     "groupAccount": "賬戶"
   },
@@ -274,8 +274,8 @@
     "meta": "無法訪問",
     "guestTitle": "登入後即可開啟此頁面",
     "guestBody": "此頁面屬於個人賬戶。登入後會直接回到這裡。",
-    "ownerTitle": "此頁面僅限場地主",
-    "ownerBody": "開啟場地主模式即可登記和管理自己的空間。你仍可以租客身份預訂。",
+    "ownerTitle": "此頁面僅限合作夥伴",
+    "ownerBody": "請開啟對應的主理功能。你仍可以顧客身分預訂。",
     "login": "登入",
     "home": "返回首頁"
   },
@@ -461,7 +461,7 @@
     "ownerInvite": "有工作室或閒置的房間嗎？",
     "ownerInviteText": "將賬號升級為場地主，即可開始出租。",
     "ownerUpgrade": "立即升級",
-    "ownerActivate": "啟用場地主功能",
+    "ownerActivate": "開啟主理功能",
     "legalName": "真實姓名（與證件一致）",
     "legalHint": "僅用於身份驗證、發票、稅務和提現。",
     "legalLocked": "身份已驗證，姓名已鎖定。如需修改，請聯絡管理員。",
@@ -773,7 +773,8 @@
     "tab-reviews": "評價",
     "tab-addons": "附加項目",
     "tab-events": "活動",
-    "tab-experiences": "體驗"
+    "tab-experiences": "體驗",
+    "moreHosting": "開啟更多主理功能"
   },
   "admin": {
     "login": "管理員登入",
@@ -1156,7 +1157,8 @@
     "OWN_EXPERIENCE": "不能預訂自己的體驗。",
     "KYC_DUPLICATE": "此證件號碼已被其他帳號使用",
     "KYC_FILE_DELETED": "照片已在審核通過後刪除",
-    "SESSION_REQUIRED": "請先選擇場次"
+    "SESSION_REQUIRED": "請先選擇場次",
+    "HOST_KYC": "主理人身分尚未驗證，請先核准其驗證。"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1378,12 +1380,14 @@
     "xpCommunity": "請選擇你加入的已通過社群",
     "xpCover": "提交前請上傳封面圖",
     "xpReason": "原因 3 到 500 個字元",
-    "sessionData": "場次資料無效"
+    "sessionData": "場次資料無效",
+    "partnerGoal": "請至少選擇一種主理類型",
+    "pointInvalid": "集合點座標無效"
   },
   "onboarding": {
     "phone": "手機號",
     "countryLocked": "與賬號所屬國家一致。",
-    "intro": "出租場地前需要完成四步。可以隨時離開，已完成的步驟會保留。",
+    "intro": "成為合作夥伴前需完成四步，可隨時離開，已完成的步驟會保留。",
     "introOwner": "完成以下步驟即可接收預訂收入。",
     "loading": "正在載入進度…",
     "steps": "步驟",
@@ -1473,9 +1477,13 @@
     "accountHintAU": "BSB 與賬號連寫，共 {min} 至 {max} 位",
     "accountHintJP": "3 位支行號加 7 位賬號",
     "unlink": "解綁 {account}",
-    "activated": "你的場地主賬號已就緒。",
+    "activated": "你的合作夥伴帳號已就緒。",
     "accountHintMY": "帳號 {min} 至 {max} 位",
-    "accountHintSG": "帳號 {min} 至 {max} 位"
+    "accountHintSG": "帳號 {min} 至 {max} 位",
+    "goals": "將開啟的功能",
+    "goal-spaces": "出租場地",
+    "goal-events": "舉辦活動",
+    "goal-experiences": "帶領體驗"
   },
   "kyc": {
     "filter": "按狀態篩選",
@@ -2363,7 +2371,8 @@
     "all": "All events",
     "viewSpace": "View space",
     "register": "Register or get tickets",
-    "days": "共 {count} 天"
+    "days": "共 {count} 天",
+    "openMap": "在地圖中開啟"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2841,7 +2850,10 @@
     "sessionEnd": "結束時間",
     "capacity": "人數上限",
     "addSession": "新增場次",
-    "removeSession": "刪除場次 {n}"
+    "removeSession": "刪除場次 {n}",
+    "point": "集合點座標（選填）",
+    "community": "代表社群（選填）",
+    "noCommunity": "無"
   },
   "admissions": {
     "title": "門票",
@@ -2894,7 +2906,7 @@
       "title": "舉辦活動",
       "body": "發起工作坊或社群活動，售票並用 QR 碼簽到。",
       "cta": "提交活動",
-      "step1": "開通場地主權限。",
+      "step1": "開啟活動主辦功能，無需場地。",
       "step2": "提交活動和證明文件，等待管理員審核。",
       "step3": "售票並掃碼；活動結束 3 天後結算。"
     },
@@ -2905,6 +2917,16 @@
       "step1": "註冊帳號並填寫達人檔案。",
       "step2": "新增價格方案和作品照片，提交審核。",
       "step3": "上線後接收客戶的工作邀約。"
+    },
+    "pick": "可選一項或多項，之後可用同一帳號新增其他項目。",
+    "continue": "繼續",
+    "active": "已啟用",
+    "experience": {
+      "title": "帶領體驗 / 導覽",
+      "body": "帶客人步行導覽、上課或體驗在地活動，集合點可以是公共場所。",
+      "step1": "開啟體驗主理功能，無需場地。",
+      "step2": "填寫行程和集合點後送審。",
+      "step3": "開放日期，收入在場次結束 3 天後入帳。"
     }
   },
   "community": {
@@ -3042,7 +3064,8 @@
     "booking-CANCELLED": "已取消",
     "booking-COMPLETED": "已完成",
     "refunded": "已取消，已退回餘額",
-    "payNow": "付款"
+    "payNow": "付款",
+    "openMap": "在地圖中開啟"
   },
   "experienceAdmin": {
     "introHost": "建立你帶領的活動，提交審核後開放場次。",
@@ -3096,6 +3119,7 @@
     "excludedField": "不含項目（每行一項）",
     "cover": "封面圖",
     "galleryField": "圖庫（最多 8 張）",
-    "save": "儲存"
+    "save": "儲存",
+    "point": "集合點座標（選填）"
   }
 }

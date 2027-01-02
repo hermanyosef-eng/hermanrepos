@@ -26,7 +26,7 @@ func (h *Handler) eventRoutes(r *gin.Engine, secret string) {
 	r.GET("/api/v1/events", h.publicEvents)
 	r.GET("/api/v1/events/:id", h.publicEvent) // :id di sini berisi slug
 
-	owner := r.Group("/api/v1/owner", middleware.Owner(secret))
+	owner := r.Group("/api/v1/owner", middleware.Capability(secret, "events"))
 	owner.GET("/events", h.listEvents(false))
 	owner.POST("/events", h.createEvent)
 	owner.GET("/events/terms", h.eventTerms)
@@ -50,6 +50,8 @@ func (h *Handler) eventRoutes(r *gin.Engine, secret string) {
 
 func failEvent(c *gin.Context, err error) bool {
 	switch {
+	case errors.Is(err, services.ErrHostKYC):
+		response.Fail(c, http.StatusConflict, "HOST_KYC", "Identitas penyelenggara belum terverifikasi. Setujui verifikasinya dulu.")
 	case errors.Is(err, services.ErrEventOverlap), errors.Is(err, repository.ErrOverlap):
 		response.Fail(c, http.StatusConflict, "EVENT_OVERLAP", "Ruangan itu sudah terisi di jam acara")
 	case errors.Is(err, repository.ErrState):

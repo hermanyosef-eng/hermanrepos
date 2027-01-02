@@ -72,6 +72,8 @@ type User struct {
 	MustChangePassword bool       `json:"-"`
 	PasswordExpiresAt  *time.Time `json:"-"`
 	KYCStatus          *string    `json:"-"` // status pengajuan terakhir
+	// Baris partner_capabilities; nil berarti belum punya baris. Baca lewat PartnerCapabilities.
+	GrantedCapabilities []string `json:"-"`
 	KYCCountry         *string    `json:"-"` // negara dokumen di pengajuan terakhir
 }
 

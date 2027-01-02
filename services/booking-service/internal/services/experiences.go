@@ -93,17 +93,12 @@ func (s *Experiences) Detail(ctx context.Context, slug string) (models.Experienc
 		e.MeetingSpace = &models.ExperienceSpace{ID: e.MeetingSpaceID, Name: e.MeetingSpaceName, Slug: e.MeetingSpaceSlug}
 	}
 	if e.CommunityID != "" {
-		if c, err := s.community(ctx, e.CommunityID, e.HostID); err == nil && c.Approved {
+		if c, err := s.b.community(ctx, e.CommunityID, e.HostID); err == nil && c.Approved {
 			e.Community = &c
 		}
 	}
 	e.FeeLabel = s.b.cfg.ExperienceFeeLabel
 	return e, nil
-}
-
-func (s *Experiences) community(ctx context.Context, id, userID string) (out models.CommunityRef, err error) {
-	_, err = s.b.get(ctx, s.b.cfg.AuthServiceURL+"/internal/communities/"+id+"?user_id="+userID, &out)
-	return out, err
 }
 
 func (s *Experiences) MonthSlots(ctx context.Context, slug, month string) ([]models.ExperienceSlot, error) {
@@ -313,6 +308,10 @@ func (s *Experiences) Save(ctx context.Context, a ExperienceActor, id string, in
 	e.IncludedItems, e.ExcludedItems, e.CoverImageURL, e.GalleryURLs = in.IncludedItems, in.ExcludedItems, in.CoverImageURL, in.GalleryURLs
 	e.OpenPricePerPerson, e.PrivatePricePerGroup = in.OpenPricePerPerson, in.PrivatePricePerGroup
 	e.Currency, e.Timezone = "IDR", "Asia/Jakarta"
+	e.Latitude, e.Longitude = in.Latitude, in.Longitude
+	if !models.ValidPoint(in.Latitude, in.Longitude) {
+		errs = append(errs, "Koordinat titik kumpul tidak valid")
+	}
 	if in.MeetingSpaceID != "" {
 		var space models.SpaceRules
 		var err error
@@ -329,7 +328,7 @@ func (s *Experiences) Save(ctx context.Context, a ExperienceActor, id string, in
 		e.Currency, e.Timezone = space.Currency, space.Timezone
 	}
 	if in.CommunityID != "" {
-		c, err := s.community(ctx, in.CommunityID, e.HostID)
+		c, err := s.b.community(ctx, in.CommunityID, e.HostID)
 		if err != nil || !c.Approved || !c.Member {
 			errs = append(errs, "Pilih komunitas yang sudah disetujui dan kamu ikuti")
 		}
@@ -374,6 +373,15 @@ func (s *Experiences) SetPaused(ctx context.Context, a ExperienceActor, id strin
 }
 
 func (s *Experiences) Approve(ctx context.Context, adminID, id string) error {
+	e, err := s.store.Experience(ctx, id, "")
+	if err != nil {
+		return err
+	}
+	if e.HostRole == models.RoleSpaceowner { // experience buatan admin tidak memakai verifikasi pribadi
+		if err := s.b.requireVerifiedHost(ctx, e.HostID); err != nil {
+			return err
+		}
+	}
 	host, title, err := s.store.SetExperienceStatus(ctx, id, []string{models.ExperiencePending}, models.ExperiencePublished, "", adminID)
 	if err == nil {
 		s.b.notify(host, "Experience kamu sudah tayang", fmt.Sprintf("%q disetujui. Tambahkan jadwalnya supaya bisa dibooking.", title))

@@ -8,8 +8,8 @@ import { useTranslations } from "next-intl";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Toast } from "@/components/Toast";
 import { api } from "@/lib/api";
-import { OWNER_NAV, ownerNavId } from "@/lib/ownerNav";
-import { canOwnSpaces } from "@/lib/roles";
+import { ownerNavFor, ownerNavId } from "@/lib/ownerNav";
+import { CAPABILITIES, capabilities, HOSTING_HOME } from "@/lib/roles";
 import type { CancellationDetail } from "@/lib/types";
 import { useSession } from "@/lib/useSession";
 
@@ -36,8 +36,9 @@ export function OwnerShell({ children }: { children: ReactNode }) {
     toast: setMessage,
   }));
 
-  const allowed = canOwnSpaces(session?.user);
-  const loads = allowed && !pathname.startsWith("/owner/dashboard");
+  const caps = capabilities(session?.user);
+  const allowed = caps.length > 0;
+  const loads = caps.includes("spaces") && !pathname.startsWith("/owner/dashboard");
   useEffect(() => {
     if (!loads) return;
     api<CancellationDetail[]>("/owner/cancellations")
@@ -77,9 +78,10 @@ export function OwnerShell({ children }: { children: ReactNode }) {
       back={pathname.startsWith("/owner/spaces/") ? { href: "/owner/spaces", label: t("spaces.backToList") } : undefined}
       sidebar={{
         label: t("owner.sections"),
-        home: { href: "/owner/dashboard", label: t("nav.ownerDashboard") },
+        home: { href: caps.includes("spaces") ? "/owner/dashboard" : HOSTING_HOME[caps[0]], label: t("nav.ownerDashboard") },
         badge: t("nav.groupOwner"),
-        items: OWNER_NAV.map(({ id, href, icon }) => ({
+        extra: caps.length < CAPABILITIES.length ? { href: "/become-a-partner", label: t("owner.moreHosting") } : undefined,
+        items: ownerNavFor(caps).map(({ id, href, icon }) => ({
           href,
           label: t(`owner.tab-${id}`),
           icon,

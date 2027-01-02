@@ -32,6 +32,7 @@ func (r *Users) DeleteAccount(ctx context.Context, id, hash string, sync func() 
 			`DELETE FROM user_bank_accounts WHERE user_id = $1`,
 			`DELETE FROM kyc_verifications WHERE user_id = $1`,
 			`DELETE FROM otp_verifications WHERE user_id = $1`,
+			`DELETE FROM partner_capabilities WHERE user_id = $1`,
 			// Profil talent turun dan dikosongkan; job yang masih berjalan dibatalkan, riwayatnya tetap ada.
 			`UPDATE talent_jobs SET status = 'CANCELLED' WHERE status IN ('REQUESTED', 'CONFIRMED')
 			   AND (customer_id = $1 OR profile_id IN (SELECT id FROM talent_profiles WHERE user_id = $1))`,

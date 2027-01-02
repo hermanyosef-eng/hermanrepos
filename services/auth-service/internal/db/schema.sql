@@ -809,3 +809,17 @@ CREATE TABLE IF NOT EXISTS ktp_access_logs (
     accessed_at     timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ktp_access_logs_verification_idx ON ktp_access_logs (verification_id, accessed_at);
+
+-- Kemampuan mitra: menyewakan space, menyelenggarakan event, dan memandu experience diaktifkan sendiri-sendiri.
+-- Status KYC tidak disalin ke sini, dibaca langsung dari kyc_verifications supaya tidak basi.
+CREATE TABLE IF NOT EXISTS partner_capabilities (
+    user_id              uuid        PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    can_list_spaces      boolean     NOT NULL DEFAULT false,
+    can_host_events      boolean     NOT NULL DEFAULT false,
+    can_host_experiences boolean     NOT NULL DEFAULT false,
+    updated_at           timestamptz NOT NULL DEFAULT now()
+);
+-- Space owner lama tetap bisa melakukan semua yang selama ini bisa. Mitra baru selalu punya baris sendiri sejak diaktifkan.
+INSERT INTO partner_capabilities (user_id, can_list_spaces, can_host_events, can_host_experiences)
+SELECT id, true, true, true FROM users WHERE (is_spaceowner OR role = 'spaceowner') AND deleted_at IS NULL
+ON CONFLICT (user_id) DO NOTHING;

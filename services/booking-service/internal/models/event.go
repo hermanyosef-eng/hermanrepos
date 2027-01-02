@@ -19,6 +19,10 @@ const (
 
 // EventInput adalah isian penyelenggara. Start dan End adalah jam setempat acara.
 type EventInput struct {
+	// CommunityID opsional: komunitas yang sudah disetujui. Koordinat opsional untuk titik kumpul.
+	CommunityID string   `json:"community_id"`
+	Latitude    *float64 `json:"latitude"`
+	Longitude   *float64 `json:"longitude"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	City        string `json:"city"`
@@ -86,6 +90,9 @@ type Event struct {
 
 	// CommissionPct disalin dari pengaturan saat event dibuat, supaya perubahan tarif tidak mengubah kesepakatan lama.
 	CommissionPct int             `json:"commission_pct"`
+	CommunityID   string          `json:"community_id"`
+	Latitude      *float64        `json:"latitude"`
+	Longitude     *float64        `json:"longitude"`
 	Tickets       []TicketType    `json:"tickets" db:"-"`
 	Sessions      []EventSession  `json:"sessions" db:"-"`
 	Documents     []EventDocument `json:"documents,omitempty" db:"-"`

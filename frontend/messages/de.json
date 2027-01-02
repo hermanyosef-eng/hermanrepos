@@ -60,7 +60,7 @@
     "blogNew": "Neuer Artikel",
     "blogEdit": "Artikel bearbeiten",
     "completeProfile": "Profil vervollständigen",
-    "ownerOnboarding": "Zum Anbieter upgraden",
+    "ownerOnboarding": "Gastgeber werden",
     "ownerVerification": "Prüfung & Bankkonto",
     "adminKyc": "Identitätsprüfung",
     "forcePassword": "Passwort ändern",
@@ -142,7 +142,7 @@
     "accountMenu": "Kontomenü von {name}",
     "accountMenuPending": "Kontomenü von {name}, {count, plural, one {# Erstattung wartet} other {# Erstattungen warten}} auf Entscheidung",
     "adminPortal": "Admin-Panel",
-    "ownerDashboard": "Anbieter-Dashboard",
+    "ownerDashboard": "Partner-Dashboard",
     "myBookings": "Meine Buchungen",
     "signOut": "Abmelden",
     "messages": "Nachrichten",
@@ -151,12 +151,12 @@
     "openMenu": "Menü öffnen",
     "closeMenu": "Menü schließen",
     "viewSite": "Website ansehen",
-    "becomeOwner": "Zum Anbieter upgraden",
+    "becomeOwner": "Partner werden",
     "signingOut": "Abmeldung…",
     "switchMode": "Ansicht wechseln",
     "customerView": "Kundenansicht",
     "groupCustomer": "Kunde",
-    "groupOwner": "Anbieter",
+    "groupOwner": "Partner",
     "groupAdmin": "Admin",
     "groupAccount": "Konto"
   },
@@ -274,8 +274,8 @@
     "meta": "Kein Zugriff",
     "guestTitle": "Melde dich an, um diese Seite zu öffnen",
     "guestBody": "Diese Seite gehört zu einem Konto. Nach der Anmeldung kommst du direkt hierher zurück.",
-    "ownerTitle": "Diese Seite ist nur für Anbieter",
-    "ownerBody": "Aktiviere den Anbieter-Modus, um eigene Räume einzutragen und zu verwalten. Buchen kannst du weiterhin.",
+    "ownerTitle": "Diese Seite ist für Partner",
+    "ownerBody": "Aktiviere die passende Hosting-Funktion. Als Kunde kannst du weiter buchen.",
     "login": "Anmelden",
     "home": "Zur Startseite"
   },
@@ -461,7 +461,7 @@
     "ownerInvite": "Hast du ein Studio oder einen freien Raum?",
     "ownerInviteText": "Mach dein Konto zum Anbieterkonto und fang an zu vermieten.",
     "ownerUpgrade": "Jetzt upgraden",
-    "ownerActivate": "Anbieter-Modus aktivieren",
+    "ownerActivate": "Hosting aktivieren",
     "legalName": "Rechtlicher Name (wie im Ausweis)",
     "legalHint": "Nur für Identitätsprüfung, Rechnungen, Steuern und Auszahlungen.",
     "legalLocked": "Gesperrt, weil deine Identität bestätigt ist. Wende dich für Änderungen an einen Admin.",
@@ -773,7 +773,8 @@
     "tab-reviews": "Bewertungen",
     "tab-addons": "Extras",
     "tab-events": "Events",
-    "tab-experiences": "Erlebnisse"
+    "tab-experiences": "Erlebnisse",
+    "moreHosting": "Weitere Hosting-Funktionen aktivieren"
   },
   "admin": {
     "login": "Admin-Anmeldung",
@@ -1156,7 +1157,8 @@
     "OWN_EXPERIENCE": "Eigene Erlebnisse kannst du nicht buchen.",
     "KYC_DUPLICATE": "Diese Ausweisnummer wird schon von einem anderen Konto verwendet",
     "KYC_FILE_DELETED": "Das Foto wurde nach der Freigabe gelöscht",
-    "SESSION_REQUIRED": "Wähle zuerst eine Session"
+    "SESSION_REQUIRED": "Wähle zuerst eine Session",
+    "HOST_KYC": "Die Identität des Gastgebers ist noch nicht bestätigt. Bitte zuerst freigeben."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1378,12 +1380,14 @@
     "xpCommunity": "Wähle eine freigegebene Community, der du angehörst",
     "xpCover": "Lade vor dem Einreichen ein Titelbild hoch",
     "xpReason": "Grund 3 bis 500 Zeichen",
-    "sessionData": "Die Angaben zur Session sind ungültig"
+    "sessionData": "Die Angaben zur Session sind ungültig",
+    "partnerGoal": "Wähle mindestens eine Hosting-Art",
+    "pointInvalid": "Ungültige Koordinaten des Treffpunkts"
   },
   "onboarding": {
     "phone": "Telefonnummer",
     "countryLocked": "Entspricht dem Land deines Kontos.",
-    "intro": "Vier Schritte, bevor du deinen Raum vermieten kannst. Du kannst jederzeit pausieren, fertige Schritte bleiben gespeichert.",
+    "intro": "Vier Schritte, bevor du hosten kannst. Fertige Schritte bleiben gespeichert.",
     "introOwner": "Schließe diese Schritte ab, um Auszahlungen aus deinen Buchungen zu erhalten.",
     "loading": "Fortschritt wird geladen…",
     "steps": "Schritte",
@@ -1473,9 +1477,13 @@
     "accountHintAU": "BSB und Kontonummer zusammen, {min} bis {max} Ziffern",
     "accountHintJP": "3-stellige Filialnummer und 7-stellige Kontonummer",
     "unlink": "{account} trennen",
-    "activated": "Dein Space-Owner-Konto ist bereit.",
+    "activated": "Dein Partnerkonto ist bereit.",
     "accountHintMY": "Kontonummer, {min} bis {max} Ziffern",
-    "accountHintSG": "Kontonummer, {min} bis {max} Ziffern"
+    "accountHintSG": "Kontonummer, {min} bis {max} Ziffern",
+    "goals": "Wird aktiviert",
+    "goal-spaces": "Räume vermieten",
+    "goal-events": "Events veranstalten",
+    "goal-experiences": "Erlebnisse anbieten"
   },
   "kyc": {
     "filter": "Nach Status filtern",
@@ -2363,7 +2371,8 @@
     "all": "All events",
     "viewSpace": "View space",
     "register": "Register or get tickets",
-    "days": "Dauert {count} Tage"
+    "days": "Dauert {count} Tage",
+    "openMap": "In Karten öffnen"
   },
   "talent": {
     "tabsLabel": "What to browse",
@@ -2841,7 +2850,10 @@
     "sessionEnd": "Ende",
     "capacity": "Max. Teilnehmer",
     "addSession": "Session hinzufügen",
-    "removeSession": "Session {n} entfernen"
+    "removeSession": "Session {n} entfernen",
+    "point": "Koordinaten des Treffpunkts (optional)",
+    "community": "Im Namen einer Community (optional)",
+    "noCommunity": "Keine"
   },
   "admissions": {
     "title": "Tickets",
@@ -2894,7 +2906,7 @@
       "title": "Event veranstalten",
       "body": "Workshops oder Community-Treffen starten, Tickets verkaufen, per QR einchecken.",
       "cta": "Event einreichen",
-      "step1": "Zugang als Space-Anbieter holen.",
+      "step1": "Event-Hosting aktivieren, ein Raum ist nicht nötig.",
       "step2": "Event mit Unterlagen einreichen und Freigabe abwarten.",
       "step3": "Tickets verkaufen, QR scannen; Auszahlung 3 Tage nach dem Event."
     },
@@ -2905,6 +2917,16 @@
       "step1": "Konto erstellen und Talentprofil ausfüllen.",
       "step2": "Preispakete und Fotos hinzufügen, dann zur Prüfung einreichen.",
       "step3": "Nach Veröffentlichung Anfragen erhalten."
+    },
+    "pick": "Wähle eins oder mehrere. Weitere kannst du später mit demselben Konto hinzufügen.",
+    "continue": "Weiter",
+    "active": "Aktiv",
+    "experience": {
+      "title": "Erlebnis oder Tour anbieten",
+      "body": "Führe Stadtspaziergänge, Kurse oder lokale Aktivitäten. Treffpunkt an jedem öffentlichen Ort.",
+      "step1": "Erlebnis-Hosting aktivieren, ein Raum ist nicht nötig.",
+      "step2": "Ablauf und Treffpunkt eintragen und zur Prüfung einreichen.",
+      "step3": "Termine öffnen; Einnahmen kommen 3 Tage nach jedem Termin."
     }
   },
   "community": {
@@ -3042,7 +3064,8 @@
     "booking-CANCELLED": "Storniert",
     "booking-COMPLETED": "Abgeschlossen",
     "refunded": "Storniert, aufs Guthaben erstattet",
-    "payNow": "Bezahlen"
+    "payNow": "Bezahlen",
+    "openMap": "In Karten öffnen"
   },
   "experienceAdmin": {
     "introHost": "Lege eine Aktivität an, reiche sie ein und öffne dann Termine.",
@@ -3096,6 +3119,7 @@
     "excludedField": "Nicht inklusive (eine pro Zeile)",
     "cover": "Titelbild",
     "galleryField": "Galerie (max. 8)",
-    "save": "Speichern"
+    "save": "Speichern",
+    "point": "Koordinaten des Treffpunkts (optional)"
   }
 }
