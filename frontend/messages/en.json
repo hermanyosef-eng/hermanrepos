@@ -3277,5 +3277,9 @@
     "galleryField": "Gallery (max 8)",
     "save": "Save",
     "point": "Meeting point coordinates (optional)"
+  },
+  "cmsNotice": {
+    "body": "About Us, Privacy, FAQ and Careers are now edited in the Payload admin (separate account). What you edit here is only a fallback, except Contact Us.",
+    "open": "Open Payload admin"
   }
 }

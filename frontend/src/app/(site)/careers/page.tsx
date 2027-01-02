@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { api } from "@/lib/api";
-import type { Career } from "@/lib/types";
+import { getCareers } from "@/lib/content";
 import { CareerList } from "./CareerList";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CareersPage() {
-  const [jobs, t] = await Promise.all([api<Career[]>("/careers"), getTranslations("careers")]);
+  const [jobs, t] = await Promise.all([getCareers(), getTranslations("careers")]);
   return (
     <div className="mx-auto grid max-w-3xl grid-cols-1 gap-5">
       <div className="grid gap-2">

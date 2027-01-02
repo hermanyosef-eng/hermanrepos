@@ -3277,5 +3277,9 @@
     "galleryField": "Galeri (maks. 8)",
     "save": "Simpan",
     "point": "Koordinat titik kumpul (opsional)"
+  },
+  "cmsNotice": {
+    "body": "About Us, Privacy, FAQ, dan Karier sekarang diedit di admin Payload (akunnya terpisah). Yang di halaman ini hanya cadangan, kecuali Contact Us.",
+    "open": "Buka admin Payload"
   }
 }

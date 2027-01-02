@@ -3122,5 +3122,9 @@
     "galleryField": "Galerie (8 max)",
     "save": "Enregistrer",
     "point": "Coordonnées du rendez-vous (facultatif)"
+  },
+  "cmsNotice": {
+    "body": "À propos, Confidentialité, FAQ et Carrières se modifient désormais dans l’admin Payload (compte séparé). Ici, c’est une copie de secours, sauf Contact.",
+    "open": "Ouvrir l’admin Payload"
   }
 }

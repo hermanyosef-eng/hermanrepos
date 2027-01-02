@@ -21,6 +21,7 @@
     "@vis.gl/react-google-maps": "^1.10.2",
     "entities": "^9.0.0",
     "html5-qrcode": "^2.3.9",
+    "ioredis": "^5.11.1",
     "isomorphic-dompurify": "^4.11.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.96.0",

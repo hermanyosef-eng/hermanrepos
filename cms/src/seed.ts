@@ -1,4 +1,5 @@
 import type { Payload } from "payload";
+import { importSite } from "./import.ts";
 
 /** Isi lexical sederhana: satu paragraf per teks. */
 const text = (...paragraphs: string[]) => ({
@@ -32,6 +33,7 @@ export async function bootstrap(payload: Payload) {
   if (email && password && (await payload.count({ collection: "users" })).totalDocs === 0) {
     await payload.create({ collection: "users", data: { email, password } });
   }
+  await importSite(payload);
   if (PAYLOAD_SEED === "true" && (await payload.count({ collection: "events" })).totalDocs === 0) await seed(payload);
 }
 

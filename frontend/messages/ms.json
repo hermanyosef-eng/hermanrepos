@@ -3277,5 +3277,9 @@
     "galleryField": "Galeri (maks. 8)",
     "save": "Simpan",
     "point": "Koordinat titik kumpul (pilihan)"
+  },
+  "cmsNotice": {
+    "body": "About Us, Privasi, FAQ dan Kerjaya kini disunting di admin Payload (akaun berasingan). Suntingan di sini hanya sandaran, kecuali Contact Us.",
+    "open": "Buka admin Payload"
   }
 }
