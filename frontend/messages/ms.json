@@ -247,7 +247,15 @@
     "showcase": "Terokai LockinSpace",
     "typeSpace": "Ruang",
     "typeTalent": "Bakat",
-    "typeEvent": "Acara"
+    "typeEvent": "Acara",
+    "what-space": "Sewa ruang",
+    "what-space-text": "Studio dan bilik, mengikut jam.",
+    "what-event": "Acara",
+    "what-event-text": "Tiket untuk acara pada masa tertentu.",
+    "what-experience": "Pengalaman",
+    "what-experience-text": "Lawatan berpandu dari satu tempat ke tempat lain.",
+    "what-community": "Komuniti",
+    "what-community-text": "Cari rakan sehobi di bandar anda."
   },
   "explore": {
     "title": "Cari ruang",
@@ -1455,7 +1463,7 @@
     "xpGallery": "Galeri maksimum 8 foto",
     "xpPrice": "Isi harga terbuka, peribadi, atau kedua-duanya",
     "xpGroup": "Saiz kumpulan 1 hingga 50",
-    "xpItinerary": "Jadual 1 hingga 20 langkah, setiap satu ada masa dan tajuk",
+    "xpItinerary": "Jadual 2 hingga 20 langkah, setiap satu ada masa dan tajuk",
     "xpModePrice": "Mod itu belum ada harga",
     "xpCapacity": "Kapasiti melebihi saiz kumpulan",
     "xpStart": "Masa mula tidak sah",
@@ -1476,7 +1484,8 @@
     "communityWebhook": "Alamat webhook mesti webhook rasmi Discord atau Slack",
     "communityChannel": "Pautan saluran mesti pautan Discord atau Slack",
     "groupMessage": "Mesej 1 hingga 2000 aksara",
-    "lastMinuteMove": "Tempahan dengan diskaun saat akhir tidak boleh ditukar jadual"
+    "lastMinuteMove": "Tempahan dengan diskaun saat akhir tidak boleh ditukar jadual",
+    "xpPace": "Cara bergerak atau tahap aktiviti tidak dikenali"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -3273,7 +3282,17 @@
     "refunded": "Dibatalkan, dipulangkan ke baki",
     "payNow": "Bayar",
     "openMap": "Buka di peta",
-    "reportNoShow": "Hos tidak hadir? Laporkan"
+    "reportNoShow": "Hos tidak hadir? Laporkan",
+    "transport": "Cara bergerak",
+    "transport-walk": "Berjalan kaki",
+    "transport-public": "Pengangkutan awam",
+    "transport-vehicle": "Kenderaan",
+    "transport-mixed": "Campuran",
+    "activity": "Tahap aktiviti",
+    "activity-light": "Aktiviti ringan",
+    "activity-moderate": "Aktiviti sederhana",
+    "activity-high": "Aktiviti berat",
+    "stay": "singgah {count} minit"
   },
   "experienceAdmin": {
     "introHost": "Cipta aktiviti yang anda pandu, hantar kepada admin, kemudian buka jadual.",
@@ -3328,7 +3347,10 @@
     "cover": "Foto muka depan",
     "galleryField": "Galeri (maks. 8)",
     "save": "Simpan",
-    "point": "Koordinat titik kumpul (pilihan)"
+    "point": "Koordinat titik kumpul (pilihan)",
+    "stepStay": "Minit",
+    "stepStayN": "Tempoh singgah langkah {n} (minit)",
+    "repeatHalf": "Isi tarikh tamat dan pilih hari berulang, atau kosongkan kedua-duanya."
   },
   "cmsNotice": {
     "body": "About Us, Privasi, FAQ dan Kerjaya kini disunting di admin Payload (akaun berasingan). Suntingan di sini hanya sandaran, kecuali Contact Us.",

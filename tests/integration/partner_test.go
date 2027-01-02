@@ -86,7 +86,7 @@ func TestMitraTanpaSpace(t *testing.T) {
 		"city": "Bandung", "category": "culture", "duration_minutes": 120, "meeting_point_text": "Pintu utara Stasiun Bandung",
 		"latitude": -6.9147, "longitude": 107.6024, "cover_image_url": decode[struct{ URL string }](t, up).URL,
 		"open_price_per_person": 100000, "max_group_size": 8,
-		"itinerary": []map[string]string{{"time_label": "09.00", "title": "Berkumpul", "description": "Perkenalan"}},
+		"itinerary": []map[string]string{{"time_label": "09.00", "title": "Berkumpul", "description": "Perkenalan"}, {"time_label": "10.00", "title": "Selesai", "description": ""}},
 	}))
 	require.NotNil(t, e.Latitude)
 	call(t, http.StatusOK, http.MethodPost, "/host/experiences/"+e.ID+"/submit", host.Token, nil)

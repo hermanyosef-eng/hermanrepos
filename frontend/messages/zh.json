@@ -98,7 +98,11 @@
     "adminCommunities": "社群",
     "experiences": "体验",
     "ownerExperiences": "体验",
-    "adminExperiences": "体验"
+    "adminExperiences": "体验",
+    "forgotPassword": "忘记密码",
+    "ownerSpaceCheckin": "签到与员工",
+    "selfCheckin": "签到",
+    "staffCheckin": "员工入口"
   },
   "common": {
     "hours": "{count, plural, other {# 小时}}",
@@ -159,7 +163,9 @@
     "groupCustomer": "租客",
     "groupOwner": "合作方",
     "groupAdmin": "管理员",
-    "groupAccount": "账户"
+    "groupAccount": "账户",
+    "operations": "运营",
+    "system": "系统"
   },
   "footer": {
     "tagline": "LockinSpace，按小时预订创意空间。",
@@ -211,7 +217,8 @@
     "talentWaiting": "A talent is waiting for approval",
     "reviewHiddenNotice": "An admin hid your review",
     "badgeEnding": "Your Verified badge is ending soon",
-    "badgeEnded": "Your Verified badge has ended"
+    "badgeEnded": "Your Verified badge has ended",
+    "takenDown": "{space} 已被管理员下架"
   },
   "categories": {
     "label": "类别",
@@ -240,7 +247,15 @@
     "showcase": "探索 LockinSpace",
     "typeSpace": "空间",
     "typeTalent": "达人",
-    "typeEvent": "活动"
+    "typeEvent": "活动",
+    "what-space": "租场地",
+    "what-space-text": "按小时预订工作室和房间。",
+    "what-event": "活动",
+    "what-event-text": "固定时间的活动门票。",
+    "what-experience": "体验",
+    "what-experience-text": "导览行程，逐站游览。",
+    "what-community": "社群",
+    "what-community-text": "找到同城同好。"
   },
   "explore": {
     "title": "查找空间",
@@ -264,7 +279,10 @@
     "priceOrder": "最高价低于最低价。",
     "showing": "{count, plural, other {显示 # 个空间}}",
     "reset": "重置筛选",
-    "filters": "筛选"
+    "filters": "筛选",
+    "durationHours": "{value}{plus} 小时",
+    "showingOf": "显示 {total} 个空间中的 {count} 个",
+    "more": "加载更多"
   },
   "notFound": {
     "title": "页面不存在",
@@ -296,7 +314,8 @@
     "contact": "给场地主发消息",
     "contactAria": "给场地主发消息，{space}",
     "categoryIn": "{city}的{category}",
-    "ownedBy": "场地主"
+    "ownedBy": "场地主",
+    "gallery": "照片和视频"
   },
   "booking": {
     "label": "预订",
@@ -372,7 +391,15 @@
     "contactPhone": "电话",
     "contactEmail": "邮箱",
     "contactWhatsapp": "WhatsApp 联系",
-    "hostContact": "场地主联系方式"
+    "hostContact": "场地主联系方式",
+    "more": "更多",
+    "moreAria": "{space} 的更多操作",
+    "pay": "继续付款",
+    "payAria": "继续支付 {space}",
+    "payUntil": "请在 <time></time> 前付款，否则时段将被释放。",
+    "payLeft": "剩余 <time></time>",
+    "declineReason": "拒绝原因：{reason}",
+    "payExpired": "付款时限已过，时段已释放。"
   },
   "cancellation": {
     "title": "取消 {space} 的预订？",
@@ -402,7 +429,16 @@
     "keep": "保留预订",
     "done": "已取消{space}的预订，{amount}已退回余额。",
     "taxIncluded": "含税 {amount}",
-    "original": "违约金按原定时间（{time}）计算。"
+    "original": "违约金按原定时间（{time}）计算。",
+    "approveTitle": "同意取消 {space}？",
+    "declineTitle": "拒绝取消 {space}？",
+    "refundMine": "退回到你的余额",
+    "refundCustomer": "退回到顾客余额",
+    "feeKept": "管理费 {amount} 不予退还。",
+    "approveNote": "预订将被取消，时段开放给其他人。此操作无法撤销。",
+    "declineNote": "不会退款，预订按原定时间进行。",
+    "declineReason": "拒绝原因",
+    "declineReasonHint": "对方会看到此原因，并通过邮件收到。"
   },
   "auth": {
     "country": "账号所属国家",
@@ -424,7 +460,8 @@
     "finishing": "正在登录…",
     "retry": "返回登录页",
     "completeNote": "场地主会用这些信息识别你并就预订联系你。",
-    "completeSave": "保存并继续"
+    "completeSave": "保存并继续",
+    "continue": "继续前往 LockinSpace"
   },
   "profile": {
     "title": "个人资料与账号",
@@ -706,7 +743,22 @@
       "city": "地区",
       "street": "街道地址",
       "postal": "邮政编码"
-    }
+    },
+    "leaveNote": "你在此处填写的内容将丢失。",
+    "status-paused": "已暂停",
+    "pause": "暂停",
+    "pauseOf": "暂停 {title}",
+    "pauseHint": "暂时停止接受新预订",
+    "pauseTitle": "要暂停 {title} 吗？",
+    "pauseBody": "该空间将从搜索中隐藏，且在你重新开放前不接受新预订。",
+    "pauseActive": "{count, plural, =0 {没有需要接待的后续预订。} other {# 个已付款的预订仍会照常进行，需要你接待。}}",
+    "pauseExisting": "已付款的预订仍照常进行。",
+    "pauseConfirm": "暂停空间",
+    "resume": "重新开放",
+    "resumeOf": "重新开放 {title}",
+    "pausedNote": "已从搜索中隐藏，不接受新预订。现有预订照常进行。",
+    "takenDown": "已被管理员下架：{reason}",
+    "askAdmin": "联系管理员"
   },
   "roles": {
     "customer": "租客",
@@ -775,7 +827,8 @@
     "tab-addons": "附加项目",
     "tab-events": "活动",
     "tab-experiences": "体验",
-    "moreHosting": "开启更多主理功能"
+    "moreHosting": "开启更多主理功能",
+    "registerSpace": "登记空间"
   },
   "admin": {
     "login": "管理员登录",
@@ -821,7 +874,31 @@
     "identityNote": "每位协管理员都需验证身份。照片由超级管理员审核，提交后即可开始工作。",
     "openPortal": "打开管理后台",
     "todoKyc": "待处理的身份审核",
-    "highlightsNote": "首页展示访客所在国家评分最高的 3 个空间，并根据客户评价自动更新。"
+    "highlightsNote": "首页展示访客所在国家评分最高的 3 个空间，并根据客户评价自动更新。",
+    "spacePaused": "{place}，场地主已暂停",
+    "takenDownFor": "已下架：{reason}",
+    "takeDownOf": "下架 {title}",
+    "takeDownNote": "该空间将从 LockinSpace 消失且无法预订。已付款的预订照常进行。",
+    "takeDownReason": "原因",
+    "takeDownHint": "将通过邮件和通知发送给场地主。",
+    "manage": "用户与系统",
+    "totalAdmins": "管理员",
+    "inactiveUsers": "已停用账号",
+    "todoPayouts": "待处理提现",
+    "noMatches": "没有匹配的空间。",
+    "searchSpaces": "搜索空间",
+    "searchSpacesHint": "名称、城市、地址或场地主",
+    "filterStatus": "按状态筛选",
+    "status-all": "全部",
+    "status-pending": "等待批准",
+    "status-live": "已上线",
+    "status-paused": "已暂停",
+    "status-hidden": "场地主已停用",
+    "status-down": "已下架",
+    "pages": "空间列表分页",
+    "pageOf": "第 {page} 页，共 {pages} 页，{total, plural, other {# 个空间}}",
+    "previousPage": "上一页",
+    "nextPage": "下一页"
   },
   "users": {
     "search": "搜索用户",
@@ -856,7 +933,8 @@
     "deactivated": "{name} 已停用。",
     "inviteNote": "协管理员可以管理内容、空间和用户，但不能更改其他管理员账号。邀请 72 小时内有效。",
     "sendInvite": "发送邀请",
-    "invited": "邀请已发送至 {email}。"
+    "invited": "邀请已发送至 {email}。",
+    "usernameFixed": "超级管理员的用户名不可更改。"
   },
   "blog": {
     "title": "博客",
@@ -1163,7 +1241,19 @@
     "ALREADY_MEMBER": "你已经是该社区的成员",
     "REQUEST_PENDING": "你的申请仍在审核中",
     "REQUEST_TOO_SOON": "你的申请刚被拒绝，请明天再试。",
-    "THREAD_READ_ONLY": "此话题只读"
+    "THREAD_READ_ONLY": "此话题只读",
+    "PAYMENT_CLOSED": "此预订已无法付款。请刷新页面查看最新状态。",
+    "USERNAME_LOCKED": "超级管理员的用户名是固定的，无法更改。",
+    "CHECKIN_CODE_UNKNOWN": "无法识别此签到链接。请重新扫描现场二维码，或索取新链接。",
+    "CHECKIN_NO_BOOKING": "目前没有可签到的预订。",
+    "STAFF_PORTAL_OFF": "该空间的员工入口已关闭。请联系场地主。",
+    "STAFF_PIN_WRONG": "PIN 错误，请重试。",
+    "STAFF_PIN_LOCKED": "PIN 输错次数过多。请 15 分钟后重试，或请场地主更换 PIN。",
+    "STAFF_SESSION": "员工会话已结束，请重新输入 PIN。",
+    "PAYOUT_OWN": "你自己的提现须由其他管理员审批。",
+    "TOO_MANY_UNPAID": "你已有 3 个未付款的预订。请在“我的预订”中付款，或等待付款时限结束。",
+    "BOOKING_IN_PROGRESS": "该预订仍在处理中，请稍后再试。",
+    "IDEMPOTENCY_CONFLICT": "该请求已用于另一个预订。请重新加载页面后再试。"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1371,7 +1461,7 @@
     "xpGallery": "图库最多 8 张",
     "xpPrice": "请填写拼团或私人团价格",
     "xpGroup": "人数 1 到 50",
-    "xpItinerary": "行程 1 到 20 步，需含时间和标题",
+    "xpItinerary": "行程 2 到 20 步，需含时间和标题",
     "xpModePrice": "该模式尚未定价",
     "xpCapacity": "名额超过最多人数",
     "xpStart": "开始时间无效",
@@ -1392,7 +1482,10 @@
     "communityWebhook": "Webhook 地址必须是 Discord 或 Slack 官方地址",
     "communityChannel": "频道链接必须是 Discord 或 Slack 链接",
     "groupMessage": "消息长度为 1 到 2000 个字符",
-    "lastMinuteMove": "享受最后时刻优惠的预订无法改期"
+    "lastMinuteMove": "享受最后时刻优惠的预订无法改期",
+    "xpPace": "出行方式或活动强度无法识别",
+    "staffPin": "PIN 须为 6 位数字",
+    "staffPinWeak": "此 PIN 容易被猜到。请勿使用相同数字或连续数字"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1493,7 +1586,11 @@
     "goals": "将开启的功能",
     "goal-spaces": "出租场地",
     "goal-events": "举办活动",
-    "goal-experiences": "带领体验"
+    "goal-experiences": "带领体验",
+    "unlinkTitle": "断开此账户？",
+    "unlinkConfirm": "断开账户",
+    "unlinkNote": "新的提现将无法再转入此账户。你可以稍后重新连接。",
+    "unlinkLast": "这是你唯一的账户。连接其他账户之前无法提现余额。"
   },
   "kyc": {
     "filter": "按状态筛选",
@@ -1778,7 +1875,8 @@
     "andAbove": "无上限",
     "add": "添加档位",
     "remove": "删除第 {number} 档",
-    "saved": "佣金档位已保存。"
+    "saved": "佣金档位已保存。",
+    "readOnly": "只有超级管理员可以更改这些档位。"
   },
   "reports": {
     "title": "月度报告",
@@ -1917,7 +2015,8 @@
     "savedPAID": "已将 {name} 的 {amount} 标记为已付款。",
     "savedREJECTED": "已拒绝提现，{amount} 已退回 {name} 的余额。",
     "exportMonth": "报表月份",
-    "exportCsv": "下载 CSV"
+    "exportCsv": "下载 CSV",
+    "own": "这是你自己的提现，须由其他管理员审批。"
   },
   "analytics": {
     "loading": "正在加载数据…",
@@ -3118,7 +3217,17 @@
     "refunded": "已取消，已退回余额",
     "payNow": "付款",
     "openMap": "在地图中打开",
-    "reportNoShow": "主办方没来？去反馈"
+    "reportNoShow": "主办方没来？去反馈",
+    "transport": "出行方式",
+    "transport-walk": "步行",
+    "transport-public": "公共交通",
+    "transport-vehicle": "乘车",
+    "transport-mixed": "混合",
+    "activity": "活动强度",
+    "activity-light": "轻松",
+    "activity-moderate": "适中",
+    "activity-high": "较累",
+    "stay": "停留 {count} 分钟"
   },
   "experienceAdmin": {
     "introHost": "创建你带领的活动，提交审核后开放场次。",
@@ -3173,10 +3282,78 @@
     "cover": "封面图",
     "galleryField": "图库（最多 8 张）",
     "save": "保存",
-    "point": "集合点坐标（可选）"
+    "point": "集合点坐标（可选）",
+    "stepStay": "分钟",
+    "stepStayN": "第 {n} 步停留时间（分钟）",
+    "repeatHalf": "请同时填写结束日期和重复日，或两者都留空。"
   },
   "cmsNotice": {
     "body": "关于我们、隐私、常见问题和招聘现在在 Payload 后台编辑（账号独立）。此处内容仅作备份，联系我们除外。",
     "open": "打开 Payload 后台"
+  },
+  "webCheckin": {
+    "loading": "加载中…",
+    "posterTitle": "场地二维码海报",
+    "posterNote": "放在前台。顾客用手机相机扫描，即可在浏览器中自助签到。",
+    "qrAlt": "{space} 的签到二维码",
+    "customerLink": "顾客签到链接",
+    "print": "打印海报",
+    "download": "下载海报",
+    "posterHeading": "在此签到",
+    "posterStep1": "1. 用手机相机对准此二维码并打开链接。",
+    "posterStep2": "2. 登录后点按“确认签到”。",
+    "copy": "复制链接",
+    "copyAria": "复制{label}",
+    "copied": "链接已复制。",
+    "copyManually": "浏览器阻止了复制。请从框中手动复制链接。",
+    "staffTitle": "员工入口",
+    "staffOn": "已启用",
+    "staffOff": "已关闭",
+    "staffNote": "员工在手机或平板上打开此链接并输入 PIN。他们只能看到该空间今天的预订，看不到价格和顾客联系方式。",
+    "staffLink": "员工入口链接",
+    "setPin": "6 位 PIN",
+    "newPin": "新 PIN",
+    "pinHint": "设置 PIN 后入口即启用。请避免重复或连续的数字。",
+    "pinUpdated": "PIN 上次更改时间：{time}。设置新 PIN 会立即让所有员工退出登录。",
+    "savePin": "保存 PIN",
+    "resetPin": "重置 PIN",
+    "pinSaved": "PIN 已保存，员工入口已启用。",
+    "pinReset": "PIN 已更改，员工需输入新 PIN。",
+    "disable": "关闭入口",
+    "disabled": "员工入口已关闭。",
+    "manage": "签到与员工",
+    "manageOf": "{title} 的签到与员工",
+    "readyTitle": "欢迎来到 {space}",
+    "readyNote": "你的预订已就绪。到场后请确认。",
+    "confirm": "立即确认签到",
+    "doneTitle": "你已在 {space} 签到",
+    "doneNote": "记录时间 <time></time>。祝你使用愉快！",
+    "noneTitle": "{space} 暂无可签到的预订",
+    "noneNote": "你的账号在此时段没有已付款的预订。请确认使用的是预订时的账号登录。",
+    "nextNote": "你在此的下一场预订时间为 <start></start>。签到开放时间为 <opens></opens>。",
+    "myBookings": "查看我的预订",
+    "room": "房间",
+    "schedule": "时间",
+    "portalTitle": "员工入口",
+    "portalNote": "输入场地主提供的 PIN 查看今天的预订。",
+    "pin": "6 位 PIN",
+    "enter": "打开预订列表",
+    "leave": "退出登录",
+    "todayCount": "{count, plural, other {今天 # 个预订}}",
+    "todayEmpty": "今天还没有预订。列表会自动更新。",
+    "arrive": "签到",
+    "arriveAria": "为 {name} 签到",
+    "arrivedAt": "已到达 {time}",
+    "unknownCustomer": "暂时无法加载姓名"
+  },
+  "reset": {
+    "forgot": "忘记密码？",
+    "forgotNote": "输入用户名或邮箱，我们会发送验证码以设置新密码。",
+    "send": "发送验证码",
+    "back": "返回登录",
+    "newTitle": "设置新密码",
+    "save": "保存密码",
+    "doneTitle": "密码已更改",
+    "done": "你已在所有设备上退出登录。请使用新密码登录。"
   }
 }

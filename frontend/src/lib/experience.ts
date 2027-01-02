@@ -29,6 +29,7 @@ export interface ExperienceList {
 
 export interface ItineraryStep {
   time_label: string;
+  stay_minutes?: number;
   title: string;
   description: string;
 }
@@ -59,6 +60,8 @@ export interface Experience extends Omit<ExperienceCardData, "next_date" | "next
   status: ExperienceStatus;
   review_note: string;
   itinerary: ItineraryStep[];
+  transport: string;
+  activity_level: string;
   host_name: string;
   meeting_space: { id: string; name: string; slug: string } | null;
   community: { name: string; slug: string } | null;

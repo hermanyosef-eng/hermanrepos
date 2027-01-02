@@ -3,6 +3,7 @@ import { Ecosystem } from "@/components/Ecosystem";
 import { HomeBannerCarousel } from "@/components/HomeBannerCarousel";
 import { Mosaic, type MosaicSpace } from "@/components/Mosaic";
 import { RegionBadge, RegionNotice } from "@/components/Region";
+import { WhatYouCanDo } from "@/components/WhatYouCanDo";
 import { api } from "@/lib/api";
 import { eventWhen, getEvents } from "@/lib/events";
 import type { Banner, LandingTile, Space } from "@/lib/types";
@@ -63,6 +64,7 @@ export default async function LandingPage() {
             {t("failed")}
           </p>
         )}
+        <WhatYouCanDo />
         <Ecosystem />
       </div>
     </div>

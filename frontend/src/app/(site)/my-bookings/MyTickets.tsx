@@ -34,9 +34,15 @@ export function MyTickets() {
         {orders.map((o) => (
           <li key={o.id} className="glass-panel flex flex-wrap items-center justify-between gap-3 p-5">
             <p className="min-w-0 wrap-anywhere">
-              <Link href={`/events/${o.slug}`} dir="auto" className="block font-semibold underline">
-                {o.event_title}
-              </Link>
+              {(o.status === "PAID" || o.status === "PENDING") && new Date(o.end_time) > new Date() ? (
+                <Link href={`/events/${o.slug}`} dir="auto" className="block font-semibold underline">
+                  {o.event_title}
+                </Link>
+              ) : (
+                <span dir="auto" className="block font-semibold">
+                  {o.event_title}
+                </span>
+              )}
               <span className="block text-sm">
                 {o.quantity} × <span dir="auto">{o.type_name}</span> · {o.day ? dayLabel(o.day, locale) : t("allDays")}
                 {o.session_name ? ` · ${o.session_name}, ${o.session_start}–${o.session_end}` : ""}

@@ -1,6 +1,6 @@
 type Tree = { [key: string]: string | Tree };
 
-/** Mengisi teks yang belum diterjemahkan dengan bahasa Inggris. Fitur baru cukup ditulis dalam bahasa Indonesia dan Inggris. */
+/** Mengisi teks yang belum diterjemahkan dengan bahasa Inggris. Pengaman saja: tes mewajibkan semua bahasa lengkap. */
 export function withEnglish<T extends object>(english: T, texts: object): T {
   const merge = (base: Tree, over: Tree): Tree =>
     Object.fromEntries(

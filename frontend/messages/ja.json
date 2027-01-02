@@ -98,7 +98,11 @@
     "adminCommunities": "コミュニティ",
     "experiences": "体験",
     "ownerExperiences": "体験",
-    "adminExperiences": "体験"
+    "adminExperiences": "体験",
+    "forgotPassword": "パスワードをお忘れの場合",
+    "ownerSpaceCheckin": "チェックインとスタッフ",
+    "selfCheckin": "チェックイン",
+    "staffCheckin": "スタッフポータル"
   },
   "common": {
     "hours": "{count, plural, other {#時間}}",
@@ -159,7 +163,9 @@
     "groupCustomer": "利用者",
     "groupOwner": "パートナー",
     "groupAdmin": "管理者",
-    "groupAccount": "アカウント"
+    "groupAccount": "アカウント",
+    "operations": "運営",
+    "system": "システム"
   },
   "footer": {
     "tagline": "LockinSpace、クリエイティブスペースを時間単位で。",
@@ -211,7 +217,8 @@
     "talentWaiting": "A talent is waiting for approval",
     "reviewHiddenNotice": "An admin hid your review",
     "badgeEnding": "Your Verified badge is ending soon",
-    "badgeEnded": "Your Verified badge has ended"
+    "badgeEnded": "Your Verified badge has ended",
+    "takenDown": "{space}は管理者により掲載停止されました"
   },
   "categories": {
     "label": "カテゴリ",
@@ -240,7 +247,15 @@
     "showcase": "LockinSpaceを探索",
     "typeSpace": "スペース",
     "typeTalent": "タレント",
-    "typeEvent": "イベント"
+    "typeEvent": "イベント",
+    "what-space": "スペースを借りる",
+    "what-space-text": "スタジオや部屋を時間単位で。",
+    "what-event": "イベント",
+    "what-event-text": "日時が決まったチケット。",
+    "what-experience": "体験",
+    "what-experience-text": "複数の場所を巡るガイドツアー。",
+    "what-community": "コミュニティ",
+    "what-community-text": "同じ趣味の仲間を見つける。"
   },
   "explore": {
     "title": "スペースを探す",
@@ -264,7 +279,10 @@
     "priceOrder": "最高料金が最低料金を下回っています。",
     "showing": "{count, plural, other {#件を表示中}}",
     "reset": "フィルターをリセット",
-    "filters": "絞り込み"
+    "filters": "絞り込み",
+    "durationHours": "{value}{plus}時間",
+    "showingOf": "{total}件中{count}件のスペースを表示",
+    "more": "さらに読み込む"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -296,7 +314,8 @@
     "contact": "ホストにメッセージ",
     "contactAria": "{space}のホストにメッセージ",
     "categoryIn": "{city}の{category}",
-    "ownedBy": "ホスト"
+    "ownedBy": "ホスト",
+    "gallery": "写真と動画"
   },
   "booking": {
     "label": "予約",
@@ -372,7 +391,15 @@
     "contactPhone": "電話",
     "contactEmail": "メール",
     "contactWhatsapp": "WhatsAppで連絡",
-    "hostContact": "ホストの連絡先"
+    "hostContact": "ホストの連絡先",
+    "more": "その他",
+    "moreAria": "{space}のその他の操作",
+    "pay": "支払いを続ける",
+    "payAria": "{space}の支払いを続ける",
+    "payUntil": "<time></time>までにお支払いください。過ぎると枠は解放されます。",
+    "payLeft": "残り<time></time>",
+    "declineReason": "却下の理由：{reason}",
+    "payExpired": "支払い期限が過ぎたため、枠は解放されました。"
   },
   "cancellation": {
     "title": "{space}の予約をキャンセルしますか？",
@@ -402,7 +429,16 @@
     "keep": "予約を残す",
     "done": "{space}の予約をキャンセルしました。{amount}を残高に返金しました。",
     "taxIncluded": "税金{amount}を含む",
-    "original": "キャンセル料は当初の日程（{time}）で計算されます。"
+    "original": "キャンセル料は当初の日程（{time}）で計算されます。",
+    "approveTitle": "{space}のキャンセルを承認しますか？",
+    "declineTitle": "{space}のキャンセルを却下しますか？",
+    "refundMine": "残高に返金",
+    "refundCustomer": "利用者の残高に返金",
+    "feeKept": "事務手数料{amount}は返金されません。",
+    "approveNote": "予約はキャンセルされ、枠はほかの人が予約できるようになります。この操作は取り消せません。",
+    "declineNote": "返金はされず、予約は予定どおり行われます。",
+    "declineReason": "却下の理由",
+    "declineReasonHint": "この理由は相手に表示され、メールでも送られます。"
   },
   "auth": {
     "country": "アカウントの国",
@@ -424,7 +460,8 @@
     "finishing": "ログインしています…",
     "retry": "ログインに戻る",
     "completeNote": "オーナーが予約のご連絡に使う情報です。",
-    "completeSave": "保存して続ける"
+    "completeSave": "保存して続ける",
+    "continue": "LockinSpaceに進む"
   },
   "profile": {
     "title": "プロフィールとアカウント",
@@ -706,7 +743,22 @@
       "city": "エリア",
       "street": "番地・通り",
       "postal": "郵便番号"
-    }
+    },
+    "leaveNote": "ここに入力した内容は失われます。",
+    "status-paused": "一時停止中",
+    "pause": "一時停止",
+    "pauseOf": "{title}を一時停止",
+    "pauseHint": "しばらく新規予約の受付を停止します",
+    "pauseTitle": "{title}を一時停止しますか？",
+    "pauseBody": "再開するまで検索結果に表示されず、新規予約も受け付けません。",
+    "pauseActive": "{count, plural, =0 {対応が必要な今後の予約はありません。} other {支払い済みの予約#件はそのまま実施されるため、対応が必要です。}}",
+    "pauseExisting": "支払い済みの予約はそのまま実施されます。",
+    "pauseConfirm": "スペースを一時停止",
+    "resume": "再開する",
+    "resumeOf": "{title}を再開",
+    "pausedNote": "検索に表示されず、新規予約は受け付けていません。既存の予約はそのまま実施されます。",
+    "takenDown": "管理者により掲載停止：{reason}",
+    "askAdmin": "管理者に連絡"
   },
   "roles": {
     "customer": "利用者",
@@ -775,7 +827,8 @@
     "tab-addons": "追加アイテム",
     "tab-events": "イベント",
     "tab-experiences": "体験",
-    "moreHosting": "他の開催機能を有効にする"
+    "moreHosting": "他の開催機能を有効にする",
+    "registerSpace": "スペースを登録"
   },
   "admin": {
     "login": "管理者ログイン",
@@ -821,7 +874,31 @@
     "identityNote": "共同管理者は全員、本人確認が必要です。写真はスーパー管理者が確認します。送信後すぐに作業を始められます。",
     "openPortal": "管理画面を開く",
     "todoKyc": "審査待ちの本人確認",
-    "highlightsNote": "トップページには、訪問者の国で評価が最も高い3つのスペースが表示されます。お客様のレビューに応じて自動更新されます。"
+    "highlightsNote": "トップページには、訪問者の国で評価が最も高い3つのスペースが表示されます。お客様のレビューに応じて自動更新されます。",
+    "spacePaused": "{place}、オーナーが一時停止中",
+    "takenDownFor": "掲載停止：{reason}",
+    "takeDownOf": "{title}を掲載停止",
+    "takeDownNote": "スペースはLockinSpaceに表示されなくなり、予約できなくなります。支払い済みの予約はそのまま実施されます。",
+    "takeDownReason": "理由",
+    "takeDownHint": "オーナーにメールと通知で送られます。",
+    "manage": "ユーザーとシステム",
+    "totalAdmins": "管理者",
+    "inactiveUsers": "停止中のアカウント",
+    "todoPayouts": "処理待ちの出金",
+    "noMatches": "該当するスペースはありません。",
+    "searchSpaces": "スペースを検索",
+    "searchSpacesHint": "名前、都市、住所、ホスト",
+    "filterStatus": "ステータスで絞り込む",
+    "status-all": "すべて",
+    "status-pending": "承認待ち",
+    "status-live": "公開中",
+    "status-paused": "一時停止中",
+    "status-hidden": "オーナー停止中",
+    "status-down": "掲載停止",
+    "pages": "スペース一覧のページ",
+    "pageOf": "{page}/{pages}ページ、{total, plural, other {#件のスペース}}",
+    "previousPage": "前へ",
+    "nextPage": "次へ"
   },
   "users": {
     "search": "ユーザーを検索",
@@ -856,7 +933,8 @@
     "deactivated": "{name}さんを停止しました。",
     "inviteNote": "共同管理者はコンテンツ、スペース、ユーザーを管理できますが、他の管理者アカウントは変更できません。招待の有効期限は72時間です。",
     "sendInvite": "招待を送信",
-    "invited": "{email}に招待を送信しました。"
+    "invited": "{email}に招待を送信しました。",
+    "usernameFixed": "スーパー管理者のユーザー名は変更できません。"
   },
   "blog": {
     "title": "ブログ",
@@ -1163,7 +1241,19 @@
     "ALREADY_MEMBER": "すでにこのコミュニティのメンバーです",
     "REQUEST_PENDING": "リクエストは承認待ちです",
     "REQUEST_TOO_SOON": "リクエストは却下されたばかりです。明日もう一度お試しください。",
-    "THREAD_READ_ONLY": "このスレッドは閲覧のみです"
+    "THREAD_READ_ONLY": "このスレッドは閲覧のみです",
+    "PAYMENT_CLOSED": "この予約は支払いができなくなりました。ページを再読み込みして最新の状況を確認してください。",
+    "USERNAME_LOCKED": "スーパー管理者のユーザー名は固定されており、変更できません。",
+    "CHECKIN_CODE_UNKNOWN": "このチェックインリンクは認識できません。現地のQRコードをもう一度読み取るか、新しいリンクをもらってください。",
+    "CHECKIN_NO_BOOKING": "現在チェックインできる予約はありません。",
+    "STAFF_PORTAL_OFF": "このスペースのスタッフポータルは無効です。オーナーに連絡してください。",
+    "STAFF_PIN_WRONG": "PINが違います。もう一度お試しください。",
+    "STAFF_PIN_LOCKED": "PINを何度も間違えました。15分後に再試行するか、オーナーにPINの変更を依頼してください。",
+    "STAFF_SESSION": "スタッフのセッションが終了しました。PINをもう一度入力してください。",
+    "PAYOUT_OWN": "自分の出金は、別の管理者が判断する必要があります。",
+    "TOO_MANY_UNPAID": "未払いの予約がすでに3件あります。「予約一覧」で支払うか、支払い期限が過ぎるまでお待ちください。",
+    "BOOKING_IN_PROGRESS": "この予約はまだ処理中です。少し待ってからもう一度お試しください。",
+    "IDEMPOTENCY_CONFLICT": "このリクエストは別の予約ですでに使われています。ページを再読み込みしてもう一度お試しください。"
   },
   "rules": {
     "phoneCountry": "アカウントの国に合わせ、電話番号は+{a}で始まる必要があります",
@@ -1371,7 +1461,7 @@
     "xpGallery": "写真は8枚まで",
     "xpPrice": "オープンか貸切の料金を入力してください",
     "xpGroup": "定員は1〜50人",
-    "xpItinerary": "行程は1〜20件、時間と名前が必要",
+    "xpItinerary": "行程は2〜20件、時間と名前が必要",
     "xpModePrice": "その形式の料金が未設定です",
     "xpCapacity": "定員が最大人数を超えています",
     "xpStart": "開始時刻が不正です",
@@ -1392,7 +1482,10 @@
     "communityWebhook": "Webhook URL は Discord か Slack の公式のものにしてください",
     "communityChannel": "チャンネルリンクは Discord か Slack にしてください",
     "groupMessage": "メッセージは1〜2000文字です",
-    "lastMinuteMove": "直前割引の予約は日時を変更できません"
+    "lastMinuteMove": "直前割引の予約は日時を変更できません",
+    "xpPace": "移動手段または活動レベルが不明です",
+    "staffPin": "PINは6桁の数字にしてください",
+    "staffPinWeak": "このPINは推測されやすいです。同じ数字の繰り返しや連番は使わないでください"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1493,7 +1586,11 @@
     "goals": "有効になる機能",
     "goal-spaces": "スペース掲載",
     "goal-events": "イベント開催",
-    "goal-experiences": "体験の開催"
+    "goal-experiences": "体験の開催",
+    "unlinkTitle": "この口座の接続を解除しますか？",
+    "unlinkConfirm": "接続を解除",
+    "unlinkNote": "今後の出金はこの口座に送れなくなります。後で再び接続できます。",
+    "unlinkLast": "登録されている口座はこれだけです。別の口座を接続するまで残高は出金できません。"
   },
   "kyc": {
     "filter": "ステータスで絞り込む",
@@ -1778,7 +1875,8 @@
     "andAbove": "上限なし",
     "add": "区分を追加",
     "remove": "区分{number}を削除",
-    "saved": "手数料の区分を保存しました。"
+    "saved": "手数料の区分を保存しました。",
+    "readOnly": "この区分を変更できるのはスーパー管理者だけです。"
   },
   "reports": {
     "title": "月次レポート",
@@ -1917,7 +2015,8 @@
     "savedPAID": "{name}への{amount}を振込済みにしました。",
     "savedREJECTED": "出金を却下しました。{amount}を{name}の残高に戻しました。",
     "exportMonth": "対象月",
-    "exportCsv": "CSVをダウンロード"
+    "exportCsv": "CSVをダウンロード",
+    "own": "これは自分の出金のため、別の管理者が判断する必要があります。"
   },
   "analytics": {
     "loading": "分析を読み込み中…",
@@ -3118,7 +3217,17 @@
     "refunded": "中止、残高へ返金",
     "payNow": "支払う",
     "openMap": "地図で開く",
-    "reportNoShow": "ホストが来ない場合は報告"
+    "reportNoShow": "ホストが来ない場合は報告",
+    "transport": "移動手段",
+    "transport-walk": "徒歩",
+    "transport-public": "公共交通機関",
+    "transport-vehicle": "車両",
+    "transport-mixed": "組み合わせ",
+    "activity": "活動レベル",
+    "activity-light": "軽め",
+    "activity-moderate": "普通",
+    "activity-high": "ハード",
+    "stay": "滞在{count}分"
   },
   "experienceAdmin": {
     "introHost": "ガイドする体験を作成し、承認後に日程を公開します。",
@@ -3173,10 +3282,78 @@
     "cover": "カバー写真",
     "galleryField": "ギャラリー（最大8）",
     "save": "保存",
-    "point": "集合場所の座標（任意）"
+    "point": "集合場所の座標（任意）",
+    "stepStay": "分",
+    "stepStayN": "ステップ{n}の滞在時間（分）",
+    "repeatHalf": "終了日と繰り返す曜日は両方指定するか、両方空にしてください。"
   },
   "cmsNotice": {
     "body": "About Us、プライバシー、FAQ、採用情報は Payload 管理画面（別アカウント）で編集します。ここの内容は予備です（お問い合わせを除く）。",
     "open": "Payload 管理画面を開く"
+  },
+  "webCheckin": {
+    "loading": "読み込み中…",
+    "posterTitle": "施設用QRポスター",
+    "posterNote": "受付に置いてください。利用者はスマホのカメラで読み取り、ブラウザから自分でチェックインします。",
+    "qrAlt": "{space}のチェックイン用QRコード",
+    "customerLink": "利用者用チェックインリンク",
+    "print": "ポスターを印刷",
+    "download": "ポスターをダウンロード",
+    "posterHeading": "ここでチェックイン",
+    "posterStep1": "1. スマホのカメラをこのQRコードに向けて、リンクを開いてください。",
+    "posterStep2": "2. ログインして「チェックインを確定」をタップしてください。",
+    "copy": "リンクをコピー",
+    "copyAria": "{label}をコピー",
+    "copied": "リンクをコピーしました。",
+    "copyManually": "ブラウザがコピーをブロックしました。入力欄からリンクをコピーしてください。",
+    "staffTitle": "スタッフポータル",
+    "staffOn": "有効",
+    "staffOff": "無効",
+    "staffNote": "スタッフはスマホやタブレットでこのリンクを開き、PINを入力します。表示されるのはこのスペースの本日の予約だけで、料金や利用者の連絡先は表示されません。",
+    "staffLink": "スタッフポータルのリンク",
+    "setPin": "6桁のPIN",
+    "newPin": "新しいPIN",
+    "pinHint": "PINを設定するとポータルが有効になります。同じ数字の繰り返しや連番は避けてください。",
+    "pinUpdated": "PINの最終変更：{time}。新しいPINにすると、全スタッフがすぐにログアウトされます。",
+    "savePin": "PINを保存",
+    "resetPin": "PINをリセット",
+    "pinSaved": "PINを保存しました。スタッフポータルが有効になりました。",
+    "pinReset": "PINを変更しました。スタッフは新しいPINを入力する必要があります。",
+    "disable": "ポータルを無効化",
+    "disabled": "スタッフポータルを無効にしました。",
+    "manage": "チェックインとスタッフ",
+    "manageOf": "{title}のチェックインとスタッフ",
+    "readyTitle": "{space}へようこそ",
+    "readyNote": "予約の準備ができています。到着したら確定してください。",
+    "confirm": "今すぐチェックインを確定",
+    "doneTitle": "{space}にチェックインしました",
+    "doneNote": "<time></time>に記録しました。スペースをお楽しみください！",
+    "noneTitle": "{space}でチェックインできる予約はまだありません",
+    "noneNote": "この時間帯のお支払い済みの予約がアカウントに見つかりません。予約に使ったアカウントでログインしているか確認してください。",
+    "nextNote": "次回のご利用は<start></start>です。チェックインの受付開始は<opens></opens>です。",
+    "myBookings": "予約を確認",
+    "room": "部屋",
+    "schedule": "日時",
+    "portalTitle": "スタッフポータル",
+    "portalNote": "オーナーから受け取ったPINを入力すると、本日の予約を確認できます。",
+    "pin": "6桁のPIN",
+    "enter": "予約一覧を開く",
+    "leave": "ログアウト",
+    "todayCount": "{count, plural, other {本日の予約#件}}",
+    "todayEmpty": "本日の予約はまだありません。この一覧は自動で更新されます。",
+    "arrive": "チェックイン",
+    "arriveAria": "{name}さんをチェックイン",
+    "arrivedAt": "到着 {time}",
+    "unknownCustomer": "名前を取得できません"
+  },
+  "reset": {
+    "forgot": "パスワードをお忘れですか？",
+    "forgotNote": "ユーザー名またはメールアドレスを入力してください。新しいパスワードを設定するためのコードを送ります。",
+    "send": "コードを送信",
+    "back": "ログインに戻る",
+    "newTitle": "新しいパスワードを設定",
+    "save": "パスワードを保存",
+    "doneTitle": "パスワードを変更しました",
+    "done": "すべての端末からログアウトしました。新しいパスワードでログインしてください。"
   }
 }

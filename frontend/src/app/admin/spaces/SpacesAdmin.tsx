@@ -47,7 +47,7 @@ function Content() {
   const onLanding = new Set(data?.tiles.map((tile) => tile.space_id));
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <SearchField label={t("admin.searchSpaces")} placeholder={t("admin.searchSpacesHint")} onSearch={search} />
       <Pills
         label={t("admin.filterStatus")}

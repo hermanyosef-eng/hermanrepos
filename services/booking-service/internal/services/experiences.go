@@ -314,6 +314,7 @@ func (s *Experiences) Save(ctx context.Context, a ExperienceActor, id string, in
 	e.OpenPricePerPerson, e.PrivatePricePerGroup = in.OpenPricePerPerson, in.PrivatePricePerGroup
 	e.Currency, e.Timezone = "IDR", "Asia/Jakarta"
 	e.Latitude, e.Longitude = in.Latitude, in.Longitude
+	e.Transport, e.ActivityLevel = in.Transport, in.ActivityLevel
 	if !models.ValidPoint(in.Latitude, in.Longitude) {
 		errs = append(errs, "Koordinat titik kumpul tidak valid")
 	}

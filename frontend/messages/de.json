@@ -98,7 +98,11 @@
     "adminCommunities": "Community",
     "experiences": "Erlebnisse",
     "ownerExperiences": "Erlebnisse",
-    "adminExperiences": "Erlebnisse"
+    "adminExperiences": "Erlebnisse",
+    "forgotPassword": "Passwort vergessen",
+    "ownerSpaceCheckin": "Check-in & Personal",
+    "selfCheckin": "Check-in",
+    "staffCheckin": "Mitarbeiterportal"
   },
   "common": {
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
@@ -159,7 +163,9 @@
     "groupCustomer": "Kunde",
     "groupOwner": "Partner",
     "groupAdmin": "Admin",
-    "groupAccount": "Konto"
+    "groupAccount": "Konto",
+    "operations": "Betrieb",
+    "system": "System"
   },
   "footer": {
     "tagline": "LockinSpace, kreative Räume stundenweise buchen.",
@@ -211,7 +217,8 @@
     "talentWaiting": "A talent is waiting for approval",
     "reviewHiddenNotice": "An admin hid your review",
     "badgeEnding": "Your Verified badge is ending soon",
-    "badgeEnded": "Your Verified badge has ended"
+    "badgeEnded": "Your Verified badge has ended",
+    "takenDown": "{space} wurde von einem Admin entfernt"
   },
   "categories": {
     "label": "Kategorien",
@@ -240,7 +247,15 @@
     "showcase": "LockinSpace entdecken",
     "typeSpace": "Raum",
     "typeTalent": "Talent",
-    "typeEvent": "Event"
+    "typeEvent": "Event",
+    "what-space": "Raum mieten",
+    "what-space-text": "Studios und Räume pro Stunde.",
+    "what-event": "Events",
+    "what-event-text": "Tickets für einen festen Termin.",
+    "what-experience": "Erlebnisse",
+    "what-experience-text": "Geführte Touren mit mehreren Stationen.",
+    "what-community": "Community",
+    "what-community-text": "Finde Gleichgesinnte in deiner Stadt."
   },
   "explore": {
     "title": "Raum suchen",
@@ -264,7 +279,10 @@
     "priceOrder": "Der Höchstpreis liegt unter dem Mindestpreis.",
     "showing": "{count, plural, one {# Raum angezeigt} other {# Räume angezeigt}}",
     "reset": "Filter zurücksetzen",
-    "filters": "Filter"
+    "filters": "Filter",
+    "durationHours": "{value}{plus} Std.",
+    "showingOf": "{count} von {total} Räumen werden angezeigt",
+    "more": "Mehr laden"
   },
   "notFound": {
     "title": "Diese Seite gibt es nicht",
@@ -296,7 +314,8 @@
     "contact": "Nachricht an den Anbieter",
     "contactAria": "Nachricht an den Anbieter von {space}",
     "categoryIn": "{category} in {city}",
-    "ownedBy": "Angeboten von"
+    "ownedBy": "Angeboten von",
+    "gallery": "Fotos und Video"
   },
   "booking": {
     "label": "Buchung",
@@ -372,7 +391,15 @@
     "contactPhone": "Telefon",
     "contactEmail": "E-Mail",
     "contactWhatsapp": "Per WhatsApp schreiben",
-    "hostContact": "Kontakt des Anbieters"
+    "hostContact": "Kontakt des Anbieters",
+    "more": "Mehr",
+    "moreAria": "Weitere Aktionen für {space}",
+    "pay": "Zahlung fortsetzen",
+    "payAria": "Zahlung für {space} fortsetzen",
+    "payUntil": "Zahle vor <time></time>, sonst wird der Termin wieder frei.",
+    "payLeft": "Noch <time></time>",
+    "declineReason": "Abgelehnt, weil: {reason}",
+    "payExpired": "Die Zahlungsfrist ist abgelaufen und der Termin wurde wieder freigegeben."
   },
   "cancellation": {
     "title": "Buchung für {space} stornieren?",
@@ -402,7 +429,16 @@
     "keep": "Buchung behalten",
     "done": "{space} ist storniert. {amount} sind auf deinem Guthaben.",
     "taxIncluded": "Inklusive {amount} Steuer",
-    "original": "Die Gebühr richtet sich nach dem ursprünglichen Termin, {time}."
+    "original": "Die Gebühr richtet sich nach dem ursprünglichen Termin, {time}.",
+    "approveTitle": "Stornierung für {space} genehmigen?",
+    "declineTitle": "Stornierung für {space} ablehnen?",
+    "refundMine": "Wird deinem Guthaben gutgeschrieben",
+    "refundCustomer": "Wird dem Guthaben des Kunden gutgeschrieben",
+    "feeKept": "Die Servicegebühr von {amount} wird nicht erstattet.",
+    "approveNote": "Die Buchung wird storniert und der Termin wird für andere frei. Das lässt sich nicht rückgängig machen.",
+    "declineNote": "Es wird nichts erstattet und die Buchung findet wie geplant statt.",
+    "declineReason": "Grund der Ablehnung",
+    "declineReasonHint": "Die andere Seite sieht diesen Grund und erhält ihn per E-Mail."
   },
   "auth": {
     "country": "Land des Kontos",
@@ -424,7 +460,8 @@
     "finishing": "Du wirst angemeldet…",
     "retry": "Zurück zur Anmeldung",
     "completeNote": "Anbieter erkennen und erreichen dich damit wegen deiner Buchung.",
-    "completeSave": "Speichern und weiter"
+    "completeSave": "Speichern und weiter",
+    "continue": "Weiter zu LockinSpace"
   },
   "profile": {
     "title": "Profil & Konto",
@@ -706,7 +743,22 @@
       "city": "Gebiet",
       "street": "Straße und Hausnummer",
       "postal": "Postleitzahl"
-    }
+    },
+    "leaveNote": "Deine Eingaben auf dieser Seite gehen verloren.",
+    "status-paused": "Pausiert",
+    "pause": "Pausieren",
+    "pauseOf": "{title} pausieren",
+    "pauseHint": "Vorerst keine neuen Buchungen annehmen",
+    "pauseTitle": "{title} pausieren?",
+    "pauseBody": "Der Raum verschwindet aus der Suche und nimmt keine neuen Buchungen an, bis du ihn wieder öffnest.",
+    "pauseActive": "{count, plural, =0 {Es stehen keine Buchungen mehr an.} one {# bezahlte Buchung findet trotzdem statt, und du musst sie erfüllen.} other {# bezahlte Buchungen finden trotzdem statt, und du musst sie erfüllen.}}",
+    "pauseExisting": "Bereits bezahlte Buchungen finden trotzdem statt.",
+    "pauseConfirm": "Raum pausieren",
+    "resume": "Wieder öffnen",
+    "resumeOf": "{title} wieder öffnen",
+    "pausedNote": "In der Suche ausgeblendet, keine neuen Buchungen. Bestehende Buchungen finden trotzdem statt.",
+    "takenDown": "Von einem Admin entfernt: {reason}",
+    "askAdmin": "Admin kontaktieren"
   },
   "roles": {
     "customer": "Kunde",
@@ -775,7 +827,8 @@
     "tab-addons": "Extras",
     "tab-events": "Events",
     "tab-experiences": "Erlebnisse",
-    "moreHosting": "Weitere Hosting-Funktionen aktivieren"
+    "moreHosting": "Weitere Hosting-Funktionen aktivieren",
+    "registerSpace": "Raum anmelden"
   },
   "admin": {
     "login": "Admin-Anmeldung",
@@ -821,7 +874,31 @@
     "identityNote": "Alle Co-Admins bestätigen ihre Identität. Ein Superadmin prüft die Fotos; nach dem Senden kannst du sofort loslegen.",
     "openPortal": "Admin-Portal öffnen",
     "todoKyc": "Offene Identitätsprüfungen",
-    "highlightsNote": "Die Startseite zeigt die 3 am besten bewerteten Spaces im Land des Besuchers. Sie richtet sich automatisch nach den Kundenbewertungen."
+    "highlightsNote": "Die Startseite zeigt die 3 am besten bewerteten Spaces im Land des Besuchers. Sie richtet sich automatisch nach den Kundenbewertungen.",
+    "spacePaused": "{place}, vom Anbieter pausiert",
+    "takenDownFor": "Entfernt: {reason}",
+    "takeDownOf": "{title} entfernen",
+    "takeDownNote": "Der Raum verschwindet von LockinSpace und kann nicht gebucht werden. Bezahlte Buchungen finden trotzdem statt.",
+    "takeDownReason": "Grund",
+    "takeDownHint": "Wird dem Anbieter per E-Mail und Benachrichtigung gesendet.",
+    "manage": "Nutzer und System",
+    "totalAdmins": "Admins",
+    "inactiveUsers": "Inaktive Konten",
+    "todoPayouts": "Offene Auszahlungen",
+    "noMatches": "Keine passenden Räume.",
+    "searchSpaces": "Räume suchen",
+    "searchSpacesHint": "Name, Stadt, Adresse oder Anbieter",
+    "filterStatus": "Nach Status filtern",
+    "status-all": "Alle",
+    "status-pending": "Wartet auf Freigabe",
+    "status-live": "Online",
+    "status-paused": "Pausiert",
+    "status-hidden": "Anbieter inaktiv",
+    "status-down": "Entfernt",
+    "pages": "Seiten der Raumliste",
+    "pageOf": "Seite {page} von {pages}, {total, plural, one {# Raum} other {# Räume}}",
+    "previousPage": "Zurück",
+    "nextPage": "Weiter"
   },
   "users": {
     "search": "Nutzer suchen",
@@ -856,7 +933,8 @@
     "deactivated": "{name} wurde deaktiviert.",
     "inviteNote": "Co-Admins verwalten Inhalte, Räume und Nutzer, aber keine anderen Admin-Konten. Die Einladung gilt 72 Stunden.",
     "sendInvite": "Einladung senden",
-    "invited": "Einladung an {email} gesendet."
+    "invited": "Einladung an {email} gesendet.",
+    "usernameFixed": "Der Benutzername eines Superadmins ist dauerhaft."
   },
   "blog": {
     "title": "Blog",
@@ -1163,7 +1241,19 @@
     "ALREADY_MEMBER": "Du bist bereits Mitglied",
     "REQUEST_PENDING": "Deine Anfrage wartet noch",
     "REQUEST_TOO_SOON": "Deine Anfrage wurde gerade abgelehnt. Versuch es morgen.",
-    "THREAD_READ_ONLY": "Dieser Thread ist schreibgeschützt"
+    "THREAD_READ_ONLY": "Dieser Thread ist schreibgeschützt",
+    "PAYMENT_CLOSED": "Diese Buchung kann nicht mehr bezahlt werden. Lade die Seite neu, um den aktuellen Status zu sehen.",
+    "USERNAME_LOCKED": "Der Benutzername eines Superadmins ist dauerhaft und kann nicht geändert werden.",
+    "CHECKIN_CODE_UNKNOWN": "Dieser Check-in-Link ist unbekannt. Scanne den QR-Code vor Ort erneut oder frag nach einem neuen Link.",
+    "CHECKIN_NO_BOOKING": "Derzeit gibt es keine Buchung zum Einchecken.",
+    "STAFF_PORTAL_OFF": "Das Mitarbeiterportal dieses Raums ist deaktiviert. Wende dich an den Anbieter.",
+    "STAFF_PIN_WRONG": "Falsche PIN. Versuch es noch einmal.",
+    "STAFF_PIN_LOCKED": "Zu viele falsche PINs. Versuch es in 15 Minuten erneut oder bitte den Anbieter, die PIN zu ändern.",
+    "STAFF_SESSION": "Deine Mitarbeitersitzung ist abgelaufen. Gib die PIN erneut ein.",
+    "PAYOUT_OWN": "Über deine eigene Auszahlung muss ein anderer Admin entscheiden.",
+    "TOO_MANY_UNPAID": "Du hast bereits 3 unbezahlte Buchungen. Bezahle eine unter Meine Buchungen oder warte, bis die Zahlungsfrist abläuft.",
+    "BOOKING_IN_PROGRESS": "Diese Buchung wird noch verarbeitet. Versuch es gleich noch einmal.",
+    "IDEMPOTENCY_CONFLICT": "Diese Anfrage wurde schon für eine andere Buchung verwendet. Lade die Seite neu und versuch es noch einmal."
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1371,7 +1461,7 @@
     "xpGallery": "Höchstens 8 Fotos",
     "xpPrice": "Gib einen offenen oder privaten Preis an",
     "xpGroup": "Gruppengröße 1 bis 50",
-    "xpItinerary": "1 bis 20 Schritte mit Zeit und Titel",
+    "xpItinerary": "2 bis 20 Schritte mit Zeit und Titel",
     "xpModePrice": "Für diesen Modus fehlt der Preis",
     "xpCapacity": "Plätze übersteigen die Gruppengröße",
     "xpStart": "Ungültige Startzeit",
@@ -1392,7 +1482,10 @@
     "communityWebhook": "Die Webhook-URL muss ein offizieller Discord- oder Slack-Webhook sein",
     "communityChannel": "Der Kanallink muss ein Discord- oder Slack-Link sein",
     "groupMessage": "Nachrichten haben 1 bis 2000 Zeichen",
-    "lastMinuteMove": "Buchungen mit Last-Minute-Rabatt können nicht verschoben werden"
+    "lastMinuteMove": "Buchungen mit Last-Minute-Rabatt können nicht verschoben werden",
+    "xpPace": "Unbekannte Fortbewegung oder Aktivitätsstufe",
+    "staffPin": "Die PIN muss aus 6 Ziffern bestehen",
+    "staffPinWeak": "Diese PIN ist leicht zu erraten. Nutze nicht lauter gleiche Ziffern oder eine Zahlenfolge"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1493,7 +1586,11 @@
     "goals": "Wird aktiviert",
     "goal-spaces": "Räume vermieten",
     "goal-events": "Events veranstalten",
-    "goal-experiences": "Erlebnisse anbieten"
+    "goal-experiences": "Erlebnisse anbieten",
+    "unlinkTitle": "Dieses Konto trennen?",
+    "unlinkConfirm": "Konto trennen",
+    "unlinkNote": "Neue Auszahlungen können nicht mehr hierhin gesendet werden. Du kannst das Konto später wieder verbinden.",
+    "unlinkLast": "Das ist dein einziges Konto. Du kannst dein Guthaben erst auszahlen, wenn du ein anderes verbindest."
   },
   "kyc": {
     "filter": "Nach Status filtern",
@@ -1778,7 +1875,8 @@
     "andAbove": "Ohne Obergrenze",
     "add": "Stufe hinzufügen",
     "remove": "Stufe {number} entfernen",
-    "saved": "Provisionsstufen gespeichert."
+    "saved": "Provisionsstufen gespeichert.",
+    "readOnly": "Nur ein Superadmin kann diese Stufen ändern."
   },
   "reports": {
     "title": "Monatsbericht",
@@ -1917,7 +2015,8 @@
     "savedPAID": "{amount} für {name} als ausgezahlt markiert.",
     "savedREJECTED": "Auszahlung abgelehnt. {amount} sind zurück im Guthaben von {name}.",
     "exportMonth": "Berichtsmonat",
-    "exportCsv": "CSV laden"
+    "exportCsv": "CSV laden",
+    "own": "Das ist deine eigene Auszahlung, daher muss ein anderer Admin entscheiden."
   },
   "analytics": {
     "loading": "Analysen werden geladen…",
@@ -3118,7 +3217,17 @@
     "refunded": "Storniert, aufs Guthaben erstattet",
     "payNow": "Bezahlen",
     "openMap": "In Karten öffnen",
-    "reportNoShow": "Gastgeber nicht erschienen? Melden"
+    "reportNoShow": "Gastgeber nicht erschienen? Melden",
+    "transport": "Fortbewegung",
+    "transport-walk": "Zu Fuß",
+    "transport-public": "Öffentliche Verkehrsmittel",
+    "transport-vehicle": "Fahrzeug",
+    "transport-mixed": "Gemischt",
+    "activity": "Aktivitätsniveau",
+    "activity-light": "Leicht",
+    "activity-moderate": "Mittel",
+    "activity-high": "Anstrengend",
+    "stay": "{count} Min. Aufenthalt"
   },
   "experienceAdmin": {
     "introHost": "Lege eine Aktivität an, reiche sie ein und öffne dann Termine.",
@@ -3173,10 +3282,78 @@
     "cover": "Titelbild",
     "galleryField": "Galerie (max. 8)",
     "save": "Speichern",
-    "point": "Koordinaten des Treffpunkts (optional)"
+    "point": "Koordinaten des Treffpunkts (optional)",
+    "stepStay": "Minuten",
+    "stepStayN": "Aufenthalt bei Schritt {n} (Minuten)",
+    "repeatHalf": "Enddatum und Wiederholungstage gemeinsam angeben oder beide leer lassen."
   },
   "cmsNotice": {
     "body": "Über uns, Datenschutz, FAQ und Karriere werden jetzt im Payload-Admin bearbeitet (eigenes Konto). Änderungen hier sind nur Reserve, außer Kontakt.",
     "open": "Payload-Admin öffnen"
+  },
+  "webCheckin": {
+    "loading": "Wird geladen…",
+    "posterTitle": "QR-Poster für deinen Standort",
+    "posterNote": "Stell es an den Empfang. Kunden scannen es mit der Handykamera und checken sich selbst im Browser ein.",
+    "qrAlt": "Check-in-QR-Code für {space}",
+    "customerLink": "Check-in-Link für Kunden",
+    "print": "Poster drucken",
+    "download": "Poster herunterladen",
+    "posterHeading": "Hier einchecken",
+    "posterStep1": "1. Richte die Handykamera auf diesen QR-Code und öffne den Link.",
+    "posterStep2": "2. Melde dich an und tippe auf Check-in bestätigen.",
+    "copy": "Link kopieren",
+    "copyAria": "{label} kopieren",
+    "copied": "Link kopiert.",
+    "copyManually": "Dein Browser hat das Kopieren blockiert. Kopiere den Link aus dem Feld.",
+    "staffTitle": "Mitarbeiterportal",
+    "staffOn": "Aktiv",
+    "staffOff": "Aus",
+    "staffNote": "Mitarbeiter öffnen diesen Link auf Handy oder Tablet und geben die PIN ein. Sie sehen nur die heutigen Buchungen dieses Raums, ohne Preise und Kundenkontakte.",
+    "staffLink": "Link zum Mitarbeiterportal",
+    "setPin": "6-stellige PIN",
+    "newPin": "Neue PIN",
+    "pinHint": "Das Portal wird aktiv, sobald du eine PIN festlegst. Vermeide gleiche Ziffern und Zahlenfolgen.",
+    "pinUpdated": "PIN zuletzt geändert: {time}. Eine neue PIN meldet sofort alle Mitarbeiter ab.",
+    "savePin": "PIN speichern",
+    "resetPin": "PIN zurücksetzen",
+    "pinSaved": "PIN gespeichert. Das Mitarbeiterportal ist aktiv.",
+    "pinReset": "PIN geändert. Mitarbeiter müssen die neue PIN eingeben.",
+    "disable": "Portal deaktivieren",
+    "disabled": "Mitarbeiterportal deaktiviert.",
+    "manage": "Check-in & Personal",
+    "manageOf": "Check-in und Personal für {title}",
+    "readyTitle": "Willkommen bei {space}",
+    "readyNote": "Deine Buchung ist bereit. Bestätige, sobald du da bist.",
+    "confirm": "Jetzt Check-in bestätigen",
+    "doneTitle": "Du bist bei {space} eingecheckt",
+    "doneNote": "Erfasst: <time></time>. Viel Spaß im Raum!",
+    "noneTitle": "Noch keine Buchung zum Einchecken bei {space}",
+    "noneNote": "Für diese Zeit haben wir keine bezahlte Buchung in deinem Konto gefunden. Prüfe, ob du mit dem Konto angemeldet bist, mit dem du gebucht hast.",
+    "nextNote": "Deine nächste Session hier: <start></start>. Check-in öffnet <opens></opens>.",
+    "myBookings": "Meine Buchungen ansehen",
+    "room": "Raum",
+    "schedule": "Zeitplan",
+    "portalTitle": "Mitarbeiterportal",
+    "portalNote": "Gib die PIN des Anbieters ein, um die heutigen Buchungen zu sehen.",
+    "pin": "6-stellige PIN",
+    "enter": "Buchungen öffnen",
+    "leave": "Abmelden",
+    "todayCount": "{count, plural, one {# Buchung heute} other {# Buchungen heute}}",
+    "todayEmpty": "Heute noch keine Buchungen. Die Liste aktualisiert sich von selbst.",
+    "arrive": "Einchecken",
+    "arriveAria": "{name} einchecken",
+    "arrivedAt": "Angekommen: {time}",
+    "unknownCustomer": "Name nicht verfügbar"
+  },
+  "reset": {
+    "forgot": "Passwort vergessen?",
+    "forgotNote": "Gib deinen Benutzernamen oder deine E-Mail ein. Wir senden dir einen Code für ein neues Passwort.",
+    "send": "Code senden",
+    "back": "Zurück zur Anmeldung",
+    "newTitle": "Neues Passwort festlegen",
+    "save": "Passwort speichern",
+    "doneTitle": "Passwort geändert",
+    "done": "Du wurdest auf allen Geräten abgemeldet. Melde dich mit deinem neuen Passwort an."
   }
 }
