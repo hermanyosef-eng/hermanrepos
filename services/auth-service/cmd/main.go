@@ -126,7 +126,7 @@ func run() error {
 	otp := services.NewOTPProvider(cfg.OTP, mailer, cfg.Region.DefaultLocale, dev)
 	identity := services.NewIdentity(services.IdentityConfig{Secret: cfg.JWTSecret, Files: kycFiles, Dev: dev, AutoVerify: kycAutoVerify(dev),
 		Keys: cfg.IdentityKeys, PurgeVerified: cfg.PurgeVerifiedKYC,
-		OCR: services.NewOCRProvider(os.Getenv("KYC_OCR_PROVIDER"), os.Getenv("KYC_OCR_URL"), os.Getenv("KYC_OCR_API_KEY"))},
+		OCR: ocrProvider()},
 		users, bus, otp, services.NewPaymentProvider(cfg.Payment))
 	if err := protectIdentities(ctx, kycFiles, identity); err != nil {
 		return err
@@ -191,4 +191,13 @@ func protectIdentities(ctx context.Context, files security.Vault, identity *serv
 		slog.Info("file identitas lama dienkripsi", "jumlah", count)
 	}
 	return identity.ProtectExisting(ctx)
+}
+
+// ocrProvider: "tesseract" berarti ocr-service milik sendiri, "http" layanan pihak ketiga. Selain itu OCR mati.
+func ocrProvider() services.OCRProvider {
+	kind, url, key := os.Getenv("KYC_OCR_PROVIDER"), os.Getenv("KYC_OCR_URL"), os.Getenv("KYC_OCR_API_KEY")
+	if kind == "tesseract" {
+		kind, url, key = "http", os.Getenv("OCR_SERVICE_URL"), os.Getenv("OCR_SERVICE_TOKEN")
+	}
+	return services.NewOCRProvider(kind, url, key)
 }

@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [auth-service, space-service, booking-service, inbox-service, api-gateway, payment-mock-service]
+        service: [auth-service, space-service, booking-service, inbox-service, ocr-service, api-gateway, payment-mock-service]
     defaults:
       run:
         working-directory: services/${{ matrix.service }}
