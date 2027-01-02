@@ -39,7 +39,22 @@ const (
 	BookingReminder = "booking.reminder"
 	// Admin menurunkan space.
 	SpaceTakenDown = "space.taken_down"
+	// Notifikasi di aplikasi yang teksnya sudah disusun pengirimnya.
+	NotificationInApp = "notification.inapp"
 )
+
+// InApp adalah isi event notification.inapp.
+type InApp struct {
+	Items []InAppItem `json:"items"`
+}
+
+type InAppItem struct {
+	UserID  string `json:"user_id"`
+	Type    string `json:"type"`
+	Title   string `json:"title"`
+	Body    string `json:"body"`
+	LinkURL string `json:"link_url"`
+}
 
 // Notification adalah isi event notification.send. auth-service mencari email dari UserID, kecuali Email diisi:
 // penerimanya tidak punya akun, misalnya pengirim tiket tamu.

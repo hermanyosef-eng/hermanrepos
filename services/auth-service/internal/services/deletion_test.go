@@ -53,7 +53,7 @@ func TestDeleteAccount(t *testing.T) {
 
 	setup := func(t *testing.T, hash string) (*Auth, *deletedStore, string) {
 		t.Helper()
-		a, _, _ := newAuth(t, config.Config{SpaceServiceURL: upstream.URL, BookingServiceURL: upstream.URL})
+		a, _, _ := newAuth(t, config.Config{SpaceServiceURL: upstream.URL, BookingServiceURL: upstream.URL, InboxServiceURL: upstream.URL})
 		s := &deletedStore{user: user("u1", models.RoleCustomer, true)}
 		s.user.PasswordHash = hash
 		a.users = s

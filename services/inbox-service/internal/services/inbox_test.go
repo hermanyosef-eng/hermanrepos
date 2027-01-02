@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"lockinspace/auth-service/internal/events"
-	"lockinspace/auth-service/internal/models"
-	"lockinspace/auth-service/internal/repository"
+	"lockinspace/inbox-service/internal/events"
+	"lockinspace/inbox-service/internal/models"
+	"lockinspace/inbox-service/internal/repository"
 )
 
 // inboxMock hanya mengisi method yang dipakai test. Method lain memanggil InboxStore yang nil, jadi langsung panic.
@@ -414,4 +414,8 @@ func TestNamaAdminTidakTerlihatPembuatTiket(t *testing.T) {
 			assert.Equal(t, want, got.Messages[2].SenderName)
 		})
 	}
+}
+
+func user(id, role string, active bool) models.User {
+	return models.User{ID: id, Role: role, IsActive: active, FullName: "Contoh"}
 }

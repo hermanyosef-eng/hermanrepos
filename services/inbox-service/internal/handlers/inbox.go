@@ -3,17 +3,18 @@ package handlers
 import (
 	"errors"
 	"net/http"
+	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 
-	"lockinspace/auth-service/internal/events"
-	"lockinspace/auth-service/internal/middleware"
-	"lockinspace/auth-service/internal/models"
-	"lockinspace/auth-service/internal/repository"
-	"lockinspace/auth-service/internal/response"
-	"lockinspace/auth-service/internal/services"
+	"lockinspace/inbox-service/internal/events"
+	"lockinspace/inbox-service/internal/middleware"
+	"lockinspace/inbox-service/internal/models"
+	"lockinspace/inbox-service/internal/repository"
+	"lockinspace/inbox-service/internal/response"
+	"lockinspace/inbox-service/internal/services"
 )
 
 type inboxHandler struct{ inbox *services.Inbox }
@@ -25,7 +26,14 @@ func InboxRoutes(r *gin.Engine, inbox *services.Inbox, jwtSecret string, gate mi
 	customer := middleware.Auth(jwtSecret, models.RoleCustomer)
 	member := middleware.Auth(jwtSecret, models.RoleCustomer, models.RoleSpaceowner)
 	admin := middleware.Admin(jwtSecret, gate)
-	r.POST("/internal/space-takedowns", middleware.Internal(jwtSecret), h.spaceTakenDown)
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": "inbox-service"})
+	})
+	// Rute /internal/* hanya untuk service lain; tidak diteruskan api-gateway.
+	internal := r.Group("/internal", middleware.Internal(jwtSecret))
+	internal.POST("/space-takedowns", h.spaceTakenDown)
+	internal.POST("/talent-conversations", h.talentConversation)
+	internal.DELETE("/users/:id/notifications", pathID, h.deleteNotifications)
 	v1 := r.Group("/api/v1")
 
 	v1.GET("/notifications", login, h.notifications)
@@ -46,6 +54,8 @@ func InboxRoutes(r *gin.Engine, inbox *services.Inbox, jwtSecret string, gate mi
 	v1.GET("/admin/tickets", admin, h.adminTickets)
 	v1.PATCH("/admin/tickets/:id/status", admin, pathID, h.setTicketStatus)
 }
+
+var uuidRe = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
 
 func pathID(c *gin.Context) {
 	if !uuidRe.MatchString(c.Param("id")) {
@@ -228,4 +238,23 @@ func (h *inboxHandler) spaceTakenDown(c *gin.Context) {
 		return
 	}
 	response.OK(c, http.StatusOK, "OK", nil)
+}
+
+// talentConversation dipanggil auth-service, yang sudah memeriksa profil talent dan customernya.
+func (h *inboxHandler) talentConversation(c *gin.Context) {
+	var in models.Conversation
+	var host struct {
+		Name string `json:"host_display_name"`
+	}
+	if err := c.ShouldBindBodyWithJSON(&in); err != nil || c.ShouldBindBodyWithJSON(&host) != nil || !uuidRe.MatchString(in.CustomerID) || !uuidRe.MatchString(in.OwnerID) {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "customer_id dan owner_id wajib diisi")
+		return
+	}
+	in.HostDisplayName = host.Name
+	conv, err := h.inbox.OpenTalentConversation(c, in)
+	replyInbox(c, http.StatusOK, "OK", conv, err)
+}
+
+func (h *inboxHandler) deleteNotifications(c *gin.Context) {
+	replyInbox(c, http.StatusOK, "OK", nil, h.inbox.DeleteNotifications(c, c.Param("id")))
 }

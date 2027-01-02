@@ -104,6 +104,7 @@ func run() error {
 	}
 	uploads := services.NewUploads(media, cfg.PublicAPIURL)
 	owners := services.NewOwners(cfg.AuthServiceURL, internal)
+	owners.UseInbox(cfg.InboxServiceURL)
 	handlers.Routes(r, repo, uploads, owners, cfg.JWTSecret)
 	handlers.PopularRoutes(r, repo, services.NewBookings(cfg.BookingServiceURL, internal))
 	handlers.CatalogRoutes(r, repo, services.NewAvailability(cfg.BookingServiceURL, internal), owners)

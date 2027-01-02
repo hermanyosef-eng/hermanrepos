@@ -16,6 +16,7 @@ type Config struct {
 	SeedFile                     string
 	BookingServiceURL            string
 	AuthServiceURL               string
+	InboxServiceURL              string
 	PublicAPIURL, PublicAppURL   string
 	Region                       Region
 	Media                        storage.Options
@@ -33,6 +34,7 @@ func Load() (Config, error) {
 		RedisURL:          os.Getenv("REDIS_URL"),
 		BookingServiceURL: strings.TrimRight(l.must("BOOKING_SERVICE_URL"), "/"),
 		AuthServiceURL:    strings.TrimRight(l.must("AUTH_SERVICE_URL"), "/"),
+		InboxServiceURL:   strings.TrimRight(l.must("INBOX_SERVICE_URL"), "/"),
 		PublicAPIURL:      strings.TrimRight(l.must("PUBLIC_API_URL"), "/"),
 		PublicAppURL:      strings.TrimRight(l.must("PUBLIC_APP_URL"), "/"),
 		Production: env == "production",

@@ -14,7 +14,8 @@ File ini dibaca otomatis oleh Claude Code pada setiap sesi. Patuhi seluruh konve
   - `space-service` (`:8002`)
   - `booking-service` (`:8003`)
   - `payment-mock-service` (`:8004`) — simulasi payment gateway pihak ke-3 + webhook callback.
-- **Database:** PostgreSQL 16 (database terpisah: `auth_db`, `space_db`, `booking_db`).
+  - `inbox-service` (`:8005`) — notifikasi, chat, dan tiket bantuan.
+- **Database:** PostgreSQL 16 (database terpisah: `auth_db`, `space_db`, `booking_db`, `inbox_db`).
 - **Frontend:** Next.js (App Router, TypeScript, Tailwind CSS, `next-themes`) di folder `frontend/` (`:3000`).
 - **Infra Lokal:** Docker & Docker Compose + Mailhog untuk SMTP testing.
 

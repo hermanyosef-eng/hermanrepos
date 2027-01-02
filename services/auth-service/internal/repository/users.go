@@ -197,6 +197,15 @@ func (r *Users) SetActive(ctx context.Context, id string, active bool, sync func
 }
 
 // Lookup mengembalikan data ringkas untuk service lain. ID yang tidak ada dilewati.
+// Accounts mengembalikan akun lengkap untuk daftar ID.
+func (r *Users) Accounts(ctx context.Context, ids []string) ([]models.User, error) {
+	rows, err := r.pool.Query(ctx, `SELECT `+columns+` FROM users WHERE id = ANY($1::uuid[])`, ids)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (models.User, error) { return scan(row) })
+}
+
 func (r *Users) Lookup(ctx context.Context, ids []string) ([]models.UserSummary, error) {
 	rows, err := r.pool.Query(ctx, `SELECT `+columns+` FROM users WHERE id = ANY($1::uuid[])`, ids)
 	if err != nil {

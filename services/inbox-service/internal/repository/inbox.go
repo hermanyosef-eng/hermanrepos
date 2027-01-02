@@ -7,17 +7,28 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"lockinspace/auth-service/internal/models"
+	"lockinspace/inbox-service/internal/models"
 )
 
-var ErrTicketClosed = errors.New("tiket sudah ditutup")
+var (
+	ErrNotFound     = errors.New("data tidak ditemukan")
+	ErrTicketClosed = errors.New("tiket sudah ditutup")
+)
+
+// People mengambil data akun dari auth-service. Akun yang tidak ada tidak ikut di hasilnya.
+type People interface {
+	Lookup(ctx context.Context, ids []string) (map[string]models.User, error)
+}
 
 // Inbox menyimpan notifikasi, percakapan, dan tiket bantuan.
-type Inbox struct{ pool *pgxpool.Pool }
+type Inbox struct {
+	pool   *pgxpool.Pool
+	people People
+}
 
-func NewInbox(pool *pgxpool.Pool) *Inbox { return &Inbox{pool} }
+func NewInbox(pool *pgxpool.Pool, people People) *Inbox { return &Inbox{pool, people} }
 
-// SaveNotifications melewati akun yang tidak ada dan event yang sudah pernah disimpan.
+// SaveNotifications melewati event yang sudah pernah disimpan.
 func (r *Inbox) SaveNotifications(ctx context.Context, eventID string, list []models.Notification) error {
 	if len(list) == 0 {
 		return nil
@@ -25,7 +36,7 @@ func (r *Inbox) SaveNotifications(ctx context.Context, eventID string, list []mo
 	batch := &pgx.Batch{}
 	for _, n := range list {
 		batch.Queue(`INSERT INTO notifications (user_id, event_id, type, title, body, link_url)
-			SELECT id, $2, $3, $4, $5, $6 FROM users WHERE id = $1
+			VALUES ($1, $2, $3, $4, $5, $6)
 			ON CONFLICT (event_id, user_id) DO NOTHING`, n.UserID, eventID, n.Type, n.Title, n.Body, n.LinkURL)
 	}
 	return r.pool.SendBatch(ctx, batch).Close()
@@ -57,6 +68,12 @@ func (r *Inbox) ReadAllNotifications(ctx context.Context, userID string) error {
 
 func (r *Inbox) ReadNotificationsFor(ctx context.Context, userID, link string) error {
 	_, err := r.pool.Exec(ctx, `UPDATE notifications SET is_read = true WHERE user_id = $1 AND link_url = $2 AND NOT is_read`, userID, link)
+	return err
+}
+
+// DeleteNotifications dipakai saat pemilik akun menghapus akunnya.
+func (r *Inbox) DeleteNotifications(ctx context.Context, userID string) error {
+	_, err := r.pool.Exec(ctx, `DELETE FROM notifications WHERE user_id = $1`, userID)
 	return err
 }
 
@@ -103,10 +120,9 @@ func (r *Inbox) OpenTalentConversation(ctx context.Context, c models.Conversatio
 // Conversations: thread yang belum ada pesannya hanya terlihat oleh customer yang membukanya.
 func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.ConversationView, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT `+conversationColumns+`, u.full_name, u.role, u.display_name, u.owner_display_name, u.avatar_url, u.is_active, COALESCE(m.body, ''), c.last_message_at,
+		SELECT `+conversationColumns+`, COALESCE(m.body, ''), c.last_message_at,
 		       (SELECT count(*) FROM messages x WHERE x.conversation_id = c.id AND x.sender_id <> $1 AND NOT x.is_read)
 		FROM conversations c
-		JOIN users u ON u.id = CASE WHEN c.customer_id = $1 THEN c.owner_id ELSE c.customer_id END
 		LEFT JOIN LATERAL (SELECT left(body, 120) AS body FROM messages WHERE conversation_id = c.id
 		                   ORDER BY created_at DESC, id DESC LIMIT 1) m ON true
 		WHERE c.customer_id = $1 OR (c.owner_id = $1 AND c.last_message_at IS NOT NULL)
@@ -114,19 +130,37 @@ func (r *Inbox) Conversations(ctx context.Context, userID string) ([]models.Conv
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (v models.ConversationView, err error) {
-		var other models.User
+	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (v models.ConversationView, err error) {
 		err = row.Scan(&v.ID, &v.Kind, &v.SpaceID, &v.SpaceTitle, &v.SpaceSlug, &v.CustomerID, &v.OwnerID, &v.HostDisplayName,
-			&other.FullName, &other.Role, &other.DisplayName, &other.OwnerDisplayName, &other.AvatarURL,
-			&v.OtherActive, &v.LastMessage, &v.LastMessageAt, &v.UnreadCount)
-		v.OtherAvatarURL = other.PublicAvatar()
+			&v.LastMessage, &v.LastMessageAt, &v.UnreadCount)
+		return v, err
+	})
+	if err != nil {
+		return nil, err
+	}
+	ids := make([]string, len(list))
+	for i, v := range list {
+		ids[i], _ = v.Other(userID)
+	}
+	people, err := r.people.Lookup(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]models.ConversationView, 0, len(list))
+	for i, v := range list {
+		other, ok := people[ids[i]]
+		if !ok {
+			continue
+		}
+		v.OtherActive, v.OtherAvatarURL = other.IsActive, other.PublicAvatar()
 		if v.OwnerID == userID {
 			v.OtherName = other.PublicName()
 		} else {
 			v.OtherName = other.HostName(v.HostDisplayName)
 		}
-		return v, err
-	})
+		out = append(out, v)
+	}
+	return out, nil
 }
 
 const messagePageSize = 50
@@ -175,16 +209,39 @@ func (r *Inbox) AddMessage(ctx context.Context, conversationID, senderID, body s
 }
 
 const selectTicket = `
-	SELECT t.id::text, t.user_id::text, COALESCE(u.full_name, t.guest_name), COALESCE(u.role, '` + models.RoleGuest + `'),
+	SELECT t.id::text, t.user_id::text, COALESCE(t.guest_name, ''), '` + models.RoleGuest + `',
 	       t.subject, t.category, t.status, t.created_at, t.updated_at, t.is_guest, t.guest_name, t.guest_email, t.guest_phone
-	FROM support_tickets t LEFT JOIN users u ON u.id = t.user_id `
+	FROM support_tickets t `
 
+// tickets melengkapi nama dan role pembuat tiket dari auth-service. Tiket tamu memakai nama tamunya.
 func (r *Inbox) tickets(ctx context.Context, tail string, args ...any) ([]models.Ticket, error) {
 	rows, err := r.pool.Query(ctx, selectTicket+tail, args...)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Ticket])
+	list, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.Ticket])
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, t := range list {
+		if t.UserID != nil {
+			ids = append(ids, *t.UserID)
+		}
+	}
+	people, err := r.people.Lookup(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i, t := range list {
+		if t.UserID == nil {
+			continue
+		}
+		if u, ok := people[*t.UserID]; ok {
+			list[i].UserName, list[i].UserRole = u.FullName, u.Role
+		}
+	}
+	return list, nil
 }
 
 func (r *Inbox) Ticket(ctx context.Context, id string) (models.Ticket, error) {
@@ -228,12 +285,34 @@ func (r *Inbox) CreateTicket(ctx context.Context, userID, role string, in models
 
 func (r *Inbox) TicketMessages(ctx context.Context, id string) ([]models.TicketMessage, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT m.id::text, m.sender_id::text, COALESCE(u.full_name, t.guest_name), m.sender_role, m.body, m.created_at, u.display_name
-		FROM ticket_messages m JOIN support_tickets t ON t.id = m.ticket_id LEFT JOIN users u ON u.id = m.sender_id WHERE m.ticket_id = $1 ORDER BY m.created_at, m.id`, id)
+		SELECT m.id::text, m.sender_id::text, COALESCE(t.guest_name, ''), m.sender_role, m.body, m.created_at, NULL::text
+		FROM ticket_messages m JOIN support_tickets t ON t.id = m.ticket_id WHERE m.ticket_id = $1 ORDER BY m.created_at, m.id`, id)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.TicketMessage])
+	list, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.TicketMessage])
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, m := range list {
+		if m.SenderID != nil {
+			ids = append(ids, *m.SenderID)
+		}
+	}
+	people, err := r.people.Lookup(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i, m := range list {
+		if m.SenderID == nil {
+			continue
+		}
+		if u, ok := people[*m.SenderID]; ok {
+			list[i].SenderName, list[i].SenderAlias = u.FullName, u.DisplayName
+		}
+	}
+	return list, nil
 }
 
 // ReplyTicket mengunci tiketnya dulu, supaya balasan tidak bisa masuk bersamaan dengan penutupan tiket.
@@ -250,18 +329,23 @@ func (r *Inbox) ReplyTicket(ctx context.Context, id, senderID, role, body string
 		if status == models.TicketClosed {
 			return ErrTicketClosed
 		}
-		if err := tx.QueryRow(ctx, `
-			WITH new AS (INSERT INTO ticket_messages (ticket_id, sender_id, sender_role, body) VALUES ($1, $2, $3, $4) RETURNING *)
-			SELECT new.id::text, new.sender_id::text, u.full_name, new.sender_role, new.body, new.created_at
-			FROM new JOIN users u ON u.id = new.sender_id`, id, senderID, role, body).
-			Scan(&m.ID, &m.SenderID, &m.SenderName, &m.SenderRole, &m.Body, &m.CreatedAt); err != nil {
+		if err := tx.QueryRow(ctx, `INSERT INTO ticket_messages (ticket_id, sender_id, sender_role, body) VALUES ($1, $2, $3, $4)
+			RETURNING id::text, sender_id::text, sender_role, body, created_at`, id, senderID, role, body).
+			Scan(&m.ID, &m.SenderID, &m.SenderRole, &m.Body, &m.CreatedAt); err != nil {
 			return err
 		}
 		_, err = tx.Exec(ctx, `UPDATE support_tickets SET status = $2, updated_at = now() WHERE id = $1`,
 			id, models.StatusAfterReply(status, models.IsAdmin(role)))
 		return err
 	})
-	return m, err
+	if err != nil {
+		return m, err
+	}
+	// Balasannya sudah tersimpan, jadi nama yang gagal diambil tidak menggagalkan permintaan.
+	if people, err := r.people.Lookup(ctx, []string{senderID}); err == nil {
+		m.SenderName = people[senderID].FullName
+	}
+	return m, nil
 }
 
 func (r *Inbox) SetTicketStatus(ctx context.Context, id, status string) error {

@@ -47,7 +47,7 @@ test("level, pencarian, dan tanggal dikirim sebagai filter", async () => {
 
   fireEvent.click(within(screen.getByRole("group", { name: "Level" })).getByRole("button", { name: "Semua" }));
   const services = within(screen.getByRole("group", { name: "Service" }));
-  expect(services.getAllByRole("button").map((b) => b.textContent)).toEqual(["Semua", "api-gateway", "auth-service", "space-service", "booking-service"]);
+  expect(services.getAllByRole("button").map((b) => b.textContent)).toEqual(["Semua", "api-gateway", "auth-service", "space-service", "booking-service", "inbox-service"]);
   fireEvent.click(services.getByRole("button", { name: "booking-service" }));
   fireEvent.change(screen.getByLabelText("Tanggal"), { target: { value: "2026-12-27" } });
   fireEvent.change(screen.getByRole("searchbox", { name: "Cari log" }), { target: { value: "REQ77" } });

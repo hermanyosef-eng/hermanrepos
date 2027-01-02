@@ -109,17 +109,13 @@ func run() error {
 	}
 	go bus.Consume(ctx, "auth-service.notifications", []string{events.NotificationSend, events.CancellationRequiresAdmin}, auth.HandleEvent)
 
-	inbox := services.NewInbox(repository.NewInbox(pool), users, bus, services.NewSpaceClient(cfg.SpaceServiceURL, middleware.InternalToken(cfg.JWTSecret)),
-		services.NewBookingClient(cfg.BookingServiceURL, middleware.InternalToken(cfg.JWTSecret)))
-	// Queue terpisah dari email: email yang gagal lalu diulang tidak ikut mengulang notifikasi, dan sebaliknya.
-	go bus.Consume(ctx, "auth-service.inbox", services.InboxEvents, inbox.HandleEvent)
+	inbox := services.NewInboxClient(cfg.InboxServiceURL, middleware.InternalToken(cfg.JWTSecret), bus)
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(middleware.Route, middleware.LimitBody("/api/v1/users/me/avatar", "/api/v1/kyc/files"))
 	dev := cfg.Env == "development"
 	talents := repository.NewTalent(pool)
-	inbox.UseTalentGate(talents)
 	// Contoh talent untuk development, mengikuti SEED_DEMO_DATA.
 	if cfg.SeedDemo && cfg.Env != "production" {
 		if err := talents.SeedDemo(ctx, strings.ToLower(os.Getenv("CUSTOMER_USERNAME"))); err != nil {
@@ -155,13 +151,13 @@ func run() error {
 	handlers.History(r, pool, middleware.Member(cfg.JWTSecret, auth.AdminGate))
 	handlers.HistoryActors(r, pool, middleware.Member(cfg.JWTSecret, auth.AdminGate))
 	handlers.ConfigRoutes(r, cfg.Region, otp.PhoneChannel())
-	handlers.InboxRoutes(r, inbox, cfg.JWTSecret, auth.AdminGate)
-	talentService := services.NewTalent(talents, users, repository.NewInbox(pool), media, cfg.PublicAPIURL, cfg.Region)
+	handlers.InboxInternalRoutes(r, auth, talents, cfg.JWTSecret)
+	talentService := services.NewTalent(talents, users, inbox, media, cfg.PublicAPIURL, cfg.Region)
 	talentService.UseCertificateFiles(kycFiles)
 	talentService.UseBus(bus)
 	go talentService.RunReminders(ctx, time.Hour)
 	handlers.TalentRoutes(r, talentService, cfg.JWTSecret, auth.AdminGate)
-	handlers.CommunityRoutes(r, services.NewCommunity(repository.NewCommunity(pool), users, repository.NewInbox(pool), media, mailer, cfg.PublicAPIURL, cfg.PublicAppURL), cfg.JWTSecret, auth.AdminGate)
+	handlers.CommunityRoutes(r, services.NewCommunity(repository.NewCommunity(pool), users, inbox, media, mailer, cfg.PublicAPIURL, cfg.PublicAppURL), cfg.JWTSecret, auth.AdminGate)
 	handlers.LogRoutes(r, services.NewLogs(logger.Dir()), cfg.Region.Timezone, cfg.JWTSecret, auth.AdminGate)
 	handlers.IdentityRoutes(r, identity, cfg.JWTSecret, auth.AdminGate)
 	handlers.MetricsRoutes(r, pool, cfg.JWTSecret)

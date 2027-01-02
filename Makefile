@@ -28,14 +28,18 @@ test: test-unit
 test-unit: ## Unit test seluruh service Go dan frontend, tanpa Docker
 	node scripts/test.mjs unit
 
-test-integration: .env ## Kelima service diuji dengan database dan vhost khusus lockinspace_test; data dev aman
+test-integration: .env ## Keenam service diuji dengan database dan vhost khusus lockinspace_test; data dev aman
 	docker compose up -d --wait postgres rabbitmq
 	node scripts/test.mjs integration
+
+migrate-inbox: ## Sekali saja: salin chat, notifikasi, dan tiket dari auth_db ke inbox_db (auth_db tidak diubah)
+	docker compose exec -T postgres sh < scripts/migrate-inbox.sh
+	-docker compose exec -T rabbitmq rabbitmqctl delete_queue auth-service.inbox
 
 reset: ## PERINGATAN: menghapus seluruh data database dan file upload lokal
 	docker compose down -v
 
-backup: ## Backup ketiga database sekarang juga ke ./backups
+backup: ## Backup semua database sekarang juga ke ./backups
 	docker compose exec db-backup sh /scripts/backup.sh once
 
 restore: ## Pulihkan satu database, isinya DIGANTI: make restore DB=auth_db FILE=auth_db-YYYYMMDD-HHMMSS.dump

@@ -210,7 +210,7 @@ func statusServers(t *testing.T, status int) (config.Config, *[]string) {
 		w.WriteHeader(status)
 	}))
 	t.Cleanup(srv.Close)
-	return config.Config{SpaceServiceURL: srv.URL + "/space", BookingServiceURL: srv.URL + "/booking"}, calls
+	return config.Config{SpaceServiceURL: srv.URL + "/space", BookingServiceURL: srv.URL + "/booking", InboxServiceURL: srv.URL + "/inbox"}, calls
 }
 
 func TestSetUserStatus(t *testing.T) {

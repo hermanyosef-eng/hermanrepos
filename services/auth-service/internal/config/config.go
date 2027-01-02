@@ -53,6 +53,7 @@ type Config struct {
 	OTP                        OTP
 	Google, Apple              OAuthClient
 	BookingServiceURL          string
+	InboxServiceURL            string
 	DefaultAccounts            []DefaultAccount
 	Mail                       Mail
 }
@@ -70,6 +71,7 @@ func Load() (Config, error) {
 		Apple:             OAuthClient{os.Getenv("APPLE_CLIENT_ID"), os.Getenv("APPLE_CLIENT_SECRET")},
 		SpaceServiceURL:   strings.TrimRight(l.must("SPACE_SERVICE_URL"), "/"),
 		BookingServiceURL: strings.TrimRight(l.must("BOOKING_SERVICE_URL"), "/"),
+		InboxServiceURL:   strings.TrimRight(l.must("INBOX_SERVICE_URL"), "/"),
 		DefaultAccounts: []DefaultAccount{
 			{Name: "Admin", Username: os.Getenv("ADMIN_USERNAME"), Password: os.Getenv("ADMIN_PASSWORD"), Role: "superadmin"},
 			{Name: "Raka Pratama", Username: os.Getenv("SPACEOWNER_USERNAME"), Password: os.Getenv("SPACEOWNER_PASSWORD"), Role: "customer",

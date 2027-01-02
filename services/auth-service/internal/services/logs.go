@@ -20,7 +20,7 @@ import (
 const maxLogBytes = 32 << 20
 
 // LogServices adalah daftar tetap, jadi tidak ada bagian path yang berasal dari request.
-var LogServices = []string{"api-gateway", "auth-service", "space-service", "booking-service"}
+var LogServices = []string{"api-gateway", "auth-service", "space-service", "booking-service", "inbox-service"}
 
 // Logs membaca file log service di LogServices. Tidak ada fungsi untuk mengubah atau menghapusnya.
 type Logs struct{ dir string }

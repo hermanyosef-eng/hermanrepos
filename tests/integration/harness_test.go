@@ -130,7 +130,7 @@ func resetDatabase(ctx context.Context) (func(schema string) string, error) {
 		return nil, err
 	}
 	if err := execAll(ctx, at(testName, url.Values{}),
-		`CREATE EXTENSION btree_gist`, `CREATE SCHEMA auth`, `CREATE SCHEMA space`, `CREATE SCHEMA booking`); err != nil {
+		`CREATE EXTENSION btree_gist`, `CREATE SCHEMA auth`, `CREATE SCHEMA space`, `CREATE SCHEMA booking`, `CREATE SCHEMA inbox`); err != nil {
 		return nil, err
 	}
 	return func(schema string) string { return at(testName, url.Values{"search_path": {schema + ",public"}}) }, nil
@@ -195,9 +195,9 @@ type process struct {
 	log       *bytes.Buffer
 }
 
-var serviceNames = []string{"auth-service", "space-service", "booking-service", "payment-mock-service", "api-gateway"}
+var serviceNames = []string{"auth-service", "space-service", "booking-service", "inbox-service", "payment-mock-service", "api-gateway"}
 
-// stack adalah kelima service dengan database, vhost, dan port sendiri.
+// stack adalah keenam service dengan database, vhost, dan port sendiri.
 type stack struct {
 	base    map[string]string // alamat tiap service
 	environ func(name string) []string
@@ -300,7 +300,7 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 		common := map[string]string{
 			"HOST": "127.0.0.1", "APP_ENV": "development", "KYC_AUTO_VERIFY": "false", "LOG_LEVEL": "info", "JWT_SECRET": jwtSecret, "RABBITMQ_URL": rabbit,
 			"PAYMENT_WEBHOOK_SECRET": webhookSecret, "AUTH_SERVICE_URL": base["auth-service"], "SPACE_SERVICE_URL": base["space-service"],
-			"BOOKING_SERVICE_URL": base["booking-service"],
+			"BOOKING_SERVICE_URL": base["booking-service"], "INBOX_SERVICE_URL": base["inbox-service"],
 			"APP_COUNTRY":         "ID", "APP_DEPLOYMENT_MODE": "global", // test-nya memakai akun dari tiga negara
 			"TRUST_PROXY_HEADERS": "true", // getFrom meniru proxy; tanpa header, 127.0.0.1 dianggap Indonesia
 			"PAYMENT_GATEWAY_URL": pay, "PUBLIC_PAYMENT_URL": pay, "PUBLIC_API_URL": gateway + "/api/v1", "PUBLIC_APP_URL": "http://app.test",
@@ -317,6 +317,7 @@ func startServices(ctx context.Context, root string, dbURL func(string) string, 
 			},
 			"space-service":   {"DATABASE_URL": dbURL("space"), "UPLOAD_DIR": dir},
 			"booking-service": {"DATABASE_URL": dbURL("booking"), "BOOKING_HOLD_MINUTES": "15", "EVIDENCE_DIR": filepath.Join(dir, "evidence"), "PAYOUT_AUTO_TRANSFER": "false"},
+			"inbox-service":   {"DATABASE_URL": dbURL("inbox")},
 			"api-gateway":     {"ALLOWED_ORIGINS": "http://app.test", "RATE_LIMIT_PER_MINUTE": "100000"},
 		}
 		environ := func(n string) []string {

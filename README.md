@@ -79,7 +79,7 @@ Data simulasi ada di `docs/seed/simulation.json`: lima akun beserta password-nya
 | --- | --- |
 | http://localhost:3000 | Website |
 | http://localhost:8000 | API gateway, semua endpoint di `/api/v1` |
-| http://localhost:8001 sampai 8004 | auth, space, booking, payment mock |
+| http://localhost:8001 sampai 8005 | auth, space, booking, payment mock, inbox |
 | http://localhost:8025 | Mailhog, email yang dikirim saat development |
 | http://localhost:8086/admin | Payload (blog dan event), hanya dengan `COMPOSE_PROFILES=payload` |
 | http://localhost:15672 | RabbitMQ Management |
