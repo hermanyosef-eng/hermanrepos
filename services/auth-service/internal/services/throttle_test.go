@@ -7,6 +7,7 @@ import (
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestThrottle(t *testing.T) {
@@ -39,4 +40,15 @@ func TestThrottleRedisBertahanSetelahRestart(t *testing.T) {
 	start().add("b")
 	start().clear("b")
 	assert.False(t, start().blocked("b"))
+}
+
+func TestKunciRedisTidakMemuatIsiAsli(t *testing.T) {
+	server := miniredis.RunT(t)
+	th := newThrottle(2, time.Minute)
+	th.rdb, th.prefix, th.secret = redis.NewClient(&redis.Options{Addr: server.Addr()}), "lock:login:", []byte("rahasia-uji")
+	th.add("?orang@contoh.test")
+	require.Len(t, server.Keys(), 1)
+	assert.Regexp(t, "^lock:login:[0-9a-f]{64}$", server.Keys()[0])
+	assert.True(t, th.take("?orang@contoh.test"))
+	assert.Len(t, server.Keys(), 1, "kunci yang sama untuk masukan yang sama")
 }
