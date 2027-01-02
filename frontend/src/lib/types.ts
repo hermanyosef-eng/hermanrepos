@@ -158,7 +158,7 @@ export interface PriceRule {
   percent: number;
 }
 
-export interface Pricing {
+interface Pricing {
   price_rules: PriceRule[];
   last_minute_percent: number;
 }
@@ -359,7 +359,7 @@ export interface VoucherRules {
   min_hours: number;
 }
 
-export interface PromoSpace {
+interface PromoSpace {
   id: string;
   title: string;
   slug: string;
@@ -792,7 +792,7 @@ export interface BankAccount {
   is_primary: boolean;
 }
 
-export interface AppNotification {
+interface AppNotification {
   id: string;
   type: string;
   title: string;
@@ -863,7 +863,7 @@ export interface Ticket {
   updated_at: string;
 }
 
-export interface TicketMessage {
+interface TicketMessage {
   id: string;
   sender_id: string | null;
   sender_name: string;
@@ -966,8 +966,8 @@ export type KtpDetails = Partial<
 >;
 
 export type AddonCategory = "music_gear" | "photo_gear" | "food_beverage" | "games_equipment" | "other";
-export type AddonType = "rent" | "buy";
-export type AddonUnit = "per_item" | "per_hour" | "per_booking";
+type AddonType = "rent" | "buy";
+type AddonUnit = "per_item" | "per_hour" | "per_booking";
 
 /** Item katalog milik owner. */
 export interface Addon {
@@ -998,7 +998,7 @@ export interface AddonLink {
   stock_qty: number | null;
 }
 
-export interface AddonLine {
+interface AddonLine {
   addon_id: string;
   name: string;
   quantity: number;
@@ -1069,7 +1069,7 @@ export interface Purchase {
   refund_amount: number;
 }
 
-export interface TaxTotals {
+interface TaxTotals {
   currency: Currency;
   collected: number;
   returned: number;
@@ -1173,7 +1173,7 @@ export interface ScanResult {
   scanned_at: string;
 }
 
-export interface TicketRevenue {
+interface TicketRevenue {
   event_title: string;
   currency: import("./money").Currency;
   tickets: number;

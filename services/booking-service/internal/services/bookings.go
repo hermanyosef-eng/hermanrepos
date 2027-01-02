@@ -294,7 +294,6 @@ func (s *Bookings) ApplyPayment(ctx context.Context, e payment.Event) error {
 	}
 	// changed false berarti webhook yang sama datang lagi; event-nya sudah pernah dikirim.
 	if changed && status == models.StatusConfirmed {
-		s.publish(events.PaymentSucceeded, b)
 		go s.sendReceipt(b, "Booking kamu sudah dikonfirmasi",
 			fmt.Sprintf("Pembayaran untuk %s (%d jam) sudah kami terima dan jadwalmu sudah dikunci. Kwitansinya terlampir.", b.SpaceTitle, b.DurationHours))
 	}

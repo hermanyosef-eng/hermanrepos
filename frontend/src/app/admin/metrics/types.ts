@@ -1,7 +1,7 @@
 /** Isi GET /admin/metrics, dari services/api-gateway/internal/metrics. */
 export type HealthStatus = "OK" | "DOWN" | "UNKNOWN";
 
-export interface RuntimeStats {
+interface RuntimeStats {
   uptime_seconds: number;
   goroutines: number;
   heap_alloc_mb: number;
@@ -9,7 +9,7 @@ export interface RuntimeStats {
   gc_count: number;
 }
 
-export interface DbHealth {
+interface DbHealth {
   status: HealthStatus;
   ping_ms: number;
   open: number;

@@ -3,13 +3,12 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 /** Tiga jalur mitra; dipakai di halaman utama dan /become-a-partner. */
-export const PARTNER_ROLES = [
+const PARTNER_ROLES = [
   { role: "space", icon: Building2 },
   { role: "event", icon: CalendarDays },
   { role: "talent", icon: Sparkles },
 ] as const;
 
-export type PartnerRole = (typeof PARTNER_ROLES)[number]["role"];
 
 export const ECOSYSTEM_CARD =
   "rounded-2xl border border-zinc-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] motion-reduce:transform-none dark:border-white/10 dark:bg-zinc-900 dark:hover:border-brand";

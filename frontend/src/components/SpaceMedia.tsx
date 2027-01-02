@@ -47,7 +47,7 @@ export function useSpaceMedia(kept: Media[] = []) {
   };
 }
 
-export type SpaceMedia = ReturnType<typeof useSpaceMedia>;
+type SpaceMedia = ReturnType<typeof useSpaceMedia>;
 
 interface FieldsProps {
   value: SpaceMedia;

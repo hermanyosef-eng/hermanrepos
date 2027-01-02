@@ -65,21 +65,6 @@ func Admin(secret string, gate Gate) gin.HandlerFunc {
 	return gated(Auth(secret, models.RoleSuperadmin, models.RoleCoAdmin), gate)
 }
 
-// HiddenAdmin sama dengan Admin, tapi menjawab 404 untuk siapa pun selain superadmin dan co_admin, supaya fiturnya tidak ketahuan ada.
-func HiddenAdmin(secret string, gate Gate) gin.HandlerFunc {
-	admin := Admin(secret, gate)
-	return func(c *gin.Context) {
-		if cl, ok := parse(secret, c.GetHeader("Authorization")); !ok || cl.Role != models.RoleSuperadmin && cl.Role != models.RoleCoAdmin {
-			response.Fail(c, http.StatusNotFound, "NOT_FOUND", "Endpoint tidak ditemukan")
-			return
-		}
-		admin(c)
-	}
-}
-
-// Member menerima semua role. co_admin tetap harus menyelesaikan kewajibannya dulu, sama seperti di area admin.
-func Member(secret string, gate Gate) gin.HandlerFunc { return gated(Auth(secret), gate) }
-
 func gated(auth gin.HandlerFunc, gate Gate) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if auth(c); c.IsAborted() || Role(c) != models.RoleCoAdmin {

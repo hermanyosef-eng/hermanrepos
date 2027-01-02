@@ -5,7 +5,7 @@ import { useLogout } from "@/lib/logout";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LogoLockinSpace } from "./LogoLockinSpace";
 
-export interface SidebarItem {
+interface SidebarItem {
   href: string;
   label: string;
   icon: LucideIcon;

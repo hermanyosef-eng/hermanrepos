@@ -2,7 +2,7 @@ import type { Capability } from "./types";
 import { CalendarDays, ChartNoAxesColumn, House, PartyPopper, Route, ScanLine, Star, Store, TicketPercent, TrendingUp, UtensilsCrossed, Wallet } from "lucide-react";
 
 /** Menu sidebar mitra. Labelnya ada di messages: owner.tab-<id>. */
-export const OWNER_NAV = [
+const OWNER_NAV = [
   { id: "overview", href: "/owner/dashboard", icon: ChartNoAxesColumn, needs: "spaces" },
   { id: "analytics", href: "/owner/analytics", icon: TrendingUp, needs: "spaces" },
   { id: "spaces", href: "/owner/spaces", icon: House, needs: "spaces" },

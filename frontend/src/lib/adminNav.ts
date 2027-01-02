@@ -3,7 +3,7 @@ import { isSuperadmin } from "./roles";
 import type { Role } from "./types";
 
 /** Menu sidebar admin. label dipakai juga sebagai judul halaman dan judul tab. Tanpa area berarti dikerjakan superadmin dan co-admin. */
-export const ADMIN_NAV = [
+const ADMIN_NAV = [
   { href: "/admin", label: "meta.adminOverview", icon: LayoutDashboard },
   { href: "/admin/analytics", label: "meta.adminAnalytics", icon: TrendingUp, area: "operations" },
   { href: "/admin/highlights", label: "meta.adminHighlights", icon: Sparkles, area: "operations" },

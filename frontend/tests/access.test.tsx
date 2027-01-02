@@ -1,4 +1,4 @@
-import { act, fireEvent, render as renderPlain, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import MyBookingsPage from "@/app/(site)/my-bookings/page";
@@ -43,7 +43,7 @@ import { getSession, setSession } from "@/lib/api";
 import { logout } from "@/lib/logout";
 import type { Session } from "@/lib/types";
 import { onUnread } from "@/lib/unread";
-import { customer, inLocale, jwt, render, router, stubApi } from "./helpers";
+import { customer, jwt, render, router, stubApi } from "./helpers";
 
 const cookie = vi.hoisted(() => ({ token: undefined as string | undefined }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookie.token ? { value: cookie.token } : undefined) }) }));

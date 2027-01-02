@@ -7,7 +7,7 @@ import { useFormat } from "@/lib/format";
 import type { ApiError } from "@/lib/api";
 import { FormError } from "./FormError";
 
-export interface Bubble {
+interface Bubble {
   id: string;
   mine: boolean;
   /** Nama pengirim, jika lawan bicaranya bisa lebih dari satu orang. */

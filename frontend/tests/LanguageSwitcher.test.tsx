@@ -1,5 +1,5 @@
 import { fireEvent, render as renderPlain, screen, within } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ActiveLanguageProvider } from "@/components/ActiveLanguage";
 import { directionOf, LOCALES } from "@/i18n/config";

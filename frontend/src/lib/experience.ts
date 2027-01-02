@@ -3,7 +3,7 @@ import type { Currency } from "./money";
 export const EXPERIENCE_CATEGORIES = ["walking-tour", "photo-walk", "culinary", "craft", "culture", "other"] as const;
 export const EXPERIENCE_MODES = ["OPEN", "PRIVATE"] as const;
 export type ExperienceMode = (typeof EXPERIENCE_MODES)[number];
-export type ExperienceStatus = "DRAFT" | "PENDING_APPROVAL" | "PUBLISHED" | "PAUSED";
+type ExperienceStatus = "DRAFT" | "PENDING_APPROVAL" | "PUBLISHED" | "PAUSED";
 
 export interface ExperienceCardData {
   id: string;

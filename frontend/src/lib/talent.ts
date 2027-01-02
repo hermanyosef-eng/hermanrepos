@@ -1,7 +1,7 @@
 import type { Currency } from "./money";
 
 export const TALENT_CATEGORIES = ["event-organizer", "photographer", "videographer", "sound-engineer", "mc-moderator", "photo-model", "gym-trainer", "other"] as const;
-export type TalentCategory = (typeof TALENT_CATEGORIES)[number];
+type TalentCategory = (typeof TALENT_CATEGORIES)[number];
 export type TalentStatus = "DRAFT" | "PENDING" | "PUBLISHED" | "REJECTED" | "HIDDEN";
 export type JobStatus = "REQUESTED" | "CONFIRMED" | "COMPLETED" | "REJECTED" | "CANCELLED";
 
