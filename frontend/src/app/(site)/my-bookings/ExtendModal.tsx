@@ -6,19 +6,21 @@ import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { useFormat } from "@/lib/format";
-import type { Booking, MyBooking, Purchase } from "@/lib/types";
-
-const METHODS = ["qris", "va", "balance"] as const;
+import { usePayMethods } from "@/lib/usePayMethods";
+import type { Booking, Charge, MyBooking, Purchase } from "@/lib/types";
 
 /** Tambah jam di belakang booking, dengan jam paket atau harga normal. */
 export function ExtendModal({ booking: b, onClose, onDone }: { booking: MyBooking; onClose: () => void; onDone: (message: string) => void }) {
   const t = useTranslations("packages");
   const price = useTranslations("price");
   const common = useTranslations("common");
+  const orders = useTranslations("orders");
   const f = useFormat();
   const card = b.payment_method === "card";
   const [hours, setHours] = useState(1);
-  const [pay, setPay] = useState<string>(card ? "card" : "qris");
+  const [choice, setChoice] = useState("qris");
+  const methods = usePayMethods().filter((m) => m !== "card");
+  const [quote, setQuote] = useState<{ key: string; charge: Charge } | null>(null);
   const [owned, setOwned] = useState<Purchase[]>([]);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -29,17 +31,39 @@ export function ExtendModal({ booking: b, onClose, onDone }: { booking: MyBookin
       .catch(() => undefined);
   }, [b.room_id]);
   const usable = owned.filter((p) => p.hours_total - p.hours_used >= hours);
+  const fromPackage = usable.some((p) => p.id === choice);
+  // Kosong berarti gateway yang memilih; booking kartu hanya boleh ditambah dengan kartu.
+  const method = card ? "card" : methods.find((m) => m === choice) ?? methods[0] ?? "";
+  const key = `${hours}|${method}`;
+  const ready = quote?.key === key ? quote.charge : null;
+
+  useEffect(() => {
+    if (fromPackage) return;
+    const abort = new AbortController();
+    setError(null);
+    api<Charge>(`/bookings/${b.id}/extend/calculate`, { method: "POST", body: { hours, payment_method: method }, signal: abort.signal })
+      .then((charge) => setQuote({ key, charge }))
+      .catch((err: unknown) => {
+        if (!abort.signal.aborted) setError(toApiError(err));
+      });
+    return () => abort.abort();
+  }, [key, hours, method, fromPackage, b.id]);
 
   async function submit() {
     setBusy(true);
     setError(null);
-    const fromPackage = usable.some((p) => p.id === pay);
     try {
       const res = await api<{ booking: Booking; charge?: { status: string; payment_url?: string } }>(`/bookings/${b.id}/extend`, {
         method: "POST",
-        body: fromPackage ? { hours, package_id: pay } : { hours, payment_method: pay },
+        body: fromPackage ? { hours, package_id: choice } : { hours, payment_method: method },
       });
       if (res.charge?.status === "PENDING" && res.charge.payment_url) return window.location.assign(res.charge.payment_url);
+      // Jam bisa terisi di antara tagihan dan pembayaran; uangnya dikembalikan dan jamnya tidak bertambah.
+      if (res.charge && res.charge.status !== "PAID") {
+        setError(toApiError(new Error(orders(`status-${res.charge.status as Charge["status"]}`))));
+        setBusy(false);
+        return;
+      }
       onDone(t("extended"));
     } catch (err) {
       setError(toApiError(err));
@@ -47,9 +71,10 @@ export function ExtendModal({ booking: b, onClose, onDone }: { booking: MyBookin
     }
   }
 
+  const picked = fromPackage ? choice : method;
   const option = (value: string, label: string) => (
     <label key={value} className="glass-input flex cursor-pointer items-center gap-3 has-checked:ring-2 has-checked:ring-brand">
-      <input type="radio" name="extend-pay" checked={pay === value} onChange={() => setPay(value)} />
+      <input type="radio" name="extend-pay" checked={picked === value} onChange={() => setChoice(value)} />
       <span className="font-semibold wrap-anywhere">{label}</span>
     </label>
   );
@@ -67,13 +92,18 @@ export function ExtendModal({ booking: b, onClose, onDone }: { booking: MyBookin
           ))}
         </select>
       </label>
-      <fieldset className="grid gap-2">
+      <fieldset className="grid gap-2 empty:hidden">
         <legend className="field-label mb-1.5">{price("method")}</legend>
         {usable.map((p) => option(p.id, t("use", { name: p.name })))}
-        {card ? option("card", price("method-card")) : METHODS.map((m) => option(m, price(`method-${m}`)))}
+        {card ? option("card", price("method-card")) : methods.map((m) => option(m, price(`method-${m}`)))}
       </fieldset>
+      {!fromPackage && ready && (
+        <p aria-live="polite" className="font-semibold">
+          {orders("total", { amount: f.money(ready.total, ready.currency), tax: f.money(ready.tax_amount, ready.currency) })}
+        </p>
+      )}
       <FormError error={error} />
-      <button type="button" className="btn" disabled={busy} onClick={() => void submit()}>
+      <button type="button" className="btn" disabled={busy || (!fromPackage && !ready)} onClick={() => void submit()}>
         {t("extendSubmit")}
       </button>
     </Modal>

@@ -111,3 +111,23 @@ func (h *Handler) extend(c *gin.Context) {
 		response.OK(c, http.StatusOK, "OK", out)
 	}
 }
+
+func (h *Handler) quoteExtend(c *gin.Context) {
+	var in struct {
+		Hours  int    `json:"hours"`
+		Method string `json:"payment_method" binding:"max=16"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil {
+		badJSON(c)
+		return
+	}
+	out, err := h.svc.QuoteExtend(c, middleware.UserID(c), c.Param("id"), in.Hours, in.Method)
+	if !failOrder(c, err) {
+		response.OK(c, http.StatusOK, "OK", out)
+	}
+}
+
+// paymentMethods: kosong berarti metodenya dipilih di halaman gateway.
+func (h *Handler) paymentMethods(c *gin.Context) {
+	response.OK(c, http.StatusOK, "OK", gin.H{"methods": h.svc.Methods()})
+}

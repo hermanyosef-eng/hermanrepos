@@ -482,6 +482,9 @@ func (s *Bookings) slots(ctx context.Context, spaces []models.SpaceRules, date s
 	return out, nil
 }
 
+// Methods dipakai UI supaya tidak mengirim metode yang ditolak gateway.
+func (s *Bookings) Methods() []string { return s.methods() }
+
 // methods: metode yang dipilih sebelum membayar. Gateway sungguhan menampilkan pilihannya sendiri, dan biaya kartu serta refund ke
 // kartu belum disambungkan ke sana, jadi untuk sekarang hanya pembayaran simulasi yang menawarkannya.
 func (s *Bookings) methods() []string {

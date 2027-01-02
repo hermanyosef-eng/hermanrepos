@@ -57,6 +57,8 @@ func Routes(r *gin.Engine, svc *services.Bookings, cfg config.Config) {
 	g.GET("/:id/orders", customer, validID, h.charges)
 	g.POST("/:id/orders/calculate", customer, validID, h.quoteOrder)
 	g.POST("/:id/orders", customer, validID, middleware.PIN(cfg.JWTSecret), h.createOrder)
+	g.GET("/methods", customer, h.paymentMethods)
+	g.POST("/:id/extend/calculate", customer, validID, h.quoteExtend)
 	g.POST("/:id/extend", customer, validID, middleware.PIN(cfg.JWTSecret), h.extend)
 	g.GET("/:id/calendar.ics", member, validID, h.calendar)
 	g.GET("/:id/checkin-qr", customer, validID, h.checkinQR)

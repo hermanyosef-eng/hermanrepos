@@ -246,8 +246,29 @@ func (r *Bookings) extend(ctx context.Context, tx pgx.Tx, b models.Booking, end 
 	if err := checkBlackout(ctx, tx, longer, buffer); err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, `UPDATE bookings SET end_time = $2, duration_hours = duration_hours + $3 WHERE id = $1`, b.ID, end, int(end.Sub(b.EndTime)/time.Hour))
-	return err
+	if _, err := tx.Exec(ctx, `UPDATE bookings SET end_time = $2, duration_hours = duration_hours + $3 WHERE id = $1`, b.ID, end, int(end.Sub(b.EndTime)/time.Hour)); err != nil {
+		return err
+	}
+	return dropScheduleCharges(ctx, tx, b.ID)
+}
+
+// CanExtend memeriksa jam tambahannya masih kosong sebelum ditagih, tanpa mengubah booking.
+func (r *Bookings) CanExtend(ctx context.Context, id string, end time.Time, buffer time.Duration) error {
+	return overlap(pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		b, err := lockBooking(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if err := lockRoom(ctx, tx, b.RoomID); err != nil {
+			return err
+		}
+		longer := b
+		longer.EndTime = end
+		if err := r.clearSlot(ctx, tx, longer, "", buffer); err != nil {
+			return err
+		}
+		return checkBlackout(ctx, tx, longer, buffer)
+	}))
 }
 
 // ExtendFromPackage menambah jam dengan jam paket: potong jam dan perpanjang booking dalam satu transaksi.

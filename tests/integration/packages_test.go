@@ -62,6 +62,26 @@ func TestPaketJam(t *testing.T) {
 	after := mine(t, customer, b.Booking.ID)
 	assert.True(t, after.End.Equal(before.End.Add(3600e9)), "bertambah sesudah lunas")
 
+	// Dua tagihan tambah jam untuk jadwal yang sama: yang pertama dibayar membatalkan yang lain, sehingga uang kedua kembali.
+	type extended struct {
+		Charge struct {
+			Total int64
+			URL   string `json:"payment_url"`
+		} `json:"charge"`
+	}
+	quoted := decode[struct{ Total int64 }](t, call(t, http.StatusOK, http.MethodPost, extend+"/calculate", customer.Token, map[string]any{"hours": 2, "payment_method": "qris"}))
+	two := decode[extended](t, call(t, http.StatusOK, http.MethodPost, extend, customer.Token, map[string]any{"hours": 2, "payment_method": "qris"}))
+	assert.Equal(t, quoted.Total, two.Charge.Total, "harga yang ditampilkan sama dengan yang ditagih")
+	one := decode[extended](t, call(t, http.StatusOK, http.MethodPost, extend, customer.Token, map[string]any{"hours": 1, "payment_method": "qris"}))
+	pay(t, two.Charge.URL, "success")
+	longer := mine(t, customer, b.Booking.ID)
+	require.True(t, longer.End.Equal(after.End.Add(2*3600e9)))
+	pay(t, one.Charge.URL, "success")
+	final := mine(t, customer, b.Booking.ID)
+	assert.True(t, final.End.Equal(longer.End), "tagihan lama tidak memundurkan jam selesai")
+	assert.Equal(t, longer.Total, final.Total, "uang yang tidak terpakai tidak masuk ke booking")
+	after = final
+
 	// Dibatalkan customer: jam paket kembali, hanya bagian yang dibayar uang yang di-refund.
 	money := after.Total - 3*(160_000*111/100)/2
 	require.NotNil(t, after.Quote)

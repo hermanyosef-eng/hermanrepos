@@ -8,9 +8,8 @@ import { Modal } from "@/components/Modal";
 import { api, toApiError, type ApiError } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { newKey } from "@/lib/newKey";
+import { usePayMethods } from "@/lib/usePayMethods";
 import type { Charge, MyBooking, SpaceAddon } from "@/lib/types";
-
-const METHODS = ["qris", "va", "balance"] as const;
 
 /** Pesan item tambahan untuk booking yang sudah lunas, sampai 30 menit sebelum sesi berakhir. */
 export function OrderModal({ booking: b, onClose, onPaid }: { booking: MyBooking; onClose: () => void; onPaid: () => void }) {
@@ -21,7 +20,9 @@ export function OrderModal({ booking: b, onClose, onPaid }: { booking: MyBooking
   const card = b.payment_method === "card";
   const [menu, setMenu] = useState<SpaceAddon[] | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [method, setMethod] = useState<string>(card ? "card" : "qris");
+  const [choice, setChoice] = useState("qris");
+  const methods = usePayMethods().filter((m) => m !== "card");
+  const method = card ? "card" : methods.find((m) => m === choice) ?? methods[0] ?? "";
   const [quote, setQuote] = useState<{ key: string; charge: Charge } | null>(null);
   const [orders, setOrders] = useState<Charge[]>([]);
   const [error, setError] = useState<ApiError | null>(null);
@@ -94,12 +95,12 @@ export function OrderModal({ booking: b, onClose, onPaid }: { booking: MyBooking
             },
           }}
         />
-        {!!menu?.length && !card && (
+        {!!menu?.length && !card && methods.length > 0 && (
           <fieldset className="grid gap-2">
             <legend className="field-label mb-1.5">{price("method")}</legend>
-            {METHODS.map((m) => (
+            {methods.map((m) => (
               <label key={m} className="glass-input flex cursor-pointer items-center gap-3 has-checked:ring-2 has-checked:ring-brand">
-                <input type="radio" name="order-method" value={m} checked={method === m} onChange={() => setMethod(m)} />
+                <input type="radio" name="order-method" value={m} checked={method === m} onChange={() => setChoice(m)} />
                 <span className="font-semibold">{price(`method-${m}`)}</span>
               </label>
             ))}
