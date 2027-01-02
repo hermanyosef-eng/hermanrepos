@@ -1,6 +1,8 @@
 package services
 
 import (
+	"unicode/utf8"
+	"strings"
 	"cmp"
 	"context"
 	"errors"
@@ -164,7 +166,7 @@ func (s *Identity) KYCQueue(ctx context.Context, role, status string) ([]models.
 		return nil, err
 	}
 	for i := range list {
-		if sealed := list[i].IDNumberEncrypted; sealed != "" {
+		if sealed := list[i].IDNumberEncrypted; sealed != "" && list[i].Status == models.KYCPending && list[i].UserActive {
 			if list[i].IDNumber, err = s.cfg.Keys.Open(sealed); err != nil {
 				return nil, fmt.Errorf("nomor identitas tidak bisa dibuka: %w", err)
 			}
@@ -212,6 +214,12 @@ func (s *Identity) KYCFile(ctx context.Context, userID, name, ip string) (storag
 	if m == nil {
 		return storage.File{}, ErrKYCFile
 	}
+	// Foto pengajuan yang sudah diputuskan menjadi arsip: pemiliknya pun tidak bisa membukanya lewat sini.
+	history, err := s.store.KYCByUser(ctx, m[1])
+	if err != nil {
+		return storage.File{}, err
+	}
+	i := slices.IndexFunc(history, func(k models.KYC) bool { return slices.Contains(kycPaths(k), KYCFilePath+name) })
 	if m[1] != userID {
 		viewer, err := s.store.ByID(ctx, userID)
 		if err != nil {
@@ -221,18 +229,23 @@ func (s *Identity) KYCFile(ctx context.Context, userID, name, ip string) (storag
 			return storage.File{}, ErrKYCFile
 		}
 		owner, err := s.store.ByID(ctx, m[1])
-		if err != nil || !viewer.CanManage(owner) {
+		// Admin hanya membuka foto yang memang diajukan.
+		if err != nil || !viewer.CanManage(owner) || i < 0 {
 			return storage.File{}, ErrKYCFile
 		}
-		// Admin hanya membuka foto yang memang diajukan, dan setiap pembukaan tercatat sebelum isinya dikirim.
-		history, err := s.store.KYCByUser(ctx, owner.ID)
+	}
+	if i >= 0 {
+		// Akun yang nonaktif terkunci juga, walaupun pengajuannya belum diperiksa.
+		owner, err := s.store.ByID(ctx, m[1])
 		if err != nil {
 			return storage.File{}, err
 		}
-		i := slices.IndexFunc(history, func(k models.KYC) bool { return slices.Contains(kycPaths(k), KYCFilePath+name) })
-		if i < 0 {
-			return storage.File{}, ErrKYCFile
+		if history[i].Status != models.KYCPending || !owner.IsActive {
+			return storage.File{}, ErrKYCArchived
 		}
+	}
+	if m[1] != userID {
+		// Setiap pembukaan tercatat sebelum isinya dikirim.
 		if err := s.store.LogKTPAccess(ctx, history[i].ID, userID, models.KTPView, ip); err != nil {
 			return storage.File{}, err
 		}
@@ -284,17 +297,60 @@ func (s *Identity) AdminKYCFile(ctx context.Context, adminID, id, part, ip strin
 	if k.FileDeletedAt != nil {
 		return "", storage.File{}, ErrKYCFileDeleted
 	}
-	paths := kycPaths(k)
-	i := slices.Index([]string{"ktp", "selfie", "front", "left", "right"}, cmp.Or(part, "ktp"))
-	if i < 0 || i >= len(paths) {
-		return "", storage.File{}, ErrKYCFile
+	name, err := kycPart(k, part)
+	if err != nil {
+		return "", storage.File{}, err
 	}
-	name := path.Base(paths[i])
 	// Pemilik membuka fotonya sendiri lewat /kyc/files; rute ini hanya untuk yang berhak memeriksa.
 	if k.UserID == adminID {
 		return "", storage.File{}, ErrNotAllowed
 	}
 	file, err := s.KYCFile(ctx, adminID, name, ip)
+	return name, file, err
+}
+
+func kycPart(k models.KYC, part string) (string, error) {
+	paths := kycPaths(k)
+	i := slices.Index([]string{"ktp", "selfie", "front", "left", "right"}, cmp.Or(part, "ktp"))
+	if i < 0 || i >= len(paths) {
+		return "", ErrKYCFile
+	}
+	return path.Base(paths[i]), nil
+}
+
+// ArchivedKYCFile membuka arsip identitas, hanya oleh superadmin dan hanya untuk penyidikan polisi. Nomor laporan dan
+// alasannya dicatat sebelum isinya dikirim.
+func (s *Identity) ArchivedKYCFile(ctx context.Context, adminID, id string, in models.ArchiveRequest) (string, storage.File, error) {
+	var none storage.File
+	admin, err := s.store.ByID(ctx, adminID)
+	if err != nil {
+		return "", none, err
+	}
+	if admin.Role != models.RoleSuperadmin || admin.AdminGate(time.Now()) != "" {
+		return "", none, ErrNotAllowed
+	}
+	in.CaseNumber, in.Reason = strings.TrimSpace(in.CaseNumber), strings.TrimSpace(in.Reason)
+	if utf8.RuneCountInString(in.CaseNumber) < 3 || utf8.RuneCountInString(in.Reason) < 10 {
+		return "", none, InvalidError{models.ArchiveRule}
+	}
+	k, err := s.store.KYC(ctx, id)
+	if err != nil {
+		return "", none, err
+	}
+	if k.FileDeletedAt != nil {
+		return "", none, ErrKYCFileDeleted
+	}
+	name, err := kycPart(k, in.Part)
+	if err != nil {
+		return "", none, err
+	}
+	if err := s.store.LogKTPArchive(ctx, k.ID, adminID, in.IP, in.CaseNumber, in.Reason); err != nil {
+		return "", none, err
+	}
+	file, err := s.cfg.Files.Open(ctx, name)
+	if errors.Is(err, storage.ErrNotFound) {
+		err = ErrKYCFile
+	}
 	return name, file, err
 }
 

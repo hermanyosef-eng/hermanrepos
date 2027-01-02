@@ -84,8 +84,7 @@ func TestDeleteAccount(t *testing.T) {
 		assert.Equal(t, 2, synced, "space-service dan booking-service diberi tahu")
 		left, err := files.List(t.Context(), "")
 		require.NoError(t, err)
-		require.Len(t, left, 1, "hanya foto identitas miliknya yang terhapus")
-		assert.Equal(t, "u2_ktp.jpg", left[0].Name)
+		require.Len(t, left, 2, "foto identitas tetap disimpan sebagai arsip")
 	})
 	for name, tc := range map[string]struct {
 		password, obligations string

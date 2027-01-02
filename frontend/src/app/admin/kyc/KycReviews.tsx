@@ -23,10 +23,10 @@ const ANGLES = ["front", "left", "right"] as const;
 export function KycReviews() {
   const session = useAdminSession();
   const selected = useSearchParams().get("k");
-  return session && <Queue selected={selected} email={session.user.email} />;
+  return session && <Queue selected={selected} email={session.user.email} superadmin={session.user.role === "superadmin"} />;
 }
 
-function Queue({ selected, email }: { selected: string | null; email: string }) {
+function Queue({ selected, email, superadmin }: { selected: string | null; email: string; superadmin: boolean }) {
   const t = useTranslations("kyc");
   const common = useTranslations("common");
   const status = useTranslations("onboarding");
@@ -97,7 +97,7 @@ function Queue({ selected, email }: { selected: string | null; email: string }) 
           </>
         }
         detail={
-          open ? <Detail key={open.id + open.status} k={open} email={email} onDecide={(body) => decide(open, body)} /> : <p className="m-auto p-6 text-zinc-500 dark:text-zinc-400">{t("pick")}</p>
+          open ? <Detail key={open.id + open.status} k={open} email={email} superadmin={superadmin} onDecide={(body) => decide(open, body)} /> : <p className="m-auto p-6 text-zinc-500 dark:text-zinc-400">{t("pick")}</p>
         }
       />
     </div>
@@ -118,7 +118,7 @@ function DocumentLabel({ k }: { k: KycReview }) {
   );
 }
 
-function Detail({ k, email, onDecide }: { k: KycReview; email: string; onDecide: (body: { status: KycStatus; reason?: string }) => Promise<void> }) {
+function Detail({ k, email, superadmin, onDecide }: { k: KycReview; email: string; superadmin: boolean; onDecide: (body: { status: KycStatus; reason?: string }) => Promise<void> }) {
   const t = useTranslations("kyc");
   const common = useTranslations("common");
   const labels = useTranslations("onboarding");
@@ -177,6 +177,8 @@ function Detail({ k, email, onDecide }: { k: KycReview; email: string; onDecide:
       </dl>
       {k.file_deleted_at ? (
         <p className="text-sm text-zinc-600 dark:text-zinc-300">{t("fileDeleted", { time: f.shortTime(k.file_deleted_at) })}</p>
+      ) : k.status !== "PENDING" ? (
+        <Archive k={k} email={email} superadmin={superadmin} />
       ) : (
         <div>
           <button type="button" className="btn-quiet px-6" onClick={() => setViewing(true)}>
@@ -222,23 +224,65 @@ function Detail({ k, email, onDecide }: { k: KycReview; email: string; onDecide:
   );
 }
 
+/** Identitas yang sudah diputuskan diarsipkan: hanya superadmin yang membukanya, untuk penyidikan polisi, dan tercatat. */
+function Archive({ k, email, superadmin }: { k: KycReview; email: string; superadmin: boolean }) {
+  const t = useTranslations("kyc");
+  const [asking, setAsking] = useState(false);
+  const [archive, setArchive] = useState<{ case_number: string; reason: string }>();
+
+  function open(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setAsking(false);
+    setArchive({ case_number: String(form.get("case_number")).trim(), reason: String(form.get("reason")).trim() });
+  }
+
+  return (
+    <div className="grid justify-items-start gap-3">
+      <p className="text-sm text-zinc-600 dark:text-zinc-300">{t("archived")}</p>
+      {superadmin && !asking && (
+        <button type="button" className="btn-quiet px-6" onClick={() => setAsking(true)}>
+          {t("openArchive")}
+        </button>
+      )}
+      {asking && (
+        <form onSubmit={open} className="grid w-full gap-3">
+          <label className="field">
+            {t("caseNumber")}
+            <input name="case_number" required minLength={3} maxLength={100} dir="auto" className="glass-input" />
+          </label>
+          <label className="field">
+            {t("archiveReason")}
+            <textarea name="reason" required minLength={10} maxLength={500} rows={3} dir="auto" className="glass-input" />
+          </label>
+          <button className="btn justify-self-start">{t("openArchive")}</button>
+        </form>
+      )}
+      {archive && <Documents k={k} email={email} archive={archive} onClose={() => setArchive(undefined)} />}
+    </div>
+  );
+}
+
 /** Foto baru diambil saat jendela dibuka (tiap pembukaan dicatat server), dan dibuang dari memori saat ditutup. */
-function Documents({ k, email, onClose }: { k: KycReview; email: string; onClose: () => void }) {
+function Documents({ k, email, archive, onClose }: { k: KycReview; email: string; archive?: { case_number: string; reason: string }; onClose: () => void }) {
   const t = useTranslations("kyc");
   const common = useTranslations("common");
   const labels = useTranslations("onboarding");
   const document = labels(`document.${k.document_type}`);
   const watermark = `FOR LOCKINSPACE VERIFICATION ONLY • ${email} • ${new Date().toLocaleDateString("en-CA")}`;
-  const file = (part: string) => `/admin/verifications/${k.id}/ktp-file?part=${part}`;
+  const file = (part: string) =>
+    archive
+      ? { path: `/admin/verifications/${k.id}/archive-file`, body: JSON.stringify({ part, ...archive }) }
+      : { path: `/admin/verifications/${k.id}/ktp-file?part=${part}` };
   return (
     <Modal title={t("documents")} onClose={onClose} wide>
       <div className="grid gap-4 sm:grid-cols-2">
-        <KycPhoto path={file("ktp")} label={labels("photoOf", { document })} watermark={watermark} />
-        <KycPhoto path={file("selfie")} label={labels("selfieWith", { document })} watermark={watermark} />
+        <KycPhoto {...file("ktp")} label={labels("photoOf", { document })} watermark={watermark} />
+        <KycPhoto {...file("selfie")} label={labels("selfieWith", { document })} watermark={watermark} />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {ANGLES.map((angle) => (
-          <KycPhoto key={angle} path={file(angle)} label={labels(angle)} watermark={watermark} />
+          <KycPhoto key={angle} {...file(angle)} label={labels(angle)} watermark={watermark} />
         ))}
       </div>
       <div>

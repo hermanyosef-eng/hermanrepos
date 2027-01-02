@@ -515,7 +515,10 @@
     "brandSave": "Enregistrer le profil de la marque",
     "brandSaved": "Profil de la marque enregistré.",
     "legalShort": "Nom légal : {name}",
-    "legalManage": "Gérer ton nom légal et ton pseudo dans Profil et compte"
+    "legalManage": "Gérer ton nom légal et ton pseudo dans Profil et compte",
+    "residentialAddress": "Adresse de résidence actuelle",
+    "ktpAddress": "Adresse sur la pièce d'identité",
+    "sameAsKtp": "Identique à la pièce d'identité"
   },
   "messages": {
     "title": "Messages",
@@ -644,8 +647,8 @@
     "summary": "Efface tes données personnelles et te déconnecte partout. Irréversible.",
     "open": "Supprimer le compte",
     "modalTitle": "Supprimer ton compte ?",
-    "erased": "Effacés : nom, e-mail, téléphone, photo, comptes bancaires et pièces d’identité. Tes espaces sont retirés du site.",
-    "kept": "Conservés sans ton nom : réservations, factures, taxes et versements.",
+    "erased": "Effacés : nom, e-mail, téléphone, photo et comptes bancaires. Tes espaces sont retirés du site.",
+    "kept": "Conservés : réservations, factures, taxes et versements sans ton nom. Les données de ta pièce d'identité sont archivées et ouvertes uniquement pour une enquête de police.",
     "balance": "Le solde restant ne pourra plus être utilisé ni retiré. Utilise-le ou retire-le d’abord.",
     "blockers": "Impossible tant qu’une réservation est active ou qu’un versement est en cours.",
     "final": "Cette action est irréversible.",
@@ -1253,7 +1256,8 @@
     "PAYOUT_OWN": "Ton propre versement doit être traité par un autre admin.",
     "TOO_MANY_UNPAID": "Tu as déjà 3 réservations impayées. Paies-en une dans Mes réservations ou attends la fin du délai de paiement.",
     "BOOKING_IN_PROGRESS": "Cette réservation est encore en cours de traitement. Réessaie dans un instant.",
-    "IDEMPOTENCY_CONFLICT": "Cette demande a déjà servi pour une autre réservation. Recharge la page et réessaie."
+    "IDEMPOTENCY_CONFLICT": "Cette demande a déjà servi pour une autre réservation. Recharge la page et réessaie.",
+    "KYC_ARCHIVED": "La photo d'identité est archivée"
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1491,7 +1495,8 @@
     "openDays": "Les jours d'ouverture vont de 0 (dimanche) à 6 (samedi), sans doublon",
     "emailInvalid": "Adresse e-mail non valide",
     "reasonRequired": "Motif obligatoire, 500 caractères maximum",
-    "reasonNoContact": "Motif de 500 caractères maximum, sans coordonnées"
+    "reasonNoContact": "Motif de 500 caractères maximum, sans coordonnées",
+    "archiveRule": "Saisissez le numéro du rapport de police et un motif d’au moins 10 caractères"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1548,9 +1553,9 @@
     "left": "Côté gauche",
     "right": "Côté droit",
     "photoRule": "JPG, PNG ou WebP, 5 Mo maximum",
-    "privacy": "Votre pièce d'identité est chiffrée et sert uniquement à la vérification des partenaires LockinSpace. Les photos sont supprimées après approbation.",
+    "privacy": "Ta pièce d'identité est stockée chiffrée, sert uniquement à vérifier les partenaires, puis est archivée. L'archive n'est ouverte que pour une enquête de police, même après la suppression de ton compte.",
     "legalName": "Nom tel qu'il figure sur le document",
-    "address": "Adresse telle qu'elle figure sur le document",
+    "address": "Adresse figurant sur la pièce d'identité",
     "ocr": {
       "busy": "Lecture du KTP…",
       "filled": "Rempli à partir de votre KTP. Vérifiez avant d'envoyer.",
@@ -1615,7 +1620,11 @@
     "rejected": "Vérification refusée.",
     "viewDocuments": "Voir les documents",
     "documents": "Pièces d'identité",
-    "fileDeleted": "Photos et numéro complet supprimés après approbation ({time})."
+    "fileDeleted": "Photos et numéro complet supprimés après approbation ({time}).",
+    "archived": "Documents archivés, ouverts uniquement pour une enquête de police.",
+    "openArchive": "Ouvrir l'archive",
+    "caseNumber": "Numéro du rapport de police",
+    "archiveReason": "Motif de l'ouverture (enregistré)"
   },
   "banners": {
     "label": "Promos et annonces",

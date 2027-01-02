@@ -46,6 +46,8 @@ type User struct {
 	PasswordHash string    `json:"-"`
 	Phone        *string   `json:"-"`
 	Location     *string   `json:"-"`
+	// Alamat tempat tinggal sekarang; boleh beda dari alamat di KTP.
+	ResidentialAddress *string `json:"-"`
 	Role         string    `json:"role"`
 	IsVerified   bool      `json:"is_verified"` // email sudah dikonfirmasi
 	PhoneVerified bool     `json:"phone_verified"`

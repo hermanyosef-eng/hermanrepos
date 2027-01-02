@@ -515,7 +515,10 @@
     "brandSave": "儲存品牌資料",
     "brandSaved": "品牌資料已儲存。",
     "legalShort": "真實姓名：{name}",
-    "legalManage": "在個人資料與賬號中管理真實姓名和暱稱"
+    "legalManage": "在個人資料與賬號中管理真實姓名和暱稱",
+    "residentialAddress": "現居住地址",
+    "ktpAddress": "身分證地址",
+    "sameAsKtp": "與身分證相同"
   },
   "messages": {
     "title": "訊息",
@@ -644,8 +647,8 @@
     "summary": "清除你的個人資料並在所有裝置上退出登入。此操作無法撤銷。",
     "open": "刪除賬戶",
     "modalTitle": "刪除你的賬戶？",
-    "erased": "清除：姓名、郵箱、電話、照片、銀行賬戶和身份證件。你的空間將下線。",
-    "kept": "匿名保留：預訂、發票、稅務和提現記錄。",
+    "erased": "清除：姓名、郵箱、電話、照片和銀行賬戶。你的空間將下線。",
+    "kept": "保留：不含姓名的預訂、發票、稅務和提現記錄。身分證資料封存，僅在警方調查時開啟。",
     "balance": "剩餘餘額將無法使用或提現，請先使用或提現。",
     "blockers": "有進行中的預訂或提現時無法刪除。",
     "final": "此操作無法撤銷。",
@@ -1253,7 +1256,8 @@
     "PAYOUT_OWN": "你自己的提現須由其他管理員審批。",
     "TOO_MANY_UNPAID": "你已有 3 個未付款的預訂。請在「我的預訂」中付款，或等待付款時限結束。",
     "BOOKING_IN_PROGRESS": "該預訂仍在處理中，請稍後再試。",
-    "IDEMPOTENCY_CONFLICT": "該請求已用於另一個預訂。請重新載入頁面後再試。"
+    "IDEMPOTENCY_CONFLICT": "該請求已用於另一個預訂。請重新載入頁面後再試。",
+    "KYC_ARCHIVED": "身分照片已封存"
   },
   "rules": {
     "phoneCountry": "手機號須以+{a}開頭，與賬號所屬國家一致",
@@ -1491,7 +1495,8 @@
     "openDays": "營業日須為 0（週日）到 6（週六），且不能重複",
     "emailInvalid": "電子郵件地址無效",
     "reasonRequired": "請填寫原因，最多 500 個字元",
-    "reasonNoContact": "原因最多 500 個字元，且不能包含聯絡方式"
+    "reasonNoContact": "原因最多 500 個字元，且不能包含聯絡方式",
+    "archiveRule": "請填寫警方案件編號和至少 10 個字元的原因"
   },
   "onboarding": {
     "phone": "手機號",
@@ -1548,9 +1553,9 @@
     "left": "左側",
     "right": "右側",
     "photoRule": "JPG、PNG 或 WebP，最大 5 MB",
-    "privacy": "你的證件會加密保存，僅用於 LockinSpace 合作夥伴驗證。審核通過後照片會刪除。",
+    "privacy": "你的身分證會加密保存，僅用於驗證合作夥伴，之後封存。封存資料僅在警方調查時開啟，帳號刪除後亦同。",
     "legalName": "證件上的姓名",
-    "address": "證件上的地址",
+    "address": "身分證上的地址",
     "ocr": {
       "busy": "正在讀取 KTP…",
       "filled": "已根據 KTP 自動填寫，提交前請核對。",
@@ -1615,7 +1620,11 @@
     "rejected": "已拒絕申請。",
     "viewDocuments": "查看證件",
     "documents": "身分證件",
-    "fileDeleted": "審核通過後，照片與完整號碼已刪除（{time}）。"
+    "fileDeleted": "審核通過後，照片與完整號碼已刪除（{time}）。",
+    "archived": "文件已封存，僅在警方調查時開啟。",
+    "openArchive": "開啟封存",
+    "caseNumber": "警方案件編號",
+    "archiveReason": "開啟原因（將記錄）"
   },
   "banners": {
     "label": "促銷與公告",

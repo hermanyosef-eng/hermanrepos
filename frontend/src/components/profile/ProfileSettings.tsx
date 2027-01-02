@@ -317,6 +317,7 @@ function ProfileForm({ profile, uploading, onSaved }: FormProps) {
           className="glass-input"
         />
       </label>
+      <Addresses residential={profile.residential_address ?? ""} />
       <div className="grid gap-4 sm:col-span-2">
         <FormError error={error} />
         <Success>{done}</Success>
@@ -325,5 +326,35 @@ function ProfileForm({ profile, uploading, onSaved }: FormProps) {
         </button>
       </div>
     </form>
+  );
+}
+
+/** Alamat tinggal diisi di sini; alamat KTP berasal dari verifikasi identitas dan hanya ditampilkan. */
+function Addresses({ residential }: { residential: string }) {
+  const t = useTranslations();
+  const [value, setValue] = useState(residential);
+  const [ktp, setKtp] = useState("");
+  useEffect(() => {
+    api<Kyc | null>("/kyc/me")
+      .then((k) => setKtp(k?.address ?? ""))
+      .catch(() => undefined); // Tanpa alamat KTP, form tetap bisa dipakai.
+  }, []);
+  return (
+    <div className="grid gap-2 sm:col-span-2">
+      <label className="field">
+        {t("profile.residentialAddress")}
+        <textarea name="residential_address" value={value} onChange={(e) => setValue(e.target.value)} maxLength={500} rows={3} autoComplete="street-address" dir="auto" className="glass-input" />
+      </label>
+      {ktp && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <p className="min-w-0 wrap-anywhere text-zinc-600 dark:text-zinc-300">
+            {t("profile.ktpAddress")}: <span dir="auto">{ktp}</span>
+          </p>
+          <button type="button" className="btn-quiet" onClick={() => setValue(ktp)}>
+            {t("profile.sameAsKtp")}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

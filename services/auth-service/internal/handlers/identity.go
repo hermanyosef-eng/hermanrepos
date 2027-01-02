@@ -40,6 +40,7 @@ func IdentityRoutes(r *gin.Engine, identity *services.Identity, jwtSecret string
 	v1.GET("/admin/kyc", admin, h.kycQueue)
 	v1.PATCH("/admin/kyc/:id/review", admin, pathID, h.reviewKYC)
 	v1.GET("/admin/verifications/:id/ktp-file", admin, pathID, h.adminKYCFile)
+	v1.POST("/admin/verifications/:id/archive-file", admin, pathID, h.archivedKYCFile)
 	v1.POST("/admin/verifications/:id/approve", admin, pathID, h.decideKYC(models.KYCVerified))
 	v1.POST("/admin/verifications/:id/reject", admin, pathID, h.decideKYC(models.KYCRejected))
 
@@ -119,6 +120,21 @@ func serveIdentityFile(c *gin.Context, name string, file storage.File) {
 // adminKYCFile: ?part=ktp (bawaan), selfie, front, left, atau right.
 func (h *identityHandler) adminKYCFile(c *gin.Context) {
 	name, file, err := h.identity.AdminKYCFile(c, middleware.UserID(c), c.Param("id"), c.Query("part"), c.ClientIP())
+	if err != nil {
+		replyIdentity(c, 0, "", nil, err)
+		return
+	}
+	serveIdentityFile(c, name, file)
+}
+
+func (h *identityHandler) archivedKYCFile(c *gin.Context) {
+	var in models.ArchiveRequest
+	if err := c.ShouldBindJSON(&in); err != nil {
+		replyIdentity(c, 0, "", nil, services.InvalidError{models.ArchiveRule})
+		return
+	}
+	in.IP = c.ClientIP()
+	name, file, err := h.identity.ArchivedKYCFile(c, middleware.UserID(c), c.Param("id"), in)
 	if err != nil {
 		replyIdentity(c, 0, "", nil, err)
 		return
@@ -266,6 +282,8 @@ func replyIdentity(c *gin.Context, status int, msg string, data any, err error) 
 		fail(http.StatusConflict, "PHONE_MISSING", "Isi nomor telepon dulu")
 	case errors.Is(err, services.ErrChannelInactive):
 		fail(http.StatusServiceUnavailable, "OTP_CHANNEL_UNAVAILABLE", "Verifikasi nomor telepon belum tersedia")
+	case errors.Is(err, services.ErrKYCArchived):
+		fail(http.StatusForbidden, "KYC_ARCHIVED", "Foto identitas sudah diarsipkan")
 	case errors.Is(err, services.ErrKYCFileDeleted):
 		fail(http.StatusGone, "KYC_FILE_DELETED", "Foto sudah dihapus sesudah disetujui")
 	case errors.Is(err, repository.ErrKYCDuplicate):

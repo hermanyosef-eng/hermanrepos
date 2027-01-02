@@ -515,7 +515,10 @@
     "brandSave": "保存品牌资料",
     "brandSaved": "品牌资料已保存。",
     "legalShort": "真实姓名：{name}",
-    "legalManage": "在个人资料与账号中管理真实姓名和昵称"
+    "legalManage": "在个人资料与账号中管理真实姓名和昵称",
+    "residentialAddress": "现居住地址",
+    "ktpAddress": "身份证地址",
+    "sameAsKtp": "与身份证相同"
   },
   "messages": {
     "title": "消息",
@@ -644,8 +647,8 @@
     "summary": "清除你的个人数据并在所有设备上退出登录。此操作无法撤销。",
     "open": "删除账户",
     "modalTitle": "删除你的账户？",
-    "erased": "清除：姓名、邮箱、电话、照片、银行账户和身份证件。你的空间将下线。",
-    "kept": "匿名保留：预订、发票、税务和提现记录。",
+    "erased": "清除：姓名、邮箱、电话、照片和银行账户。你的空间将下线。",
+    "kept": "保留：不含姓名的预订、发票、税务和提现记录。身份证数据归档，仅在警方调查时打开。",
     "balance": "剩余余额将无法使用或提现，请先使用或提现。",
     "blockers": "有进行中的预订或提现时无法删除。",
     "final": "此操作无法撤销。",
@@ -1253,7 +1256,8 @@
     "PAYOUT_OWN": "你自己的提现须由其他管理员审批。",
     "TOO_MANY_UNPAID": "你已有 3 个未付款的预订。请在“我的预订”中付款，或等待付款时限结束。",
     "BOOKING_IN_PROGRESS": "该预订仍在处理中，请稍后再试。",
-    "IDEMPOTENCY_CONFLICT": "该请求已用于另一个预订。请重新加载页面后再试。"
+    "IDEMPOTENCY_CONFLICT": "该请求已用于另一个预订。请重新加载页面后再试。",
+    "KYC_ARCHIVED": "身份照片已归档"
   },
   "rules": {
     "phoneCountry": "手机号须以+{a}开头，与账号所属国家一致",
@@ -1491,7 +1495,8 @@
     "openDays": "营业日须为 0（周日）到 6（周六），且不能重复",
     "emailInvalid": "邮箱地址无效",
     "reasonRequired": "请填写原因，最多 500 个字符",
-    "reasonNoContact": "原因最多 500 个字符，且不能包含联系方式"
+    "reasonNoContact": "原因最多 500 个字符，且不能包含联系方式",
+    "archiveRule": "请填写警方案件编号和至少 10 个字符的原因"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1548,9 +1553,9 @@
     "left": "左侧",
     "right": "右侧",
     "photoRule": "JPG、PNG 或 WebP，最大 5 MB",
-    "privacy": "你的证件会加密保存，仅用于 LockinSpace 合作伙伴认证。审核通过后照片会删除。",
+    "privacy": "你的身份证会加密保存，仅用于验证合作伙伴，之后归档。归档仅在警方调查时打开，账号删除后同样适用。",
     "legalName": "证件上的姓名",
-    "address": "证件上的地址",
+    "address": "身份证上的地址",
     "ocr": {
       "busy": "正在读取 KTP…",
       "filled": "已根据 KTP 自动填写，提交前请核对。",
@@ -1615,7 +1620,11 @@
     "rejected": "已拒绝申请。",
     "viewDocuments": "查看证件",
     "documents": "身份证件",
-    "fileDeleted": "审核通过后，照片和完整号码已删除（{time}）。"
+    "fileDeleted": "审核通过后，照片和完整号码已删除（{time}）。",
+    "archived": "文件已归档，仅在警方调查时打开。",
+    "openArchive": "打开归档",
+    "caseNumber": "警方案件编号",
+    "archiveReason": "打开原因（将记录）"
   },
   "banners": {
     "label": "促销与公告",

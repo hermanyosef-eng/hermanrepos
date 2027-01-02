@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { baseURL } from "@/lib/api";
 
 /** Foto KYC tidak punya alamat publik, jadi diambil dengan sesi login lalu ditampilkan dari memori browser. */
-export function KycPhoto({ path, label, watermark }: { path: string; label: string; watermark?: string }) {
+/** body diisi untuk arsip: dikirim sebagai POST berisi dasar hukum pembukaannya. */
+export function KycPhoto({ path, label, watermark, body }: { path: string; label: string; watermark?: string; body?: string }) {
   const t = useTranslations("kyc");
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -15,7 +16,8 @@ export function KycPhoto({ path, label, watermark }: { path: string; label: stri
     let made: string | null = null;
     setUrl(null);
     setFailed(false);
-    fetch(baseURL + path, { credentials: "include", cache: "no-store", signal: stop.signal })
+    const post = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body } : {};
+    fetch(baseURL + path, { ...post, credentials: "include", cache: "no-store", signal: stop.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         const blob = await res.blob();
@@ -30,7 +32,7 @@ export function KycPhoto({ path, label, watermark }: { path: string; label: stri
       stop.abort();
       if (made) URL.revokeObjectURL(made);
     };
-  }, [path]);
+  }, [path, body]);
 
   return (
     <figure className="grid min-w-0 gap-1.5">

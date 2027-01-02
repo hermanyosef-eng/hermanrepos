@@ -18,6 +18,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   emailInvalid: "Email tidak valid",
   reasonRequired: "Alasan wajib diisi, maksimal 500 karakter",
   reasonNoContact: "Alasan maksimal 500 karakter dan tidak boleh berisi kontak",
+  archiveRule: "Isi nomor laporan polisi dan alasan minimal 10 karakter",
   partnerGoal: "Pilih minimal satu jenis hosting",
   pointInvalid: "Koordinat titik kumpul tidak valid",
   xpTitle: "Judul experience 5 sampai 120 karakter",

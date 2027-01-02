@@ -59,6 +59,8 @@ func (u User) Summary() UserSummary {
 // Profile adalah UserView milik user yang sedang login.
 type Profile struct {
 	UserView
+	// Hanya untuk pemiliknya, jadi tidak ada di UserView.
+	ResidentialAddress *string `json:"residential_address"`
 	IsVerified       bool    `json:"is_verified"`
 	PhoneVerified    bool    `json:"phone_verified"`
 	ProfileCompleted bool    `json:"profile_completed"`
@@ -74,7 +76,7 @@ func (u User) View() UserView {
 }
 
 func (u User) Profile() Profile {
-	p := Profile{u.View(), u.IsVerified, u.PhoneVerified, u.ProfileCompleted, u.PasswordHash != "", u.KYCStatus, nil}
+	p := Profile{u.View(), u.ResidentialAddress, u.IsVerified, u.PhoneVerified, u.ProfileCompleted, u.PasswordHash != "", u.KYCStatus, nil}
 	if u.Role == RoleCoAdmin {
 		p.PasswordExpiresAt = u.PasswordExpiresAt
 	}
@@ -88,6 +90,7 @@ type ProfileInput struct {
 	Email    *string `json:"email" binding:"omitempty,max=254"`
 	Phone    *string `json:"phone" binding:"omitempty,max=100"`
 	Location *string `json:"location" binding:"omitempty,max=1000"`
+	ResidentialAddress *string `json:"residential_address" binding:"omitempty,max=2000"`
 	// Alias pribadi di ulasan, chat, dan balasan tiket. Kalau kosong, lihat User.PublicName.
 	DisplayName *string `json:"display_name" binding:"omitempty,max=1000"`
 	// Nama di halaman space, balasan ulasan, dan chat sebagai pemilik space. Kalau kosong, yang tampil DefaultHost, atau OfficialName untuk admin.
@@ -103,7 +106,7 @@ var phoneRe = regexp.MustCompile(`^\+?[0-9][0-9 ()-]{6,18}$`)
 // Normalize merapikan input lalu mengembalikan daftar masalah (kosong berarti valid).
 func (in *ProfileInput) Normalize() []string {
 	var errs []string
-	for _, p := range []*string{in.Name, in.Phone, in.Location} {
+	for _, p := range []*string{in.Name, in.Phone, in.Location, in.ResidentialAddress} {
 		if p != nil {
 			*p = strings.TrimSpace(*p)
 		}
@@ -130,6 +133,9 @@ func (in *ProfileInput) Normalize() []string {
 	}
 	if in.Location != nil && utf8.RuneCountInString(*in.Location) > 120 {
 		errs = append(errs, "Lokasi maksimal 120 karakter")
+	}
+	if utf8.RuneCountInString(deref(in.ResidentialAddress)) > maxAddress {
+		errs = append(errs, "Alamat maksimal 500 karakter")
 	}
 	errs = append(errs, checkAlias(deref(in.DisplayName), maxAlias, aliasRule, in.Official)...)
 	return append(errs, checkAlias(deref(in.OwnerDisplayName), maxHostAlias, hostAliasRule, in.Official)...)
