@@ -67,7 +67,7 @@ export function MyBookings() {
   const active = open && bookings?.find((b) => b.id === open.id);
   const close = () => setOpen(null);
   return (
-    <div className="grid max-w-3xl gap-4 py-4">
+    <div className="group/list grid max-w-3xl gap-4 py-4">
       <h1>{t("bookings.title")}</h1>
       <FormError error={error} />
       <Success>{done}</Success>
@@ -84,12 +84,13 @@ export function MyBookings() {
       {session && !isCustomer && <p className="glass-panel p-6">{t("bookings.customerOnly")}</p>}
       {isCustomer && !error && bookings === null && <p role="status">{t("bookings.loading")}</p>}
       {bookings?.length === 0 && (
-        <>
+        // Tersembunyi kalau di bawahnya ada tiket atau experience.
+        <div className="grid gap-4 group-has-[[data-orders]]/list:hidden">
           <p className="text-lg">{t("bookings.empty")}</p>
           <Link href="/explore" className="btn justify-self-start">
             {t("bookings.find")}
           </Link>
-        </>
+        </div>
       )}
       {isCustomer && <MyTickets />}
       {isCustomer && <MyExperiences />}

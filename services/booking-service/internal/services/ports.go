@@ -58,7 +58,7 @@ type Store interface {
 	MarkComplaintCredited(ctx context.Context, id string) (bool, error)
 	Create(ctx context.Context, b models.Booking, in models.PriceInput, buffer time.Duration) (models.Booking, error)
 	Quote(ctx context.Context, in models.PriceInput) (models.Price, error)
-	ExpiredWithVoucher(ctx context.Context) ([]string, error)
+	ExpiredUnpaid(ctx context.Context) ([]string, error)
 	ByID(ctx context.Context, id string) (models.Booking, error)
 	ClosureBookings(ctx context.Context, spaceID, roomID, from, until string) ([]models.BookedTime, error)
 	AddBlackout(ctx context.Context, b models.Blackout) (models.Blackout, error)

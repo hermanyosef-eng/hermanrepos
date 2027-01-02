@@ -29,7 +29,7 @@ export function MyExperiences() {
   if (list.length === 0) return null;
 
   return (
-    <section aria-label={t("mine")} className="grid gap-3">
+    <section data-orders aria-label={t("mine")} className="grid gap-3">
       <h2 className="text-lg font-semibold">{t("mine")}</h2>
       <ul className="grid gap-3">
         {list.map((b) => (

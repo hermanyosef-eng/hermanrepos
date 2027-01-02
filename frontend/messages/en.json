@@ -1485,7 +1485,13 @@
     "communityChannel": "The channel link must be a Discord or Slack link",
     "groupMessage": "Messages are 1 to 2000 characters",
     "lastMinuteMove": "Bookings with a last-minute discount cannot be rescheduled",
-    "xpPace": "Unknown transport or activity level"
+    "xpPace": "Unknown transport or activity level",
+    "zoneCountry": "Time zone does not match the space's country",
+    "sortRange": "Order must be 0 to 9999",
+    "openDays": "Opening days must be 0 (Sunday) to 6 (Saturday), without repeats",
+    "emailInvalid": "Invalid email address",
+    "reasonRequired": "A reason is required, up to 500 characters",
+    "reasonNoContact": "Reason can be up to 500 characters and must not contain contact details"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -3223,7 +3229,8 @@
     "sendMessage": "Send",
     "readOnly": "This thread is read only.",
     "platform-slack": "Slack",
-    "join-slack": "Join on Slack"
+    "join-slack": "Join on Slack",
+    "demote": "Make regular member"
   },
   "experience": {
     "title": "Experiences & tours",
@@ -3292,7 +3299,8 @@
     "activity-light": "Light activity",
     "activity-moderate": "Moderate activity",
     "activity-high": "Demanding activity",
-    "stay": "{count} min stop"
+    "stay": "{count} min stop",
+    "retry": "Try again"
   },
   "experienceAdmin": {
     "introHost": "Create an activity you guide, submit it for approval, then open dates.",
@@ -3350,7 +3358,8 @@
     "point": "Meeting point coordinates (optional)",
     "stepStay": "Minutes",
     "stepStayN": "Stop length for step {n} (minutes)",
-    "repeatHalf": "Set both an end date and repeat days, or neither."
+    "repeatHalf": "Set both an end date and repeat days, or neither.",
+    "saved": "Changes saved."
   },
   "cmsNotice": {
     "body": "About Us, Privacy, FAQ and Careers are now edited in the Payload admin (separate account). What you edit here is only a fallback, except Contact Us.",

@@ -305,11 +305,13 @@ func (r *Bookings) Cancel(ctx context.Context, id string) error {
 	})
 }
 
-// ExpiredWithVoucher berisi booking ber-voucher yang tidak dibayar sampai batas waktunya. Tanpa dibersihkan, kuota voucher-nya
-// tertahan sampai ada yang membooking room yang sama.
-func (r *Bookings) ExpiredWithVoucher(ctx context.Context) ([]string, error) {
+// ExpiredUnpaid berisi booking yang tidak dibayar sampai batas waktunya. Yang ber-voucher dilepas begitu hold habis karena
+// kuotanya tertahan; sisanya setelah pembayarannya pun tidak akan diterima lagi.
+func (r *Bookings) ExpiredUnpaid(ctx context.Context) ([]string, error) {
+	now := time.Now()
 	rows, err := r.pool.Query(ctx, `SELECT id::text FROM bookings
-		WHERE status = 'PENDING_PAYMENT' AND voucher_id IS NOT NULL AND created_at < $1 ORDER BY created_at LIMIT 100`, time.Now().Add(-r.hold))
+		WHERE status = 'PENDING_PAYMENT' AND created_at < CASE WHEN voucher_id IS NOT NULL THEN $1::timestamptz ELSE $2::timestamptz END
+		ORDER BY created_at LIMIT 100`, now.Add(-r.hold), now.Add(-r.payWindow))
 	if err != nil {
 		return nil, err
 	}

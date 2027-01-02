@@ -1485,7 +1485,13 @@
     "communityChannel": "Link channel harus link Discord atau Slack",
     "groupMessage": "Pesan 1 sampai 2000 karakter",
     "lastMinuteMove": "Booking dengan diskon last-minute tidak bisa pindah jadwal",
-    "xpPace": "Moda transportasi atau tingkat aktivitas tidak dikenal"
+    "xpPace": "Moda transportasi atau tingkat aktivitas tidak dikenal",
+    "zoneCountry": "Zona waktu tidak sesuai dengan negara space",
+    "sortRange": "Urutan harus 0 sampai 9999",
+    "openDays": "Hari operasional harus 0 (Minggu) sampai 6 (Sabtu) dan tidak boleh dobel",
+    "emailInvalid": "Email tidak valid",
+    "reasonRequired": "Alasan wajib diisi, maksimal 500 karakter",
+    "reasonNoContact": "Alasan maksimal 500 karakter dan tidak boleh berisi kontak"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -3223,7 +3229,8 @@
     "sendMessage": "Kirim",
     "readOnly": "Thread ini hanya bisa dibaca.",
     "platform-slack": "Slack",
-    "join-slack": "Gabung di Slack"
+    "join-slack": "Gabung di Slack",
+    "demote": "Jadikan anggota biasa"
   },
   "experience": {
     "title": "Experience & tur",
@@ -3292,7 +3299,8 @@
     "activity-light": "Aktivitas ringan",
     "activity-moderate": "Aktivitas sedang",
     "activity-high": "Aktivitas berat",
-    "stay": "singgah {count} menit"
+    "stay": "singgah {count} menit",
+    "retry": "Coba lagi"
   },
   "experienceAdmin": {
     "introHost": "Buat kegiatan yang kamu pandu, ajukan ke admin, lalu buka jadwalnya.",
@@ -3350,7 +3358,8 @@
     "point": "Koordinat titik kumpul (opsional)",
     "stepStay": "Menit",
     "stepStayN": "Lama singgah langkah {n} (menit)",
-    "repeatHalf": "Isi \"sampai tanggal\" dan pilih hari berulang, atau kosongkan keduanya."
+    "repeatHalf": "Isi \"sampai tanggal\" dan pilih hari berulang, atau kosongkan keduanya.",
+    "saved": "Perubahan tersimpan."
   },
   "cmsNotice": {
     "body": "About Us, Privacy, FAQ, dan Karier sekarang diedit di admin Payload (akunnya terpisah). Yang di halaman ini hanya cadangan, kecuali Contact Us.",

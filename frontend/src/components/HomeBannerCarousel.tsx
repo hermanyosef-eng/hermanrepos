@@ -102,7 +102,7 @@ export function HomeBannerCarousel({ banners: all }: { banners: Banner[] }) {
                 aria-label={t("goTo", { number: i + 1, title: b.title })}
                 aria-current={i === current}
                 onClick={() => setCurrent(i)}
-                className="group/dot grid h-6 min-w-6 place-items-center rounded-full"
+                className="group/dot grid h-11 min-w-11 place-items-center rounded-full"
               >
                 <span className="h-2 w-2 rounded-full bg-zinc-500 transition-all duration-300 group-aria-[current=true]/dot:w-5 group-aria-[current=true]/dot:bg-brand dark:bg-zinc-400" />
               </button>

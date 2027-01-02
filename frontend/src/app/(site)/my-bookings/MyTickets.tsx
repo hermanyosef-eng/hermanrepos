@@ -28,7 +28,7 @@ export function MyTickets() {
     `${new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: o.timezone }).formatRange(new Date(o.start_time), new Date(o.end_time))} ${zoneLabel(o.timezone)}`;
 
   return (
-    <section aria-label={t("mine")} className="grid gap-3">
+    <section data-orders aria-label={t("mine")} className="grid gap-3">
       <h2 className="text-lg font-semibold">{t("mine")}</h2>
       <ul className="grid gap-3">
         {orders.map((o) => (

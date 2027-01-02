@@ -1485,7 +1485,13 @@
     "lastMinuteMove": "Les réservations à tarif de dernière minute ne peuvent pas être déplacées",
     "xpPace": "Moyen de transport ou niveau d'activité inconnu",
     "staffPin": "Le code PIN doit comporter 6 chiffres",
-    "staffPinWeak": "Ce code PIN est facile à deviner. Évite les chiffres identiques ou les suites"
+    "staffPinWeak": "Ce code PIN est facile à deviner. Évite les chiffres identiques ou les suites",
+    "zoneCountry": "Le fuseau horaire ne correspond pas au pays de l'espace",
+    "sortRange": "L'ordre doit être entre 0 et 9999",
+    "openDays": "Les jours d'ouverture vont de 0 (dimanche) à 6 (samedi), sans doublon",
+    "emailInvalid": "Adresse e-mail non valide",
+    "reasonRequired": "Motif obligatoire, 500 caractères maximum",
+    "reasonNoContact": "Motif de 500 caractères maximum, sans coordonnées"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -3158,7 +3164,8 @@
     "sendMessage": "Envoyer",
     "readOnly": "Ce fil est en lecture seule.",
     "platform-slack": "Slack",
-    "join-slack": "Rejoindre sur Slack"
+    "join-slack": "Rejoindre sur Slack",
+    "demote": "Repasser en membre"
   },
   "experience": {
     "title": "Expériences et visites",
@@ -3227,7 +3234,8 @@
     "activity-light": "Facile",
     "activity-moderate": "Modéré",
     "activity-high": "Soutenu",
-    "stay": "arrêt de {count} min"
+    "stay": "arrêt de {count} min",
+    "retry": "Réessayer"
   },
   "experienceAdmin": {
     "introHost": "Créez une activité, soumettez-la, puis ouvrez des dates.",
@@ -3285,7 +3293,8 @@
     "point": "Coordonnées du rendez-vous (facultatif)",
     "stepStay": "Minutes",
     "stepStayN": "Durée de l'étape {n} (minutes)",
-    "repeatHalf": "Indiquez la date de fin et les jours répétés, ou aucun des deux."
+    "repeatHalf": "Indiquez la date de fin et les jours répétés, ou aucun des deux.",
+    "saved": "Modifications enregistrées."
   },
   "cmsNotice": {
     "body": "À propos, Confidentialité, FAQ et Carrières se modifient désormais dans l’admin Payload (compte séparé). Ici, c’est une copie de secours, sauf Contact.",

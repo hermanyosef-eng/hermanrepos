@@ -225,6 +225,20 @@
   @apply glass-pill inline-flex items-center justify-center px-4 py-2 font-semibold transition-all duration-300 hover:bg-white/90 active:scale-[0.98] disabled:opacity-50 dark:hover:bg-white/15;
 }
 
+/* Layar sentuh: tombol dan link tabel setinggi jari (44px). */
+@media (pointer: coarse) {
+  .btn,
+  .btn-quiet {
+    min-height: 2.75rem !important;
+  }
+  td a,
+  td button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
 /* Isi HTML artikel dan halaman /info, juga area tulis di editor blog. */
 @utility rich-text {
   @apply leading-relaxed wrap-anywhere;

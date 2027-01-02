@@ -357,6 +357,17 @@ func (r *Community) Promote(ctx context.Context, id, userID string) error {
 	return err
 }
 
+// Demote mengembalikan leader menjadi anggota. Hanya pendiri yang bisa; untuk orang lain barisnya tidak ditemukan.
+// memberID adalah ID keanggotaan yang tampil di daftar anggota.
+func (r *Community) Demote(ctx context.Context, id, founderID, memberID string) error {
+	tag, err := r.pool.Exec(ctx, `UPDATE community_members SET role = 'MEMBER' WHERE community_id = $1 AND id::text = $3 AND role = 'LEADER'
+		AND EXISTS (SELECT 1 FROM community_members WHERE community_id = $1 AND user_id = $2 AND role = 'FOUNDER' AND status = 'APPROVED')`, id, founderID, memberID)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return err
+}
+
 // Webhook mengembalikan alamat webhook lengkap beserta pengaturan grupnya.
 func (r *Community) Webhook(ctx context.Context, id string) (hook models.Webhook, platform, channel string, err error) {
 	err = r.pool.QueryRow(ctx, `SELECT webhook_platform, COALESCE(external_webhook_url, ''), platform, invite_url FROM communities WHERE id = $1`, id).

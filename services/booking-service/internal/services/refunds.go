@@ -41,15 +41,15 @@ func (s *Bookings) CreditPendingRefunds(ctx context.Context) {
 	}
 }
 
-// releaseVouchers membatalkan booking ber-voucher yang tidak dibayar, supaya kuotanya bisa dipakai orang lain.
-func (s *Bookings) releaseVouchers(ctx context.Context) {
-	ids, err := s.repo.ExpiredWithVoucher(ctx)
+// releaseUnpaid membatalkan booking yang tidak dibayar, supaya tidak terus tampil menunggu pembayaran.
+func (s *Bookings) releaseUnpaid(ctx context.Context) {
+	ids, err := s.repo.ExpiredUnpaid(ctx)
 	if err != nil {
 		slog.Error("booking kedaluwarsa tidak bisa dibaca", "err", err)
 	}
 	for _, id := range ids {
 		if err := s.repo.Cancel(ctx, id); err != nil {
-			slog.Error("kuota voucher belum dilepas, akan dicoba lagi", "booking_id", id, "err", err)
+			slog.Error("booking kedaluwarsa belum dibatalkan, akan dicoba lagi", "booking_id", id, "err", err)
 		}
 	}
 }
@@ -97,7 +97,7 @@ func (s *Bookings) Maintain(ctx context.Context) {
 		s.closePackages(ctx)
 		s.creditPurchases(ctx)
 		s.ReverseBalances(ctx)
-		s.releaseVouchers(ctx)
+		s.releaseUnpaid(ctx)
 		s.completeFinished(ctx)
 		s.fillOwners(ctx)
 		s.archiveOld(ctx)

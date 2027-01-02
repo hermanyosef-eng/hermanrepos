@@ -1485,7 +1485,13 @@
     "communityChannel": "Pautan saluran mesti pautan Discord atau Slack",
     "groupMessage": "Mesej 1 hingga 2000 aksara",
     "lastMinuteMove": "Tempahan dengan diskaun saat akhir tidak boleh ditukar jadual",
-    "xpPace": "Cara bergerak atau tahap aktiviti tidak dikenali"
+    "xpPace": "Cara bergerak atau tahap aktiviti tidak dikenali",
+    "zoneCountry": "Zon waktu tidak sepadan dengan negara ruang",
+    "sortRange": "Susunan mesti 0 hingga 9999",
+    "openDays": "Hari operasi mesti 0 (Ahad) hingga 6 (Sabtu) tanpa pengulangan",
+    "emailInvalid": "E-mel tidak sah",
+    "reasonRequired": "Sebab wajib diisi, maksimum 500 aksara",
+    "reasonNoContact": "Sebab maksimum 500 aksara dan tidak boleh mengandungi butiran hubungan"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -3223,7 +3229,8 @@
     "sendMessage": "Hantar",
     "readOnly": "Bebenang ini hanya boleh dibaca.",
     "platform-slack": "Slack",
-    "join-slack": "Sertai di Slack"
+    "join-slack": "Sertai di Slack",
+    "demote": "Jadikan ahli biasa"
   },
   "experience": {
     "title": "Pengalaman & lawatan",
@@ -3292,7 +3299,8 @@
     "activity-light": "Aktiviti ringan",
     "activity-moderate": "Aktiviti sederhana",
     "activity-high": "Aktiviti berat",
-    "stay": "singgah {count} minit"
+    "stay": "singgah {count} minit",
+    "retry": "Cuba lagi"
   },
   "experienceAdmin": {
     "introHost": "Cipta aktiviti yang anda pandu, hantar kepada admin, kemudian buka jadual.",
@@ -3350,7 +3358,8 @@
     "point": "Koordinat titik kumpul (pilihan)",
     "stepStay": "Minit",
     "stepStayN": "Tempoh singgah langkah {n} (minit)",
-    "repeatHalf": "Isi tarikh tamat dan pilih hari berulang, atau kosongkan kedua-duanya."
+    "repeatHalf": "Isi tarikh tamat dan pilih hari berulang, atau kosongkan kedua-duanya.",
+    "saved": "Perubahan disimpan."
   },
   "cmsNotice": {
     "body": "About Us, Privasi, FAQ dan Kerjaya kini disunting di admin Payload (akaun berasingan). Suntingan di sini hanya sandaran, kecuali Contact Us.",

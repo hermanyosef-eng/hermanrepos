@@ -12,6 +12,12 @@ type ErrorKey = keyof typeof en.errors;
 export const BACKEND_RULES: Record<RuleKey, string> = {
   lastMinuteMove: "Booking dengan diskon last-minute tidak bisa pindah jadwal",
   xpPace: "Moda transportasi atau tingkat aktivitas tidak dikenal",
+  zoneCountry: "Zona waktu tidak sesuai dengan negara space",
+  sortRange: "Urutan harus 0 sampai 9999",
+  openDays: "Hari operasional harus 0 (Minggu) sampai 6 (Sabtu) dan tidak boleh dobel",
+  emailInvalid: "Email tidak valid",
+  reasonRequired: "Alasan wajib diisi, maksimal 500 karakter",
+  reasonNoContact: "Alasan maksimal 500 karakter dan tidak boleh berisi kontak",
   partnerGoal: "Pilih minimal satu jenis hosting",
   pointInvalid: "Koordinat titik kumpul tidak valid",
   xpTitle: "Judul experience 5 sampai 120 karakter",

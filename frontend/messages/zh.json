@@ -1485,7 +1485,13 @@
     "lastMinuteMove": "享受最后时刻优惠的预订无法改期",
     "xpPace": "出行方式或活动强度无法识别",
     "staffPin": "PIN 须为 6 位数字",
-    "staffPinWeak": "此 PIN 容易被猜到。请勿使用相同数字或连续数字"
+    "staffPinWeak": "此 PIN 容易被猜到。请勿使用相同数字或连续数字",
+    "zoneCountry": "时区与场地所在国家不符",
+    "sortRange": "排序须为 0 到 9999",
+    "openDays": "营业日须为 0（周日）到 6（周六），且不能重复",
+    "emailInvalid": "邮箱地址无效",
+    "reasonRequired": "请填写原因，最多 500 个字符",
+    "reasonNoContact": "原因最多 500 个字符，且不能包含联系方式"
   },
   "onboarding": {
     "phone": "手机号",
@@ -3158,7 +3164,8 @@
     "sendMessage": "发送",
     "readOnly": "此话题只读。",
     "platform-slack": "Slack",
-    "join-slack": "在 Slack 加入"
+    "join-slack": "在 Slack 加入",
+    "demote": "改为普通成员"
   },
   "experience": {
     "title": "体验与导览",
@@ -3227,7 +3234,8 @@
     "activity-light": "轻松",
     "activity-moderate": "适中",
     "activity-high": "较累",
-    "stay": "停留 {count} 分钟"
+    "stay": "停留 {count} 分钟",
+    "retry": "重试"
   },
   "experienceAdmin": {
     "introHost": "创建你带领的活动，提交审核后开放场次。",
@@ -3285,7 +3293,8 @@
     "point": "集合点坐标（可选）",
     "stepStay": "分钟",
     "stepStayN": "第 {n} 步停留时间（分钟）",
-    "repeatHalf": "请同时填写结束日期和重复日，或两者都留空。"
+    "repeatHalf": "请同时填写结束日期和重复日，或两者都留空。",
+    "saved": "更改已保存。"
   },
   "cmsNotice": {
     "body": "关于我们、隐私、常见问题和招聘现在在 Payload 后台编辑（账号独立）。此处内容仅作备份，联系我们除外。",

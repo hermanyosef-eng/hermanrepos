@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
 import { api, toApiError, type ApiError } from "@/lib/api";
@@ -67,6 +68,7 @@ export function PackageBox({ spaceId, roomId, hours, selected, onSelect }: { spa
 }
 
 function BuyModal({ offer, signedIn, onClose }: { offer: HourPackage; signedIn: boolean; onClose: () => void }) {
+  const path = usePathname();
   const t = useTranslations("packages");
   const price = useTranslations("price");
   const f = useFormat();
@@ -105,7 +107,7 @@ function BuyModal({ offer, signedIn, onClose }: { offer: HourPackage; signedIn: 
       <p>{t("offer", { hours: offer.hours, price: f.money(offer.price, offer.currency), days: offer.valid_days })}</p>
       <p className="font-semibold">{t("noRefund")}</p>
       {!signedIn ? (
-        <a href="/auth" className="btn justify-center">
+        <a href={`/auth?next=${encodeURIComponent(path)}`} className="btn justify-center">
           {t("signIn")}
         </a>
       ) : (
