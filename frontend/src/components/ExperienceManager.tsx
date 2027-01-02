@@ -225,7 +225,7 @@ function Slots({ experience: e, base, run }: { experience: Experience; base: str
               {dayLabel(s.slot_date, locale)}, {s.start_time}–{s.end_time} · {x(`mode-${s.booking_mode}`)} · {s.booked_count}/{s.capacity}
               {s.status === "CANCELLED" && ` · ${t("cancelled")}`}
             </span>
-            {s.status !== "CANCELLED" && (admin || new Date(`${s.slot_date}T${s.start_time}`) > new Date()) && (
+            {s.status !== "CANCELLED" && (base === "/admin" || new Date(`${s.slot_date}T${s.start_time}`) > new Date()) && (
               <button type="button" className="btn-quiet min-h-9" onClick={() => setCancelling(s.id)}>
                 {t("cancelSlot")}
               </button>
