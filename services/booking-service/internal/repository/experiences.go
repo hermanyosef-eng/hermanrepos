@@ -164,7 +164,7 @@ const slotColumns = `s.id::text, to_char(s.slot_date, 'YYYY-MM-DD'), to_char(s.s
 // Slots: month "YYYY-MM" kosong berarti semua yang belum mulai. open: hanya yang masih bisa dibooking.
 func (r *Bookings) Slots(ctx context.Context, experienceID, month string, open bool) ([]models.ExperienceSlot, error) {
 	rows, err := r.pool.Query(ctx, `SELECT `+slotColumns+` FROM experience_slots s JOIN experiences e ON e.id = s.experience_id
-		WHERE s.experience_id = $1 AND `+slotStarts+` > now() AND ($2 = '' OR to_char(s.slot_date, 'YYYY-MM') = $2)
+		WHERE s.experience_id = $1 AND (`+slotStarts+` > now() OR NOT $3 AND $2 = '' AND `+slotEnds+` > now() - interval '3 days') AND ($2 = '' OR to_char(s.slot_date, 'YYYY-MM') = $2)
 		AND (NOT $3 OR s.status = 'AVAILABLE') ORDER BY s.slot_date, s.start_time LIMIT 400`, experienceID, month, open)
 	if err != nil {
 		return nil, err
@@ -352,7 +352,7 @@ func (r *Bookings) ApplyExperiencePayment(ctx context.Context, id, ref string, a
 func (r *Bookings) CancelSlot(ctx context.Context, slotID, hostID string) (title, date string, buyers []string, err error) {
 	err = pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
 		err := tx.QueryRow(ctx, `SELECT e.title, to_char(s.slot_date, 'YYYY-MM-DD') FROM experience_slots s JOIN experiences e ON e.id = s.experience_id
-			WHERE s.id = $1 AND ($2 = '' OR e.host_id::text = $2) AND s.status <> 'CANCELLED' AND `+slotStarts+` > now() FOR UPDATE OF s`, slotID, hostID).Scan(&title, &date)
+			WHERE s.id = $1 AND ($2 = '' OR e.host_id::text = $2) AND s.status <> 'CANCELLED' AND (`+slotStarts+` > now() OR $2 = '' AND `+slotEnds+` > now() - interval '3 days') FOR UPDATE OF s`, slotID, hostID).Scan(&title, &date)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrState
 		}
@@ -363,7 +363,7 @@ func (r *Bookings) CancelSlot(ctx context.Context, slotID, hostID string) (title
 			return err
 		}
 		rows, err := tx.Query(ctx, `UPDATE experience_bookings SET status = 'CANCELLED', cancelled_at = now(), updated_at = now(), idempotency_key = NULL
-			WHERE slot_id = $1 AND status IN ('PENDING_PAYMENT', 'PAID') RETURNING user_id::text`, slotID)
+			WHERE slot_id = $1 AND status IN ('PENDING_PAYMENT', 'PAID', 'COMPLETED') RETURNING user_id::text`, slotID)
 		if err != nil {
 			return err
 		}

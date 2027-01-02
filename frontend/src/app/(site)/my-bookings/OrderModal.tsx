@@ -95,13 +95,13 @@ export function OrderModal({ booking: b, onClose, onPaid }: { booking: MyBooking
             },
           }}
         />
-        {!!menu?.length && !card && methods.length > 0 && (
+        {!!menu?.length && !card && methods.length > 1 && (
           <fieldset className="grid gap-2">
             <legend className="field-label mb-1.5">{price("method")}</legend>
             {methods.map((m) => (
               <label key={m} className="glass-input flex cursor-pointer items-center gap-3 has-checked:ring-2 has-checked:ring-brand">
                 <input type="radio" name="order-method" value={m} checked={method === m} onChange={() => setChoice(m)} />
-                <span className="font-semibold">{price(`method-${m}`)}</span>
+                <span className="font-semibold">{price(`method-${m || "online"}`)}</span>
               </label>
             ))}
           </fieldset>

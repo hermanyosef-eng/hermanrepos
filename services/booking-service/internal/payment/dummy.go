@@ -60,7 +60,7 @@ func (d dummy) Refund(ctx context.Context, r models.Refund) (bool, error) {
 	if r.Method != models.MethodCard {
 		return d.balanceRefunds.Refund(ctx, r)
 	}
-	body, err := json.Marshal(map[string]any{"booking_id": r.BookingID, "amount": r.Amount, "currency": r.Currency})
+	body, err := json.Marshal(map[string]any{"booking_id": r.BookingID, "amount": r.Amount, "currency": r.Currency, "refund_id": r.RefundID})
 	if err != nil {
 		return false, err
 	}

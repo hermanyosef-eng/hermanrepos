@@ -1390,7 +1390,8 @@
     "communityJoinMessage": "自我介绍最多 500 个字符",
     "communityWebhook": "Webhook 地址必须是 Discord 或 Slack 官方地址",
     "communityChannel": "频道链接必须是 Discord 或 Slack 链接",
-    "groupMessage": "消息长度为 1 到 2000 个字符"
+    "groupMessage": "消息长度为 1 到 2000 个字符",
+    "lastMinuteMove": "享受最后时刻优惠的预订无法改期"
   },
   "onboarding": {
     "phone": "手机号",
@@ -1688,7 +1689,8 @@
     "seePromos": "See promos",
     "lastMinute": "临期折扣",
     "lastMinuteNote": "正在使用临期折扣，不与优惠券叠加。",
-    "method-package": "套餐时数"
+    "method-package": "套餐时数",
+    "method-online": "在线支付"
   },
   "vouchers": {
     "loading": "正在加载优惠券…",
@@ -1836,7 +1838,9 @@
     "used": "此预订已改期一次。",
     "quota": "剩余改期次数：{left}",
     "original": "原定时间：{time}",
-    "payFirst": "正在打开差价支付，付清后才改期。"
+    "payFirst": "正在打开差价支付，付清后才改期。",
+    "extra": "需补差价 {amount}（含税）。付款后才会改期。",
+    "noExtra": "无需补差价。"
   },
   "policy": {
     "title": "改期与取消政策",
@@ -3112,7 +3116,8 @@
     "booking-COMPLETED": "已完成",
     "refunded": "已取消，已退回余额",
     "payNow": "付款",
-    "openMap": "在地图中打开"
+    "openMap": "在地图中打开",
+    "reportNoShow": "主办方没来？去反馈"
   },
   "experienceAdmin": {
     "introHost": "创建你带领的活动，提交审核后开放场次。",

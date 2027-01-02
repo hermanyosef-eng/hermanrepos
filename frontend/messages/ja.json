@@ -1390,7 +1390,8 @@
     "communityJoinMessage": "自己紹介は500文字までです",
     "communityWebhook": "Webhook URL は Discord か Slack の公式のものにしてください",
     "communityChannel": "チャンネルリンクは Discord か Slack にしてください",
-    "groupMessage": "メッセージは1〜2000文字です"
+    "groupMessage": "メッセージは1〜2000文字です",
+    "lastMinuteMove": "直前割引の予約は日時を変更できません"
   },
   "onboarding": {
     "phone": "電話番号",
@@ -1688,7 +1689,8 @@
     "seePromos": "See promos",
     "lastMinute": "直前割引",
     "lastMinuteNote": "直前割引が適用されています。クーポンとは併用できません。",
-    "method-package": "パック時間"
+    "method-package": "パック時間",
+    "method-online": "オンライン決済"
   },
   "vouchers": {
     "loading": "クーポンを読み込み中…",
@@ -1836,7 +1838,9 @@
     "used": "この予約はすでに1回変更されています。",
     "quota": "日程変更の残り回数: {left}",
     "original": "当初の日時: {time}",
-    "payFirst": "差額の支払いを開きます。支払い後に日程が変わります。"
+    "payFirst": "差額の支払いを開きます。支払い後に日程が変わります。",
+    "extra": "追加料金 {amount}（税込）。お支払い後に日時が変更されます。",
+    "noExtra": "追加料金はありません。"
   },
   "policy": {
     "title": "日程変更・キャンセルポリシー",
@@ -3112,7 +3116,8 @@
     "booking-COMPLETED": "終了",
     "refunded": "中止、残高へ返金",
     "payNow": "支払う",
-    "openMap": "地図で開く"
+    "openMap": "地図で開く",
+    "reportNoShow": "ホストが来ない場合は報告"
   },
   "experienceAdmin": {
     "introHost": "ガイドする体験を作成し、承認後に日程を公開します。",

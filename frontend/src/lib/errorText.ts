@@ -10,6 +10,7 @@ type ErrorKey = keyof typeof en.errors;
  * tests/i18n.test.tsx mencocokkannya dengan teks di services/, jadi kalimat yang berubah di Go ketahuan di sana.
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
+  lastMinuteMove: "Booking dengan diskon last-minute tidak bisa pindah jadwal",
   partnerGoal: "Pilih minimal satu jenis hosting",
   pointInvalid: "Koordinat titik kumpul tidak valid",
   xpTitle: "Judul experience 5 sampai 120 karakter",

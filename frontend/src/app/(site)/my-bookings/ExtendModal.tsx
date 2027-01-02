@@ -95,7 +95,7 @@ export function ExtendModal({ booking: b, onClose, onDone }: { booking: MyBookin
       <fieldset className="grid gap-2 empty:hidden">
         <legend className="field-label mb-1.5">{price("method")}</legend>
         {usable.map((p) => option(p.id, t("use", { name: p.name })))}
-        {card ? option("card", price("method-card")) : methods.map((m) => option(m, price(`method-${m}`)))}
+        {card ? option("card", price("method-card")) : methods.map((m) => option(m, price(`method-${m || "online"}`)))}
       </fieldset>
       {!fromPackage && ready && (
         <p aria-live="polite" className="font-semibold">

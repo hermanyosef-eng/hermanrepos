@@ -1474,7 +1474,8 @@
     "communityJoinMessage": "Mesej perkenalan maksimum 500 aksara",
     "communityWebhook": "Alamat webhook mesti webhook rasmi Discord atau Slack",
     "communityChannel": "Pautan saluran mesti pautan Discord atau Slack",
-    "groupMessage": "Mesej 1 hingga 2000 aksara"
+    "groupMessage": "Mesej 1 hingga 2000 aksara",
+    "lastMinuteMove": "Tempahan dengan diskaun saat akhir tidak boleh ditukar jadual"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -1776,7 +1777,8 @@
     "seePromos": "See promos",
     "lastMinute": "Diskaun saat akhir",
     "lastMinuteNote": "Diskaun saat akhir digunakan dan tidak digabung dengan baucar.",
-    "method-package": "Jam pakej"
+    "method-package": "Jam pakej",
+    "method-online": "Bayaran dalam talian"
   },
   "vouchers": {
     "loading": "Memuatkan baucar…",
@@ -1925,7 +1927,9 @@
     "used": "Tempahan ini sudah dijadualkan semula sekali.",
     "quota": "Baki penjadualan semula: {left}",
     "original": "Masa asal: {time}",
-    "payFirst": "Membuka bayaran beza. Jadual berpindah selepas dibayar."
+    "payFirst": "Membuka bayaran beza. Jadual berpindah selepas dibayar.",
+    "extra": "Kos tambahan {amount}, termasuk cukai. Jadual dipindahkan selepas bayaran.",
+    "noExtra": "Tiada kos tambahan."
   },
   "policy": {
     "title": "Dasar penjadualan semula & pembatalan",
@@ -3267,7 +3271,8 @@
     "booking-COMPLETED": "Selesai",
     "refunded": "Dibatalkan, dipulangkan ke baki",
     "payNow": "Bayar",
-    "openMap": "Buka di peta"
+    "openMap": "Buka di peta",
+    "reportNoShow": "Hos tidak hadir? Laporkan"
   },
   "experienceAdmin": {
     "introHost": "Cipta aktiviti yang anda pandu, hantar kepada admin, kemudian buka jadual.",

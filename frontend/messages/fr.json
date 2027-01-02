@@ -1390,7 +1390,8 @@
     "communityJoinMessage": "Le message est limité à 500 caractères",
     "communityWebhook": "L’URL doit être un webhook officiel Discord ou Slack",
     "communityChannel": "Le lien du salon doit être Discord ou Slack",
-    "groupMessage": "Le message compte de 1 à 2000 caractères"
+    "groupMessage": "Le message compte de 1 à 2000 caractères",
+    "lastMinuteMove": "Les réservations à tarif de dernière minute ne peuvent pas être déplacées"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1688,7 +1689,8 @@
     "seePromos": "See promos",
     "lastMinute": "Remise de dernière minute",
     "lastMinuteNote": "La remise de dernière minute s’applique et ne se cumule pas avec un bon.",
-    "method-package": "Heures du forfait"
+    "method-package": "Heures du forfait",
+    "method-online": "Paiement en ligne"
   },
   "vouchers": {
     "loading": "Chargement des bons…",
@@ -1836,7 +1838,9 @@
     "used": "Cette réservation a déjà été déplacée une fois.",
     "quota": "Reports restants : {left}",
     "original": "Horaire initial : {time}",
-    "payFirst": "Ouverture du paiement de la différence. L’horaire change après paiement."
+    "payFirst": "Ouverture du paiement de la différence. L’horaire change après paiement.",
+    "extra": "Supplément de {amount}, taxes comprises. Le créneau change après le paiement.",
+    "noExtra": "Aucun supplément."
   },
   "policy": {
     "title": "Report et annulation",
@@ -3112,7 +3116,8 @@
     "booking-COMPLETED": "Terminé",
     "refunded": "Annulé, remboursé sur le solde",
     "payNow": "Payer",
-    "openMap": "Ouvrir dans Maps"
+    "openMap": "Ouvrir dans Maps",
+    "reportNoShow": "L'hôte n'est pas venu ? Signalez-le"
   },
   "experienceAdmin": {
     "introHost": "Créez une activité, soumettez-la, puis ouvrez des dates.",

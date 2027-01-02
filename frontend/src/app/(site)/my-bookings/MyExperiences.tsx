@@ -8,6 +8,12 @@ import { dayLabel } from "@/lib/eventDates";
 import type { ExperienceBooking } from "@/lib/experience";
 import { useFormat } from "@/lib/format";
 
+/** Dari hari sesinya sampai tiga hari sesudahnya, sebelum uangnya cair ke host. */
+function reportable(b: ExperienceBooking) {
+  const days = (Date.now() - new Date(`${b.slot_date}T00:00:00`).getTime()) / 86_400_000;
+  return days >= 0 && days < 4;
+}
+
 /** Experience yang dibooking customer. */
 export function MyExperiences() {
   const t = useTranslations("experience");
@@ -42,6 +48,11 @@ export function MyExperiences() {
                 {f.money(b.total_amount, b.currency)} · {t(b.refunded ? "refunded" : `booking-${b.status}`)}
               </span>
             </p>
+            {(b.status === "PAID" || b.status === "COMPLETED") && reportable(b) && (
+              <Link href="/help/tickets" className="btn-quiet min-h-11 px-5">
+                {t("reportNoShow")}
+              </Link>
+            )}
             {b.status === "PENDING_PAYMENT" && b.payment_url && (
               <a href={b.payment_url} className="btn min-h-11 px-5">
                 {t("payNow")}

@@ -232,7 +232,7 @@ func (s *Bookings) chargeReschedule(ctx context.Context, b models.Booking, room 
 	if b.PaymentMethod == models.MethodCard {
 		method = models.MethodCard
 	}
-	if len(s.methods()) == 0 { // Gateway sungguhan memilih metode di halamannya.
+	if s.pay.ChargesMoney() { // Gateway sungguhan memilih metode di halamannya.
 		method = ""
 	}
 	if err := s.retax(ctx, &b); err != nil {

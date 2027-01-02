@@ -1390,7 +1390,8 @@
     "communityJoinMessage": "Die Vorstellung darf höchstens 500 Zeichen haben",
     "communityWebhook": "Die Webhook-URL muss ein offizieller Discord- oder Slack-Webhook sein",
     "communityChannel": "Der Kanallink muss ein Discord- oder Slack-Link sein",
-    "groupMessage": "Nachrichten haben 1 bis 2000 Zeichen"
+    "groupMessage": "Nachrichten haben 1 bis 2000 Zeichen",
+    "lastMinuteMove": "Buchungen mit Last-Minute-Rabatt können nicht verschoben werden"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1688,7 +1689,8 @@
     "seePromos": "See promos",
     "lastMinute": "Last-Minute-Rabatt",
     "lastMinuteNote": "Der Last-Minute-Rabatt gilt und wird nicht mit Gutscheinen kombiniert.",
-    "method-package": "Paketstunden"
+    "method-package": "Paketstunden",
+    "method-online": "Online-Zahlung"
   },
   "vouchers": {
     "loading": "Gutscheine werden geladen…",
@@ -1836,7 +1838,9 @@
     "used": "Diese Buchung wurde schon einmal verschoben.",
     "quota": "Verbleibende Umbuchungen: {left}",
     "original": "Ursprünglicher Termin: {time}",
-    "payFirst": "Zahlung der Differenz wird geöffnet. Der Termin wechselt nach Zahlungseingang."
+    "payFirst": "Zahlung der Differenz wird geöffnet. Der Termin wechselt nach Zahlungseingang.",
+    "extra": "Aufpreis {amount} inklusive Steuer. Der Termin wird nach der Zahlung verschoben.",
+    "noExtra": "Kein Aufpreis."
   },
   "policy": {
     "title": "Verschieben & Stornieren",
@@ -3112,7 +3116,8 @@
     "booking-COMPLETED": "Abgeschlossen",
     "refunded": "Storniert, aufs Guthaben erstattet",
     "payNow": "Bezahlen",
-    "openMap": "In Karten öffnen"
+    "openMap": "In Karten öffnen",
+    "reportNoShow": "Gastgeber nicht erschienen? Melden"
   },
   "experienceAdmin": {
     "introHost": "Lege eine Aktivität an, reiche sie ein und öffne dann Termine.",

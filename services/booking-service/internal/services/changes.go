@@ -38,66 +38,106 @@ func (s *Bookings) renterBooking(ctx context.Context, renterID, id string) (mode
 
 // Reschedule memindahkan booking lunas ke jadwal lain di room yang sama. Durasi dan harganya tetap. Tetap bisa saat space-nya dijeda
 // pemiliknya, karena jeda hanya menghentikan booking baru.
-func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start time.Time) (models.Booking, error) {
+// move adalah pindah jadwal yang sudah lolos pemeriksaan. diff: selisih sewa yang harus dibayar dulu.
+type move struct {
+	b          models.Booking
+	space      models.SpaceRules
+	room       models.SpaceRules
+	start, end time.Time
+	loc        *time.Location
+	diff       int64
+}
+
+func (s *Bookings) planMove(ctx context.Context, renterID, id string, start time.Time) (move, error) {
+	var none move
 	b, err := s.renterBooking(ctx, renterID, id)
 	if err != nil {
-		return b, err
+		return none, err
+	}
+	// Diskon last-minute berlaku untuk sesi besok saja, jadi tidak boleh ikut pindah ke tanggal lain.
+	if b.DiscountAmount > 0 && b.VoucherCode == nil {
+		return none, RuleError{"Booking dengan diskon last-minute tidak bisa pindah jadwal"}
 	}
 	now := time.Now()
 	if b.Status != models.StatusConfirmed || !b.StartTime.After(now) {
-		return b, repository.ErrState
+		return none, repository.ErrState
 	}
 	if err := b.CheckReschedule(now); err != nil {
-		return b, err
+		return none, err
 	}
 	space, err := s.fetchSpaceFor(ctx, b.SpaceID, true)
 	if err != nil {
-		return b, err
+		return none, err
 	}
 	room, err := space.ForRoom(b.RoomID)
 	if err != nil {
-		return b, err
+		return none, err
 	}
 	loc, err := room.Location()
 	if err != nil {
-		return b, err
+		return none, err
 	}
 	if err := models.CheckLead(start, now, loc); err != nil {
-		return b, err
+		return none, err
 	}
 	end := start.Add(time.Duration(b.DurationHours) * time.Hour)
 	if start.Equal(b.StartTime) {
-		return b, RuleError{"Pilih jadwal yang berbeda dari jadwal sekarang"}
+		return none, RuleError{"Pilih jadwal yang berbeda dari jadwal sekarang"}
 	}
 	if err := room.CheckOpen(start, end); err != nil {
-		return b, RuleError{err.Error()}
+		return none, RuleError{err.Error()}
 	}
 	// Booking yang memakai jam paket hanya boleh pindah ke jadwal yang diizinkan paketnya, sebelum paketnya habis.
 	if b.PaymentMethod == models.MethodPackage {
 		p, err := s.repo.BookingPurchase(ctx, b.ID)
 		if err != nil {
-			return b, err
+			return none, err
 		}
 		if !p.ExpiresAt.After(start) || !p.Allows(start, end, loc) {
-			return b, models.ErrPackageHours
+			return none, models.ErrPackageHours
 		}
 	}
 	// Syarat voucher tetap berlaku di jadwal baru, supaya diskon hari kerja tidak bisa dipindah ke akhir pekan.
 	if b.VoucherCode != nil {
 		v, err := s.repo.VoucherByCode(ctx, *b.VoucherCode)
 		if err != nil && !errors.Is(err, repository.ErrVoucherNotFound) {
-			return b, err
+			return none, err
 		}
 		if err == nil {
 			if err := v.Allows(models.Schedule{RoomID: b.RoomID, Start: start, End: end, Location: loc}); err != nil {
-				return b, RuleError{err.Error()}
+				return none, RuleError{err.Error()}
 			}
 		}
 	}
-	// Jadwal yang lebih mahal membayar selisihnya dulu; yang lebih murah tidak mendapat pengembalian.
+	// Jadwal yang lebih mahal membayar selisihnya; yang lebih murah tidak mendapat pengembalian.
 	newRent := room.Rent(start, end, loc)
-	if diff := min(newRent-room.Rent(b.StartTime, b.EndTime, loc), newRent-b.SubtotalAmount); diff > 0 && b.PaymentMethod != models.MethodPackage {
-		return s.chargeReschedule(ctx, b, room, start, end, diff)
+	diff := min(newRent-room.Rent(b.StartTime, b.EndTime, loc), newRent-b.SubtotalAmount)
+	if b.PaymentMethod == models.MethodPackage {
+		diff = 0
+	}
+	return move{b, space, room, start, end, loc, max(diff, 0)}, nil
+}
+
+// QuoteReschedule memperlihatkan biaya tambahan sebelum jadwalnya dipindah. Total 0 berarti gratis.
+func (s *Bookings) QuoteReschedule(ctx context.Context, renterID, id string, start time.Time) (models.Charge, error) {
+	m, err := s.planMove(ctx, renterID, id, start)
+	if err != nil || m.diff == 0 {
+		return models.Charge{Currency: m.b.Currency}, err
+	}
+	if err := s.retax(ctx, &m.b); err != nil {
+		return models.Charge{}, err
+	}
+	return models.NewCharge(m.b, models.ChargeReschedule, m.diff, nil, m.b.PaymentMethod), nil
+}
+
+func (s *Bookings) Reschedule(ctx context.Context, renterID, id string, start time.Time) (models.Booking, error) {
+	m, err := s.planMove(ctx, renterID, id, start)
+	if err != nil {
+		return m.b, err
+	}
+	b, space, room, end, loc := m.b, m.space, m.room, m.end, m.loc
+	if m.diff > 0 {
+		return s.chargeReschedule(ctx, b, room, start, end, m.diff)
 	}
 	open, _, err := s.pendingReschedule(ctx, b.ID)
 	if err != nil {

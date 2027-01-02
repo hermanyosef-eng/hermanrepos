@@ -1474,7 +1474,8 @@
     "communityJoinMessage": "Pesan perkenalan maksimal 500 karakter",
     "communityWebhook": "Alamat webhook harus webhook resmi Discord atau Slack",
     "communityChannel": "Link channel harus link Discord atau Slack",
-    "groupMessage": "Pesan 1 sampai 2000 karakter"
+    "groupMessage": "Pesan 1 sampai 2000 karakter",
+    "lastMinuteMove": "Booking dengan diskon last-minute tidak bisa pindah jadwal"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1776,7 +1777,8 @@
     "seePromos": "Lihat promo",
     "lastMinute": "Diskon last-minute",
     "lastMinuteNote": "Diskon last-minute sedang dipakai dan tidak digabung dengan voucher.",
-    "method-package": "Jam paket"
+    "method-package": "Jam paket",
+    "method-online": "Pembayaran online"
   },
   "vouchers": {
     "loading": "Memuat voucher…",
@@ -1925,7 +1927,9 @@
     "used": "Booking ini sudah pernah di-reschedule satu kali.",
     "quota": "Sisa reschedule: {left}",
     "original": "Jadwal awal: {time}",
-    "payFirst": "Membuka pembayaran selisih. Jadwal pindah setelah lunas."
+    "payFirst": "Membuka pembayaran selisih. Jadwal pindah setelah lunas.",
+    "extra": "Biaya tambahan {amount}, sudah termasuk pajak. Jadwal pindah setelah dibayar.",
+    "noExtra": "Tanpa biaya tambahan."
   },
   "policy": {
     "title": "Kebijakan Reschedule & Pembatalan",
@@ -3267,7 +3271,8 @@
     "booking-COMPLETED": "Selesai",
     "refunded": "Dibatalkan, uang kembali ke saldo",
     "payNow": "Bayar",
-    "openMap": "Buka di peta"
+    "openMap": "Buka di peta",
+    "reportNoShow": "Host tidak datang? Laporkan"
   },
   "experienceAdmin": {
     "introHost": "Buat kegiatan yang kamu pandu, ajukan ke admin, lalu buka jadwalnya.",

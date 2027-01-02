@@ -187,6 +187,7 @@ func (s *server) refund(w http.ResponseWriter, r *http.Request) {
 	}
 	var in struct {
 		BookingID string `json:"booking_id"`
+		RefundID  string `json:"refund_id"`
 		Amount    int64  `json:"amount"`
 	}
 	if err := json.Unmarshal(body, &in); err != nil || in.BookingID == "" || in.Amount <= 0 {
@@ -194,9 +195,9 @@ func (s *server) refund(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	_, done := s.refunds[in.BookingID]
+	_, done := s.refunds[in.BookingID+in.RefundID]
 	if !done {
-		s.refunds[in.BookingID] = in.Amount
+		s.refunds[in.BookingID+in.RefundID] = in.Amount
 	}
 	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, map[string]any{"success": true, "message": "Dikembalikan ke kartu", "error": nil, "data": map[string]bool{"refunded": !done}})

@@ -39,6 +39,7 @@ type RefundInput struct {
 	Amount      int64  `json:"amount"`
 	Currency    string `json:"currency"`
 	Description string `json:"description"`
+	RefundID    string `json:"refund_id"` // kosong berarti refund utama booking itu
 }
 
 func (in RefundInput) Valid() bool {
