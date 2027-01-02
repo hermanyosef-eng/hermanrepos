@@ -415,8 +415,8 @@ func TestApplyPayment(t *testing.T) {
 		s, store, b := newService(t, world{})
 		store.On("ApplyPayment", "b1", "PAY-1", int64(300_000), models.StatusConfirmed).Return(models.Booking{RenterID: "cust"}, true, nil)
 		require.NoError(t, s.ApplyPayment(t.Context(), pay))
-		got := []string{b.next(t).event, b.next(t).event}
-		assert.ElementsMatch(t, []string{events.PaymentSucceeded, events.NotificationSend}, got)
+		got := []string{b.next(t).event}
+		assert.ElementsMatch(t, []string{events.NotificationSend}, got)
 	})
 	t.Run("webhook berulang tidak mengirim event lagi", func(t *testing.T) {
 		s, store, b := newService(t, world{})

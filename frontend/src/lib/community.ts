@@ -19,7 +19,7 @@ export interface Community {
   faces?: { initials: string; avatar_url: string | null }[];
 }
 
-export type CommunityRole = "FOUNDER" | "LEADER" | "MEMBER";
+type CommunityRole = "FOUNDER" | "LEADER" | "MEMBER";
 
 /** Pendiri dan leader mengelola komunitas. */
 export const leads = (role?: string) => role === "FOUNDER" || role === "LEADER";

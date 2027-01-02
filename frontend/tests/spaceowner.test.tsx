@@ -9,7 +9,7 @@ import { Avatar, initials } from "@/components/Avatar";
 import { ContactOwnerButton } from "@/components/ContactOwnerButton";
 import { getSession, setSession } from "@/lib/api";
 import type { Profile, Session } from "@/lib/types";
-import { availability, customer, price, render, router, space, stubApi, stubXHR } from "./helpers";
+import { availability, customer, price, render, space, stubApi, stubXHR } from "./helpers";
 
 const owner: Session = { ...customer, user: { ...customer.user, is_spaceowner: true, owner_display_name: "Studio Raka" } };
 const profile: Profile = {

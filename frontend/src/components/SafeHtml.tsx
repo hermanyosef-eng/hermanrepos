@@ -14,7 +14,7 @@ DOMPurify.addHook("uponSanitizeElement", (node, data) => {
   if (!URL.canParse(src) || !EMBED_HOSTS.includes(new URL(src).hostname)) node.parentNode?.removeChild(node);
 });
 
-export const sanitize = (html: string) =>
+const sanitize = (html: string) =>
   DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
     ADD_TAGS: ["iframe"],

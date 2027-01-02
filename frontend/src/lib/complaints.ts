@@ -1,4 +1,4 @@
-export type ComplaintStatus = "OPEN" | "AGREED" | "ESCALATED" | "RESOLVED" | "REJECTED" | "WITHDRAWN";
+type ComplaintStatus = "OPEN" | "AGREED" | "ESCALATED" | "RESOLVED" | "REJECTED" | "WITHDRAWN";
 
 export interface Complaint {
   id: string;

@@ -182,7 +182,7 @@ export const availability: Availability = {
 };
 
 /** XMLHttpRequest palsu. Test menentukan sendiri progress dan jawabannya. */
-export class FakeXHR {
+class FakeXHR {
   static sent: FakeXHR[] = [];
   upload: { onprogress?: (e: Partial<ProgressEvent>) => void; onload?: () => void } = {};
   onload?: () => void;

@@ -42,7 +42,7 @@ export const CENTER: Record<Country, Point> = {
 };
 
 /** Alamat disimpan dalam bahasa negaranya, apa pun bahasa tampilan owner. */
-export const ADDRESS_LANGUAGE: Record<Country, string> = { ID: "id", AU: "en", JP: "ja", MY: "ms", SG: "en" };
+const ADDRESS_LANGUAGE: Record<Country, string> = { ID: "id", AU: "en", JP: "ja", MY: "ms", SG: "en" };
 
 /** Enam desimal kira-kira 10 cm. */
 export const roundPoint = ({ lat, lng }: Point): Point => ({ lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) });

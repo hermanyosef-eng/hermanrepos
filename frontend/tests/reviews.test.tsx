@@ -6,7 +6,7 @@ import { OwnerCheckin } from "@/app/owner/checkin/OwnerCheckin";
 import { OwnerReviews } from "@/app/owner/reviews/OwnerReviews";
 import { setSession } from "@/lib/api";
 import type { CheckinResult, MyBooking, Review } from "@/lib/types";
-import { booking, customer, render, space, stubApi, stubXHR } from "./helpers";
+import { booking, customer, render, stubApi, stubXHR } from "./helpers";
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock("@/app/owner/OwnerShell", () => ({ useOwner: () => ({ toast }) }));

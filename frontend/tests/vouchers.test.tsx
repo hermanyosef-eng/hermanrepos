@@ -1,12 +1,11 @@
 import { fireEvent, render as renderPlain, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { BookingPicker } from "@/app/(site)/spaces/[slug]/BookingPicker";
-import { MyBookings } from "@/app/(site)/my-bookings/MyBookings";
 import { VouchersAdmin } from "@/app/admin/vouchers/VouchersAdmin";
 import { OwnerVouchers } from "@/app/owner/vouchers/OwnerVouchers";
 import { FinanceReport } from "@/components/FinanceReport";
 import { setSession } from "@/lib/api";
-import type { CommissionTier, FinanceReport as Report, MyBooking, Voucher } from "@/lib/types";
+import type { CommissionTier, FinanceReport as Report, Voucher } from "@/lib/types";
 import { voucherStatus } from "@/lib/vouchers";
 import { availability, customer, inLocale, price, render, REGIONS, space, stubApi } from "./helpers";
 

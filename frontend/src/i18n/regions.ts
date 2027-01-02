@@ -16,7 +16,7 @@ export const REGION_LANGUAGES = {
 export type RegionLocale = keyof typeof REGION_LANGUAGES;
 
 /** Bahasa yang ditawarkan di tiap negara, urut seperti di menu. */
-export const REGION_LOCALES = {
+const REGION_LOCALES = {
   ID: { locales: ["id", "en"], default: "id" },
   JP: { locales: ["ja", "en"], default: "ja" },
   AU: { locales: ["en", "zh-CN", "zh-TW"], default: "en" },
@@ -26,7 +26,7 @@ export const REGION_LOCALES = {
 
 export type LanguageRegion = keyof typeof REGION_LOCALES;
 
-export const DEFAULT_LANGUAGE_REGION: LanguageRegion = "ID";
+const DEFAULT_LANGUAGE_REGION: LanguageRegion = "ID";
 
 /** Negara yang dipilih sendiri. Hanya mengatur pilihan bahasa; space yang tampil tetap mengikuti Geo-IP. */
 export const REGION_COOKIE = "NEXT_REGION";

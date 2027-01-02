@@ -94,16 +94,6 @@ func gated(auth gin.HandlerFunc, gate Gate) gin.HandlerFunc {
 	}
 }
 
-// Optional menerima request tanpa token sebagai tamu, dengan UserID dan Role kosong. Token yang dikirim tetap harus sah,
-// supaya user yang sesinya habis tidak diam-diam dianggap tamu.
-func Optional(auth gin.HandlerFunc) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		if c.GetHeader("Authorization") != "" {
-			auth(c)
-		}
-	}
-}
-
 func UserID(c *gin.Context) string { return c.GetString(userIDKey) }
 
 func Role(c *gin.Context) string { return c.GetString(roleKey) }

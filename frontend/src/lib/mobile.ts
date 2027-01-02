@@ -1,7 +1,7 @@
 /**
  * Ponsel memakai alamat /m/..., web tanpa awalan. Halamannya sama (rewrite di next.config.ts); yang berbeda alamat dan navigasinya.
  */
-export const MOBILE_PREFIX = "/m";
+const MOBILE_PREFIX = "/m";
 
 // Tablet memakai tampilan web. Bot dikecualikan supaya mesin pencari hanya mengindeks satu alamat.
 export const isPhone = (userAgent: string) => /iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/.test(userAgent) && !/bot|crawl|spider/i.test(userAgent);

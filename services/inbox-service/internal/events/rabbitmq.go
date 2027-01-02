@@ -20,7 +20,6 @@ const Exchange = "lockinspace.events"
 
 const (
 	BookingCreated   = "booking.created"
-	PaymentSucceeded = "payment.succeeded"
 	NotificationSend = "notification.send"
 	// Pembatalan yang tidak bisa disetujui dua pihak karena salah satunya nonaktif.
 	CancellationRequiresAdmin = "cancellation.requires_admin"

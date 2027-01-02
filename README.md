@@ -114,7 +114,7 @@ Pasang dulu dependensi frontend dengan `npm ci` di folder `frontend/`. Integrati
 ```
 services/            api-gateway, auth, space, booking, payment-mock
 frontend/            website Next.js dan terjemahan di messages/
-database/migrations/ migrasi SQL berurutan
+database/migrations/ pembuatan database tiap service
 tests/integration/   integration test lintas service
 docs/                DESIGN.md dan seed data
 cms/                 Payload CMS untuk blog dan event

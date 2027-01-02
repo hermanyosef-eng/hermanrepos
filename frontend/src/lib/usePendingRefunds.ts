@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, getSession } from "./api";
+import { api } from "./api";
 import type { AdminNotifications } from "./types";
 
 /** Dikirim setelah admin memutuskan sebuah refund. */

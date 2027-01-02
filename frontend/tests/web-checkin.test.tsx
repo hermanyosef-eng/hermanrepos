@@ -9,7 +9,7 @@ import { StaffPortal } from "@/app/staff/checkin/[code]/StaffPortal";
 import { withEnglish } from "@/i18n/fallback";
 import { getSession, setSession } from "@/lib/api";
 import type { CheckinSettings as Settings, CheckinTicket, SelfCheckin as Info, StaffBooking, StaffDay } from "@/lib/types";
-import { customer, jwt, MESSAGES, render, stubApi } from "./helpers";
+import { customer, jwt, render, stubApi } from "./helpers";
 
 const cookie = vi.hoisted(() => ({ token: undefined as string | undefined }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookie.token ? { value: cookie.token } : undefined) }) }));

@@ -335,7 +335,7 @@ lockinspace/
 ├── docker-compose.yml
 ├── .env.example                     # Sama dengan .env.example.id; ada juga .au dan .jp
 ├── Makefile
-├── database/migrations/             # Skema database `lockinspace`, jalan otomatis di volume kosong
+├── database/migrations/             # Membuat database tiap service, jalan otomatis di volume kosong
 ├── services/
 │   ├── api-gateway/
 │   │   ├── Dockerfile
@@ -456,7 +456,7 @@ Setiap service idealnya memiliki schema/database terpisah di dalam instance Post
   * `owner_wallets` (`owner_id`, `currency`, `withdrawn`) dan `payout_requests` (`id`, `owner_id`, `bank_name`, `account_number`, `account_holder`, `currency`, `amount`, `status` [`PENDING`, `PROCESSING`, `PAID`, `REJECTED`], `admin_note`, `processed_by`, `processed_at`, `created_at`). ID user tanpa foreign key karena tabelnya di `auth_db`.
   * `booking_cancellations` (`id`, `booking_id`, `requested_by`, `requester_role`, `reason`, `status` [`PENDING_OWNER`, `PENDING_CUSTOMER`, `PENDING_ADMIN`, `APPROVED`, `REJECTED`], `owner_approved`, `customer_approved`, `admin_resolved_by`, `created_at`, `updated_at`)
 
-Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainya diisi dari `AUTH_DB_URL`, `SPACE_DB_URL`, dan `BOOKING_DB_URL`; di cloud, isi `DATABASE_URL` langsung per service. Database `lockinspace` (dari `database/migrations`) belum dipakai service mana pun.
+Setiap service membaca koneksinya dari `DATABASE_URL`. Di Docker Compose nilainya diisi dari `AUTH_DB_URL`, `SPACE_DB_URL`, dan `BOOKING_DB_URL`; di cloud, isi `DATABASE_URL` langsung per service.
 
 ---
 

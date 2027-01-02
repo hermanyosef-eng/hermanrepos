@@ -13,7 +13,7 @@ import type { BlogCategory, Career, PublicFaq, PublicSitePage } from "./types";
 // Khusus server. Halaman /info dan artikel /admin/blog dibaca dari API. CMS_PROVIDER=payload membaca About Us, Privacy,
 // FAQ, dan karier dari service cms/ (API jadi cadangan), serta menambahkan artikel dan event dari sana. Di dalam Docker, cms dijangkau lewat nama service.
 /** CMS_PROVIDER=payload: blog dan event dibaca dari service cms/. */
-export const payloadURL = process.env.CMS_PROVIDER === "payload" ? `${process.env.PAYLOAD_INTERNAL_URL || "http://localhost:8086"}/api/public` : undefined;
+const payloadURL = process.env.CMS_PROVIDER === "payload" ? `${process.env.PAYLOAD_INTERNAL_URL || "http://localhost:8086"}/api/public` : undefined;
 const PER_PAGE = 12;
 export interface ContentPage {
   slug: string;
@@ -34,7 +34,7 @@ export interface Post extends ContentPage {
 }
 
 /** Isian tambahan artikel dan event dari Payload. */
-export interface Details {
+interface Details {
   space_name: string;
   city: string;
   photos: string[];
@@ -54,7 +54,7 @@ const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,% ]+\))$/i;
 const TITLE_CLASS = "rich-title";
 
 /** Sesi login ada di localStorage, jadi skrip dari CMS tidak boleh ikut berjalan di halaman ini. */
-export const cleanHtml = (html: string) =>
+const cleanHtml = (html: string) =>
   sanitizeHtml(html, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, "img", "iframe"],
     allowedAttributes: {

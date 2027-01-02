@@ -67,84 +67,6 @@ CREATE TABLE IF NOT EXISTS admin_invitations (
 );
 CREATE INDEX IF NOT EXISTS admin_invitations_email_idx ON admin_invitations (email) WHERE accepted_at IS NULL;
 
--- Notifikasi di aplikasi. event_id membuat event RabbitMQ yang terkirim ulang tidak menghasilkan baris ganda.
-CREATE TABLE IF NOT EXISTS notifications (
-    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id    uuid        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    event_id   text        NOT NULL,
-    type       text        NOT NULL,
-    title      text        NOT NULL,
-    body       text        NOT NULL,
-    link_url   text        NOT NULL,
-    is_read    boolean     NOT NULL DEFAULT false,
-    created_at timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (event_id, user_id)
-);
-CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS notifications_unread_idx ON notifications (user_id) WHERE NOT is_read;
-
--- space_id tanpa foreign key karena tabel spaces ada di space_db. Judul dan slug disalin saat percakapan dibuat.
-CREATE TABLE IF NOT EXISTS conversations (
-    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    space_id        uuid        NOT NULL,
-    space_title     text        NOT NULL,
-    space_slug      text        NOT NULL,
-    customer_id     uuid        NOT NULL REFERENCES users (id),
-    owner_id        uuid        NOT NULL REFERENCES users (id),
-    last_message_at timestamptz,
-    created_at      timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (space_id, customer_id, owner_id),
-    CHECK (customer_id <> owner_id)
-);
--- Salinan spaces.host_display_name, diperbarui bersama judul space.
-ALTER TABLE conversations ADD COLUMN IF NOT EXISTS host_display_name varchar(100) NOT NULL DEFAULT '';
-CREATE INDEX IF NOT EXISTS conversations_customer_idx ON conversations (customer_id, last_message_at DESC);
-CREATE INDEX IF NOT EXISTS conversations_owner_idx ON conversations (owner_id, last_message_at DESC);
-
-CREATE TABLE IF NOT EXISTS messages (
-    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    conversation_id uuid        NOT NULL REFERENCES conversations (id) ON DELETE CASCADE,
-    sender_id       uuid        NOT NULL REFERENCES users (id),
-    body            text        NOT NULL,
-    is_read         boolean     NOT NULL DEFAULT false,
-    created_at      timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS messages_conversation_idx ON messages (conversation_id, created_at DESC, id DESC);
-
-CREATE TABLE IF NOT EXISTS support_tickets (
-    id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id    uuid        NOT NULL REFERENCES users (id),
-    subject    text        NOT NULL,
-    category   text        NOT NULL CHECK (category IN ('booking', 'payment', 'refund', 'account', 'talent', 'other')),
-    status     text        NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')),
-    created_at timestamptz NOT NULL DEFAULT now(),
-    updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS support_tickets_user_idx ON support_tickets (user_id, updated_at DESC);
-CREATE INDEX IF NOT EXISTS support_tickets_status_idx ON support_tickets (status, updated_at DESC);
-
-CREATE TABLE IF NOT EXISTS ticket_messages (
-    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    ticket_id   uuid        NOT NULL REFERENCES support_tickets (id) ON DELETE CASCADE,
-    sender_id   uuid        NOT NULL REFERENCES users (id),
-    sender_role text        NOT NULL,
-    body        text        NOT NULL,
-    created_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS ticket_messages_ticket_idx ON ticket_messages (ticket_id, created_at);
-
--- Tiket dari tamu: tanpa akun, jadi user_id NULL dan ketiga kontaknya wajib terisi. Pesan pertamanya tidak punya sender_id.
-ALTER TABLE support_tickets ALTER COLUMN user_id DROP NOT NULL;
-ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS guest_name  varchar(120);
-ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS guest_email varchar(160);
-ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS guest_phone varchar(40);
-ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS is_guest    boolean NOT NULL DEFAULT false;
-ALTER TABLE support_tickets DROP CONSTRAINT IF EXISTS support_tickets_sender_check;
-ALTER TABLE support_tickets ADD CONSTRAINT support_tickets_sender_check CHECK (
-    CASE WHEN is_guest THEN user_id IS NULL AND guest_name IS NOT NULL AND guest_email IS NOT NULL AND guest_phone IS NOT NULL
-         ELSE user_id IS NOT NULL END);
-ALTER TABLE ticket_messages ALTER COLUMN sender_id DROP NOT NULL;
-
 -- Token yang dicabut lewat logout. Hanya hash-nya yang disimpan, dan barisnya dihapus setelah token kedaluwarsa.
 CREATE TABLE IF NOT EXISTS revoked_tokens (
     token_hash text        PRIMARY KEY,
@@ -704,13 +626,6 @@ CREATE INDEX IF NOT EXISTS talent_jobs_profile_idx ON talent_jobs (profile_id, c
 -- Satu permintaan terbuka per paket dan tanggal, supaya tombol yang ditekan dua kali tidak membuat dua job.
 CREATE UNIQUE INDEX IF NOT EXISTS talent_jobs_open_key ON talent_jobs (package_id, customer_id, job_date) WHERE status IN ('REQUESTED', 'CONFIRMED');
 
--- Chat talent memakai tabel chat yang sama: tanpa space, owner_id adalah akun talent.
-ALTER TABLE conversations ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'space' CHECK (kind IN ('space', 'talent'));
-ALTER TABLE conversations ALTER COLUMN space_id DROP NOT NULL;
-ALTER TABLE conversations DROP CONSTRAINT IF EXISTS conversations_space_check;
-ALTER TABLE conversations ADD CONSTRAINT conversations_space_check CHECK ((kind = 'space') = (space_id IS NOT NULL));
-CREATE UNIQUE INDEX IF NOT EXISTS conversations_talent_key ON conversations (customer_id, owner_id) WHERE kind = 'talent';
-
 -- Badge verified talent: opsional, berbayar, berlaku satu tahun. Terpisah dari KYC, dan profil tetap tayang tanpanya.
 ALTER TABLE talent_profiles ADD COLUMN IF NOT EXISTS verified_until timestamptz;
 -- Tarif per mata uang yang diubah admin. Yang belum diubah memakai nilai bawaan di kode.
@@ -768,10 +683,6 @@ SELECT profile_id, points, reviews, rating,
        listed AND points > 0 AND rank() OVER (PARTITION BY listed ORDER BY points DESC) <= ceil(count(*) OVER (PARTITION BY listed) * 0.2) AS is_top,
        is_certified
 FROM score;
-
--- Kategori tiket bantuan untuk Jasa & Talent.
-ALTER TABLE support_tickets DROP CONSTRAINT IF EXISTS support_tickets_category_check;
-ALTER TABLE support_tickets ADD CONSTRAINT support_tickets_category_check CHECK (category IN ('booking', 'payment', 'refund', 'account', 'talent', 'other'));
 
 -- Community Hub: customer berkelompok, diajukan ke admin, lalu tampil di /community.
 CREATE TABLE IF NOT EXISTS communities (
