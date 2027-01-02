@@ -1,4 +1,4 @@
-import { ExternalLink, MapPin, UsersRound } from "lucide-react";
+import { MapPin, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,12 +52,6 @@ export default async function CommunityDetailPage({ params }: { params: Promise<
           <MemberFaces community={c} size="sm" />
         </p>
         <JoinRequestBox slug={c.slug} />
-        {c.invite_url && (
-          <a href={c.invite_url} target="_blank" rel="noopener noreferrer nofollow" className="btn min-h-11 w-fit gap-2">
-            {t(`join-${c.platform}`)}
-            <ExternalLink className="size-4 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
-          </a>
-        )}
       </header>
       <section className="glass-panel p-5">
         <p dir="auto" className="whitespace-pre-line wrap-anywhere">

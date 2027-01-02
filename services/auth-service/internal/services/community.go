@@ -88,11 +88,17 @@ func (s *Community) Directory(ctx context.Context, f models.CommunityFilter) (mo
 	if utf8.RuneCountInString(f.Query) > 80 {
 		f.Query = string([]rune(f.Query)[:80])
 	}
-	return s.store.List(ctx, f)
+	out, err := s.store.List(ctx, f)
+	for i := range out.Communities {
+		out.Communities[i].InviteURL = "" // Link grup hanya untuk anggota yang disetujui.
+	}
+	return out, err
 }
 
 func (s *Community) Public(ctx context.Context, slug string) (models.Community, error) {
-	return s.store.Published(ctx, slug)
+	c, err := s.store.Published(ctx, slug)
+	c.InviteURL = ""
+	return c, err
 }
 
 func communityManageLink(slug string) string { return "/community/" + slug + "/manage" }

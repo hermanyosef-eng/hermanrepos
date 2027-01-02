@@ -28,6 +28,9 @@ export interface Membership {
   community_id: string;
   status: "" | "PENDING" | "APPROVED" | "REJECTED";
   role: CommunityRole | "";
+  /** Hanya terisi untuk anggota yang disetujui. */
+  invite_url?: string;
+  platform?: Community["platform"];
 }
 
 export interface JoinRequest {

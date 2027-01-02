@@ -884,6 +884,8 @@ CREATE INDEX IF NOT EXISTS experience_bookings_user_idx ON experience_bookings (
 
 -- Titik kumpul bebas (stasiun, taman, kafe): alamat teks ditambah koordinat opsional. Event juga bisa atas nama komunitas.
 ALTER TABLE events ADD COLUMN IF NOT EXISTS community_id uuid;
+-- Akun penyelenggara nonaktif atau terhapus: acaranya tetap ada untuk pembeli, tiket barunya tidak dijual.
+ALTER TABLE events ADD COLUMN IF NOT EXISTS sales_paused boolean NOT NULL DEFAULT false;
 ALTER TABLE events ADD COLUMN IF NOT EXISTS latitude  double precision CHECK (latitude BETWEEN -90 AND 90);
 ALTER TABLE events ADD COLUMN IF NOT EXISTS longitude double precision CHECK (longitude BETWEEN -180 AND 180);
 ALTER TABLE experiences ADD COLUMN IF NOT EXISTS latitude  double precision CHECK (latitude BETWEEN -90 AND 90);

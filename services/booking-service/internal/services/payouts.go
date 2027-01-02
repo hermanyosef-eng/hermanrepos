@@ -117,3 +117,7 @@ func (s *Bookings) DecidePayout(ctx context.Context, id, adminID string, d model
 func (s *Bookings) Obligations(ctx context.Context, userID string) (models.Obligations, error) {
 	return s.repo.Obligations(ctx, userID)
 }
+
+func (s *Bookings) SetHostActive(ctx context.Context, userID string, active bool) error {
+	return s.repo.SetHostActive(ctx, userID, active)
+}

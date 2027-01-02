@@ -1,5 +1,6 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -49,6 +50,12 @@ export function JoinRequestBox({ slug }: { slug: string }) {
         <Link href={`/community/${slug}/inbox`} className="btn min-h-11">
           {t("openInbox")}
         </Link>
+        {membership.invite_url && membership.platform && (
+          <a href={membership.invite_url} target="_blank" rel="noopener noreferrer nofollow" className="btn-quiet min-h-11 gap-2">
+            {t(`join-${membership.platform}`)}
+            <ExternalLink className="size-4 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
+          </a>
+        )}
         {leads(membership.role) && (
           <Link href={`/community/${slug}/manage`} className="btn-quiet min-h-11">
             {t("managePanel")}

@@ -19,7 +19,7 @@ var (
 )
 
 // onSale dipakai di daftar dan saat membeli, supaya keduanya sepakat.
-const onSale = `now() >= COALESCE(e.sales_start, '-infinity') AND now() < COALESCE(e.sales_end, e.end_time) AND e.end_time > now()
+const onSale = `NOT e.sales_paused AND now() >= COALESCE(e.sales_start, '-infinity') AND now() < COALESCE(e.sales_end, e.end_time) AND e.end_time > now()
 			AND (t.day IS NULL OR t.day >= (now() AT TIME ZONE e.timezone)::date)`
 
 // sessionOpen: sesinya belum selesai menurut jam setempat acara.
