@@ -1474,7 +1474,8 @@
     "communityJoinMessage": "The intro message can be up to 500 characters",
     "communityWebhook": "The webhook URL must be an official Discord or Slack webhook",
     "communityChannel": "The channel link must be a Discord or Slack link",
-    "groupMessage": "Messages are 1 to 2000 characters"
+    "groupMessage": "Messages are 1 to 2000 characters",
+    "lastMinuteMove": "Bookings with a last-minute discount cannot be rescheduled"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1776,7 +1777,8 @@
     "seePromos": "See promos",
     "lastMinute": "Last-minute discount",
     "lastMinuteNote": "The last-minute discount applies and is not combined with vouchers.",
-    "method-package": "Package hours"
+    "method-package": "Package hours",
+    "method-online": "Online payment"
   },
   "vouchers": {
     "loading": "Loading vouchers…",
@@ -1925,7 +1927,9 @@
     "used": "This booking has already been rescheduled once.",
     "quota": "Reschedules left: {left}",
     "original": "Original time: {time}",
-    "payFirst": "Opening payment for the difference. The schedule moves once paid."
+    "payFirst": "Opening payment for the difference. The schedule moves once paid.",
+    "extra": "Extra cost {amount}, tax included. The booking moves after payment.",
+    "noExtra": "No extra cost."
   },
   "policy": {
     "title": "Reschedule & cancellation policy",
@@ -3267,7 +3271,8 @@
     "booking-COMPLETED": "Completed",
     "refunded": "Cancelled, refunded to balance",
     "payNow": "Pay",
-    "openMap": "Open in Maps"
+    "openMap": "Open in Maps",
+    "reportNoShow": "Host did not show up? Report it"
   },
   "experienceAdmin": {
     "introHost": "Create an activity you guide, submit it for approval, then open dates.",

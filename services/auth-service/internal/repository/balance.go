@@ -26,9 +26,9 @@ func (r *Users) CreditRefund(ctx context.Context, in models.RefundInput) (credit
 		if err != nil {
 			return err
 		}
-		tag, err := tx.Exec(ctx, `INSERT INTO balance_transactions (user_id, type, amount, booking_id, description, balance_after, currency)
-			VALUES ($1, 'REFUND_CREDIT', $2, $3, $4, $5, $6)
-			ON CONFLICT (booking_id) WHERE type = 'REFUND_CREDIT' DO NOTHING`, in.UserID, in.Amount, in.BookingID, in.Description, after, in.Currency)
+		tag, err := tx.Exec(ctx, `INSERT INTO balance_transactions (user_id, type, amount, booking_id, description, balance_after, currency, refund_key)
+			VALUES ($1, 'REFUND_CREDIT', $2, $3, $4, $5, $6, NULLIF($7, '')::uuid)
+			ON CONFLICT (booking_id, (COALESCE(refund_key, booking_id))) WHERE type = 'REFUND_CREDIT' DO NOTHING`, in.UserID, in.Amount, in.BookingID, in.Description, after, in.Currency, in.RefundID)
 		if err == nil && tag.RowsAffected() == 0 {
 			err = errAlreadyRefunded // Membatalkan penambahan saldo di atas.
 		}

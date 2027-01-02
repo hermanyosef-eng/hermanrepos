@@ -104,3 +104,19 @@ func (h *Handler) roomFeed(c *gin.Context) {
 		attachment(c, "lockinspace.ics", icsType, body)
 	}
 }
+
+func (h *Handler) quoteReschedule(c *gin.Context) {
+	var in struct {
+		StartTime time.Time `json:"start_time"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil || in.StartTime.IsZero() {
+		response.Fail(c, http.StatusBadRequest, "INVALID_JSON", "start_time (RFC 3339) wajib diisi")
+		return
+	}
+	out, err := h.svc.QuoteReschedule(c, middleware.UserID(c), c.Param("id"), in.StartTime)
+	if err != nil {
+		failChange(c, err)
+		return
+	}
+	response.OK(c, http.StatusOK, "OK", out)
+}

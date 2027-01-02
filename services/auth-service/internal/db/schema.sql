@@ -168,7 +168,10 @@ CREATE TABLE IF NOT EXISTS balance_transactions (
 );
 CREATE INDEX IF NOT EXISTS balance_transactions_user_idx ON balance_transactions (user_id, created_at DESC);
 -- Satu booking hanya bisa di-refund sekali, walau permintaannya terkirim ulang.
-CREATE UNIQUE INDEX IF NOT EXISTS balance_transactions_one_refund ON balance_transactions (booking_id) WHERE type = 'REFUND_CREDIT';
+-- refund_key membedakan refund komplain dari refund pembatalan booking yang sama.
+ALTER TABLE balance_transactions ADD COLUMN IF NOT EXISTS refund_key uuid;
+DROP INDEX IF EXISTS balance_transactions_one_refund;
+CREATE UNIQUE INDEX IF NOT EXISTS balance_transactions_one_refund_per_event ON balance_transactions (booking_id, (COALESCE(refund_key, booking_id))) WHERE type = 'REFUND_CREDIT';
 
 -- Verifikasi email dan WhatsApp. Nilainya dikosongkan lagi kalau email atau nomornya diganti.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at timestamptz;

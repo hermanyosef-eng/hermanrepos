@@ -127,6 +127,12 @@ func (r *Bookings) EscalateStale(ctx context.Context) error {
 	_, err := r.pool.Exec(ctx, `UPDATE booking_complaints SET status = 'ESCALATED', updated_at = now(),
 		history = history || jsonb_build_array(jsonb_build_object('by', 'system', 'action', 'ESCALATE', 'at', now()))
 		WHERE status = 'OPEN' AND created_at < now() - $1::interval`, models.ComplaintTalks)
+	if err != nil {
+		return err
+	}
+	// Permintaan batal yang tidak dijawab dua hari, atau sesinya sudah mulai, diputuskan admin.
+	_, err = r.pool.Exec(ctx, `UPDATE booking_cancellations c SET status = 'PENDING_ADMIN', updated_at = now() FROM bookings b
+		WHERE b.id = c.booking_id AND c.status IN ('PENDING_OWNER', 'PENDING_CUSTOMER') AND (c.created_at < now() - interval '48 hours' OR b.start_time <= now())`)
 	return err
 }
 

@@ -110,12 +110,12 @@ function BuyModal({ offer, signedIn, onClose }: { offer: HourPackage; signedIn: 
         </a>
       ) : (
         <>
-          <fieldset className="grid gap-2 empty:hidden" hidden={methods.length === 0}>
+          <fieldset className="grid gap-2 empty:hidden" hidden={methods.length < 2}>
             <legend className="field-label mb-1.5">{price("method")}</legend>
             {methods.map((m) => (
               <label key={m} className="glass-input flex cursor-pointer items-center gap-3 has-checked:ring-2 has-checked:ring-brand">
                 <input type="radio" name="package-method" checked={method === m} onChange={() => setChoice(m)} />
-                <span className="font-semibold">{price(`method-${m}`)}</span>
+                <span className="font-semibold">{price(`method-${m || "online"}`)}</span>
               </label>
             ))}
           </fieldset>

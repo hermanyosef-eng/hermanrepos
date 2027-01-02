@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-export type PayMethod = "qris" | "va" | "card" | "balance";
+/** "" berarti metodenya dipilih di halaman gateway. */
+export type PayMethod = "" | "qris" | "va" | "card" | "balance";
 
 const SIMULATION: PayMethod[] = ["qris", "va", "card", "balance"];
 
-/** Metode bayar yang diterima backend. Kosong berarti pembeli memilihnya di halaman gateway. */
+/** Metode bayar yang diterima backend. */
 export function usePayMethods(enabled = true): PayMethod[] {
   const [methods, setMethods] = useState(SIMULATION);
   useEffect(() => {

@@ -3,6 +3,11 @@
 package integration
 
 import (
+	"bytes"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -61,4 +66,33 @@ func TestAkunPenyelenggaraDenganTiket(t *testing.T) {
 	assert.Equal(t, "SOLD_OUT", call(t, http.StatusConflict, http.MethodPost, buy, other.Token, order).code())
 	setActive(t, owner.User.ID, true)
 	call(t, http.StatusCreated, http.MethodPost, buy, other.Token, order)
+}
+
+// Refund komplain dan refund pembatalan untuk booking yang sama sama-sama masuk, dan masing-masing hanya sekali.
+func TestRefundKeduaUntukBookingYangSama(t *testing.T) {
+	customer := register(t, "RENTER")
+	const booking, complaint = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+	bookingID := booking[:24] + customer.User.ID[24:]
+	credit := func(refundID string, amount int64) bool {
+		body, err := json.Marshal(map[string]any{"user_id": customer.User.ID, "booking_id": bookingID, "refund_id": refundID, "amount": amount, "currency": "IDR", "description": "Ruang Uji"})
+		require.NoError(t, err)
+		mac := hmac.New(sha256.New, []byte(jwtSecret))
+		mac.Write(body)
+		req, err := http.NewRequest(http.MethodPost, authURL+"/internal/refunds", bytes.NewReader(body))
+		require.NoError(t, err)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Internal-Signature", hex.EncodeToString(mac.Sum(nil)))
+		res, err := http.DefaultClient.Do(req)
+		require.NoError(t, err)
+		defer res.Body.Close()
+		require.Equal(t, http.StatusOK, res.StatusCode)
+		var out struct{ Data struct{ Credited bool } }
+		require.NoError(t, json.NewDecoder(res.Body).Decode(&out))
+		return out.Data.Credited
+	}
+	assert.True(t, credit(complaint, 10_000))
+	assert.True(t, credit("", 20_000), "pembatalan sesudah komplain tetap di-refund")
+	assert.False(t, credit(complaint, 10_000))
+	assert.False(t, credit("", 20_000))
+	assert.Equal(t, []money{{"IDR", 30_000}}, get[balance](t, "/users/me/balance", customer.Token).Balances)
 }

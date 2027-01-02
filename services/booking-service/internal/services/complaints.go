@@ -191,6 +191,7 @@ func (s *Bookings) creditComplaintRefunds(ctx context.Context) {
 		return
 	}
 	for _, r := range list {
+		r.RefundID = r.CancellationID // di sini berisi ID komplain
 		if _, err := s.pay.Refund(ctx, r); err != nil {
 			slog.Error("refund komplain belum masuk, akan dicoba lagi", "booking_id", r.BookingID, "err", err)
 			continue

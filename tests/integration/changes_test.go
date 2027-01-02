@@ -71,6 +71,9 @@ func TestRescheduleAtomik(t *testing.T) {
 	assert.Equal(t, "SLOT_TAKEN", call(t, http.StatusConflict, http.MethodPost, "/bookings/"+a+"/reschedule", first.Token, moveTo(13)).code())
 	call(t, http.StatusNotFound, http.MethodPost, "/bookings/"+a+"/reschedule", second.Token, moveTo(17))
 
+	// Biaya tambahannya bisa dilihat dulu tanpa memindahkan apa pun; jam dengan harga sama gratis.
+	assert.Zero(t, decode[struct{ Total int64 }](t, call(t, http.StatusOK, http.MethodPost, "/bookings/"+a+"/reschedule/calculate", first.Token, moveTo(17))).Total)
+
 	// Dua customer berebut slot yang sama.
 	var wg sync.WaitGroup
 	var mu sync.Mutex

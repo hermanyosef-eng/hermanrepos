@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/FormError";
 import { Modal } from "@/components/Modal";
@@ -8,7 +8,7 @@ import { SlotPicker } from "@/components/SlotPicker";
 import { api } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { dateIn } from "@/lib/hours";
-import type { Booking, MyBooking, SlotOption } from "@/lib/types";
+import type { Booking, Charge, MyBooking, SlotOption } from "@/lib/types";
 import { useSubmit } from "@/lib/useSubmit";
 
 /** Memilih jadwal lain untuk booking yang sudah dibayar. Room dan durasinya tetap; jam yang lebih mahal membayar selisih. */
@@ -20,6 +20,19 @@ export function RescheduleModal({ booking: b, onClose, onDone }: { booking: MyBo
   const [slot, setSlot] = useState<SlotOption | null>(null);
   const [attempt, setAttempt] = useState(0);
   const { error, busy, run } = useSubmit(onDone);
+
+  const [quote, setQuote] = useState<{ start: string; charge: Charge } | null>(null);
+  const start = slot && slot.start_time !== b.start_time ? slot.start_time : "";
+  const extra = quote && quote.start === start ? quote.charge : null;
+
+  useEffect(() => {
+    if (!start) return;
+    const abort = new AbortController();
+    api<Charge>(`/bookings/${b.id}/reschedule/calculate`, { method: "POST", body: { start_time: start }, signal: abort.signal })
+      .then((charge) => setQuote({ start, charge }))
+      .catch(() => undefined); // Penolakannya ditampilkan saat dikirim.
+    return () => abort.abort();
+  }, [start, b.id]);
 
   const submit = () =>
     void run(async () => {
@@ -80,6 +93,7 @@ export function RescheduleModal({ booking: b, onClose, onDone }: { booking: MyBo
         {slot && (
           <p aria-live="polite" className="w-full font-semibold">
             {f.localTime(slot.start_time, b.timezone)}
+            {extra && <span className="block">{extra.total > 0 ? t("reschedule.extra", { amount: f.money(extra.total, extra.currency) }) : t("reschedule.noExtra")}</span>}
           </p>
         )}
       </div>

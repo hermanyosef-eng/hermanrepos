@@ -486,10 +486,10 @@ func (s *Bookings) slots(ctx context.Context, spaces []models.SpaceRules, date s
 func (s *Bookings) Methods() []string { return s.methods() }
 
 // methods: metode yang dipilih sebelum membayar. Gateway sungguhan menampilkan pilihannya sendiri, dan biaya kartu serta refund ke
-// kartu belum disambungkan ke sana, jadi untuk sekarang hanya pembayaran simulasi yang menawarkannya.
+// kartu belum disambungkan ke sana. Saldo tidak lewat gateway, jadi tetap ditawarkan.
 func (s *Bookings) methods() []string {
 	if s.pay.ChargesMoney() {
-		return []string{}
+		return []string{"", models.MethodBalance} // "" berarti metodenya dipilih di halaman gateway
 	}
 	return []string{models.MethodQRIS, models.MethodVA, models.MethodCard, models.MethodBalance}
 }

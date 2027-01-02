@@ -60,6 +60,8 @@ type Refund struct {
 	Currency       string `json:"currency"`
 	SpaceTitle     string `json:"description"`
 	Method         string `json:"-"` // metode bayar booking-nya; kartu kredit dikembalikan ke kartu
+	// RefundID membedakan refund lain untuk booking yang sama (komplain). Kosong berarti refund pembatalannya.
+	RefundID string `json:"refund_id,omitempty" db:"-"`
 }
 
 // NewCancellation menentukan siapa yang harus menjawab. Pihak lawan yang nonaktif digantikan admin.
