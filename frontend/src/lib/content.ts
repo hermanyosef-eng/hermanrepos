@@ -157,7 +157,8 @@ const withPosts = (base: ContentPage, posts: LocalPost[]): ContentPage => ({
  * itu yang dipakai, baru kemudian isi lama di API.
  */
 async function privacyPage(): Promise<ContentPage> {
-  const key = `privacy:${await getLocale()}`;
+  const locale = await getLocale();
+  const key = `privacy:${locale}`;
   const categories = (INFO_CATEGORIES.privacy ?? []).join();
   try {
     const base = payloadURL ? await payloadPage("privacy") : await apiPage("privacy");
@@ -166,7 +167,8 @@ async function privacyPage(): Promise<ContentPage> {
     await keep(key, page);
     return page;
   } catch (err) {
-    const copy = await kept<ContentPage>(key);
+    // Bahasa yang belum pernah dibuka belum punya salinan; versi Indonesia atau Inggris lebih baik daripada halaman error.
+    const copy = (await kept<ContentPage>(key)) ?? (await kept<ContentPage>("privacy:id")) ?? (await kept<ContentPage>("privacy:en"));
     if (copy) return copy;
     console.warn("Privacy memakai cadangan API:", err instanceof Error ? err.message : err);
     return withPosts((await payloadPage("privacy")) ?? (await apiPage("privacy")), categories ? await localPosts(categories) : []);
