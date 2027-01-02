@@ -59,6 +59,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
               </Link>
             )}
             <span className="badge-info">{t("upTo", { count: x.max_group_size })}</span>
+            {x.transport && <span className="badge-info">{t(`transport-${x.transport as "walk"}`)}</span>}
+            {x.activity_level && <span className="badge-info">{t(`activity-${x.activity_level as "light"}`)}</span>}
           </div>
           <p dir="auto" className="max-w-prose whitespace-pre-line wrap-anywhere">
             {x.description}
@@ -69,7 +71,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
               {x.itinerary.map((s, i) => (
                 <li key={i} className="relative">
                   <span aria-hidden className="absolute top-1.5 -start-[calc(1.5rem+7px)] size-3 rounded-full bg-brand" />
-                  <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">{s.time_label}</p>
+                  <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">{s.time_label}
+                    {!!s.stay_minutes && ` · ${t("stay", { count: s.stay_minutes })}`}
+                  </p>
                   <p dir="auto" className="font-semibold">
                     {s.title}
                   </p>

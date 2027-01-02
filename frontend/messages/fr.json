@@ -98,7 +98,11 @@
     "adminCommunities": "Communauté",
     "experiences": "Expériences",
     "ownerExperiences": "Expériences",
-    "adminExperiences": "Expériences"
+    "adminExperiences": "Expériences",
+    "forgotPassword": "Mot de passe oublié",
+    "ownerSpaceCheckin": "Arrivées et personnel",
+    "selfCheckin": "Enregistrement d’arrivée",
+    "staffCheckin": "Portail du personnel"
   },
   "common": {
     "hours": "{count, plural, one {# heure} other {# heures}}",
@@ -159,7 +163,9 @@
     "groupCustomer": "Client",
     "groupOwner": "Partenaire",
     "groupAdmin": "Admin",
-    "groupAccount": "Compte"
+    "groupAccount": "Compte",
+    "operations": "Opérations",
+    "system": "Système"
   },
   "footer": {
     "tagline": "LockinSpace, des espaces créatifs réservés à l’heure.",
@@ -211,7 +217,8 @@
     "talentWaiting": "A talent is waiting for approval",
     "reviewHiddenNotice": "An admin hid your review",
     "badgeEnding": "Your Verified badge is ending soon",
-    "badgeEnded": "Your Verified badge has ended"
+    "badgeEnded": "Your Verified badge has ended",
+    "takenDown": "{space} a été retiré par un admin"
   },
   "categories": {
     "label": "Catégories",
@@ -240,7 +247,15 @@
     "showcase": "Découvrir LockinSpace",
     "typeSpace": "Espace",
     "typeTalent": "Talent",
-    "typeEvent": "Événement"
+    "typeEvent": "Événement",
+    "what-space": "Louer un espace",
+    "what-space-text": "Studios et salles à l'heure.",
+    "what-event": "Événements",
+    "what-event-text": "Des billets pour une date fixe.",
+    "what-experience": "Expériences",
+    "what-experience-text": "Des visites guidées d'étape en étape.",
+    "what-community": "Communautés",
+    "what-community-text": "Trouvez des passionnés près de chez vous."
   },
   "explore": {
     "title": "Trouver un espace",
@@ -264,7 +279,10 @@
     "priceOrder": "Le prix maximum est inférieur au prix minimum.",
     "showing": "{count, plural, one {# espace affiché} other {# espaces affichés}}",
     "reset": "Réinitialiser",
-    "filters": "Filtres"
+    "filters": "Filtres",
+    "durationHours": "{value} h{plus}",
+    "showingOf": "{count} espaces affichés sur {total}",
+    "more": "Afficher plus"
   },
   "notFound": {
     "title": "Cette page n’existe pas",
@@ -296,7 +314,8 @@
     "contact": "Écrire à l’hôte",
     "contactAria": "Écrire à l’hôte de {space}",
     "categoryIn": "{category} à {city}",
-    "ownedBy": "Proposé par"
+    "ownedBy": "Proposé par",
+    "gallery": "Photos et vidéo"
   },
   "booking": {
     "label": "Réservation",
@@ -372,7 +391,15 @@
     "contactPhone": "Téléphone",
     "contactEmail": "E-mail",
     "contactWhatsapp": "Écrire sur WhatsApp",
-    "hostContact": "Contact de l’hôte"
+    "hostContact": "Contact de l’hôte",
+    "more": "Plus",
+    "moreAria": "Autres actions pour {space}",
+    "pay": "Poursuivre le paiement",
+    "payAria": "Poursuivre le paiement pour {space}",
+    "payUntil": "Paie avant <time></time>, sinon le créneau sera libéré.",
+    "payLeft": "Il reste <time></time>",
+    "declineReason": "Motif du refus : {reason}",
+    "payExpired": "Le délai de paiement est dépassé et le créneau a été libéré."
   },
   "cancellation": {
     "title": "Annuler la réservation de {space} ?",
@@ -402,7 +429,16 @@
     "keep": "Garder la réservation",
     "done": "La réservation de {space} est annulée. {amount} sont de retour sur ton solde.",
     "taxIncluded": "Dont {amount} de taxe",
-    "original": "La pénalité est calculée sur la date d’origine, {time}."
+    "original": "La pénalité est calculée sur la date d’origine, {time}.",
+    "approveTitle": "Accepter l’annulation de {space} ?",
+    "declineTitle": "Refuser l’annulation de {space} ?",
+    "refundMine": "Remboursé sur ton solde",
+    "refundCustomer": "Remboursé sur le solde du client",
+    "feeKept": "Les frais de gestion de {amount} ne sont pas remboursés.",
+    "approveNote": "La réservation est annulée et le créneau se libère pour les autres. Cette action est irréversible.",
+    "declineNote": "Rien n’est remboursé et la réservation est maintenue comme prévu.",
+    "declineReason": "Motif du refus",
+    "declineReasonHint": "L’autre partie voit ce motif et le reçoit par e-mail."
   },
   "auth": {
     "country": "Pays du compte",
@@ -424,7 +460,8 @@
     "finishing": "Connexion en cours…",
     "retry": "Retour à la connexion",
     "completeNote": "Les propriétaires s’en servent pour te reconnaître et te joindre au sujet de ta réservation.",
-    "completeSave": "Enregistrer et continuer"
+    "completeSave": "Enregistrer et continuer",
+    "continue": "Continuer vers LockinSpace"
   },
   "profile": {
     "title": "Profil et compte",
@@ -706,7 +743,22 @@
       "city": "Quartier",
       "street": "Adresse",
       "postal": "Code postal"
-    }
+    },
+    "leaveNote": "Ce que tu as saisi ici sera perdu.",
+    "status-paused": "En pause",
+    "pause": "Mettre en pause",
+    "pauseOf": "Mettre {title} en pause",
+    "pauseHint": "Ne plus accepter de nouvelles réservations pour le moment",
+    "pauseTitle": "Mettre {title} en pause ?",
+    "pauseBody": "Il disparaît de la recherche et n’accepte plus de réservations jusqu’à sa réouverture.",
+    "pauseActive": "{count, plural, =0 {Aucune réservation à venir à assurer.} one {# réservation payée est maintenue et tu dois l’assurer.} other {# réservations payées sont maintenues et tu dois les assurer.}}",
+    "pauseExisting": "Les réservations déjà payées sont maintenues.",
+    "pauseConfirm": "Mettre l’espace en pause",
+    "resume": "Rouvrir",
+    "resumeOf": "Rouvrir {title}",
+    "pausedNote": "Masqué de la recherche et fermé aux nouvelles réservations. Les réservations existantes sont maintenues.",
+    "takenDown": "Retiré par un admin : {reason}",
+    "askAdmin": "Contacter un admin"
   },
   "roles": {
     "customer": "Client",
@@ -775,7 +827,8 @@
     "tab-addons": "Suppléments",
     "tab-events": "Événements",
     "tab-experiences": "Expériences",
-    "moreHosting": "Activer d’autres outils d’accueil"
+    "moreHosting": "Activer d’autres outils d’accueil",
+    "registerSpace": "Enregistrer un espace"
   },
   "admin": {
     "login": "Connexion admin",
@@ -821,7 +874,31 @@
     "identityNote": "Chaque co-admin vérifie son identité. Un superadmin contrôle les photos ; tu peux travailler dès leur envoi.",
     "openPortal": "Ouvrir le portail admin",
     "todoKyc": "Vérifications d’identité en attente",
-    "highlightsNote": "La page d’accueil affiche les 3 espaces les mieux notés du pays du visiteur. La liste suit automatiquement les avis des clients."
+    "highlightsNote": "La page d’accueil affiche les 3 espaces les mieux notés du pays du visiteur. La liste suit automatiquement les avis des clients.",
+    "spacePaused": "{place}, mis en pause par le propriétaire",
+    "takenDownFor": "Retiré : {reason}",
+    "takeDownOf": "Retirer {title}",
+    "takeDownNote": "L’espace disparaît de LockinSpace et ne peut plus être réservé. Les réservations payées sont maintenues.",
+    "takeDownReason": "Motif",
+    "takeDownHint": "Envoyé au propriétaire par e-mail et notification.",
+    "manage": "Utilisateurs et système",
+    "totalAdmins": "Admins",
+    "inactiveUsers": "Comptes inactifs",
+    "todoPayouts": "Versements à traiter",
+    "noMatches": "Aucun espace ne correspond.",
+    "searchSpaces": "Rechercher des espaces",
+    "searchSpacesHint": "Nom, ville, adresse ou hôte",
+    "filterStatus": "Filtrer par statut",
+    "status-all": "Tous",
+    "status-pending": "En attente d’approbation",
+    "status-live": "En ligne",
+    "status-paused": "En pause",
+    "status-hidden": "Propriétaire inactif",
+    "status-down": "Retiré",
+    "pages": "Pages des espaces",
+    "pageOf": "Page {page} sur {pages}, {total, plural, one {# espace} other {# espaces}}",
+    "previousPage": "Précédent",
+    "nextPage": "Suivant"
   },
   "users": {
     "search": "Rechercher un utilisateur",
@@ -856,7 +933,8 @@
     "deactivated": "{name} a été désactivé.",
     "inviteNote": "Les co-admins gèrent le contenu, les espaces et les utilisateurs, mais pas les autres comptes admin. L’invitation est valable 72 heures.",
     "sendInvite": "Envoyer l’invitation",
-    "invited": "Invitation envoyée à {email}."
+    "invited": "Invitation envoyée à {email}.",
+    "usernameFixed": "Le nom d’utilisateur d’un superadmin est permanent."
   },
   "blog": {
     "title": "Blog",
@@ -1163,7 +1241,19 @@
     "ALREADY_MEMBER": "Vous êtes déjà membre",
     "REQUEST_PENDING": "Votre demande est toujours en attente",
     "REQUEST_TOO_SOON": "Votre demande vient d’être refusée. Réessayez demain.",
-    "THREAD_READ_ONLY": "Ce fil est en lecture seule"
+    "THREAD_READ_ONLY": "Ce fil est en lecture seule",
+    "PAYMENT_CLOSED": "Cette réservation ne peut plus être payée. Actualise la page pour voir son dernier statut.",
+    "USERNAME_LOCKED": "Le nom d’utilisateur d’un superadmin est permanent et ne peut pas être modifié.",
+    "CHECKIN_CODE_UNKNOWN": "Ce lien d’enregistrement n’est pas reconnu. Scanne à nouveau le QR sur place ou demande un nouveau lien.",
+    "CHECKIN_NO_BOOKING": "Aucune réservation à enregistrer pour le moment.",
+    "STAFF_PORTAL_OFF": "Le portail du personnel de cet espace est désactivé. Contacte le propriétaire.",
+    "STAFF_PIN_WRONG": "Code PIN incorrect. Réessaie.",
+    "STAFF_PIN_LOCKED": "Trop de codes PIN erronés. Réessaie dans 15 minutes ou demande au propriétaire de changer le code.",
+    "STAFF_SESSION": "Ta session du personnel a expiré. Saisis à nouveau le code PIN.",
+    "PAYOUT_OWN": "Ton propre versement doit être traité par un autre admin.",
+    "TOO_MANY_UNPAID": "Tu as déjà 3 réservations impayées. Paies-en une dans Mes réservations ou attends la fin du délai de paiement.",
+    "BOOKING_IN_PROGRESS": "Cette réservation est encore en cours de traitement. Réessaie dans un instant.",
+    "IDEMPOTENCY_CONFLICT": "Cette demande a déjà servi pour une autre réservation. Recharge la page et réessaie."
   },
   "rules": {
     "phoneCountry": "Le numéro doit commencer par +{a}, comme le pays du compte",
@@ -1371,7 +1461,7 @@
     "xpGallery": "8 photos maximum",
     "xpPrice": "Indiquez un prix ouvert, privé ou les deux",
     "xpGroup": "Groupe de 1 à 50 personnes",
-    "xpItinerary": "1 à 20 étapes avec heure et titre",
+    "xpItinerary": "2 à 20 étapes avec heure et titre",
     "xpModePrice": "Aucun prix pour cette formule",
     "xpCapacity": "La capacité dépasse la taille du groupe",
     "xpStart": "Heure de début invalide",
@@ -1392,7 +1482,10 @@
     "communityWebhook": "L’URL doit être un webhook officiel Discord ou Slack",
     "communityChannel": "Le lien du salon doit être Discord ou Slack",
     "groupMessage": "Le message compte de 1 à 2000 caractères",
-    "lastMinuteMove": "Les réservations à tarif de dernière minute ne peuvent pas être déplacées"
+    "lastMinuteMove": "Les réservations à tarif de dernière minute ne peuvent pas être déplacées",
+    "xpPace": "Moyen de transport ou niveau d'activité inconnu",
+    "staffPin": "Le code PIN doit comporter 6 chiffres",
+    "staffPinWeak": "Ce code PIN est facile à deviner. Évite les chiffres identiques ou les suites"
   },
   "onboarding": {
     "phone": "Numéro de téléphone",
@@ -1493,7 +1586,11 @@
     "goals": "Ce qui sera activé",
     "goal-spaces": "Louer des espaces",
     "goal-events": "Organiser des événements",
-    "goal-experiences": "Proposer des expériences"
+    "goal-experiences": "Proposer des expériences",
+    "unlinkTitle": "Déconnecter ce compte ?",
+    "unlinkConfirm": "Déconnecter",
+    "unlinkNote": "Les nouveaux versements ne pourront plus être envoyés ici. Tu pourras le reconnecter plus tard.",
+    "unlinkLast": "C’est ton seul compte. Tu ne pourras pas retirer ton solde tant que tu n’en auras pas connecté un autre."
   },
   "kyc": {
     "filter": "Filtrer par statut",
@@ -1778,7 +1875,8 @@
     "andAbove": "Sans plafond",
     "add": "Ajouter un palier",
     "remove": "Supprimer le palier {number}",
-    "saved": "Paliers enregistrés."
+    "saved": "Paliers enregistrés.",
+    "readOnly": "Seul un superadmin peut modifier ces paliers."
   },
   "reports": {
     "title": "Rapport mensuel",
@@ -1917,7 +2015,8 @@
     "savedPAID": "{amount} pour {name} marqués comme versés.",
     "savedREJECTED": "Versement refusé. {amount} sont revenus au solde de {name}.",
     "exportMonth": "Mois du rapport",
-    "exportCsv": "Télécharger le CSV"
+    "exportCsv": "Télécharger le CSV",
+    "own": "C’est ton propre versement, un autre admin doit donc le traiter."
   },
   "analytics": {
     "loading": "Chargement des statistiques…",
@@ -3118,7 +3217,17 @@
     "refunded": "Annulé, remboursé sur le solde",
     "payNow": "Payer",
     "openMap": "Ouvrir dans Maps",
-    "reportNoShow": "L'hôte n'est pas venu ? Signalez-le"
+    "reportNoShow": "L'hôte n'est pas venu ? Signalez-le",
+    "transport": "Déplacement",
+    "transport-walk": "À pied",
+    "transport-public": "Transports en commun",
+    "transport-vehicle": "En véhicule",
+    "transport-mixed": "Mixte",
+    "activity": "Niveau d'activité",
+    "activity-light": "Facile",
+    "activity-moderate": "Modéré",
+    "activity-high": "Soutenu",
+    "stay": "arrêt de {count} min"
   },
   "experienceAdmin": {
     "introHost": "Créez une activité, soumettez-la, puis ouvrez des dates.",
@@ -3173,10 +3282,78 @@
     "cover": "Photo de couverture",
     "galleryField": "Galerie (8 max)",
     "save": "Enregistrer",
-    "point": "Coordonnées du rendez-vous (facultatif)"
+    "point": "Coordonnées du rendez-vous (facultatif)",
+    "stepStay": "Minutes",
+    "stepStayN": "Durée de l'étape {n} (minutes)",
+    "repeatHalf": "Indiquez la date de fin et les jours répétés, ou aucun des deux."
   },
   "cmsNotice": {
     "body": "À propos, Confidentialité, FAQ et Carrières se modifient désormais dans l’admin Payload (compte séparé). Ici, c’est une copie de secours, sauf Contact.",
     "open": "Ouvrir l’admin Payload"
+  },
+  "webCheckin": {
+    "loading": "Chargement…",
+    "posterTitle": "Affiche QR pour ton lieu",
+    "posterNote": "Pose-la à l’accueil. Les clients la scannent avec l’appareil photo de leur téléphone et s’enregistrent eux-mêmes dans le navigateur.",
+    "qrAlt": "QR d’enregistrement pour {space}",
+    "customerLink": "Lien d’enregistrement client",
+    "print": "Imprimer l’affiche",
+    "download": "Télécharger l’affiche",
+    "posterHeading": "Enregistre-toi ici",
+    "posterStep1": "1. Vise ce QR avec l’appareil photo de ton téléphone et ouvre le lien.",
+    "posterStep2": "2. Connecte-toi, puis touche Confirmer l’arrivée.",
+    "copy": "Copier le lien",
+    "copyAria": "Copier : {label}",
+    "copied": "Lien copié.",
+    "copyManually": "Ton navigateur a bloqué la copie. Copie le lien depuis le champ.",
+    "staffTitle": "Portail du personnel",
+    "staffOn": "Actif",
+    "staffOff": "Désactivé",
+    "staffNote": "Le personnel ouvre ce lien sur un téléphone ou une tablette et saisit le code PIN. Il voit seulement les réservations du jour de cet espace, sans les prix ni les coordonnées des clients.",
+    "staffLink": "Lien du portail du personnel",
+    "setPin": "Code PIN à 6 chiffres",
+    "newPin": "Nouveau code PIN",
+    "pinHint": "Le portail s’active dès qu’un code PIN est défini. Évite les chiffres répétés ou les suites.",
+    "pinUpdated": "Dernier changement du code PIN : {time}. Un nouveau code déconnecte immédiatement tout le personnel.",
+    "savePin": "Enregistrer le code PIN",
+    "resetPin": "Réinitialiser le code PIN",
+    "pinSaved": "Code PIN enregistré. Le portail du personnel est actif.",
+    "pinReset": "Code PIN modifié. Le personnel doit saisir le nouveau code.",
+    "disable": "Désactiver le portail",
+    "disabled": "Portail du personnel désactivé.",
+    "manage": "Arrivées et personnel",
+    "manageOf": "Arrivées et personnel de {title}",
+    "readyTitle": "Bienvenue à {space}",
+    "readyNote": "Ta réservation est prête. Confirme une fois sur place.",
+    "confirm": "Confirmer l’arrivée maintenant",
+    "doneTitle": "Tu es enregistré à {space}",
+    "doneNote": "Enregistré <time></time>. Profite bien de l’espace !",
+    "noneTitle": "Aucune réservation à enregistrer à {space} pour l’instant",
+    "noneNote": "Aucune réservation payée trouvée sur ton compte pour cet horaire. Vérifie que tu es connecté avec le compte utilisé pour réserver.",
+    "nextNote": "Ta prochaine session ici : <start></start>. L’enregistrement ouvre <opens></opens>.",
+    "myBookings": "Voir mes réservations",
+    "room": "Salle",
+    "schedule": "Horaire",
+    "portalTitle": "Portail du personnel",
+    "portalNote": "Saisis le code PIN fourni par le propriétaire pour voir les réservations du jour.",
+    "pin": "Code PIN à 6 chiffres",
+    "enter": "Ouvrir les réservations",
+    "leave": "Se déconnecter",
+    "todayCount": "{count, plural, one {# réservation aujourd’hui} other {# réservations aujourd’hui}}",
+    "todayEmpty": "Pas encore de réservation aujourd’hui. La liste se met à jour toute seule.",
+    "arrive": "Enregistrer",
+    "arriveAria": "Enregistrer l’arrivée de {name}",
+    "arrivedAt": "Arrivé à {time}",
+    "unknownCustomer": "Nom indisponible"
+  },
+  "reset": {
+    "forgot": "Mot de passe oublié ?",
+    "forgotNote": "Saisis ton nom d’utilisateur ou ton e-mail. Nous t’enverrons un code pour définir un nouveau mot de passe.",
+    "send": "Envoyer le code",
+    "back": "Retour à la connexion",
+    "newTitle": "Définir un nouveau mot de passe",
+    "save": "Enregistrer le mot de passe",
+    "doneTitle": "Mot de passe modifié",
+    "done": "Tu as été déconnecté de tous tes appareils. Connecte-toi avec ton nouveau mot de passe."
   }
 }

@@ -247,7 +247,15 @@
     "showcase": "Jelajahi LockinSpace",
     "typeSpace": "Space",
     "typeTalent": "Talent",
-    "typeEvent": "Event"
+    "typeEvent": "Event",
+    "what-space": "Sewa space",
+    "what-space-text": "Studio dan ruang, per jam.",
+    "what-event": "Event",
+    "what-event-text": "Tiket untuk acara di satu waktu.",
+    "what-experience": "Experience",
+    "what-experience-text": "Tur berpemandu, berpindah tempat.",
+    "what-community": "Komunitas",
+    "what-community-text": "Cari teman sehobi di kotamu."
   },
   "explore": {
     "title": "Cari ruang",
@@ -1455,7 +1463,7 @@
     "xpGallery": "Galeri paling banyak 8 foto",
     "xpPrice": "Isi harga sesi terbuka, tur privat, atau keduanya",
     "xpGroup": "Ukuran grup 1 sampai 50 orang",
-    "xpItinerary": "Itinerary 1 sampai 20 langkah, tiap langkah punya jam dan judul",
+    "xpItinerary": "Itinerary 2 sampai 20 langkah, tiap langkah punya jam dan judul",
     "xpModePrice": "Mode jadwal belum punya harga",
     "xpCapacity": "Kapasitas melebihi ukuran grup",
     "xpStart": "Jam mulai tidak valid",
@@ -1476,7 +1484,8 @@
     "communityWebhook": "Alamat webhook harus webhook resmi Discord atau Slack",
     "communityChannel": "Link channel harus link Discord atau Slack",
     "groupMessage": "Pesan 1 sampai 2000 karakter",
-    "lastMinuteMove": "Booking dengan diskon last-minute tidak bisa pindah jadwal"
+    "lastMinuteMove": "Booking dengan diskon last-minute tidak bisa pindah jadwal",
+    "xpPace": "Moda transportasi atau tingkat aktivitas tidak dikenal"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -3273,7 +3282,17 @@
     "refunded": "Dibatalkan, uang kembali ke saldo",
     "payNow": "Bayar",
     "openMap": "Buka di peta",
-    "reportNoShow": "Host tidak datang? Laporkan"
+    "reportNoShow": "Host tidak datang? Laporkan",
+    "transport": "Moda perjalanan",
+    "transport-walk": "Jalan kaki",
+    "transport-public": "Transportasi umum",
+    "transport-vehicle": "Kendaraan",
+    "transport-mixed": "Campuran",
+    "activity": "Tingkat aktivitas",
+    "activity-light": "Aktivitas ringan",
+    "activity-moderate": "Aktivitas sedang",
+    "activity-high": "Aktivitas berat",
+    "stay": "singgah {count} menit"
   },
   "experienceAdmin": {
     "introHost": "Buat kegiatan yang kamu pandu, ajukan ke admin, lalu buka jadwalnya.",
@@ -3328,7 +3347,10 @@
     "cover": "Foto sampul",
     "galleryField": "Galeri (maks. 8)",
     "save": "Simpan",
-    "point": "Koordinat titik kumpul (opsional)"
+    "point": "Koordinat titik kumpul (opsional)",
+    "stepStay": "Menit",
+    "stepStayN": "Lama singgah langkah {n} (menit)",
+    "repeatHalf": "Isi \"sampai tanggal\" dan pilih hari berulang, atau kosongkan keduanya."
   },
   "cmsNotice": {
     "body": "About Us, Privacy, FAQ, dan Karier sekarang diedit di admin Payload (akunnya terpisah). Yang di halaman ini hanya cadangan, kecuali Contact Us.",

@@ -28,15 +28,12 @@ test("folder messages berisi tepat tujuh bahasa yang didukung", () => {
   expect(readdirSync("messages").sort()).toEqual(LOCALES.map((l) => `${l.code}.json`).sort());
 });
 
-// Fitur yang baru ditulis dalam bahasa Indonesia dan Inggris. Bahasa lain menampilkan teks Inggrisnya (i18n/fallback.ts).
-const ENGLISH_ONLY = /^(nav\.(operations|system)$|admin\.(manage|totalAdmins|inactiveUsers)$|users\.usernameFixed$|errors\.USERNAME_LOCKED$|spaces\.pause(Title|Body|Active|Existing|Confirm)$|cancellation\.declineReason\w*$|bookings\.(payLeft|declineReason)$|tiers\.readOnly$|payouts\.own$|errors\.(PAYOUT_OWN|TOO_MANY_UNPAID|BOOKING_IN_PROGRESS|IDEMPOTENCY_CONFLICT)$|auth\.continue$|owner\.registerSpace$|spaces\.leaveNote$|admin\.(noMatches|searchSpaces\w*|filterStatus|status-\w+|pages|pageOf|previousPage|nextPage)$|space\.gallery$|bookings\.more(Aria)?$|reset\.|meta\.(forgot|reset)Password$|errors\.RESET_EXPIRED$|cancellation\.(approveTitle|declineTitle|refund(Mine|Customer)|feeKept|(approve|decline)Note)$|onboarding\.unlink(Title|Confirm|Note|Last)$|admin\.(spacePaused|takenDownFor|takeDown\w+|todoPayouts)$|spaces\.(status-paused|(pause|resume)\w*|takenDown|askAdmin)$|notifications\.takenDown$|explore\.(showingOf|more)$|bookings\.pay\w*$|errors\.PAYMENT_CLOSED$|webCheckin\.|explore\.durationHours$|meta\.(ownerSpaceCheckin|selfCheckin|staffCheckin)$|rules\.staffPin|errors\.(CHECKIN_CODE_UNKNOWN|CHECKIN_NO_BOOKING|STAFF_\w+)$)/;
-
 describe.each(OTHERS)("$name", ({ code }) => {
   const written = flatten(JSON.parse(readFileSync(`messages/${code}.json`, "utf8")));
   const texts = flatten(MESSAGES[code]);
 
   test("punya kunci yang sama persis dengan bahasa Inggris", () => {
-    expect(Object.keys(english).filter((k) => !(k in written) && (code === "id" || !ENGLISH_ONLY.test(k)))).toEqual([]);
+    expect(Object.keys(english).filter((k) => !(k in written))).toEqual([]);
     expect(Object.keys(written).filter((k) => !(k in english))).toEqual([]);
   });
 

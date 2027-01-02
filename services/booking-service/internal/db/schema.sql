@@ -890,3 +890,7 @@ ALTER TABLE events ADD COLUMN IF NOT EXISTS latitude  double precision CHECK (la
 ALTER TABLE events ADD COLUMN IF NOT EXISTS longitude double precision CHECK (longitude BETWEEN -180 AND 180);
 ALTER TABLE experiences ADD COLUMN IF NOT EXISTS latitude  double precision CHECK (latitude BETWEEN -90 AND 90);
 ALTER TABLE experiences ADD COLUMN IF NOT EXISTS longitude double precision CHECK (longitude BETWEEN -180 AND 180);
+
+ALTER TABLE experiences ADD COLUMN IF NOT EXISTS transport      text NOT NULL DEFAULT 'walk';
+ALTER TABLE experiences ADD COLUMN IF NOT EXISTS activity_level text NOT NULL DEFAULT 'light';
+ALTER TABLE experience_itineraries ADD COLUMN IF NOT EXISTS stay_minutes int NOT NULL DEFAULT 0;

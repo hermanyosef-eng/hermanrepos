@@ -1,6 +1,7 @@
 package models
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"time"
@@ -32,7 +33,13 @@ type ItineraryStep struct {
 	TimeLabel   string `json:"time_label"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
+	StayMinutes int    `json:"stay_minutes"` // 0 berarti tidak disebutkan
 }
+
+var (
+	ExperienceTransports = []string{"walk", "public", "vehicle", "mixed"}
+	ExperienceActivities = []string{"light", "moderate", "high"}
+)
 
 // ExperienceInput adalah isian host. Harga nil berarti mode itu tidak ditawarkan.
 type ExperienceInput struct {
@@ -55,6 +62,8 @@ type ExperienceInput struct {
 	PrivatePricePerGroup *int64          `json:"private_price_per_group"`
 	MaxGroupSize         int             `json:"max_group_size"`
 	Itinerary            []ItineraryStep `json:"itinerary"`
+	Transport            string          `json:"transport"`      // kosong berarti jalan kaki
+	ActivityLevel        string          `json:"activity_level"` // kosong berarti ringan
 }
 
 func trimItems(in []string) []string {
@@ -98,13 +107,15 @@ func (in *ExperienceInput) Normalize() []string {
 	check(price(in.OpenPricePerPerson) && price(in.PrivatePricePerGroup) && (in.OpenPricePerPerson != nil || in.PrivatePricePerGroup != nil),
 		"Isi harga sesi terbuka, tur privat, atau keduanya")
 	check(in.MaxGroupSize >= 1 && in.MaxGroupSize <= 50, "Ukuran grup 1 sampai 50 orang")
-	steps := len(in.Itinerary) >= 1 && len(in.Itinerary) <= 20
+	in.Transport, in.ActivityLevel = cmp.Or(in.Transport, ExperienceTransports[0]), cmp.Or(in.ActivityLevel, ExperienceActivities[0])
+	check(slices.Contains(ExperienceTransports, in.Transport) && slices.Contains(ExperienceActivities, in.ActivityLevel), "Moda transportasi atau tingkat aktivitas tidak dikenal")
+	steps := len(in.Itinerary) >= 2 && len(in.Itinerary) <= 20
 	for i := range in.Itinerary {
 		s := &in.Itinerary[i]
 		s.TimeLabel, s.Title, s.Description = strings.TrimSpace(s.TimeLabel), strings.TrimSpace(s.Title), strings.TrimSpace(s.Description)
-		steps = steps && between(s.TimeLabel, 1, 10) && between(s.Title, 2, 120) && utf8.RuneCountInString(s.Description) <= 600
+		steps = steps && between(s.TimeLabel, 1, 10) && between(s.Title, 2, 120) && utf8.RuneCountInString(s.Description) <= 600 && s.StayMinutes >= 0 && s.StayMinutes <= 600
 	}
-	check(steps, "Itinerary 1 sampai 20 langkah, tiap langkah punya jam dan judul")
+	check(steps, "Itinerary 2 sampai 20 langkah, tiap langkah punya jam dan judul")
 	return errs
 }
 
@@ -170,6 +181,8 @@ type Experience struct {
 	Currency             string   `json:"currency"`
 	Timezone             string   `json:"timezone"`
 	CommissionPct        int      `json:"-"`
+	Transport            string   `json:"transport"`
+	ActivityLevel        string   `json:"activity_level"`
 	Status               string   `json:"status"`
 	ReviewNote           string   `json:"review_note"`
 	Latitude             *float64 `json:"latitude"`

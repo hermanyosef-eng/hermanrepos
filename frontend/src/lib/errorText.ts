@@ -11,6 +11,7 @@ type ErrorKey = keyof typeof en.errors;
  */
 export const BACKEND_RULES: Record<RuleKey, string> = {
   lastMinuteMove: "Booking dengan diskon last-minute tidak bisa pindah jadwal",
+  xpPace: "Moda transportasi atau tingkat aktivitas tidak dikenal",
   partnerGoal: "Pilih minimal satu jenis hosting",
   pointInvalid: "Koordinat titik kumpul tidak valid",
   xpTitle: "Judul experience 5 sampai 120 karakter",
@@ -24,7 +25,7 @@ export const BACKEND_RULES: Record<RuleKey, string> = {
   xpGallery: "Galeri paling banyak 8 foto",
   xpPrice: "Isi harga sesi terbuka, tur privat, atau keduanya",
   xpGroup: "Ukuran grup 1 sampai 50 orang",
-  xpItinerary: "Itinerary 1 sampai 20 langkah, tiap langkah punya jam dan judul",
+  xpItinerary: "Itinerary 2 sampai 20 langkah, tiap langkah punya jam dan judul",
   xpModePrice: "Mode jadwal belum punya harga",
   xpCapacity: "Kapasitas melebihi ukuran grup",
   xpStart: "Jam mulai tidak valid",

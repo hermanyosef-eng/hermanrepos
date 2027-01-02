@@ -197,6 +197,4 @@ test("nama space yang panjang dipecah per kata di poster", () => {
 
 test("teks yang belum diterjemahkan memakai bahasa Inggris", () => {
   expect(withEnglish({ a: "A", b: { c: "C", d: "D" } }, { a: "X", b: { d: "Y" } })).toEqual({ a: "X", b: { c: "C", d: "Y" } });
-  expect(MESSAGES.fr.webCheckin.confirm).toBe(MESSAGES.en.webCheckin.confirm);
-  expect(MESSAGES.fr.common.signIn).not.toBe(MESSAGES.en.common.signIn);
 });

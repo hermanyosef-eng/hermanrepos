@@ -155,6 +155,7 @@ function Slots({ experience: e, base, run }: { experience: Experience; base: str
   const [created, setCreated] = useState<number | null>(null);
   const [cancelling, setCancelling] = useState("");
   const [weekdays, setWeekdays] = useState<number[]>([]);
+  const [incomplete, setIncomplete] = useState(false);
   const dayName = new Intl.DateTimeFormat(locale, { weekday: "short" });
 
   async function add(event: FormEvent<HTMLFormElement>) {
@@ -162,6 +163,10 @@ function Slots({ experience: e, base, run }: { experience: Experience; base: str
     const form = new FormData(event.currentTarget);
     const from = String(form.get("from"));
     const to = String(form.get("to"));
+    // Rentang dan hari berulang harus diisi berdua, supaya tidak diam-diam hanya membuat satu jadwal.
+    const half = !!to !== weekdays.length > 0;
+    setIncomplete(half);
+    if (half) return;
     const body = {
       booking_mode: String(form.get("mode")),
       start_time: String(form.get("start")),
@@ -217,6 +222,7 @@ function Slots({ experience: e, base, run }: { experience: Experience; base: str
         </fieldset>
         <button className="btn min-h-11 sm:col-span-3 sm:justify-self-start">{t("addSlots")}</button>
       </form>
+      {incomplete && <p role="alert">{t("repeatHalf")}</p>}
       {created !== null && <p role="status">{t("created", { count: created })}</p>}
       <ul className="grid max-h-80 gap-2 overflow-y-auto">
         {e.slots?.map((s) => (
@@ -260,7 +266,7 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
   const cover = useUploads<Media>("/provider/media", prepare);
   const gallery = useUploads<Media>("/provider/media", prepare);
   const [keepGallery, setKeepGallery] = useState(e?.gallery_urls ?? []);
-  const [steps, setSteps] = useState<ItineraryStep[]>(e?.itinerary ?? [{ time_label: "00:00", title: "", description: "" }]);
+  const [steps, setSteps] = useState<ItineraryStep[]>(e?.itinerary ?? [{ time_label: "00:00", title: "", description: "" }, { time_label: "", title: "", description: "" }]);
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [communities, setCommunities] = useState<MyCommunity[]>([]);
   const [busy, setBusy] = useState(false);
@@ -306,6 +312,8 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
       private_price_per_group: amount("group"),
       max_group_size: Number(text("max")),
       itinerary: steps,
+      transport: String(form.get("transport")),
+      activity_level: String(form.get("activity")),
     });
     setBusy(false);
   }
@@ -372,14 +380,27 @@ function ExperienceForm({ admin, experience: e, onSave }: { admin: boolean; expe
           </select>
         </label>
       )}
+      {(["transport", "activity"] as const).map((name) => (
+        <label key={name} className="field">
+          {x(name)}
+          <select name={name} defaultValue={(name === "transport" ? e?.transport : e?.activity_level) ?? undefined} className="glass-input">
+            {(name === "transport" ? (["walk", "public", "vehicle", "mixed"] as const) : (["light", "moderate", "high"] as const)).map((v) => (
+              <option key={v} value={v}>
+                {x(`${name}-${v}` as "transport-walk")}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
       <fieldset className="grid gap-2 sm:col-span-2">
         <legend className="field-label mb-1.5">{x("itinerary")}</legend>
         {steps.map((s, i) => (
-          <div key={i} className="grid gap-2 sm:grid-cols-[6rem_1fr_2fr_auto]">
+          <div key={i} className="grid gap-2 sm:grid-cols-[6rem_1fr_2fr_6rem_auto]">
             <input value={s.time_label} onChange={(ev) => edit(i, { time_label: ev.target.value })} required maxLength={10} aria-label={t("stepTime", { n: i + 1 })} className="glass-input min-w-0" />
             <input value={s.title} onChange={(ev) => edit(i, { title: ev.target.value })} required minLength={2} maxLength={120} placeholder={t("stepTitle")} aria-label={t("stepTitleN", { n: i + 1 })} className="glass-input min-w-0" />
             <input value={s.description} onChange={(ev) => edit(i, { description: ev.target.value })} maxLength={600} placeholder={t("stepText")} aria-label={t("stepTextN", { n: i + 1 })} className="glass-input min-w-0" />
-            <button type="button" className="btn-quiet min-h-11" disabled={steps.length === 1} onClick={() => setSteps((list) => list.filter((_, n) => n !== i))}>
+            <input type="number" min={0} max={600} value={s.stay_minutes || ""} onChange={(ev) => edit(i, { stay_minutes: Number(ev.target.value) })} placeholder={t("stepStay")} aria-label={t("stepStayN", { n: i + 1 })} className="glass-input min-w-0" />
+            <button type="button" className="btn-quiet min-h-11" disabled={steps.length <= 2} onClick={() => setSteps((list) => list.filter((_, n) => n !== i))}>
               {t("remove")}
             </button>
           </div>

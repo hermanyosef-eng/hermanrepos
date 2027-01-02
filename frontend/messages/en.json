@@ -247,7 +247,15 @@
     "showcase": "Discover LockinSpace",
     "typeSpace": "Space",
     "typeTalent": "Talent",
-    "typeEvent": "Event"
+    "typeEvent": "Event",
+    "what-space": "Rent a space",
+    "what-space-text": "Studios and rooms by the hour.",
+    "what-event": "Events",
+    "what-event-text": "Tickets for a set date and time.",
+    "what-experience": "Experiences",
+    "what-experience-text": "Guided tours from stop to stop.",
+    "what-community": "Community",
+    "what-community-text": "Find people who share your interest."
   },
   "explore": {
     "title": "Find a space",
@@ -1455,7 +1463,7 @@
     "xpGallery": "Gallery allows at most 8 photos",
     "xpPrice": "Set an open price, a private price, or both",
     "xpGroup": "Group size must be 1 to 50",
-    "xpItinerary": "Itinerary needs 1 to 20 steps, each with a time and title",
+    "xpItinerary": "Itinerary needs 2 to 20 steps, each with a time and title",
     "xpModePrice": "That mode has no price yet",
     "xpCapacity": "Capacity exceeds the group size",
     "xpStart": "Invalid start time",
@@ -1476,7 +1484,8 @@
     "communityWebhook": "The webhook URL must be an official Discord or Slack webhook",
     "communityChannel": "The channel link must be a Discord or Slack link",
     "groupMessage": "Messages are 1 to 2000 characters",
-    "lastMinuteMove": "Bookings with a last-minute discount cannot be rescheduled"
+    "lastMinuteMove": "Bookings with a last-minute discount cannot be rescheduled",
+    "xpPace": "Unknown transport or activity level"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -3273,7 +3282,17 @@
     "refunded": "Cancelled, refunded to balance",
     "payNow": "Pay",
     "openMap": "Open in Maps",
-    "reportNoShow": "Host did not show up? Report it"
+    "reportNoShow": "Host did not show up? Report it",
+    "transport": "Getting around",
+    "transport-walk": "On foot",
+    "transport-public": "Public transport",
+    "transport-vehicle": "By vehicle",
+    "transport-mixed": "Mixed",
+    "activity": "Activity level",
+    "activity-light": "Light activity",
+    "activity-moderate": "Moderate activity",
+    "activity-high": "Demanding activity",
+    "stay": "{count} min stop"
   },
   "experienceAdmin": {
     "introHost": "Create an activity you guide, submit it for approval, then open dates.",
@@ -3328,7 +3347,10 @@
     "cover": "Cover photo",
     "galleryField": "Gallery (max 8)",
     "save": "Save",
-    "point": "Meeting point coordinates (optional)"
+    "point": "Meeting point coordinates (optional)",
+    "stepStay": "Minutes",
+    "stepStayN": "Stop length for step {n} (minutes)",
+    "repeatHalf": "Set both an end date and repeat days, or neither."
   },
   "cmsNotice": {
     "body": "About Us, Privacy, FAQ and Careers are now edited in the Payload admin (separate account). What you edit here is only a fallback, except Contact Us.",
