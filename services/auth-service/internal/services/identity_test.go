@@ -111,9 +111,13 @@ func (m *identityMem) KYC(context.Context, string) (models.KYC, error) { return 
 
 func (m *identityMem) KYCQueue(context.Context, string) (list []models.KYCReview, _ error) {
 	for _, k := range m.kyc {
-		list = append(list, models.KYCReview{KYC: k, UserRole: m.users[k.UserID].Role})
+		list = append(list, models.KYCReview{KYC: k, UserActive: m.users[k.UserID].IsActive, UserRole: m.users[k.UserID].Role})
 	}
 	return list, nil
+}
+
+func (m *identityMem) LogKTPArchive(_ context.Context, _, adminID, ip, _, _ string) error {
+	return m.LogKTPAccess(context.Background(), "", adminID, "VIEW_ARCHIVE", ip)
 }
 
 func (m *identityMem) LogKTPAccess(_ context.Context, _, adminID, action, ip string) error {
@@ -517,4 +521,34 @@ func TestKYCOtomatisLolos(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, models.KYCVerified, k.Status)
 	assert.Equal(t, events.KYCReviewed, (<-bus.sent).Type, "admin tidak diminta memeriksa")
+}
+
+func TestArsipIdentitasHanyaUntukPenyidikan(t *testing.T) {
+	s, m, _ := newIdentity(t)
+	in := kycPhotos(t, s, ownerID)
+	_, err := s.SubmitKYC(t.Context(), ownerID, in)
+	require.NoError(t, err)
+
+	open := func(id string) error {
+		f, err := s.KYCFile(t.Context(), id, in.IDDocument, "")
+		if err == nil {
+			f.Close()
+		}
+		return err
+	}
+	require.NoError(t, open(superID), "yang menunggu diperiksa masih bisa dibuka")
+	off := m.users[ownerID]
+	off.IsActive = false
+	m.users[ownerID] = off
+	assert.ErrorIs(t, open(superID), ErrKYCArchived, "akun nonaktif terkunci")
+
+	ask := models.ArchiveRequest{CaseNumber: "LP/12/2027", Reason: "Permintaan penyidik Polres"}
+	_, _, err = s.ArchivedKYCFile(t.Context(), coID, "k1", ask)
+	assert.ErrorIs(t, err, ErrNotAllowed, "hanya superadmin")
+	_, _, err = s.ArchivedKYCFile(t.Context(), superID, "k1", models.ArchiveRequest{CaseNumber: "LP/12/2027"})
+	assert.ErrorAs(t, err, new(InvalidError), "tanpa alasan ditolak")
+	name, f, err := s.ArchivedKYCFile(t.Context(), superID, "k1", ask)
+	require.NoError(t, err)
+	f.Close()
+	assert.Equal(t, in.IDDocument, name)
 }

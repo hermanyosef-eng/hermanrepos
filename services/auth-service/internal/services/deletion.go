@@ -27,7 +27,7 @@ var (
 	ErrReauth         = errors.New("login terlalu lama")
 )
 
-// UseKYCFiles memberi tahu tempat foto identitas, supaya ikut terhapus bersama akunnya.
+// UseKYCFiles memberi tahu tempat foto identitas, dipakai data simulasi.
 func (a *Auth) UseKYCFiles(files storage.Provider) { a.kycFiles = files }
 
 // DeleteAccount menganonimkan akun pemilik token. Riwayat booking dan invoice tetap ada, tetapi tidak lagi memuat data pribadinya.
@@ -84,7 +84,6 @@ func (a *Auth) DeleteAccount(ctx context.Context, id, token, password string) er
 			}
 		}
 	}
-	a.deleteKYCFiles(ctx, id)
 	return nil
 }
 
@@ -132,25 +131,4 @@ func (a *Auth) obligations(ctx context.Context, userID string) (out models.Oblig
 		return out, fmt.Errorf("%w: jawaban booking-service tidak terbaca", ErrSync)
 	}
 	return *body.Data, nil
-}
-
-// deleteKYCFiles berjalan setelah akunnya terhapus. File yang gagal dihapus dicatat, karena barisnya sudah tidak ada.
-func (a *Auth) deleteKYCFiles(ctx context.Context, userID string) {
-	if a.kycFiles == nil {
-		return
-	}
-	files, err := a.kycFiles.List(ctx, userID+"_")
-	if err != nil {
-		slog.Error("foto identitas akun yang dihapus tidak bisa dibaca", "user_id", userID, "err", err)
-	}
-	certificates, err := a.kycFiles.List(ctx, certificatePrefix(userID))
-	if err != nil {
-		slog.Error("file sertifikat akun yang dihapus tidak bisa dibaca", "user_id", userID, "err", err)
-	}
-	files = append(files, certificates...)
-	for _, f := range files {
-		if err := a.kycFiles.Delete(ctx, f.Name); err != nil && !errors.Is(err, storage.ErrNotFound) {
-			slog.Error("foto identitas akun yang dihapus belum terhapus", "file", f.Name, "err", err)
-		}
-	}
 }

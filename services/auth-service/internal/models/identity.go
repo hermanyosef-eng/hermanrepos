@@ -189,6 +189,8 @@ type KYCReview struct {
 	UserName  string `json:"user_name"`
 	UserEmail string `json:"user_email"`
 	UserRole  string `json:"user_role"`
+	// Identitas akun nonaktif terkunci, termasuk nomornya.
+	UserActive bool `json:"user_active"`
 }
 
 // KYCDecision adalah keputusan admin. Alasan hanya disimpan untuk penolakan.
@@ -254,6 +256,16 @@ func maskNumber(s string) string {
 	}
 	return strings.Repeat("•", len(r)-4) + string(r[len(r)-4:])
 }
+
+// ArchiveRequest membuka arsip identitas untuk penyidikan polisi.
+type ArchiveRequest struct {
+	Part       string `json:"part" binding:"max=16"`
+	CaseNumber string `json:"case_number" binding:"max=100"`
+	Reason     string `json:"reason" binding:"max=500"`
+	IP         string `json:"-"`
+}
+
+const ArchiveRule = "Isi nomor laporan polisi dan alasan minimal 10 karakter"
 
 const maxAddress = 500
 

@@ -539,10 +539,11 @@ BEGIN
 END $$;
 CREATE OR REPLACE TRIGGER change_history_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON change_history
     FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
+ALTER TABLE users ADD COLUMN IF NOT EXISTS residential_address varchar(500);
 CREATE OR REPLACE TRIGGER users_history AFTER INSERT OR UPDATE OR DELETE ON users
     FOR EACH ROW EXECUTE FUNCTION record_change('id',
-    'full_name,username,email,phone,location,role,is_active,is_verified,is_spaceowner,display_name,owner_display_name,owner_contact_phone,owner_contact_email,deleted_at,password_hash,pin_hash',
-    'password_hash,pin_hash,full_name,username,email,phone,location,display_name,owner_display_name,owner_contact_phone,owner_contact_email');
+    'full_name,username,email,phone,location,residential_address,role,is_active,is_verified,is_spaceowner,display_name,owner_display_name,owner_contact_phone,owner_contact_email,deleted_at,password_hash,pin_hash',
+    'password_hash,pin_hash,full_name,username,email,phone,location,residential_address,display_name,owner_display_name,owner_contact_phone,owner_contact_email');
 CREATE OR REPLACE TRIGGER kyc_verifications_history AFTER INSERT OR UPDATE OR DELETE ON kyc_verifications
     FOR EACH ROW EXECUTE FUNCTION record_change('user_id',
     'status,rejection_reason,document_type,country', '');
@@ -826,6 +827,10 @@ CREATE TABLE IF NOT EXISTS ktp_access_logs (
     ip_address      varchar(64) NOT NULL DEFAULT '',
     accessed_at     timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE ktp_access_logs ADD COLUMN IF NOT EXISTS case_number text NOT NULL DEFAULT '';
+ALTER TABLE ktp_access_logs ADD COLUMN IF NOT EXISTS reason      text NOT NULL DEFAULT '';
+ALTER TABLE ktp_access_logs DROP CONSTRAINT IF EXISTS ktp_access_logs_action_check;
+ALTER TABLE ktp_access_logs ADD CONSTRAINT ktp_access_logs_action_check CHECK (action IN ('VIEW_KTP', 'VIEW_ARCHIVE', 'APPROVE', 'REJECT', 'DELETE_FILE'));
 CREATE INDEX IF NOT EXISTS ktp_access_logs_verification_idx ON ktp_access_logs (verification_id, accessed_at);
 
 -- Kemampuan mitra: menyewakan space, menyelenggarakan event, dan memandu experience diaktifkan sendiri-sendiri.

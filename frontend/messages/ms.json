@@ -515,7 +515,10 @@
     "brandSave": "Simpan profil jenama",
     "brandSaved": "Profil jenama disimpan.",
     "legalShort": "Nama sah: {name}",
-    "legalManage": "Urus nama sah dan nama samaran anda dalam profil akaun"
+    "legalManage": "Urus nama sah dan nama samaran anda dalam profil akaun",
+    "residentialAddress": "Alamat kediaman semasa",
+    "ktpAddress": "Alamat pada kad pengenalan",
+    "sameAsKtp": "Sama seperti kad pengenalan"
   },
   "messages": {
     "title": "Mesej",
@@ -644,8 +647,8 @@
     "summary": "Memadam data peribadi anda dan melog keluar anda di semua tempat. Tindakan ini tidak boleh dibuat asal.",
     "open": "Padam akaun",
     "modalTitle": "Padam akaun anda?",
-    "erased": "Dipadam: nama, e-mel, nombor telefon, foto, akaun bank dan dokumen pengenalan. Ruang anda akan diturunkan.",
-    "kept": "Disimpan tanpa nama anda: rekod tempahan, invois, cukai dan bayaran keluar.",
+    "erased": "Dipadam: nama, e-mel, nombor telefon, foto dan akaun bank. Ruang anda akan diturunkan.",
+    "kept": "Disimpan: rekod tempahan, invois, cukai dan bayaran keluar tanpa nama anda. Data kad pengenalan diarkibkan dan hanya boleh dibuka untuk siasatan polis.",
     "balance": "Sebarang baki yang tinggal tidak boleh digunakan atau dikeluarkan lagi. Gunakan atau keluarkannya dahulu.",
     "blockers": "Tidak boleh dilakukan semasa ada tempahan aktif atau bayaran keluar sedang diproses.",
     "final": "Tindakan ini tidak boleh dibuat asal.",
@@ -1253,7 +1256,8 @@
     "ALREADY_MEMBER": "Anda sudah menjadi ahli komuniti ini",
     "REQUEST_PENDING": "Permintaan anda masih menunggu kelulusan",
     "REQUEST_TOO_SOON": "Permintaan anda baru ditolak. Cuba lagi esok.",
-    "THREAD_READ_ONLY": "Bebenang ini hanya boleh dibaca"
+    "THREAD_READ_ONLY": "Bebenang ini hanya boleh dibaca",
+    "KYC_ARCHIVED": "Foto pengenalan sudah diarkibkan"
   },
   "rules": {
     "phoneCountry": "Nombor telefon mesti bermula dengan +{a} supaya sepadan dengan negara akaun anda",
@@ -1491,7 +1495,8 @@
     "openDays": "Hari operasi mesti 0 (Ahad) hingga 6 (Sabtu) tanpa pengulangan",
     "emailInvalid": "E-mel tidak sah",
     "reasonRequired": "Sebab wajib diisi, maksimum 500 aksara",
-    "reasonNoContact": "Sebab maksimum 500 aksara dan tidak boleh mengandungi butiran hubungan"
+    "reasonNoContact": "Sebab maksimum 500 aksara dan tidak boleh mengandungi butiran hubungan",
+    "archiveRule": "Isi nombor laporan polis dan sebab sekurang-kurangnya 10 aksara"
   },
   "onboarding": {
     "phone": "Nombor telefon",
@@ -1548,9 +1553,9 @@
     "left": "Sisi kiri",
     "right": "Sisi kanan",
     "photoRule": "JPG, PNG atau WebP, maksimum 5 MB",
-    "privacy": "KTP anda disulitkan dan hanya digunakan untuk pengesahan rakan LockinSpace. Foto dipadam selepas diluluskan.",
+    "privacy": "KTP anda disimpan secara sulit, digunakan hanya untuk pengesahan rakan LockinSpace, lalu diarkibkan. Arkib dibuka hanya untuk siasatan polis, walaupun akaun anda sudah dipadam.",
     "legalName": "Nama seperti dalam dokumen",
-    "address": "Alamat seperti dalam dokumen",
+    "address": "Alamat seperti dalam kad pengenalan",
     "ocr": {
       "busy": "Membaca KTP anda…",
       "filled": "Diisi daripada KTP anda. Semak sebelum menghantar.",
@@ -1615,7 +1620,11 @@
     "rejected": "Semakan identiti ditolak.",
     "viewDocuments": "Lihat dokumen",
     "documents": "Dokumen identiti",
-    "fileDeleted": "Foto dan nombor penuh dipadam selepas diluluskan ({time})."
+    "fileDeleted": "Foto dan nombor penuh dipadam selepas diluluskan ({time}).",
+    "archived": "Dokumen diarkibkan. Dibuka hanya untuk siasatan polis.",
+    "openArchive": "Buka arkib",
+    "caseNumber": "Nombor laporan polis",
+    "archiveReason": "Sebab membuka (direkodkan)"
   },
   "banners": {
     "label": "Promosi dan pengumuman",

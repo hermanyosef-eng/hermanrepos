@@ -515,7 +515,10 @@
     "brandSave": "Save brand profile",
     "brandSaved": "Brand profile saved.",
     "legalShort": "Legal name: {name}",
-    "legalManage": "Manage your legal name and alias in your account profile"
+    "legalManage": "Manage your legal name and alias in your account profile",
+    "residentialAddress": "Current residential address",
+    "ktpAddress": "Address on ID card",
+    "sameAsKtp": "Same as ID card"
   },
   "messages": {
     "title": "Messages",
@@ -644,8 +647,8 @@
     "summary": "Erases your personal data and signs you out everywhere. This can’t be undone.",
     "open": "Delete account",
     "modalTitle": "Delete your account?",
-    "erased": "Erased: name, email, phone number, photo, bank accounts and identity documents. Your spaces are taken offline.",
-    "kept": "Kept without your name: bookings, invoices, tax and payout records.",
+    "erased": "Erased: name, email, phone number, photo and bank accounts. Your spaces are taken offline.",
+    "kept": "Kept: bookings, invoices, tax and payout records without your name. Your ID card data is archived and can only be opened for a police investigation.",
     "balance": "Any balance left can no longer be used or withdrawn. Use it or withdraw it first.",
     "blockers": "Not possible while a booking is active or a payout is in progress.",
     "final": "This can’t be undone.",
@@ -1253,7 +1256,8 @@
     "ALREADY_MEMBER": "You are already a member of this community",
     "REQUEST_PENDING": "Your request is still waiting for approval",
     "REQUEST_TOO_SOON": "Your request was just declined. Try again tomorrow.",
-    "THREAD_READ_ONLY": "This thread is read only"
+    "THREAD_READ_ONLY": "This thread is read only",
+    "KYC_ARCHIVED": "The identity photo has been archived"
   },
   "rules": {
     "phoneCountry": "The phone number must start with +{a} to match your account country",
@@ -1491,7 +1495,8 @@
     "openDays": "Opening days must be 0 (Sunday) to 6 (Saturday), without repeats",
     "emailInvalid": "Invalid email address",
     "reasonRequired": "A reason is required, up to 500 characters",
-    "reasonNoContact": "Reason can be up to 500 characters and must not contain contact details"
+    "reasonNoContact": "Reason can be up to 500 characters and must not contain contact details",
+    "archiveRule": "Enter the police report number and a reason of at least 10 characters"
   },
   "onboarding": {
     "phone": "Phone number",
@@ -1548,9 +1553,9 @@
     "left": "Left side",
     "right": "Right side",
     "photoRule": "JPG, PNG, or WebP, up to 5 MB",
-    "privacy": "Your KTP is encrypted and only used for LockinSpace partner verification. Photos are deleted after approval.",
+    "privacy": "Your KTP is stored encrypted, used only to verify LockinSpace partners, then archived. The archive is opened only for a police investigation, even after your account is deleted.",
     "legalName": "Name as on the document",
-    "address": "Address as on the document",
+    "address": "Address as on ID card",
     "ocr": {
       "busy": "Reading your KTP…",
       "filled": "Filled in from your KTP. Check it before sending.",
@@ -1615,7 +1620,11 @@
     "rejected": "Identity check declined.",
     "viewDocuments": "View documents",
     "documents": "Identity documents",
-    "fileDeleted": "Photos and the full number were deleted after approval ({time})."
+    "fileDeleted": "Photos and the full number were deleted after approval ({time}).",
+    "archived": "Documents are archived. Opened only for a police investigation.",
+    "openArchive": "Open archive",
+    "caseNumber": "Police report number",
+    "archiveReason": "Reason for opening (logged)"
   },
   "banners": {
     "label": "Promos and announcements",

@@ -177,7 +177,8 @@ func (r *Users) CreateKYC(ctx context.Context, k models.KYC, phone string, phone
 			return err
 		}
 		var taken bool
-		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM kyc_verifications WHERE id_number_hash = $1 AND user_id <> $2 AND status <> 'REJECTED')`,
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM kyc_verifications WHERE id_number_hash = $1 AND user_id <> $2 AND status <> 'REJECTED'
+			AND user_id NOT IN (SELECT id FROM users WHERE deleted_at IS NOT NULL))`,
 			k.IDNumberHash, k.UserID).Scan(&taken); err != nil {
 			return err
 		}
@@ -212,14 +213,14 @@ func (r *Users) KYC(ctx context.Context, id string) (models.KYC, error) {
 // KYCQueue: status kosong berarti semua. Yang menunggu paling lama tampil paling atas.
 func (r *Users) KYCQueue(ctx context.Context, status string) ([]models.KYCReview, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT `+kycColumns+`, u.full_name, u.email, u.role FROM kyc_verifications k JOIN users u ON u.id = k.user_id
+		`SELECT `+kycColumns+`, u.full_name, u.email, u.role, u.is_active FROM kyc_verifications k JOIN users u ON u.id = k.user_id
 		 WHERE $1 = '' OR k.status = $1
 		 ORDER BY k.status <> 'PENDING', CASE WHEN k.status = 'PENDING' THEN k.submitted_at END, k.reviewed_at DESC LIMIT 200`, status)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (v models.KYCReview, err error) {
-		v.KYC, err = scanKYC(row, &v.UserName, &v.UserEmail, &v.UserRole)
+		v.KYC, err = scanKYC(row, &v.UserName, &v.UserEmail, &v.UserRole, &v.UserActive)
 		return v, err
 	})
 }
@@ -254,6 +255,13 @@ type execer interface {
 func logKTP(ctx context.Context, db execer, id, adminID, action, ip string) error {
 	_, err := db.Exec(ctx, `INSERT INTO ktp_access_logs (verification_id, admin_user_id, action, ip_address) VALUES ($1, NULLIF($2, '')::uuid, $3, left($4, 64))`,
 		id, adminID, action, ip)
+	return err
+}
+
+// LogKTPArchive mencatat pembukaan arsip beserta dasar hukumnya.
+func (r *Users) LogKTPArchive(ctx context.Context, id, adminID, ip, caseNumber, reason string) error {
+	_, err := r.pool.Exec(ctx, `INSERT INTO ktp_access_logs (verification_id, admin_user_id, action, ip_address, case_number, reason)
+		VALUES ($1, $2, 'VIEW_ARCHIVE', left($3, 64), left($4, 100), left($5, 500))`, id, adminID, ip, caseNumber, reason)
 	return err
 }
 

@@ -515,7 +515,10 @@
     "brandSave": "Markenprofil speichern",
     "brandSaved": "Markenprofil gespeichert.",
     "legalShort": "Rechtlicher Name: {name}",
-    "legalManage": "Rechtlichen Namen und Anzeigenamen unter Profil & Konto verwalten"
+    "legalManage": "Rechtlichen Namen und Anzeigenamen unter Profil & Konto verwalten",
+    "residentialAddress": "Aktuelle Wohnanschrift",
+    "ktpAddress": "Adresse laut Ausweis",
+    "sameAsKtp": "Wie im Ausweis"
   },
   "messages": {
     "title": "Nachrichten",
@@ -644,8 +647,8 @@
     "summary": "Löscht deine persönlichen Daten und meldet dich überall ab. Das lässt sich nicht rückgängig machen.",
     "open": "Konto löschen",
     "modalTitle": "Konto löschen?",
-    "erased": "Gelöscht: Name, E-Mail, Telefonnummer, Foto, Bankkonten und Ausweisdokumente. Deine Räume gehen offline.",
-    "kept": "Bleibt ohne deinen Namen: Buchungen, Rechnungen, Steuer- und Auszahlungsdaten.",
+    "erased": "Gelöscht: Name, E-Mail, Telefonnummer, Foto und Bankkonten. Deine Räume gehen offline.",
+    "kept": "Bleibt: Buchungen, Rechnungen, Steuer- und Auszahlungsdaten ohne deinen Namen. Ausweisdaten werden archiviert und nur für polizeiliche Ermittlungen geöffnet.",
     "balance": "Restguthaben kann danach nicht mehr genutzt oder ausgezahlt werden. Nutze es vorher oder lass es auszahlen.",
     "blockers": "Nicht möglich, solange eine Buchung aktiv ist oder eine Auszahlung läuft.",
     "final": "Das lässt sich nicht rückgängig machen.",
@@ -1253,7 +1256,8 @@
     "PAYOUT_OWN": "Über deine eigene Auszahlung muss ein anderer Admin entscheiden.",
     "TOO_MANY_UNPAID": "Du hast bereits 3 unbezahlte Buchungen. Bezahle eine unter Meine Buchungen oder warte, bis die Zahlungsfrist abläuft.",
     "BOOKING_IN_PROGRESS": "Diese Buchung wird noch verarbeitet. Versuch es gleich noch einmal.",
-    "IDEMPOTENCY_CONFLICT": "Diese Anfrage wurde schon für eine andere Buchung verwendet. Lade die Seite neu und versuch es noch einmal."
+    "IDEMPOTENCY_CONFLICT": "Diese Anfrage wurde schon für eine andere Buchung verwendet. Lade die Seite neu und versuch es noch einmal.",
+    "KYC_ARCHIVED": "Das Ausweisfoto wurde archiviert"
   },
   "rules": {
     "phoneCountry": "Die Telefonnummer muss passend zum Land des Kontos mit +{a} beginnen",
@@ -1491,7 +1495,8 @@
     "openDays": "Öffnungstage müssen 0 (Sonntag) bis 6 (Samstag) sein, ohne Doppelungen",
     "emailInvalid": "Ungültige E-Mail-Adresse",
     "reasonRequired": "Begründung erforderlich, höchstens 500 Zeichen",
-    "reasonNoContact": "Begründung höchstens 500 Zeichen und ohne Kontaktdaten"
+    "reasonNoContact": "Begründung höchstens 500 Zeichen und ohne Kontaktdaten",
+    "archiveRule": "Aktenzeichen und eine Begründung mit mindestens 10 Zeichen angeben"
   },
   "onboarding": {
     "phone": "Telefonnummer",
@@ -1548,9 +1553,9 @@
     "left": "Linke Seite",
     "right": "Rechte Seite",
     "photoRule": "JPG, PNG oder WebP, bis 5 MB",
-    "privacy": "Dein Ausweis wird verschlüsselt und nur zur Partnerprüfung bei LockinSpace verwendet. Fotos werden nach der Freigabe gelöscht.",
+    "privacy": "Dein Ausweis wird verschlüsselt gespeichert, nur zur Partnerprüfung genutzt und dann archiviert. Das Archiv wird nur für polizeiliche Ermittlungen geöffnet, auch nach Löschung deines Kontos.",
     "legalName": "Name laut Dokument",
-    "address": "Adresse laut Dokument",
+    "address": "Anschrift laut Ausweis",
     "ocr": {
       "busy": "KTP wird gelesen…",
       "filled": "Aus deinem KTP ausgefüllt. Bitte vor dem Senden prüfen.",
@@ -1615,7 +1620,11 @@
     "rejected": "Prüfung abgelehnt.",
     "viewDocuments": "Dokumente ansehen",
     "documents": "Ausweisdokumente",
-    "fileDeleted": "Fotos und vollständige Nummer wurden nach der Freigabe gelöscht ({time})."
+    "fileDeleted": "Fotos und vollständige Nummer wurden nach der Freigabe gelöscht ({time}).",
+    "archived": "Dokumente sind archiviert und werden nur für polizeiliche Ermittlungen geöffnet.",
+    "openArchive": "Archiv öffnen",
+    "caseNumber": "Aktenzeichen der Polizei",
+    "archiveReason": "Grund der Öffnung (wird protokolliert)"
   },
   "banners": {
     "label": "Aktionen und Ankündigungen",

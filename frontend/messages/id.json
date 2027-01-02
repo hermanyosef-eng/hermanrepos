@@ -515,7 +515,10 @@
     "brandSave": "Simpan profil brand",
     "brandSaved": "Profil brand disimpan.",
     "legalShort": "Nama asli: {name}",
-    "legalManage": "Kelola nama asli dan alias di Profil & akun"
+    "legalManage": "Kelola nama asli dan alias di Profil & akun",
+    "residentialAddress": "Alamat tinggal sekarang",
+    "ktpAddress": "Alamat di KTP",
+    "sameAsKtp": "Sama dengan KTP"
   },
   "messages": {
     "title": "Pesan",
@@ -644,8 +647,8 @@
     "summary": "Menghapus data pribadimu dan mengeluarkanmu dari semua perangkat. Tidak bisa dibatalkan.",
     "open": "Hapus akun",
     "modalTitle": "Hapus akunmu?",
-    "erased": "Dihapus: nama, email, nomor telepon, foto, rekening bank, dan dokumen identitas. Space milikmu tidak tampil lagi.",
-    "kept": "Tetap disimpan tanpa namamu: catatan booking, invoice, pajak, dan payout.",
+    "erased": "Dihapus: nama, email, nomor telepon, foto, dan rekening bank. Space milikmu tidak tampil lagi.",
+    "kept": "Tetap disimpan: catatan booking, invoice, pajak, dan payout tanpa namamu. Data KTP diarsipkan, tidak bisa dibuka kecuali untuk penyidikan polisi.",
     "balance": "Saldo yang tersisa tidak bisa dipakai atau ditarik lagi. Habiskan atau tarik dulu.",
     "blockers": "Tidak bisa dilakukan selama ada booking aktif atau payout yang diproses.",
     "final": "Tindakan ini tidak bisa dibatalkan.",
@@ -1253,7 +1256,8 @@
     "ALREADY_MEMBER": "Kamu sudah menjadi anggota komunitas ini",
     "REQUEST_PENDING": "Permintaanmu masih menunggu persetujuan",
     "REQUEST_TOO_SOON": "Permintaanmu baru saja ditolak. Coba lagi besok.",
-    "THREAD_READ_ONLY": "Thread ini hanya bisa dibaca"
+    "THREAD_READ_ONLY": "Thread ini hanya bisa dibaca",
+    "KYC_ARCHIVED": "Foto identitas sudah diarsipkan"
   },
   "rules": {
     "phoneCountry": "Nomor telepon harus diawali +{a} sesuai negara akun",
@@ -1491,7 +1495,8 @@
     "openDays": "Hari operasional harus 0 (Minggu) sampai 6 (Sabtu) dan tidak boleh dobel",
     "emailInvalid": "Email tidak valid",
     "reasonRequired": "Alasan wajib diisi, maksimal 500 karakter",
-    "reasonNoContact": "Alasan maksimal 500 karakter dan tidak boleh berisi kontak"
+    "reasonNoContact": "Alasan maksimal 500 karakter dan tidak boleh berisi kontak",
+    "archiveRule": "Isi nomor laporan polisi dan alasan minimal 10 karakter"
   },
   "onboarding": {
     "phone": "Nomor telepon",
@@ -1548,9 +1553,9 @@
     "left": "Sisi kiri",
     "right": "Sisi kanan",
     "photoRule": "JPG, PNG, atau WebP, maksimal 5 MB",
-    "privacy": "KTP-mu dienkripsi dan hanya dipakai untuk verifikasi mitra LockinSpace. Foto dihapus setelah disetujui.",
+    "privacy": "KTP-mu disimpan terenkripsi, hanya dipakai untuk verifikasi mitra LockinSpace, lalu diarsipkan. Arsip hanya dibuka untuk penyidikan polisi, juga setelah akunmu dihapus.",
     "legalName": "Nama sesuai dokumen",
-    "address": "Alamat sesuai dokumen",
+    "address": "Alamat sesuai KTP",
     "ocr": {
       "busy": "Membaca KTP…",
       "filled": "Terisi otomatis dari KTP. Periksa lagi sebelum dikirim.",
@@ -1615,7 +1620,11 @@
     "rejected": "Pengajuan ditolak.",
     "viewDocuments": "Lihat dokumen",
     "documents": "Dokumen identitas",
-    "fileDeleted": "Foto dan nomor lengkap dihapus setelah disetujui ({time})."
+    "fileDeleted": "Foto dan nomor lengkap dihapus setelah disetujui ({time}).",
+    "archived": "Dokumen diarsipkan. Hanya dibuka untuk penyidikan polisi.",
+    "openArchive": "Buka arsip",
+    "caseNumber": "Nomor laporan polisi",
+    "archiveReason": "Alasan membuka (dicatat)"
   },
   "banners": {
     "label": "Promo dan pengumuman",

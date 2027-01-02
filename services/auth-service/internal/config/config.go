@@ -114,7 +114,7 @@ func Load() (Config, error) {
 	if c.IdentityKeys, err = identityKeys(c.Env, ktpKey, pepper); err != nil {
 		return c, err
 	}
-	c.PurgeVerifiedKYC = os.Getenv("KTP_DELETE_AFTER_APPROVAL") != "false"
+	c.PurgeVerifiedKYC = os.Getenv("KTP_DELETE_AFTER_APPROVAL") == "true"
 	if c.Env == "production" {
 		if len(c.AdminPassword) < 12 || strings.Contains(c.AdminPassword, "change_this") || strings.Contains(c.AdminPassword, "LockinTest") {
 			return c, fmt.Errorf("ADMIN_SEED_PASSWORD minimal 12 karakter dan bukan contoh dari .env.example saat APP_ENV=production")

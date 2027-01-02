@@ -735,6 +735,7 @@ export interface Balance {
 export type KycStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
 export interface Profile extends UserView {
+  residential_address?: string | null;
   is_verified: boolean;
   phone_verified: boolean;
   profile_completed: boolean;

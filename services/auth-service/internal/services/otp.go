@@ -38,6 +38,7 @@ var (
 	ErrDelivery         = errors.New("kode gagal dikirim")
 	ErrKYCNotRequired   = errors.New("superadmin tidak perlu KYC")
 	ErrKYCFile          = errors.New("file KYC tidak ditemukan")
+	ErrKYCArchived      = errors.New("foto identitas sudah diarsipkan")
 	ErrKYCFileDeleted   = errors.New("foto identitas sudah dihapus")
 	ErrKYCTooManyFiles  = errors.New("terlalu banyak file KYC yang belum dikirim")
 	ErrBankUnknown      = errors.New("bank tidak dikenal")
@@ -59,6 +60,7 @@ type IdentityStore interface {
 	KYC(ctx context.Context, id string) (models.KYC, error)
 	KYCQueue(ctx context.Context, status string) ([]models.KYCReview, error)
 	LogKTPAccess(ctx context.Context, id, adminID, action, ip string) error
+	LogKTPArchive(ctx context.Context, id, adminID, ip, caseNumber, reason string) error
 	KYCToPurge(ctx context.Context) ([]models.KYC, error)
 	MarkKYCPurged(ctx context.Context, id string) error
 	UnprotectedKYC(ctx context.Context) ([]models.KYC, error)

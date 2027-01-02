@@ -68,7 +68,7 @@ type Auth struct {
 	users    Store
 	mail     Mailer
 	files    storage.Provider // foto profil
-	kycFiles storage.Provider // hanya untuk menghapus foto milik akun yang dihapus
+	kycFiles storage.Provider // hanya dipakai data simulasi
 	oauth    map[string]*oauthProvider
 	// Dibandingkan saat akun tidak ditemukan supaya waktu respons tidak membocorkan akun terdaftar.
 	dummyHash []byte

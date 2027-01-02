@@ -5,6 +5,7 @@ package integration
 import (
 	"io"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
@@ -50,16 +51,28 @@ func TestPerlindunganKTP(t *testing.T) {
 	assert.Equal(t, "nosniff", res.Header.Get("X-Content-Type-Options"))
 
 	call(t, http.StatusOK, http.MethodPost, "/admin/verifications/"+k.ID+"/approve", admin.Token, nil)
-	assert.Equal(t, http.StatusGone, fileStatus(t, file, admin.Token))
-	assert.Equal(t, http.StatusNotFound, fileStatus(t, k.Document, owner.Token))
-	require.NoError(t, conn.QueryRow(t.Context(), `SELECT id_number_hash, id_number_encrypted FROM kyc_verifications WHERE id = $1 AND file_deleted_at IS NOT NULL`, k.ID).
-		Scan(&hash, &sealed))
-	assert.Len(t, hash, 64)
-	assert.Empty(t, sealed)
+	// Sesudah diputuskan, foto menjadi arsip: tidak bisa dibuka admin maupun pemiliknya, tetapi tidak dihapus.
+	assert.Equal(t, http.StatusForbidden, fileStatus(t, file, admin.Token))
+	assert.Equal(t, http.StatusForbidden, fileStatus(t, k.Document, owner.Token))
+	require.NoError(t, conn.QueryRow(t.Context(), `SELECT id_number_encrypted FROM kyc_verifications WHERE id = $1 AND file_deleted_at IS NULL`, k.ID).Scan(&sealed))
+	assert.NotEmpty(t, sealed)
+
+	// Hanya superadmin yang membukanya, dengan nomor laporan polisi dan alasan.
+	archive := "/admin/verifications/" + k.ID + "/archive-file"
+	call(t, http.StatusUnprocessableEntity, http.MethodPost, archive, admin.Token, map[string]string{"case_number": "LP/12/2027"})
+	call(t, http.StatusForbidden, http.MethodPost, archive, owner.Token, map[string]string{"case_number": "LP/12/2027", "reason": "Permintaan penyidik"})
+	opened, err := http.NewRequest(http.MethodPost, gatewayURL+"/api/v1"+archive, strings.NewReader(`{"case_number":"LP/12/2027","reason":"Permintaan penyidik Polres"}`))
+	require.NoError(t, err)
+	opened.Header.Set("Authorization", "Bearer "+admin.Token)
+	opened.Header.Set("Content-Type", "application/json")
+	found, err := http.DefaultClient.Do(opened)
+	require.NoError(t, err)
+	defer found.Body.Close()
+	assert.Equal(t, http.StatusOK, found.StatusCode)
 
 	rows, err := conn.Query(t.Context(), `SELECT action FROM ktp_access_logs WHERE verification_id = $1 ORDER BY accessed_at, action`, k.ID)
 	require.NoError(t, err)
 	actions, err := pgx.CollectRows(rows, pgx.RowTo[string])
 	require.NoError(t, err)
-	assert.Equal(t, []string{"VIEW_KTP", "APPROVE", "DELETE_FILE"}, actions)
+	assert.Equal(t, []string{"VIEW_KTP", "APPROVE", "VIEW_ARCHIVE"}, actions)
 }
